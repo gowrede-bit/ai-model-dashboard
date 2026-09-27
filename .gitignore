@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Provider API keys for the local measurement service. Never commit these — see .env.example.
+.env
+.env.*
+!.env.example
+
+# Assistant working notes. Useful locally, but they are not source and are not reviewed like
+# source. Delete these two lines to version them alongside the project.
+.workbuddy-ai/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

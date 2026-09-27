@@ -1,74 +1,160 @@
+/*
+ * ModelPulse AI — Design Tokens
+ *
+ * Structural dark UI for engineers. No glows, no gradients — vertical position,
+ * colour, and typography carry meaning on their own.
+ *
+ * Colour roles are explicit:
+ *  - bg-*       = the canvas at each elevation (canvas / surface / raised / overlay)
+ *  - border-*   = hairlines and dividers (subtle / default / strong)
+ *  - text-*     = reading hierarchy (primary / secondary / tertiary / muted)
+ *  - accent-*   = interactive brand colour (single accent; status colours are separate)
+ *  - status-*   = operational metrics — never reused for chrome
+ */
+
 :root {
-  /* Color Palette - Cyber Dark Glass & High Contrast Accents */
-  --bg-main: #0a0d14;
-  --bg-card: rgba(16, 22, 34, 0.75);
-  --bg-card-hover: rgba(23, 32, 50, 0.9);
-  --bg-surface: #111726;
-  --bg-surface-elevated: #162035;
-  --bg-glass: rgba(16, 24, 40, 0.65);
-  --bg-glass-strong: rgba(14, 20, 34, 0.92);
+  /* ─── Canvas ────────────────────────────────────────────────────────── */
+  --bg-canvas:       #0B0F19;   /* deep slate — primary background, never pitch black */
+  --bg-canvas-alt:   #0D0E11;   /* warmer alt for sections that need to differ slightly */
+  --bg-surface:      #11151F;   /* cards, panels, table rows */
+  --bg-surface-2:    #161B26;   /* raised panels (drawer, modals, popovers) */
+  --bg-surface-3:    #1C2230;   /* highest elevation (dropdowns, tooltips) */
+  --bg-hover:        #1A2030;   /* hover for non-card elements */
+  --bg-row-hover:    #141926;   /* hover for table rows */
+  --bg-overlay:      rgba(5, 8, 14, 0.78); /* backdrop for modals */
 
-  /* Border Tokens */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-medium: rgba(255, 255, 255, 0.16);
-  --border-focus: #00f2fe;
+  /* ─── Borders & dividers ────────────────────────────────────────────── */
+  --border-subtle:   rgba(255, 255, 255, 0.05);
+  --border-default:  rgba(255, 255, 255, 0.08);
+  --border-strong:   rgba(255, 255, 255, 0.14);
+  --border-focus:    #3B82F6;
+  --border-divider:  rgba(255, 255, 255, 0.06);
 
-  /* Typography Colors */
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --text-inverse: #0b0f19;
+  /* ─── Text ──────────────────────────────────────────────────────────── */
+  --text-primary:    #E8EBF2;   /* main reading colour — slightly off-white to reduce glare */
+  --text-secondary:  #9BA3B4;   /* labels, captions */
+  --text-tertiary:   #6B7385;   /* metadata, timestamps */
+  --text-muted:      #4B5364;   /* placeholder, disabled */
+  --text-inverse:    #0B0F19;   /* for use on bright accent backgrounds */
+  --text-link:       #7BA8FF;
 
-  /* Brand & Glow Colors */
-  --brand-cyan: #00f2fe;
-  --brand-cyan-glow: rgba(0, 242, 254, 0.35);
-  --brand-nvidia: #76b900;
-  --brand-nvidia-glow: rgba(118, 185, 0, 0.35);
-  --brand-purple: #a855f7;
-  --brand-orange: #f97316;
-  --brand-pink: #ec4899;
-  --brand-blue: #3b82f6;
+  /* ─── Brand accent (interactive, not status) ────────────────────────── */
+  --accent-blue:        #3B82F6;   /* electric blue — primary brand */
+  --accent-blue-hover:  #5C97FF;
+  --accent-blue-press:  #2E6FE5;
+  --accent-blue-soft:   rgba(59, 130, 246, 0.12);
+  --accent-blue-border: rgba(59, 130, 246, 0.32);
 
-  /* Status Colors */
-  --status-operational: #10b981;
-  --status-operational-glow: rgba(16, 185, 129, 0.4);
-  --status-degraded: #f59e0b;
-  --status-degraded-glow: rgba(245, 158, 11, 0.4);
-  --status-down: #ef4444;
-  --status-down-glow: rgba(239, 68, 68, 0.5);
-  --status-rate-limited: #f97316;
-  --status-rate-limited-glow: rgba(249, 115, 22, 0.4);
+  /* ─── Status colours (operational semantics only) ───────────────────── */
+  --status-operational:  #10B981;  /* emerald — live, healthy */
+  --status-operational-bg: rgba(16, 185, 129, 0.10);
+  --status-operational-border: rgba(16, 185, 129, 0.30);
 
-  /* Free Tier Badges */
-  --badge-100free-bg: rgba(16, 185, 129, 0.15);
-  --badge-100free-border: rgba(16, 185, 129, 0.4);
-  --badge-100free-text: #34d399;
+  --status-rate-limited: #F59E0B;  /* amber — rate limited */
+  --status-rate-limited-bg: rgba(245, 158, 11, 0.10);
+  --status-rate-limited-border: rgba(245, 158, 11, 0.30);
 
-  --badge-quota-bg: rgba(59, 130, 246, 0.15);
-  --badge-quota-border: rgba(59, 130, 246, 0.4);
-  --badge-quota-text: #60a5fa;
+  --status-down:         #DC2626;  /* crimson — offline, down */
+  --status-down-bg:      rgba(220, 38, 38, 0.10);
+  --status-down-border:  rgba(220, 38, 38, 0.32);
 
-  --badge-credits-bg: rgba(168, 85, 247, 0.15);
-  --badge-credits-border: rgba(168, 85, 247, 0.4);
-  --badge-credits-text: #c084fc;
+  --status-degraded:     #F97316;  /* orange — degraded (between rate-limited and down) */
+  --status-degraded-bg:  rgba(249, 115, 22, 0.10);
+  --status-degraded-border: rgba(249, 115, 22, 0.30);
 
-  /* Box Shadows & Glows */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.6);
-  --glow-cyan: 0 0 20px rgba(0, 242, 254, 0.25);
-  --glow-nvidia: 0 0 20px rgba(118, 185, 0, 0.25);
-  --glow-down: 0 0 24px rgba(239, 68, 68, 0.35);
+  --status-neutral:      #6B7385;  /* unprobed / unknown */
+  --status-neutral-bg:   rgba(107, 115, 133, 0.10);
+  --status-neutral-border: rgba(107, 115, 133, 0.24);
 
-  /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-full: 9999px;
+  /* ─── Free-tier badges (non-status colour cues) ─────────────────────── */
+  --badge-100free-bg:       rgba(16, 185, 129, 0.10);
+  --badge-100free-border:   rgba(16, 185, 129, 0.28);
+  --badge-100free-text:     #34D399;
+  --badge-quota-bg:         rgba(59, 130, 246, 0.10);
+  --badge-quota-border:     rgba(59, 130, 246, 0.28);
+  --badge-quota-text:       #60A5FA;
+  --badge-credits-bg:       rgba(168, 85, 247, 0.10);
+  --badge-credits-border:   rgba(168, 85, 247, 0.28);
+  --badge-credits-text:     #C084FC;
+  --badge-freemium-bg:      rgba(245, 158, 11, 0.10);
+  --badge-freemium-border:  rgba(245, 158, 11, 0.28);
+  --badge-freemium-text:    #FBBF24;
 
-  /* Transitions */
-  --transition-fast: 0.15s ease;
-  --transition-normal: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-slow: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  /* ─── Shadows (subtle, structural) ──────────────────────────────────── */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.20);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.36);
+  --shadow-drawer: -16px 0 48px rgba(0, 0, 0, 0.45);
+
+  /* ─── Radii ─────────────────────────────────────────────────────────── */
+  --radius-xs:  4px;
+  --radius-sm:  6px;
+  --radius-md:  8px;
+  --radius-lg:  10px;
+  --radius-xl:  14px;
+  --radius-pill: 999px;
+
+  /* ─── Spacing ───────────────────────────────────────────────────────── */
+  --space-0: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ─── Typography ────────────────────────────────────────────────────── */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Display sizes (sans) */
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-base: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 18px;
+  --fs-2xl: 22px;
+  --fs-3xl: 28px;
+
+  /* Mono sizes (for data, metrics, code) */
+  --fs-mono-sm: 11px;
+  --fs-mono:    12px;
+  --fs-mono-lg: 14px;
+
+  --lh-tight: 1.2;
+  --lh-snug:  1.35;
+  --lh-base:  1.5;
+
+  /* ─── Layout dimensions ─────────────────────────────────────────────── */
+  --header-height: 56px;
+  --sidebar-width: 248px;
+  --drawer-width:  460px;
+
+  /* ─── Motion ────────────────────────────────────────────────────────── */
+  --motion-fast:   120ms cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-base:   180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-slow:   280ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ─── Z-index scale ─────────────────────────────────────────────────── */
+  --z-base:    1;
+  --z-sticky:  100;
+  --z-drawer:  400;
+  --z-modal:   500;
+  --z-toast:   600;
+  --z-tooltip: 700;
+}
+
+/* ─── Mobile layout overrides ─────────────────────────────────────────── */
+@media (max-width: 960px) {
+  :root {
+    --sidebar-width: 0px;
+    --drawer-width:  100%;
+  }
 }

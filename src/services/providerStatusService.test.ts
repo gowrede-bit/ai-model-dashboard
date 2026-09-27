@@ -1,0 +1,160 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import {
+  measureRealProviderLatency,
+  fetchRealProviderStatuses,
+  fetchRealProviderIncidents,
+  STATUS_FEED_PROVIDERS
+} from './providerStatusService';
+
+const jsonResponse = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status });
+
+const rejectingFetch = (error: unknown = new Error('connection refused')) =>
+  vi.fn(async () => {
+    throw error;
+  });
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('measureRealProviderLatency', () => {
+  it('reports the real HTTP status when the response is readable', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({}, 200)));
+
+    const probe = await measureRealProviderLatency('groq');
+
+    expect(probe.httpCode).toBe(200);
+    expect(probe.statusVerified).toBe(true);
+    expect(probe.status).toBe('operational');
+    expect(typeof probe.latencyMs).toBe('number');
+  });
+
+  it('treats a 401 as a healthy gateway rather than an outage', async () => {
+    // An unauthenticated probe being refused is evidence the API is up.
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({}, 401)));
+
+    const probe = await measureRealProviderLatency('groq');
+
+    expect(probe.status).toBe('operational');
+    expect(probe.httpCode).toBe(401);
+  });
+
+  it('maps 429 to rate_limited and 5xx to down', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({}, 429)));
+    expect((await measureRealProviderLatency('groq')).status).toBe('rate_limited');
+
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({}, 503)));
+    expect((await measureRealProviderLatency('groq')).status).toBe('down');
+  });
+
+  it('reports no latency at all when neither probe completes', async () => {
+    // The regression guard for the fabricated-graph bug. This path used to return the elapsed
+    // time to *failure* as a latency — a tidy 25ms for a refused connection — and that value was
+    // appended to the sparkline history, so a gateway we could not reach drew a fast-looking
+    // point on the chart.
+    vi.stubGlobal('fetch', rejectingFetch());
+
+    const probe = await measureRealProviderLatency('groq');
+
+    expect(probe.latencyMs).toBeNull();
+    expect(probe.status).toBe('degraded');
+    expect(probe.statusVerified).toBe(false);
+    expect(probe.httpCode).toBeNull();
+  });
+
+  it('reports no latency when the probe times out, and does not call it an outage', async () => {
+    const timeout = Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+    vi.stubGlobal('fetch', rejectingFetch(timeout));
+
+    const probe = await measureRealProviderLatency('groq');
+
+    // A timeout is not a 4000ms round trip — nothing round-tripped. It is also not evidence of an
+    // outage: `down` is reserved for a gateway that answered with a 5xx. A gateway that answered
+    // slowly last sweep and not at all within the window this time has not been observed failing.
+    expect(probe.latencyMs).toBeNull();
+    expect(probe.status).toBe('degraded');
+    expect(probe.errorMessage).toContain('4000ms');
+  });
+});
+
+describe('fetchRealProviderStatuses', () => {
+  it('maps the published indicator onto a health status', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ status: { indicator: 'minor' } })));
+
+    const statuses = await fetchRealProviderStatuses();
+
+    expect(statuses.openai).toBe('degraded');
+    expect(statuses.anthropic).toBe('degraded');
+  });
+
+  it('omits a provider rather than guessing when the indicator is unrecognised', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ status: { indicator: 'weird' } })));
+
+    // An indicator we do not understand is not evidence of health.
+    expect(await fetchRealProviderStatuses()).toEqual({});
+  });
+
+  it('omits providers whose feed failed, and does not throw', async () => {
+    vi.stubGlobal('fetch', rejectingFetch());
+
+    await expect(fetchRealProviderStatuses()).resolves.toEqual({});
+  });
+
+  it('only covers the providers with a verified feed', () => {
+    expect(STATUS_FEED_PROVIDERS).toEqual(['openai', 'anthropic', 'cohere', 'minimax']);
+  });
+});
+
+describe('fetchRealProviderIncidents', () => {
+  const incidentPayload = {
+    incidents: [
+      {
+        id: 'abc',
+        name: 'Elevated error rates',
+        status: 'investigating',
+        impact: 'major',
+        created_at: '2026-09-26T10:00:00Z',
+        incident_updates: [
+          { body: '<p>We are investigating.</p>' },
+          { body: '<p>Initial report.</p>' }
+        ]
+      }
+    ]
+  };
+
+  it('maps a real feed incident and marks it live', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(incidentPayload)));
+
+    const incidents = await fetchRealProviderIncidents();
+    const first = incidents.find((i) => i.id === 'openai-abc');
+
+    expect(first).toBeDefined();
+    expect(first?.source).toBe('live');
+    expect(first?.severity).toBe('major');
+    expect(first?.status).toBe('investigating');
+    // Update bodies are HTML on the wire; the tags must not reach the UI.
+    expect(first?.errorMessage).toBe('We are investigating.');
+    expect(first?.title).toBe('OpenAI: Elevated error rates');
+  });
+
+  it('never hardcodes affected model ids', async () => {
+    // The old implementation shipped ids like `o1-mini` and `zen-coder-v2`, which no longer
+    // exist. The banner resolves the affected model from providerId instead.
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(incidentPayload)));
+
+    for (const incident of await fetchRealProviderIncidents()) {
+      expect(incident.affectedModelIds, incident.id).toEqual([]);
+    }
+  });
+
+  it('returns a resolved all-clear placeholder when no feed reports anything', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ incidents: [] })));
+
+    const incidents = await fetchRealProviderIncidents();
+
+    expect(incidents).toHaveLength(1);
+    expect(incidents[0].id).toBe('live-all-systems-operational');
+    expect(incidents[0].status).toBe('resolved');
+  });
+});

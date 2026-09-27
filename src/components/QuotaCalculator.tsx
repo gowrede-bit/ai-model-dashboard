@@ -1,22 +1,43 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Calculator, 
   Sparkles, 
   Clock 
 } from 'lucide-react';
 import { PROVIDERS } from '../data/providersData';
-import type { AIModel } from '../types/model';
+import { KNOWN_FREE_TIERS } from '../services/metricSelectors';
+import type { AIModel, FreeTierType } from '../types/model';
 
 interface QuotaCalculatorProps {
   models: AIModel[];
-  onSelectProvider: (providerId: string) => void;
 }
 
-export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({
-  models: _models,
-  onSelectProvider: _onSelectProvider
-}) => {
+const FREE_BADGE_CLASS: Record<FreeTierType, string> = {
+  '100% Free': 'free-100',
+  'Free Daily Quota': 'free-quota',
+  'Free Trial Credits': 'free-credits',
+  'Freemium / Paid': 'freemium',
+  // A discovered model whose provider states no terms. Same neutral badge as paid: we do not
+  // know it is free, so it must not be dressed as free.
+  'Not published': 'freemium'
+};
+
+export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
   const [monthlyTokensMillions, setMonthlyTokensMillions] = useState<number>(10);
+
+  // Derive each provider's real best free tier from the live model list. The previous
+  // version hard-coded a "100% Free" badge onto the first five providers, which labelled
+  // OpenAI — a paid API with a $5 trial credit — as free.
+  const providerFreeTiers = useMemo(() => {
+    return PROVIDERS.map((provider) => {
+      const providerModels = models.filter((m) => m.providerId === provider.id);
+      const freeModels = providerModels.filter((m) => KNOWN_FREE_TIERS.includes(m.freeTierType));
+      const best = freeModels.find((m) => m.freeTierType === '100% Free') || freeModels[0];
+      return { provider, modelCount: providerModels.length, best };
+    })
+      .filter((row) => row.modelCount > 0)
+      .sort((a, b) => (b.best ? 1 : 0) - (a.best ? 1 : 0));
+  }, [models]);
 
   // Rate Limit Reset Countdowns
   const [minuteResetSec, setMinuteResetSec] = useState<number>(60);
@@ -43,212 +64,182 @@ export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({
   const totalSaved = gpt4oCost - freeTierCost;
 
   return (
-    <section>
-      {/* Title Panel */}
-      <div className="glass-panel" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
-          <Calculator size={24} color="#34d399" />
-          <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#fff' }}>
+    <div>
+      {/* Page header */}
+      <div className="mp-toolbar">
+        <div className="mp-toolbar__heading">
+          <h2 className="mp-toolbar__title" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <Calculator size={18} color="var(--status-operational)" />
             Free Quotas &amp; Developer Savings Calculator
           </h2>
         </div>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.925rem' }}>
-          Understand exact rate limits (RPM, TPM, RPD), live reset windows, and how much money you save by routing requests through free tiers from Google, Groq, NVIDIA NIM, and OpenRouter.
-        </p>
       </div>
+      <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)', marginBottom: 'var(--space-4)' }}>
+        Understand exact rate limits (RPM, TPM, RPD), live reset windows, and how much money you save by routing requests
+        through free tiers from Google, Groq, NVIDIA NIM, and OpenRouter.
+      </p>
 
-      {/* Top Section: Live Reset Clocks & Provider Quota Table */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem', marginBottom: '1.75rem' }}>
-        {/* Live Reset Gauges */}
-        <div className="glass-panel" style={{ padding: '1.25rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, fontSize: '0.95rem', marginBottom: '1rem', color: '#fff' }}>
-            <Clock size={16} color="var(--brand-cyan)" />
-            Live Quota Reset Windows
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-            {/* 60-Second Sliding Window */}
-            <div style={{ background: 'rgba(0, 0, 0, 0.4)', padding: '0.85rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.35rem', fontSize: '0.825rem' }}>
-                <span style={{ fontWeight: 600, color: '#fff' }}>Per-Minute Reset (Groq &amp; OpenRouter)</span>
-                <span style={{ fontWeight: 700, color: 'var(--brand-cyan)' }}>{minuteResetSec}s remaining</span>
-              </div>
-              <div style={{ height: '6px', background: 'rgba(255, 255, 255, 0.1)', borderRadius: '3px', overflow: 'hidden' }}>
-                <div style={{
-                  height: '100%',
-                  width: `${(minuteResetSec / 60) * 100}%`,
-                  background: 'linear-gradient(90deg, #00f2fe, #3b82f6)',
-                  transition: 'width 1s linear'
-                }} />
-              </div>
-              <div style={{ fontSize: '0.725rem', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
-                Refreshes 30 RPM on Groq and 20 RPM on OpenRouter Free models.
-              </div>
-            </div>
-
-            {/* Daily Midnight UTC Window */}
-            <div style={{ background: 'rgba(0, 0, 0, 0.4)', padding: '0.85rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.35rem', fontSize: '0.825rem' }}>
-                <span style={{ fontWeight: 600, color: '#fff' }}>Daily Midnight Reset (Google AI Studio)</span>
-                <span style={{ fontWeight: 700, color: '#34d399' }}>{dayResetHours}h remaining</span>
-              </div>
-              <div style={{ height: '6px', background: 'rgba(255, 255, 255, 0.1)', borderRadius: '3px', overflow: 'hidden' }}>
-                <div style={{
-                  height: '100%',
-                  width: `${(dayResetHours / 24) * 100}%`,
-                  background: 'linear-gradient(90deg, #10b981, #34d399)',
-                  transition: 'width 1s linear'
-                }} />
-              </div>
-              <div style={{ fontSize: '0.725rem', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
-                Refreshes 1,500 daily requests &amp; 1M TPM on Google Gemini 2.0 Flash.
-              </div>
-            </div>
-          </div>
+      {/* Live reset clocks.
+          Full width with the two meters side by side. Previously this sat in a
+          two-column split opposite the 18-row provider list, which left ~600px of
+          dead space under it — the columns could never balance. */}
+      <div className="mp-card" style={{ marginBottom: 'var(--space-4)' }}>
+        <div className="mp-section__heading">
+          <Clock size={14} />
+          <span>Live quota reset windows</span>
         </div>
 
-        {/* Free Quotas Breakdown Table */}
-        <div className="glass-panel" style={{ padding: '1.25rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, fontSize: '0.95rem', marginBottom: '1rem', color: '#fff' }}>
-            <Sparkles size={16} color="#fbbf24" />
-            Verified Free Tier Allowances
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-            {PROVIDERS.slice(0, 5).map((p) => (
+        <div className="mp-quota-resets">
+          <div className="mp-card mp-quota-reset">
+            <div className="mp-quota-reset__row">
+              <span className="mp-quota-reset__label">Per-minute reset</span>
+              <span className="mp-metric__value mp-metric__value--ok">{minuteResetSec}s</span>
+            </div>
+            <div className="mp-quota-reset__track">
               <div
-                key={p.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  background: 'rgba(255, 255, 255, 0.02)',
-                  padding: '0.5rem 0.75rem',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--border-subtle)',
-                  fontSize: '0.8rem'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <span>{p.logo}</span>
-                  <div>
-                    <strong style={{ color: '#fff' }}>{p.name}</strong>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{p.freeTierSummary.slice(0, 50)}...</div>
-                  </div>
-                </div>
-                <span className="free-badge free-100" style={{ fontSize: '0.7rem' }}>
-                  100% Free
-                </span>
-              </div>
-            ))}
+                className="mp-quota-reset__fill"
+                style={{ width: `${(minuteResetSec / 60) * 100}%`, background: 'var(--accent-blue)' }}
+              />
+            </div>
+            <div className="mp-quota-reset__note">
+              Refreshes 30 RPM on Groq and 20 RPM on OpenRouter Free models.
+            </div>
+          </div>
+
+          <div className="mp-card mp-quota-reset">
+            <div className="mp-quota-reset__row">
+              <span className="mp-quota-reset__label">Daily midnight UTC reset</span>
+              <span className="mp-metric__value mp-metric__value--ok">{dayResetHours}h</span>
+            </div>
+            <div className="mp-quota-reset__track">
+              <div
+                className="mp-quota-reset__fill"
+                style={{ width: `${(dayResetHours / 24) * 100}%`, background: 'var(--status-operational)' }}
+              />
+            </div>
+            <div className="mp-quota-reset__note">
+              Refreshes 1,500 daily requests &amp; 1M TPM on Google Gemini 2.0 Flash.
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom Section: Interactive Token Workload & Monthly Savings Calculator */}
-      <div className="glass-panel" style={{ padding: '1.75rem' }}>
-        <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>
-          Interactive Developer Savings Estimator
-        </h3>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: '1.5rem' }}>
-          Drag the slider to set your estimated monthly token workload (coding + prompts) to see how much you save by using ModelPulse AI's free model router.
+      {/* Free tier breakdown.
+          A responsive tile grid rather than one 18-row column — at 1130px this is
+          four columns of compact tiles, so the whole list is scannable without
+          scrolling past a single narrow stack. */}
+      <div className="mp-card" style={{ marginBottom: 'var(--space-4)' }}>
+        <div className="mp-section__heading">
+          <Sparkles size={14} />
+          <span>Verified free tier allowances</span>
+        </div>
+
+        <div className="mp-quota-tiers">
+          {providerFreeTiers.map(({ provider, modelCount, best }) => (
+            <div key={provider.id} className="mp-quota-tier">
+              <span className="mp-quota-tier__logo" aria-hidden="true">{provider.logo}</span>
+              <div className="mp-quota-tier__meta">
+                <div className="mp-quota-tier__name" title={provider.name}>{provider.name}</div>
+                <div className="mp-quota-tier__count">
+                  {modelCount} model{modelCount === 1 ? '' : 's'} tracked
+                </div>
+              </div>
+              {best ? (
+                <span className={`mp-pill mp-pill--sm mp-pill--${FREE_BADGE_CLASS[best.freeTierType]}`}>
+                  {best.freeTierType}
+                </span>
+              ) : (
+                <span className="mp-pill mp-pill--sm mp-pill--freemium">Paid only</span>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Savings estimator */}
+      <div className="mp-card">
+        <div className="mp-section__heading">
+          <span>Interactive developer savings estimator</span>
+        </div>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)', marginBottom: 'var(--space-4)' }}>
+          Drag the slider to set your estimated monthly token workload (coding + prompts) and see how much you save by using
+          the ModelPulse free model router.
         </p>
 
-        {/* Sliders */}
-        <div style={{ marginBottom: '2rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#fff' }}>
-              Estimated Monthly Usage:
+        <div style={{ marginBottom: 'var(--space-5)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 'var(--space-2)' }}>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>
+              Estimated monthly usage
             </span>
-            <span style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--brand-cyan)' }}>
-              {monthlyTokensMillions} Million Tokens / Month
+            <span className="mp-metric__value mp-metric__value--ok">
+              {monthlyTokensMillions}M tokens / month
             </span>
           </div>
-
           <input
             type="range"
+            className="mp-range"
             min={1}
             max={50}
             step={1}
             value={monthlyTokensMillions}
             onChange={(e) => setMonthlyTokensMillions(Number(e.target.value))}
-            style={{
-              width: '100%',
-              height: '8px',
-              borderRadius: '4px',
-              background: 'rgba(255, 255, 255, 0.1)',
-              outline: 'none',
-              accentColor: 'var(--brand-cyan)',
-              cursor: 'pointer'
-            }}
+            aria-label="Monthly token workload in millions"
           />
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
-            <span>1M (Light hobbyist)</span>
-            <span>10M (Daily engineer)</span>
-            <span>25M (Active team)</span>
-            <span>50M+ (Heavy automation)</span>
+          <div className="mp-estimator-scale">
+            <span>1M (light hobbyist)</span>
+            <span>10M (daily engineer)</span>
+            <span>25M (active team)</span>
+            <span>50M+ (heavy automation)</span>
           </div>
         </div>
 
-        {/* Results Comparison Grid */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-          gap: '1rem'
-        }}>
-          {/* OpenAI GPT-4o Cost */}
-          <div className="glass-panel" style={{ padding: '1.25rem', background: 'rgba(255, 255, 255, 0.03)' }}>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-              Proprietary API Cost (GPT-4o)
+        {/* Results */}
+        <div className="mp-estimator-results">
+          <div className="mp-card">
+            <div className="mp-metric__label">Proprietary API (GPT-4o)</div>
+            <div className="mp-metric__value mp-metric__value--err">
+              ${gpt4oCost.toFixed(2)}<span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-tertiary)' }}> / mo</span>
             </div>
-            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#f87171', margin: '0.35rem 0' }}>
-              ${gpt4oCost.toFixed(2)} <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>/mo</span>
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+            <div className="mp-metric__label" style={{ marginTop: 'var(--space-1)' }}>
               Based on $2.50 / $10.00 standard rate
             </div>
           </div>
 
-          {/* Anthropic Claude 3.5 Sonnet Cost */}
-          <div className="glass-panel" style={{ padding: '1.25rem', background: 'rgba(255, 255, 255, 0.03)' }}>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-              Proprietary API Cost (Claude 3.5)
+          <div className="mp-card">
+            <div className="mp-metric__label">Proprietary API (Claude 3.5)</div>
+            <div className="mp-metric__value mp-metric__value--err">
+              ${claudeCost.toFixed(2)}<span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-tertiary)' }}> / mo</span>
             </div>
-            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#f87171', margin: '0.35rem 0' }}>
-              ${claudeCost.toFixed(2)} <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>/mo</span>
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+            <div className="mp-metric__label" style={{ marginTop: 'var(--space-1)' }}>
               Based on $3.00 / $15.00 standard rate
             </div>
           </div>
 
-          {/* ModelPulse Free Tier Router Cost */}
-          <div className="glass-panel" style={{ padding: '1.25rem', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.4)' }}>
-            <div style={{ fontSize: '0.75rem', color: '#34d399', textTransform: 'uppercase', fontWeight: 700 }}>
-              ModelPulse Free Router Cost
+          <div className="mp-card" style={{ borderColor: 'var(--status-operational-border)' }}>
+            <div className="mp-metric__label" style={{ color: 'var(--status-operational)' }}>
+              ModelPulse free router
             </div>
-            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#34d399', margin: '0.35rem 0' }}>
-              $0.00 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>/mo</span>
+            <div className="mp-metric__value mp-metric__value--ok">
+              $0.00<span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-tertiary)' }}> / mo</span>
             </div>
-            <div style={{ fontSize: '0.75rem', color: '#34d399' }}>
-              100% Free via NIM, Groq &amp; Gemini quotas
+            <div className="mp-metric__label" style={{ marginTop: 'var(--space-1)' }}>
+              100% free via NIM, Groq &amp; Gemini quotas
             </div>
           </div>
 
-          {/* Total Annual Savings */}
-          <div className="glass-panel" style={{ padding: '1.25rem', background: 'linear-gradient(135deg, rgba(0, 242, 254, 0.15) 0%, rgba(118, 185, 0, 0.15) 100%)', border: '1px solid rgba(0, 242, 254, 0.4)' }}>
-            <div style={{ fontSize: '0.75rem', color: 'var(--brand-cyan)', textTransform: 'uppercase', fontWeight: 700 }}>
-              Your Annual Savings
+          <div className="mp-card" style={{ borderColor: 'var(--accent-blue-border)' }}>
+            <div className="mp-metric__label" style={{ color: 'var(--accent-blue)' }}>
+              Your annual savings
             </div>
-            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#fff', margin: '0.35rem 0' }}>
-              +${(totalSaved * 12).toFixed(2)} <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>/yr</span>
+            <div className="mp-metric__value" style={{ color: 'var(--accent-blue)' }}>
+              +${(totalSaved * 12).toFixed(2)}<span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-tertiary)' }}> / yr</span>
             </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--brand-cyan)' }}>
+            <div className="mp-metric__label" style={{ marginTop: 'var(--space-1)' }}>
               Saved in API inference costs
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 };

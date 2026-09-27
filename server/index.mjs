@@ -1,0 +1,125 @@
+/**
+ * Standalone server: the built app plus the local measurement service, on one origin.
+ *
+ * `npm run dev` gets the same API through Vite middleware, but that only helps while developing.
+ * This is the entry point for actually *using* the dashboard: it serves `dist/` and the `/api/*`
+ * routes together, so the page and the service share an origin and the browser needs no CORS
+ * exception to talk to it.
+ *
+ * Bound to 127.0.0.1 only. The service spends API credit on request, so it must not be reachable
+ * from the network.
+ */
+import { createServer } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { extname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { handleApiRequest } from './api.mjs';
+import { loadDotEnv } from './env.mjs';
+import { providersWithEnvKeys } from './providerKeys.mjs';
+
+const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const DIST_DIR = join(ROOT, 'dist');
+const HOST = '127.0.0.1';
+const PORT = Number(process.env.PORT ?? 4173);
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+  '.map': 'application/json; charset=utf-8'
+};
+
+/**
+ * Resolve a request path inside `dist`, refusing anything that escapes it.
+ *
+ * `normalize` collapses `..` before the prefix check, so `/../../etc/passwd` cannot walk out of
+ * the served directory.
+ */
+function resolveStaticPath(urlPath) {
+  const decoded = decodeURIComponent(urlPath.split('?')[0]);
+  const safe = normalize(decoded).replace(/^(\.\.[/\\])+/, '');
+  return join(DIST_DIR, safe);
+}
+
+async function sendFile(res, filePath) {
+  const body = await readFile(filePath);
+  res.writeHead(200, {
+    'content-type': MIME_TYPES[extname(filePath).toLowerCase()] ?? 'application/octet-stream',
+    'content-length': body.length
+  });
+  res.end(body);
+}
+
+async function serveStatic(req, res) {
+  const requested = resolveStaticPath(req.url ?? '/');
+
+  try {
+    const info = await stat(requested);
+    if (info.isFile()) {
+      await sendFile(res, requested);
+      return;
+    }
+  } catch {
+    // Fall through to the SPA entry point below.
+  }
+
+  // Single-page app: any unmatched path renders the app shell.
+  try {
+    await sendFile(res, join(DIST_DIR, 'index.html'));
+  } catch {
+    res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end('dist/index.html is missing — run `npm run build` first.');
+  }
+}
+
+async function main() {
+  loadDotEnv(ROOT);
+
+  try {
+    await stat(join(DIST_DIR, 'index.html'));
+  } catch {
+    console.error('[modelpulse] No build found in dist/. Run `npm run build` first.');
+    process.exitCode = 1;
+    return;
+  }
+
+  const server = createServer(async (req, res) => {
+    try {
+      const handled = await handleApiRequest(req, res);
+      if (handled) return;
+      await serveStatic(req, res);
+    } catch (err) {
+      console.error('[modelpulse] Unhandled request error:', err);
+      if (!res.headersSent) {
+        res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
+      }
+      res.end(JSON.stringify({ ok: false, reason: 'Internal server error.' }));
+    }
+  });
+
+  server.listen(PORT, HOST, () => {
+    const envKeys = providersWithEnvKeys();
+    console.log(`\n  ModelPulse AI — app + measurement service`);
+    console.log(`  ➜  http://${HOST}:${PORT}/\n`);
+    console.log(
+      envKeys.length > 0
+        ? `  .env keys detected for: ${envKeys.join(', ')}`
+        : '  No keys in .env — add them under "API Keys & Config" in the app, or create a .env file.'
+    );
+    console.log('');
+  });
+}
+
+main();

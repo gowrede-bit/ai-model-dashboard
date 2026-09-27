@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import type { AIModel, PlaygroundExecution } from '../types/model';
 import { runPlaygroundExecution } from '../services/apiProber';
+import { MetricValue } from './MetricValue';
+import { throughputOf, ttftOf } from '../services/metricSelectors';
 
 interface LivePlaygroundProps {
   models: AIModel[];
@@ -35,9 +37,9 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
   models,
   onOpenModelDetail
 }) => {
-  // Default selected models: Ox Alpha (failing), NVIDIA NIM Llama 3.3, Groq DeepSeek-R1, Gemini 2.0 Flash
+  // Default selected models: Qwen 2.5 Coder, NVIDIA NIM Llama 3.3, Groq DeepSeek-R1, Gemini 2.0 Flash
   const [selectedModelIds, setSelectedModelIds] = useState<string[]>([
-    'ox-alpha-free',
+    'qwen-2.5-coder-32b',
     'llama-3.3-70b-nim',
     'groq-deepseek-r1-70b',
     'gemini-2.0-flash-free'
@@ -71,7 +73,9 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
         totalTimeMs: 0,
         tokensPerSec: 0,
         tokenCount: 0,
-        cost: 0
+        cost: 0,
+        // Resolved on the first streamed chunk, once we know whether a key was used
+        simulated: false
       };
     });
     setExecutions(initialExecs);
@@ -111,111 +115,86 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
   };
 
   return (
-    <section>
-      {/* Header Info */}
-      <div className="glass-panel" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '0.75rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <Cpu size={22} color="var(--brand-cyan)" />
-            <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#fff' }}>
-              Multi-Model Playground &amp; Latency Benchmark
-            </h2>
-          </div>
-
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-            {PRESET_PROMPTS.map((p, idx) => (
-              <button
-                key={idx}
-                onClick={() => setPrompt(p.text)}
-                style={{
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 'var(--radius-sm)',
-                  color: 'var(--text-primary)',
-                  padding: '0.35rem 0.65rem',
-                  fontSize: '0.775rem',
-                  cursor: 'pointer',
-                  fontWeight: 600
-                }}
-              >
-                {p.title}
-              </button>
-            ))}
-          </div>
+    <div>
+      {/* Page header */}
+      <div className="mp-toolbar">
+        <div className="mp-toolbar__heading">
+          <h2 className="mp-toolbar__title" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <Cpu size={18} color="var(--accent-blue)" />
+            Multi-Model Playground &amp; Latency Benchmark
+          </h2>
         </div>
+      </div>
+      <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)', marginBottom: 'var(--space-4)' }}>
+        Run the same prompt side-by-side to compare measured time-to-first-token, streaming throughput and cost.
+        Real measurements require an API key for each provider — add them under <em>API Keys</em>. Without a key the
+        playground streams a local sample and labels the result as simulated.
+      </p>
 
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1rem' }}>
-          Execute benchmark prompts side-by-side across NVIDIA NIM, Groq, Google AI Studio, and DeepSeek to compare real-time Time-To-First-Token (TTFT), token streaming speed, uptime, and free cost.
-        </p>
-
-        {/* Prompt Input Box */}
-        <div style={{ marginBottom: '1rem' }}>
-          <textarea
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            rows={3}
-            placeholder="Type a benchmark coding or reasoning prompt..."
-            style={{
-              width: '100%',
-              padding: '0.85rem 1rem',
-              background: 'rgba(0, 0, 0, 0.45)',
-              border: '1px solid var(--border-medium)',
-              borderRadius: 'var(--radius-md)',
-              color: 'var(--text-primary)',
-              fontSize: '0.9rem',
-              fontFamily: 'inherit',
-              outline: 'none',
-              resize: 'vertical'
-            }}
-          />
-        </div>
-
-        {/* Action Controls & Model Adders */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+      {/* Prompt + actions */}
+      <div className="mp-card" style={{ marginBottom: 'var(--space-4)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap', marginBottom: 'var(--space-3)' }}>
+          <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+            Presets
+          </span>
+          {PRESET_PROMPTS.map((p, idx) => (
             <button
+              key={idx}
+              type="button"
+              onClick={() => setPrompt(p.text)}
+              className="mp-pill mp-pill--sm"
+              style={{ cursor: 'pointer', background: 'var(--bg-surface-2)' }}
+            >
+              {p.title}
+            </button>
+          ))}
+        </div>
+
+        <textarea
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+          rows={3}
+          placeholder="Type a benchmark coding or reasoning prompt…"
+          className="mp-textarea"
+        />
+
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-3)', marginTop: 'var(--space-3)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <button
+              type="button"
               onClick={handleRunAll}
               disabled={isRunning || !prompt.trim()}
-              className="btn-primary"
-              style={{ padding: '0.65rem 1.4rem' }}
+              className="mp-btn mp-btn--primary"
             >
-              <Play size={16} fill="#000" />
-              {isRunning ? 'Benchmarking Models...' : 'Run Benchmark All'}
+              <Play size={14} />
+              {isRunning ? 'Running…' : 'Run All Models'}
             </button>
 
             <button
+              type="button"
               onClick={handleReset}
               disabled={isRunning || Object.keys(executions).length === 0}
-              className="btn-secondary"
+              className="mp-btn"
             >
-              <RotateCcw size={15} />
+              <RotateCcw size={14} />
               Reset Outputs
             </button>
           </div>
 
-          {/* Model picker dropdown to add up to 4 models */}
           {selectedModelIds.length < 4 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Add model to compare:</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+              <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)' }}>Add model:</span>
               <select
+                className="mp-rail-select mp-rail-select--auto"
                 onChange={(e) => {
                   if (e.target.value) {
                     handleAddModel(e.target.value);
                     e.target.value = '';
                   }
                 }}
-                style={{
-                  background: '#162035',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 'var(--radius-sm)',
-                  color: 'var(--text-primary)',
-                  padding: '0.35rem 0.65rem',
-                  fontSize: '0.8rem',
-                  outline: 'none',
-                  cursor: 'pointer'
-                }}
+                aria-label="Add model to benchmark"
               >
-                <option value="">+ Choose Model...</option>
+                <option value="">+ Choose model…</option>
                 {models
                   .filter((m) => !selectedModelIds.includes(m.id))
                   .map((m) => (
@@ -229,14 +208,14 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
         </div>
       </div>
 
-      {/* Side-by-Side Model Comparison Grid */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: `repeat(${selectedModelIds.length}, minmax(280px, 1fr))`,
-        gap: '1.25rem',
-        overflowX: 'auto',
-        paddingBottom: '1rem'
-      }}>
+      {/* Side-by-side comparison grid.
+          Scrolls horizontally rather than squashing the tiles: four 260px columns need
+          1040px, which a tablet viewport does not have. Squashing would also break the
+          row alignment that makes the tiles comparable in the first place. */}
+      <div
+        className="mp-pg-grid"
+        style={{ gridTemplateColumns: `repeat(${selectedModelIds.length}, minmax(260px, 1fr))` }}
+      >
         {selectedModelIds.map((modelId) => {
           const model = models.find((m) => m.id === modelId);
           if (!model) return null;
@@ -246,188 +225,167 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
           return (
             <div
               key={modelId}
-              className="glass-panel"
+              className="mp-pg-tile"
               style={{
-                display: 'flex',
-                flexDirection: 'column',
-                height: '580px',
-                borderTop: `4px solid ${model.status === 'down' ? '#ef4444' : model.providerBadgeColor}`,
-                overflow: 'hidden'
+                borderTop: `3px solid ${model.status === 'down' ? 'var(--status-down)' : model.providerBadgeColor}`
               }}
             >
               {/* Card Header */}
-              <div style={{
-                padding: '1rem',
-                borderBottom: '1px solid var(--border-subtle)',
-                background: 'rgba(0, 0, 0, 0.25)'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-                  <span style={{ fontSize: '0.725rem', fontWeight: 700, color: model.providerBadgeColor }}>
+              <div className="mp-pg-tile__head">
+                <div className="mp-pg-tile__ident">
+                  <div
+                    className="mp-pg-tile__provider"
+                    style={{ color: model.providerBadgeColor }}
+                    title={model.providerName}
+                  >
                     {model.providerName}
-                  </span>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                    <span className="free-badge free-100" style={{ fontSize: '0.675rem' }}>
-                      {model.freeTierType}
-                    </span>
-                    {selectedModelIds.length > 1 && (
-                      <button
-                        onClick={() => handleRemoveModel(modelId)}
-                        title="Remove model from benchmark"
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: 'var(--text-muted)',
-                          cursor: 'pointer',
-                          padding: '2px'
-                        }}
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    )}
                   </div>
+                  <h4 className="mp-pg-tile__name" title={model.shortName}>
+                    {model.shortName}
+                  </h4>
                 </div>
 
-                <h4 style={{ fontSize: '0.975rem', fontWeight: 700, color: '#fff' }}>
-                  {model.shortName}
-                </h4>
-
-                {/* Status indicator row */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.35rem', fontSize: '0.725rem' }}>
-                  <span className={`status-dot ${model.status} ${model.status === 'down' ? 'pulse-down' : 'pulse-operational'}`} />
-                  <span style={{ color: model.status === 'down' ? '#f87171' : 'var(--text-secondary)', textTransform: 'capitalize' }}>
-                    {model.status.replace('_', ' ')}
-                  </span>
-                  <span>•</span>
-                  <span style={{ color: 'var(--text-muted)' }}>{model.rateLimits.rpm ? `${model.rateLimits.rpm} RPM` : 'Free Tier'}</span>
+                <div className="mp-pg-tile__badges">
+                  <span className="mp-pill mp-pill--sm mp-pill--free-100">{model.freeTierType}</span>
+                  {selectedModelIds.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveModel(modelId)}
+                      title="Remove model"
+                      className="mp-btn mp-btn--ghost mp-btn--icon"
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  )}
                 </div>
               </div>
 
-              {/* Real-time Telemetry Bar */}
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
-                gap: '0.25rem',
-                padding: '0.5rem 0.75rem',
-                background: 'rgba(0, 0, 0, 0.4)',
-                borderBottom: '1px solid var(--border-subtle)',
-                fontSize: '0.725rem',
-                textAlign: 'center'
-              }}>
+              {/* Telemetry bar */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, 1fr)',
+                  gap: 'var(--space-2)',
+                  padding: 'var(--space-2) var(--space-4)',
+                  background: 'var(--bg-canvas-alt)',
+                  borderBottom: '1px solid var(--border-divider)',
+                  fontSize: 'var(--fs-xs)',
+                  textAlign: 'center'
+                }}
+              >
                 <div>
-                  <div style={{ color: 'var(--text-muted)' }}>TTFT Latency</div>
-                  <div style={{ fontWeight: 700, color: '#fff' }}>
-                    {exec?.ttftMs ? `${exec.ttftMs}ms` : model.metrics.ttftMs + 'ms'}
+                  <div style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>TTFT</div>
+                  <div className="mp-metric__value" style={{ fontSize: 'var(--fs-sm)' }}>
+                    {exec && !exec.simulated && exec.ttftMs
+                      ? <span>{exec.ttftMs}ms</span>
+                      : <MetricValue metric={ttftOf(model)} unit="ms" />}
                   </div>
                 </div>
-
                 <div>
-                  <div style={{ color: 'var(--text-muted)' }}>Speed</div>
-                  <div style={{ fontWeight: 700, color: '#34d399' }}>
-                    {exec?.tokensPerSec ? `${exec.tokensPerSec} t/s` : `${model.metrics.tokensPerSec} t/s`}
+                  <div style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Throughput</div>
+                  <div className="mp-metric__value mp-metric__value--ok" style={{ fontSize: 'var(--fs-sm)' }}>
+                    {exec && !exec.simulated && exec.tokensPerSec
+                      ? <span>{exec.tokensPerSec} t/s</span>
+                      : <MetricValue metric={throughputOf(model)} unit=" t/s" />}
                   </div>
                 </div>
-
                 <div>
-                  <div style={{ color: 'var(--text-muted)' }}>Cost</div>
-                  <div style={{ fontWeight: 700, color: '#60a5fa' }}>
-                    $0.00 (Free)
+                  <div style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Cost</div>
+                  <div className="mp-metric__value" style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-link)' }}>
+                    {exec && !exec.simulated ? `$${(exec.cost ?? 0).toFixed(4)}` : '—'}
                   </div>
                 </div>
               </div>
 
-              {/* Streaming Output / Response Area */}
-              <div style={{
-                flex: 1,
-                padding: '1rem',
-                overflowY: 'auto',
-                fontSize: '0.85rem',
-                lineHeight: 1.55,
-                background: '#090d16'
-              }}>
+              {/* Streaming output */}
+              <div className="mp-pg-tile__body" style={{ background: 'var(--bg-canvas)', minHeight: 200 }}>
                 {exec?.status === 'running' && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--brand-cyan)', marginBottom: '0.75rem', fontSize: '0.8rem' }}>
-                    <Zap size={14} className="pulse-operational" />
-                    <span>Streaming response tokens ({exec.tokensPerSec || model.metrics.tokensPerSec} t/s)...</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: 'var(--accent-blue)', marginBottom: 'var(--space-3)', fontSize: 'var(--fs-xs)' }}>
+                    <Zap size={12} />
+                    <span>
+                      {exec.simulated
+                        ? 'Streaming locally generated sample text…'
+                        : `Streaming response tokens (${exec.tokensPerSec} t/s)…`}
+                    </span>
+                  </div>
+                )}
+
+                {exec?.simulated && (
+                  <div className="mp-callout mp-callout--warn" style={{ marginBottom: 'var(--space-3)' }}>
+                    <span className="mp-callout__icon"><Zap size={12} /></span>
+                    <div>
+                      <strong>Simulated output.</strong> No API key is configured for {model.providerName}, so this text was
+                      generated locally. The timings shown describe this playback, not the model.
+                    </div>
                   </div>
                 )}
 
                 {exec?.status === 'failed' && (
-                  <div style={{
-                    background: 'rgba(239, 68, 68, 0.15)',
-                    border: '1px solid rgba(239, 68, 68, 0.4)',
-                    borderRadius: 'var(--radius-sm)',
-                    padding: '0.75rem',
-                    color: '#f87171',
-                    fontSize: '0.8rem',
-                    fontFamily: 'monospace'
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 700, marginBottom: '0.3rem' }}>
-                      <AlertOctagon size={14} />
-                      HTTP {exec.httpStatus || 503} Upstream Error
+                  <div className="mp-callout mp-callout--err">
+                    <span className="mp-callout__icon"><AlertOctagon size={14} /></span>
+                    <div>
+                      <strong>HTTP {exec.httpStatus || 503} upstream error</strong>
+                      <div style={{ marginTop: 'var(--space-1)' }}>{exec.errorMessage}</div>
                     </div>
-                    {exec.errorMessage}
                   </div>
                 )}
 
                 {exec?.response && (
-                  <pre style={{
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontSize: '0.8rem',
-                    whiteSpace: 'pre-wrap',
-                    color: '#e2e8f0'
-                  }}>
+                  <pre style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: 'var(--fs-mono)', color: 'var(--text-primary)' }}>
                     {exec.response}
                   </pre>
                 )}
 
                 {!exec && (
-                  <div style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    height: '100%',
-                    color: 'var(--text-muted)',
-                    textAlign: 'center',
-                    fontSize: '0.825rem'
-                  }}>
-                    <Terminal size={24} style={{ marginBottom: '0.5rem', opacity: 0.4 }} />
-                    Ready for prompt execution. Click "Run Benchmark All" to stream tokens.
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      height: '100%',
+                      minHeight: 160,
+                      color: 'var(--text-tertiary)',
+                      textAlign: 'center',
+                      fontSize: 'var(--fs-xs)',
+                      gap: 'var(--space-2)'
+                    }}
+                  >
+                    <Terminal size={20} style={{ opacity: 0.5 }} />
+                    <span>Ready for prompt execution.</span>
+                    <span>Click <strong>Run All Models</strong> to stream tokens.</span>
                   </div>
                 )}
               </div>
 
-              {/* Card Footer */}
-              <div style={{
-                padding: '0.6rem 1rem',
-                borderTop: '1px solid var(--border-subtle)',
-                background: 'rgba(0, 0, 0, 0.25)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                fontSize: '0.75rem'
-              }}>
-                <span style={{ color: 'var(--text-muted)' }}>
+              {/* Card footer */}
+              <div
+                style={{
+                  padding: 'var(--space-2) var(--space-4)',
+                  borderTop: '1px solid var(--border-divider)',
+                  background: 'var(--bg-canvas-alt)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  fontSize: 'var(--fs-xs)'
+                }}
+              >
+                <span style={{ color: 'var(--text-tertiary)' }}>
                   {exec?.tokenCount ? `${exec.tokenCount} tokens generated` : 'Standby'}
                 </span>
                 <button
+                  type="button"
                   onClick={() => onOpenModelDetail(model.id)}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    color: 'var(--brand-cyan)',
-                    fontWeight: 600,
-                    cursor: 'pointer'
-                  }}
+                  className="mp-btn mp-btn--ghost mp-btn--sm"
+                  style={{ color: 'var(--accent-blue)' }}
                 >
-                  Model Specs →
+                  Model specs →
                 </button>
               </div>
             </div>
           );
         })}
       </div>
-    </section>
+    </div>
   );
 };

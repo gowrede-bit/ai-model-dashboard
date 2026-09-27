@@ -18,12 +18,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · 99.9% Uptime SLA',
     metrics: {
-      latencyMs: 380,
-      ttftMs: 270,
-      tokensPerSec: 75,
-      uptime24h: 99.9,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: false,
@@ -39,6 +41,8 @@ export const MODELS_DATA: AIModel[] = [
     bestFor: ['Full repo coding', 'Agentic tool use', 'Complex debugging', 'System architecture'],
     recommendedFallbacks: ['nemo-3-ultra', 'gemini-2.0-flash-free', 'groq-llama-3.3-70b'],
     endpointUrl: 'https://api.anthropic.com/v1/messages',
+    // Anthropic wants its own alias, not our short name — sending "claude-3-5-sonnet" is rejected.
+    upstreamModelId: 'claude-3-5-sonnet-latest',
     apiFormat: 'anthropic',
     tags: ['Anthropic', 'Claude 3.5', 'Industry Benchmark', '200k Context'],
     openCodeCompatible: true,
@@ -61,12 +65,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Low latency',
     metrics: {
-      latencyMs: 160,
-      ttftMs: 110,
-      tokensPerSec: 130,
-      uptime24h: 100,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: false,
@@ -81,6 +87,7 @@ export const MODELS_DATA: AIModel[] = [
     bestFor: ['Fast inline completions', 'Sub-second chat', 'High volume pipelines'],
     recommendedFallbacks: ['gemini-2.0-flash-free', 'groq-llama-3.3-70b'],
     endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-3-5-haiku-latest',
     apiFormat: 'anthropic',
     tags: ['Anthropic', 'Haiku', 'Fast'],
     openCodeCompatible: true,
@@ -104,12 +111,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Global CDN active',
     metrics: {
-      latencyMs: 320,
-      ttftMs: 220,
-      tokensPerSec: 88,
-      uptime24h: 99.8,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 100, 99, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 99, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: false,
@@ -146,12 +155,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · High throughput',
     metrics: {
-      latencyMs: 150,
-      ttftMs: 105,
-      tokensPerSec: 120,
-      uptime24h: 100,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: false,
@@ -164,7 +175,7 @@ export const MODELS_DATA: AIModel[] = [
       tpm: 2000000
     },
     bestFor: ['Lightweight classification', 'Chatbots', 'Summarization'],
-    recommendedFallbacks: ['gemini-2.0-flash-free', 'groq-gemma-2-9b'],
+    recommendedFallbacks: ['gemini-2.0-flash-free', 'groq-llama-3.3-70b'],
     endpointUrl: 'https://api.openai.com/v1/chat/completions',
     apiFormat: 'openai',
     tags: ['OpenAI', 'Mini', 'Cheap'],
@@ -187,12 +198,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Compute-heavy reasoning active',
     metrics: {
-      latencyMs: 3200,
-      ttftMs: 2400,
-      tokensPerSec: 35,
-      uptime24h: 99.5,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 99, 100, 100, 98, 100, 100, 100, 99, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 99, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: false,
@@ -230,12 +243,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Hardware accelerated (NVIDIA H100 SXM5 cluster)',
     metrics: {
-      latencyMs: 290,
-      ttftMs: 210,
-      tokensPerSec: 78,
-      uptime24h: 99.9,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 100, 100, 99, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 99, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -274,12 +289,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · TensorRT-LLM optimized',
     metrics: {
-      latencyMs: 240,
-      ttftMs: 180,
-      tokensPerSec: 85,
-      uptime24h: 99.8,
-      lastChecked: '2m ago',
-      sparklineHistory: [100, 99, 100, 100, 100, 98, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -317,12 +334,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'degraded',
     statusMessage: 'High Demand · Queue wait times ~4s during peak hours',
     metrics: {
-      latencyMs: 1850,
-      ttftMs: 1400,
-      tokensPerSec: 42,
-      uptime24h: 96.5,
-      lastChecked: '1m ago',
-      sparklineHistory: [98, 97, 95, 96, 92, 90, 88, 92, 95, 97, 96, 94, 95, 98, 97, 95, 94, 96, 97, 95, 93, 95, 96, 95]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -359,12 +378,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Multi-node NVLink cluster',
     metrics: {
-      latencyMs: 750,
-      ttftMs: 540,
-      tokensPerSec: 38,
-      uptime24h: 99.7,
-      lastChecked: '5m ago',
-      sparklineHistory: [100, 100, 99, 100, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 99, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -403,12 +424,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · High throughput (15 RPM / 1,500 RPD free)',
     metrics: {
-      latencyMs: 190,
-      ttftMs: 140,
-      tokensPerSec: 110,
-      uptime24h: 99.9,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -447,12 +470,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Chain-of-thought visible',
     metrics: {
-      latencyMs: 340,
-      ttftMs: 260,
-      tokensPerSec: 75,
-      uptime24h: 99.7,
-      lastChecked: '2m ago',
-      sparklineHistory: [100, 100, 99, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -489,12 +514,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · 2M context active',
     metrics: {
-      latencyMs: 580,
-      ttftMs: 420,
-      tokensPerSec: 60,
-      uptime24h: 99.8,
-      lastChecked: '4m ago',
-      sparklineHistory: [100, 100, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -533,12 +560,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · ~285 tokens/sec speed',
     metrics: {
-      latencyMs: 110,
-      ttftMs: 65,
-      tokensPerSec: 285,
-      uptime24h: 99.9,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -575,12 +604,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · ~260 tokens/sec reasoning stream',
     metrics: {
-      latencyMs: 125,
-      ttftMs: 80,
-      tokensPerSec: 260,
-      uptime24h: 99.8,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 100, 99, 100, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -619,12 +650,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · High coding precision',
     metrics: {
-      latencyMs: 280,
-      ttftMs: 210,
-      tokensPerSec: 72,
-      uptime24h: 99.6,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 99, 100, 100, 100, 99, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -661,12 +694,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Chain-of-thought enabled',
     metrics: {
-      latencyMs: 820,
-      ttftMs: 620,
-      tokensPerSec: 54,
-      uptime24h: 99.2,
-      lastChecked: '3m ago',
-      sparklineHistory: [99, 100, 98, 99, 100, 99, 98, 100, 99, 100, 98, 99, 100, 99, 98, 100, 99, 100, 98, 99, 100, 99, 98, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -704,12 +739,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Dedicated code router',
     metrics: {
-      latencyMs: 210,
-      ttftMs: 150,
-      tokensPerSec: 92,
-      uptime24h: 99.8,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 100, 100, 99, 100, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 99, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -746,12 +783,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Enterprise cluster',
     metrics: {
-      latencyMs: 390,
-      ttftMs: 290,
-      tokensPerSec: 68,
-      uptime24h: 99.9,
-      lastChecked: '4m ago',
-      sparklineHistory: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: false,
@@ -789,12 +828,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'degraded',
     statusMessage: 'Degraded · Intermittent 503 during peak Asia/Europe hours',
     metrics: {
-      latencyMs: 920,
-      ttftMs: 650,
-      tokensPerSec: 55,
-      uptime24h: 93.4,
-      lastChecked: 'Just now',
-      sparklineHistory: [96, 94, 92, 90, 88, 85, 90, 92, 95, 94, 92, 90, 88, 86, 88, 90, 92, 94, 93, 91, 90, 92, 94, 93]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -832,12 +873,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'degraded',
     statusMessage: 'High Server Traffic · Concurrency throttling',
     metrics: {
-      latencyMs: 1450,
-      ttftMs: 1100,
-      tokensPerSec: 40,
-      uptime24h: 92.8,
-      lastChecked: '2m ago',
-      sparklineHistory: [94, 92, 90, 88, 85, 82, 88, 90, 92, 94, 91, 88, 85, 89, 92, 94, 92, 89, 87, 91, 93, 90, 92, 91]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -875,12 +918,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Low latency',
     metrics: {
-      latencyMs: 310,
-      ttftMs: 230,
-      tokensPerSec: 82,
-      uptime24h: 99.7,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 100, 99, 100, 100, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -919,12 +964,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · 100% Free Unlimited API',
     metrics: {
-      latencyMs: 180,
-      ttftMs: 120,
-      tokensPerSec: 105,
-      uptime24h: 99.8,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 100, 99, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -963,12 +1010,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · High efficiency',
     metrics: {
-      latencyMs: 140,
-      ttftMs: 95,
-      tokensPerSec: 95,
-      uptime24h: 100,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -1005,12 +1054,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Live Web Grounding active',
     metrics: {
-      latencyMs: 650,
-      ttftMs: 480,
-      tokensPerSec: 48,
-      uptime24h: 99.8,
-      lastChecked: '5m ago',
-      sparklineHistory: [100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 100, 100, 99, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: false,
@@ -1048,12 +1099,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · AWS Global Infrastructure',
     metrics: {
-      latencyMs: 350,
-      ttftMs: 250,
-      tokensPerSec: 70,
-      uptime24h: 99.9,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: false,
@@ -1091,12 +1144,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Low hallucination index',
     metrics: {
-      latencyMs: 410,
-      ttftMs: 310,
-      tokensPerSec: 62,
-      uptime24h: 99.8,
-      lastChecked: ' Just now',
-      sparklineHistory: [100, 100, 99, 100, 100, 100, 100, 100, 100, 100, 99, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -1135,12 +1190,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Fast international CDN endpoints',
     metrics: {
-      latencyMs: 420,
-      ttftMs: 310,
-      tokensPerSec: 52,
-      uptime24h: 99.2,
-      lastChecked: 'Just now',
-      sparklineHistory: [99, 99, 100, 100, 98, 99, 100, 100, 99, 100, 99, 100, 98, 99, 100, 100, 99, 99, 100, 100, 99, 100, 99, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -1156,7 +1213,11 @@ export const MODELS_DATA: AIModel[] = [
     },
     bestFor: ['Large context summarization', 'Multilingual translation', 'Character dialogue', 'Creative writing'],
     recommendedFallbacks: ['gemini-2.0-flash-free', 'groq-llama-3.3-70b'],
-    endpointUrl: 'https://api.minimax.chat/v1/text/chatcompletion_v2',
+    // The old `api.minimax.chat/v1/text/chatcompletion_v2` path is not OpenAI-compatible: it
+    // answers a rejected key with HTTP 200 and an error object in the body, and does not allow
+    // browser calls. The international endpoint below is OpenAI-shaped and sends CORS headers.
+    endpointUrl: 'https://api.minimaxi.com/v1/chat/completions',
+    upstreamModelId: 'MiniMax-M3',
     apiFormat: 'openai',
     tags: ['MiniMax', '245k Context', 'Bilingual', 'MoE'],
     openCodeCompatible: true,
@@ -1178,12 +1239,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Needle-in-haystack 99.9%',
     metrics: {
-      latencyMs: 650,
-      ttftMs: 480,
-      tokensPerSec: 45,
-      uptime24h: 98.9,
-      lastChecked: '3m ago',
-      sparklineHistory: [98, 99, 100, 98, 97, 99, 100, 99, 98, 99, 100, 98, 99, 100, 99, 98, 99, 100, 99, 98, 99, 100, 99, 99]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -1198,7 +1261,9 @@ export const MODELS_DATA: AIModel[] = [
     },
     bestFor: ['Full repo analysis', 'Long documents', 'Legal & Financial analysis'],
     recommendedFallbacks: ['gemini-2.0-flash-free'],
-    endpointUrl: 'https://api.minimax.chat/v1/text/chatcompletion_v2',
+    // See the note on minimax-m3: the old China-domain path is not OpenAI-compatible.
+    endpointUrl: 'https://api.minimaxi.com/v1/chat/completions',
+    upstreamModelId: 'MiniMax-Text-01',
     apiFormat: 'openai',
     tags: ['MiniMax', '1M Context', 'Needle in Haystack'],
     openCodeCompatible: true,
@@ -1208,6 +1273,8 @@ export const MODELS_DATA: AIModel[] = [
   // ==================== OPENROUTER FREE TIER ====================
   {
     id: 'openrouter-deepseek-r1-free',
+    // The `:free` variant is the whole point of this entry — the base id would bill the account.
+    upstreamModelId: 'deepseek/deepseek-r1:free',
     name: 'OpenRouter: DeepSeek-R1 (Free Tier)',
     shortName: 'DeepSeek-R1:free',
     providerId: 'openrouter',
@@ -1222,12 +1289,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'rate_limited',
     statusMessage: 'Rate-Limited · High global traffic (429 frequent during peak)',
     metrics: {
-      latencyMs: 2100,
-      ttftMs: 1600,
-      tokensPerSec: 28,
-      uptime24h: 88.5,
-      lastChecked: '1m ago',
-      sparklineHistory: [92, 90, 88, 85, 80, 75, 80, 85, 88, 90, 85, 80, 78, 82, 85, 88, 90, 92, 88, 85, 82, 80, 85, 88]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -1250,6 +1319,7 @@ export const MODELS_DATA: AIModel[] = [
   },
   {
     id: 'openrouter-qwen-coder-free',
+    upstreamModelId: 'qwen/qwen-2.5-coder-32b-instruct:free',
     name: 'OpenRouter: Qwen 2.5 Coder 32B (Free Tier)',
     shortName: 'Qwen 2.5 Coder:free',
     providerId: 'openrouter',
@@ -1264,12 +1334,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Low rate limit',
     metrics: {
-      latencyMs: 380,
-      ttftMs: 290,
-      tokensPerSec: 58,
-      uptime24h: 97.2,
-      lastChecked: '2m ago',
-      sparklineHistory: [98, 98, 97, 96, 98, 99, 97, 98, 99, 98, 96, 97, 98, 99, 98, 97, 98, 99, 98, 97, 98, 99, 97, 98]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -1292,6 +1364,7 @@ export const MODELS_DATA: AIModel[] = [
   },
   {
     id: 'openrouter-llama-3.3-70b-free',
+    upstreamModelId: 'meta-llama/llama-3.3-70b-instruct:free',
     name: 'OpenRouter: Meta Llama 3.3 70B (Free Tier)',
     shortName: 'Llama 3.3 70B:free',
     providerId: 'openrouter',
@@ -1306,12 +1379,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Steady free tier throughput',
     metrics: {
-      latencyMs: 440,
-      ttftMs: 320,
-      tokensPerSec: 48,
-      uptime24h: 96.8,
-      lastChecked: '5m ago',
-      sparklineHistory: [98, 97, 96, 97, 98, 97, 95, 96, 97, 98, 97, 96, 97, 98, 97, 96, 97, 98, 97, 96, 97, 98, 97, 97]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -1350,12 +1425,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Dedicated throughput',
     metrics: {
-      latencyMs: 190,
-      ttftMs: 140,
-      tokensPerSec: 115,
-      uptime24h: 99.9,
-      lastChecked: 'Just now',
-      sparklineHistory: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -1394,12 +1471,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Local Machine (localhost:11434)',
     metrics: {
-      latencyMs: 80,
-      ttftMs: 50,
-      tokensPerSec: 62,
-      uptime24h: 100,
-      lastChecked: 'Local Device',
-      sparklineHistory: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,
@@ -1414,7 +1493,7 @@ export const MODELS_DATA: AIModel[] = [
       notes: 'No rate limits. Bound only by your local CPU/GPU.'
     },
     bestFor: ['Offline airplane coding', 'Sensitive private enterprise repos', 'Infinite local scripting'],
-    recommendedFallbacks: ['groq-llama-3.3-70b', 'ox-alpha-free'],
+    recommendedFallbacks: ['groq-llama-3.3-70b', 'qwen-2.5-coder-32b'],
     endpointUrl: 'http://localhost:11434/v1/chat/completions',
     apiFormat: 'openai',
     tags: ['Local', 'Ollama', 'Private', 'Offline', '100% Free Forever'],
@@ -1437,12 +1516,14 @@ export const MODELS_DATA: AIModel[] = [
     status: 'operational',
     statusMessage: 'Operational · Local GPU/NPU',
     metrics: {
-      latencyMs: 70,
-      ttftMs: 45,
-      tokensPerSec: 58,
-      uptime24h: 100,
-      lastChecked: 'Local Device',
-      sparklineHistory: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
     },
     pricing: {
       freeTier: true,

@@ -14,19 +14,42 @@ import type { AIModel, ProbeResult } from '../types/model';
 import { probeModelEndpoint } from '../services/apiProber';
 import { PROVIDERS } from '../data/providersData';
 import { LiveSparkline } from './LiveSparkline';
+import { MetricValue } from './MetricValue';
+import { latencyOf, throughputOf, ttftOf, rateLimitLabel, contextWindowLabel } from '../services/metricSelectors';
 
 interface ModelCardProps {
   model: AIModel;
+  /**
+   * How many catalogue models sit on this model's provider.
+   *
+   * The gateway probe targets the provider's endpoint, so every model on a provider shares one
+   * latency series. Surfacing the count is what keeps the repetition from reading as invented
+   * data — a card is not claiming a per-model measurement, and now it says so.
+   */
+  sharedSeriesCount: number;
+  /**
+   * The axis maximum shared by every card's gateway chart.
+   *
+   * A per-card axis would scale each chart to its own peak, so the same reading would sit at a
+   * different height on every card and a slow gateway could draw below a fast one. One shared
+   * axis makes vertical position comparable across the whole grid.
+   */
+  domainMax?: number;
   onInspect: (modelId: string) => void;
   onCopyConfig: (model: AIModel) => void;
   onFallbackClick: (modelId: string) => void;
+  /** Reports a manual probe so it can be merged into model state and the sparkline updated. */
+  onProbeResult: (modelId: string, result: ProbeResult) => void;
 }
 
 export const ModelCard: React.FC<ModelCardProps> = ({
   model,
+  sharedSeriesCount,
+  domainMax,
   onInspect,
   onCopyConfig,
-  onFallbackClick
+  onFallbackClick,
+  onProbeResult
 }) => {
   const [isProbing, setIsProbing] = useState<boolean>(false);
   const [probeResult, setProbeResult] = useState<ProbeResult | null>(null);
@@ -42,8 +65,12 @@ export const ModelCard: React.FC<ModelCardProps> = ({
     try {
       const result = await probeModelEndpoint(model);
       setProbeResult(result);
+      // Fold the reading into model state too, so it survives closing the card and feeds the
+      // sparkline rather than living only in this component.
+      onProbeResult(model.id, result);
     } catch {
-      // ignore
+      // probeModelEndpoint resolves with a failure result rather than throwing, so this is
+      // only reached on an unexpected error. Leave the previous state intact.
     } finally {
       setIsProbing(false);
     }
@@ -59,257 +86,284 @@ export const ModelCard: React.FC<ModelCardProps> = ({
   const getFreeBadgeClass = () => {
     switch (model.freeTierType) {
       case '100% Free':
-        return 'free-100';
+        return 'mp-pill--free-100';
       case 'Free Daily Quota':
-        return 'free-quota';
+        return 'mp-pill--free-quota';
       case 'Free Trial Credits':
-        return 'free-credits';
+        return 'mp-pill--free-credits';
       default:
-        return 'freemium';
+        return 'mp-pill--freemium';
     }
   };
 
+  const statusKind =
+    model.status === 'down' ? 'down'
+    : model.status === 'rate_limited' ? 'rate'
+    : model.status === 'degraded' ? 'degraded'
+    : model.metrics.probed ? 'live'
+    : 'unknown';
+
   return (
     <div
-      className="glass-panel"
+      className="mp-card mp-card--hover"
       onClick={() => onInspect(model.id)}
       style={{
-        padding: '1.25rem',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
         cursor: 'pointer',
         position: 'relative',
-        transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-        borderLeft: `4px solid ${model.status === 'down' ? '#ef4444' : model.providerBadgeColor}`
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'translateY(-3px)';
-        e.currentTarget.style.boxShadow = '0 12px 30px rgba(0, 0, 0, 0.5)';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.boxShadow = 'var(--shadow-md)';
+        borderLeft: `3px solid ${model.status === 'down' ? 'var(--status-down)' : model.providerBadgeColor}`,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'var(--space-3)'
       }}
     >
-      {/* Top Header Row: Provider Badge + Free Tier Badge */}
+      {/* Top row */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+        <a
+          href={provider?.website || officialSourceUrl}
+          target="_blank"
+          rel="noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          title={`Open official ${model.providerName} website`}
+          className="mp-pill"
+          style={{
+            color: model.providerBadgeColor,
+            borderColor: `${model.providerBadgeColor}55`,
+            background: `${model.providerBadgeColor}12`,
+            textDecoration: 'none'
+          }}
+        >
+          {model.providerName}
+          <ExternalLink size={10} />
+        </a>
+
+        <span className={`mp-pill ${getFreeBadgeClass()}`}>
+          <Sparkles size={11} />
+          {model.freeTierType}
+        </span>
+      </div>
+
+      {/* Title */}
       <div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-          <a
-            href={provider?.website || officialSourceUrl}
-            target="_blank"
-            rel="noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            title={`Open official ${model.providerName} website`}
-            style={{
-              fontSize: '0.75rem',
-              fontWeight: 700,
-              color: model.providerBadgeColor,
-              background: `${model.providerBadgeColor}15`,
-              border: `1px solid ${model.providerBadgeColor}30`,
-              padding: '0.2rem 0.6rem',
-              borderRadius: 'var(--radius-sm)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              textDecoration: 'none',
-              transition: 'all 0.15s ease'
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = `${model.providerBadgeColor}30`)}
-            onMouseLeave={(e) => (e.currentTarget.style.background = `${model.providerBadgeColor}15`)}
-          >
-            {model.providerName}
-            <ExternalLink size={10} />
-          </a>
-
-          <span className={`free-badge ${getFreeBadgeClass()}`}>
-            <Sparkles size={11} />
-            {model.freeTierType}
-          </span>
+        <h3 style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>
+          {model.name}
+        </h3>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)' }}>
+          <span>{model.categoryLabel}</span>
+          {model.parameterSize && (
+            <>
+              <span>·</span>
+              <span style={{ color: 'var(--text-secondary)' }}>{model.parameterSize}</span>
+            </>
+          )}
+          {model.openCodeCompatible && (
+            <>
+              <span>·</span>
+              <span style={{ color: 'var(--accent-blue)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <Terminal size={11} /> OpenCode Ready
+              </span>
+            </>
+          )}
         </div>
+      </div>
 
-        {/* Model Title & Category */}
-        <div style={{ marginBottom: '0.75rem' }}>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff', marginBottom: '0.2rem' }}>
-            {model.name}
-          </h3>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.775rem', color: 'var(--text-muted)' }}>
-            <span>{model.categoryLabel}</span>
-            {model.parameterSize && (
-              <>
-                <span>•</span>
-                <span style={{ color: 'var(--text-secondary)' }}>{model.parameterSize}</span>
-              </>
-            )}
-            {model.openCodeCompatible && (
-              <>
-                <span>•</span>
-                <span style={{ color: 'var(--brand-cyan)', display: 'inline-flex', alignItems: 'center', gap: '0.2rem' }}>
-                  <Terminal size={11} /> OpenCode Ready
-                </span>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Status Indicator & Sparkline */}
-        <div style={{
+      {/* Status + sparkline */}
+      <div
+        style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: 'rgba(0, 0, 0, 0.3)',
-          border: '1px solid var(--border-subtle)',
+          background: 'var(--bg-canvas-alt)',
+          border: '1px solid var(--border-default)',
           borderRadius: 'var(--radius-md)',
-          padding: '0.5rem 0.75rem',
-          marginBottom: '0.85rem'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <span className={`status-dot ${model.status} ${model.status === 'down' ? 'pulse-down' : model.status === 'operational' ? 'pulse-operational' : 'pulse-degraded'}`} />
-            <div>
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'capitalize', color: model.status === 'down' ? '#f87171' : '#fff' }}>
-                {model.status.replace('_', ' ')}
-              </div>
-              <div style={{ fontSize: '0.675rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <span>{model.metrics.latencyMs}ms RTT</span>
-                <span>•</span>
-                <a
-                  href={officialStatusUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  style={{ color: '#38bdf8', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.2rem' }}
-                  title="View official live status feed"
-                >
-                  Status <ExternalLink size={9} />
-                </a>
-              </div>
+          padding: 'var(--space-2) var(--space-3)',
+          gap: 'var(--space-3)'
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minWidth: 0, flex: 1 }}>
+          <span className={`mp-status-dot mp-status-dot--${statusKind}`} aria-hidden="true" />
+          <div style={{ minWidth: 0 }}>
+            <div
+              className={`mp-pill mp-pill--${statusKind === 'unknown' ? '' : statusKind === 'rate' ? 'rate-limited' : statusKind === 'live' ? 'operational' : statusKind}`}
+            >
+              {model.metrics.probed ? model.status.replace('_', ' ') : 'Not probed'}
             </div>
-          </div>
-
-          {/* Real-time Animated Sparkline */}
-          <div title="Real-time Live Network Telemetry Sparkline & Signal Beacon">
-            <LiveSparkline
-              data={model.metrics.sparklineHistory}
-              status={model.status}
-              width={125}
-              height={30}
-            />
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+              <span>
+                {model.metrics.probed ? 'Gateway RTT' : 'Gateway latency'}:{' '}
+                <MetricValue
+                  metric={latencyOf(model)}
+                  unit="ms"
+                  unavailableHint="No round trip measured — the last probe did not complete, so there is no latency to report"
+                />
+                {model.metrics.statusVerified && model.metrics.lastHttpCode !== null && (
+                  <span style={{ color: 'var(--text-tertiary)' }}> · HTTP {model.metrics.lastHttpCode}</span>
+                )}
+                {model.metrics.probed && sharedSeriesCount > 1 && (
+                  <span
+                    title={`This is ${model.providerName}'s gateway series, not a measurement of ${model.shortName}. All ${sharedSeriesCount} catalogue models on this provider share it, so their charts are identical by construction.`}
+                    style={{ color: 'var(--text-tertiary)', cursor: 'help' }}
+                  >
+                    {' '}· shared ×{sharedSeriesCount}
+                  </span>
+                )}
+              </span>
+              <span>·</span>
+              <a
+                href={officialStatusUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                style={{ color: 'var(--accent-blue)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                title="View official live status feed"
+              >
+                Status <ExternalLink size={9} />
+              </a>
+            </div>
           </div>
         </div>
 
-        {/* Outage Notice if Down */}
-        {model.status === 'down' && (
-          <div style={{
-            background: 'rgba(239, 68, 68, 0.15)',
-            border: '1px solid rgba(239, 68, 68, 0.35)',
-            borderRadius: 'var(--radius-sm)',
-            padding: '0.5rem 0.65rem',
-            marginBottom: '0.85rem',
-            fontSize: '0.75rem',
-            color: '#fca5a5'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 700, color: '#f87171', marginBottom: '0.2rem' }}>
-              <ShieldAlert size={13} />
-              Upstream Outage Detected
-            </div>
-            <div style={{ color: 'rgba(254, 202, 202, 0.9)', fontSize: '0.7rem' }}>
-              {model.statusMessage?.slice(0, 100)}...
+        <div
+          title={
+            sharedSeriesCount > 1
+              ? `${model.providerName}'s gateway round-trip time. The probe targets the provider gateway, so all ${sharedSeriesCount} ${model.providerName} models in the catalogue share this exact series — it is not a per-model measurement. Every card shares one y-axis, so the line's height is comparable across the grid.`
+              : `${model.providerName}'s gateway round-trip time, measured by this machine. Every card shares one y-axis, so the line's height is comparable across the grid.`
+          }
+        >
+          <LiveSparkline
+            data={model.metrics.rttHistory}
+            status={model.status}
+            width={125}
+            height={30}
+            domainMax={domainMax}
+            label="Provider gateway round trip"
+            unit="ms"
+            emptyLabel="awaiting probe"
+          />
+        </div>
+      </div>
+
+      {/* Outage notice */}
+      {model.status === 'down' && (
+        <div className="mp-callout mp-callout--err" style={{ padding: 'var(--space-3)' }}>
+          <span className="mp-callout__icon"><ShieldAlert size={14} /></span>
+          <div>
+            <strong>Upstream outage detected</strong>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', marginTop: 4 }}>
+              {model.statusMessage?.slice(0, 100)}…
             </div>
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onFallbackClick(model.id);
               }}
-              style={{
-                marginTop: '0.4rem',
-                background: '#ef4444',
-                color: '#fff',
-                border: 'none',
-                borderRadius: 'var(--radius-sm)',
-                padding: '0.25rem 0.55rem',
-                fontSize: '0.675rem',
-                fontWeight: 700,
-                cursor: 'pointer'
-              }}
+              className="mp-btn mp-btn--sm mp-btn--danger"
+              style={{ marginTop: 'var(--space-2)' }}
             >
-              Get Fallback
+              Get fallback
             </button>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Model Metrics Grid */}
-        <div style={{
+      {/* Metric tiles */}
+      <div
+        style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: '0.5rem',
-          marginBottom: '0.85rem',
-          fontSize: '0.775rem'
-        }}>
-          <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '0.4rem 0.5rem', borderRadius: 'var(--radius-sm)' }}>
-            <div style={{ color: 'var(--text-muted)', fontSize: '0.675rem' }}>Speed / TTFT</div>
-            <div style={{ fontWeight: 700, color: '#fff', marginTop: '0.1rem' }}>
-              {model.metrics.ttftMs}ms · {model.metrics.tokensPerSec} t/s
-            </div>
+          gap: 'var(--space-2)',
+          fontSize: 'var(--fs-xs)'
+        }}
+      >
+        <div className="mp-card" style={{ padding: 'var(--space-2) var(--space-3)' }}>
+          <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--fs-xs)' }}>
+            TTFT · Decode speed
+            {model.metrics.inferenceSamples?.length
+              ? ` · ${model.metrics.inferenceSamples.length} real`
+              : ''}
           </div>
-
-          <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '0.4rem 0.5rem', borderRadius: 'var(--radius-sm)' }}>
-            <div style={{ color: 'var(--text-muted)', fontSize: '0.675rem' }}>Context</div>
-            <div style={{ fontWeight: 700, color: '#fff', marginTop: '0.1rem' }}>
-              {(model.contextWindow / 1000).toLocaleString()}k tokens
-            </div>
-          </div>
-
-          <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '0.4rem 0.5rem', borderRadius: 'var(--radius-sm)' }}>
-            <div style={{ color: 'var(--text-muted)', fontSize: '0.675rem' }}>Rate Limit</div>
-            <div style={{ fontWeight: 700, color: '#34d399', marginTop: '0.1rem' }}>
-              {model.rateLimits.rpm ? `${model.rateLimits.rpm} RPM` : 'Unlimited'}
-            </div>
+          <div style={{ fontWeight: 600, marginTop: 2, fontFamily: 'var(--font-mono)' }}>
+            <MetricValue
+              metric={ttftOf(model)}
+              unit="ms"
+              unavailableHint="Requires a real inference call — open this model and press “Measure this model” with an API key configured"
+            />
+            <span style={{ color: 'var(--text-tertiary)' }}> · </span>
+            <MetricValue
+              metric={throughputOf(model)}
+              unit=" t/s"
+              unavailableHint="Requires a real inference call — open this model and press “Measure this model” with an API key configured"
+            />
           </div>
         </div>
 
-        {/* Probe Test Output Box if triggered */}
-        {probeResult && (
-          <div style={{
-            background: probeResult.status === 'operational' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.15)',
-            border: `1px solid ${probeResult.status === 'operational' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.4)'}`,
-            borderRadius: 'var(--radius-sm)',
-            padding: '0.45rem 0.6rem',
-            fontSize: '0.725rem',
-            marginBottom: '0.85rem',
-            fontFamily: 'monospace',
-            color: probeResult.status === 'operational' ? '#34d399' : '#f87171'
-          }}>
-            <div>
-              HTTP {probeResult.httpCode} · {probeResult.latencyMs}ms ({probeResult.timestamp})
-            </div>
-            {probeResult.errorMessage && (
-              <div style={{ marginTop: '0.2rem', color: '#fca5a5' }}>
-                {probeResult.errorMessage.slice(0, 90)}...
-              </div>
-            )}
+        <div className="mp-card" style={{ padding: 'var(--space-2) var(--space-3)' }}>
+          <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--fs-xs)' }}>Context</div>
+          <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginTop: 2, fontFamily: 'var(--font-mono)' }}>
+            {contextWindowLabel(model, 'short', ' tokens')}
           </div>
-        )}
+        </div>
+
+        <div className="mp-card" style={{ padding: 'var(--space-2) var(--space-3)' }}>
+          <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--fs-xs)' }}>Rate limit</div>
+          <div style={{ fontWeight: 600, color: 'var(--status-operational)', marginTop: 2, fontFamily: 'var(--font-mono)' }}>
+            {rateLimitLabel(model)}
+          </div>
+        </div>
       </div>
 
-      {/* Card Actions Footer with Direct Official Real Data Link */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingTop: '0.75rem',
-        borderTop: '1px solid var(--border-subtle)',
-        gap: '0.4rem',
-        flexWrap: 'wrap'
-      }}>
+      {/* Probe result */}
+      {probeResult && (
+        <div
+          style={{
+            background: probeResult.status === 'operational' ? 'var(--status-operational-bg)' : 'var(--status-down-bg)',
+            border: `1px solid ${probeResult.status === 'operational' ? 'var(--status-operational-border)' : 'var(--status-down-border)'}`,
+            borderRadius: 'var(--radius-sm)',
+            padding: 'var(--space-2) var(--space-3)',
+            fontSize: 'var(--fs-xs)',
+            fontFamily: 'var(--font-mono)',
+            color: probeResult.status === 'operational' ? 'var(--status-operational)' : 'var(--status-down)'
+          }}
+        >
+          <div>
+            {probeResult.httpCode !== null ? `HTTP ${probeResult.httpCode}` : 'Reachable'} · {probeResult.latencyMs}ms ({probeResult.timestamp})
+          </div>
+          {!probeResult.inferenceVerified && (
+            <div style={{ marginTop: 2, color: 'var(--text-tertiary)' }}>
+              Reachability check only — no API key set for this provider
+            </div>
+          )}
+          {probeResult.errorMessage && (
+            <div style={{ marginTop: 2 }}>
+              {probeResult.errorMessage.slice(0, 90)}…
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Action footer */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingTop: 'var(--space-3)',
+          borderTop: '1px solid var(--border-divider)',
+          gap: 'var(--space-2)',
+          flexWrap: 'wrap'
+        }}
+      >
         <button
+          type="button"
           onClick={handlePing}
           disabled={isProbing}
-          className="btn-secondary"
-          style={{ padding: '0.35rem 0.55rem', fontSize: '0.75rem', flex: 1, minWidth: '70px', justifyContent: 'center' }}
+          className="mp-btn mp-btn--sm"
+          aria-label={`Probe ${model.name} endpoint`}
+          style={{ flex: 1, minWidth: 70, justifyContent: 'center' }}
           title="Run live client network probe"
         >
-          <Zap size={12} color="var(--brand-cyan)" />
-          {isProbing ? 'Pinging...' : 'Ping'}
+          <Zap size={12} />
+          {isProbing ? 'Pinging…' : 'Ping'}
         </button>
 
         <a
@@ -317,37 +371,32 @@ export const ModelCard: React.FC<ModelCardProps> = ({
           target="_blank"
           rel="noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="btn-secondary"
-          style={{ 
-            padding: '0.35rem 0.55rem', 
-            fontSize: '0.75rem', 
-            flex: 1, 
-            minWidth: '85px',
-            justifyContent: 'center', 
-            textDecoration: 'none',
-            color: '#38bdf8',
-            borderColor: 'rgba(56, 189, 248, 0.3)'
-          }}
+          className="mp-btn mp-btn--sm"
+          style={{ flex: 1, minWidth: 85, justifyContent: 'center', textDecoration: 'none' }}
           title={`Open ${model.providerName} official documentation & pricing`}
         >
           <Globe size={12} />
-          Official Site <ExternalLink size={10} />
+          Official <ExternalLink size={10} />
         </a>
 
         <button
+          type="button"
           onClick={handleCopy}
-          className="btn-secondary"
-          style={{ padding: '0.35rem 0.55rem', fontSize: '0.75rem', flex: 1, minWidth: '65px', justifyContent: 'center' }}
+          className="mp-btn mp-btn--sm"
+          aria-label={`Copy drop-in configuration for ${model.name}`}
+          style={{ flex: 1, minWidth: 65, justifyContent: 'center' }}
           title="Copy drop-in configuration"
         >
-          {copied ? <Check size={12} color="#34d399" /> : <Copy size={12} />}
+          {copied ? <Check size={12} /> : <Copy size={12} />}
           {copied ? 'Copied' : 'Config'}
         </button>
 
         <button
+          type="button"
           onClick={() => onInspect(model.id)}
-          className="btn-primary"
-          style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem', flex: 1, minWidth: '70px', justifyContent: 'center' }}
+          className="mp-btn mp-btn--primary mp-btn--sm"
+          aria-label={`Inspect ${model.name}`}
+          style={{ flex: 1, minWidth: 70, justifyContent: 'center' }}
         >
           Inspect
           <ArrowUpRight size={12} />

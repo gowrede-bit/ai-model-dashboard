@@ -1,32 +1,579 @@
-# React + TypeScript + Vite
+# ModelPulse AI
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A client-side dashboard for tracking AI model and provider health, free-tier quotas, and
+drop-in fallback routing.
 
-Currently, two official plugins are available:
+There is no backend. Every figure is either read from a hand-written catalogue in `src/data/`
+or measured in the browser at runtime. That distinction matters, and the UI is built to keep
+it visible — see [Metric provenance](#metric-provenance).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Running it
 
-## React Compiler
+```bash
+npm install
+npm run dev      # dev server with HMR, measurement service included
+npm run build    # tsc -b && vite build
+npm run preview  # serve the production build (no measurement service)
+npm run serve    # serve dist + the measurement service on one origin
+npm start        # build, then serve
+npm run lint     # oxlint
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+`npm run dev` and `npm run serve` both expose the [local measurement service](#the-local-measurement-service).
+`npm run preview` does not — it is Vite's static preview, so the app falls back to probing from the
+browser. Everything still renders; it just observes less.
 
-## Expanding the Oxlint configuration
+## What's in it
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+Four tabs, all driven from state in `src/App.tsx`:
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+| Tab | What it does |
+|---|---|
+| **Model Catalog** | Grid and table views over the catalogue. Filter by provider, free tier, capability and health; sort by recommended/health, measured throughput, gateway RTT or context window. |
+| **Outage & Fallback Router** | Ranks healthy replacements for a degraded model and generates drop-in configs in 6 formats (OpenAI, Cursor, Continue, Cline, Python, cURL). |
+| **Multi-Model Playground** | Runs one prompt across up to 4 models side-by-side and compares TTFT, throughput and cost. Real measurements need an API key for each provider; without one it streams a local sample and labels the result simulated. |
+| **Free Quota & Savings Calculator** | Rate-limit reset windows and a token-workload savings estimate. |
+
+## Architecture
+
+```
+src/
+  types/model.ts          Domain types, incl. the MetricSource provenance contract
+  data/                   Hand-written catalogue: models, providers, incidents
+  data/validateSeedData   Dev-only referential integrity check (runs on boot in dev)
+  services/
+    apiProber             Registry fetch, key store, serving-provider resolution, probing, playground
+    providerStatusService Official status feeds, gateway RTT measurement (browser path)
+    fallbackRouter        Fallback ranking and config generation
+    metricSelectors       Resolves each metric to { value, source }
+    sparklineScale        Pure sparkline scaling maths (zero-anchored domain, shared card axis)
+    applyProbe            Pure merge of probe results into model state
+    inferenceProbe        Real per-model measurement using the user's own API key (browser path)
+    localMeasureService   Client for the local measurement service; degrades to null when absent
+  components/             UI. MetricValue renders a value with its provenance.
+  hooks/useFocusTrap      Modal focus containment and restore
+  styles/tokens.css       Design tokens
+
+server/                   Local measurement service. Plain .mjs — no build step.
+  api.mjs                 HTTP surface: /api/health, /api/telemetry, /api/measure
+  gatewayProbe.mjs        Server-side gateway probing (no CORS, real status codes)
+  inferenceMeasure.mjs    Server-side real streaming measurement + upstream id resolution
+  providerKeys.mjs        Where keys come from: the request, then .env
+  index.mjs               Standalone server: dist + API on one origin
+```
+
+State lives entirely in `App.tsx`. There is no router and no state library.
+
+## Metric provenance
+
+This is the central design decision, so it's worth stating plainly.
+
+The dashboard previously displayed vendor spec-sheet numbers, derived arithmetic
+(`RTT × 0.72` presented as "TTFT") and hand-written constants with the same visual weight as
+live measurements. Nothing distinguished an observation from an estimate.
+
+An intermediate revision kept hand-written "reference" ballparks alongside measurements. That
+was still a half-measure: the figures were never sourced from vendor documentation, so showing
+them — even labelled `est.` — implied a provenance that did not exist. They have been removed.
+
+`EndpointMetric` now records only what was actually observed:
+
+```ts
+latencyMs: number | null          // measured client RTT to the provider gateway; null until probed
+ttftMs: number | null             // ONLY ever set by a real inference call
+tokensPerSec: number | null       // measured from a real stream
+lastChecked: string
+rttHistory: number[]              // real RTT samples; drives the sparkline
+probed: boolean                   // false = nothing observed yet
+lastHttpCode: number | null       // real HTTP status, or null when the response was opaque
+statusVerified: boolean           // true only when lastHttpCode was genuinely read
+```
+
+`MetricSource` is `'live' | 'unavailable'` — there is no third state. `MetricValue` renders a
+measured reading in full colour and an unmeasurable metric as an em dash with a tooltip.
+Sorting and fallback scoring read through `metricSelectors`, so they rank on the same values
+the UI shows.
+
+Consequences worth knowing:
+
+- **TTFT is never derived.** It requires a real inference call. Without an API key it renders
+  `—`, not a plausible number.
+- **RTT is a gateway measurement, not a model measurement.** Probes target
+  `PROVIDER_PING_TARGETS[providerId]`, so every model on a provider shares the same latency
+  series and the same sparkline. The UI labels it "Gateway RTT" for that reason.
+- **A failed probe contributes no latency sample.** `ProviderProbe.latencyMs` is `null` whenever
+  no round trip completed, and the merge skips nulls. Previously a timeout was reported as a tidy
+  `4000ms` and a refused connection as `25ms` — neither is a round-trip time, and both were being
+  appended to the sparkline history, so an unreachable gateway drew fast-looking points on its
+  chart. The current reading goes to `—`; real history is preserved.
+- **A probe timeout is not an outage.** `down` is reserved for a gateway that actually answered
+  with a 5xx — the one verdict that is evidence rather than absence of evidence. A gateway that
+  produced no answer within the window reports `degraded` and names the reason. The server-side
+  probe also retries a timeout once before reporting anything, because gateways are variable:
+  Qwen's answered in 2.8s on one sweep and exceeded the window on the next, and the first
+  version of the server probe put a red "Critical Upstream Outage" banner on a gateway that was
+  serving traffic.
+- **Gateways are swept one at a time, on a 20s cadence** (`TELEMETRY_SWEEP_INTERVAL_MS`), with one
+  sweep fired immediately on load. An earlier round-robin probed a single provider per 2.5s, which
+  across 18 providers meant a 45-second sweep and roughly 90 seconds before any one gateway held
+  the two samples a sparkline needs to draw a line — every card sat on "awaiting probe" long enough
+  to read as a broken chart rather than an empty one.
+- **The sweep is sequential, and that is the whole point.** The obvious fix for the slow sweep was
+  to fire every gateway at once, which finished in under a second — but it measured the wrong
+  thing. Concurrent requests contend for one outbound path, so each round trip is dominated by
+  queueing rather than by the gateway, and every gateway waits in the same queue. Measured over 15
+  gateways, four rounds each, on the same code path:
+
+  | in flight | spread between fastest and slowest | the slow gateway (truly ~2.8s) |
+  |---|---|---|
+  | 1 | 3122ms | 2825ms |
+  | 2 | 415ms | 443ms |
+  | 3 | 357ms | 390ms |
+  | 15 | 355ms | 390ms |
+
+  **Two in flight is already enough to destroy it.** A gateway that genuinely took 2.8 seconds was
+  being published as 390ms, and because every gateway was queued behind the same bottleneck they
+  all reported roughly the same number — which is exactly why every provider's chart looked
+  identical. Probing one at a time is what makes the readings real. The cost is honest: a sweep of
+  ~20 gateways takes ~12s instead of ~0.4s, which fits inside the interval.
+- **Sweeps cannot overlap.** A `setInterval` would fire again on schedule whether or not the
+  previous sweep had finished, and with a gateway that times out adding up to 16s (8s ceiling,
+  retried once) two sweeps could overlap — reintroducing the concurrency above. The loop chains a
+  timeout instead, so a long sweep shortens the gap rather than stacking on the next one.
+  `TELEMETRY_TIMEOUT_MS` in `localMeasureService` is correspondingly 60s: at 15s the client would
+  abandon a sequential sweep mid-flight and fall back to the browser, which would run a second one.
+- **Reachability is not health.** Gateway probes fall back to `mode: 'no-cors'`, so the response
+  is opaque and no HTTP status is readable. A resolved fetch means the gateway answered, not
+  that the model is serving traffic.
+- **A 401 means the gateway is healthy.** `healthFromHttpStatus` maps 429 to `rate_limited`,
+  5xx to `down`, and everything else — including 401/403 — to `operational`, because an
+  unauthenticated probe being refused is evidence that the API is up.
+- **Four providers have a real status feed** — OpenAI, Anthropic, Cohere and MiniMax, listed in
+  `STATUSPAGE_FEEDS`. Everything else is RTT-inferred. GitHub's feed used to be mapped onto the
+  `microsoft` provider, which reported GitHub/Copilot health as Azure AI health; that mapping was
+  removed rather than kept as a plausible-looking signal. Verified dead ends: groq, together and
+  perplexity redirect to HTML pages, mistral/x.ai/openrouter return 403, and deepseek 404s.
+- **A feed-reported status is a distinct instrument from a probe.** `metrics.statusFromFeed`
+  records it, and the header's "Operational (observed)" counts a model only when it has been
+  probed *or* reported by a feed. An unprobed model is merely assumed operational, and the
+  fallback router now scores observed models above assumed ones.
+- **Registry-sourced models carry only published facts.** The OpenRouter listing supplies pricing,
+  context length, modality, capabilities (`supported_parameters`), a creation timestamp, knowledge
+  cutoff, max output and a moderation flag, so those are read straight from the API. It publishes
+  **no rate limits and no parameter count**, so `rateLimits` is empty and `parameterSize` is left
+  unset rather than filled in. `modality` is its own field now — it used to be written into
+  `parameterSize`, which is a different fact entirely.
+- **A missing rate limit reads "Not published", never "Unlimited".** Those are different claims,
+  and the old UI asserted the stronger one whenever the number was absent.
+- **Who published a model and who serves it are two different questions.** `providerId` is the
+  publisher — what the card badge names and what the official-links block points at. `gatewayId`
+  is the provider that actually answers a call. They are the same for the hand-curated catalogue
+  and different for everything from OpenRouter's registry, which namespaces ids by publisher
+  (`openai/gpt-4o-mini`, `deepseek/deepseek-chat`) while being callable only at OpenRouter's
+  endpoint, with an OpenRouter key, under OpenRouter's id. Conflating the two meant measuring an
+  `openai/…` listing sent **your OpenAI key to `openrouter.ai`** — a call that cannot succeed, and
+  a credential handed to a host it does not belong to — and then reported the resulting error as
+  though it came from OpenAI. `servingProviderId` now decides the key, the endpoint and the
+  model-list URL together, and the detail view says which key a measurement needs whenever the two
+  differ. Measured effect: with **only an OpenRouter key** stored, the header offers 123
+  measurable models; with **only an OpenAI key**, it offers 3 — the real OpenAI entries, and
+  nothing that is merely badged OpenAI.
+- **The sparkline is zero-anchored.** The y-axis starts at 0 and rounds up to the next 250ms
+  step, rather than stretching to the window's own min/max. Window-relative scaling made a 20ms
+  jitter and an 1100ms outage render identically, which is worse than no chart at all.
+- **Every catalogue card shares one y-axis.** Zero-anchoring is only half the contract: a
+  per-series domain still rounds each chart to *its own* peak, so every card fills roughly the
+  same fraction of its box and the ordering inverts. Measured against a realistic catalogue, a
+  gateway peaking at 500ms drew at y=7.3 while one peaking at 2532ms drew at y=8.8 — *below* it,
+  the opposite of what "a line near the top is a slow gateway" promises. `sharedDomainMax`
+  computes a single axis for the grid from the median gateway peak × `OUTLIER_MULTIPLE`, so
+  vertical position means magnitude again. The multiple is what stops one 20× outlier from
+  squashing every other card flat: past the cap a value clamps to the top edge, which reads
+  correctly as "far slower than everything else", and the numeric readout and the accessible
+  label still state the true figure. Series are deduplicated by provider first (they are the same
+  probe series), and the axis is computed over the whole catalogue rather than the filtered view,
+  so it does not shift under the reader when a filter changes.
+- **The playground simulates without a key.** It streams a local sample string and flags the
+  result `simulated: true`, showing an explicit banner. Those timings describe the playback,
+  not the model.
+
+## The local measurement service
+
+Everything above describes what a *browser* is permitted to observe, which is not the same as what
+is observable. Two failure modes came out of that gap, and both rendered as an empty chart:
+
+- **A gateway that does not send CORS headers cannot be read.** The probe falls back to an opaque
+  `no-cors` ping, which cannot see a status code at all — so a gateway answering `500` and a
+  gateway answering `200` look identical, and a gateway that refuses the opaque request outright
+  produces no reading at all.
+- **A page can be prevented from making the request in the first place.** Inside an embedded
+  webview, behind an extension, or under a restrictive CSP, every outbound probe fails at once.
+  Every card then reads "Degraded" with an empty chart — indistinguishable from a real global
+  outage, and the single most misleading state this app could be in.
+
+`server/` is the same two measurements run in Node instead. There is no origin, so there is no
+CORS; the process is the user's own machine, so if `curl` reaches a gateway, the probe does too.
+Nothing about the honesty contract changes: a failed request still reports `latencyMs: null`, and
+`statusVerified` is still only true when a real status code was read.
+
+| Route | What it does |
+|---|---|
+| `GET /api/health` | Reports whether the service is up, and the *names* of providers holding a key in `.env` |
+| `POST /api/telemetry` | Sweeps every gateway server-side and returns real round trips and real status codes |
+| `POST /api/measure` | Runs a real streaming inference call and returns the sample |
+
+The client tries the service first and falls back to the in-browser path on any failure, so the
+app is unchanged when the service is not running. The header states which path is in use — it is
+the difference between a gateway being unreadable and a gateway being down.
+
+### Keys
+
+Two sources, in priority order:
+
+1. **The key the browser sent with the request.** It already lives in `localStorage` and is
+   already sent straight to the provider, so routing it through `127.0.0.1` adds no exposure. The
+   existing "API Keys & Config" panel keeps working unchanged.
+2. **A `.env` file** next to `package.json` — see `.env.example`. This is what makes measurement
+   hands-free: put a key in `.env` and the service can measure that provider without the UI being
+   involved. Only the provider *names* that hold a key are sent to the page; the key never is.
+
+`.env` is gitignored.
+
+### Why this is not an open local API
+
+A local server that spends API credit on request is worth being careful with. Browsers let any
+page POST to `127.0.0.1` unless something stops it, so two things do:
+
+- **No CORS headers are ever sent.** A cross-origin `application/json` POST triggers a preflight,
+  and without `Access-Control-Allow-Origin` the browser refuses to send the real request.
+- **A non-local `Origin` is rejected outright**, which covers the simple-request cases a preflight
+  would not. Verified: a request carrying `Origin: https://evil.example.com` gets a `403`.
+
+The server also binds to `127.0.0.1` only, so it is not reachable from the network.
+
+### What it unlocks
+
+- **Gateway RTT populates on every provider**, including the four whose gateways the browser
+  cannot read at all.
+- **NVIDIA NIM becomes measurable.** It sends no `Access-Control-Allow-Origin` on either the
+  preflight or the response, so a browser cannot read its reply whatever key you hold. That is a
+  property of the endpoint, not of the key — and it does not apply to Node.
+
+## Measuring with your own keys
+
+The **primary performance chart is real per-model data**, measured by making an actual streaming
+inference call with your own key. Nothing on it is derived:
+
+| Metric | How it is obtained |
+|---|---|
+| **TTFT** | wall-clock time from the request to the first streamed content token |
+| **Decode speed** | output tokens ÷ (time of last content token − time of first content token) |
+| **Output tokens** | the provider's own `usage` report, or an estimate explicitly flagged as one |
+| **Cost** | reported tokens × the published price; `null` when either is missing |
+
+**The decode window, not the whole request.** Decode speed is measured over the window between the
+first and last content token, and `totalMs` is deliberately not the denominator. The total is read
+after the response reader drains, so it also contains the closing frame and the connection
+teardown — and providers commonly hold the connection open after the last token while the usage
+frame is assembled. Measured against a stream that closes 400ms after the last token, the whole
+request understated the rate by **3.4×** (10.7 t/s instead of 36 t/s). The window is recorded on
+each sample as `decodeWindowMs`, so the figure can always be checked against its own denominator.
+
+**A rate with no window behind it is reported as `null`, not as a number.** Some providers do not
+stream token by token: the whole completion arrives in one chunk, so first and last token are the
+same instant and there is no window. `tokensPerSec` is then `null` — the sample is still kept,
+because its TTFT is a real observation, but the throughput chart skips it rather than plotting a
+zero. A 1ms guard would have produced a spectacular fake rate instead, which on a zero-anchored
+chart flattens every real point to the floor.
+
+A call that fails produces **no sample at all**, so a failure can never appear on the chart as a
+reading. Use **"Measure this model"** in the detail view, or **"Measure N with your keys"** in the
+header to run every keyed model. That loop is sequential on purpose — these are free tiers, and
+parallel calls trip rate limits.
+
+### Model ids are resolved from the provider, not assumed
+
+The catalogue's ids are **internal labels, not provider model ids**. `groq-llama-3.3-70b` is not a
+Groq id and `deepseek-v3-direct` is not a DeepSeek one — sending them straight through returns
+"model not found" for almost every model.
+
+So before measuring, the app fetches the provider's own `/models` list **with your key** and matches
+against it (`modelIdResolver`). Matching is deliberately strict: an exact id, or a containment that
+is **unique**. When several ids match it refuses and shows you the real ones rather than picking
+one — a wrong match would report a *different* model's numbers as this model's, which is worse than
+failing.
+
+The list fetched is the **serving** provider's, not the publisher's. OpenAI's list could never
+contain `openai/gpt-4o-mini` — that is OpenRouter's id for the model — so a registry listing has to
+be resolved in OpenRouter's id space, which is also the only place its derived id means anything.
+
+Consequences:
+
+- **The first measurement per provider costs one extra request** — the model list — cached for the
+  session.
+- **Some catalogue entries cannot be resolved.** NVIDIA publishes no `llama-3.3-70b`, `deepseek-r1`
+  or `llama-3.1-405b` at all, so those entries point at models that do not exist. The error names
+  the real list instead of inventing an id.
+- **`upstreamModelId` on a catalogue entry overrides everything** — the escape hatch for anything
+  the matcher gets wrong. It is set explicitly for Anthropic (`claude-3-5-sonnet-latest`),
+  MiniMax and the three OpenRouter `:free` entries.
+
+### Measurements persist; gateway RTT does not
+
+Real measurements are written to `localStorage` under `modelpulse_inference_samples` and restored
+during the initial render, so they survive a reload. They are the only expensive data the app
+produces — every one spends API credit — and they used to live in React state alone, which meant a
+reload wiped them and the TTFT and decode-speed charts went blank again, indistinguishable from the
+measurements never having worked. The header shows how many readings are held.
+
+Gateway RTT is deliberately **not** persisted: it costs nothing to recollect and refreshes within
+seconds of load, so storing it would only add staleness.
+
+Clearing site data removes both the keys and the measurements.
+
+### Keys you need
+
+Keys live only in your browser's `localStorage` and are sent straight to the provider. Add them
+under **API Keys & Config**. Every provider below has a free tier.
+
+Saved keys are **not write-only**: each row shows a masked preview (`gsk_ab…6789`) so you can tell
+which key is which, with per-key **reveal**, **copy** and **remove** controls, plus *Reveal all*
+and *Copy all as JSON* for backing up or moving to another machine.
+
+| Key | Provider | Free tier | Makes measurable |
+|---|---|---|---|
+| `groq` | [GroqCloud](https://console.groq.com/keys) | free, no card | `groq-llama-3.3-70b`, `groq-deepseek-r1-70b` |
+| `google` | [Google AI Studio](https://aistudio.google.com/app/apikey) | free, no card | `gemini-2.0-flash-free`, `gemini-2.0-flash-thinking`, `gemini-1.5-pro-free` |
+| `openrouter` | [OpenRouter](https://openrouter.ai/settings/keys) | free `:free` models | the live registry (up to 120 models) |
+| `nvidia_nim` | [NVIDIA NIM](https://build.nvidia.com/settings/api-keys) | 1,000 credits | `llama-3.3-70b-nim`, `llama-3.1-405b-nim`, `nemo-3-ultra`, `deepseek-r1-nim` |
+| `deepseek` | [DeepSeek](https://platform.deepseek.com/api_keys) | 5M tokens | `deepseek-v3-direct`, `deepseek-r1-direct` |
+| `zhipu` | [Zhipu AI](https://open.bigmodel.cn/usercenter/apikeys) | GLM-4-Flash free | `glm-4-flash-free` |
+| `qwen` | [Alibaba DashScope](https://dashscope.console.aliyun.com/apiKey) | 1M tokens | `qwen-2.5-coder-32b`, `qwq-32b-preview` |
+| `mistral` | [Mistral AI](https://console.mistral.ai/api-keys) | free experimentation tier | `mistral-large-2`, `codestral-2501` |
+| `together` | [Together AI](https://api.together.ai/settings/api-keys) | $5 credit | `together-llama-3.3-70b` |
+| `minimax` | [MiniMax](https://platform.minimaxi.com/user-center/basic-information/interface-key) | free test credits | `minimax-m3`, `minimax-text-01` |
+| `xai` | [xAI](https://console.x.ai) | $25/mo during beta | `grok-2` |
+| `perplexity` | [Perplexity](https://www.perplexity.ai/settings/api) | $5/mo for Pro | `sonar-huge-online` |
+| `openai` | [OpenAI](https://platform.openai.com/api-keys) | $5 trial | `gpt-4o`, `gpt-4o-mini`, `o1-preview` |
+| `anthropic` | [Anthropic](https://console.anthropic.com/settings/keys) | $5 trial | `claude-3-5-sonnet`, `claude-3-5-haiku` |
+| `microsoft` | [GitHub Models](https://github.com/settings/tokens) | varies | `phi-4-14b` |
+
+**A card's badge names the publisher, but the key it needs belongs to whoever serves it.** The
+`openrouter` row is the one that catches people out: the live registry lists models by their
+publisher, so a card badged *OpenAI* or *DeepSeek* that came from the registry is still served by
+OpenRouter and still needs the `openrouter` key — not the OpenAI or DeepSeek one. The detail view
+states this next to the measure button whenever the two differ. Adding a publisher key will not
+make its registry listings measurable, and the app no longer pretends otherwise.
+
+One key per provider is enough. **Without any key the chart stays empty and explains why — it
+never shows a placeholder line.**
+
+**Not measurable from the browser, whatever key you hold:**
+
+- **`nvidia_nim`** — verified to send **no `Access-Control-Allow-Origin`** on either the preflight
+  or the response, so a browser cannot read its reply at all. That is the endpoint, not your key.
+  It *is* measurable through the [local measurement service](#the-local-measurement-service),
+  because Node has no origin to be refused.
+
+**Not measurable at all, with or without the service:**
+- **`cohere`** — Cohere's v2 chat API is not OpenAI-compatible, so the app would be guessing at the
+  request shape. It reports "unsupported" rather than attempting a call.
+- **`amazon`** (Bedrock) — needs AWS SigV4 request signing, which a single API key cannot do.
+- **`ollama`** — runs locally and needs no key.
+
+### Browser-callability, verified live
+
+Every endpoint was checked with an `OPTIONS` preflight and a real `POST` carrying an `Origin`
+header, because CORS — not the key — is what usually breaks a browser-side integration. All of
+these return CORS headers and can be called directly from the page:
+
+| Provider | `Access-Control-Allow-Origin` | Auth-error shape |
+|---|---|---|
+| groq | `*` | 401 |
+| google | echoes origin | 400 (unknown model) |
+| openrouter | `*` | 401 |
+| deepseek | echoes origin | 401 |
+| zhipu | echoes origin | 401 |
+| qwen | echoes origin | 401 |
+| mistral | `*` | 401 |
+| together | `*` | 401 |
+| minimax | echoes origin | 401 |
+| xai | `*` | 400 |
+| perplexity | `*` | 401 |
+| openai | echoes origin | 401 |
+| anthropic | `*`, requires `anthropic-dangerous-direct-browser-access` | 401 |
+| **nvidia_nim** | **none** | — |
+
+Two catalogue corrections came out of this audit:
+
+- **`minimax`** was pointed at `api.minimax.chat/v1/text/chatcompletion_v2`, which is not
+  OpenAI-compatible — it answers a rejected key with **HTTP 200** and an error object in the body,
+  so a status-code check alone saw success. It now uses
+  `api.minimaxi.com/v1/chat/completions`, which is OpenAI-shaped and CORS-enabled. The probe also
+  now detects a JSON error body returned with `200` and reports the provider's own message.
+- **NVIDIA NIM**'s `/v1/chat/completions` 404s for an unknown model id but is otherwise a correct,
+  OpenAI-shaped endpoint. The CORS block above is what makes it unusable here.
+
+## Catalogue coverage
+
+Four sources are merged on load:
+
+| Source | Count | Where the data comes from |
+|---|---|---|
+| Curated entries | 34 | hand-written in `src/data/modelsData.ts` |
+| OpenRouter registry | ~458 | its public `/models` endpoint |
+| NVIDIA NIM | 82 | baked ids in `src/data/providerModelIds.ts` |
+| Provider discovery | varies | each keyed provider's own `/models` endpoint |
+
+**~574 models on a cold start**, up from 154.
+
+- **OpenRouter** is the registry merge. `MAX_LIVE_MODELS` was 120, which silently withheld roughly
+  340 listings with no indication anything had been dropped. Measured: 500 cards cost ~110ms to
+  render, so the ceiling now takes the whole registry.
+- **NVIDIA NIM** sends no CORS headers, so a browser can never read its list. The ids are baked in
+  from its public endpoint, and the local measurement service is what calls the models.
+- **Discovery** runs for every provider holding a key. It is deduped by **upstream id scoped to the
+  serving provider**: `meta-llama/llama-3.1-405b-instruct` on OpenRouter and
+  `meta/llama-3.1-405b-instruct` on NVIDIA are the same weights reached two different ways —
+  different keys, endpoints and terms — so both are kept. This app is about choosing where to send
+  a request, and collapsing them would hide a real choice.
+- Discovered models carry **only** what their endpoint publishes. Most publish an id and an owner
+  and nothing more, so context window, price and free-tier terms are left unstated and render as
+  `—` or `Not published`. `contextWindow` became optional for exactly this reason, and
+  `FreeTierType` gained `Not published`, which the free-tier filters treat as *not free*.
+
+## Adding a model or provider
+
+Add entries to `src/data/modelsData.ts` / `providersData.ts`. New models start unprobed:
+
+```ts
+metrics: {
+  latencyMs: null,
+  ttftMs: null,
+  tokensPerSec: null,
+  lastChecked: 'Not probed',
+  rttHistory: [],
+  probed: false,
+  lastHttpCode: null,
+  statusVerified: false
 }
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+`validateSeedData()` runs on boot in dev and warns about dangling fallback ids, unknown
+provider references, duplicate ids, and incidents pointing at missing models. Watch the
+console — these failures are invisible to the type checker because every id is a `string`.
+
+## Tests
+
+```bash
+npm test         # single run
+npm run test:watch
+```
+
+`vitest`, node environment — the suite covers pure logic and server-rendered output (230 tests
+across 18 files):
+
+- `metricSelectors.test.ts` — the provenance contract. Most importantly that a reachability
+  probe promotes latency to `live` but leaves TTFT and throughput `unavailable`, and that a
+  missing rate limit reads "Not published" rather than "Unlimited".
+- `sparklineScale.test.ts` — the zero-anchored domain, including the regression guard that a
+  low-variance series must not render at the same amplitude as a high-variance one, and the
+  shared card axis: that it keeps a slower gateway drawn above a faster one (the per-series
+  domain inverted this), that one slow outlier clamps to the top edge instead of flattening the
+  rest of the catalogue, and that it never returns below the floor.
+- `applyProbe.test.ts` — the merge rules: a failed probe adds no sample and preserves real
+  history; a real inference sample updates only its own model.
+- `inferenceProbe.test.ts` — real measurement against a stubbed stream: TTFT, decode speed,
+  estimated-vs-reported token counts, cost only from reported usage, SSE frames split across
+  reads, the Anthropic event shape and its required headers, and that a failed or content-free
+  call yields a failure rather than a sample. Includes the rate identity — `tokensPerSec` equals
+  the token count over the recorded `decodeWindowMs` — and that a single-burst completion reports
+  no rate at all while keeping its TTFT. The stub delivers one frame per read with a gap between
+  them: a stream that enqueues everything in one tick is not something a provider produces, and it
+  would put every content token at the same instant and collapse the window to zero.
+- `modelIdResolver.test.ts` — matching against a provider's own model list: exact ids, unique
+  supersets, and the refusal to guess when several ids match.
+- `providerStatusService.test.ts` — 401 stays operational, 429 → `rate_limited`, 5xx → `down`,
+  and both failure paths return **null** latency rather than a time-to-failure.
+- `apiProber.test.ts` — internal-id to upstream-id mapping (including the multi-`__` case) and the
+  registry mapping, asserting it invents no rate limits or parameter counts.
+- `validateSeedData.test.ts` — the seed has no dangling references, ships every model unprobed
+  with empty measured fields, and marks every catalogue incident as an example rather than live.
+- `fallbackRouter.test.ts` — ranking reads the models it is given, the rationale never claims an
+  uptime measurement, and every generated config carries a usable model id.
+- `useFocusTrap.test.ts` — trap eligibility and Tab boundary decisions.
+- `LiveSparkline.test.tsx` — a placeholder with fewer than two samples, a line with two or more,
+  and that a shared axis puts the same reading at the same height on two charts with different
+  peaks.
+- `ModelCatalog.test.tsx` — that the catalogue actually computes one shared axis for the grid and
+  hands it to every card, which is the wiring between `sharedDomainMax` and the `domainMax` prop.
+- `App.test.tsx` — a `react-dom/server` render of the real tree: every seeded model reaches the
+  page, and the retracted claims (`60 FPS`, `Uptime Health`, `Live API Data Verified`) stay gone.
+- `server/gatewayProbe.test.mjs` — the server probe: a 401 stays operational and a 5xx is read as
+  `down` (which the browser path cannot see at all), a failed request claims no latency, and a
+  timeout is reported as `degraded` rather than as a slow gateway or as an outage. Also that the
+  sweep **never has two probes in flight at once** — the regression guard for the concurrency that
+  made every provider report the same number — and that one failing provider does not abandon the
+  rest of the batch.
+- `server/inferenceMeasure.test.mjs` — server-side measurement against a stubbed stream: TTFT,
+  decode speed, reported-vs-estimated token counts, cost only from reported usage, frames split
+  across reads, the Anthropic event shape, and that a failed or content-free call yields a failure
+  rather than a sample.
+- `localMeasureService.test.ts` — the service is optional: every entry point answers "not
+  available" rather than throwing when it is absent, a different service answering `/api/health`
+  is not mistaken for ours, and an unrecognised payload never becomes a sample.
+
+CI runs lint, test and build on every push to `main` and every pull request
+(`.github/workflows/ci.yml`).
+
+## Accessibility
+
+Keyboard support was added after the fact, so it is worth knowing what exists:
+
+- Global `:focus-visible` outline, plus a skip link to `#main-content`.
+- Modals are `role="dialog"` with `aria-modal`, trap Tab while open, and restore focus to the
+  triggering element on close.
+- Clickable cards without an inner control (`FallbackGenerator` alternatives, `IncidentBanner`
+  fallback rows, the header outage pill) are `role="button"` with `tabIndex` and Enter/Space
+  handling.
+- Cards that already contain a real control (`ModelCard`) are deliberately *not* focusable —
+  the inner button is the single keyboard path, avoiding a duplicate tab stop.
+
+Known gaps: the catalogue table rows still use a mouse-only `onClick` (the row's "Details"
+button is the accessible equivalent), and the focus trap's DOM wiring is untested — its two
+decisions (`isTrapEligible`, `nextTrapTarget`) are pure and covered, but nothing asserts that
+the keydown listener is actually attached and that focus is restored on close.
+
+## Known gaps
+
+- **Four of eighteen providers expose a machine-readable status feed** (see `STATUSPAGE_FEEDS`).
+  The rest are reachability-probed, which cannot tell a healthy model from a healthy gateway.
+- **The 34 hand-written catalogue entries still carry unsourced facts** — pricing, rate limits,
+  context windows, free-tier terms. Only registry-sourced models read their facts from the API.
+  Sourcing the catalogue is a data job, not a code fix.
+- **Google AI Studio has no usable feed.** Google's status API only reports GCP infrastructure
+  incidents, and none of the current ones cover the Generative Language API — reporting them as
+  model health would be misleading, so it is not integrated.
+- The gateway RTT series is measured against the provider gateway, so it cannot distinguish one
+  model on a provider from another. Per-model performance only comes from a real inference call —
+  see [Measuring with your own keys](#measuring-with-your-own-keys).
+- **Some catalogue ids name models the provider no longer serves.** DeepSeek's entries
+  (`deepseek-v3-direct`, `deepseek-r1-direct`) point at V3 and R1, both retired; DeepSeek now
+  publishes `deepseek-flash` and `deepseek-v4-pro`. `upstreamModelId` is deliberately *not* set to
+  paper over this: mapping a retired id onto a live model would measure one model and file the
+  result under another model's name, which is the exact error this project exists to prevent. The
+  resolver reports the provider's real candidate list instead. Refreshing the entries is a data
+  job, not a code fix.
+- Cohere and Bedrock models cannot be measured at all: their request shapes are outside what this
+  app speaks, and it says so instead of guessing.
+- A measured cost figure assumes the catalogue's published price applies to the account tier in
+  use; free tiers and negotiated rates will differ.
+- `upstreamModelId` is hand-set for Anthropic and derived by string transformation everywhere
+  else. A provider that changes its id scheme would need that field filled in.
+- The quota calculator's cost baselines ($2.50/$10 GPT-4o, $3/$15 Claude) and its reset windows
+  are assumptions, not measured figures.
+- Registry-merged models arrive with an assumed `status: 'operational'`. The header no longer
+  counts them and the router now ranks them below observed models, but the per-card status dot
+  still renders the assumed value until a probe lands.
+- Registry model *categories* are only partly sourced: vision and reasoning come from real API
+  metadata, but "coding" still falls back to matching the id.

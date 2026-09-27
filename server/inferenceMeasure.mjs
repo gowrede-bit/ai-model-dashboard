@@ -1,0 +1,375 @@
+/**
+ * Server-side real inference measurement.
+ *
+ * This is the same measurement `src/services/inferenceProbe.ts` performs in the browser — an
+ * actual streaming chat completion, with time-to-first-token taken at the moment the first
+ * content delta arrives and decode speed measured over the generation window — but issued from
+ * Node instead of from a page.
+ *
+ * The reason to move it is not performance, it is reachability. A browser cannot read a response
+ * from a provider that omits CORS headers, and cannot make the request at all from a context with
+ * a restrictive CSP. Both of those are properties of the page, not of the model, and both were
+ * silently turning "unmeasurable here" into an empty chart. Node has neither constraint, so the
+ * set of measurable models is now the set of models that genuinely exist — NVIDIA NIM included.
+ *
+ * The rules are unchanged and non-negotiable:
+ *  - Nothing is derived. TTFT is observed or the call failed.
+ *  - A failed call produces **no sample**, so a failure can never be drawn as a reading.
+ *  - A token count the provider did not report is marked `tokensEstimated`.
+ */
+
+/** Short and deterministic, so calls stay cheap and comparable between models. */
+export const MEASUREMENT_PROMPT =
+  'Reply with the numbers 1 to 20 separated by single spaces. Output nothing else.';
+
+/** Caps a single measurement so a hung provider cannot stall a sweep. */
+const MEASUREMENT_TIMEOUT_MS = 30_000;
+
+/**
+ * Our catalogue ids are internal labels, not provider model ids — `groq-llama-3.3-70b` is not a
+ * Groq id and `deepseek-v3-direct` is not a DeepSeek one. Mirrors `toUpstreamModelId` in
+ * `src/services/apiProber.ts`.
+ */
+export function deriveUpstreamId(modelId) {
+  return modelId
+    .replace(/^(?:groq|openrouter|or)-/, '')
+    .replace(/-free$/, '')
+    .replace(/__/g, '/');
+}
+
+/** Lowercase and strip separators, so `llama-3.3-70b` and `models/llama-3.3-70b` compare equal. */
+export function normaliseModelId(id) {
+  return id.toLowerCase().replace(/^models\//, '').replace(/[^a-z0-9]/g, '');
+}
+
+/**
+ * Pick the id the provider actually expects.
+ *
+ * Matching stays deliberately strict — an exact normalised match, or a containment that is
+ * *unique*. A looser match would silently measure a different model and file its numbers under
+ * this one, which is worse than failing. When nothing matches safely the real candidates are
+ * returned so the caller can show them.
+ */
+export async function resolveUpstreamId(model, apiKey, modelsUrl) {
+  if (typeof model.upstreamModelId === 'string' && model.upstreamModelId !== '') {
+    return { kind: 'explicit', id: model.upstreamModelId };
+  }
+
+  const derived = deriveUpstreamId(model.id);
+
+  if (typeof modelsUrl !== 'string' || !modelsUrl.startsWith('http')) {
+    return { kind: 'derived', id: derived };
+  }
+
+  let available = [];
+  try {
+    const response = await fetch(modelsUrl, {
+      headers: { Authorization: `Bearer ${apiKey}`, accept: 'application/json' },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (response.ok) {
+      const json = await response.json();
+      available = Array.isArray(json?.data)
+        ? json.data.map((entry) => (typeof entry?.id === 'string' ? entry.id : '')).filter(Boolean)
+        : [];
+    }
+  } catch {
+    // A missing list is not fatal — fall through and let the provider judge the derived id.
+    available = [];
+  }
+
+  if (available.length === 0) return { kind: 'derived', id: derived };
+
+  const target = normaliseModelId(derived);
+  if (target === '') return { kind: 'derived', id: derived };
+
+  const exact = available.find((id) => normaliseModelId(id) === target);
+  if (exact) return { kind: 'resolved', id: exact };
+
+  const containing = available.filter((id) => normaliseModelId(id).includes(target));
+  if (containing.length === 1) return { kind: 'resolved', id: containing[0] };
+
+  return {
+    kind: 'unresolved',
+    id: derived,
+    candidates: (containing.length > 0 ? containing : available).slice(0, 8)
+  };
+}
+
+/**
+ * Walk an SSE body, invoking `onPayload` for each parsed `data:` frame.
+ *
+ * Chunks do not respect event boundaries — one read can end mid-JSON — so a trailing fragment is
+ * held back until its blank-line terminator arrives. Splitting each raw chunk independently drops
+ * anything that straddles a read boundary, which under-reports token counts.
+ */
+async function consumeSse(body, onPayload) {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    const events = buffer.split('\n\n');
+    buffer = events.pop() ?? '';
+
+    for (const event of events) {
+      for (const line of event.split('\n')) {
+        if (!line.startsWith('data:')) continue;
+        const payload = line.slice(5).trim();
+        if (!payload || payload === '[DONE]') continue;
+        try {
+          onPayload(JSON.parse(payload));
+        } catch {
+          // A malformed frame is skipped rather than aborting a measurement we can still take.
+        }
+      }
+    }
+  }
+}
+
+function buildSample(model, acc, startedAt) {
+  const totalMs = Math.max(1, Math.round(performance.now() - startedAt));
+
+  if (acc.firstTokenAt === null) {
+    return {
+      ok: false,
+      kind: 'failed',
+      reason:
+        'The stream finished without emitting any content, so time-to-first-token could not be observed.'
+    };
+  }
+
+  const ttftMs = Math.round(acc.firstTokenAt);
+  const tokensEstimated = acc.reportedTokens === null;
+  const outputTokens = tokensEstimated
+    ? Math.max(1, Math.round(acc.contentChars / 4))
+    : acc.reportedTokens;
+
+  // Output tokens over the decode window — first content token to last content token.
+  //
+  // Not `totalMs - ttftMs`: `totalMs` is read after the reader drains, so it also contains the
+  // closing frame and the connection teardown. Those are not generation time, and on a short
+  // completion they are a large fraction of the total, which understates the rate.
+  const decodeWindowMs = Math.max(0, Math.round(acc.lastTokenAt - acc.firstTokenAt));
+
+  // A zero-width window means the provider delivered the whole completion in one burst. There is
+  // no rate to report, and dividing by a guard of 1ms would invent an enormous one that flattens
+  // every real point on the chart.
+  const tokensPerSec =
+    decodeWindowMs > 0 ? Math.round(outputTokens / (decodeWindowMs / 1000)) : null;
+
+  const outputPrice = model.outputPerMillion;
+  const costUsd =
+    !tokensEstimated && typeof outputPrice === 'number'
+      ? Number(((outputTokens / 1_000_000) * outputPrice).toFixed(8))
+      : null;
+
+  return {
+    ok: true,
+    sample: {
+      at: new Date().toISOString(),
+      ttftMs,
+      totalMs,
+      decodeWindowMs,
+      outputTokens,
+      tokensEstimated,
+      tokensPerSec,
+      costUsd,
+      modelId: model.id,
+      upstreamModelId: acc.upstreamModelId
+    }
+  };
+}
+
+/**
+ * Guard against a provider answering HTTP 200 with a JSON error object instead of a stream.
+ *
+ * MiniMax's legacy path did exactly this — a rejected key came back as `200` with a JSON error
+ * body — so a status check alone saw success and the failure only surfaced later as "the stream
+ * produced no content", which points at the wrong cause. Returns null when the response is a
+ * real stream.
+ */
+async function rejectNonStreamResponse(response) {
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!contentType.includes('application/json')) return null;
+
+  const body = await response.text().catch(() => '');
+  return {
+    ok: false,
+    kind: 'failed',
+    reason: `The provider returned an error object instead of a stream${
+      body ? `: ${body.replace(/\s+/g, ' ').slice(0, 320)}` : '.'
+    }`
+  };
+}
+
+function describeError(err) {
+  if (err instanceof Error) {
+    if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+      return `No response within ${MEASUREMENT_TIMEOUT_MS / 1000}s.`;
+    }
+    if (err.cause?.code) {
+      return `Network error (${err.cause.code}): ${err.message}`;
+    }
+    return err.message;
+  }
+  return 'Unknown error.';
+}
+
+/** The `Authorization`-style headers each supported request shape needs. */
+function authHeaders(apiFormat, apiKey) {
+  if (apiFormat === 'anthropic') {
+    return {
+      'content-type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01'
+    };
+  }
+  return {
+    'content-type': 'application/json',
+    authorization: `Bearer ${apiKey}`
+  };
+}
+
+function requestBody(apiFormat, upstreamId) {
+  if (apiFormat === 'anthropic') {
+    return {
+      model: upstreamId,
+      max_tokens: 64,
+      stream: true,
+      messages: [{ role: 'user', content: MEASUREMENT_PROMPT }]
+    };
+  }
+  return {
+    model: upstreamId,
+    messages: [{ role: 'user', content: MEASUREMENT_PROMPT }],
+    max_tokens: 64,
+    stream: true,
+    // Not every provider honours this, which is exactly why tokensEstimated exists.
+    stream_options: { include_usage: true }
+  };
+}
+
+/**
+ * Record a content delta.
+ *
+ * The first one fixes time-to-first-token; every one moves the last-token mark that closes the
+ * decode window. Kept in raw fractional milliseconds rather than rounded, because rounding each
+ * end before subtracting can turn a real window into a zero-width one.
+ */
+function markContent(acc, chars) {
+  const elapsed = performance.now() - acc.startedAt;
+  if (acc.firstTokenAt === null) acc.firstTokenAt = elapsed;
+  acc.lastTokenAt = elapsed;
+  acc.contentChars += chars;
+}
+
+/**
+ * Pull TTFT and a token count out of a streamed frame.
+ *
+ * OpenAI-shaped streams carry `choices[0].delta.content`; Anthropic carries `delta.text` on
+ * `content_block_delta` and cumulative usage on `message_delta`. Both are handled here so the
+ * measurement below stays short.
+ */
+function readFrame(apiFormat, payload, acc) {
+  if (apiFormat === 'anthropic') {
+    const text = payload?.delta?.text;
+    if (typeof text === 'string' && text.length > 0) markContent(acc, text.length);
+    if (typeof payload?.usage?.output_tokens === 'number') {
+      acc.reportedTokens = payload.usage.output_tokens;
+    }
+    return;
+  }
+
+  const delta = payload?.choices?.[0]?.delta?.content;
+  if (typeof delta === 'string' && delta.length > 0) markContent(acc, delta.length);
+  if (typeof payload?.usage?.completion_tokens === 'number') {
+    acc.reportedTokens = payload.usage.completion_tokens;
+  }
+}
+
+/**
+ * Measure one model with a real streaming call.
+ *
+ * `model` is the catalogue entry as the browser knows it — id, endpoint, format, price. The
+ * server keeps no catalogue of its own, so the two can never disagree about which model is being
+ * measured. `apiKey` is resolved by the caller (request first, then `.env`).
+ */
+export async function measureModel({ model, apiKey, modelsUrl }) {
+  const apiFormat = model?.apiFormat;
+  if (apiFormat !== 'openai' && apiFormat !== 'anthropic') {
+    return {
+      ok: false,
+      kind: 'unsupported',
+      reason: `This service speaks the OpenAI and Anthropic chat formats; ${model?.shortName ?? 'this model'} uses "${apiFormat}", which it cannot measure honestly.`
+    };
+  }
+
+  if (typeof model.endpointUrl !== 'string' || !model.endpointUrl.startsWith('http')) {
+    return {
+      ok: false,
+      kind: 'unsupported',
+      reason: `${model?.shortName ?? 'This model'} has no callable HTTP endpoint in the catalogue.`
+    };
+  }
+
+  const resolution = await resolveUpstreamId(model, apiKey, modelsUrl);
+  if (resolution.kind === 'unresolved') {
+    return {
+      ok: false,
+      kind: 'failed',
+      reason:
+        `Could not match "${resolution.id}" to a model this provider offers, and picking one by ` +
+        `guesswork risks reporting a different model's numbers as ${model.shortName}'s. ` +
+        `The provider lists: ${resolution.candidates.join(', ')}`
+    };
+  }
+
+  const startedAt = performance.now();
+  const acc = {
+    firstTokenAt: null,
+    lastTokenAt: 0,
+    contentChars: 0,
+    reportedTokens: null,
+    startedAt,
+    upstreamModelId: resolution.id
+  };
+
+  try {
+    const response = await fetch(model.endpointUrl, {
+      method: 'POST',
+      headers: authHeaders(apiFormat, apiKey),
+      body: JSON.stringify(requestBody(apiFormat, resolution.id)),
+      signal: AbortSignal.timeout(MEASUREMENT_TIMEOUT_MS)
+    });
+
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      return {
+        ok: false,
+        kind: 'failed',
+        reason: `HTTP ${response.status}${detail ? `: ${detail.replace(/\s+/g, ' ').slice(0, 320)}` : ''}`
+      };
+    }
+
+    const notAStream = await rejectNonStreamResponse(response);
+    if (notAStream) return notAStream;
+
+    if (!response.body) {
+      return {
+        ok: false,
+        kind: 'failed',
+        reason: 'The response had no readable body, so no stream could be measured.'
+      };
+    }
+
+    await consumeSse(response.body, (payload) => readFrame(apiFormat, payload, acc));
+    return buildSample(model, acc, startedAt);
+  } catch (err) {
+    return { ok: false, kind: 'failed', reason: describeError(err) };
+  }
+}

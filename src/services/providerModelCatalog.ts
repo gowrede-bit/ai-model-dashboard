@@ -1,0 +1,253 @@
+import type { AIModel, ProviderId } from '../types/model';
+import { PROVIDERS } from '../data/providersData';
+import { STATIC_PROVIDER_MODEL_IDS } from '../data/providerModelIds';
+import { PROVIDER_MODELS_URLS, fetchProviderModelIds, normaliseModelId } from './modelIdResolver';
+import { toUpstreamModelId, servingProviderId } from './apiProber';
+import type { UserApiKeys } from './apiProber';
+
+/**
+ * Discovery of the models a provider publishes but our catalogue does not list.
+ *
+ * The catalogue is hand-curated and covers a couple of dozen entries; providers offer many more —
+ * Google AI Studio lists ~30, Groq ~15. Their `/models` endpoints are the authority, and the
+ * browser can call them with the user's own key, so the full list is discoverable at runtime
+ * rather than transcribed by hand (and then left to drift).
+ *
+ * What these endpoints do **not** publish is pricing, free-tier terms or a context window — for
+ * most providers they return an id and an owner and nothing else. Those fields are therefore left
+ * genuinely empty and rendered as "—" or "Not published". Filling them with plausible values is
+ * exactly the failure mode this project exists to avoid.
+ */
+
+/** Chat-completions endpoint per provider. Matches the URLs already used by the catalogue. */
+const PROVIDER_CHAT_URL: Partial<Record<ProviderId, string>> = {
+  openai: 'https://api.openai.com/v1/chat/completions',
+  groq: 'https://api.groq.com/openai/v1/chat/completions',
+  deepseek: 'https://api.deepseek.com/v1/chat/completions',
+  mistral: 'https://api.mistral.ai/v1/chat/completions',
+  xai: 'https://api.x.ai/v1/chat/completions',
+  qwen: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',
+  zhipu: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
+  together: 'https://api.together.xyz/v1/chat/completions',
+  google: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+  nvidia_nim: 'https://integrate.api.nvidia.com/v1/chat/completions'
+};
+
+/**
+ * Providers discovery must not touch over the network.
+ *
+ * OpenRouter is excluded because the registry merge already loads its listings with far richer
+ * data (pricing, context, capabilities) under a different id convention — discovering it again
+ * would produce a second card for every model. NVIDIA is excluded because its endpoint sends no
+ * CORS headers, so a browser fetch cannot succeed; its ids come from the baked list instead, via
+ * `discoverStaticModels`.
+ */
+const DISCOVERY_EXCLUDED: ProviderId[] = ['openrouter', 'nvidia_nim'];
+
+/** Providers excluded from the *static* path too — OpenRouter is covered by the registry merge. */
+const STATIC_DISCOVERY_EXCLUDED: ProviderId[] = ['openrouter'];
+
+/** A stable, readable internal id. The upstream id is what actually gets sent. */
+function internalId(providerId: ProviderId, upstreamId: string): string {
+  const slug = upstreamId
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return `${providerId}-${slug}`;
+}
+
+/** The part after the vendor prefix, which is the readable bit: `meta/llama-3.3-70b` → `llama-3.3-70b`. */
+function shortNameFor(upstreamId: string): string {
+  const tail = upstreamId.includes('/') ? upstreamId.slice(upstreamId.lastIndexOf('/') + 1) : upstreamId;
+  return tail.replace(/:free$/, '');
+}
+
+/** Short ids would match almost anything; below this length only an exact match counts. */
+const MIN_CONTAINMENT_LENGTH = 4;
+
+/**
+ * Whether the catalogue already covers this upstream id.
+ *
+ * Containment rather than equality, because the catalogue's `groq-llama-3.3-70b` resolves to
+ * Groq's `llama-3.3-70b-versatile` — an equality check would add a second card beside an existing
+ * one. This mirrors the matching `modelIdResolver` uses, so "already covered" means the same thing
+ * in both places.
+ *
+ * The trade-off is that a variant sharing the prefix is suppressed too, which errs toward one card
+ * per model rather than two near-identical ones.
+ */
+function isAlreadyCovered(normalisedId: string, covered: Set<string>): boolean {
+  if (normalisedId === '') return true;
+  if (covered.has(normalisedId)) return true;
+
+  for (const existing of covered) {
+    if (existing.length < MIN_CONTAINMENT_LENGTH) continue;
+    if (normalisedId.includes(existing) || existing.includes(normalisedId)) return true;
+  }
+  return false;
+}
+
+/**
+ * Normalised upstream ids the catalogue already covers, **keyed by serving provider**.
+ *
+ * Scoped per provider on purpose. `meta-llama/llama-3.1-405b-instruct` on OpenRouter and
+ * `meta/llama-3.1-405b-instruct` on NVIDIA NIM are the same weights reached two different ways —
+ * different keys, different endpoints, potentially different terms. Collapsing them would hide a
+ * real choice, and this app is about choosing where to send a request.
+ */
+function coveredUpstreamIdsByProvider(models: AIModel[]): Map<ProviderId, Set<string>> {
+  const byProvider = new Map<ProviderId, Set<string>>();
+
+  for (const model of models) {
+    const providerId = servingProviderId(model);
+    const covered = byProvider.get(providerId) ?? new Set<string>();
+    covered.add(normaliseModelId(model.upstreamModelId ?? toUpstreamModelId(model)));
+    byProvider.set(providerId, covered);
+  }
+
+  return byProvider;
+}
+
+function emptyMetrics(): AIModel['metrics'] {
+  return {
+    latencyMs: null,
+    ttftMs: null,
+    tokensPerSec: null,
+    lastChecked: 'Discovered · not probed',
+    rttHistory: [],
+    probed: false,
+    lastHttpCode: null,
+    statusVerified: false
+  };
+}
+
+function toDiscoveredModel(
+  providerId: ProviderId,
+  upstreamId: string,
+  badgeColor: string
+): AIModel | null {
+  const provider = PROVIDERS.find((p) => p.id === providerId);
+  const endpointUrl = PROVIDER_CHAT_URL[providerId];
+  if (!provider || !endpointUrl) return null;
+
+  return {
+    id: internalId(providerId, upstreamId),
+    name: upstreamId,
+    shortName: shortNameFor(upstreamId),
+    providerId,
+    providerName: provider.name,
+    providerBadgeColor: badgeColor,
+    category: 'chat',
+    categoryLabel: 'Listed by the provider',
+    description: `Listed by ${provider.name}'s own /models endpoint. That endpoint publishes no description, context window or price for this model, so those are left unstated rather than filled in.`,
+    // contextWindow is deliberately omitted — the provider does not publish one.
+    freeTierType: 'Not published',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: emptyMetrics(),
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Not published by the provider'
+    },
+    rateLimits: {},
+    bestFor: [],
+    recommendedFallbacks: [],
+    endpointUrl,
+    // The whole point: the id comes straight from the provider, so nothing has to be resolved.
+    upstreamModelId: upstreamId,
+    apiFormat: 'openai',
+    tags: [provider.name, 'Discovered'],
+    openCodeCompatible: true,
+    requiresCreditCard: false
+  };
+}
+
+/**
+ * Fetch every keyed provider's model list and return the models the catalogue does not already
+ * cover.
+ *
+ * Deduplication is by **upstream id**, not internal id: the catalogue's `groq-llama-3.3-70b`
+ * resolves to Groq's `llama-3.3-70b-versatile`, so comparing internal ids would add a second card
+ * for a model that is already listed.
+ */
+export async function discoverProviderModels(
+  apiKeys: UserApiKeys,
+  existingModels: AIModel[]
+): Promise<AIModel[]> {
+  const coveredByProvider = coveredUpstreamIdsByProvider(existingModels);
+
+  const providers = (Object.keys(PROVIDER_MODELS_URLS) as ProviderId[]).filter(
+    (providerId) =>
+      !DISCOVERY_EXCLUDED.includes(providerId) &&
+      PROVIDER_CHAT_URL[providerId] !== undefined &&
+      (apiKeys[providerId] ?? '').trim() !== ''
+  );
+
+  const settled = await Promise.allSettled(
+    providers.map(async (providerId) => {
+      const ids = await fetchProviderModelIds(providerId, (apiKeys[providerId] ?? '').trim());
+      return { providerId, ids: ids ?? [] };
+    })
+  );
+
+  const discovered: AIModel[] = [];
+  const seen = new Set<string>();
+
+  for (const outcome of settled) {
+    if (outcome.status !== 'fulfilled') continue;
+    const { providerId, ids } = outcome.value;
+    const badgeColor =
+      existingModels.find((m) => m.providerId === providerId)?.providerBadgeColor ?? '#64748b';
+
+    for (const upstreamId of ids) {
+      const normalised = normaliseModelId(upstreamId);
+      const covered = coveredByProvider.get(providerId) ?? new Set<string>();
+      if (isAlreadyCovered(normalised, covered) || seen.has(normalised)) continue;
+
+      const model = toDiscoveredModel(providerId, upstreamId, badgeColor);
+      if (!model) continue;
+
+      seen.add(normalised);
+      discovered.push(model);
+    }
+  }
+
+  return discovered;
+}
+
+/**
+ * Models from providers whose list a browser cannot fetch, taken from the baked id list.
+ *
+ * Same mapping and the same dedupe as the network path — the only difference is where the ids come
+ * from. NVIDIA NIM lands here: it sends no CORS headers, so the page can never read its list, but
+ * the ids are public and the local measurement service can call the models.
+ */
+export function discoverStaticModels(existingModels: AIModel[]): AIModel[] {
+  const coveredByProvider = coveredUpstreamIdsByProvider(existingModels);
+
+  const discovered: AIModel[] = [];
+  const seen = new Set<string>();
+
+  for (const [rawProviderId, ids] of Object.entries(STATIC_PROVIDER_MODEL_IDS)) {
+    const providerId = rawProviderId as ProviderId;
+    if (STATIC_DISCOVERY_EXCLUDED.includes(providerId)) continue;
+    if (!PROVIDER_CHAT_URL[providerId]) continue;
+
+    const badgeColor =
+      existingModels.find((m) => m.providerId === providerId)?.providerBadgeColor ?? '#64748b';
+
+    for (const upstreamId of ids ?? []) {
+      const normalised = normaliseModelId(upstreamId);
+      const covered = coveredByProvider.get(providerId) ?? new Set<string>();
+      if (isAlreadyCovered(normalised, covered) || seen.has(normalised)) continue;
+
+      const model = toDiscoveredModel(providerId, upstreamId, badgeColor);
+      if (!model) continue;
+
+      seen.add(normalised);
+      discovered.push(model);
+    }
+  }
+
+  return discovered;
+}

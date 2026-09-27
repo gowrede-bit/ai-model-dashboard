@@ -1,5 +1,6 @@
 import type { AIModel } from '../types/model';
 import { MODELS_DATA } from '../data/modelsData';
+import { servingProviderId } from './apiProber';
 
 export interface FallbackRecommendation {
   originalModel: AIModel;
@@ -9,12 +10,22 @@ export interface FallbackRecommendation {
   reason: string;
 }
 
-export function getFallbackChain(targetModelId: string): FallbackRecommendation | null {
-  const original = MODELS_DATA.find((m) => m.id === targetModelId);
+/**
+ * Compute a ranked fallback chain for a model.
+ *
+ * `models` must be the live model array from App state, not the static seed. The seed
+ * carries frozen statuses, so passing it here would recommend fallbacks based on stale
+ * health — the router would happily suggest a provider that is down right now.
+ */
+export function getFallbackChain(
+  targetModelId: string,
+  models: AIModel[] = MODELS_DATA
+): FallbackRecommendation | null {
+  const original = models.find((m) => m.id === targetModelId);
   if (!original) return null;
 
   // Filter operational models in the same or compatible category
-  const operationalModels = MODELS_DATA.filter(
+  const operationalModels = models.filter(
     (m) => m.id !== targetModelId && m.status === 'operational'
   );
 
@@ -24,9 +35,20 @@ export function getFallbackChain(targetModelId: string): FallbackRecommendation 
     if (m.category === original.category) score += 50;
     if (m.freeTierType === '100% Free') score += 40;
     else if (m.freeTierType === 'Free Trial Credits' || m.freeTierType === 'Free Daily Quota') score += 30;
-    if (m.metrics.uptime24h > 99) score += 20;
-    if (m.metrics.tokensPerSec > 100) score += 15;
     if (m.openCodeCompatible) score += 10;
+
+    // Prefer models whose status we have actually observed — either this client probed the
+    // gateway or the provider's official feed reported it. An unprobed model is only *assumed*
+    // operational (that is the default the catalogue and the registry merge assign), so it
+    // should not outrank one we hold real evidence for.
+    if (m.metrics.probed || m.metrics.statusFromFeed) score += 15;
+
+    // Measured RTT is the only performance signal we actually have. It only contributes when
+    // the model has genuinely been probed, so an unprobed model is neither rewarded nor
+    // penalised on the strength of a number nobody took.
+    const rtt = m.metrics.latencyMs;
+    if (rtt !== null) score += rtt < 400 ? 20 : rtt < 900 ? 10 : 0;
+
     return { model: m, score };
   });
 
@@ -36,7 +58,19 @@ export function getFallbackChain(targetModelId: string): FallbackRecommendation 
   const fallback2 = scored[1]?.model || operationalModels[1];
   const fallback3 = scored[2]?.model || operationalModels[2];
 
-  let reason = `Recommended because ${original.shortName} is currently ${original.status}. ${fallback1.shortName} offers equivalent ${original.categoryLabel} with ${fallback1.metrics.uptime24h}% uptime and ${fallback1.freeTierType}.`;
+  // With every provider down there is nothing healthy to route to; let the caller render
+  // an explicit "no fallback available" state rather than crashing on undefined.
+  if (!fallback1 || !fallback2 || !fallback3) return null;
+
+  // Describe only what we know: the free-tier terms are catalogue facts, and the RTT is
+  // available only once this client has probed the gateway.
+  const measuredRtt = fallback1.metrics.latencyMs;
+  const reason =
+    `Recommended because ${original.shortName} is currently ${original.status}. ` +
+    `${fallback1.shortName} offers equivalent ${original.categoryLabel} on ${fallback1.freeTierType}.` +
+    (measuredRtt !== null
+      ? ` Measured client RTT from this browser: ${measuredRtt}ms.`
+      : ' Not yet probed from this client, so no latency figure is available for it.');
 
   return {
     originalModel: original,
@@ -50,13 +84,20 @@ export function getFallbackChain(targetModelId: string): FallbackRecommendation 
 export type ConfigFormat = 'openai' | 'cursor' | 'continue' | 'cline' | 'python' | 'curl';
 
 export function generateDropinConfig(model: AIModel, format: ConfigFormat): string {
+  // The generated snippet pairs `base_url` with an API-key placeholder. Both must name the
+  // provider that actually serves the model: for an OpenRouter listing published by OpenAI, the
+  // base URL is OpenRouter's, so `YOUR_OPENAI_API_KEY` here would hand the user a config that
+  // cannot work. `provider` is only ever emitted as a label, so it follows the same rule.
+  const servingId = servingProviderId(model);
+  const apiKeyPlaceholder = `YOUR_${servingId.toUpperCase()}_API_KEY`;
+
   switch (format) {
     case 'openai':
       return `{
   "model": "${model.id}",
-  "provider": "${model.providerId}",
+  "provider": "${servingId}",
   "base_url": "${model.endpointUrl.replace('/chat/completions', '')}",
-  "api_key": "YOUR_${model.providerId.toUpperCase()}_API_KEY",
+  "api_key": "${apiKeyPlaceholder}",
   "temperature": 0.2,
   "max_tokens": 4096,
   "stream": true,
@@ -67,14 +108,21 @@ export function generateDropinConfig(model: AIModel, format: ConfigFormat): stri
 }`;
 
     case 'cursor':
+      // Cursor forwards the "Model Name" field to the API as the `model` parameter, so it
+      // must be the provider's real model id. This previously emitted `shortName`, a display
+      // label like "Llama 3.3 70B", which the API would reject.
       return `// Add to Cursor Settings > Models > Custom Model:
-Model Name: ${model.shortName}
+Model Name: ${model.id}
 Base URL: ${model.endpointUrl.replace('/chat/completions', '')}
-API Key: YOUR_${model.providerId.toUpperCase()}_API_KEY
-Context Window: ${model.contextWindow.toLocaleString()} tokens
+API Key: ${apiKeyPlaceholder}
+Context Window: ${
+        typeof model.contextWindow === 'number'
+          ? `${model.contextWindow.toLocaleString()} tokens`
+          : 'not published by the provider'
+      }
 
-// .cursorrules snippet:
-// Preferred high-uptime endpoint: ${model.name} (${model.providerName})
+// "Model Name" is sent to the API as the model id, so it must match exactly.
+// Friendly label: ${model.shortName} — ${model.providerName}
 // Free status: ${model.freeTierType} (${model.pricing.freeTierDescription})`;
 
     case 'continue':
@@ -85,7 +133,7 @@ Context Window: ${model.contextWindow.toLocaleString()} tokens
       "provider": "openai",
       "model": "${model.id}",
       "apiBase": "${model.endpointUrl.replace('/chat/completions', '')}",
-      "apiKey": "YOUR_${model.providerId.toUpperCase()}_API_KEY",
+      "apiKey": "${apiKeyPlaceholder}",
       "contextLength": ${model.contextWindow}
     }
   ]
@@ -95,7 +143,7 @@ Context Window: ${model.contextWindow.toLocaleString()} tokens
       return `{
   "apiProvider": "openai-compatible",
   "openAiBaseUrl": "${model.endpointUrl.replace('/chat/completions', '')}",
-  "openAiApiKey": "YOUR_${model.providerId.toUpperCase()}_API_KEY",
+  "openAiApiKey": "${apiKeyPlaceholder}",
   "openAiModelId": "${model.id}",
   "openAiCustomModelInfo": {
     "maxTokens": 8192,
@@ -110,7 +158,7 @@ Context Window: ${model.contextWindow.toLocaleString()} tokens
 # Drop-in OpenAI-compatible client for ${model.name}
 client = OpenAI(
     base_url="${model.endpointUrl.replace('/chat/completions', '')}",
-    api_key="YOUR_${model.providerId.toUpperCase()}_API_KEY"
+    api_key="${apiKeyPlaceholder}"
 )
 
 response = client.chat.completions.create(
@@ -131,7 +179,7 @@ for chunk in response:
     case 'curl':
       return `curl "${model.endpointUrl}" \\
   -H "Content-Type: application/json" \\
-  -H "Authorization: Bearer YOUR_${model.providerId.toUpperCase()}_API_KEY" \\
+  -H "Authorization: Bearer ${apiKeyPlaceholder}" \\
   -d '{
     "model": "${model.id}",
     "messages": [

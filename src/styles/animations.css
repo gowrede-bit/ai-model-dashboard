@@ -1,105 +1,51 @@
-/* Glowing pulse for active/down status indicators */
-@keyframes status-pulse-green {
-  0% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-  }
-  70% {
-    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-  }
+/*
+ * Animations.
+ *
+ * Subtle, structural motion only — no glows, no blur. The new design system
+ * carries meaning through colour, position and typography, not through motion.
+ */
+
+/* Status pulse — used on `mp-status-dot--pulse` */
+@keyframes status-pulse {
+  0%   { transform: scale(1);   opacity: 0.6; }
+  100% { transform: scale(2.6); opacity: 0;   }
 }
 
-@keyframes status-pulse-red {
-  0% {
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8);
-  }
-  70% {
-    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
-  }
-}
-
-@keyframes status-pulse-amber {
-  0% {
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
-  }
-  70% {
-    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
-  }
-}
-
-@keyframes ping-radar {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.8;
-  }
-  50% {
-    transform: scale(1.6);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(0.95);
-    opacity: 0;
-  }
-}
-
+/* Subtle sweep for refresh / probe indicator */
 @keyframes radar-sweep {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+  to { transform: rotate(360deg); }
 }
 
-@keyframes ticker-slide {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes subtle-float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
+/* Shimmer for skeleton loading */
 @keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
-.pulse-operational {
-  animation: status-pulse-green 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+/* Generic fade-in */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-.pulse-down {
-  animation: status-pulse-red 1.5s infinite cubic-bezier(0.4, 0, 0.6, 1);
+/* Scale-up for modals / drawers */
+@keyframes scaleUp {
+  from { opacity: 0; transform: scale(0.98); }
+  to   { opacity: 1; transform: scale(1); }
 }
 
-.pulse-degraded {
-  animation: status-pulse-amber 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
-}
-
+/* Class aliases for backwards compatibility — new code should use
+   `mp-status-dot--pulse` etc. defined in index.css. */
+.pulse-operational { animation: status-pulse 1.6s ease-out infinite; }
+.pulse-down        { animation: status-pulse 1.6s ease-out infinite; }
+.pulse-degraded    { animation: status-pulse 1.6s ease-out infinite; }
 .shimmer-effect {
-  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.03) 75%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 25%,
+    rgba(255, 255, 255, 0.10) 50%,
+    rgba(255, 255, 255, 0.03) 75%
+  );
   background-size: 200% 100%;
-  animation: shimmer 2s infinite;
+  animation: shimmer 1.6s infinite;
 }

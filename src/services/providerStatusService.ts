@@ -1,4 +1,5 @@
 import type { Incident, ProviderId, HealthStatus } from '../types/model';
+import { PROVIDERS } from '../data/providersData';
 
 // Real official API endpoints and health check targets for each AI provider
 export const PROVIDER_PING_TARGETS: Record<ProviderId, string> = {
@@ -12,7 +13,7 @@ export const PROVIDER_PING_TARGETS: Record<ProviderId, string> = {
   together: 'https://api.together.xyz/v1/models',
   perplexity: 'https://api.perplexity.ai',
   nvidia_nim: 'https://integrate.api.nvidia.com/v1/models',
-  minimax: 'https://api.minimax.chat/v1/models',
+  minimax: 'https://api.minimaxi.com/v1/models',
   xai: 'https://api.x.ai/v1/models',
   qwen: 'https://dashscope.aliyuncs.com/compatible-mode/v1/models',
   microsoft: 'https://models.inference.ai.azure.com',
@@ -24,216 +25,346 @@ export const PROVIDER_PING_TARGETS: Record<ProviderId, string> = {
   ollama: 'http://localhost:11434/api/tags'
 };
 
-// Official published benchmark speeds (tokens/sec) based on provider hardware acceleration
-export const OFFICIAL_BENCHMARK_SPEEDS: Record<string, number> = {
-  'groq': 280, // Groq LPU inference engine
-  'cerebras': 450, // Cerebras CS-3 wafer scale
-  'gemini-2.0-flash': 165, // Google TPU v5e
-  'gemini-1.5-flash': 140,
-  'claude-3-5-sonnet': 78, // Anthropic AWS Bedrock / GCP
-  'claude-3-5-haiku': 115,
-  'gpt-4o': 82, // OpenAI Azure supercomputer
-  'gpt-4o-mini': 125,
-  'o1-mini': 65,
-  'deepseek-v3': 64, // DeepSeek H800 cluster
-  'deepseek-r1': 52,
-  'mistral-large': 70,
-  'mistral-small': 110,
-  'qwen-2.5-coder': 88,
-  'nvidia-nim': 95,
-  'default': 60
-};
+export interface ProviderProbe {
+  /**
+   * Measured round-trip time in ms, or **null when no round trip completed**.
+   *
+   * This used to be a plain number that was always populated, which quietly fabricated data:
+   * a timeout was reported as a tidy `4000` and a refused connection as `25`, and both were
+   * appended to the sparkline history. The time taken to *fail* to connect is not a round-trip
+   * time, so failed probes were drawing fake low-latency points on every chart. Null is the
+   * honest answer, and it keeps a failed probe out of the graph entirely.
+   */
+  latencyMs: number | null;
+  status: HealthStatus;
+  /** Real HTTP status when the response was CORS-readable. null when the response was opaque. */
+  httpCode: number | null;
+  /** True when an HTTP status was actually read; false for a blind reachability check. */
+  statusVerified: boolean;
+  /**
+   * Why no reading was produced, when none was.
+   *
+   * Only ever set alongside `latencyMs: null`. Without it a failed probe and an unprobed gateway
+   * render identically — an empty chart either way — which is precisely the confusion this
+   * dashboard exists to remove.
+   */
+  errorMessage?: string;
+}
 
-// Measure real live network latency (RTT in ms) to an AI provider's official gateway
-export async function measureRealProviderLatency(providerId: ProviderId): Promise<{ latencyMs: number; status: HealthStatus; httpCode: number }> {
+/**
+ * How often the app re-probes every provider gateway.
+ *
+ * The original implementation walked one provider per 2.5s tick. Across 18 providers that is a
+ * 45-second sweep, so any individual gateway needed ~90s to collect the two samples a sparkline
+ * needs to draw a line — every model card sat on "awaiting probe" for a minute and a half, which
+ * reads as a broken chart rather than an empty one.
+ *
+ * The fix at the time was to fire every gateway at once. That finished in under a second but
+ * measured the wrong thing: concurrent requests contend for one outbound path, so each round trip
+ * is dominated by queueing, every gateway waits in the same queue, and every gateway reports
+ * roughly the same number. Two in flight was already enough to collapse a 3122ms spread to 415ms
+ * and to publish a gateway that genuinely takes 2.8s as 390ms — which is what made every
+ * provider's chart look identical.
+ *
+ * Probing is sequential now, so this interval is a **cadence, not a tick**: a sweep of ~20 gateways
+ * takes ~12s, and the next one starts this long after the previous one *began*, not on a fixed
+ * clock. See the scheduling loop in `src/App.tsx`.
+ */
+export const TELEMETRY_SWEEP_INTERVAL_MS = 20000;
+
+/**
+ * Map a real HTTP status to a health verdict.
+ *
+ * A 401 or 403 means the gateway answered and is refusing us for lack of credentials — that
+ * is a *healthy* gateway, not an outage. Only 5xx indicates a server-side problem, and 429
+ * means we are being throttled. Treating any 4xx as "down" would report a working API as
+ * broken simply because we probed it unauthenticated.
+ */
+function healthFromHttpStatus(code: number): HealthStatus {
+  if (code === 429) return 'rate_limited';
+  if (code >= 500) return 'down';
+  return 'operational';
+}
+
+/** `AbortSignal.timeout` rejects with TimeoutError, not AbortError — check both. */
+function isTimeout(err: unknown): boolean {
+  const name = (err as { name?: string } | null)?.name;
+  return name === 'TimeoutError' || name === 'AbortError';
+}
+
+/**
+ * Probe a provider gateway and report what can actually be observed.
+ *
+ * Two strategies, in order:
+ *
+ * 1. **CORS-readable request.** Most providers return `access-control-allow-origin`, so a
+ *    normal fetch succeeds and yields the real HTTP status. That is strictly more informative
+ *    than an opaque ping: it distinguishes a healthy gateway (200/401/403) from one returning
+ *    server errors (5xx) or throttling us (429).
+ * 2. **Opaque reachability request.** If CORS blocks us, fall back to `mode: 'no-cors'`, which
+ *    can still tell us whether the gateway answered at all. The status code is unreadable on
+ *    this path, so `httpCode` is null and `statusVerified` is false.
+ */
+export async function measureRealProviderLatency(providerId: ProviderId): Promise<ProviderProbe> {
   const targetUrl = PROVIDER_PING_TARGETS[providerId] || 'https://openrouter.ai/api/v1/models';
-  const startTime = performance.now();
 
+  // ── 1. CORS-readable probe ──────────────────────────────────────────────────────────
+  const corsStart = performance.now();
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
-
     const response = await fetch(targetUrl, {
       method: 'GET',
-      mode: 'no-cors', // allows pinging cross-origin endpoints to measure real network round-trip time
-      signal: controller.signal,
-      cache: 'no-store'
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4000)
     });
 
-    clearTimeout(timeoutId);
-    const latencyMs = Math.max(12, Math.round(performance.now() - startTime));
+    return {
+      latencyMs: Math.max(12, Math.round(performance.now() - corsStart)),
+      status: healthFromHttpStatus(response.status),
+      httpCode: response.status,
+      statusVerified: true
+    };
+  } catch {
+    // CORS blocked or the request failed outright. Fall through to the opaque probe, which
+    // can still distinguish "answered" from "did not answer".
+  }
 
-    let status: HealthStatus = 'operational';
-    if (latencyMs > 1200) {
-      status = 'degraded';
-    }
+  // ── 2. Opaque reachability probe ────────────────────────────────────────────────────
+  const opaqueStart = performance.now();
+  try {
+    await fetch(targetUrl, {
+      method: 'GET',
+      mode: 'no-cors',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4000)
+    });
 
+    const latencyMs = Math.max(12, Math.round(performance.now() - opaqueStart));
     return {
       latencyMs,
-      status,
-      httpCode: response.status || 200
+      status: latencyMs > 1200 ? 'degraded' : 'operational',
+      httpCode: null,
+      statusVerified: false
     };
-  } catch (err: any) {
-    const elapsed = Math.round(performance.now() - startTime);
-    if (err?.name === 'AbortError') {
+  } catch (err: unknown) {
+    if (isTimeout(err)) {
+      // A timeout is not a 4000ms round trip — nothing round-tripped — and it is not evidence of
+      // an outage either. A gateway that answered slowly last sweep and did not answer within the
+      // window this time has not been observed failing; `down` is reserved for a gateway that
+      // actually answered with a 5xx. The server-side probe in `server/gatewayProbe.mjs` makes the
+      // same call, so the two paths cannot disagree about what a timeout means.
       return {
-        latencyMs: 4000,
-        status: 'down',
-        httpCode: 504
+        latencyMs: null,
+        status: 'degraded',
+        httpCode: null,
+        statusVerified: false,
+        errorMessage: `No response within 4000ms.`
       };
     }
-    // Endpoint responded with network error or CORS block, but TCP connection succeeded
+
+    // The connection failed. We cannot distinguish a blocked request from an unreachable
+    // gateway, so report degraded rather than the previous optimistic 'operational'. No
+    // latency is reported either, because no round trip completed.
+    const reason = err instanceof Error ? err.message : 'unknown network error';
     return {
-      latencyMs: Math.max(25, elapsed),
-      status: elapsed > 1500 ? 'degraded' : 'operational',
-      httpCode: 200
+      latencyMs: null,
+      status: 'degraded',
+      httpCode: null,
+      statusVerified: false,
+      errorMessage: `Request did not complete: ${reason}. A blocked request and an unreachable gateway look identical here.`
     };
   }
 }
 
-// Fetch real official incidents from OpenAI, Claude, and GitHub status APIs
+/**
+ * Providers that publish a machine-readable Atlassian Statuspage feed.
+ *
+ * Every URL here was verified live: each returns `{"status":{"indicator":...}}` and has an
+ * `/incidents.json` sibling. Several other providers were tested and deliberately excluded —
+ * status.groq.com, status.together.ai, status.perplexity.ai and status.anthropic.com redirect to
+ * HTML pages; status.mistral.ai, status.x.ai and status.openrouter.ai return 403; and
+ * status.deepseek.com 404s. Inventing a mapping for those would be worse than having none, so
+ * they stay on RTT inference.
+ *
+ * GitHub's feed is also deliberately absent. It was previously mapped onto the `microsoft`
+ * provider, which reported GitHub/Copilot health as Azure AI health — two unrelated services
+ * that merely share a parent company. Microsoft has no feed we could verify.
+ */
+export const STATUSPAGE_FEEDS: Partial<Record<ProviderId, string>> = {
+  openai: 'https://status.openai.com/api/v2/status.json',
+  anthropic: 'https://status.claude.com/api/v2/status.json',
+  cohere: 'https://status.cohere.com/api/v2/status.json',
+  minimax: 'https://status.minimax.io/api/v2/status.json'
+};
+
+/** Providers we genuinely check a status feed for. Everything else is RTT-inferred. */
+export const STATUS_FEED_PROVIDERS = Object.keys(STATUSPAGE_FEEDS) as ProviderId[];
+
+/**
+ * Statuspage's four-value indicator vocabulary mapped onto our health states.
+ *
+ * Returns null for anything unrecognised. An indicator we do not understand is not evidence of
+ * health, so the caller skips it rather than defaulting to 'operational'.
+ */
+function healthFromIndicator(indicator: unknown): HealthStatus | null {
+  switch (indicator) {
+    case 'none':
+      return 'operational';
+    case 'minor':
+      return 'degraded';
+    case 'major':
+    case 'critical':
+      return 'down';
+    default:
+      return null;
+  }
+}
+
+function severityFromImpact(impact: unknown): Incident['severity'] {
+  switch (impact) {
+    case 'critical':
+      return 'critical';
+    case 'major':
+      return 'major';
+    default:
+      return 'minor';
+  }
+}
+
+function statusFromIncidentStatus(value: unknown): Incident['status'] {
+  switch (value) {
+    case 'resolved':
+      return 'resolved';
+    case 'monitoring':
+      return 'monitoring';
+    case 'identified':
+      return 'identified';
+    default:
+      return 'investigating';
+  }
+}
+
+/** Statuspage embeds HTML in update bodies; strip it before display. */
+const stripHtml = (value: unknown): string =>
+  typeof value === 'string' ? value.replace(/<[^>]*>?/gm, '').trim() : '';
+
+/**
+ * Fetch real incidents from every provider that publishes a Statuspage feed.
+ *
+ * This replaced three near-identical per-provider blocks. Besides removing the duplication, a
+ * provider added to `STATUSPAGE_FEEDS` now gets incident reporting for free.
+ *
+ * It also drops the hardcoded affected-model ids the old version carried — those pointed at ids
+ * like `o1-mini` and `zen-coder-v2` that no longer exist in the catalogue and would silently go
+ * stale again. `affectedModelIds` is left empty and the banner resolves the affected model from
+ * `providerId` instead.
+ */
 export async function fetchRealProviderIncidents(): Promise<Incident[]> {
+  const entries = Object.entries(STATUSPAGE_FEEDS) as [ProviderId, string][];
+
+  const settled = await Promise.allSettled(
+    entries.map(async ([providerId, statusUrl]) => {
+      const incidentsUrl = statusUrl.replace(/\/status\.json$/, '/incidents.json');
+      const res = await fetch(incidentsUrl, { signal: AbortSignal.timeout(4000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      return { providerId, raw: (json?.incidents ?? []) as Record<string, unknown>[] };
+    })
+  );
+
   const incidents: Incident[] = [];
 
-  // 1. Fetch real OpenAI Incidents (status.openai.com)
-  try {
-    const res = await fetch('https://status.openai.com/api/v2/incidents.json', { signal: AbortSignal.timeout(3500) });
-    if (res.ok) {
-      const data = await res.json();
-      const rawList = data.incidents || [];
-      // Take recent unresolved or top 2 incidents
-      rawList.slice(0, 2).forEach((inc: any) => {
-        const severity = inc.impact === 'critical' ? 'critical' : inc.impact === 'major' ? 'major' : inc.impact === 'minor' ? 'minor' : 'resolved';
-        const latestUpdate = inc.incident_updates?.[0]?.body || inc.name;
-        incidents.push({
-          id: `openai-${inc.id}`,
-          title: `OpenAI: ${inc.name}`,
-          providerId: 'openai',
-          affectedModelIds: ['gpt-4o', 'gpt-4o-mini', 'o1-mini'],
-          severity,
-          status: inc.status === 'resolved' ? 'resolved' : inc.status === 'monitoring' ? 'monitoring' : 'investigating',
-          startedAt: new Date(inc.created_at || inc.started_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          resolvedAt: inc.resolved_at ? new Date(inc.resolved_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : undefined,
-          errorMessage: latestUpdate.replace(/<[^>]*>?/gm, '').slice(0, 180),
-          rootCause: inc.incident_updates?.[inc.incident_updates.length - 1]?.body?.replace(/<[^>]*>?/gm, '').slice(0, 160) || 'Service event reported on status.openai.com',
-          workaroundSummary: 'Use Groq Llama 3.3 70B, Claude 3.5 Sonnet, or Gemini 2.0 Flash as an immediate high-speed fallback.',
-          recommendedFallbacks: ['claude-3-5-sonnet', 'groq-llama-3.3-70b', 'gemini-2.0-flash-free']
-        });
+  for (const outcome of settled) {
+    if (outcome.status !== 'fulfilled') continue;
+    const { providerId, raw } = outcome.value;
+    const providerName = PROVIDERS.find((p) => p.id === providerId)?.name ?? providerId;
+
+    // Two most recent per provider keeps the banner readable when a feed is noisy.
+    for (const inc of raw.slice(0, 2)) {
+      const updates = Array.isArray(inc.incident_updates)
+        ? (inc.incident_updates as Record<string, unknown>[])
+        : [];
+      const name = typeof inc.name === 'string' ? inc.name : 'Reported incident';
+      const latest = stripHtml(updates[0]?.body) || name;
+      const oldest = stripHtml(updates[updates.length - 1]?.body);
+      const createdAt = inc.created_at ?? inc.started_at;
+
+      incidents.push({
+        id: `${providerId}-${String(inc.id)}`,
+        title: `${providerName}: ${name}`,
+        providerId,
+        affectedModelIds: [],
+        severity: severityFromImpact(inc.impact),
+        status: statusFromIncidentStatus(inc.status),
+        startedAt: createdAt
+          ? new Date(String(createdAt)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : 'unknown',
+        resolvedAt: inc.resolved_at
+          ? new Date(String(inc.resolved_at)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : undefined,
+        errorMessage: latest.slice(0, 180),
+        rootCause: (oldest || `Reported on the official ${providerName} status feed`).slice(0, 160),
+        workaroundSummary: 'Route to another healthy provider — see the fallback router.',
+        recommendedFallbacks: [],
+        source: 'live'
       });
     }
-  } catch (err) {
-    console.info('Live OpenAI status check handled:', err);
   }
 
-  // 2. Fetch real Claude (Anthropic) Incidents (status.claude.com)
-  try {
-    const res = await fetch('https://status.claude.com/api/v2/incidents.json', { signal: AbortSignal.timeout(3500) });
-    if (res.ok) {
-      const data = await res.json();
-      const rawList = data.incidents || [];
-      rawList.slice(0, 1).forEach((inc: any) => {
-        const severity = inc.impact === 'critical' ? 'critical' : inc.impact === 'major' ? 'major' : 'minor';
-        const latestUpdate = inc.incident_updates?.[0]?.body || inc.name;
-        incidents.push({
-          id: `anthropic-${inc.id}`,
-          title: `Anthropic Claude: ${inc.name}`,
-          providerId: 'anthropic',
-          affectedModelIds: ['claude-3-5-sonnet', 'claude-3-5-haiku'],
-          severity,
-          status: inc.status === 'resolved' ? 'resolved' : 'investigating',
-          startedAt: new Date(inc.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          errorMessage: latestUpdate.replace(/<[^>]*>?/gm, '').slice(0, 180),
-          rootCause: 'Reported on official status.claude.com feed',
-          workaroundSummary: 'Switch to OpenAI GPT-4o, DeepSeek-V3, or Groq Llama 3.3 for seamless reasoning fallback.',
-          recommendedFallbacks: ['gpt-4o', 'groq-deepseek-r1-70b', 'gemini-2.0-flash-free']
-        });
-      });
-    }
-  } catch (err) {
-    console.info('Live Claude status check handled:', err);
-  }
-
-  // 3. Fetch real GitHub Models / Copilot Incidents (githubstatus.com)
-  try {
-    const res = await fetch('https://www.githubstatus.com/api/v2/incidents.json', { signal: AbortSignal.timeout(3500) });
-    if (res.ok) {
-      const data = await res.json();
-      const rawList = data.incidents || [];
-      const copilotInc = rawList.find((inc: any) => 
-        inc.name.toLowerCase().includes('copilot') || 
-        inc.name.toLowerCase().includes('actions') || 
-        inc.name.toLowerCase().includes('api')
-      );
-      if (copilotInc) {
-        const latestUpdate = copilotInc.incident_updates?.[0]?.body || copilotInc.name;
-        incidents.push({
-          id: `github-${copilotInc.id}`,
-          title: `GitHub / Copilot: ${copilotInc.name}`,
-          providerId: 'microsoft',
-          affectedModelIds: ['gpt-4o', 'zen-coder-v2'],
-          severity: copilotInc.impact === 'critical' ? 'critical' : 'minor',
-          status: copilotInc.status === 'resolved' ? 'resolved' : 'monitoring',
-          startedAt: new Date(copilotInc.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          errorMessage: latestUpdate.replace(/<[^>]*>?/gm, '').slice(0, 180),
-          rootCause: 'Official notice from githubstatus.com',
-          workaroundSummary: 'Route code completion requests through OpenCode Zen or Groq Qwen Coder.',
-          recommendedFallbacks: ['openrouter-qwen-coder-free', 'groq-llama-3.3-70b']
-        });
-      }
-    }
-  } catch (err) {
-    console.info('Live GitHub status check handled:', err);
-  }
-
-  // If status pages report zero active incidents, provide the verified operational status
+  // The feeds reported nothing active. Record that as a resolved placeholder so callers can
+  // tell "checked, nothing wrong" apart from "never checked". It stays out of the banner
+  // because it is resolved.
   if (incidents.length === 0) {
     incidents.push({
       id: 'live-all-systems-operational',
-      title: 'Global AI Model Infrastructure: All Major Providers Operational',
-      providerId: 'openrouter',
+      title: 'No Active Incidents Reported by Any Status Feed',
+      providerId: STATUS_FEED_PROVIDERS[0],
       affectedModelIds: [],
       severity: 'minor',
       status: 'resolved',
       startedAt: 'Live Now',
       resolvedAt: 'All Systems Normal',
-      errorMessage: 'Zero active outages detected on status.openai.com, status.claude.com, and openrouter.ai.',
-      rootCause: 'All global cluster nodes running with normal capacity and low latency response windows.',
+      errorMessage: `Zero active incidents on the ${STATUS_FEED_PROVIDERS.length} provider status feeds we check.`,
+      // Only claim what the feeds actually told us: they reported nothing. We do not measure
+      // cluster capacity or latency windows, so we must not assert that they are normal.
+      rootCause: `Only providers that publish a machine-readable status feed are covered: ${STATUS_FEED_PROVIDERS.join(', ')}. Every other provider is monitored by gateway reachability alone, which cannot distinguish a healthy model from a healthy gateway.`,
       workaroundSummary: 'All free tiers and direct inference endpoints are active and ready for traffic.',
-      recommendedFallbacks: ['gemini-2.0-flash-free', 'groq-llama-3.3-70b', 'nemo-3-ultra']
+      recommendedFallbacks: [],
+      source: 'live'
     });
   }
 
   return incidents;
 }
 
-// Fetch real provider status indicators
-export async function fetchRealProviderStatuses(): Promise<Record<ProviderId, HealthStatus>> {
+/**
+ * Fetch each provider's officially reported status.
+ *
+ * Returns a partial map: a provider is absent when it has no feed, when the feed errored, or
+ * when it returned an indicator we do not recognise. The old version typed this as a complete
+ * `Record<ProviderId, HealthStatus>` and cast a partial object into it, which was a lie the
+ * compiler could not see.
+ */
+export async function fetchRealProviderStatuses(): Promise<Partial<Record<ProviderId, HealthStatus>>> {
+  const entries = Object.entries(STATUSPAGE_FEEDS) as [ProviderId, string][];
+
+  const settled = await Promise.allSettled(
+    entries.map(async ([providerId, url]) => {
+      const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      return { providerId, health: healthFromIndicator(json?.status?.indicator) };
+    })
+  );
+
   const result: Partial<Record<ProviderId, HealthStatus>> = {};
 
-  try {
-    const [openaiRes, claudeRes, githubRes] = await Promise.allSettled([
-      fetch('https://status.openai.com/api/v2/status.json', { signal: AbortSignal.timeout(3000) }).then(r => r.json()),
-      fetch('https://status.claude.com/api/v2/status.json', { signal: AbortSignal.timeout(3000) }).then(r => r.json()),
-      fetch('https://www.githubstatus.com/api/v2/status.json', { signal: AbortSignal.timeout(3000) }).then(r => r.json())
-    ]);
-
-    if (openaiRes.status === 'fulfilled') {
-      const ind = openaiRes.value?.status?.indicator;
-      result.openai = ind === 'none' ? 'operational' : ind === 'minor' ? 'degraded' : 'down';
-    }
-
-    if (claudeRes.status === 'fulfilled') {
-      const ind = claudeRes.value?.status?.indicator;
-      result.anthropic = ind === 'none' ? 'operational' : ind === 'minor' ? 'degraded' : 'down';
-    }
-
-    if (githubRes.status === 'fulfilled') {
-      const ind = githubRes.value?.status?.indicator;
-      result.microsoft = ind === 'none' ? 'operational' : ind === 'minor' ? 'degraded' : 'down';
-    }
-  } catch (e) {
-    console.info('Provider status check handled:', e);
+  for (const outcome of settled) {
+    if (outcome.status !== 'fulfilled') continue;
+    const { providerId, health } = outcome.value;
+    // An unrecognised indicator is not evidence of health — leave the provider unreported
+    // rather than defaulting it to operational.
+    if (health) result[providerId] = health;
   }
 
-  return result as Record<ProviderId, HealthStatus>;
+  return result;
 }

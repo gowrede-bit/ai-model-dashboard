@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
-import { 
-  Flame, 
-  Copy, 
-  Check, 
-  Terminal, 
-  Zap
+import {
+  Flame,
+  Copy,
+  Check,
+  Terminal,
+  Zap,
+  ArrowRight
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import type { AIModel } from '../types/model';
 import { getFallbackChain, generateDropinConfig } from '../services/fallbackRouter';
 import type { ConfigFormat } from '../services/fallbackRouter';
+import { MetricValue } from './MetricValue';
+import { latencyOf, throughputOf, ttftOf, rateLimitLabel, contextWindowLabel } from '../services/metricSelectors';
 
 interface FallbackGeneratorProps {
   models: AIModel[];
@@ -25,7 +28,7 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
   onInspectModel
 }) => {
   const targetId = selectedModelId || 'claude-3-5-sonnet';
-  const fallbackInfo = getFallbackChain(targetId);
+  const fallbackInfo = getFallbackChain(targetId, models);
   const [selectedReplacementId, setSelectedReplacementId] = useState<string>('');
   const [activeFormat, setActiveFormat] = useState<ConfigFormat>('openai');
   const [copied, setCopied] = useState<boolean>(false);
@@ -55,166 +58,162 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
     setTimeout(() => setActivatedSuccess(false), 3500);
   };
 
-  if (!fallbackInfo || !currentTarget) return null;
+  if (!currentTarget) return null;
+
+  // Either every other provider is unhealthy, or the catalogue has not loaded yet.
+  // Rendering nothing here made the whole tab look broken, so say what is happening.
+  if (!fallbackInfo) {
+    return (
+      <div className="mp-state mp-state--error">
+        <span className="mp-state__icon"><Flame size={20} /></span>
+        <h3 className="mp-state__title">No healthy fallback available</h3>
+        <p className="mp-state__body">
+          Every other monitored provider is currently reporting degraded or down status.
+          There is nothing safe to route <strong>{currentTarget.shortName}</strong> traffic to.
+          Check the Model Catalog for live status before retrying.
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <section>
-      {/* Hero Header */}
-      <div className="glass-panel" style={{
-        padding: '1.5rem 1.75rem',
-        marginBottom: '1.5rem',
-        background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.12) 0%, rgba(17, 23, 38, 0.9) 100%)',
-        border: '1px solid rgba(239, 68, 68, 0.35)'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
-          <Flame size={24} color="#ef4444" />
-          <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#fff' }}>
+    <div>
+      {/* Page header */}
+      <div className="mp-toolbar">
+        <div className="mp-toolbar__heading">
+          <h2 className="mp-toolbar__title" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <Flame size={18} color="var(--status-down)" />
             Outage &amp; Smart Fallback Router
           </h2>
         </div>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.925rem', maxWidth: '850px' }}>
-          When an upstream provider experiences outages or rate limits (e.g. OpenRouter <code>HTTP 429 Too Many Requests</code> or OpenAI gateway timeouts), ModelPulse AI computes high-uptime, drop-in replacement models with zero downtime.
-        </p>
+      </div>
+      <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)', marginBottom: 'var(--space-4)' }}>
+        When an upstream provider experiences outages or rate limits (e.g. OpenRouter <code>HTTP 429 Too Many Requests</code> or OpenAI gateway timeouts), ModelPulse computes high-uptime, drop-in replacement models with zero downtime.
+      </p>
 
-        {/* Model Selector dropdown */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '1rem',
-          marginTop: '1.25rem',
-          flexWrap: 'wrap',
-          background: 'rgba(0, 0, 0, 0.4)',
-          padding: '0.75rem 1rem',
-          borderRadius: 'var(--radius-md)',
-          border: '1px solid var(--border-subtle)'
-        }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-muted)' }}>
-            SELECT AFFECTED MODEL:
-          </span>
-          <select
-            value={targetId}
-            onChange={(e) => onSelectModel(e.target.value)}
-            style={{
-              background: '#162035',
-              border: '1px solid var(--border-medium)',
-              borderRadius: 'var(--radius-sm)',
-              color: '#fff',
-              padding: '0.5rem 0.85rem',
-              fontSize: '0.875rem',
-              fontWeight: 700,
-              outline: 'none',
-              cursor: 'pointer'
-            }}
-          >
-            {models.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.status === 'down' ? '🔴' : m.status === 'rate_limited' ? '🟠' : '🟢'} {m.name} ({m.providerName})
-              </option>
-            ))}
-          </select>
-
-          <span className={`status-pill ${currentTarget.status}`}>
-            <span className={`status-dot ${currentTarget.status}`} />
-            Current Status: {currentTarget.status.replace('_', ' ')}
-          </span>
-        </div>
+      {/* Model selector */}
+      <div className="mp-card" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+          Affected model
+        </span>
+        <select
+          className="mp-rail-select"
+          style={{ width: 'auto', minWidth: 260, flex: 1 }}
+          value={targetId}
+          onChange={(e) => onSelectModel(e.target.value)}
+          aria-label="Select affected model"
+        >
+          {models.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.status === 'down' ? '● ' : m.status === 'rate_limited' ? '● ' : '● '}
+              {m.name} ({m.providerName})
+            </option>
+          ))}
+        </select>
+        <span className={`mp-pill mp-pill--${currentTarget.status === 'down' ? 'down' : currentTarget.status === 'rate_limited' ? 'rate-limited' : currentTarget.status === 'degraded' ? 'degraded' : 'operational'}`}>
+          <span className={`mp-status-dot mp-status-dot--${currentTarget.status === 'down' ? 'down' : currentTarget.status === 'rate_limited' ? 'rate' : currentTarget.status === 'degraded' ? 'degraded' : 'live'}`} aria-hidden="true" />
+          Current: {currentTarget.status.replace('_', ' ')}
+        </span>
       </div>
 
-      {/* Target Model Problem Box & Fallback Matrix */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '1.5rem', marginBottom: '1.5rem' }}>
-        {/* Left: Original Target Breakdown */}
-        <div className="glass-panel" style={{ padding: '1.25rem', borderLeft: '4px solid #ef4444' }}>
-          <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#fca5a5', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
-            Current Model Experiencing Issues
+      {/* Problem / replacement panels */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-4)', marginTop: 'var(--space-4)' }}>
+        {/* Current problem */}
+        <div className="mp-card" style={{ borderLeft: '3px solid var(--status-down)' }}>
+          <div className="mp-section__heading" style={{ color: 'var(--status-down)' }}>
+            <span>Current model experiencing issues</span>
           </div>
-
-          <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fff', marginBottom: '0.2rem' }}>
+          <h3 style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 'var(--space-1)' }}>
             {currentTarget.name}
           </h3>
-          <div style={{ fontSize: '0.8rem', color: currentTarget.providerBadgeColor, marginBottom: '0.75rem' }}>
+          <div style={{ fontSize: 'var(--fs-sm)', color: currentTarget.providerBadgeColor, marginBottom: 'var(--space-3)' }}>
             {currentTarget.providerName} · {currentTarget.categoryLabel}
           </div>
 
           {currentTarget.statusMessage && (
-            <div style={{
-              background: 'rgba(0, 0, 0, 0.65)',
-              border: '1px solid rgba(239, 68, 68, 0.35)',
-              borderRadius: 'var(--radius-sm)',
-              padding: '0.65rem',
-              fontFamily: 'monospace',
-              fontSize: '0.75rem',
-              color: '#f87171',
-              marginBottom: '0.85rem',
-              lineHeight: 1.4
-            }}>
-              {currentTarget.statusMessage}
+            <div className="mp-code">
+              <pre className="mp-code__pre" style={{ color: 'var(--status-down)', fontSize: 'var(--fs-xs)' }}>
+                {currentTarget.statusMessage}
+              </pre>
             </div>
           )}
 
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+          <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', lineHeight: 1.5, marginTop: 'var(--space-3)' }}>
             <strong>Recommendation rationale:</strong> {fallbackInfo.reason}
-          </div>
+          </p>
         </div>
 
-        {/* Right: Selected Fallback Summary */}
+        {/* Replacement summary */}
         {activeReplacement && (
-          <div className="glass-panel" style={{ padding: '1.25rem', borderLeft: '4px solid #10b981' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#34d399', textTransform: 'uppercase' }}>
-                Active Recommended Replacement
+          <div className="mp-card" style={{ borderLeft: '3px solid var(--status-operational)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-3)' }}>
+              <div className="mp-section__heading" style={{ color: 'var(--status-operational)' }}>
+                Active recommended replacement
               </div>
-              <span className="status-pill operational">
-                <span className="status-dot operational pulse-operational" />
-                99.9% Uptime
+              <span className="mp-pill">
+                <span className="mp-status-dot mp-status-dot--live" aria-hidden="true" />
+                {activeReplacement.metrics.statusVerified && activeReplacement.metrics.lastHttpCode !== null
+                  ? `HTTP ${activeReplacement.metrics.lastHttpCode} verified`
+                  : activeReplacement.metrics.probed
+                    ? 'reachable'
+                    : 'not probed'}
               </span>
             </div>
 
-            <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fff', marginBottom: '0.2rem' }}>
+            <h3 style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 'var(--space-1)' }}>
               {activeReplacement.name}
             </h3>
-            <div style={{ fontSize: '0.8rem', color: activeReplacement.providerBadgeColor, marginBottom: '0.75rem' }}>
+            <div style={{ fontSize: 'var(--fs-sm)', color: activeReplacement.providerBadgeColor, marginBottom: 'var(--space-3)' }}>
               {activeReplacement.providerName} · {activeReplacement.freeTierType}
             </div>
 
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: '0.5rem',
-              background: 'rgba(0, 0, 0, 0.35)',
-              padding: '0.65rem',
-              borderRadius: 'var(--radius-sm)',
-              marginBottom: '0.85rem',
-              textAlign: 'center',
-              fontSize: '0.75rem'
-            }}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, 1fr)',
+                gap: 'var(--space-3)',
+                background: 'var(--bg-canvas-alt)',
+                padding: 'var(--space-3)',
+                borderRadius: 'var(--radius-sm)',
+                marginBottom: 'var(--space-3)',
+                textAlign: 'center',
+                fontSize: 'var(--fs-xs)'
+              }}
+            >
               <div>
-                <div style={{ color: 'var(--text-muted)' }}>Speed</div>
-                <div style={{ fontWeight: 700, color: '#34d399' }}>{activeReplacement.metrics.tokensPerSec} t/s</div>
+                <div style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Throughput</div>
+                <div className="mp-metric__value mp-metric__value--ok" style={{ fontSize: 'var(--fs-md)' }}>
+                  <MetricValue metric={throughputOf(activeReplacement)} unit=" t/s" />
+                </div>
               </div>
               <div>
-                <div style={{ color: 'var(--text-muted)' }}>Latency</div>
-                <div style={{ fontWeight: 700, color: '#fff' }}>{activeReplacement.metrics.ttftMs}ms</div>
+                <div style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>TTFT</div>
+                <div className="mp-metric__value" style={{ fontSize: 'var(--fs-md)' }}>
+                  <MetricValue metric={ttftOf(activeReplacement)} unit="ms" />
+                </div>
               </div>
               <div>
-                <div style={{ color: 'var(--text-muted)' }}>Context</div>
-                <div style={{ fontWeight: 700, color: 'var(--brand-cyan)' }}>{(activeReplacement.contextWindow / 1000).toLocaleString()}k</div>
+                <div style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Context</div>
+                <div className="mp-metric__value mp-metric__value--ok" style={{ fontSize: 'var(--fs-md)' }}>
+                  {contextWindowLabel(activeReplacement)}
+                </div>
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
               <button
+                type="button"
                 onClick={handleActivateFallback}
-                className="btn-primary"
-                style={{ flex: 1, justifyContent: 'center', fontSize: '0.8rem' }}
+                className="mp-btn mp-btn--primary"
+                style={{ flex: 1, justifyContent: 'center' }}
               >
                 <Zap size={14} />
-                {activatedSuccess ? 'Fallback Activated! 🎉' : 'Test Activate Fallback'}
+                {activatedSuccess ? 'Fallback Activated' : 'Test Activate Fallback'}
               </button>
-
               <button
+                type="button"
                 onClick={() => onInspectModel(activeReplacement.id)}
-                className="btn-secondary"
-                style={{ fontSize: '0.8rem' }}
+                className="mp-btn"
               >
                 Inspect
               </button>
@@ -223,130 +222,115 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
         )}
       </div>
 
-      {/* Top 3 Alternative Cards Matrix */}
-      <div style={{ marginBottom: '1.75rem' }}>
-        <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#fff', marginBottom: '0.85rem' }}>
-          Compare Top 3 Drop-in Replacements for {currentTarget.shortName}
+      {/* Top 3 alternatives */}
+      <div style={{ marginTop: 'var(--space-6)' }}>
+        <h3 style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 'var(--space-3)' }}>
+          Top 3 drop-in replacements for {currentTarget.shortName}
         </h3>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-3)' }}>
           {[fallbackInfo.primaryFallback, fallbackInfo.secondaryFallback, fallbackInfo.tertiaryFallback].map((fb, idx) => {
             const isSelected = activeReplacement?.id === fb.id;
             return (
-              <div
+              <button
                 key={fb.id}
+                type="button"
+                role="button"
+                aria-pressed={isSelected}
+                aria-label={`Select ${fb.name} as the replacement for ${currentTarget.shortName}`}
                 onClick={() => setSelectedReplacementId(fb.id)}
-                className="glass-panel"
+                className="mp-card"
                 style={{
-                  padding: '1.1rem',
                   cursor: 'pointer',
-                  border: isSelected ? '2px solid var(--brand-cyan)' : '1px solid var(--border-subtle)',
-                  background: isSelected ? 'rgba(0, 242, 254, 0.08)' : 'var(--bg-card)',
-                  position: 'relative'
+                  padding: 'var(--space-4)',
+                  textAlign: 'left',
+                  font: 'inherit',
+                  color: 'inherit',
+                  borderColor: isSelected ? 'var(--accent-blue)' : 'var(--border-default)',
+                  background: isSelected ? 'var(--accent-blue-soft)' : 'var(--bg-surface)',
+                  width: '100%'
                 }}
               >
-                <div style={{
-                  position: 'absolute',
-                  top: '10px',
-                  right: '10px',
-                  background: idx === 0 ? '#10b981' : 'rgba(255, 255, 255, 0.1)',
-                  color: '#fff',
-                  fontSize: '0.675rem',
-                  fontWeight: 800,
-                  padding: '0.15rem 0.45rem',
-                  borderRadius: 'var(--radius-sm)'
-                }}>
-                  {idx === 0 ? '★ TOP CHOICE' : `#${idx + 1} ALTERNATIVE`}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-2)' }}>
+                  <span
+                    className={`mp-pill ${idx === 0 ? 'mp-pill--operational' : ''}`}
+                    style={idx === 0 ? {} : { background: 'var(--bg-surface-2)' }}
+                  >
+                    {idx === 0 ? '★ Top choice' : `#${idx + 1}`}
+                  </span>
+                  {isSelected && <ArrowRight size={14} color="var(--accent-blue)" />}
                 </div>
 
-                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: fb.providerBadgeColor, marginBottom: '0.2rem' }}>
+                <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: fb.providerBadgeColor, marginBottom: 'var(--space-1)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   {fb.providerName}
                 </div>
-                <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#fff', marginBottom: '0.5rem' }}>
+                <h4 style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 'var(--space-2)' }}>
                   {fb.name}
                 </h4>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.65rem' }}>
-                  <span className="free-badge free-100">{fb.freeTierType}</span>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                    {fb.rateLimits.rpm ? `${fb.rateLimits.rpm} RPM` : 'Unlimited'}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-2)', flexWrap: 'wrap' }}>
+                  <span className="mp-pill mp-pill--sm mp-pill--free-100">{fb.freeTierType}</span>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)' }}>
+                    {rateLimitLabel(fb)}
                   </span>
                 </div>
 
-                <div style={{ fontSize: '0.775rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
-                  {fb.description.slice(0, 95)}...
-                </div>
+                <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)', marginBottom: 'var(--space-3)', lineHeight: 1.5 }}>
+                  {fb.description.slice(0, 95)}…
+                </p>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  <span>Speed: <strong style={{ color: '#34d399' }}>{fb.metrics.tokensPerSec} t/s</strong></span>
-                  <span>TTFT: <strong style={{ color: '#fff' }}>{fb.metrics.ttftMs}ms</strong></span>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)' }}>
+                  <span>Throughput: <strong><MetricValue metric={throughputOf(fb)} unit=" t/s" /></strong></span>
+                  <span>RTT: <strong><MetricValue metric={latencyOf(fb)} unit="ms" /></strong></span>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
       </div>
 
-      {/* Instant Drop-in Configuration Generator */}
+      {/* Configuration generator */}
       {activeReplacement && (
-        <div className="glass-panel" style={{ padding: '1.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Terminal size={18} color="var(--brand-cyan)" />
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#fff' }}>
-                Instant Fallback Configuration for {activeReplacement.name}
+        <div className="mp-card" style={{ marginTop: 'var(--space-6)' }}>
+          <div className="mp-code-head">
+            <div className="mp-code-head__title">
+              <Terminal size={16} color="var(--accent-blue)" />
+              <h3 className="mp-code-head__heading">
+                Drop-in configuration for {activeReplacement.name}
               </h3>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              {/* Code Format Selectors */}
-              <div style={{ display: 'flex', gap: '0.25rem', background: 'rgba(0, 0, 0, 0.4)', padding: '3px', borderRadius: 'var(--radius-sm)' }}>
+            <div className="mp-code-actions">
+              <div className="mp-code-tabs" role="group" aria-label="Configuration format">
                 {(['openai', 'cursor', 'continue', 'cline', 'python', 'curl'] as ConfigFormat[]).map((fmt) => (
                   <button
                     key={fmt}
+                    type="button"
+                    className="mp-code-tabs__btn"
+                    aria-pressed={activeFormat === fmt}
                     onClick={() => setActiveFormat(fmt)}
-                    style={{
-                      padding: '0.3rem 0.65rem',
-                      borderRadius: '4px',
-                      border: 'none',
-                      background: activeFormat === fmt ? 'var(--brand-cyan)' : 'transparent',
-                      color: activeFormat === fmt ? '#000' : 'var(--text-secondary)',
-                      fontWeight: 700,
-                      fontSize: '0.725rem',
-                      cursor: 'pointer',
-                      textTransform: 'uppercase'
-                    }}
                   >
                     {fmt}
                   </button>
                 ))}
               </div>
 
-              <button onClick={handleCopy} className="btn-primary" style={{ padding: '0.4rem 0.9rem', fontSize: '0.8rem' }}>
-                {copied ? <Check size={14} color="#34d399" /> : <Copy size={14} />}
-                {copied ? 'Copied Config!' : 'Copy Config'}
+              <button type="button" onClick={handleCopy} className="mp-btn mp-btn--primary">
+                {copied ? <Check size={14} /> : <Copy size={14} />}
+                {copied ? 'Copied' : 'Copy config'}
               </button>
             </div>
           </div>
 
-          <pre style={{
-            background: '#0a0e1a',
-            border: '1px solid var(--border-medium)',
-            borderRadius: 'var(--radius-md)',
-            padding: '1.1rem',
-            color: '#38bdf8',
-            fontSize: '0.85rem',
-            overflowX: 'auto',
-            maxHeight: '260px'
-          }}>
-            <code>{generateDropinConfig(activeReplacement, activeFormat)}</code>
-          </pre>
+          <div className="mp-code">
+            <pre className="mp-code__pre">{generateDropinConfig(activeReplacement, activeFormat)}</pre>
+          </div>
 
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.75rem' }}>
-            💡 <strong>Quick tip:</strong> Paste this directly into your IDE/CLI configuration to automatically bypass the <code>{currentTarget.shortName}</code> upstream outage without changing your application code.
+          <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)', marginTop: 'var(--space-3)' }}>
+            <strong>Tip:</strong> Paste this directly into your IDE/CLI configuration to bypass the <code>{currentTarget.shortName}</code> upstream outage without changing application code.
           </p>
         </div>
       )}
-    </section>
+    </div>
   );
 };

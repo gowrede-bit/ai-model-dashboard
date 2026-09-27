@@ -15,8 +15,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: '15 RPM, 1,000,000 TPM, and 1,500 Requests/Day 100% Free Forever (No credit card needed).',
     creditCardRequired: false,
     color: '#3B82F6',
-    badgeBg: 'rgba(59, 130, 246, 0.14)',
-    sampleModels: ['gemini-2.0-flash-free', 'gemini-2.0-flash-thinking', 'gemini-1.5-pro-free', 'gemma-2-27b']
+    badgeBg: 'rgba(59, 130, 246, 0.14)'
   },
   {
     id: 'groq',
@@ -32,8 +31,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: '100% Free Developer Tier (30 RPM / 14,400 Requests per day / 6,000–30,000 TPM).',
     creditCardRequired: false,
     color: '#F97316',
-    badgeBg: 'rgba(249, 115, 22, 0.14)',
-    sampleModels: ['groq-llama-3.3-70b', 'groq-deepseek-r1-70b', 'groq-mixtral-8x7b', 'groq-gemma-2-9b']
+    badgeBg: 'rgba(249, 115, 22, 0.14)'
   },
   {
     id: 'nvidia_nim',
@@ -49,8 +47,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: '1,000 Free Inference Credits upon sign-up on build.nvidia.com without credit card.',
     creditCardRequired: false,
     color: '#76B900',
-    badgeBg: 'rgba(118, 185, 0, 0.14)',
-    sampleModels: ['nemo-3-ultra', 'llama-3.3-70b-nim', 'mistral-nemo-12b', 'deepseek-r1-nim', 'llama-3.1-405b-nim']
+    badgeBg: 'rgba(118, 185, 0, 0.14)'
   },
   {
     id: 'openrouter',
@@ -66,8 +63,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: 'Dedicated `:free` models (DeepSeek-R1, Llama 3.3, Qwen 2.5 Coder) at 20 RPM with zero balance.',
     creditCardRequired: false,
     color: '#8B5CF6',
-    badgeBg: 'rgba(139, 92, 246, 0.14)',
-    sampleModels: ['openrouter-deepseek-r1-free', 'openrouter-llama-3.3-70b-free', 'openrouter-qwen-coder-free']
+    badgeBg: 'rgba(139, 92, 246, 0.14)'
   },
   {
     id: 'openai',
@@ -83,8 +79,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: '$5 initial signup credits for new accounts. Free tier available on chatgpt.com.',
     creditCardRequired: false,
     color: '#10A37F',
-    badgeBg: 'rgba(16, 163, 127, 0.14)',
-    sampleModels: ['gpt-4o', 'gpt-4o-mini', 'o1-preview', 'o3-mini']
+    badgeBg: 'rgba(16, 163, 127, 0.14)'
   },
   {
     id: 'anthropic',
@@ -100,8 +95,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: '$5 free trial credit on initial developer registration. Paid pay-as-you-go thereafter.',
     creditCardRequired: false,
     color: '#D97706',
-    badgeBg: 'rgba(217, 119, 6, 0.14)',
-    sampleModels: ['claude-3-5-sonnet', 'claude-3-5-haiku', 'claude-3-opus']
+    badgeBg: 'rgba(217, 119, 6, 0.14)'
   },
   {
     id: 'deepseek',
@@ -117,8 +111,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: '5 Million free tokens for all new developer accounts. Subject to server load.',
     creditCardRequired: false,
     color: '#06B6D4',
-    badgeBg: 'rgba(6, 182, 212, 0.14)',
-    sampleModels: ['deepseek-v3-direct', 'deepseek-r1-direct', 'deepseek-coder-v2']
+    badgeBg: 'rgba(6, 182, 212, 0.14)'
   },
   {
     id: 'mistral',
@@ -134,8 +127,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: 'Free Researcher / Experimentation tier on La Plateforme with free Codestral endpoint.',
     creditCardRequired: false,
     color: '#EF4444',
-    badgeBg: 'rgba(239, 68, 68, 0.14)',
-    sampleModels: ['codestral-2501', 'mistral-large-2', 'pixtral-12b']
+    badgeBg: 'rgba(239, 68, 68, 0.14)'
   },
   {
     id: 'qwen',
@@ -151,8 +143,22 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: '1 Million free tokens upon sign-up on Alibaba Model Studio (DashScope). Free tier on OpenRouter.',
     creditCardRequired: false,
     color: '#6366F1',
-    badgeBg: 'rgba(99, 102, 241, 0.14)',
-    sampleModels: ['qwen-2.5-coder-32b', 'qwen-2.5-72b-instruct', 'qwq-32b-preview']
+    badgeBg: 'rgba(99, 102, 241, 0.14)'
+  },
+  {
+    id: 'zhipu',
+    name: 'Zhipu AI (GLM)',
+    logo: '🧩',
+    website: 'https://open.bigmodel.cn',
+    dashboardUrl: 'https://open.bigmodel.cn/console/overview',
+    apiKeyHelpUrl: 'https://open.bigmodel.cn/usercenter/apikeys',
+    officialPricingUrl: 'https://open.bigmodel.cn/pricing',
+    description: 'Zhipu AI (Tsinghua-linked) BigModel platform. GLM-4-Flash is offered with a free unlimited-token API tier and strong bilingual English/Chinese performance.',
+    overallStatus: 'operational',
+    freeTierSummary: 'GLM-4-Flash is free with no token charge. 60 RPM / 120,000 TPM on the free tier (No credit card needed).',
+    creditCardRequired: false,
+    color: '#38BDF8',
+    badgeBg: 'rgba(56, 189, 248, 0.14)'
   },
   {
     id: 'minimax',
@@ -168,8 +174,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: 'Free developer test credits ($5 equivalent) and daily promotional tokens.',
     creditCardRequired: false,
     color: '#EC4899',
-    badgeBg: 'rgba(236, 72, 153, 0.14)',
-    sampleModels: ['minimax-m3', 'minimax-text-01', 'minimax-speech-01']
+    badgeBg: 'rgba(236, 72, 153, 0.14)'
   },
   {
     id: 'xai',
@@ -185,8 +190,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: '$25 monthly free credits during public API developer beta.',
     creditCardRequired: false,
     color: '#A855F7',
-    badgeBg: 'rgba(168, 85, 247, 0.14)',
-    sampleModels: ['grok-2', 'grok-2-vision']
+    badgeBg: 'rgba(168, 85, 247, 0.14)'
   },
   {
     id: 'microsoft',
@@ -202,8 +206,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: 'Azure free tier ($200 credits for 30 days) and open-weight models on Ollama/HuggingFace.',
     creditCardRequired: false,
     color: '#0284C7',
-    badgeBg: 'rgba(2, 132, 199, 0.14)',
-    sampleModels: ['phi-4-14b', 'phi-3.5-moe', 'wizardlm-2-8x22b']
+    badgeBg: 'rgba(2, 132, 199, 0.14)'
   },
   {
     id: 'cohere',
@@ -219,8 +222,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: 'Free Trial key with 1000 calls/month and 5 RPM for non-production developer prototyping.',
     creditCardRequired: false,
     color: '#14B8A6',
-    badgeBg: 'rgba(20, 184, 166, 0.14)',
-    sampleModels: ['command-r-plus', 'command-r', 'embed-english-v3']
+    badgeBg: 'rgba(20, 184, 166, 0.14)'
   },
   {
     id: 'amazon',
@@ -236,8 +238,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: 'AWS Free Tier credits and promotional inference sandbox.',
     creditCardRequired: true,
     color: '#F59E0B',
-    badgeBg: 'rgba(245, 158, 11, 0.14)',
-    sampleModels: ['amazon-nova-pro', 'amazon-nova-lite', 'amazon-nova-micro']
+    badgeBg: 'rgba(245, 158, 11, 0.14)'
   },
   {
     id: 'perplexity',
@@ -253,8 +254,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: '$5 free credit for Perplexity Pro subscribers each month.',
     creditCardRequired: false,
     color: '#22D3EE',
-    badgeBg: 'rgba(34, 211, 238, 0.14)',
-    sampleModels: ['sonar-huge-online', 'sonar-large-online', 'sonar-small-online']
+    badgeBg: 'rgba(34, 211, 238, 0.14)'
   },
   {
     id: 'together',
@@ -270,8 +270,7 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: '$5 free credit on registration (No credit card needed).',
     creditCardRequired: false,
     color: '#8B5CF6',
-    badgeBg: 'rgba(139, 92, 246, 0.14)',
-    sampleModels: ['together-llama-3.3-70b', 'together-deepseek-v3', 'flux-1-schnell']
+    badgeBg: 'rgba(139, 92, 246, 0.14)'
   },
   {
     id: 'ollama',
@@ -287,7 +286,6 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: '100% Free Forever (Runs locally on hardware, zero internet required).',
     creditCardRequired: false,
     color: '#10B981',
-    badgeBg: 'rgba(16, 185, 129, 0.14)',
-    sampleModels: ['ollama-qwen-coder-7b', 'ollama-deepseek-r1-8b', 'ollama-llama-3.3-8b', 'ollama-phi-4-14b']
+    badgeBg: 'rgba(16, 185, 129, 0.14)'
   }
 ];

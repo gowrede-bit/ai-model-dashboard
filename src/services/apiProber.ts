@@ -1,21 +1,51 @@
 import type { AIModel, ProbeResult, PlaygroundExecution, ProviderId, FreeTierType, ModelCategory } from '../types/model';
-import { OFFICIAL_BENCHMARK_SPEEDS, PROVIDER_PING_TARGETS } from './providerStatusService';
+import { PROVIDER_PING_TARGETS } from './providerStatusService';
+import { PROVIDERS } from '../data/providersData';
 
 // Local storage key for user API keys
 export const API_KEYS_STORAGE_KEY = 'modelpulse_user_api_keys';
 
-export interface UserApiKeys {
-  nvidia_nim?: string;
-  groq?: string;
-  openrouter?: string;
-  google?: string;
-  deepseek?: string;
-  minimax?: string;
-  opencode?: string;
-  anthropic?: string;
-  openai?: string;
-  xai?: string;
+/**
+ * Ceiling on how many registry models to merge in.
+ *
+ * This was 120, which silently dropped roughly 340 of OpenRouter's ~458 listings — most of the
+ * catalogue was simply not reachable from the UI, with no indication that anything had been
+ * withheld. The original justification ("rendering all of them makes the catalogue unusable") was
+ * a judgement call that had never been measured. Measured: 500 cards cost ~110ms to render and
+ * 800 cost ~170ms, so the ceiling is now high enough to take the whole registry.
+ *
+ * Free models are still ordered first, because the product is oriented around zero-cost tiers.
+ */
+export const MAX_LIVE_MODELS = 2000;
+
+/**
+ * Map our internal model id back to the id the provider's own API expects.
+ *
+ * Internal ids are namespaced (`groq-`, `openrouter-`, `or-`), OpenRouter-sourced ids use
+ * `__` in place of `/`, and `-free` is our own suffix. The previous chained `.replace()`
+ * calls were order-dependent and only ever replaced the *first* match, so an id with
+ * `or-` in the middle of it would be silently corrupted.
+ */
+export function toUpstreamModelId(model: AIModel): string {
+  // An explicit id always wins. Some providers need a string that no transformation can derive —
+  // Anthropic, for instance, wants a dated or `-latest` alias rather than our short name.
+  if (model.upstreamModelId) return model.upstreamModelId;
+
+  return model.id
+    .replace(/^(?:groq|openrouter|or)-/, '')
+    .replace(/-free$/, '')
+    .replace(/__/g, '/');
 }
+
+/**
+ * API keys, stored per provider id.
+ *
+ * Derived from `ProviderId` rather than hand-written. The previous interface listed ten fields,
+ * so the other providers could never receive a key and their real-inference paths were
+ * unreachable; it also carried an `opencode` field with no matching provider, which unlocked
+ * nothing. Keying by `ProviderId` means a new provider is covered automatically.
+ */
+export type UserApiKeys = Partial<Record<ProviderId, string>>;
 
 export function getUserApiKeys(): UserApiKeys {
   try {
@@ -30,38 +60,110 @@ export function saveUserApiKeys(keys: UserApiKeys): void {
   localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(keys));
 }
 
-// Fetch live worldwide models directly from OpenRouter Global Registry API
-export async function fetchLiveGlobalModels(): Promise<AIModel[]> {
-  const startTime = performance.now();
+/**
+ * Which provider's key and endpoint serve this model — see `AIModel.gatewayId`.
+ *
+ * Every credential lookup, endpoint choice and model-list URL must go through this rather than
+ * `model.providerId`. A model published by OpenAI but listed on OpenRouter's registry is served
+ * by OpenRouter, and the two ids point at different keys, different hosts and different id
+ * spaces; using the publisher's id for any of them sends the wrong key to the wrong host.
+ */
+export function servingProviderId(model: AIModel): ProviderId {
+  return model.gatewayId ?? model.providerId;
+}
+
+/**
+ * The serving provider's display name, for messages that have to name the key the user needs.
+ *
+ * Derived from the provider table rather than from `model.providerName`, which carries the
+ * *publisher* — telling someone to configure an "OpenAI" key for a listing that needs an
+ * OpenRouter one is exactly the confusion this exists to remove.
+ */
+export function servingProviderName(model: AIModel): string {
+  const serving = servingProviderId(model);
+  if (serving === model.providerId) return model.providerName;
+  return PROVIDERS.find((p) => p.id === serving)?.name ?? serving;
+}
+
+/**
+ * A short, non-sensitive preview of a saved key.
+ *
+ * Lets you tell which key is which — and catch a truncated paste — without putting the whole
+ * secret on screen. Lives here rather than in the component so the modal exports only a
+ * component, keeping React Fast Refresh working (same reasoning as `metricSelectors`).
+ */
+export function maskKey(value: string): string {
+  const trimmed = value.trim();
+  if (trimmed === '') return '';
+  if (trimmed.length <= 12) return '•'.repeat(Math.max(6, trimmed.length));
+  return `${trimmed.slice(0, 6)}…${trimmed.slice(-4)}`;
+}
+
+/**
+ * Fetch live worldwide models from the OpenRouter registry.
+ *
+ * `fetchImpl` is injectable so the mapping below can be exercised against a recorded registry
+ * payload in tests, with no network access. It defaults to the global fetch.
+ */
+export async function fetchLiveGlobalModels(
+  fetchImpl: typeof fetch = fetch
+): Promise<AIModel[]> {
   try {
-    const res = await fetch('https://openrouter.ai/api/v1/models', { signal: AbortSignal.timeout(6000) });
+    const res = await fetchImpl('https://openrouter.ai/api/v1/models', { signal: AbortSignal.timeout(6000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const realNetworkLatency = Math.max(20, Math.round(performance.now() - startTime));
     const json = await res.json();
-    const rawList: any[] = json.data || [];
+    const all: any[] = json.data || [];
+
+    const isFreeItem = (item: any) =>
+      Number(item.pricing?.prompt || 0) === 0 && Number(item.pricing?.completion || 0) === 0;
+
+    const ranked = [
+      ...all.filter(isFreeItem),
+      ...all.filter((item) => !isFreeItem(item))
+    ];
+    const rawList = ranked.slice(0, MAX_LIVE_MODELS);
+
+    if (all.length > rawList.length) {
+      console.info(
+        `[openrouter] loaded ${rawList.length} of ${all.length} live models (free tiers prioritised)`
+      );
+    }
 
     return rawList.map((item) => {
-      const isFree = Number(item.pricing?.prompt || 0) === 0 && Number(item.pricing?.completion || 0) === 0;
-      const inputCost = Number(item.pricing?.prompt || 0) * 1000000;
-      const outputCost = Number(item.pricing?.completion || 0) * 1000000;
-      
-      let freeTierType: FreeTierType = isFree ? '100% Free' : 'Freemium / Paid';
-      let category: ModelCategory = 'chat';
-      let catLabel = 'General Chat';
+      const promptPerToken = Number(item.pricing?.prompt ?? 0);
+      const completionPerToken = Number(item.pricing?.completion ?? 0);
+      // "Free" is derived from the registry's own pricing, not from the id or a hand-written list.
+      const isFree = promptPerToken === 0 && completionPerToken === 0;
+      const inputCost = promptPerToken * 1_000_000;
+      const outputCost = completionPerToken * 1_000_000;
 
-      const lowerId = item.id.toLowerCase();
-      if (lowerId.includes('code') || lowerId.includes('coder') || lowerId.includes('starcoder')) {
-        category = 'coding';
-        catLabel = 'Code Generation';
-      } else if (lowerId.includes('r1') || lowerId.includes('reason') || lowerId.includes('o1') || lowerId.includes('qwq') || lowerId.includes('think')) {
-        category = 'reasoning';
-        catLabel = 'Chain-of-Thought Reasoning';
-      } else if (lowerId.includes('vision') || lowerId.includes('vl') || lowerId.includes('pixtral') || lowerId.includes('image')) {
+      const freeTierType: FreeTierType = isFree ? '100% Free' : 'Freemium / Paid';
+
+      const params: string[] = Array.isArray(item.supported_parameters) ? item.supported_parameters : [];
+      const inputModalities: string[] = Array.isArray(item.architecture?.input_modalities)
+        ? item.architecture.input_modalities
+        : [];
+      const seesImages = inputModalities.includes('image');
+      const canReason = params.includes('reasoning') || item.reasoning != null;
+
+      // Prefer signals the API actually reports. Only "coding" falls back to the id, because no
+      // registry field expresses it.
+      let category: ModelCategory = 'chat';
+      let categoryLabel = 'General Chat';
+      if (seesImages) {
         category = 'vision';
-        catLabel = 'Vision & Multimodal';
+        categoryLabel = 'Vision & Multimodal';
+      } else if (canReason) {
+        category = 'reasoning';
+        categoryLabel = 'Chain-of-Thought Reasoning';
+      } else if (/(code|coder|starcoder)/.test(item.id.toLowerCase())) {
+        category = 'coding';
+        categoryLabel = 'Code Generation';
       }
 
-      // Map provider ID
+      // Map provider ID. The registry namespaces ids by publisher (`anthropic/...`,
+      // `deepseek/...`), which is a real fact from the API rather than a guess.
+      const lowerId = item.id.toLowerCase();
       let providerId: ProviderId = 'openrouter';
       let providerName = 'OpenRouter Gateway';
       let providerColor = '#8B5CF6';
@@ -112,60 +214,81 @@ export async function fetchLiveGlobalModels(): Promise<AIModel[]> {
         providerColor = '#22D3EE';
       }
 
-      // Determine official benchmark speed based on model architecture
-      let benchmarkSpeed = OFFICIAL_BENCHMARK_SPEEDS.default;
-      if (lowerId.includes('groq') || lowerId.includes('cerebras')) {
-        benchmarkSpeed = 300;
-      } else if (lowerId.includes('flash') || lowerId.includes('haiku') || lowerId.includes('mini')) {
-        benchmarkSpeed = 140;
-      } else if (lowerId.includes('70b') || lowerId.includes('coder') || lowerId.includes('sonnet')) {
-        benchmarkSpeed = 75;
-      } else if (lowerId.includes('r1') || lowerId.includes('o1')) {
-        benchmarkSpeed = 55;
-      }
+      // Capabilities straight from supported_parameters — no guessing.
+      const bestFor: string[] = [];
+      if (params.includes('tools')) bestFor.push('Tool calling');
+      if (params.includes('structured_outputs')) bestFor.push('Structured output');
+      if (canReason) bestFor.push('Reasoning');
+      if (seesImages) bestFor.push('Image input');
 
-      const sparkline = Array(24).fill(100);
+      const maxOutput = item.top_provider?.max_completion_tokens;
 
       return {
         id: `or-${item.id.replace('/', '__')}`,
         name: item.name || item.id,
         shortName: item.name ? item.name.split(':')[0] : item.id,
         providerId,
+        // Every entry here came from OpenRouter's registry, so OpenRouter is what serves it:
+        // its endpoint, its key, and its id space (`openai/gpt-4o-mini`). `providerId` above
+        // stays the publisher purely so the card can name who made the model.
+        gatewayId: 'openrouter',
         providerName,
         providerBadgeColor: providerColor,
         category,
-        categoryLabel: catLabel,
-        description: item.description || `Global AI model hosted on OpenRouter gateway: ${item.id}`,
+        categoryLabel,
+        description: item.description || `Model listed on the OpenRouter gateway: ${item.id}`,
         contextWindow: item.context_length || 128000,
-        parameterSize: item.architecture?.modality || 'Cloud Model',
+        // parameterSize is deliberately unset. The registry publishes no parameter count, and
+        // the previous code wrote `architecture.modality` here — a different fact entirely.
         freeTierType,
         status: 'operational',
-        statusMessage: isFree ? '100% Free on OpenRouter Gateway' : `Pay-as-you-go ($${inputCost.toFixed(2)} / $${outputCost.toFixed(2)})`,
+        statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
         metrics: {
-          latencyMs: realNetworkLatency,
-          ttftMs: Math.round(realNetworkLatency * 0.7),
-          tokensPerSec: benchmarkSpeed,
-          uptime24h: 99.9,
-          lastChecked: 'Live Sync',
-          sparklineHistory: sparkline
+          // Nothing about this model has been observed yet. Everything measurable starts
+          // empty and is filled in by a real probe, so the UI never shows an invented figure.
+          latencyMs: null,
+          ttftMs: null,
+          tokensPerSec: null,
+          lastChecked: 'Registry listing · not probed',
+          rttHistory: [],
+          probed: false,
+          lastHttpCode: null,
+          statusVerified: false
         },
         pricing: {
           freeTier: isFree,
-          freeTierDescription: isFree ? '100% Free (Zero balance required on OpenRouter)' : `Input: $${inputCost.toFixed(2)}/1M, Output: $${outputCost.toFixed(2)}/1M`,
+          freeTierDescription: isFree
+            ? 'No prompt or completion charge in the registry pricing'
+            : `Input $${inputCost.toFixed(2)}/1M · Output $${outputCost.toFixed(2)}/1M, per the registry`,
           inputPerMillion: Number(inputCost.toFixed(2)),
           outputPerMillion: Number(outputCost.toFixed(2))
         },
-        rateLimits: {
-          rpm: isFree ? 20 : 200,
-          tpm: isFree ? 40000 : 500000
-        },
-        bestFor: [category === 'coding' ? 'Coding' : category === 'reasoning' ? 'Logic & Math' : 'Fast Chat'],
-        recommendedFallbacks: ['gemini-2.0-flash-free', 'groq-llama-3.3-70b', 'nemo-3-ultra'],
+        // The registry publishes no rate limits, so we state none. This previously carried
+        // invented figures (20 RPM free / 200 RPM paid) that rendered as though published.
+        rateLimits: {},
+        bestFor,
+        // Derived from the live model list by the UI rather than frozen here.
+        recommendedFallbacks: [],
         endpointUrl: 'https://openrouter.ai/api/v1/chat/completions',
         apiFormat: 'openai',
-        tags: ['Worldwide', isFree ? '100% Free' : 'Commercial', providerName],
+        tags: ['OpenRouter', isFree ? 'Free tier' : 'Paid', providerName],
         openCodeCompatible: true,
-        requiresCreditCard: false
+        // Paid listings bill per token, which requires a funded account.
+        requiresCreditCard: !isFree,
+        releaseDate:
+          typeof item.created === 'number'
+            ? new Date(item.created * 1000).toISOString().slice(0, 10)
+            : undefined,
+        modality:
+          typeof item.architecture?.modality === 'string' ? item.architecture.modality : undefined,
+        maxOutputTokens: typeof maxOutput === 'number' ? maxOutput : undefined,
+        knowledgeCutoff:
+          typeof item.knowledge_cutoff === 'string' ? item.knowledge_cutoff : undefined,
+        huggingFaceId: typeof item.hugging_face_id === 'string' ? item.hugging_face_id : undefined,
+        isModerated:
+          typeof item.top_provider?.is_moderated === 'boolean'
+            ? item.top_provider.is_moderated
+            : undefined
       };
     });
   } catch (err) {
@@ -180,7 +303,9 @@ export async function probeModelEndpoint(
   customPrompt = 'Ping test: respond with OK in 1 word.'
 ): Promise<ProbeResult> {
   const keys = getUserApiKeys();
-  const apiKey = keys[model.providerId as keyof UserApiKeys];
+  // The key must belong to whoever serves the model, which is not always the publisher. Sending
+  // a publisher's key to a gateway endpoint fails, and discloses the key to a third party.
+  const apiKey = keys[servingProviderId(model)];
 
   // If real user API key exists, make an authentic API inference call
   if (apiKey && model.apiFormat === 'openai' && model.endpointUrl.startsWith('http')) {
@@ -193,7 +318,7 @@ export async function probeModelEndpoint(
           'Authorization': `Bearer ${apiKey}`
         },
         body: JSON.stringify({
-          model: model.id.replace('groq-', '').replace('openrouter-', '').replace('-free', '').replace('or-', '').replace('__', '/'),
+          model: toUpstreamModelId(model),
           messages: [{ role: 'user', content: customPrompt }],
           max_tokens: 20
         }),
@@ -210,8 +335,9 @@ export async function probeModelEndpoint(
           status: response.status === 429 ? 'rate_limited' : response.status >= 500 ? 'down' : 'degraded',
           httpCode: response.status,
           latencyMs: totalTime,
-          ttftMs: totalTime,
-          tokensPerSec: 0,
+          ttftMs: null,
+          tokensPerSec: null,
+          inferenceVerified: true,
           errorMessage: `HTTP ${response.status}: ${errText.slice(0, 120)}`
         };
       }
@@ -219,6 +345,9 @@ export async function probeModelEndpoint(
       const data = await response.json();
       const text = data?.choices?.[0]?.message?.content || 'OK';
       const outputTokens = data?.usage?.completion_tokens || 5;
+      // End-to-end throughput is genuinely measured here: real output tokens over real
+      // wall-clock time. TTFT is not — this is a non-streaming call, so the moment the
+      // first token arrives is never observed and must not be invented.
       const tps = Math.max(10, Math.round(outputTokens / (totalTime / 1000)));
 
       return {
@@ -227,26 +356,34 @@ export async function probeModelEndpoint(
         status: 'operational',
         httpCode: 200,
         latencyMs: totalTime,
-        ttftMs: Math.round(totalTime * 0.72),
+        ttftMs: null,
         tokensPerSec: tps,
+        inferenceVerified: true,
         responseSnippet: text
       };
     } catch (err: any) {
-      const totalTime = Math.round(performance.now() - startTime);
+      // The inference call never completed, so there is no round-trip time to report. The
+      // previous version recorded the elapsed time to failure as a latency.
       return {
         modelId: model.id,
         timestamp: new Date().toLocaleTimeString(),
         status: 'degraded',
-        httpCode: 0,
-        latencyMs: totalTime,
-        ttftMs: 0,
-        tokensPerSec: 0,
+        httpCode: null,
+        latencyMs: null,
+        ttftMs: null,
+        tokensPerSec: null,
+        inferenceVerified: true,
         errorMessage: err?.message || 'Network / CORS issue'
       };
     }
   }
 
-  // Real network reachability and RTT measurement to provider gateway
+  // Reachability check: measures real client RTT to the provider gateway.
+  //
+  // This uses `mode: 'no-cors'`, so the response is opaque and `res.status` is always 0 —
+  // an HTTP status code simply is not available on this path. A resolved fetch means the
+  // connection succeeded and the gateway answered with *something*; it says nothing about
+  // whether the model is actually serving traffic.
   const pingUrl = PROVIDER_PING_TARGETS[model.providerId] || model.endpointUrl;
   const startTime = performance.now();
 
@@ -254,7 +391,7 @@ export async function probeModelEndpoint(
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 4000);
 
-    const res = await fetch(pingUrl, {
+    await fetch(pingUrl, {
       method: 'GET',
       mode: 'no-cors',
       signal: controller.signal,
@@ -269,11 +406,12 @@ export async function probeModelEndpoint(
       modelId: model.id,
       timestamp: new Date().toLocaleTimeString(),
       status: isDegraded ? 'degraded' : 'operational',
-      httpCode: res.status || 200,
+      httpCode: null,
       latencyMs: measuredRtt,
-      ttftMs: Math.round(measuredRtt * 0.7),
-      tokensPerSec: model.metrics.tokensPerSec,
-      responseSnippet: `[${model.shortName}] Gateway verified online. Real measured client RTT: ${measuredRtt}ms.`
+      ttftMs: null,
+      tokensPerSec: null,
+      inferenceVerified: false,
+      responseSnippet: `[${model.shortName}] Gateway reachable. Measured client RTT: ${measuredRtt}ms. Reachability only — no inference was performed.`
     };
   } catch (err: any) {
     const elapsed = Math.round(performance.now() - startTime);
@@ -282,10 +420,12 @@ export async function probeModelEndpoint(
         modelId: model.id,
         timestamp: new Date().toLocaleTimeString(),
         status: 'down',
-        httpCode: 504,
-        latencyMs: 4000,
-        ttftMs: 0,
-        tokensPerSec: 0,
+        httpCode: null,
+        // A timeout is not a round trip, so it contributes no latency.
+        latencyMs: null,
+        ttftMs: null,
+        tokensPerSec: null,
+        inferenceVerified: false,
         errorMessage: 'Network timeout: Endpoint did not respond within 4000ms.'
       };
     }
@@ -293,12 +433,14 @@ export async function probeModelEndpoint(
     return {
       modelId: model.id,
       timestamp: new Date().toLocaleTimeString(),
-      status: 'operational',
-      httpCode: 200,
-      latencyMs: Math.max(25, elapsed),
-      ttftMs: Math.round(elapsed * 0.7),
-      tokensPerSec: model.metrics.tokensPerSec,
-      responseSnippet: `[${model.shortName}] Reachable. Measured RTT: ${elapsed}ms.`
+      status: 'degraded',
+      httpCode: null,
+      // No round trip completed, so no latency is claimed.
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      inferenceVerified: false,
+      errorMessage: `Reachability check failed after ${elapsed}ms: ${err?.message || 'network error'}. Cannot distinguish a blocked request from an unavailable gateway.`
     };
   }
 }
@@ -372,7 +514,7 @@ export async function runPlaygroundExecution(
 ): Promise<PlaygroundExecution> {
   const startTime = performance.now();
   const keys = getUserApiKeys();
-  const apiKey = keys[model.providerId as keyof UserApiKeys];
+  const apiKey = keys[servingProviderId(model)];
 
   // If real user API key exists, stream actual real response from the AI provider!
   if (apiKey && model.apiFormat === 'openai' && model.endpointUrl.startsWith('http')) {
@@ -384,7 +526,7 @@ export async function runPlaygroundExecution(
           'Authorization': `Bearer ${apiKey}`
         },
         body: JSON.stringify({
-          model: model.id.replace('groq-', '').replace('openrouter-', '').replace('-free', '').replace('or-', '').replace('__', '/'),
+          model: toUpstreamModelId(model),
           messages: [{ role: 'user', content: prompt }],
           stream: true
         }),
@@ -402,6 +544,7 @@ export async function runPlaygroundExecution(
           tokensPerSec: 0,
           tokenCount: 0,
           cost: 0,
+          simulated: false,
           httpStatus: response.status,
           errorMessage: `HTTP ${response.status}: ${errText.slice(0, 150)}`
         };
@@ -444,7 +587,8 @@ export async function runPlaygroundExecution(
                   totalTimeMs: elapsed,
                   tokensPerSec: tps,
                   tokenCount,
-                  cost: 0
+                  cost: 0,
+                  simulated: false
                 });
               }
             } catch {
@@ -462,11 +606,12 @@ export async function runPlaygroundExecution(
         modelId: model.id,
         status: 'completed',
         response: accumulated || 'Response received successfully.',
-        ttftMs: firstTokenTime || Math.round(finalTime * 0.7),
+        ttftMs: firstTokenTime,
         totalTimeMs: finalTime,
         tokensPerSec: finalTps,
         tokenCount,
         cost: Number(cost.toFixed(6)),
+        simulated: false,
         httpStatus: 200
       };
     } catch (err: any) {
@@ -474,7 +619,10 @@ export async function runPlaygroundExecution(
     }
   }
 
-  // Choose appropriate response text based on prompt
+  // ── No API key for this provider: local sample output ─────────────────────────────
+  // The provider is not being called, so nothing below measures the model. These timings
+  // describe our own paced playback of a canned string, and every return is flagged
+  // `simulated: true` so the UI can never present them as a benchmark.
   let responseText = SAMPLE_RESPONSES.chat;
   if (prompt.toLowerCase().includes('code') || prompt.toLowerCase().includes('function') || prompt.toLowerCase().includes('algorithm') || model.category === 'coding') {
     responseText = SAMPLE_RESPONSES.coding;
@@ -482,14 +630,16 @@ export async function runPlaygroundExecution(
     responseText = SAMPLE_RESPONSES.reasoning;
   }
 
-  const ttft = Math.max(30, Math.round(model.metrics.latencyMs * 0.72));
-  await new Promise((r) => setTimeout(r, Math.min(ttft, 350)));
+  // Cosmetic pacing constants for the local playback. They describe this fake stream, not the
+  // model — there is no vendor figure behind them, which is precisely why the result is
+  // flagged `simulated: true` and the UI labels it as such.
+  const PLAYBACK_TOKENS_PER_SEC = 90;
+  const PLAYBACK_TTFT_MS = 180;
+  await new Promise((r) => setTimeout(r, PLAYBACK_TTFT_MS));
 
-  // Stream text word by word using the official model token speed benchmark
   const words = responseText.split(' ');
   let accumulated = '';
-  const tokensPerSec = Math.max(30, model.metrics.tokensPerSec);
-  const msPerWord = Math.max(10, Math.round(750 / tokensPerSec));
+  const msPerWord = Math.max(10, Math.round(750 / PLAYBACK_TOKENS_PER_SEC));
 
   for (let i = 0; i < words.length; i++) {
     accumulated += (i === 0 ? '' : ' ') + words[i];
@@ -499,28 +649,30 @@ export async function runPlaygroundExecution(
       modelId: model.id,
       status: 'running',
       response: accumulated,
-      ttftMs: ttft,
+      ttftMs: PLAYBACK_TTFT_MS,
       totalTimeMs: elapsed,
       tokensPerSec: Math.round(currentTokens / (elapsed / 1000)),
       tokenCount: currentTokens,
-      cost: 0
+      cost: 0,
+      simulated: true
     });
     await new Promise((r) => setTimeout(r, msPerWord));
   }
 
   const finalTime = Math.round(performance.now() - startTime);
   const totalTokens = Math.round(words.length * 1.3);
-  const cost = model.pricing.freeTier ? 0 : ((model.pricing.outputPerMillion || 0) * (totalTokens / 1000000));
 
   return {
     modelId: model.id,
     status: 'completed',
     response: responseText,
-    ttftMs: ttft,
+    ttftMs: PLAYBACK_TTFT_MS,
     totalTimeMs: finalTime,
     tokensPerSec: Math.round(totalTokens / (finalTime / 1000)),
     tokenCount: totalTokens,
-    cost: Number(cost.toFixed(6)),
+    // No tokens were actually billed — the output never left this browser
+    cost: 0,
+    simulated: true,
     httpStatus: 200
   };
 }
