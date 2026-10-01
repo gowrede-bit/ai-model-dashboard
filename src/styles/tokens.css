@@ -135,7 +135,7 @@
   /* ─── Layout dimensions ─────────────────────────────────────────────── */
   --header-height: 56px;
   --sidebar-width: 248px;
-  --drawer-width:  460px;
+  --drawer-width:  500px;
 
   /* ─── Motion ────────────────────────────────────────────────────────── */
   --motion-fast:   120ms cubic-bezier(0.16, 1, 0.3, 1);

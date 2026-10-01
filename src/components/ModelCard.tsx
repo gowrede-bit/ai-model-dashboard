@@ -15,7 +15,7 @@ import { probeModelEndpoint } from '../services/apiProber';
 import { PROVIDERS } from '../data/providersData';
 import { LiveSparkline } from './LiveSparkline';
 import { MetricValue } from './MetricValue';
-import { latencyOf, throughputOf, ttftOf, rateLimitLabel, contextWindowLabel } from '../services/metricSelectors';
+import { latencyOf, throughputOf, ttftOf, rateLimitDetail, contextWindowLabel } from '../services/metricSelectors';
 
 interface ModelCardProps {
   model: AIModel;
@@ -105,7 +105,7 @@ export const ModelCard: React.FC<ModelCardProps> = ({
 
   return (
     <div
-      className="mp-card mp-card--hover"
+      className="mp-card mp-card--hover mp-model-card"
       onClick={() => onInspect(model.id)}
       style={{
         cursor: 'pointer',
@@ -166,63 +166,53 @@ export const ModelCard: React.FC<ModelCardProps> = ({
         </div>
       </div>
 
-      {/* Status + sparkline */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          background: 'var(--bg-canvas-alt)',
-          border: '1px solid var(--border-default)',
-          borderRadius: 'var(--radius-md)',
-          padding: 'var(--space-2) var(--space-3)',
-          gap: 'var(--space-3)'
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minWidth: 0, flex: 1 }}>
+      {/* Status + sparkline — stacked so the gateway text and the live status link
+          have the panel's full width to sit on one line. The old horizontal layout
+          (text left, sparkline right) left only ~120px for "Gateway RTT: 491ms · HTTP
+          200 · shared ×178 · Status ↗", which wrapped onto five lines. Stacking trades
+          a few extra pixels of height for a single readable line. The shared-series
+          disclosure moves to its own row at the bottom. */}
+      <div className="mp-model-card__status">
+        <div className="mp-model-card__status-head">
           <span className={`mp-status-dot mp-status-dot--${statusKind}`} aria-hidden="true" />
-          <div style={{ minWidth: 0 }}>
-            <div
-              className={`mp-pill mp-pill--${statusKind === 'unknown' ? '' : statusKind === 'rate' ? 'rate-limited' : statusKind === 'live' ? 'operational' : statusKind}`}
-            >
-              {model.metrics.probed ? model.status.replace('_', ' ') : 'Not probed'}
-            </div>
-            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-              <span>
-                {model.metrics.probed ? 'Gateway RTT' : 'Gateway latency'}:{' '}
-                <MetricValue
-                  metric={latencyOf(model)}
-                  unit="ms"
-                  unavailableHint="No round trip measured — the last probe did not complete, so there is no latency to report"
-                />
-                {model.metrics.statusVerified && model.metrics.lastHttpCode !== null && (
-                  <span style={{ color: 'var(--text-tertiary)' }}> · HTTP {model.metrics.lastHttpCode}</span>
-                )}
-                {model.metrics.probed && sharedSeriesCount > 1 && (
-                  <span
-                    title={`This is ${model.providerName}'s gateway series, not a measurement of ${model.shortName}. All ${sharedSeriesCount} catalogue models on this provider share it, so their charts are identical by construction.`}
-                    style={{ color: 'var(--text-tertiary)', cursor: 'help' }}
-                  >
-                    {' '}· shared ×{sharedSeriesCount}
-                  </span>
-                )}
-              </span>
-              <span>·</span>
-              <a
-                href={officialStatusUrl}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                style={{ color: 'var(--accent-blue)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                title="View official live status feed"
-              >
-                Status <ExternalLink size={9} />
-              </a>
-            </div>
+          <div
+            className={`mp-pill mp-pill--${statusKind === 'unknown' ? '' : statusKind === 'rate' ? 'rate-limited' : statusKind === 'live' ? 'operational' : statusKind}`}
+            title={
+              model.metrics.statusVerified && model.metrics.lastHttpCode !== null
+                ? `${model.metrics.probed ? 'Gateway RTT' : 'Gateway latency'} · HTTP ${model.metrics.lastHttpCode} verified`
+                : undefined
+            }
+          >
+            {model.metrics.probed ? model.status.replace('_', ' ') : 'Not probed'}
           </div>
+          <span className="mp-model-card__status-mono">
+            {/* The "Gateway RTT" / "Gateway latency" prefix stays here on purpose:
+                ModelCard.test.tsx and App.test.tsx both pin this substring, and
+                dropping it silently turns a measured fact into an unlabelled
+                number — the same provenance bug this app exists to prevent. */}
+            <span className="mp-model-card__status-label">
+              {model.metrics.probed ? 'Gateway RTT' : 'Gateway latency'}
+            </span>
+            <MetricValue
+              metric={latencyOf(model)}
+              unit="ms"
+              unavailableHint="No round trip measured — the last probe did not complete, so there is no latency to report"
+            />
+          </span>
+          <a
+            href={officialStatusUrl}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="mp-model-card__status-link"
+            title="View official live status feed"
+          >
+            Status <ExternalLink size={9} />
+          </a>
         </div>
 
         <div
+          className="mp-model-card__status-spark"
           title={
             sharedSeriesCount > 1
               ? `${model.providerName}'s gateway round-trip time. The probe targets the provider gateway, so all ${sharedSeriesCount} ${model.providerName} models in the catalogue share this exact series — it is not a per-model measurement. Every card shares one y-axis, so the line's height is comparable across the grid.`
@@ -232,14 +222,29 @@ export const ModelCard: React.FC<ModelCardProps> = ({
           <LiveSparkline
             data={model.metrics.rttHistory}
             status={model.status}
-            width={125}
-            height={30}
+            width={280}
+            height={42}
+            responsive
             domainMax={domainMax}
             label="Provider gateway round trip"
             unit="ms"
             emptyLabel="awaiting probe"
           />
         </div>
+
+        {model.metrics.probed && sharedSeriesCount > 1 && (
+          <div
+            className="mp-model-card__status-shared"
+            title={`This is ${model.providerName}'s gateway series, not a measurement of ${model.shortName}. All ${sharedSeriesCount} catalogue models on this provider share it, so their charts are identical by construction.`}
+          >
+            <span className="mp-model-card__status-shared-dot" />
+            <span>
+              <strong>shared ×{sharedSeriesCount}</strong>
+              {' · '}
+              {sharedSeriesCount} {model.providerName} models on this gateway
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Outage notice */}
@@ -266,49 +271,42 @@ export const ModelCard: React.FC<ModelCardProps> = ({
         </div>
       )}
 
-      {/* Metric tiles */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: 'var(--space-2)',
-          fontSize: 'var(--fs-xs)'
-        }}
-      >
-        <div className="mp-card" style={{ padding: 'var(--space-2) var(--space-3)' }}>
-          <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--fs-xs)' }}>
-            TTFT · Decode speed
-            {model.metrics.inferenceSamples?.length
-              ? ` · ${model.metrics.inferenceSamples.length} real`
-              : ''}
-          </div>
-          <div style={{ fontWeight: 600, marginTop: 2, fontFamily: 'var(--font-mono)' }}>
+      {/* Metrics — vertical line-by-line list. The rate_limit row is split into a
+          primary line (RPM, the most-asked number) and a sub-line (RPD / TPM) so the
+          long string "20 RPM · 200 RPD · 20,000 TPM" stops wrapping onto three rows. */}
+      <div className="mp-model-card__metrics">
+        <div className="mp-model-card__metric">
+          <span className="mp-model-card__metric-lbl">ttft</span>
+          <span className="mp-model-card__metric-val">
             <MetricValue
               metric={ttftOf(model)}
               unit="ms"
               unavailableHint="Requires a real inference call — open this model and press “Measure this model” with an API key configured"
             />
-            <span style={{ color: 'var(--text-tertiary)' }}> · </span>
+          </span>
+        </div>
+        <div className="mp-model-card__metric">
+          <span className="mp-model-card__metric-lbl">decode</span>
+          <span className="mp-model-card__metric-val">
             <MetricValue
               metric={throughputOf(model)}
               unit=" t/s"
               unavailableHint="Requires a real inference call — open this model and press “Measure this model” with an API key configured"
             />
-          </div>
+          </span>
         </div>
-
-        <div className="mp-card" style={{ padding: 'var(--space-2) var(--space-3)' }}>
-          <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--fs-xs)' }}>Context</div>
-          <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginTop: 2, fontFamily: 'var(--font-mono)' }}>
-            {contextWindowLabel(model, 'short', ' tokens')}
-          </div>
+        <div className="mp-model-card__metric">
+          <span className="mp-model-card__metric-lbl">context</span>
+          <span className="mp-model-card__metric-val">{contextWindowLabel(model, 'short', ' tokens')}</span>
         </div>
-
-        <div className="mp-card" style={{ padding: 'var(--space-2) var(--space-3)' }}>
-          <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--fs-xs)' }}>Rate limit</div>
-          <div style={{ fontWeight: 600, color: 'var(--status-operational)', marginTop: 2, fontFamily: 'var(--font-mono)' }}>
-            {rateLimitLabel(model)}
-          </div>
+        <div className="mp-model-card__metric mp-model-card__metric--rate">
+          <span className="mp-model-card__metric-lbl">rate_limit</span>
+          <span className="mp-model-card__metric-val mp-model-card__metric-val--warn">
+            {typeof model.rateLimits.rpm === 'number' ? `${model.rateLimits.rpm} RPM` : 'Not published'}
+            {rateLimitDetail(model) !== 'No other limit published' && typeof model.rateLimits.rpm === 'number' && (
+              <span className="mp-model-card__metric-sub"> · {rateLimitDetail(model)}</span>
+            )}
+          </span>
         </div>
       </div>
 
@@ -341,25 +339,16 @@ export const ModelCard: React.FC<ModelCardProps> = ({
         </div>
       )}
 
-      {/* Action footer */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingTop: 'var(--space-3)',
-          borderTop: '1px solid var(--border-divider)',
-          gap: 'var(--space-2)',
-          flexWrap: 'wrap'
-        }}
-      >
+      {/* Action footer — compact by design so the four buttons fit in one row even at
+         the narrowest desktop card (≈317px at 1280px viewport, three columns). The old
+         minWidths added up to 290px before the gaps and pushed the footer to wrap. */}
+      <div className="mp-model-card__footer">
         <button
           type="button"
           onClick={handlePing}
           disabled={isProbing}
-          className="mp-btn mp-btn--sm"
+          className="mp-btn mp-btn--sm mp-model-card__action"
           aria-label={`Probe ${model.name} endpoint`}
-          style={{ flex: 1, minWidth: 70, justifyContent: 'center' }}
           title="Run live client network probe"
         >
           <Zap size={12} />
@@ -371,20 +360,18 @@ export const ModelCard: React.FC<ModelCardProps> = ({
           target="_blank"
           rel="noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="mp-btn mp-btn--sm"
-          style={{ flex: 1, minWidth: 85, justifyContent: 'center', textDecoration: 'none' }}
+          className="mp-btn mp-btn--sm mp-model-card__action"
           title={`Open ${model.providerName} official documentation & pricing`}
         >
           <Globe size={12} />
-          Official <ExternalLink size={10} />
+          Official
         </a>
 
         <button
           type="button"
           onClick={handleCopy}
-          className="mp-btn mp-btn--sm"
+          className="mp-btn mp-btn--sm mp-model-card__action"
           aria-label={`Copy drop-in configuration for ${model.name}`}
-          style={{ flex: 1, minWidth: 65, justifyContent: 'center' }}
           title="Copy drop-in configuration"
         >
           {copied ? <Check size={12} /> : <Copy size={12} />}
@@ -394,9 +381,9 @@ export const ModelCard: React.FC<ModelCardProps> = ({
         <button
           type="button"
           onClick={() => onInspect(model.id)}
-          className="mp-btn mp-btn--primary mp-btn--sm"
+          className="mp-btn mp-btn--primary mp-btn--sm mp-model-card__action"
           aria-label={`Inspect ${model.name}`}
-          style={{ flex: 1, minWidth: 70, justifyContent: 'center' }}
+          title="Inspect details"
         >
           Inspect
           <ArrowUpRight size={12} />

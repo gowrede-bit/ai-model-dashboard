@@ -9,7 +9,11 @@ import {
   ShieldAlert,
   ArrowRight,
   ExternalLink,
-  Gauge
+  Gauge,
+  Layers,
+  Timer,
+  Hash,
+  CreditCard
 } from 'lucide-react';
 import type { AIModel, ProbeResult } from '../types/model';
 import { PROVIDERS } from '../data/providersData';
@@ -230,17 +234,35 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
       aria-modal="false"
       aria-labelledby="model-detail-title"
     >
-      {/* Drawer header */}
-      <div className="mp-drawer__header">
-        <div style={{ minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-2)', flexWrap: 'wrap' }}>
+      {/* Drawer hero header — provider-colour stripe, gradient title, subtitle row.
+          Replaces the flat old `mp-drawer__header`. The CSS variable `--hero-accent`
+          is set inline so the top stripe picks up the provider's brand colour. */}
+      <div
+        className="mp-hero"
+        style={{ ['--hero-accent' as string]: model.providerBadgeColor }}
+      >
+        <div className="mp-hero__body">
+          <div className="mp-hero__pills">
             <span
               className="mp-pill"
               style={{
                 color: model.providerBadgeColor,
-                borderColor: `${model.providerBadgeColor}55`
+                borderColor: `${model.providerBadgeColor}55`,
+                background: `${model.providerBadgeColor}14`
               }}
             >
+              <span
+                aria-hidden="true"
+                style={{
+                  display: 'inline-block',
+                  width: 6,
+                  height: 6,
+                  borderRadius: '50%',
+                  background: model.providerBadgeColor,
+                  boxShadow: `0 0 8px ${model.providerBadgeColor}`,
+                  marginRight: 2
+                }}
+              />
               {model.providerName}
             </span>
             <span className={`mp-pill mp-pill--${model.status === 'rate_limited' ? 'rate-limited' : model.status === 'down' ? 'down' : model.status === 'degraded' ? 'degraded' : 'operational'}`}>
@@ -252,14 +274,30 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
               {model.freeTierType}
             </span>
           </div>
-          <h2 id="model-detail-title" className="mp-drawer__title">
+          <h2 id="model-detail-title" className="mp-hero__title">
             {model.name}
           </h2>
+          <div className="mp-hero__subtitle">
+            <Hash size={11} />
+            <span>{model.shortName}</span>
+            {model.parameterSize && (
+              <>
+                <span className="mp-hero__subtitle-sep">/</span>
+                <span className="mp-hero__subtitle-accent">{model.parameterSize}</span>
+              </>
+            )}
+            {model.apiFormat && (
+              <>
+                <span className="mp-hero__subtitle-sep">/</span>
+                <span>api: {model.apiFormat}</span>
+              </>
+            )}
+          </div>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="mp-btn mp-btn--ghost mp-btn--icon mp-drawer__close"
+          className="mp-btn mp-btn--ghost mp-btn--icon mp-hero__close"
           aria-label="Close details"
         >
           <X size={16} />
@@ -297,54 +335,59 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
           </div>
         </section>
 
-        {/* Key specifications */}
+        {/* Key specifications — v2 stat tiles. Replaces the four opaque `.mp-card`
+            instances that previously carried the metrics; each tile now carries a
+            semantic colour and a hairline at the top so the four-tile block reads
+            as four distinct signals instead of a row of mini-dashboards. */}
         <section className="mp-section">
           <div className="mp-section__heading">Specifications</div>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 'var(--space-3)'
-            }}
-          >
-            <div className="mp-card" style={{ padding: 'var(--space-3)' }}>
-              <div className="mp-metric__label">Context window</div>
-              <div className="mp-metric__value mp-metric__value--ok">
+          <div className="mp-stat-grid">
+            <div className="mp-stat-tile mp-stat-tile--context">
+              <div className="mp-stat-tile__head">
+                <Layers size={11} />
+                <span>context window</span>
+              </div>
+              <div className="mp-stat-tile__value">
                 {contextWindowLabel(model, 'exact')}
               </div>
-              <div className="mp-metric__label" style={{ marginTop: 2 }}>
+              <div className="mp-stat-tile__sub">
                 {contextWordsLabel(model) ?? 'Capacity not published by the provider'}
               </div>
             </div>
 
-            <div className="mp-card" style={{ padding: 'var(--space-3)' }}>
-              <div className="mp-metric__label">Rate limit</div>
-              <div
-                className={`mp-metric__value ${model.rateLimits.rpm ? 'mp-metric__value--ok' : 'mp-metric__value--muted'}`}
-              >
-                {model.rateLimits.rpm ? `${model.rateLimits.rpm} RPM` : '—'}
+            <div className="mp-stat-tile mp-stat-tile--rate">
+              <div className="mp-stat-tile__head">
+                <Gauge size={11} />
+                <span>rate limit</span>
               </div>
-              <div className="mp-metric__label" style={{ marginTop: 2 }}>
-                {rateLimitDetail(model)}
+              <div className="mp-stat-tile__value">
+                {model.rateLimits.rpm ? `${model.rateLimits.rpm} RPM` : <span className="mp-stat-tile__value--muted">Not published</span>}
               </div>
+              <div className="mp-stat-tile__sub">{rateLimitDetail(model)}</div>
             </div>
 
-            <div className="mp-card" style={{ padding: 'var(--space-3)' }}>
-              <div className="mp-metric__label">Throughput</div>
-              <div className="mp-metric__value">
+            <div className="mp-stat-tile mp-stat-tile--perf">
+              <div className="mp-stat-tile__head">
+                <Timer size={11} />
+                <span>throughput / ttft</span>
+              </div>
+              <div className="mp-stat-tile__value mp-stat-tile__value--sm">
                 <MetricValue metric={throughputOf(model)} unit=" t/s" />
               </div>
-              <div className="mp-metric__label" style={{ marginTop: 2 }}>
-                TTFT <MetricValue metric={ttftOf(model)} unit=" ms" />
+              <div className="mp-stat-tile__sub">
+                ttft <MetricValue metric={ttftOf(model)} unit=" ms" />
               </div>
             </div>
 
-            <div className="mp-card" style={{ padding: 'var(--space-3)' }}>
-              <div className="mp-metric__label">Card required</div>
-              <div className="mp-metric__value" style={{ color: cardLabelColor, fontSize: 'var(--fs-md)' }}>
+            <div className="mp-stat-tile mp-stat-tile--card">
+              <div className="mp-stat-tile__head">
+                <CreditCard size={11} />
+                <span>card required</span>
+              </div>
+              <div className="mp-stat-tile__value mp-stat-tile__value--sm" style={{ color: cardLabelColor }}>
                 {cardLabel}
               </div>
-              <div className="mp-metric__label" style={{ marginTop: 2 }}>
+              <div className="mp-stat-tile__sub">
                 {model.pricing.creditsOnSignup || model.pricing.freeTierDescription}
               </div>
             </div>
@@ -389,10 +432,10 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
             </div>
           )}
 
-          <div className="mp-code">
-            <div className="mp-code__header">
+          <div className="mp-perf">
+            <div className="mp-perf__header">
               <span>{activeSeries.label}</span>
-              <span style={{ color: 'var(--text-tertiary)', textTransform: 'none' }}>
+              <span>
                 {chartSeries === 'gateway' && model.metrics.statusVerified && model.metrics.lastHttpCode !== null
                   ? `HTTP ${model.metrics.lastHttpCode} verified`
                   : chartSeries === 'gateway' && model.metrics.probed && model.metrics.latencyMs !== null
@@ -400,12 +443,12 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                     : ''}
               </span>
             </div>
-            <div style={{ padding: 'var(--space-3)' }}>
+            <div className="mp-perf__chart">
               <LiveSparkline
                 data={activeSeries.data}
                 status={model.status}
-                width={380}
-                height={80}
+                width={420}
+                height={110}
                 isLive
                 responsive
                 domainStep={activeSeries.domainStep}
@@ -415,7 +458,7 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                 emptyLabel={activeSeries.emptyLabel}
               />
             </div>
-            <div style={{ padding: '0 var(--space-4) var(--space-3)', fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)', lineHeight: 1.5 }}>
+            <div className="mp-perf__caption">
               {activeSeries.caption}
               {chartSeries === 'gateway' && siblingsOnProvider > 1 && (
                 <>

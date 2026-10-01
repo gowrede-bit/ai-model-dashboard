@@ -25,11 +25,48 @@ html {
 
 body {
   min-height: 100vh;
-  background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.02) 1px, transparent 0);
-  background-size: 24px 24px;
+  /* No background here on purpose. The canvas colour lives on <html>, which lets the two
+     ambient layers below sit between it and the content: a negative z-index on a child of
+     <body> still paints above <html>'s background, but below every in-flow descendant.
+     Giving <body> its own background would paint over both layers and hide them. */
   overflow-x: hidden;
+}
+
+/* ─── Ambient background ─────────────────────────────────────────────────
+   A hairline grid plus three soft glows, fixed behind everything. Both layers are
+   z-index -1 so they paint under every panel, and pointer-events: none so they never
+   intercept a click. Every data surface — cards, grid rows, rail, header, drawer — keeps
+   its own opaque background, so this only shows in the canvas between them. It adds
+   depth without touching text contrast, which matters in a dense data view. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  /* Crosshatch, fading out below the fold — a long scroll should not read as lined paper. */
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 120% 75% at 50% 0%, #000 15%, transparent 70%);
+  mask-image: radial-gradient(ellipse 120% 75% at 50% 0%, #000 15%, transparent 70%);
+}
+
+body::after {
+  /* Blue top-centre, violet right, cyan left. Alpha raised from the original 0.26/0.14/0.12
+     now that the cards are translucent glass — the blur needs something with actual colour
+     behind it to refract, and the panels now sit over it rather than hiding it. Still well
+     below landing-page levels: this is a measurement dashboard, and the glows stay low enough
+     that they never reach text, which sits on its own surface. */
+  background-image:
+    radial-gradient(ellipse 620px 520px at 50% -8%,  rgba(30, 64, 175, 0.34), transparent 70%),
+    radial-gradient(ellipse 480px 480px at 100% 28%, rgba(124, 58, 237, 0.20), transparent 70%),
+    radial-gradient(ellipse 520px 520px at 0% 62%,   rgba(14, 116, 144, 0.17), transparent 70%);
 }
 
 code, pre, kbd, samp {
@@ -112,7 +149,9 @@ input, select, textarea {
     "header header"
     "rail   main";
   min-height: 100vh;
-  background: var(--bg-canvas);
+  /* Transparent, not var(--bg-canvas): the ambient layers are the canvas now. An opaque
+     shell would cover them completely. Every panel inside still paints its own surface. */
+  background: transparent;
 }
 .mp-shell__header { grid-area: header; }
 .mp-shell__rail   { grid-area: rail; }
@@ -350,7 +389,9 @@ input, select, textarea {
 
 /* ─── Side rail (filters) ─────────────────────────────────────────────── */
 .mp-rail {
-  background: var(--bg-canvas);
+  /* Transparent, matching the shell: an opaque rail would cut a hard vertical seam where
+     the left-hand glow meets it. The filter text sits on the same canvas either way. */
+  background: transparent;
   border-right: 1px solid var(--border-default);
   padding: var(--space-5) 0;
   overflow-y: auto;
@@ -588,6 +629,33 @@ input, select, textarea {
 }
 
 .mp-btn--sm { padding: 3px 9px; font-size: var(--fs-xs); min-height: 26px; }
+
+/* Compact footer actions — used by .mp-model-card__footer. The four buttons need
+   to fit in one row even when the card is the narrowest allowed (~317px at 1280px
+   viewport, three columns). flex:1 spreads the available width, padding drops to
+   3px 8px and the gap shrinks to 6px so the row packs tight. */
+.mp-model-card__footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-divider);
+  flex-wrap: nowrap;
+}
+.mp-model-card__action {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 8px;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mp-model-card__action.mp-btn--primary {
+  /* Primary keeps a little extra breathing room — flex grows the same way, but the
+     background colour visually carries it. */
+  flex-grow: 1.2;
+}
 .mp-btn--lg { padding: 10px 18px; font-size: var(--fs-md); }
 
 /* ─── Card ────────────────────────────────────────────────────────────── */
@@ -604,6 +672,275 @@ input, select, textarea {
 }
 .mp-card--hover:active {
   border-color: var(--accent-blue-border);
+}
+
+/* ─── Model card — glass surface ─────────────────────────────────────────
+   Scoped to .mp-model-card, NOT .mp-card. The plain .mp-card class is shared by the
+   playground, detail modal, fallback generator, incident banner and quota calculator —
+   restyling it would drag the glass treatment into every one of them.
+
+   The 3px left border is left alone: it carries provider colour, or crimson on an outage.
+   The gradient ring below is painted inside the padding box, so the two never overlap.
+   Ring opacity is deliberately low — at 574 cards a full-strength sweep on each one
+   competes rather than reads as depth. */
+.mp-model-card {
+  position: relative;
+  overflow: hidden;
+  /* The sheen comes first and is the part that actually reads as glass. Blur alone was not
+     enough: the ambient behind the grid is deliberately subtle, so a plain translucent
+     surface measured ~3-6 RGB away from the canvas and looked like a slightly darker flat
+     card. This diagonal highlight gives the panel a lit top-left and a falling-off
+     bottom-right, which is what makes a surface read as glass even over a near-flat
+     background. The base tint sits above canvas so the panel lifts off the page. */
+  background:
+    linear-gradient(158deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.022) 34%, rgba(255, 255, 255, 0) 60%),
+    rgba(30, 38, 54, 0.62);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border-radius: var(--radius-lg);
+}
+
+/* Keep the surface translucent on hover instead of snapping back to the opaque
+   --bg-surface-2 that .mp-card--hover would otherwise apply. */
+.mp-card--hover.mp-model-card:hover,
+.mp-card--hover.mp-model-card:active {
+  background: rgba(28, 34, 48, 0.78);
+}
+
+/* Light catching the top edge — the detail that makes glass read as glass. */
+.mp-model-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 12%; right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.30), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Hairline gradient ring, painted inside the border box via a mask composite. */
+.mp-model-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--accent-blue) 0%, #C084FC 45%, var(--accent-mint) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* Card sizing — the catalogue grid sets the column tracks, and a card on its own
+   has a sweet spot: not so narrow that the four-button footer wraps, not so wide
+   that the sparkline looks lonely. Stretched to 540px+ at 1920px the sparkline
+   stretches thin and the action buttons sit far apart with empty space between
+   them. A 400px cap keeps three cards in a row reading as three cards in a row
+   instead of three billboards, while leaving the grid column the freedom to
+   decide the actual width at smaller viewports. */
+.mp-model-card {
+  min-width: 0;
+  max-width: 400px;
+  width: 100%;
+  justify-self: center;
+}
+
+/* Inset panels stay translucent so they sit inside the glass rather than on top of it.
+   No backdrop-filter here — nesting blur inside an already-blurred surface is expensive
+   and buys nothing visible. */
+.mp-model-card__status,
+.mp-model-card__tile {
+  background: rgba(28, 34, 48, 0.55);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Vertical metric list — label left, value right, no dividers between rows.
+   No container background: it sits on the glass card itself, which already provides
+   the surface. */
+.mp-model-card__metrics {
+  display: flex;
+  flex-direction: column;
+}
+.mp-model-card__metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 5px 0;
+  gap: var(--space-2);
+}
+.mp-model-card__metric-lbl {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+.mp-model-card__metric-val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-primary);
+  text-align: right;
+  /* Important: text-align + min-width: 0 lets multi-digit values fit on the right
+     without pushing the label off. The rate_limit row deliberately uses
+     `white-space: normal` via .mp-model-card__metric--rate so its sub-line can
+     wrap onto a second line instead of overflowing. */
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Rate-limit row: when both RPM and the RPD/TPM detail are present, lay the
+   detail out on a smaller sub-line so the row does not wrap "20 RPM · 200 RPD ·
+   20,000 TPM" across three lines. The sub-line is rendered as a sibling so the
+   row stays a single grid cell. */
+.mp-model-card__metric--rate .mp-model-card__metric-val {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  white-space: normal;
+  line-height: 1.25;
+}
+.mp-model-card__metric-sub {
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+/* Rate-limit value colours amber to flag the "not published" case — the default
+   (operational green) that the old tile used would have looked fine for measured
+   limits but wrong for the dominant "Not published" state. */
+.mp-model-card__metric-val--warn {
+  color: var(--warn);
+}
+
+/* ─── Stacked status panel (v2) ──────────────────────────────────────────
+   The horizontal layout (text on the left, sparkline on the right) left only
+   ~120px for "Gateway RTT · 491ms · HTTP 200 · shared ×178 · Status ↗", which
+   wrapped onto five lines at the narrowest card width. v2 stacks the sparkline
+   below a single-row header that holds the status dot, status pill, latency
+   reading, HTTP code, and the live-status link. The shared-series disclosure
+   moves to its own row at the bottom so it cannot collide with the meta line.
+*/
+.mp-model-card__status {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-radius: var(--radius-md);
+  position: relative;
+}
+.mp-model-card__status::after {
+  /* Subtle hairline along the bottom to anchor the panel against the card
+     surface; matches the technique used on the global ambient grid. */
+  content: "";
+  position: absolute;
+  left: 12%; right: 12%; bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  pointer-events: none;
+}
+.mp-model-card__status-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex-wrap: nowrap;
+  /* Keep the row on a single line at every common card width. The mono label
+     is muted and 9.5px so even with HTTP 200 and a Status link the row fits at
+     the narrowest 3-column card (~261px of usable panel width at 1280px). */
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.mp-model-card__status-head .mp-pill {
+  /* The status pill in the row header is the same pill used elsewhere, but here
+     it sits inline with the latency reading rather than wrapping above it. */
+  font-size: 10px;
+  padding: 2px 8px;
+  text-transform: capitalize;
+  flex-shrink: 0;
+}
+.mp-model-card__status-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mp-model-card__status-label {
+  color: var(--text-tertiary);
+  font-weight: 500;
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  flex-shrink: 0;
+}
+.mp-model-card__status-http {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 1px 5px;
+  background: rgba(16, 185, 129, 0.10);
+  color: var(--status-operational);
+  border: 1px solid rgba(16, 185, 129, 0.30);
+  border-radius: var(--radius-xs);
+}
+.mp-model-card__status-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent-blue);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  transition: color var(--motion-fast);
+}
+.mp-model-card__status-link:hover { color: var(--accent-blue-hover); }
+
+.mp-model-card__status-spark {
+  /* Full-width sparkline wrapper. The chart itself is `responsive`, so it stretches
+     to fill this container regardless of the card width — unlike the old layout
+     where it had a fixed 125px width that stole too much horizontal space from
+     the meta text. */
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+.mp-model-card__status-spark svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.mp-model-card__status-shared {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  cursor: help;
+  letter-spacing: 0;
+}
+.mp-model-card__status-shared-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+  opacity: 0.6;
+  flex-shrink: 0;
 }
 
 /* ─── Metric (label + value, mono) ────────────────────────────────────── */
@@ -940,6 +1277,199 @@ input, select, textarea {
   font-size: var(--fs-sm);
   color: var(--text-secondary);
   line-height: var(--lh-base);
+}
+
+/* ─── Drawer v2 — hero header + stat tiles ────────────────────────────────
+   The drawer used to share the rail's flat mp-card surface for every spec, so the
+   specifications grid felt like four tiny dashboards dropped into a panel. v2 lifts
+   the header into a coloured hero with a gradient title, and replaces each spec card
+   with a tile that carries its own colour identity (context = blue, rate = green,
+   throughput = violet, card-required = amber). The tiles are translucent and sit on
+   the drawer's surface rather than re-skinning it. */
+
+/* Hero header: 3px provider-colour stripe at the very top, gradient title, subtitle row. */
+.mp-hero {
+  position: relative;
+  padding: calc(var(--space-5) + 3px) var(--space-6) var(--space-5);
+  border-bottom: 1px solid var(--border-default);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 100%),
+              var(--bg-surface-2);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.mp-hero::before {
+  /* Provider colour stripe across the top. Falls back to the brand accent when the
+     provider badge colour is unset. */
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--hero-accent, var(--accent-blue)) 18%,
+    var(--hero-accent, var(--accent-blue)) 82%,
+    transparent 100%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.mp-hero__body {
+  min-width: 0;
+  flex: 1;
+}
+.mp-hero__pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.mp-hero__title {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  /* Subtle gradient on the title — the body keeps it readable, the sheen gives it depth. */
+  background: linear-gradient(180deg, #FFFFFF 0%, rgba(232, 235, 242, 0.86) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.mp-hero__subtitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mp-hero__subtitle-sep {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+.mp-hero__subtitle-accent {
+  color: var(--accent-blue-hover);
+  font-weight: 600;
+}
+.mp-hero__close {
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+/* Stats tile grid — the four boxes that used to be `.mp-card` instances in
+   SPECIFICATIONS. The drawer's body surface stays the parent; these are inset
+   tiles. */
+.mp-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.mp-stat-tile {
+  background: rgba(11, 15, 25, 0.42);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+/* Coloured hairline at the top of every tile — each tile carries its own semantic
+   colour so the four tiles don't read as one undifferentiated grid. */
+.mp-stat-tile::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.mp-stat-tile--context { color: var(--accent-blue); }
+.mp-stat-tile--rate    { color: var(--badge-100free-text); }
+.mp-stat-tile--perf    { color: var(--accent-blue-hover); }
+.mp-stat-tile--card    { color: var(--status-rate-limited); }
+
+.mp-stat-tile__head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+}
+.mp-stat-tile__head > svg { color: currentColor; flex-shrink: 0; }
+.mp-stat-tile__head > span { color: var(--text-tertiary); }
+
+.mp-stat-tile__value {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mp-stat-tile__value--muted { color: var(--text-muted); font-weight: 500; }
+.mp-stat-tile__value--sm { font-size: 14px; }
+
+.mp-stat-tile__sub {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Performance block: a single panel holding the chart and the latest/series tabs.
+   Distinct from `.mp-code` so it doesn't read as a code editor. */
+.mp-perf {
+  background: rgba(11, 15, 25, 0.42);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.mp-perf__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px var(--space-4);
+  background: rgba(11, 15, 25, 0.55);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+.mp-perf__header > span:first-child {
+  color: var(--text-secondary);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.mp-perf__chart {
+  padding: var(--space-3) var(--space-3);
+  min-height: 100px;
+}
+.mp-perf__caption {
+  padding: 0 var(--space-4) var(--space-3);
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  line-height: 1.55;
 }
 
 /* Code block */
@@ -1631,6 +2161,48 @@ input, select, textarea {
   .mp-grid__num { font-size: var(--fs-mono-sm); }
   .mp-search__input { font-size: var(--fs-xs); }
   .mp-pill { font-size: 10px; padding: 1px 6px; }
+}
+
+/* ─── Catalogue card grid ─────────────────────────────────────────────────
+   Three cards per row, pinned rather than left to `auto-fill`.
+
+   The old rule was `repeat(auto-fill, minmax(320px, 1fr))`, which is width-driven and
+   silently collapsed to **2** columns below roughly 1300px — the common laptop width. With
+   the sidebar (248px) and main padding (24px each side) taken out, the grid is only ~984px
+   wide at a 1280px viewport, and three 320px tracks plus gaps do not fit in that.
+
+   An explicit count makes the layout a decision instead of an accident. Each card has a
+   minimum width baked into `.mp-model-card` so the footer buttons fit on one row at
+   common desktop sizes.
+
+   `minmax(0, 1fr)`, not `1fr`: a bare `1fr` has `min-width: auto`, so a card whose content
+   has a wide min-content width can push the track wider than its share and break the count.
+*/
+.mp-catalog-grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* An open drawer takes a 460px column out of the shell, so main narrows sharply and three
+   tracks would be ~200px each. Drop to two rather than let the cards crush. */
+.mp-shell:has(.mp-drawer) .mp-catalog-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1200px) {
+  .mp-catalog-grid,
+  .mp-shell:has(.mp-drawer) .mp-catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Single column on phones, drawer or not. */
+@media (max-width: 640px) {
+  .mp-catalog-grid,
+  .mp-shell:has(.mp-drawer) .mp-catalog-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ─── Print ───────────────────────────────────────────────────────────── */

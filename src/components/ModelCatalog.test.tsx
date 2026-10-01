@@ -19,11 +19,13 @@ import type { ProviderId } from '../types/model';
 const noop = () => {};
 
 /**
- * A two-sample series renders as `M 0,<y0> L 125,<y1>`; the area fill that follows is the same
- * path with extra segments, so requiring the closing quote keeps this to the line itself.
+ * A two-sample series renders as `M 0,<y0> L <W>,<y1>` where <W> is the sparkline's
+ * viewBox width — 125 in the legacy inline-width layout, 280 in the current
+ * responsive layout. The trailing quote keeps this matched against the line path
+ * itself rather than the area fill that follows it.
  */
 const lastYOfEachSparkline = (html: string): number[] =>
-  [...html.matchAll(/<path d="M 0,[\d.]+ L 125,([\d.]+)"/g)].map((m) => Number(m[1]));
+  [...html.matchAll(/<path d="M 0,[\d.]+ L \d+,([\d.]+)"/g)].map((m) => Number(m[1]));
 
 function render(models: ReturnType<typeof makeModel>[]): string {
   // The filter state lives above the catalogue (see `CatalogFiltersProvider`), so a bare
@@ -62,9 +64,10 @@ describe('ModelCatalog — shared gateway axis', () => {
     expect(ys).toHaveLength(2);
     expect(ys[0]).toBe(ys[1]);
 
-    // 30 - 4 - (500 / 1000) * 22. The axis is the median peak (500) x OUTLIER_MULTIPLE.
+    // 42 - 4 - (500 / 1000) * 34. The axis is the median peak (500) x OUTLIER_MULTIPLE.
+    // The sparkline now uses width=280 / height=42 (was 125×30); the plot area is height-8.
     // A per-series axis would instead have pinned the 500ms peak to the top edge, at y=4.
-    expect(ys[0]).toBeCloseTo(15, 6);
+    expect(ys[0]).toBeCloseTo(21, 6);
   });
 
   it('separates a much slower gateway from a fast one instead of drawing them together', () => {
@@ -80,7 +83,7 @@ describe('ModelCatalog — shared gateway axis', () => {
     expect(ys).toHaveLength(2);
     // The slow gateway is pinned to the top edge; the fast one sits mid-box.
     expect(Math.min(...ys)).toBe(4);
-    expect(Math.max(...ys)).toBeCloseTo(15, 6);
+    expect(Math.max(...ys)).toBeCloseTo(21, 6);
   });
 
   it('holds one axis across the whole grid, in both directions', () => {
@@ -97,8 +100,9 @@ describe('ModelCatalog — shared gateway axis', () => {
 
     // Axis: median peak (700) x 2 = 1400, rounded up to 1500.
     // The two 500ms readings share a height; 700ms is drawn above them.
-    expect(ys[0]).toBeCloseTo(30 - 4 - (700 / 1500) * 22, 6);
-    expect(ys[1]).toBeCloseTo(30 - 4 - (500 / 1500) * 22, 6);
+    // Plot area on a height=42 sparkline is 42 - 8 = 34.
+    expect(ys[0]).toBeCloseTo(42 - 4 - (700 / 1500) * 34, 6);
+    expect(ys[1]).toBeCloseTo(42 - 4 - (500 / 1500) * 34, 6);
     expect(ys[2]).toBeCloseTo(ys[1], 6);
   });
 });

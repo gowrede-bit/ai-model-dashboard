@@ -484,13 +484,7 @@ const MainStage: React.FC<MainStageProps> = ({
       {filteredModels.length === 0 ? (
         <EmptyState onReset={f.clearAllFilters} />
       ) : f.viewMode === 'grid' ? (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-            gap: 'var(--space-4)'
-          }}
-        >
+        <div className="mp-catalog-grid">
           {filteredModels.map((model) => (
             <ModelCard
               key={model.id}
