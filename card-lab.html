@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ModelPulse — Card design lab (preview)</title>
+<style>
+:root {
+  --bg-canvas:      #0B0F19;
+  --bg-surface:     #11151F;
+  --bg-surface-2:   #161B26;
+  --bg-surface-3:   #1C2230;
+  --border-subtle:  rgba(255,255,255,0.05);
+  --border-default: rgba(255,255,255,0.08);
+  --border-strong:  rgba(255,255,255,0.14);
+  --text-primary:   #E8EBF2;
+  --text-secondary: #9BA3B4;
+  --text-tertiary:  #6B7385;
+  --text-muted:     #4B5364;
+  --accent:         #3B82F6;
+  --accent-hover:   #5C97FF;
+  --accent-2:       #C084FC;
+  --accent-mint:    #5EEAD4;
+  --ok:             #10B981;
+  --ok-soft:        rgba(16,185,129,0.12);
+  --ok-bd:          rgba(16,185,129,0.32);
+  --warn:           #F59E0B;
+  --warn-soft:      rgba(245,158,11,0.12);
+  --warn-bd:        rgba(245,158,11,0.32);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh; overflow-x: hidden;
+}
+code { font-family: var(--font-mono); font-size: 12px; }
+
+/* Ambient — same treatment as the live app */
+body::before, body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+}
+body::before {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 120% 75% at 50% 0%, #000 15%, transparent 70%);
+  mask-image: radial-gradient(ellipse 120% 75% at 50% 0%, #000 15%, transparent 70%);
+}
+body::after {
+  background-image:
+    radial-gradient(ellipse 620px 520px at 50% -8%,  rgba(30,64,175,0.26), transparent 70%),
+    radial-gradient(ellipse 480px 480px at 100% 28%, rgba(124,58,237,0.14), transparent 70%),
+    radial-gradient(ellipse 520px 520px at 0% 62%,   rgba(14,116,144,0.12), transparent 70%);
+}
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+/* ── Lab header ─────────────────────────────────────────────────── */
+.lab-head { padding: 40px 0 28px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 36px; }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 15px; margin-bottom: 18px; }
+.brand-mark {
+  width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+  background: linear-gradient(140deg, var(--accent), #7C3AED);
+}
+.lab-head h1 { font-size: 30px; font-weight: 700; letter-spacing: -.025em; margin-bottom: 8px; }
+.lab-head .note { color: var(--text-secondary); font-size: 14.5px; max-width: 680px; }
+.lab-head .note code {
+  background: var(--bg-surface-3); padding: 1px 6px; border-radius: 4px; color: var(--accent-mint);
+}
+.warnbar {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 14px;
+  padding: 7px 14px; border-radius: 8px; font-size: 13px;
+  background: var(--warn-soft); border: 1px solid var(--warn-bd); color: #FBBF24;
+}
+
+.variants { display: flex; gap: 8px; margin-top: 24px; flex-wrap: wrap; }
+.vbtn {
+  padding: 9px 18px; border-radius: 8px; font-size: 13.5px; font-weight: 500;
+  background: var(--bg-surface); border: 1px solid var(--border-default);
+  color: var(--text-secondary); transition: all .16s;
+}
+.vbtn:hover { border-color: var(--border-strong); color: var(--text-primary); background: var(--bg-surface-2); }
+.vbtn.on {
+  background: rgba(59,130,246,0.12); border-color: rgba(59,130,246,0.32); color: #93C5FD;
+}
+.hint {
+  margin-top: 14px; font-size: 13.5px; color: var(--text-tertiary); max-width: 720px; min-height: 22px;
+}
+
+/* ── Sections ───────────────────────────────────────────────────── */
+section { margin-bottom: 56px; }
+.sec-h { font-size: 12px; font-family: var(--font-mono); color: var(--accent);
+  text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+.sec-t { font-size: 18px; font-weight: 600; letter-spacing: -.015em; margin-bottom: 18px; }
+
+/* ── Card ───────────────────────────────────────────────────────── */
+.cb { border-radius: 13px; transition: transform .18s, box-shadow .18s; }
+.cb:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,0,0,0.34); }
+
+.cc {
+  position: relative; overflow: hidden;
+  background: rgba(17,21,31,0.70);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-radius: 12px; padding: 16px;
+}
+.cc::before {
+  content: ''; position: absolute; top: 0; left: 14%; right: 14%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.20), transparent);
+}
+
+/* Variant: full gradient sweep */
+.v-grad .cb { background: linear-gradient(135deg,#3B82F6 0%,#C084FC 45%,#5EEAD4 100%); padding: 1px; }
+/* Variant: cool two-stop sweep */
+.v-cool .cb { background: linear-gradient(135deg,#3B82F6 0%,#5EEAD4 100%); padding: 1px; }
+/* Variant: plain hairline, no gradient */
+.v-hair .cb { border: 0.5px solid var(--border-strong); padding: 0; }
+.v-hair .cc { border-radius: 12px; }
+
+/* Card internals */
+.ct2 { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 11px; }
+.pv {
+  font-family: var(--font-mono); font-size: 10px; color: #34D399;
+  background: var(--ok-soft); border: 0.5px solid var(--ok-bd);
+  padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+}
+.np {
+  font-size: 10px; color: #FBBF24; background: var(--warn-soft);
+  border: 0.5px solid var(--warn-bd); padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+}
+.nm2 {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 500;
+  color: var(--text-primary); margin-bottom: 3px; word-break: break-all;
+}
+.sb2 { font-size: 11px; color: var(--text-secondary); }
+.sb2 .mo { font-family: var(--font-mono); color: var(--accent-mint); }
+.sb2 a { color: #93C5FD; }
+
+.st2 {
+  background: rgba(28,34,48,0.50); border: 0.5px solid var(--border-subtle);
+  border-radius: 8px; padding: 10px 11px; margin: 12px 0;
+}
+.s1 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+.op2 {
+  font-size: 10px; color: #34D399; background: rgba(16,185,129,0.14);
+  border: 0.5px solid rgba(16,185,129,0.34); padding: 2px 10px; border-radius: 999px;
+}
+.sl2 { font-size: 10.5px; color: #93C5FD; }
+.s2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.rt2 { font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary); }
+.dt2 {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ok); margin-right: 6px; vertical-align: middle;
+  box-shadow: 0 0 6px rgba(16,185,129,0.5);
+}
+.sp2 { display: block; width: 86px; height: 20px; flex-shrink: 0; }
+
+.mg2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.mk2 {
+  font-size: 9px; color: var(--text-tertiary); text-transform: uppercase;
+  letter-spacing: .07em; margin-bottom: 4px; font-weight: 500;
+}
+.mv2 {
+  font-family: var(--font-mono); font-size: 12px; color: var(--text-primary);
+  font-weight: 500; display: block;
+}
+.na2 { color: var(--text-muted); }
+.np3 { color: #FBBF24; font-size: 10.5px; }
+
+.pr2 {
+  display: flex; gap: 8px; font-family: var(--font-mono); font-size: 10.5px;
+  color: var(--text-secondary); margin: 11px 0;
+}
+.pr2 b { color: var(--accent-mint); font-weight: 500; }
+
+.cd {
+  background: rgba(8,11,18,0.55); border: 0.5px solid var(--border-subtle);
+  border-radius: 7px; padding: 9px 10px; font-family: var(--font-mono); font-size: 9.5px;
+  line-height: 1.7; color: var(--text-secondary); margin-bottom: 11px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cd .k { color: var(--accent-2); }
+.cd .s { color: var(--accent-mint); }
+.cd .f { color: #7BA8FF; }
+
+.ac2 { display: flex; gap: 6px; }
+.b2 {
+  flex: 1; background: rgba(255,255,255,0.04); border: 0.5px solid var(--border-default);
+  color: var(--text-primary); font-family: inherit; font-size: 11px; padding: 7px 4px;
+  border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background .16s, border-color .16s;
+}
+.b2:hover { background: rgba(255,255,255,0.10); border-color: var(--border-strong); }
+.b2.pr { background: linear-gradient(135deg,#3B82F6,#5C97FF); border-color: transparent; color: #fff; }
+.b2.pr:hover { background: linear-gradient(135deg,#5C97FF,#7BAEFF); }
+
+/* ── Layouts ────────────────────────────────────────────────────── */
+.single-wrap { max-width: 400px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+
+.legend { margin-top: 20px; font-size: 12.5px; color: var(--text-tertiary); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="lab-head">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+      </span>
+      ModelPulse
+    </div>
+    <h1>Card design lab</h1>
+    <p class="note">
+      A preview surface for the glass + technical card. Nothing here is wired into the app —
+      <code>src/components/ModelCard.tsx</code> is untouched. Switch variants to compare the
+      border treatment, which is the part that changes when the card is repeated across the catalogue.
+    </p>
+    <div class="warnbar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+      Side track only — the live dashboard is unaffected
+    </div>
+
+    <div class="variants" id="variants">
+      <button class="vbtn on" data-v="grad">Gradient sweep</button>
+      <button class="vbtn" data-v="cool">Cool sweep</button>
+      <button class="vbtn" data-v="hair">Hairline</button>
+    </div>
+    <p class="hint" id="hint"></p>
+  </header>
+
+  <section>
+    <div class="sec-h">01</div>
+    <h2 class="sec-t">Single card</h2>
+    <div class="single-wrap" id="single"></div>
+  </section>
+
+  <section>
+    <div class="sec-h">02</div>
+    <h2 class="sec-t">In the grid — what 574 of these looks like</h2>
+    <div class="grid" id="grid"></div>
+    <p class="legend">
+      Values are representative, drawn from the catalogue shape: measured TTFT and decode speed where a
+      real inference call has happened, an honest em dash where it has not, and "Not published" where the
+      provider publishes no rate limit.
+    </p>
+  </section>
+
+</div>
+
+<script>
+const MODELS = [
+  { id:'google/gemma-2b',            prov:'NVIDIA NIM',  served:'openrouter', rtt:178, http:200, shared:86,
+    ttft:'—', decode:'—', ctx:'8.2k',  pin:'0.00', pout:'0.00',
+    ep:'https://openrouter.ai/api/v1/chat/completions',
+    spark:'2,11 12,8 22,12 32,7 42,10 52,8 62,13 72,7 82,11 92,9 98,11' },
+
+  { id:'deepseek/deepseek-r1',       prov:'DeepSeek',    served:'openrouter', rtt:243, http:200, shared:86,
+    ttft:'1120ms', decode:'41.3', ctx:'131k', pin:'0.55', pout:'2.19',
+    ep:'https://openrouter.ai/api/v1/chat/completions',
+    spark:'2,13 12,10 22,14 32,9 42,12 52,10 62,15 72,9 82,13 92,11 98,12' },
+
+  { id:'llama-3.3-70b-versatile',    prov:'Meta · Groq', served:'groq',       rtt:96,  http:200, shared:12,
+    ttft:'156ms', decode:'184.2', ctx:'131k', pin:'0.59', pout:'0.79',
+    ep:'https://api.groq.com/openai/v1/chat/completions',
+    spark:'2,9 12,12 22,8 32,13 42,9 52,14 62,10 72,12 82,8 92,13 98,10' },
+
+  { id:'claude-3-5-sonnet',          prov:'Anthropic',   served:'anthropic',  rtt:312, http:200, shared:4,
+    ttft:'427ms', decode:'61.8',  ctx:'200k', pin:'3.00', pout:'15.00',
+    ep:'https://api.anthropic.com/v1/messages',
+    spark:'2,12 12,9 22,13 32,10 42,14 52,11 62,8 72,13 82,10 92,12 98,11' },
+
+  { id:'gemini-2.0-flash',           prov:'Google',      served:'google',     rtt:221, http:200, shared:9,
+    ttft:'—', decode:'—', ctx:'1.0M',  pin:'0.10', pout:'0.40',
+    ep:'https://generativelanguage.googleapis.com/v1beta',
+    spark:'2,10 12,13 22,9 32,12 42,8 52,14 62,11 72,9 82,13 92,10 98,12' },
+
+  { id:'qwen-2.5-coder-32b',         prov:'Alibaba',     served:'openrouter', rtt:298, http:200, shared:86,
+    ttft:'—', decode:'—', ctx:'131k', pin:'0.35', pout:'0.70',
+    ep:'https://openrouter.ai/api/v1/chat/completions',
+    spark:'2,12 12,10 22,15 32,8 42,12 52,9 62,14 72,10 82,12 92,8 98,11' },
+];
+
+function card(m) {
+  const na = v => v === '—' ? 'na2' : '';
+  return `
+  <article class="cb"><div class="cc">
+    <div class="ct2">
+      <span class="pv">${m.prov} &#8599;</span>
+      <span class="np">Not published</span>
+    </div>
+    <div class="nm2">${m.id}</div>
+    <div class="sb2">served via <span class="mo">${m.served}</span> &middot; <a>&gt;_ OpenCode Ready</a></div>
+    <div class="st2">
+      <div class="s1"><span class="op2">operational</span><span class="sl2">Status &#8599;</span></div>
+      <div class="s2">
+        <span class="rt2"><span class="dt2"></span>gateway_rtt ${m.rtt}ms &middot; http ${m.http} &middot; shared &times;${m.shared}</span>
+        <svg class="sp2" viewBox="0 0 100 20" preserveAspectRatio="none">
+          <polyline fill="none" stroke="#10B981" stroke-width="1.4" stroke-linejoin="round" points="${m.spark}"/>
+        </svg>
+      </div>
+    </div>
+    <div class="mg2">
+      <div><div class="mk2">TTFT</div><span class="mv2 ${na(m.ttft)}">${m.ttft}</span></div>
+      <div><div class="mk2">Decode</div><span class="mv2 ${na(m.decode)}">${m.decode}</span></div>
+      <div><div class="mk2">Context</div><span class="mv2">${m.ctx}</span></div>
+      <div><div class="mk2">Rate</div><span class="mv2 np3">Not pub</span></div>
+    </div>
+    <div class="pr2"><span>in <b>$${m.pin}</b>/M</span><span>out <b>$${m.pout}</b>/M</span></div>
+    <div class="cd"><span class="k">curl</span> ${m.ep} \<br>&nbsp;&nbsp;-d <span class="s">'{"model":"${m.id}"}'</span></div>
+    <div class="ac2">
+      <button class="b2">Ping</button>
+      <button class="b2">Official</button>
+      <button class="b2">Config</button>
+      <button class="b2 pr">Inspect</button>
+    </div>
+  </div></article>`;
+}
+
+document.getElementById('single').innerHTML = card(MODELS[0]);
+document.getElementById('grid').innerHTML   = MODELS.slice(0, 4).map(card).join('');
+
+const HINTS = {
+  grad: 'Full blue → violet → mint sweep on every card. Strongest single-card impression, but every card carries a rainbow edge — at 574 that competes.',
+  cool: 'Single blue → mint sweep. Keeps some colour, drops the violet, noticeably calmer when repeated.',
+  hair: 'Plain hairline, no gradient. Glass depth from blur and translucency alone — the quietest at scale. Recommended for the grid.'
+};
+
+const hint = document.getElementById('hint');
+
+function setVariant(v) {
+  document.querySelectorAll('#variants .vbtn').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.body.classList.remove('v-grad', 'v-cool', 'v-hair');
+  document.body.classList.add('v-' + v);
+  hint.textContent = HINTS[v];
+}
+
+document.querySelectorAll('#variants .vbtn').forEach(btn => {
+  btn.addEventListener('click', () => setVariant(btn.dataset.v));
+});
+
+setVariant('grad');
+</script>
+</body>
+</html>
