@@ -113,11 +113,25 @@ Consequences worth knowing:
   Qwen's answered in 2.8s on one sweep and exceeded the window on the next, and the first
   version of the server probe put a red "Critical Upstream Outage" banner on a gateway that was
   serving traffic.
-- **Gateways are swept one at a time, on a 20s cadence** (`TELEMETRY_SWEEP_INTERVAL_MS`), with one
-  sweep fired immediately on load. An earlier round-robin probed a single provider per 2.5s, which
-  across 18 providers meant a 45-second sweep and roughly 90 seconds before any one gateway held
-  the two samples a sparkline needs to draw a line — every card sat on "awaiting probe" long enough
-  to read as a broken chart rather than an empty one.
+- **Gateways are swept one at a time, and each reading is published the moment it lands.** One sweep
+  fired immediately on load, then `TELEMETRY_SWEEP_IDLE_MS` (1s) of rest before the next. The
+  cadence is therefore `sweepDuration + 1s`, and the header reports the measured figure rather than
+  a configured one. An earlier round-robin probed a single provider per 2.5s, which across 18
+  providers meant a 45-second sweep and roughly 90 seconds before any one gateway held the two
+  samples a sparkline needs to draw a line — every card sat on "awaiting probe" long enough to read
+  as a broken chart rather than an empty one.
+- **The sweep duration is the floor, so the delivery is what got optimised.** Measured over the 18
+  catalogue gateways, a healthy sweep is **12.25s** (12,110ms of round trips; slowest Amazon 2798ms
+  and Qwen 2626ms; two fail fast). Because the scheduler computes `remaining = interval - elapsed`
+  clamped at zero, the old 20s interval was spending 7.75s of every cycle idle — only ~1.6× off the
+  hard floor, so shortening it bought 39% and no more. The larger win was not waiting for the *last*
+  gateway to show the *first*: `/api/telemetry` streams one NDJSON line per gateway (opt in with
+  `Accept: application/x-ndjson`), so a gateway that answered in ~130ms is on screen in ~130ms
+  instead of 12s later. Same probes, same order, same numbers — earlier delivery.
+- **The grid order is frozen while a sweep runs.** Readings arrive one at a time and the default sort
+  is by measured RTT, so without this the cards reshuffle continuously for the 12s a sweep takes.
+  A filter or sort change made by the reader still applies immediately; only the churn from readings
+  landing is held back, and the order re-sorts once when the sweep ends.
 - **The sweep is sequential, and that is the whole point.** The obvious fix for the slow sweep was
   to fire every gateway at once, which finished in under a second — but it measured the wrong
   thing. Concurrent requests contend for one outbound path, so each round trip is dominated by

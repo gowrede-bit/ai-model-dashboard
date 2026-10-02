@@ -5,6 +5,8 @@
  *
  *   GET  /api/health     — is the service up, and which providers have a key in `.env`
  *   POST /api/telemetry  — sweep every gateway server-side and return real round trips
+ *                          (send `Accept: application/x-ndjson` to receive one line per gateway
+ *                          as each answers, instead of the whole batch at the end)
  *   POST /api/measure    — run a real streaming inference call and return the sample
  *
  * ## Why this is not just an open local API
@@ -105,8 +107,46 @@ export async function handleApiRequest(req, res) {
       return true;
     }
 
-    const probes = await probeGateways(body?.targets);
-    sendJson(res, 200, { ok: true, probes });
+    // Streaming is opt-in, so the batched shape stays the default and nothing that already calls
+    // this route has to change.
+    const wantsStream = String(req.headers.accept ?? '').includes('application/x-ndjson');
+    if (!wantsStream) {
+      const probes = await probeGateways(body?.targets);
+      sendJson(res, 200, { ok: true, probes });
+      return true;
+    }
+
+    /**
+     * One JSON object per line, flushed as each gateway answers.
+     *
+     * No `content-length`, so the response is chunked and genuinely incremental: the sweep still
+     * takes ~12s, but the first reading reaches the page in whatever time the first gateway took
+     * (~130ms measured) instead of after all ~20 have been probed.
+     */
+    res.writeHead(200, {
+      'content-type': 'application/x-ndjson; charset=utf-8',
+      'cache-control': 'no-store',
+      // Belt and braces for anything that might buffer the response on the way to the page.
+      'x-accel-buffering': 'no'
+    });
+
+    const write = (payload) => {
+      // A client that navigated away mid-sweep leaves a closed socket; the sweep should finish
+      // quietly rather than throw part-way through.
+      if (res.writableEnded || res.destroyed) return;
+      try {
+        res.write(`${JSON.stringify(payload)}\n`);
+      } catch {
+        /* the reader is gone */
+      }
+    };
+
+    write({ ok: true, streaming: true, total: Object.keys(body?.targets ?? {}).length });
+
+    const probes = await probeGateways(body?.targets, (probe) => write({ probe }));
+
+    write({ done: true, count: Object.keys(probes).length });
+    if (!res.writableEnded && !res.destroyed) res.end();
     return true;
   }
 

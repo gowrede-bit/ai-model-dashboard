@@ -17,7 +17,7 @@ import {
   fetchRealProviderIncidents,
   fetchRealProviderStatuses,
   measureRealProviderLatency,
-  TELEMETRY_SWEEP_INTERVAL_MS,
+  TELEMETRY_SWEEP_IDLE_MS,
   PROVIDER_PING_TARGETS
 } from './services/providerStatusService';
 import type { ProviderProbe } from './services/providerStatusService';
@@ -25,7 +25,7 @@ import { applyProviderProbes, applyInferenceSample } from './services/applyProbe
 import { discoverProviderModels, discoverStaticModels } from './services/providerModelCatalog';
 import { measureModelWithKey, isMeasurableFormat, isBrowserCallable } from './services/inferenceProbe';
 import type { MeasurementOutcome } from './services/inferenceProbe';
-import { detectLocalService, probeProvidersViaService, measureModelViaService } from './services/localMeasureService';
+import { detectLocalService, streamProvidersViaService, measureModelViaService } from './services/localMeasureService';
 import type { LocalServiceInfo } from './services/localMeasureService';
 import {
   loadStoredSamples,
@@ -73,6 +73,14 @@ export function App() {
    * counts gateways that have actually answered, not ones merely queued.
    */
   const [sweepProgress, setSweepProgress] = useState<{ done: number; total: number } | null>(null);
+  /**
+   * Wall-clock time from the start of one sweep to the start of the next, measured after each
+   * sweep, or `null` before the first one finishes.
+   *
+   * The cadence is `sweepDuration + idle`, and the sweep is network-bound, so no constant can
+   * state it truthfully. The header shows this measured value rather than the configured idle.
+   */
+  const [sweepCadenceMs, setSweepCadenceMs] = useState<number | null>(null);
   /** Model ids with a real inference measurement currently in flight. */
   const [measuringModelIds, setMeasuringModelIds] = useState<string[]>([]);
   const [isMeasuringAll, setIsMeasuringAll] = useState<boolean>(false);
@@ -99,6 +107,15 @@ export function App() {
   useEffect(() => {
     modelsRef.current = models;
   }, [models]);
+
+  /**
+   * The sweep currently in flight, or `null`.
+   *
+   * Sweeps must never overlap — concurrent probes contend for one outbound path and every gateway
+   * ends up reporting the same queued number. This is the lock that keeps a second caller (a
+   * StrictMode double-invoked effect, or a Probe click landing mid-sweep) from starting one.
+   */
+  const sweepInFlightRef = useRef<Promise<void> | null>(null);
 
   // Diagnostics only — the state itself was restored in the initialiser above. Deliberately does
   // not call setState, so it cannot cascade a render.
@@ -223,58 +240,94 @@ export function App() {
   // 415ms — and to publish a gateway that genuinely takes 2.8s as 390ms. That is what made every
   // provider's chart look identical.
   //
-  // Sequential probing costs ~12s per sweep and keeps the readings real. It fits inside the
-  // interval, but only just, so the sweeps must not overlap — see the scheduling loop below.
+  // Sequential probing costs ~12.25s per sweep and keeps the readings real. That duration is the
+  // floor — it is the sum of 18 real round trips, and the only ways below it are fewer gateways
+  // or overlapping probes, and the second one is the bug this whole design exists to prevent.
+  //
+  // What *was* avoidable is the waiting. Readings used to be collected into a map and merged once,
+  // after the last gateway answered, so a gateway that replied in 133ms was not on screen until
+  // 12s later. Each reading is now merged the moment it resolves, so the grid fills in *across* a
+  // sweep instead of updating all at once at the end. Same probes, same order, same numbers.
   const probeAllProviders = useCallback(async () => {
-    // Recomputed each sweep so models merged from the live registry are included.
-    const distinctProviders: ProviderId[] = Array.from(
-      new Set(modelsRef.current.map((m) => m.providerId))
-    );
-    if (distinctProviders.length === 0) return;
+    // A sweep is already running: join it rather than starting a second.
+    //
+    // Without this guard the app opens with *two* overlapping sweeps. React StrictMode invokes
+    // effects twice in development, and the telemetry effect starts a sweep — measured over CDP as
+    // two `/api/telemetry` requests issued 0ms apart. Overlapping probes are precisely what this
+    // design exists to prevent: two in flight collapsed a 3122ms spread to 415ms and published a
+    // gateway that genuinely takes 2.8s as 390ms, so the first sweep of every dev session was
+    // measuring the queue instead of the gateways. The manual Probe button gets the same
+    // protection, so clicking it mid-sweep cannot start a competing one either.
+    if (sweepInFlightRef.current) return sweepInFlightRef.current;
 
-    // Hand the service the same target map the browser would use, so the two paths cannot
-    // disagree about where a provider is probed.
-    const targets: Partial<Record<ProviderId, string>> = {};
-    for (const providerId of distinctProviders) {
-      const url = PROVIDER_PING_TARGETS[providerId];
-      if (url) targets[providerId] = url;
-    }
+    const sweep = (async () => {
+      // Recomputed each sweep so models merged from the live registry are included.
+      const distinctProviders: ProviderId[] = Array.from(
+        new Set(modelsRef.current.map((m) => m.providerId))
+      );
+      if (distinctProviders.length === 0) return;
 
-    // Server-side first. There is no origin in Node, so no gateway can be made unreadable by a
-    // missing CORS header, and a page-level CSP cannot block the sweep. This is the path that
-    // makes the gateway chart populate on a machine where the browser path silently fails.
-    // It answers for every gateway in one round trip, so there is no per-gateway progress to
-    // report — announce the sweep as a whole and let it finish.
-    setSweepProgress({ done: 0, total: distinctProviders.length });
-    const viaService = await probeProvidersViaService(targets);
-    if (viaService) {
-      setModels((prevModels) => applyProviderProbes(prevModels, viaService, RTT_HISTORY_LIMIT));
-      setSweepProgress(null);
-      return;
-    }
-
-    const probeMap: Partial<Record<ProviderId, ProviderProbe>> = {};
-
-    // One at a time, for the reason above. `measureRealProviderLatency` resolves with a failure
-    // verdict rather than throwing; the try/catch keeps one unexpected rejection from cancelling
-    // the whole sweep, which `allSettled` used to provide.
-    let probed = 0;
-    for (const providerId of distinctProviders) {
-      try {
-        probeMap[providerId] = await measureRealProviderLatency(providerId);
-      } catch (err) {
-        console.info(`[telemetry] ${providerId} probe threw unexpectedly`, err);
+      // Hand the service the same target map the browser would use, so the two paths cannot
+      // disagree about where a provider is probed.
+      const targets: Partial<Record<ProviderId, string>> = {};
+      for (const providerId of distinctProviders) {
+        const url = PROVIDER_PING_TARGETS[providerId];
+        if (url) targets[providerId] = url;
       }
-      // Reported after the await, so the count reflects gateways that have actually answered
-      // rather than ones merely queued. This is the honest progress signal for a ~12s sweep.
-      probed += 1;
-      setSweepProgress({ done: probed, total: distinctProviders.length });
-    }
 
-    // The merge lives in a pure module so the "a failed probe adds no sample" rule is testable
-    // without rendering React.
-    setModels((prevModels) => applyProviderProbes(prevModels, probeMap, RTT_HISTORY_LIMIT));
-    setSweepProgress(null);
+      const total = distinctProviders.length;
+      setSweepProgress({ done: 0, total });
+
+      /**
+       * Merge one gateway's reading into model state immediately.
+       *
+       * `applyProviderProbes` is already the pure merge, so a one-entry map is the same operation
+       * as a full sweep's — just applied earlier. The "a failed probe contributes no sample" rule
+       * lives in that function, so it holds identically on this path.
+       */
+      let probed = 0;
+      const publish = (providerId: ProviderId, probe: ProviderProbe) => {
+        setModels((prevModels) =>
+          applyProviderProbes(prevModels, { [providerId]: probe }, RTT_HISTORY_LIMIT)
+        );
+        // Counted after the await, so the progress strip reports gateways that have actually
+        // answered rather than ones merely queued.
+        probed += 1;
+        setSweepProgress({ done: probed, total });
+      };
+
+      // Server-side first. There is no origin in Node, so no gateway can be made unreadable by a
+      // missing CORS header, and a page-level CSP cannot block the sweep. It streams one line per
+      // gateway, so the first reading lands as soon as the first gateway answers.
+      if (await streamProvidersViaService(targets, publish)) {
+        setSweepProgress(null);
+        return;
+      }
+
+      // Browser fallback. Identical order and one-at-a-time rule, published as each probe resolves.
+      // `measureRealProviderLatency` resolves with a failure verdict rather than throwing; the
+      // try/catch keeps one unexpected rejection from cancelling the whole sweep, which
+      // `allSettled` used to provide.
+      for (const providerId of distinctProviders) {
+        try {
+          publish(providerId, await measureRealProviderLatency(providerId));
+        } catch (err) {
+          console.info(`[telemetry] ${providerId} probe threw unexpectedly`, err);
+          probed += 1;
+          setSweepProgress({ done: probed, total });
+        }
+      }
+
+      setSweepProgress(null);
+    })();
+
+    sweepInFlightRef.current = sweep;
+    try {
+      await sweep;
+    } finally {
+      // Cleared by the initiator only — a caller that joined an in-flight sweep returned above.
+      sweepInFlightRef.current = null;
+    }
   }, []);
 
   useEffect(() => {
@@ -284,13 +337,16 @@ export function App() {
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     /**
-     * Sweep, then wait out the remainder of the interval.
+     * Sweep, then rest for the idle gap.
      *
      * A `setInterval` would fire again on schedule whether or not the previous sweep had finished.
-     * With a sequential sweep taking ~12s and a gateway that times out adding up to 16s more, two
-     * sweeps could overlap — and overlapping sweeps are exactly the concurrency this whole change
-     * exists to remove. Chaining a timeout means a long sweep shortens the gap rather than
-     * stacking on top of the next one.
+     * With a sequential sweep taking ~12.25s and a gateway that times out adding up to 16s more,
+     * two sweeps could overlap — and overlapping sweeps are exactly the concurrency this whole
+     * design exists to remove. Chaining a timeout means a slow sweep delays the next one instead
+     * of stacking on top of it.
+     *
+     * The period is therefore `sweepDuration + TELEMETRY_SWEEP_IDLE_MS`. The sweep is the floor;
+     * the idle gap is the only part that was ever reclaimable, and it is now down to one second.
      */
     const runSweep = async () => {
       const startedAt = Date.now();
@@ -305,8 +361,11 @@ export function App() {
       // shimmering and show their real (empty) state rather than lying about progress.
       setHasCompletedFirstSweep(true);
 
-      const remaining = TELEMETRY_SWEEP_INTERVAL_MS - (Date.now() - startedAt);
-      timer = setTimeout(runSweep, Math.max(0, remaining));
+      // Report the cadence actually achieved rather than the constant we hoped for. The sweep is
+      // network-bound, so this is the only honest source for it — the header reads this value.
+      setSweepCadenceMs(Date.now() - startedAt + TELEMETRY_SWEEP_IDLE_MS);
+
+      timer = setTimeout(runSweep, TELEMETRY_SWEEP_IDLE_MS);
     };
 
     // Sweep immediately rather than waiting a full interval, so the catalogue shows real
@@ -550,6 +609,7 @@ export function App() {
         isMeasuringAll={isMeasuringAll}
         measurementCount={measurementCount}
         localService={localService}
+        sweepCadenceMs={sweepCadenceMs}
       />
 
       {/* Catalogue filter state.
@@ -596,6 +656,7 @@ export function App() {
               searchQuery={searchQuery}
               variant="main"
               firstSweepProgress={firstSweepProgress}
+              sortFrozen={sweepProgress !== null}
               onInspectModel={handleInspectModel}
               onCopyConfig={handleCopyConfig}
               onFallbackClick={handleSelectFallback}

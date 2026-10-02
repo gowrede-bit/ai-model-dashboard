@@ -75,42 +75,142 @@ export function detectLocalService(): Promise<LocalServiceInfo> {
   return cachedHealth;
 }
 
-/** Sweep every gateway server-side. Returns null when the service is not available. */
-export async function probeProvidersViaService(
-  targets: Partial<Record<ProviderId, string>>
-): Promise<Partial<Record<ProviderId, ProviderProbe>> | null> {
-  const { available } = await detectLocalService();
-  if (!available) return null;
+/**
+ * Normalise one probe from the service into the client shape.
+ *
+ * Shared by the batched and the streamed path so the two cannot drift apart about what a missing
+ * field means. `latencyMs` is only accepted when it is a number: a null stays null, because null
+ * is the honest answer for "no round trip completed" and a defaulted 0 would draw a fabricated
+ * instant reading on the chart.
+ */
+function normaliseProbe(raw: Partial<ProviderProbe> | null | undefined): ProviderProbe {
+  return {
+    latencyMs: typeof raw?.latencyMs === 'number' ? raw.latencyMs : null,
+    status: raw?.status ?? 'degraded',
+    httpCode: typeof raw?.httpCode === 'number' ? raw.httpCode : null,
+    statusVerified: raw?.statusVerified === true,
+    errorMessage: typeof raw?.errorMessage === 'string' ? raw.errorMessage : undefined
+  };
+}
 
+/**
+ * Publish every probe from a single buffered `{ ok, probes }` body.
+ *
+ * The fallback shape for a service that did not stream. It used to be its own exported entry
+ * point; folding it in here means there is exactly one client path to the sweep endpoint, so the
+ * two cannot disagree about payload mapping — and a caller can never accidentally run the sweep
+ * twice by asking for a stream and then asking for a batch.
+ */
+async function publishBufferedProbes(
+  response: Response,
+  onProbe: (providerId: ProviderId, probe: ProviderProbe) => void
+): Promise<boolean> {
   try {
-    const response = await fetch('/api/telemetry', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ targets }),
-      signal: AbortSignal.timeout(TELEMETRY_TIMEOUT_MS)
-    });
-    if (!response.ok) return null;
-
     const json = (await response.json()) as {
       ok?: boolean;
       probes?: Record<string, Partial<ProviderProbe>>;
     };
-    if (!json?.ok || !json.probes) return null;
+    if (!json?.ok || !json.probes) return false;
 
-    const probes: Partial<Record<ProviderId, ProviderProbe>> = {};
     for (const [providerId, probe] of Object.entries(json.probes)) {
-      probes[providerId as ProviderId] = {
-        latencyMs: typeof probe.latencyMs === 'number' ? probe.latencyMs : null,
-        status: probe.status ?? 'degraded',
-        httpCode: typeof probe.httpCode === 'number' ? probe.httpCode : null,
-        statusVerified: probe.statusVerified === true,
-        errorMessage: typeof probe.errorMessage === 'string' ? probe.errorMessage : undefined
-      };
+      onProbe(providerId as ProviderId, normaliseProbe(probe));
     }
-    return probes;
+    return true;
   } catch {
-    return null;
+    return false;
   }
+}
+
+/**
+ * Sweep every gateway server-side, handing each reading over the moment it lands.
+ *
+ * The sweep is sequential on purpose — ~12s for ~20 gateways — because concurrent probes contend
+ * for one outbound path and collapse every gateway onto the same number. What the caller does not
+ * have to accept is waiting for the *last* gateway to see the *first*: the service streams one
+ * NDJSON line per gateway, so a gateway that answered in ~130ms is on screen in ~130ms instead of
+ * after the full ~12s. The probes, their order, and their values are identical to a batched call;
+ * only the delivery is earlier.
+ *
+ * Returns `false` when the service is absent or the payload was unusable, so the caller falls back
+ * to the in-browser sweep. This can only ever be an optimisation.
+ */
+export async function streamProvidersViaService(
+  targets: Partial<Record<ProviderId, string>>,
+  onProbe: (providerId: ProviderId, probe: ProviderProbe) => void
+): Promise<boolean> {
+  const { available } = await detectLocalService();
+  if (!available) return false;
+
+  let response: Response;
+  try {
+    response = await fetch('/api/telemetry', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/x-ndjson' },
+      body: JSON.stringify({ targets }),
+      signal: AbortSignal.timeout(TELEMETRY_TIMEOUT_MS)
+    });
+  } catch {
+    return false;
+  }
+
+  if (!response.ok) return false;
+
+  // The service answered with a single body rather than a stream — an older build, or something
+  // buffering the response. Every reading is still there; take it rather than re-probing.
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!contentType.includes('ndjson') || !response.body) {
+    return publishBufferedProbes(response, onProbe);
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let applied = false;
+  let sawServerMessage = false;
+
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      let newline = buffer.indexOf('\n');
+      while (newline !== -1) {
+        const line = buffer.slice(0, newline).trim();
+        buffer = buffer.slice(newline + 1);
+        newline = buffer.indexOf('\n');
+        if (line === '') continue;
+
+        let message: unknown;
+        try {
+          message = JSON.parse(line);
+        } catch {
+          // Only reachable if the stream ended mid-write. Skip the fragment rather than
+          // abandoning the readings that did arrive intact.
+          continue;
+        }
+
+        sawServerMessage = true;
+
+        const probe = (message as { probe?: unknown } | null)?.probe;
+        if (!probe || typeof probe !== 'object') continue;
+
+        const providerId = (probe as { providerId?: unknown }).providerId;
+        if (typeof providerId !== 'string') continue;
+
+        onProbe(providerId as ProviderId, normaliseProbe(probe as Partial<ProviderProbe>));
+        applied = true;
+      }
+    }
+  } catch {
+    // A dropped stream is not a failed sweep: whatever was delivered has already been applied,
+    // and re-running the sweep would measure the gateways a second time for no reason.
+    return applied;
+  }
+
+  // Nothing at all came back — not even the opening line. Treat that as "no usable stream" so the
+  // caller falls back, rather than reporting a successful sweep that produced no readings.
+  return sawServerMessage;
 }
 
 /**

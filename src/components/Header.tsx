@@ -11,7 +11,6 @@ import {
   X
 } from 'lucide-react';
 import type { AIModel, ProviderId } from '../types/model';
-import { TELEMETRY_SWEEP_INTERVAL_MS } from '../services/providerStatusService';
 import { getUserApiKeys, servingProviderId } from '../services/apiProber';
 import { isMeasurableFormat, isBrowserCallable } from '../services/inferenceProbe';
 import type { LocalServiceInfo } from '../services/localMeasureService';
@@ -36,6 +35,15 @@ interface HeaderProps {
   measurementCount: number;
   /** Whether the local measurement service is running, and which providers it holds keys for. */
   localService: LocalServiceInfo;
+  /**
+   * Measured wall-clock time between the start of one sweep and the start of the next, or `null`
+   * before the first sweep has finished.
+   *
+   * Deliberately measured rather than configured: the sweep is network-bound, so the cadence is
+   * `sweepDuration + idle` and no constant can state it honestly. The header used to print a fixed
+   * "every 20s" that the app was not actually achieving.
+   */
+  sweepCadenceMs: number | null;
 }
 
 /**
@@ -59,7 +67,8 @@ export const Header: React.FC<HeaderProps> = ({
   onMeasureAll,
   isMeasuringAll,
   measurementCount,
-  localService
+  localService,
+  sweepCadenceMs
 }) => {
   const [timeUtc, setTimeUtc] = useState<string>('');
 
@@ -79,7 +88,12 @@ export const Header: React.FC<HeaderProps> = ({
   // Every provider gateway is swept, one at a time, so report the real count rather than a
   // hard-coded number that drifts away from the data.
   const probedProviderCount = new Set(models.map((m) => m.providerId)).size;
-  const sweepIntervalSeconds = Math.round(TELEMETRY_SWEEP_INTERVAL_MS / 1000);
+
+  // The cadence actually achieved, once a sweep has completed. Shown to one decimal because the
+  // whole reason to measure it is that it is not a round number — the sweep is the sum of ~18
+  // real round trips.
+  const sweepCadenceLabel =
+    sweepCadenceMs === null ? null : `${(sweepCadenceMs / 1000).toFixed(1)}s`;
 
   // How many models could be measured right now: a format we can speak, a key from either store,
   // and a reachable endpoint. A provider that refuses browser calls is measurable through the
@@ -192,7 +206,9 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={onToggleStreaming}
           title={
             isStreaming
-              ? `All ${probedProviderCount} provider gateways are probed one at a time every ${sweepIntervalSeconds}s`
+              ? `All ${probedProviderCount} provider gateways are probed one at a time${
+                  sweepCadenceLabel ? `, about every ${sweepCadenceLabel}` : ''
+                }`
               : 'Live probing is paused'
           }
           aria-pressed={isStreaming}

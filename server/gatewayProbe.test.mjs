@@ -206,4 +206,35 @@ describe('probeGateways', () => {
     expect(await probeGateways(undefined)).toEqual({});
     expect(await probeGateways({})).toEqual({});
   });
+
+  it('publishes each reading before the next gateway is even probed', async () => {
+    // The whole reason `onProbe` exists. Without it a caller only sees the result once every
+    // gateway has answered, so a gateway that replied in ~130ms waits ~12s to be published.
+    // Batching would order these as fetch, fetch, publish, publish.
+    const events = [];
+
+    globalThis.fetch = vi.fn(async (url) => {
+      events.push(`fetch:${String(url).includes('slow') ? 'slow' : 'fast'}`);
+      return response(200);
+    });
+
+    await probeGateways({ fast: 'https://fast', slow: 'https://slow' }, (probe) => {
+      events.push(`publish:${probe.providerId}`);
+    });
+
+    expect(events).toEqual(['fetch:fast', 'publish:fast', 'fetch:slow', 'publish:slow']);
+  });
+
+  it('finishes the sweep even when the consumer of a reading throws', async () => {
+    // The realistic case is a client that navigated away mid-sweep and left the response socket
+    // closed. Aborting there would waste the probes already in flight.
+    globalThis.fetch = vi.fn(async () => response(200));
+
+    const probes = await probeGateways({ openai: 'https://a', groq: 'https://b' }, () => {
+      throw new Error('the reader went away');
+    });
+
+    expect(Object.keys(probes).sort()).toEqual(['groq', 'openai']);
+    expect(probes.openai.statusVerified).toBe(true);
+  });
 });

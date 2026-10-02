@@ -155,13 +155,35 @@ export async function probeGateway(providerId, url) {
  * The cost is honest and bounded: a sweep of ~20 gateways now takes ~12s instead of ~0.4s, which
  * still fits inside the sweep interval. The caller must therefore not let two sweeps overlap —
  * see the self-scheduling loop in `src/App.tsx`.
+ *
+ * ## `onProbe` — publishing each reading as it lands
+ *
+ * The sweep still takes ~12s, and that is the floor: probing sequentially is what makes the
+ * numbers real. But the *sweep* duration and the *time to first reading* are different things.
+ * Without `onProbe` a caller can only see the result once all ~20 gateways have answered, so a
+ * gateway that replied in 133ms is not published until 12s later. Passing `onProbe` hands each
+ * reading over the moment it resolves, which lets the grid fill in across the sweep instead of
+ * updating everything at once — same probes, same order, same numbers, just no artificial wait.
+ *
+ * An `onProbe` that throws is swallowed rather than propagated. The realistic case is a client
+ * that navigated away mid-sweep and left the response socket closed; aborting the sweep there
+ * would be a worse outcome than finishing it and dropping the writes.
  */
-export async function probeGateways(targets) {
+export async function probeGateways(targets, onProbe) {
   const entries = Object.entries(targets ?? {}).filter(
     ([, url]) => typeof url === 'string' && url.startsWith('http')
   );
 
   const probes = {};
+
+  const publish = (probe) => {
+    if (typeof onProbe !== 'function') return;
+    try {
+      onProbe(probe);
+    } catch {
+      // A closed stream must not abort a sweep that is already in flight.
+    }
+  };
 
   for (const [providerId, url] of entries) {
     try {
@@ -178,6 +200,8 @@ export async function probeGateways(targets) {
         errorMessage: String(err?.message ?? err ?? 'Probe threw unexpectedly.')
       };
     }
+
+    publish(probes[providerId]);
   }
 
   return probes;

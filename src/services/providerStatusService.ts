@@ -52,25 +52,24 @@ export interface ProviderProbe {
 }
 
 /**
- * How often the app re-probes every provider gateway.
+ * Pause between the end of one sweep and the start of the next.
  *
- * The original implementation walked one provider per 2.5s tick. Across 18 providers that is a
- * 45-second sweep, so any individual gateway needed ~90s to collect the two samples a sparkline
- * needs to draw a line — every model card sat on "awaiting probe" for a minute and a half, which
- * reads as a broken chart rather than an empty one.
+ * This used to be a 20s *interval* measured from the start of a sweep. Because the scheduler
+ * computes `remaining = interval - elapsed` and clamps at zero, the real period was
+ * `max(interval, sweepDuration)` — so with a ~12.25s sequential sweep the 20s interval spent
+ * 7.75s of every cycle doing nothing. Measured over the 18 catalogue gateways: the sweep is the
+ * floor, and the interval sat only ~1.6× above it.
  *
- * The fix at the time was to fire every gateway at once. That finished in under a second but
- * measured the wrong thing: concurrent requests contend for one outbound path, so each round trip
- * is dominated by queueing, every gateway waits in the same queue, and every gateway reports
- * roughly the same number. Two in flight was already enough to collapse a 3122ms spread to 415ms
- * and to publish a gateway that genuinely takes 2.8s as 390ms — which is what made every
- * provider's chart look identical.
+ * It is now a genuine idle *gap*: sweep, wait this long, sweep again. The period is therefore
+ * `sweepDuration + TELEMETRY_SWEEP_IDLE_MS`, which is as fast as an honest sweep allows, and the
+ * header reports the cadence actually being achieved rather than this constant.
  *
- * Probing is sequential now, so this interval is a **cadence, not a tick**: a sweep of ~20 gateways
- * takes ~12s, and the next one starts this long after the previous one *began*, not on a fixed
- * clock. See the scheduling loop in `src/App.tsx`.
+ * **Why not zero.** Sweeping 18 public gateways back-to-back forever would eventually trip their
+ * rate limits — and the dashboard would then truthfully report `rate_limited` on gateways whose
+ * only problem was us. A one-second beat is ~7% of the cycle, costs almost nothing in latency,
+ * and keeps the traffic a well-behaved client would send.
  */
-export const TELEMETRY_SWEEP_INTERVAL_MS = 20000;
+export const TELEMETRY_SWEEP_IDLE_MS = 1000;
 
 /**
  * Map a real HTTP status to a health verdict.

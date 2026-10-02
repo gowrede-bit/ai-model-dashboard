@@ -4,7 +4,7 @@ import { makeModel } from '../test/makeModel';
 import {
   detectLocalService,
   measureModelViaService,
-  probeProvidersViaService,
+  streamProvidersViaService,
   resetLocalServiceCache
 } from './localMeasureService';
 
@@ -74,44 +74,127 @@ describe('detectLocalService', () => {
   });
 });
 
-describe('probeProvidersViaService', () => {
-  it('returns null when the service is absent, so the caller can fall back', async () => {
+describe('streamProvidersViaService', () => {
+  const targets = { groq: 'https://api.groq.com' };
+  const encoder = new TextEncoder();
+
+  function ndjsonResponse(chunks: Uint8Array[]) {
+    return new Response(
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          for (const chunk of chunks) controller.enqueue(chunk);
+          controller.close();
+        }
+      }),
+      { status: 200, headers: { 'content-type': 'application/x-ndjson; charset=utf-8' } }
+    );
+  }
+
+  it('returns false when the service is absent, so the caller can fall back', async () => {
     globalThis.fetch = vi.fn(async () => {
       throw new TypeError('fetch failed');
     }) as unknown as typeof fetch;
 
-    await expect(probeProvidersViaService({ groq: 'https://api.groq.com' })).resolves.toBeNull();
+    await expect(streamProvidersViaService(targets, () => {})).resolves.toBe(false);
   });
 
-  it('maps the service probe payload, keeping a null latency null', async () => {
+  it('hands over each reading while the sweep is still running', async () => {
+    // The point of the streamed path. `closedBy` records whether the first reading was published
+    // while the response was still open — a buffering implementation would only reach the probe
+    // after the stream ended. The 20ms safety close keeps that failure fast instead of hanging.
+    let controllerRef: ReadableStreamDefaultController<Uint8Array> | null = null;
+    let closedBy: 'probe' | 'buffer' | null = null;
+
+    globalThis.fetch = vi.fn(async (url: string) => {
+      if (String(url).includes('/api/health')) return jsonResponse(HEALTHY);
+      return new Response(
+        new ReadableStream<Uint8Array>({
+          start(controller) {
+            controllerRef = controller;
+            controller.enqueue(encoder.encode('{"ok":true,"streaming":true,"total":1}\n'));
+            controller.enqueue(
+              encoder.encode(
+                '{"probe":{"providerId":"groq","latencyMs":143,"status":"operational","httpCode":401,"statusVerified":true}}\n'
+              )
+            );
+            setTimeout(() => {
+              if (closedBy === null) {
+                closedBy = 'buffer';
+                controller.close();
+              }
+            }, 20);
+          }
+        }),
+        { status: 200, headers: { 'content-type': 'application/x-ndjson; charset=utf-8' } }
+      );
+    }) as unknown as typeof fetch;
+
+    const applied: Array<{ id: string; latency: number | null }> = [];
+
+    const handled = await streamProvidersViaService(targets, (providerId, probe) => {
+      if (closedBy === null) closedBy = 'probe';
+      applied.push({ id: providerId, latency: probe.latencyMs });
+      controllerRef?.close();
+    });
+
+    expect(closedBy).toBe('probe');
+    expect(applied).toEqual([{ id: 'groq', latency: 143 }]);
+    expect(handled).toBe(true);
+  });
+
+  it('keeps a null latency null, so a failed probe draws no point', async () => {
+    globalThis.fetch = vi.fn(async (url: string) => {
+      if (String(url).includes('/api/health')) return jsonResponse(HEALTHY);
+      return ndjsonResponse([
+        encoder.encode('{"ok":true,"streaming":true,"total":2}\n'),
+        encoder.encode(
+          '{"probe":{"providerId":"groq","latencyMs":143,"status":"operational","httpCode":401,"statusVerified":true}}\n'
+        ),
+        encoder.encode(
+          '{"probe":{"providerId":"nvidia_nim","latencyMs":null,"status":"degraded","httpCode":null,"statusVerified":false,"errorMessage":"ENOTFOUND"}}\n'
+        ),
+        encoder.encode('{"done":true,"count":2}\n')
+      ]);
+    }) as unknown as typeof fetch;
+
+    const seen: Record<string, number | null> = {};
+    const handled = await streamProvidersViaService(targets, (providerId, probe) => {
+      seen[providerId] = probe.latencyMs;
+    });
+
+    expect(handled).toBe(true);
+    expect(seen).toEqual({ groq: 143, nvidia_nim: null });
+  });
+
+  it('takes a buffered body from a service that did not stream', async () => {
+    // An older build, or anything that buffers the response, still returns every reading — the
+    // caller must not be forced to re-probe every gateway from the browser.
     globalThis.fetch = vi.fn(async (url: string) => {
       if (String(url).includes('/api/health')) return jsonResponse(HEALTHY);
       return jsonResponse({
         ok: true,
         probes: {
-          groq: { latencyMs: 143, status: 'operational', httpCode: 401, statusVerified: true },
-          nvidia_nim: {
-            latencyMs: null,
-            status: 'degraded',
-            httpCode: null,
-            statusVerified: false,
-            errorMessage: 'ENOTFOUND'
-          }
+          groq: { latencyMs: 143, status: 'operational', httpCode: 401, statusVerified: true }
         }
       });
     }) as unknown as typeof fetch;
 
-    const probes = await probeProvidersViaService({ groq: 'https://api.groq.com' });
-
-    expect(probes?.groq).toEqual({
-      latencyMs: 143,
-      status: 'operational',
-      httpCode: 401,
-      statusVerified: true,
-      errorMessage: undefined
+    const seen: Array<{ id: string; latency: number | null }> = [];
+    const handled = await streamProvidersViaService(targets, (providerId, probe) => {
+      seen.push({ id: providerId, latency: probe.latencyMs });
     });
-    expect(probes?.nvidia_nim?.latencyMs).toBeNull();
-    expect(probes?.nvidia_nim?.errorMessage).toBe('ENOTFOUND');
+
+    expect(handled).toBe(true);
+    expect(seen).toEqual([{ id: 'groq', latency: 143 }]);
+  });
+
+  it('returns false for an unusable buffered body rather than claiming a sweep', async () => {
+    globalThis.fetch = vi.fn(async (url: string) => {
+      if (String(url).includes('/api/health')) return jsonResponse(HEALTHY);
+      return jsonResponse({ ok: true, somethingElse: true });
+    }) as unknown as typeof fetch;
+
+    await expect(streamProvidersViaService(targets, () => {})).resolves.toBe(false);
   });
 });
 

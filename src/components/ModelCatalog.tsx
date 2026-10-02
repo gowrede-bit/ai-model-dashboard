@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   LayoutGrid,
   Table as TableIcon,
@@ -41,6 +41,18 @@ interface ModelCatalogProps {
    * skeletons would take away true information to signal a wait.
    */
   firstSweepProgress?: { done: number; total: number } | null;
+  /**
+   * Hold the card order steady while a telemetry sweep is in progress.
+   *
+   * Readings now arrive one gateway at a time rather than in a single batch, and the default sort
+   * orders by measured RTT. Left alone, that reshuffles the grid continuously for the ~12s a sweep
+   * takes — cards would visibly swap places while the reader is looking at them. Freezing the
+   * order lets the values tick in place and re-sorts once, when the sweep ends.
+   *
+   * A filter or sort change made *by the reader* still applies immediately; only the churn caused
+   * by readings landing is held back.
+   */
+  sortFrozen?: boolean;
   onInspectModel: (modelId: string) => void;
   onCopyConfig: (model: AIModel) => void;
   onFallbackClick: (modelId: string) => void;
@@ -61,6 +73,7 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
   searchQuery,
   variant = 'main',
   firstSweepProgress = null,
+  sortFrozen = false,
   onInspectModel,
   onCopyConfig,
   onFallbackClick,
@@ -98,47 +111,108 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
 
   const derivedCtx = { counts, gatewaySeriesSize, cardDomainMax };
 
+  /**
+   * The order the grid is holding, and the filter/sort inputs it was sorted under.
+   *
+   * Only consulted while `sortFrozen` is set. See the render-time adjustment below for why this is
+   * state rather than a ref.
+   */
+  const [held, setHeld] = useState<{ signature: string; ids: string[] }>({ signature: '', ids: [] });
+
+  /**
+   * A change the reader made must take effect at once, sweep or no sweep — otherwise clicking
+   * "sort by latency" would appear to do nothing until the sweep ended.
+   */
+  const signature = [
+    searchQuery,
+    selectedProvider,
+    selectedFreeTier,
+    selectedCategory,
+    selectedStatus,
+    sortBy
+  ].join('|');
+
   const filteredModels = useMemo(() => {
-    return models
-      .filter((model) => {
-        if (searchQuery.trim()) {
-          const q = searchQuery.toLowerCase();
-          const matchesName =
-            model.name.toLowerCase().includes(q) ||
-            model.shortName.toLowerCase().includes(q);
-          const matchesProvider = model.providerName.toLowerCase().includes(q);
-          const matchesTags = model.tags.some((t) => t.toLowerCase().includes(q));
-          const matchesDesc = model.description.toLowerCase().includes(q);
-          if (!matchesName && !matchesProvider && !matchesTags && !matchesDesc) {
-            return false;
-          }
+    const filtered = models.filter((model) => {
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchesName =
+          model.name.toLowerCase().includes(q) ||
+          model.shortName.toLowerCase().includes(q);
+        const matchesProvider = model.providerName.toLowerCase().includes(q);
+        const matchesTags = model.tags.some((t) => t.toLowerCase().includes(q));
+        const matchesDesc = model.description.toLowerCase().includes(q);
+        if (!matchesName && !matchesProvider && !matchesTags && !matchesDesc) {
+          return false;
         }
-        if (selectedProvider !== 'all' && model.providerId !== selectedProvider) return false;
-        if (selectedFreeTier !== 'all') {
-          if (selectedFreeTier === '100% Free' && model.freeTierType !== '100% Free') return false;
-          if (selectedFreeTier === 'Free Daily Quota' && model.freeTierType !== 'Free Daily Quota') return false;
-          if (selectedFreeTier === 'Free Trial Credits' && model.freeTierType !== 'Free Trial Credits') return false;
-          if (selectedFreeTier === 'all_free' && !KNOWN_FREE_TIERS.includes(model.freeTierType)) return false;
-        }
-        if (selectedCategory !== 'all' && model.category !== selectedCategory) return false;
-        if (selectedStatus === 'operational' && model.status !== 'operational') return false;
-        if (selectedStatus === 'issues' && model.status === 'operational') return false;
-        return true;
-      })
-      .sort((a, b) => {
-        if (sortBy === 'speed') {
-          return (throughputOf(b).value ?? -1) - (throughputOf(a).value ?? -1);
-        }
-        if (sortBy === 'latency') {
-          return (latencyOf(a).value ?? Infinity) - (latencyOf(b).value ?? Infinity);
-        }
-        if (sortBy === 'context') return contextSortValue(b) - contextSortValue(a);
-        // Default: down models surfaced first, then measured RTT ascending, unprobed last.
-        if (a.status === 'down' && b.status !== 'down') return -1;
-        if (b.status === 'down' && a.status !== 'down') return 1;
+      }
+      if (selectedProvider !== 'all' && model.providerId !== selectedProvider) return false;
+      if (selectedFreeTier !== 'all') {
+        if (selectedFreeTier === '100% Free' && model.freeTierType !== '100% Free') return false;
+        if (selectedFreeTier === 'Free Daily Quota' && model.freeTierType !== 'Free Daily Quota') return false;
+        if (selectedFreeTier === 'Free Trial Credits' && model.freeTierType !== 'Free Trial Credits') return false;
+        if (selectedFreeTier === 'all_free' && !KNOWN_FREE_TIERS.includes(model.freeTierType)) return false;
+      }
+      if (selectedCategory !== 'all' && model.category !== selectedCategory) return false;
+      if (selectedStatus === 'operational' && model.status !== 'operational') return false;
+      if (selectedStatus === 'issues' && model.status === 'operational') return false;
+      return true;
+    });
+
+    const sorted = filtered.sort((a, b) => {
+      if (sortBy === 'speed') {
+        return (throughputOf(b).value ?? -1) - (throughputOf(a).value ?? -1);
+      }
+      if (sortBy === 'latency') {
         return (latencyOf(a).value ?? Infinity) - (latencyOf(b).value ?? Infinity);
-      });
-  }, [models, searchQuery, selectedProvider, selectedFreeTier, selectedCategory, selectedStatus, sortBy]);
+      }
+      if (sortBy === 'context') return contextSortValue(b) - contextSortValue(a);
+      // Default: down models surfaced first, then measured RTT ascending, unprobed last.
+      if (a.status === 'down' && b.status !== 'down') return -1;
+      if (b.status === 'down' && a.status !== 'down') return 1;
+      return (latencyOf(a).value ?? Infinity) - (latencyOf(b).value ?? Infinity);
+    });
+
+    // Frozen, and the reader has not asked for anything new: keep the order they were already
+    // looking at, so cards tick in place instead of swapping under the cursor as readings land.
+    if (!sortFrozen || held.signature !== signature) return sorted;
+
+    const remaining = new Map(sorted.map((model) => [model.id, model]));
+    const kept: AIModel[] = [];
+    for (const id of held.ids) {
+      const model = remaining.get(id);
+      if (model) {
+        kept.push(model);
+        remaining.delete(id);
+      }
+    }
+    // Anything that arrived since the freeze — a model merged in from the live registry — goes to
+    // the end rather than being dropped.
+    return [...kept, ...remaining.values()];
+  }, [
+    models,
+    searchQuery,
+    selectedProvider,
+    selectedFreeTier,
+    selectedCategory,
+    selectedStatus,
+    sortBy,
+    sortFrozen,
+    held,
+    signature
+  ]);
+
+  // Adjusting state during render is React's sanctioned way to derive from props without an
+  // effect, and it re-renders before the browser paints — so the reader never sees a frame of
+  // stale order. A ref would work too, but reading or writing one during render is exactly what
+  // the refs lint forbids, and it would not re-render when the held order needed to change.
+  if (!sortFrozen || held.signature !== signature) {
+    const ids = filteredModels.map((model) => model.id);
+    const changed = ids.length !== held.ids.length || ids.some((id, i) => id !== held.ids[i]);
+    if (changed || held.signature !== signature) {
+      setHeld({ signature, ids });
+    }
+  }
 
   // ─── Render ──────────────────────────────────────────────────────────
   // Only the derived values are provided here. The filter state is provided once, above both
