@@ -21,6 +21,7 @@ import { probeModelEndpoint, getUserApiKeys, servingProviderId, servingProviderN
 import { generateDropinConfig } from '../services/fallbackRouter';
 import type { ConfigFormat } from '../services/fallbackRouter';
 import { LiveSparkline } from './LiveSparkline';
+import { MinMaxBarChart } from './MinMaxBarChart';
 import { MetricValue } from './MetricValue';
 import {
   latencyOf,
@@ -30,6 +31,7 @@ import {
   contextWindowLabel,
   contextWordsLabel
 } from '../services/metricSelectors';
+import { bucketByMinute } from '../services/bucketByMinute';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import type { MeasurementOutcome } from '../services/inferenceProbe';
 
@@ -131,6 +133,11 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   /**
    * Chart configuration per series. Each carries its own axis step, because a 250ms step suits
    * latency and would flatten a throughput series measured in tens of tokens per second.
+   *
+   * TTFT and throughput are rendered as a min-max-per-minute bar chart (Apple Health-style)
+   * because the sparkline flattened the range that an actual user cares about. The gateway
+   * series stays a sparkline — each gateway probe is a single reading, and the series does
+   * not carry per-reading timestamps, so per-minute bucketing would be made up.
    */
   const seriesConfig = {
     ttft: {
@@ -138,6 +145,12 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
       unit: 'ms',
       emptyLabel: 'no measurements yet',
       data: samples.map((s) => Math.round(s.ttftMs)),
+      // Per-minute buckets for the min/max bar chart. `samples` carry `at`
+      // timestamps so this collapses a stream of measurements into one bar
+      // per minute; samples that share a minute collapse to a dot.
+      buckets: bucketByMinute(
+        samples.map((s) => ({ at: s.at, value: s.ttftMs }))
+      ),
       domainStep: 250,
       domainMin: 500,
       readout: latestSample ? `latest ${Math.round(latestSample.ttftMs)}ms` : 'no real calls yet',
@@ -157,6 +170,13 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
         .map((s) => s.tokensPerSec)
         .filter((value): value is number => value !== null)
         .map((value) => Math.round(value)),
+      // Decode-speed samples also carry timestamps. Filter out the nulls before
+      // bucketing — a sample with no measured rate is not a data point.
+      buckets: bucketByMinute(
+        samples
+          .filter((s): s is typeof s & { tokensPerSec: number } => s.tokensPerSec !== null)
+          .map((s) => ({ at: s.at, value: s.tokensPerSec }))
+      ),
       domainStep: 25,
       domainMin: 50,
       readout: latestSample
@@ -178,6 +198,9 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
       unit: 'ms',
       emptyLabel: 'awaiting probe',
       data: model.metrics.rttHistory,
+      // No buckets for gateway: probes are sequential and the series carries
+      // numbers without timestamps, so per-minute min/max would be invented.
+      buckets: [] as Array<{ t: number; min: number; max: number }>,
       domainStep: 250,
       domainMin: 500,
       readout:
@@ -444,19 +467,38 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
               </span>
             </div>
             <div className="mp-perf__chart">
-              <LiveSparkline
-                data={activeSeries.data}
-                status={model.status}
-                width={420}
-                height={110}
-                isLive
-                responsive
-                domainStep={activeSeries.domainStep}
-                domainMin={activeSeries.domainMin}
-                label={activeSeries.label}
-                unit={activeSeries.unit}
-                emptyLabel={activeSeries.emptyLabel}
-              />
+              {/* TTFT and throughput are rendered as Apple Health-style
+                  min/max-per-minute range bars; gateway stays a line because
+                  it carries numbers without per-reading timestamps and the
+                  user can only see it as one reading per cycle. */}
+              {chartSeries === 'gateway' ? (
+                <LiveSparkline
+                  data={activeSeries.data}
+                  status={model.status}
+                  width={420}
+                  height={110}
+                  isLive
+                  responsive
+                  domainStep={activeSeries.domainStep}
+                  domainMin={activeSeries.domainMin}
+                  label={activeSeries.label}
+                  unit={activeSeries.unit}
+                  emptyLabel={activeSeries.emptyLabel}
+                />
+              ) : (
+                <MinMaxBarChart
+                  data={activeSeries.buckets}
+                  status={model.status}
+                  width={420}
+                  height={110}
+                  responsive
+                  domainFloor={activeSeries.domainMin}
+                  domainStep={activeSeries.domainStep}
+                  label={activeSeries.label}
+                  unit={activeSeries.unit}
+                  emptyLabel={activeSeries.emptyLabel}
+                />
+              )}
             </div>
             <div className="mp-perf__caption">
               {activeSeries.caption}
