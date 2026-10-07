@@ -1,0 +1,393 @@
+/**
+ * Catalogue changelog — GENERATED FILE, do not edit by hand.
+ *
+ * Regenerate with:  node scripts/catalogue-changelog.mjs
+ *
+ * Scope: hand-curated catalogue (src/data/modelsData.ts) — registry-sourced models are not tracked.
+ *
+ * `evidence` says how each change is known. `commit` means a git commit records it and
+ * `commit` cites the SHA. `observed` means it was found in the working tree before it was
+ * committed, dated by the source file's mtime — coarse, and labelled as such. Nothing is
+ * inferred: a change with no date is not given one.
+ */
+import type { CatalogueLedger } from '../types/catalogue';
+
+export const CATALOGUE_CHANGELOG: CatalogueLedger = {
+  "scope": "hand-curated catalogue (src/data/modelsData.ts) — registry-sourced models are not tracked",
+  "generatedAt": "2026-10-07T15:30:19.712Z",
+  "sourceFileMtime": "2026-10-06T14:49:21.453Z",
+  "counts": {
+    "entries": 41,
+    "added": 35,
+    "removed": 6,
+    "net": 29,
+    "byKind": {
+      "removed": 6,
+      "added": 35
+    }
+  },
+  "entries": [
+    {
+      "at": "2026-10-06T14:49:21.453Z",
+      "kind": "removed",
+      "modelId": "gemini-1.5-pro-free",
+      "name": "Google Gemini 1.5 Pro (2M Context)",
+      "providerId": "google",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-06T14:49:21.453Z",
+      "kind": "removed",
+      "modelId": "gemini-2.0-flash-free",
+      "name": "Google Gemini 2.0 Flash (Free Tier)",
+      "providerId": "google",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-06T14:49:21.453Z",
+      "kind": "removed",
+      "modelId": "gemini-2.0-flash-thinking",
+      "name": "Google Gemini 2.0 Flash Thinking (Free Tier)",
+      "providerId": "google",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-06T14:49:21.453Z",
+      "kind": "added",
+      "modelId": "gemini-2.5-flash",
+      "name": "Google Gemini 2.5 Flash",
+      "providerId": "google",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-06T14:49:21.453Z",
+      "kind": "removed",
+      "modelId": "openrouter-deepseek-r1-free",
+      "name": "OpenRouter: DeepSeek-R1 (Free Tier)",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-06T14:49:21.453Z",
+      "kind": "removed",
+      "modelId": "openrouter-llama-3.3-70b-free",
+      "name": "OpenRouter: Meta Llama 3.3 70B (Free Tier)",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-06T14:49:21.453Z",
+      "kind": "removed",
+      "modelId": "openrouter-qwen-coder-free",
+      "name": "OpenRouter: Qwen 2.5 Coder 32B (Free Tier)",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "amazon-nova-pro",
+      "name": "Amazon Bedrock: Nova Pro",
+      "providerId": "amazon",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "claude-3-5-haiku",
+      "name": "Anthropic: Claude 3.5 Haiku",
+      "providerId": "anthropic",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "claude-3-5-sonnet",
+      "name": "Anthropic: Claude 3.5 Sonnet (Latest)",
+      "providerId": "anthropic",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "codestral-2501",
+      "name": "Mistral: Codestral 25.01 (Latest)",
+      "providerId": "mistral",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "command-r-plus",
+      "name": "Cohere: Command R+ (RAG Master)",
+      "providerId": "cohere",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "deepseek-r1-direct",
+      "name": "DeepSeek-R1 (671B MoE Direct)",
+      "providerId": "deepseek",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "deepseek-r1-nim",
+      "name": "NVIDIA NIM: DeepSeek-R1 (Enterprise Host)",
+      "providerId": "nvidia_nim",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "deepseek-v3-direct",
+      "name": "DeepSeek-V3 (Direct API)",
+      "providerId": "deepseek",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "gemini-1.5-pro-free",
+      "name": "Google Gemini 1.5 Pro (2M Context)",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "gemini-2.0-flash-free",
+      "name": "Google Gemini 2.0 Flash (Free Tier)",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "gemini-2.0-flash-thinking",
+      "name": "Google Gemini 2.0 Flash Thinking (Free Tier)",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "glm-4-flash-free",
+      "name": "Zhipu AI: GLM-4-Flash (100% Free Forever)",
+      "providerId": "zhipu",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "gpt-4o",
+      "name": "OpenAI: GPT-4o (Omni Frontier)",
+      "providerId": "openai",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "gpt-4o-mini",
+      "name": "OpenAI: GPT-4o mini",
+      "providerId": "openai",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "grok-2",
+      "name": "xAI: Grok-2 (State of the Art)",
+      "providerId": "xai",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "groq-deepseek-r1-70b",
+      "name": "Groq: DeepSeek-R1 Distill Llama 70B",
+      "providerId": "groq",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "groq-llama-3.3-70b",
+      "name": "Groq: Meta Llama 3.3 70B Versatile",
+      "providerId": "groq",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "llama-3.1-405b-nim",
+      "name": "NVIDIA NIM: Meta Llama 3.1 405B Instruct",
+      "providerId": "nvidia_nim",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "llama-3.3-70b-nim",
+      "name": "NVIDIA NIM: Meta Llama 3.3 70B Instruct",
+      "providerId": "nvidia_nim",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "minimax-m3",
+      "name": "MiniMax M3 (Abab 6.5s Series)",
+      "providerId": "minimax",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "minimax-text-01",
+      "name": "MiniMax Text-01 (1M Context)",
+      "providerId": "minimax",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "mistral-large-2",
+      "name": "Mistral: Mistral Large 2 (123B)",
+      "providerId": "mistral",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "nemo-3-ultra",
+      "name": "NVIDIA NeMo 3 Ultra (Nemotron-4 340B / 70B)",
+      "providerId": "nvidia_nim",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "o1-preview",
+      "name": "OpenAI: o1 Reasoning (Frontier Math & Logic)",
+      "providerId": "openai",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "ollama-deepseek-r1-8b",
+      "name": "Ollama: DeepSeek-R1 Distill 8B (Local)",
+      "providerId": "ollama",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "ollama-qwen-coder-7b",
+      "name": "Ollama: Qwen 2.5 Coder 7B (Local Offline)",
+      "providerId": "ollama",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "openrouter-deepseek-r1-free",
+      "name": "OpenRouter: DeepSeek-R1 (Free Tier)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "openrouter-llama-3.3-70b-free",
+      "name": "OpenRouter: Meta Llama 3.3 70B (Free Tier)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "openrouter-qwen-coder-free",
+      "name": "OpenRouter: Qwen 2.5 Coder 32B (Free Tier)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "phi-4-14b",
+      "name": "Microsoft: Phi-4 (14B Reasoning)",
+      "providerId": "microsoft",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "qwen-2.5-coder-32b",
+      "name": "Alibaba: Qwen 2.5 Coder 32B Instruct",
+      "providerId": "qwen",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "qwq-32b-preview",
+      "name": "Alibaba: QwQ 32B Preview (Reasoning)",
+      "providerId": "qwen",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "sonar-huge-online",
+      "name": "Perplexity: Sonar Huge (Live Web Grounded)",
+      "providerId": "perplexity",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    },
+    {
+      "at": "2026-09-13T21:13:40+05:30",
+      "kind": "added",
+      "modelId": "together-llama-3.3-70b",
+      "name": "Together: Meta Llama 3.3 70B Turbo",
+      "providerId": "together",
+      "evidence": "commit",
+      "commit": "2d6b001"
+    }
+  ]
+};

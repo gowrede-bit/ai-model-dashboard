@@ -1,0 +1,281 @@
+#!/usr/bin/env node
+/**
+ * Catalogue changelog generator — what entered and left the catalogue, and when.
+ *
+ * Run:  node scripts/catalogue-changelog.mjs [--dry-run]
+ *
+ * WHY THIS IS NOT PURELY GIT-DERIVED
+ * The roadmap said "derive it from git". That was wrong, and the repository proves it: only TWO
+ * commits have ever touched `src/data/modelsData.ts` (2026-09-13 initial, 2026-09-27 provenance
+ * rework), while the entire recent churn — one model added, six dead ones removed — is
+ * UNCOMMITTED and therefore invisible to git history. A git-only changelog would have been
+ * almost empty and would have missed precisely the events this feature exists to record.
+ *
+ * So the ledger has two honest sources:
+ *
+ *   1. COMMITTED history — walked commit by commit, each entry citing its commit SHA.
+ *   2. OBSERVED working tree — the delta between the last committed revision and the file on
+ *      disk right now, dated by that file's mtime. That is a real observation, not a guess: it
+ *      is the moment the file was last written. It is coarse, and `evidence` says so.
+ *
+ * Going forward the daily sweep appends to the same ledger, so the future is recorded by
+ * observation rather than reconstructed.
+ *
+ * WHY IT MERGES INSTEAD OF OVERWRITING
+ * Regenerating from scratch every run would erase observed entries that git knows nothing
+ * about. Existing entries are preserved and new ones appended, keyed so a re-run is idempotent.
+ * The ledger is append-only in effect.
+ *
+ * WHAT IT WILL NOT DO
+ * It never infers a date it does not have. An uncommitted change gets the file mtime and is
+ * labelled `observed`; it does not get a fabricated commit date. A change whose date is genuinely
+ * unknown is not silently dropped — it is recorded with the evidence that exists.
+ */
+import { readFile, writeFile, stat } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const SOURCE = 'src/data/modelsData.ts';
+// Emitted as a TypeScript module rather than JSON: the app's tsconfig has no
+// `resolveJsonModule`, and every other data source in this project is a `src/data/*.ts` module.
+// Matching that convention means no tsconfig change and a fully typed import.
+const LEDGER = join(ROOT, 'src', 'data', 'catalogueChangelog.ts');
+
+/** Fields whose change is worth recording. Values are NOT recorded — only which fields moved. */
+const SPEC_FIELDS = ['contextWindow', 'parameterSize', 'providerId', 'freeTierType'];
+
+// ---------------------------------------------------------------------------
+// parsing a revision of the catalogue
+// ---------------------------------------------------------------------------
+
+/** Top-level model ids sit at exactly four spaces of indentation. */
+const ID_RE = /^ {4}id: '([^']+)',/gm;
+
+function field(block, name, quote = true) {
+  const m = quote
+    ? block.match(new RegExp(`^ {4}${name}: '((?:[^'\\\\]|\\\\.)*)',`, 'm'))
+    : block.match(new RegExp(`^ {4}${name}: ([^,\\n]+),`, 'm'));
+  return m ? m[1] : null;
+}
+
+/**
+ * Every model in a revision of the source, as {id -> {name, providerId, ...specs}}.
+ *
+ * Blocks are sliced between consecutive top-level ids rather than parsed with a nested-object
+ * regex — a model contains `pricing: { ... }` and `metrics: { ... }`, and a regex spanning those
+ * would happily run past the end of one model into the next.
+ */
+function parseCatalogue(source) {
+  const out = new Map();
+  const hits = [...source.matchAll(ID_RE)];
+  for (let i = 0; i < hits.length; i++) {
+    const id = hits[i][1];
+    const start = hits[i].index;
+    const end = i + 1 < hits.length ? hits[i + 1].index : source.length;
+    const block = source.slice(start, end);
+    out.set(id, {
+      id,
+      name: field(block, 'name'),
+      providerId: field(block, 'providerId'),
+      contextWindow: field(block, 'contextWindow', false),
+      parameterSize: field(block, 'parameterSize'),
+      freeTierType: field(block, 'freeTierType')
+    });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// git history
+// ---------------------------------------------------------------------------
+
+function git(args) {
+  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+}
+
+/**
+ * Every commit that touched the catalogue, oldest first, with the file's content at that commit.
+ *
+ * `--follow` so the history survives a rename, and `-z`-free output because we only need the
+ * metadata plus a `git show` per revision.
+ */
+function committedRevisions() {
+  const log = git(['log', '--follow', '--reverse', '--format=%H%x1f%aI%x1f%s', '--', SOURCE]);
+  const rows = log.split('\n').filter(Boolean).map((line) => {
+    const [sha, at, subject] = line.split('\x1f');
+    return { sha, at, subject };
+  });
+  return rows.map((row) => {
+    let source = '';
+    try {
+      source = git(['show', `${row.sha}:${SOURCE}`]);
+    } catch {
+      // The path did not exist at this revision (e.g. an earlier name under --follow).
+    }
+    return { ...row, models: parseCatalogue(source) };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// building the ledger
+// ---------------------------------------------------------------------------
+
+/** A stable identity for an entry, so a re-run does not duplicate it. */
+const entryKey = (e) => `${e.kind}|${e.modelId}|${e.at}|${e.evidence}`;
+
+function change(kind, model, at, evidence, extra = {}) {
+  return {
+    at,
+    kind,
+    modelId: model?.id ?? extra.modelId ?? null,
+    name: model?.name ?? null,
+    providerId: model?.providerId ?? null,
+    evidence,
+    ...extra
+  };
+}
+
+/** Diff two parsed catalogues into ledger entries. */
+function diffCatalogue(prev, next, at, evidence, commit) {
+  const entries = [];
+  const meta = { evidence, ...(commit ? { commit } : {}) };
+
+  for (const [id, model] of next) {
+    if (!prev.has(id)) {
+      entries.push(change('added', model, at, evidence, commit ? { commit } : {}));
+      continue;
+    }
+    const before = prev.get(id);
+    const fields = SPEC_FIELDS.filter((f) => String(before[f]) !== String(model[f]));
+    if (fields.length > 0) {
+      entries.push(change('spec-changed', model, at, evidence, { fields, ...(commit ? { commit } : {}) }));
+    }
+  }
+  for (const [id, model] of prev) {
+    if (!next.has(id)) {
+      // The model is gone, so its current metadata no longer exists; keep the last known name.
+      entries.push(change('removed', model, at, evidence, { ...meta, name: model.name }));
+    }
+  }
+  return entries;
+}
+
+async function buildLedger() {
+  const entries = [];
+  const revisions = committedRevisions();
+
+  for (let i = 0; i < revisions.length; i++) {
+    const rev = revisions[i];
+    const prev = i > 0 ? revisions[i - 1].models : new Map();
+    // The very first revision has no predecessor: everything in it is an addition, dated by
+    // that commit. Recorded rather than skipped, so the ledger accounts for the whole catalogue.
+    entries.push(...diffCatalogue(prev, rev.models, rev.at, 'commit', rev.sha.slice(0, 7)));
+  }
+
+  // The working tree, against the newest committed revision.
+  const committedNow = revisions.length > 0 ? revisions[revisions.length - 1].models : new Map();
+  const working = parseCatalogue(await readFile(join(ROOT, SOURCE), 'utf8'));
+  const mtime = (await stat(join(ROOT, SOURCE))).mtime.toISOString();
+  entries.push(...diffCatalogue(committedNow, working, mtime, 'observed'));
+
+  return { entries, working, mtime };
+}
+
+/** Merge new entries into an existing ledger, preserving anything already recorded. */
+function merge(existing, incoming) {
+  const byKey = new Map();
+  for (const e of existing) byKey.set(entryKey(e), e);
+  let added = 0;
+  for (const e of incoming) {
+    const k = entryKey(e);
+    if (byKey.has(k)) continue;
+    byKey.set(k, e);
+    added++;
+  }
+  // Newest first; ties broken by id so the file is stable across runs.
+  const all = [...byKey.values()].sort(
+    (a, b) => b.at.localeCompare(a.at) || String(a.modelId).localeCompare(String(b.modelId))
+  );
+  return { all, added };
+}
+
+async function main() {
+  const dryRun = process.argv.includes('--dry-run');
+  const { entries, working, mtime } = await buildLedger();
+
+  let existing = [];
+  try {
+    const prior = await readFile(LEDGER, 'utf8');
+    // Anchor on the export, NOT on the first '{' — the file begins with
+    // `import type { CatalogueLedger } ...`, so a naive brace scan parses the import and fails,
+    // which silently reset the ledger and re-added all 41 entries on every run.
+    const marker = 'export const CATALOGUE_CHANGELOG: CatalogueLedger = ';
+    const start = prior.indexOf(marker);
+    if (start === -1) throw new Error('ledger has no export to merge into');
+    const json = prior.slice(start + marker.length).trim().replace(/;\s*$/, '');
+    existing = JSON.parse(json).entries ?? [];
+  } catch {
+    // No ledger yet — first run.
+  }
+
+  const { all, added } = merge(existing, entries);
+
+  const byKind = all.reduce((acc, e) => ({ ...acc, [e.kind]: (acc[e.kind] ?? 0) + 1 }), {});
+  const addedIds = all.filter((e) => e.kind === 'added').length;
+  const removedIds = all.filter((e) => e.kind === 'removed').length;
+
+  const payload = {
+    // Stated in the file itself so a reader cannot mistake the ledger's scope for the whole
+    // catalogue's history. Registry-sourced models are merged at runtime and never appear here.
+    scope: 'hand-curated catalogue (src/data/modelsData.ts) — registry-sourced models are not tracked',
+    generatedAt: new Date().toISOString(),
+    sourceFileMtime: mtime,
+    counts: {
+      entries: all.length,
+      added: addedIds,
+      removed: removedIds,
+      net: working.size,
+      byKind
+    },
+    entries: all
+  };
+
+  if (dryRun) {
+    console.log(JSON.stringify(payload.counts, null, 2));
+    console.log(`would add ${added} new entr${added === 1 ? 'y' : 'ies'}`);
+    return;
+  }
+
+  const header = [
+    '/**',
+    ' * Catalogue changelog — GENERATED FILE, do not edit by hand.',
+    ' *',
+    ' * Regenerate with:  node scripts/catalogue-changelog.mjs',
+    ' *',
+    ' * Scope: ' + payload.scope + '.',
+    ' *',
+    " * `evidence` says how each change is known. `commit` means a git commit records it and",
+    ' * `commit` cites the SHA. `observed` means it was found in the working tree before it was',
+    " * committed, dated by the source file's mtime — coarse, and labelled as such. Nothing is",
+    ' * inferred: a change with no date is not given one.',
+    ' */',
+    "import type { CatalogueLedger } from '../types/catalogue';",
+    '',
+    'export const CATALOGUE_CHANGELOG: CatalogueLedger = ' + JSON.stringify(payload, null, 2) + ';',
+    ''
+  ].join('\n');
+
+  await writeFile(LEDGER, header, 'utf8');
+  console.log(`catalogue changelog — ${all.length} entries (+${added} new)`);
+  console.log(`  catalogue now: ${working.size} models`);
+  console.log(`  added: ${addedIds}   removed: ${removedIds}`);
+  console.log(`  by kind: ${JSON.stringify(byKind)}`);
+  console.log(`  ledger: ${LEDGER}`);
+}
+
+main().catch((err) => {
+  console.error(`catalogue changelog FAILED: ${err?.stack || err}`);
+  process.exitCode = 1;
+});
