@@ -57,15 +57,37 @@ const PROTECTED = [
 // ---------------------------------------------------------------------------
 
 /**
- * Append one decision to the ledger.
+ * Append one decision to the ledger — unless it repeats the last one of its kind.
  *
  * Appended, never rewritten. A maintenance log that can be edited is not evidence of anything,
  * and the refusals matter as much as the changes: "I found a problem and did not act, because
  * your working tree was dirty" is the most useful line in here when something is wrong.
+ *
+ * A REPEAT IS NOT APPENDED. Running twice in a minute produced four identical rows for two
+ * findings, and a daily job that is still blocked would add two more every day until the page
+ * was nothing but noise. The situation has not changed, so a second identical row adds no
+ * information — the first row's timestamp is the useful fact ("blocked since 2026-10-07").
+ * If the outcome or the reason changes, a new row appears, which is exactly when it should.
  */
 async function record(entry) {
+  const stamped = { at: new Date().toISOString(), ...entry };
+  try {
+    const prior = await readLedger();
+    const lastOfKind = [...prior].reverse().find(
+      (e) => e.action === stamped.action && e.modelId === stamped.modelId
+    );
+    if (lastOfKind
+        && lastOfKind.outcome === stamped.outcome
+        && (lastOfKind.detail || '') === (stamped.detail || '')
+        && (lastOfKind.reason || '') === (stamped.reason || '')) {
+      return false;                                  // unchanged since last time — not news
+    }
+  } catch {
+    // A ledger that cannot be read must not stop the decision from being written.
+  }
   await mkdir(MAINT_DIR, { recursive: true });
-  await appendFile(LEDGER, JSON.stringify({ at: new Date().toISOString(), ...entry }) + '\n', 'utf8');
+  await appendFile(LEDGER, JSON.stringify(stamped) + '\n', 'utf8');
+  return true;
 }
 
 async function readLedger() {
@@ -214,11 +236,65 @@ function candidates(report) {
   return [...contextWindowActions(report), ...expiryActions(report)];
 }
 
+/**
+ * Actions proved by RESEARCH rather than by the automated verifier.
+ *
+ * This is the layer that reaches the entries the verifier cannot: Groq publishes no keyless
+ * registry, so its models had no confident match and were never compared to anything. A vendor
+ * documentation page can settle what a registry cannot.
+ *
+ * Only two fields qualify, and the restriction is deliberate:
+ *
+ *   - `availability` — the vendor states the model is shut down. Provable, and the fix is a
+ *     status change, which is reversible.
+ *   - `contextWindow` — the vendor states a number. Provable, and the fix is a number.
+ *
+ * `freeTierType` is deliberately EXCLUDED even when contradicted. "Enterprise only" has no
+ * unambiguous member of the FreeTierType union to map onto, so choosing one would be a judgement
+ * call dressed as a fact — exactly what this engine exists to refuse. Those findings are reported
+ * for a human and never auto-applied.
+ */
+async function researchActions() {
+  let dossier;
+  try {
+    ({ RESEARCH_DOSSIER: dossier } = await import(join(ROOT, 'src', 'data', 'catalogueResearch.ts')));
+  } catch {
+    return [];                       // no dossier yet — not an error
+  }
+  const out = [];
+  for (const f of dossier?.findings ?? []) {
+    if (f.verdict !== 'contradicted' || f.subject !== 'model') continue;
+    const evidence = f.sources?.[0]?.url ?? 'research dossier';
+
+    if (f.field === 'contextWindow') {
+      const from = Number(f.catalogueValue);
+      const to = Number(f.researchedValue);
+      if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) continue;
+      out.push({
+        action: 'correct-context-window', modelId: f.id, file: CATALOGUE,
+        from, to, evidence,
+        reason: `research: ${to} (catalogue says ${from})`,
+        find: `contextWindow: ${from},`, replace: `contextWindow: ${to},`
+      });
+    }
+
+    if (f.field === 'availability') {
+      out.push({
+        action: 'mark-unavailable', modelId: f.id, file: CATALOGUE,
+        from: f.catalogueValue, to: f.researchedValue, evidence,
+        reason: `research: ${f.researchedValue}`,
+        statusMessage: f.researchedValue
+      });
+    }
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------
 // applying one action
 // ---------------------------------------------------------------------------
 
-async function applyAction(action, report) {
+async function applyAction(action) {
   const path = join(ROOT, action.file);
   const source = await readFile(path, 'utf8');
   const block = blockFor(source, action.modelId);
@@ -236,7 +312,7 @@ async function applyAction(action, report) {
         detail: `expected exactly one ${action.find} in the block, found ${occurrences}` };
     }
     next = source.slice(0, block.start) + block.text.replace(action.find, action.replace) + source.slice(block.end);
-  } else if (action.action === 'mark-expired') {
+  } else if (action.action === 'mark-expired' || action.action === 'mark-unavailable') {
     const statusRe = /^ {4}status: '[^']*',$/m;
     if (!statusRe.test(block.text)) {
       return { ok: false, outcome: 'refused', detail: 'no status field in the block to change' };
@@ -244,7 +320,22 @@ async function applyAction(action, report) {
     if (/^ {4}status: 'deprecated',$/m.test(block.text)) {
       return { ok: false, outcome: 'skipped', detail: 'already marked deprecated' };
     }
-    const replaced = block.text.replace(statusRe, `    status: 'deprecated',`);
+    let replaced = block.text;
+    // Carry the reason onto the card. A status change with no explanation is a mystery for the
+    // next reader; the citation is what makes it checkable.
+    if (action.statusMessage) {
+      const text = String(action.statusMessage).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const line = `    statusMessage: 'Retired — ${text}',`;
+      const msgRe = /^ {4}statusMessage: '[^']*',$/m;
+      replaced = msgRe.test(replaced)
+        ? replaced.replace(msgRe, line)
+        : replaced.replace(statusRe, `    status: 'deprecated',\n${line}`);
+      // The status line was just rewritten as part of the insert above, so only replace it when
+      // the message branch did not already do so.
+      if (msgRe.test(block.text)) replaced = replaced.replace(statusRe, `    status: 'deprecated',`);
+    } else {
+      replaced = replaced.replace(statusRe, `    status: 'deprecated',`);
+    }
     next = source.slice(0, block.start) + replaced + source.slice(block.end);
   } else {
     return { ok: false, outcome: 'refused', detail: `unknown action ${action.action}` };
@@ -266,6 +357,26 @@ const OUTCOME_LABEL = {
   'verify-failed': 'reverted'
 };
 
+/**
+ * ISO-8601 UTC (what is stored) -> the reader's local time, with the zone named.
+ *
+ * Printing the stored string directly shows a UTC clock reading as though it were local, which
+ * at UTC+05:30 is a five-and-a-half hour lie: a run at 19:28 appeared as 13:58 and read as
+ * "something ran while the machine was shut".
+ */
+function localStamp(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso ?? '').slice(0, 16);
+  const pad = (n) => String(n).padStart(2, '0');
+  // `resolvedOptions().timeZone` returns the IANA name ("Asia/Calcutta"), which is precise but
+  // reads like a database key. The short name is what a person recognises ("IST").
+  const zone = new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' })
+    .formatToParts(d).find((p) => p.type === 'timeZoneName')?.value
+    || Intl.DateTimeFormat().resolvedOptions().timeZone || 'local';
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} `
+       + `${pad(d.getHours())}:${pad(d.getMinutes())} ${zone}`;
+}
+
 async function printHistory(asJson) {
   const entries = await readLedger();
   if (asJson) { console.log(JSON.stringify(entries, null, 2)); return; }
@@ -280,7 +391,7 @@ async function printHistory(asJson) {
   for (const e of entries.slice().reverse()) {
     const label = OUTCOME_LABEL[e.outcome] ?? e.outcome;
     const what = e.modelId ? `${e.action} · ${e.modelId}` : (e.action ?? 'run');
-    console.log(`  ${e.at.slice(0, 16).replace('T', ' ')}  ${label.padEnd(9)} ${what}`);
+    console.log(`  ${localStamp(e.at)}  ${label.padEnd(9)} ${what}`);
     if (e.reason) console.log(`      why: ${e.reason}`);
     if (e.detail) console.log(`      note: ${String(e.detail).slice(0, 200)}`);
     if (e.evidence) console.log(`      evidence: ${e.evidence}`);
@@ -297,7 +408,6 @@ async function main() {
   if (args.has('--history')) { await printHistory(args.has('--json')); return; }
 
   const apply = args.has('--apply');
-  const ranAt = new Date().toISOString();
 
   let report;
   try {
@@ -319,7 +429,19 @@ async function main() {
     return;
   }
 
-  const todo = candidates(report);
+  const fromReport = candidates(report);
+  const fromResearch = await researchActions();
+  // Deduplicate on (action, model): the verifier and the dossier can describe the same problem,
+  // and applying it twice would be two edits for one fact.
+  const seen = new Set();
+  const todo = [];
+  for (const a of [...fromReport, ...fromResearch]) {
+    const key = `${a.action}|${a.modelId}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    todo.push(a);
+  }
+
   if (todo.length === 0) {
     await record({ action: 'run', outcome: 'skipped',
       detail: 'no action was provable from this run',
@@ -330,7 +452,8 @@ async function main() {
 
   const dirty = dirtyPaths();
   console.log(`Jarvis maintenance — ${apply ? 'APPLY' : 'propose'}`);
-  console.log(`  ${todo.length} actionable finding(s):`);
+  console.log(`  ${todo.length} actionable finding(s)`
+    + ` (${fromReport.length} from the verifier, ${fromResearch.length} from research):`);
   for (const a of todo) console.log(`    ${a.action}  ${a.modelId}  ${a.from} -> ${a.to}`);
 
   for (const action of todo) {
@@ -357,7 +480,7 @@ async function main() {
     }
 
     const before = await readFile(join(ROOT, action.file), 'utf8');
-    const result = await applyAction(action, report);
+    const result = await applyAction(action);
     if (!result.ok) {
       await record({ ...action, outcome: result.outcome, detail: result.detail });
       console.log(`  ${result.outcome}  ${action.modelId}: ${result.detail}`);

@@ -248,6 +248,16 @@ async function main() {
     return;
   }
 
+  // Written only when the ENTRIES change. `generatedAt` moves on every run, so an unconditional
+  // write left the file permanently dirty with a one-line diff and no change in meaning — and a
+  // diff that is always present is a diff nobody reads.
+  if (added === 0) {
+    console.log(`catalogue changelog — ${all.length} entries (unchanged, not rewritten)`);
+    console.log(`  catalogue now: ${working.size} models`);
+    console.log(`  added: ${addedIds}   removed: ${removedIds}`);
+    return;
+  }
+
   const header = [
     '/**',
     ' * Catalogue changelog — GENERATED FILE, do not edit by hand.',
