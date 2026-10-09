@@ -42,6 +42,7 @@ const VERIFY_JSON = join(ROOT, '.workbuddy-ai', 'verification', 'latest.json');
 const MAINT_DIR = join(ROOT, '.workbuddy-ai', 'maintenance');
 const LEDGER = join(MAINT_DIR, 'actions.jsonl');
 const CATALOGUE = 'src/data/modelsData.ts';
+const PROVIDERS_FILE = 'src/data/providersData.ts';
 
 /** Files that define the provenance contract. Editing them is how a fabricated number ships. */
 const PROTECTED = [
@@ -232,8 +233,62 @@ function expiryActions(report) {
   return out;
 }
 
-function candidates(report) {
-  return [...contextWindowActions(report), ...expiryActions(report)];
+/**
+ * A `statusMessage` that asserts something this app cannot measure.
+ *
+ * PROVABLE BY RULE rather than by an observation, and that distinction is the point. The rule is
+ * the project's own: nothing here measures uptime — `fallbackRouter.test.ts` asserts the rationale
+ * never implies one — and `rateLimitLabel` renders a missing limit as "Not published" precisely
+ * because "unlimited" is a claim the data does not support. A throughput figure sitting beside a
+ * blank reading is the same error. So a `statusMessage` matching one of these patterns is wrong on
+ * its face; no vendor page has to be read to establish that.
+ *
+ * Nothing is invented. The replacement is the canonical unobserved-state string that
+ * `providerModelCatalog` and `apiProber` already write, so the engine substitutes the project's
+ * own words rather than composing new ones — which is what keeps it clear of the failure mode the
+ * old website keeper could not defend against.
+ */
+const UNMEASURABLE_CLAIM = [
+  /\buptime\b/i,
+  /\bSLA\b/i,
+  /\bunlimited\b/i,
+  /\btokens?\/sec\b/i,
+  /\btok\/s\b/i,
+  /~\s*\d+\s*(?:s|ms|sec|seconds)\b/i
+];
+
+const NOT_OBSERVED = 'Status not observed yet — awaiting a gateway probe or status feed';
+
+function unmeasuredClaimActions(source) {
+  const out = [];
+  for (const hit of source.matchAll(ID_RE)) {
+    const block = blockFor(source, hit[1]);
+    const m = block?.text.match(/^ {4}statusMessage: '([^']*)',$/m);
+    if (!m) continue;
+    const value = m[1];
+    if (value === NOT_OBSERVED) continue;
+    if (!UNMEASURABLE_CLAIM.some((re) => re.test(value))) continue;
+    out.push({
+      action: 'strip-unmeasured-claim',
+      modelId: hit[1],
+      file: CATALOGUE,
+      from: value,
+      to: NOT_OBSERVED,
+      evidence: 'project rule: nothing here measures uptime or throughput, and a missing limit is never "unlimited"',
+      reason: 'statusMessage asserts something this app cannot measure',
+      find: `    statusMessage: '${value}',`,
+      replace: `    statusMessage: '${NOT_OBSERVED}',`
+    });
+  }
+  return out;
+}
+
+function candidates(source, report) {
+  return [
+    ...unmeasuredClaimActions(source),
+    ...contextWindowActions(report),
+    ...expiryActions(report)
+  ];
 }
 
 /**
@@ -254,7 +309,7 @@ function candidates(report) {
  * call dressed as a fact — exactly what this engine exists to refuse. Those findings are reported
  * for a human and never auto-applied.
  */
-async function researchActions() {
+async function researchActions(source) {
   let dossier;
   try {
     ({ RESEARCH_DOSSIER: dossier } = await import(join(ROOT, 'src', 'data', 'catalogueResearch.ts')));
@@ -264,12 +319,19 @@ async function researchActions() {
   const out = [];
   for (const f of dossier?.findings ?? []) {
     if (f.verdict !== 'contradicted' || f.subject !== 'model') continue;
+    const block = blockFor(source, f.id);
+    if (!block) continue;            // the model is gone from the catalogue — nothing to correct
     const evidence = f.sources?.[0]?.url ?? 'research dossier';
 
     if (f.field === 'contextWindow') {
       const from = Number(f.catalogueValue);
       const to = Number(f.researchedValue);
       if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) continue;
+      // The dossier records what the catalogue SAID on the day it was written. Once the
+      // correction has landed, `catalogueValue` is history — so re-proposing it would refuse
+      // every single day, forever, and bury the real findings in noise. The catalogue already
+      // holding the researched value IS the resolved state, so that is what is checked.
+      if (block.text.includes(`contextWindow: ${to},`)) continue;
       out.push({
         action: 'correct-context-window', modelId: f.id, file: CATALOGUE,
         from, to, evidence,
@@ -279,6 +341,7 @@ async function researchActions() {
     }
 
     if (f.field === 'availability') {
+      if (/^ {4}status: 'deprecated',$/m.test(block.text)) continue;
       out.push({
         action: 'mark-unavailable', modelId: f.id, file: CATALOGUE,
         from: f.catalogueValue, to: f.researchedValue, evidence,
@@ -288,6 +351,68 @@ async function researchActions() {
     }
   }
   return out;
+}
+
+/**
+ * Contradicted findings the engine will not act on.
+ *
+ * `freeTierType` is the clearest case: "Enterprise only" has no unambiguous member of the
+ * `FreeTierType` union, so choosing one would be a judgement call dressed as a fact — exactly what
+ * this engine exists to refuse. A provider-level `freeTierSummary` is the same problem one level
+ * up, and its replacement is prose. Both are reported on every run, never applied.
+ */
+const RESEARCH_ACTIONABLE = new Set(['contextWindow', 'availability']);
+
+/** The catalogue's current text for the field a finding is about, or null when it cannot be read. */
+function currentFieldText(finding, modelsSource, providersSource) {
+  const source = finding.subject === 'provider' ? providersSource : modelsSource;
+  const block = blockFor(source, finding.id);
+  if (!block) return null;
+  const text = block.text;
+  if (finding.field === 'freeTierType') return text.match(/^ {4}freeTierType: '([^']*)',$/m)?.[1] ?? null;
+  if (finding.field === 'freeTierSummary') return text.match(/^ {4}freeTierSummary: '([^']*)',$/m)?.[1] ?? null;
+  if (finding.field === 'contextWindow') return text.match(/^ {4}contextWindow: (\d+),$/m)?.[1] ?? null;
+  if (finding.field === 'availability') return text.match(/^ {4}status: '([^']*)',$/m)?.[1] ?? null;
+  return null;
+}
+
+/**
+ * Has a finding already been dealt with?
+ *
+ * A finding records `catalogueValue` as it stood on the day it was written. Once the catalogue has
+ * been corrected — by the engine or by hand — that value is history, and a report that keeps
+ * naming it as an outstanding problem is crying wolf. That is how a maintenance log stops being
+ * read, and it is the failure mode this whole engine was built to avoid.
+ *
+ * Unreadable is treated as unresolved: "I could not check" must never be reported as "fine".
+ */
+function isResolved(finding, modelsSource, providersSource) {
+  const current = currentFieldText(finding, modelsSource, providersSource);
+  if (current === null || typeof finding.catalogueValue !== 'string') return false;
+  return current.trim() !== finding.catalogueValue.trim();
+}
+
+async function needsReviewFindings(modelsSource, providersSource) {
+  let dossier;
+  try {
+    ({ RESEARCH_DOSSIER: dossier } = await import(join(ROOT, 'src', 'data', 'catalogueResearch.ts')));
+  } catch {
+    return [];
+  }
+  return (dossier?.findings ?? []).filter(
+    (f) => f.verdict === 'contradicted'
+      && !RESEARCH_ACTIONABLE.has(f.field)
+      && !isResolved(f, modelsSource, providersSource)
+  );
+}
+
+function printReview(review) {
+  console.log('');
+  console.log(`  ${review.length} finding(s) need a human — the engine will not apply these:`);
+  for (const f of review) {
+    console.log(`    ${f.subject}:${f.id} · ${f.field}`);
+    if (f.note) console.log(`      ${String(f.note).slice(0, 160)}`);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -303,7 +428,7 @@ async function applyAction(action) {
   }
 
   let next;
-  if (action.action === 'correct-context-window') {
+  if (action.action === 'correct-context-window' || action.action === 'strip-unmeasured-claim') {
     const occurrences = block.text.split(action.find).length - 1;
     // Exactly one, or refuse. A blind replace over a partial match would edit a different model's
     // block or a nested field, and the change would still pass lint and build.
@@ -354,6 +479,7 @@ const OUTCOME_LABEL = {
   blocked: 'blocked',
   refused: 'refused',
   skipped: 'skipped',
+  'needs-review': 'review',
   'verify-failed': 'reverted'
 };
 
@@ -429,17 +555,30 @@ async function main() {
     return;
   }
 
-  const fromReport = candidates(report);
-  const fromResearch = await researchActions();
-  // Deduplicate on (action, model): the verifier and the dossier can describe the same problem,
-  // and applying it twice would be two edits for one fact.
+  const catalogueSource = await readFile(join(ROOT, CATALOGUE), 'utf8');
+  const providersSource = await readFile(join(ROOT, PROVIDERS_FILE), 'utf8');
+  const fromCatalogue = candidates(catalogueSource, report);
+  const fromResearch = await researchActions(catalogueSource);
+  // Deduplicate on (action, model): the source scan, the verifier and the dossier can each
+  // describe the same problem, and applying it twice would be two edits for one fact.
   const seen = new Set();
   const todo = [];
-  for (const a of [...fromReport, ...fromResearch]) {
+  for (const a of [...fromCatalogue, ...fromResearch]) {
     const key = `${a.action}|${a.modelId}`;
     if (seen.has(key)) continue;
     seen.add(key);
     todo.push(a);
+  }
+
+  // Reported on every run, including a run with nothing to apply. A daily job that stays silent
+  // about the findings it cannot fix reads as "nothing wrong", which is the one answer that is
+  // definitely false.
+  const review = await needsReviewFindings(catalogueSource, providersSource);
+  if (review.length > 0) {
+    const what = review.map((f) => `${f.subject}:${f.id} · ${f.field}`).join(', ');
+    await record({ action: 'needs-review', outcome: 'needs-review',
+      detail: `${review.length} contradicted finding(s) the engine will not apply: ${what}`,
+      reason: 'no unambiguous value to substitute — these need a human edit' });
   }
 
   if (todo.length === 0) {
@@ -447,14 +586,16 @@ async function main() {
       detail: 'no action was provable from this run',
       reason: `${report.totals?.DIFFERS ?? 0} DIFFERS finding(s), none in the action whitelist` });
     console.log('Nothing to do — no finding is both real and safely actionable.');
+    if (review.length > 0) printReview(review);
     return;
   }
 
   const dirty = dirtyPaths();
   console.log(`Jarvis maintenance — ${apply ? 'APPLY' : 'propose'}`);
   console.log(`  ${todo.length} actionable finding(s)`
-    + ` (${fromReport.length} from the verifier, ${fromResearch.length} from research):`);
+    + ` (${fromCatalogue.length} from the catalogue and verifier, ${fromResearch.length} from research):`);
   for (const a of todo) console.log(`    ${a.action}  ${a.modelId}  ${a.from} -> ${a.to}`);
+  if (review.length > 0) printReview(review);
 
   for (const action of todo) {
     if (PROTECTED.some((p) => action.file === p || action.file.endsWith('/' + p))) {
