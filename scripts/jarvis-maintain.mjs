@@ -131,11 +131,26 @@ function run(cmd, args, timeout = 600_000) {
   }
 }
 
+/**
+ * The HEAD and the TAIL of a failed command's output.
+ *
+ * The tail alone is useless for the failures that matter. A `vite build` error prints its
+ * message FIRST and a stack trace after, so keeping only the last 1200 characters showed
+ * nothing but stack frames and `errors: [Getter/Setter]` — the reason was invisible. A
+ * verify failure you cannot read is a failure you cannot fix, and the ledger is the only
+ * record of it that survives the revert.
+ */
+function headTail(text, head = 1000, tail = 400) {
+  const t = (text || '').trim();
+  if (t.length <= head + tail) return t;
+  return `${t.slice(0, head)}\n…[${t.length - head - tail} chars omitted]…\n${t.slice(-tail)}`;
+}
+
 /** The project's own definition of "correct". A change that fails any of these is reverted. */
 function verifySite() {
   for (const [label, args] of [['lint', ['run', 'lint']], ['test', ['test']], ['build', ['run', 'build']]]) {
     const r = run('npm', args);
-    if (!r.ok) return { ok: false, step: label, out: r.out.slice(-1200) };
+    if (!r.ok) return { ok: false, step: label, out: headTail(r.out) };
   }
   return { ok: true, step: null, out: '' };
 }
@@ -633,7 +648,7 @@ async function main() {
       // Revert, because a change that fails the project's own gate is not a change worth keeping.
       await writeFile(join(ROOT, action.file), before, 'utf8');
       await record({ ...action, outcome: 'verify-failed',
-        detail: `${verdict.step} failed; the edit was reverted`, output: verdict.out.slice(-600) });
+        detail: `${verdict.step} failed; the edit was reverted`, output: verdict.out });
       console.log(`  REVERTED ${action.modelId}: ${verdict.step} failed`);
       continue;
     }
