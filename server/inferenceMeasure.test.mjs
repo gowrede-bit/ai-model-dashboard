@@ -40,7 +40,7 @@ const MODEL = {
  * at the same instant, collapsing the decode window to zero — a stream no provider actually
  * produces, and one that would make the throughput assertions meaningless.
  */
-function sseResponse(frames, status = 200) {
+function sseResponse(frames, status = 200, extraHeaders = {}) {
   const encoder = new TextEncoder();
   let index = 0;
   const body = new ReadableStream({
@@ -53,7 +53,10 @@ function sseResponse(frames, status = 200) {
       await new Promise((resolve) => setTimeout(resolve, 4));
     }
   });
-  return new Response(body, { status, headers: { 'content-type': 'text/event-stream' } });
+  return new Response(body, {
+    status,
+    headers: { 'content-type': 'text/event-stream', ...extraHeaders }
+  });
 }
 
 const OPENAI_FRAMES = [
@@ -201,6 +204,116 @@ describe('measureModel', () => {
     expect(outcome.sample.tokensEstimated).toBe(true);
     expect(outcome.sample.outputTokens).toBeGreaterThan(0);
     expect(outcome.sample.costUsd).toBeNull();
+  });
+
+  it('reports the calling key rate-limit headroom when the provider publishes it', async () => {
+    // These arrive as response headers, and a browser can read a header only if the provider
+    // exposes it through Access-Control-Expose-Headers — most do not. The service can read them,
+    // which is the whole reason the reading is captured on this side of the boundary.
+    globalThis.fetch = vi.fn(async () =>
+      sseResponse(OPENAI_FRAMES, 200, {
+        'X-RateLimit-Limit': '50',
+        'X-RateLimit-Remaining': '37',
+        'X-RateLimit-Reset': '1791158400000'
+      })
+    );
+
+    const outcome = await measureModel({ model: MODEL, apiKey: 'test-key' });
+
+    expect(outcome.ok).toBe(true);
+    expect(outcome.sample.rateLimit).toEqual({
+      limit: 50,
+      remaining: 37,
+      resetAt: '2026-10-05T00:00:00.000Z'
+    });
+  });
+
+  it('omits the rate-limit reading entirely when the provider sends none', async () => {
+    // Absence is the honest answer for the common case, and omitting the key is the one encoding
+    // that cannot be misread downstream as "unlimited" or as "none left".
+    globalThis.fetch = vi.fn(async () => sseResponse(OPENAI_FRAMES));
+
+    const outcome = await measureModel({ model: MODEL, apiKey: 'test-key' });
+
+    expect(outcome.ok).toBe(true);
+    expect(outcome.sample.rateLimit).toBeUndefined();
+    expect('rateLimit' in outcome.sample).toBe(false);
+  });
+
+  it('reports the reading even when the call is refused for lack of quota', async () => {
+    // The case that matters most: a 429 is when someone needs the reset time, and the response
+    // still carries it. A failed call produces no *sample* — that rule is untouched — but the
+    // headers are a real observation and must not be thrown away with the failure.
+    globalThis.fetch = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ error: { message: 'Rate limit exceeded' } }), {
+          status: 429,
+          headers: {
+            'content-type': 'application/json',
+            'X-RateLimit-Limit': '50',
+            'X-RateLimit-Remaining': '0',
+            'X-RateLimit-Reset': '1791158400000'
+          }
+        })
+    );
+
+    const outcome = await measureModel({ model: MODEL, apiKey: 'test-key' });
+
+    expect(outcome.ok).toBe(false);
+    expect(outcome.kind).toBe('failed');
+    // No sample: a refusal must never be drawable as a reading.
+    expect(outcome.sample).toBeUndefined();
+    expect(outcome.rateLimit).toEqual({
+      limit: 50,
+      remaining: 0,
+      resetAt: '2026-10-05T00:00:00.000Z'
+    });
+  });
+
+  it('omits the reading on a refusal that carries no rate-limit headers', async () => {
+    globalThis.fetch = vi.fn(async () => new Response('upstream exploded', { status: 500 }));
+
+    const outcome = await measureModel({ model: MODEL, apiKey: 'test-key' });
+
+    expect(outcome.ok).toBe(false);
+    expect('rateLimit' in outcome).toBe(false);
+  });
+
+  it('names retirement as the likely cause when the model is not in the provider list', async () => {
+    // What a retired model looks like from here: the id resolves to nothing the provider lists.
+    // The message must say that, because the old wording — "Could not match …" — described a
+    // matching failure and sent the reader hunting for a bug in the app. The real case was
+    // gemini-2.0-flash, shut down 2026-06-01, still sitting in the catalogue.
+    let inferenceAttempted = false;
+    globalThis.fetch = vi.fn(async (url) => {
+      if (String(url).includes('/models')) {
+        return new Response(JSON.stringify({ data: [{ id: 'gemini-2.5-flash' }] }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' }
+        });
+      }
+      inferenceAttempted = true;
+      throw new Error('no inference call should be made for an unresolved id');
+    });
+
+    const outcome = await measureModel({
+      model: {
+        ...MODEL,
+        id: 'gemini-2.0-flash-free',
+        shortName: 'Gemini 2.0 Flash',
+        providerName: 'Google AI Studio'
+      },
+      apiKey: 'test-key',
+      modelsUrl: 'https://generativelanguage.googleapis.com/v1beta/models'
+    });
+
+    expect(outcome.ok).toBe(false);
+    expect(outcome.reason).toContain('retired or renamed');
+    expect(outcome.reason).toContain('Gemini 2.0 Flash');
+    expect(outcome.reason).toContain('gemini-2.5-flash');
+    expect(outcome.reason).not.toContain('Could not match');
+    // Measuring something else and filing it under this name is the failure this guard prevents.
+    expect(inferenceAttempted).toBe(false);
   });
 
   it('reassembles frames split across reads', async () => {

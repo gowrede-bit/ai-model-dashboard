@@ -6,6 +6,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { ModelCatalog } from './ModelCatalog';
 import { CatalogFiltersProvider } from '../hooks/CatalogFiltersProvider';
 import { makeModel } from '../test/makeModel';
+import { groupModelsIntoFamilies } from '../services/modelIdentity';
 
 /**
  * A real click in the rail must change what the grid shows.
@@ -64,7 +65,7 @@ function mountCatalogPair(models: ReturnType<typeof makeModel>[]): HTMLDivElemen
     <CatalogFiltersProvider searchQuery="">
       <aside className="mp-shell__rail">
         <ModelCatalog
-          models={models}
+          families={groupModelsIntoFamilies(models)}
           searchQuery=""
           variant="rail"
           onInspectModel={noop}
@@ -75,7 +76,7 @@ function mountCatalogPair(models: ReturnType<typeof makeModel>[]): HTMLDivElemen
       </aside>
       <main className="mp-shell__main">
         <ModelCatalog
-          models={models}
+          families={groupModelsIntoFamilies(models)}
           searchQuery=""
           variant="main"
           onInspectModel={noop}
@@ -166,7 +167,7 @@ describe('clicking a rail filter changes the grid', () => {
     const el = mount(
       <CatalogFiltersProvider searchQuery="DeepSeek">
         <ModelCatalog
-          models={models}
+          families={groupModelsIntoFamilies(models)}
           searchQuery="DeepSeek"
           variant="main"
           onInspectModel={noop}

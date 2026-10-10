@@ -98,6 +98,46 @@ describe('saveStoredSamples / loadStoredSamples round trip', () => {
 
     expect(() => saveStoredSamples({ a: [sample()] })).not.toThrow();
   });
+
+  it('carries the key rate-limit reading across a reload', () => {
+    // Worth keeping: the reading is about the key, not the model, so recollecting it means
+    // spending another call — and the reset countdown is only meaningful against the time of the
+    // call, which the sample's own `at` records.
+    installStorage();
+    saveStoredSamples({
+      a: [
+        sample({
+          modelId: 'a',
+          rateLimit: { limit: 50, remaining: 37, resetAt: '2026-10-05T00:00:00.000Z' }
+        })
+      ]
+    });
+
+    expect(loadStoredSamples().a[0].rateLimit).toEqual({
+      limit: 50,
+      remaining: 37,
+      resetAt: '2026-10-05T00:00:00.000Z'
+    });
+  });
+
+  it('drops a malformed stored reading rather than repairing it', () => {
+    // Repairing `{ limit: 50 }` would render "0 of 50 left" for a provider that simply sent no
+    // headers — the most alarming possible way to be wrong.
+    installStorage({
+      [MEASUREMENTS_STORAGE_KEY]: JSON.stringify({
+        a: [{ ...sample({ modelId: 'a' }), rateLimit: { limit: 50 } }]
+      })
+    });
+
+    expect(loadStoredSamples().a[0].rateLimit).toBeUndefined();
+  });
+
+  it('leaves a sample that never had a reading without one', () => {
+    installStorage();
+    saveStoredSamples({ a: [sample({ modelId: 'a' })] });
+
+    expect(loadStoredSamples().a[0].rateLimit).toBeUndefined();
+  });
 });
 
 describe('collectSamples', () => {

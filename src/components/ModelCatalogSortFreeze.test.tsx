@@ -5,7 +5,8 @@ import { createRoot, type Root } from 'react-dom/client';
 
 import { ModelCatalog } from './ModelCatalog';
 import { CatalogFiltersProvider } from '../hooks/CatalogFiltersProvider';
-import { makeModel } from '../test/makeModel';
+import { makeModel, makeRttSamples } from '../test/makeModel';
+import { groupModelsIntoFamilies } from '../services/modelIdentity';
 import type { AIModel, ProviderId } from '../types/model';
 
 /**
@@ -38,7 +39,7 @@ function render(models: AIModel[], sortFrozen: boolean): void {
     root!.render(
       <CatalogFiltersProvider searchQuery="">
         <ModelCatalog
-          models={models}
+          families={groupModelsIntoFamilies(models)}
           searchQuery=""
           variant="main"
           sortFrozen={sortFrozen}
@@ -84,7 +85,7 @@ const probed = (
 ): AIModel =>
   makeModel(
     { id: providerId, name, providerId, providerName: providerId, contextWindow },
-    { latencyMs: rtt, probed: true, rttHistory: [rtt] }
+    { latencyMs: rtt, probed: true, rttHistory: makeRttSamples([rtt]) }
   );
 
 describe('grid order while a sweep is in progress', () => {

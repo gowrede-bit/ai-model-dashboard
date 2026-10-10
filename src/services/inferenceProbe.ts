@@ -1,6 +1,7 @@
-import type { AIModel, InferenceSample, ProviderId } from '../types/model';
+import type { AIModel, InferenceSample, KeyRateLimit, ProviderId } from '../types/model';
 import { getUserApiKeys, servingProviderId, servingProviderName } from './apiProber';
 import { resolveUpstreamModelId } from './modelIdResolver';
+import { isFreeToCall } from './metricSelectors';
 
 /**
  * Real per-model measurement.
@@ -68,7 +69,11 @@ export type MeasurementOutcome =
   | { kind: 'measured'; sample: InferenceSample }
   | { kind: 'no-key'; reason: string }
   | { kind: 'unsupported'; reason: string }
-  | { kind: 'failed'; reason: string };
+  /**
+   * `rateLimit` rides along on a refusal when the provider sent the headers anyway. A 429 is the
+   * moment the remaining quota matters most, so the reading is not thrown away with the failure.
+   */
+  | { kind: 'failed'; reason: string; rateLimit?: KeyRateLimit };
 
 function describeError(err: unknown): string {
   if (err instanceof Error) {
@@ -368,12 +373,17 @@ export async function measureModelWithKey(model: AIModel): Promise<MeasurementOu
   const resolution = await resolveUpstreamModelId(model, apiKey);
 
   if (resolution.kind === 'unresolved') {
+    // Not in the provider's list. State that fact and name the likely cause — retired or renamed —
+    // rather than describing it as a matching failure, which reads as a bug in the app. The real
+    // case was Google's gemini-2.0-flash, shut down on 2026-06-01; the app detected it correctly
+    // and then worded it as though it had malfunctioned.
     return {
       kind: 'failed',
       reason:
-        `Could not match "${resolution.id}" to a model this provider offers, and picking one by ` +
-        `guesswork risks reporting a different model's numbers as ${model.shortName}'s. ` +
-        `The provider lists: ${resolution.candidates.join(', ')}`
+        `${model.shortName} is not among the models ${model.providerName ?? 'this provider'} ` +
+        `currently lists, so nothing was measured — it may have been retired or renamed. ` +
+        `Measuring a different model and filing its numbers under this name would be worse than ` +
+        `reporting nothing. The provider lists: ${resolution.candidates.join(', ')}`
     };
   }
 
@@ -395,4 +405,37 @@ export function isMeasurableFormat(model: AIModel): boolean {
  */
 export function isBrowserCallable(model: AIModel): boolean {
   return BROWSER_BLOCKED_PROVIDERS[servingProviderId(model)] === undefined;
+}
+
+export interface MeasurableTargetOptions {
+  /** Provider ids holding a key, in either the browser store or the service's `.env`. */
+  keyedProviders: ReadonlySet<ProviderId>;
+  /** True when the local measurement service is running. It reaches providers the browser cannot. */
+  serviceAvailable: boolean;
+  /**
+   * Restrict to models whose published price is exactly zero.
+   *
+   * The batch action runs one real call per model, so without this it would spend money on
+   * whichever models happen to be paid, without the user choosing which.
+   */
+  freeOnly?: boolean;
+}
+
+/**
+ * The models a measurement run would actually target.
+ *
+ * Extracted because two places need the same answer — the header's "Measure N free" count and the
+ * batch action itself — and a count that disagrees with the set it describes is worse than no
+ * count. The button said "Measure 7" while the run measured a different 7 once, because the two
+ * filters were written out separately and drifted.
+ */
+export function measurableTargets(models: AIModel[], options: MeasurableTargetOptions): AIModel[] {
+  return models.filter((model) => {
+    if (options.freeOnly && !isFreeToCall(model)) return false;
+    if (!isMeasurableFormat(model)) return false;
+    // The serving gateway's key, not the publisher's — a registry listing published by OpenAI is
+    // served by OpenRouter and needs an OpenRouter key.
+    if (!options.keyedProviders.has(servingProviderId(model))) return false;
+    return options.serviceAvailable || isBrowserCallable(model);
+  });
 }

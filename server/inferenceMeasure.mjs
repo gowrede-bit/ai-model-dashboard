@@ -18,6 +18,8 @@
  *  - A token count the provider did not report is marked `tokensEstimated`.
  */
 
+import { readRateLimit } from './rateLimit.mjs';
+
 /** Short and deterministic, so calls stay cheap and comparable between models. */
 export const MEASUREMENT_PROMPT =
   'Reply with the numbers 1 to 20 separated by single spaces. Output nothing else.';
@@ -131,7 +133,7 @@ async function consumeSse(body, onPayload) {
   }
 }
 
-function buildSample(model, acc, startedAt) {
+function buildSample(model, acc, startedAt, rateLimit) {
   const totalMs = Math.max(1, Math.round(performance.now() - startedAt));
 
   if (acc.firstTokenAt === null) {
@@ -168,21 +170,25 @@ function buildSample(model, acc, startedAt) {
       ? Number(((outputTokens / 1_000_000) * outputPrice).toFixed(8))
       : null;
 
-  return {
-    ok: true,
-    sample: {
-      at: new Date().toISOString(),
-      ttftMs,
-      totalMs,
-      decodeWindowMs,
-      outputTokens,
-      tokensEstimated,
-      tokensPerSec,
-      costUsd,
-      modelId: model.id,
-      upstreamModelId: acc.upstreamModelId
-    }
+  const sample = {
+    at: new Date().toISOString(),
+    ttftMs,
+    totalMs,
+    decodeWindowMs,
+    outputTokens,
+    tokensEstimated,
+    tokensPerSec,
+    costUsd,
+    modelId: model.id,
+    upstreamModelId: acc.upstreamModelId
   };
+
+  // Omitted rather than defaulted. Most providers publish no rate-limit headers at all, and a
+  // `null` here would force every reader to decide what it means. Absence already means the right
+  // thing — not published — and it is the one value that can never be mistaken for "unlimited".
+  if (rateLimit) sample.rateLimit = rateLimit;
+
+  return { ok: true, sample };
 }
 
 /**
@@ -319,13 +325,21 @@ export async function measureModel({ model, apiKey, modelsUrl }) {
 
   const resolution = await resolveUpstreamId(model, apiKey, modelsUrl);
   if (resolution.kind === 'unresolved') {
+    // The id this model resolves to is not in the provider's list. That is a fact, and it has a
+    // likely cause worth naming: the model has been retired or renamed.
+    //
+    // This used to read "Could not match …", which describes a matching failure and sent the
+    // reader looking for a bug in the app. The real case was Google's gemini-2.0-flash, shut down
+    // on 2026-06-01 — the catalogue entry was stale, and the app had detected that correctly while
+    // wording it as though it had malfunctioned.
     return {
       ok: false,
       kind: 'failed',
       reason:
-        `Could not match "${resolution.id}" to a model this provider offers, and picking one by ` +
-        `guesswork risks reporting a different model's numbers as ${model.shortName}'s. ` +
-        `The provider lists: ${resolution.candidates.join(', ')}`
+        `${model.shortName} is not among the models ${model.providerName ?? 'this provider'} ` +
+        `currently lists, so nothing was measured — it may have been retired or renamed. ` +
+        `Measuring a different model and filing its numbers under this name would be worse than ` +
+        `reporting nothing. The provider lists: ${resolution.candidates.join(', ')}`
     };
   }
 
@@ -349,12 +363,24 @@ export async function measureModel({ model, apiKey, modelsUrl }) {
 
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
+      // A refused call still carries the headers, and a 429 is precisely when the reading matters
+      // most: the request was rejected for lack of quota, and the response says how much is left
+      // and when the window rolls over. The rule that a failed call produces no *sample* is
+      // unchanged — no latency, no token count is invented from a refusal — but the headers are a
+      // real observation, so they are reported alongside the failure instead of discarded.
+      const rateLimit = readRateLimit((name) => response.headers.get(name));
       return {
         ok: false,
         kind: 'failed',
-        reason: `HTTP ${response.status}${detail ? `: ${detail.replace(/\s+/g, ' ').slice(0, 320)}` : ''}`
+        reason: `HTTP ${response.status}${detail ? `: ${detail.replace(/\s+/g, ' ').slice(0, 320)}` : ''}`,
+        ...(rateLimit ? { rateLimit } : {})
       };
     }
+
+    // The caller's remaining quota, if this provider publishes it. Read off the live response
+    // because these are headers, and a browser usually cannot see them — the same CORS wall that
+    // makes this service exist. Null when the provider sent nothing, which is the common case.
+    const rateLimit = readRateLimit((name) => response.headers.get(name));
 
     const notAStream = await rejectNonStreamResponse(response);
     if (notAStream) return notAStream;
@@ -368,7 +394,7 @@ export async function measureModel({ model, apiKey, modelsUrl }) {
     }
 
     await consumeSse(response.body, (payload) => readFrame(apiFormat, payload, acc));
-    return buildSample(model, acc, startedAt);
+    return buildSample(model, acc, startedAt, rateLimit);
   } catch (err) {
     return { ok: false, kind: 'failed', reason: describeError(err) };
   }

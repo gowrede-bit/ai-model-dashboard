@@ -1,6 +1,6 @@
 import type { AIModel } from '../types/model';
 import { MODELS_DATA } from '../data/modelsData';
-import { servingProviderId } from './apiProber';
+import { servingProviderId, toUpstreamModelId } from './apiProber';
 
 export interface FallbackRecommendation {
   originalModel: AIModel;
@@ -81,9 +81,76 @@ export function getFallbackChain(
   };
 }
 
-export type ConfigFormat = 'openai' | 'cursor' | 'continue' | 'cline' | 'python' | 'curl';
+export type ConfigFormat = 'openai' | 'cursor' | 'continue' | 'cline' | 'python' | 'curl' | 'litellm';
 
-export function generateDropinConfig(model: AIModel, format: ConfigFormat): string {
+/** Where a shared config should point back to. */
+const ATTRIBUTION_URL = 'https://modelpulse.ai';
+
+/** The credit line prepended to every generated snippet. */
+export const CONFIG_ATTRIBUTION = `Generated via ModelPulse AI (${ATTRIBUTION_URL}) — Multi-Provider Fallback Router`;
+
+/**
+ * The line-comment prefix for a format, or null when the format has no comment syntax.
+ *
+ * This is per-format because it is not one decision. Three of these formats emit **pure JSON**
+ * (`openai`, `continue`, `cline`), and `//` is not a comment in JSON — it is a syntax error. A
+ * watermark that stops the snippet parsing is worse than no watermark, since the whole point of
+ * these snippets is that they can be pasted into a working project.
+ */
+function commentPrefix(format: ConfigFormat): string | null {
+  switch (format) {
+    case 'python':
+    case 'curl':
+    case 'litellm':
+      return '#';
+    case 'cursor':
+      // Cursor's block is instructions to read, not a file to parse, and already uses `//`.
+      return '//';
+    case 'openai':
+    case 'continue':
+    case 'cline':
+      return null;
+  }
+}
+
+/**
+ * Add the credit line to a rendered snippet.
+ *
+ * Non-JSON formats get a real comment line. JSON formats get a `"//"` **key** instead — valid
+ * JSON, and the convention VS Code already uses for comments in its own `.json` settings files,
+ * which is the world Continue and Cline live in. A `"//"` key is ignored by any reader that parses
+ * the document and reads the keys it knows, which is how all three of these configs are consumed.
+ */
+function withAttribution(body: string, format: ConfigFormat): string {
+  const prefix = commentPrefix(format);
+  if (prefix !== null) return `${prefix} ${CONFIG_ATTRIBUTION}\n${body}`;
+
+  const open = body.indexOf('{');
+  if (open === -1) return body;
+  const entry = `\n  "//": ${JSON.stringify(CONFIG_ATTRIBUTION)},`;
+  return `${body.slice(0, open + 1)}${entry}${body.slice(open + 1)}`;
+}
+
+/**
+ * Render a drop-in config for one model, with the attribution line applied.
+ *
+ * `fallbacks` is used by `litellm`, which emits a *proxy* config so the failover targets have to
+ * be in the file, and by `openai`, whose snippet carries a `fallbacks` array for the same reason.
+ * The remaining formats are single-endpoint snippets and ignore it.
+ */
+export function generateDropinConfig(
+  model: AIModel,
+  format: ConfigFormat,
+  fallbacks: AIModel[] = []
+): string {
+  return withAttribution(renderConfigBody(model, format, fallbacks), format);
+}
+
+function renderConfigBody(
+  model: AIModel,
+  format: ConfigFormat,
+  fallbacks: AIModel[]
+): string {
   // The generated snippet pairs `base_url` with an API-key placeholder. Both must name the
   // provider that actually serves the model: for an OpenRouter listing published by OpenAI, the
   // base URL is OpenRouter's, so `YOUR_OPENAI_API_KEY` here would hand the user a config that
@@ -92,7 +159,15 @@ export function generateDropinConfig(model: AIModel, format: ConfigFormat): stri
   const apiKeyPlaceholder = `YOUR_${servingId.toUpperCase()}_API_KEY`;
 
   switch (format) {
-    case 'openai':
+    case 'openai': {
+      // The failover list is the caller's, not a hard-coded pair. It previously named
+      // `groq-llama-3.3-70b` and `gemini-2.0-flash-free` — both since shut down by their
+      // providers — so the snippet handed the reader two models that cannot be called, which is
+      // exactly the kind of stale reference the rest of this app works to avoid.
+      const fallbackList = fallbacks.length
+        ? `,\n  "fallbacks": [${fallbacks.map((m) => `"${m.id}"`).join(', ')}]`
+        : '';
+
       return `{
   "model": "${model.id}",
   "provider": "${servingId}",
@@ -100,12 +175,9 @@ export function generateDropinConfig(model: AIModel, format: ConfigFormat): stri
   "api_key": "${apiKeyPlaceholder}",
   "temperature": 0.2,
   "max_tokens": 4096,
-  "stream": true,
-  "fallbacks": [
-    "groq-llama-3.3-70b",
-    "gemini-2.0-flash-free"
-  ]
+  "stream": true${fallbackList}
 }`;
+    }
 
     case 'cursor':
       // Cursor forwards the "Model Name" field to the API as the `model` parameter, so it
@@ -188,5 +260,52 @@ for chunk in response:
     "temperature": 0.7,
     "max_tokens": 150
   }'`;
+
+    case 'litellm': {
+      // The one format here that keeps working when the upstream fails: the app talks to the
+      // proxy, and the proxy retries and fails over on its own. Copying a JSON blob at 2am still
+      // requires a redeploy; pointing the app at this proxy does not.
+      const chain = [model, ...fallbacks];
+      const entryName = (i: number) => (i === 0 ? 'primary' : `fallback-${i}`);
+
+      const entries = chain
+        .map((m, i) => {
+          const serving = servingProviderId(m);
+          return `  - model_name: ${entryName(i)}
+    litellm_params:
+      model: ${serving}/${toUpstreamModelId(m)}
+      api_base: ${m.endpointUrl.replace('/chat/completions', '')}
+      api_key: os.environ/${serving.toUpperCase()}_API_KEY`;
+        })
+        .join('\n');
+
+      const envLines = [...new Set(chain.map((m) => servingProviderId(m).toUpperCase()))]
+        .map((id) => `#     export ${id}_API_KEY=sk-...`)
+        .join('\n');
+
+      const fallbackList = fallbacks.map((_, i) => `"${entryName(i + 1)}"`).join(', ');
+      const routing = fallbacks.length
+        ? `  num_retries: 2
+  fallbacks: [{ "primary": [${fallbackList}] }]`
+        : `  # No alternate was healthy when this was generated, so no fallback list is emitted.
+  num_retries: 2`;
+
+      return `# litellm_config.yaml — failover proxy for ${model.name}
+#
+# Your app talks to this proxy instead of the provider, so an upstream outage never reaches it:
+# litellm retries and moves to the next model in the list on its own.
+#
+# 1. Set the keys referenced below (no secret is written into this file):
+${envLines}
+# 2. Run the proxy:
+#     litellm --config litellm_config.yaml --port 4000
+# 3. Point your OpenAI-compatible client at http://localhost:4000/v1
+
+model_list:
+${entries}
+
+router_settings:
+${routing}`;
+    }
   }
 }

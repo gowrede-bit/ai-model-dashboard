@@ -4,15 +4,28 @@ import {
   Copy,
   Check,
   Terminal,
-  Zap,
-  ArrowRight
+  ArrowRight,
+  Cloud,
+  ArrowUpRight
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import type { AIModel } from '../types/model';
 import { getFallbackChain, generateDropinConfig } from '../services/fallbackRouter';
 import type { ConfigFormat } from '../services/fallbackRouter';
 import { MetricValue } from './MetricValue';
 import { latencyOf, throughputOf, ttftOf, rateLimitLabel, contextWindowLabel } from '../services/metricSelectors';
+
+/**
+ * Where "Join Pro Early Access" sends people. **Replace this one constant** to go live.
+ *
+ * While it still holds the placeholder value the button is rendered disabled rather than as a
+ * link that 404s — the same rule the API-key modal follows for provider help URLs ("omitted
+ * where we have no verified first-party URL, better than shipping a dead link"). A button that
+ * silently goes nowhere is worse than one that says it is not wired up yet.
+ */
+const WAITLIST_URL = 'https://forms.gle/your-form-link';
+
+/** True once WAITLIST_URL has been replaced with a real destination. */
+const WAITLIST_CONFIGURED = !WAITLIST_URL.includes('your-form-link');
 
 interface FallbackGeneratorProps {
   models: AIModel[];
@@ -32,7 +45,7 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
   const [selectedReplacementId, setSelectedReplacementId] = useState<string>('');
   const [activeFormat, setActiveFormat] = useState<ConfigFormat>('openai');
   const [copied, setCopied] = useState<boolean>(false);
-  const [activatedSuccess, setActivatedSuccess] = useState<boolean>(false);
+  const [failoverCopied, setFailoverCopied] = useState<boolean>(false);
 
   const activeReplacement = models.find(
     (m) => m.id === (selectedReplacementId || fallbackInfo?.primaryFallback.id)
@@ -40,22 +53,33 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
 
   const currentTarget = models.find((m) => m.id === targetId);
 
+  /** The ranked alternates, in order, for the proxy config's failover list. */
+  const failoverChain = fallbackInfo
+    ? [fallbackInfo.primaryFallback, fallbackInfo.secondaryFallback, fallbackInfo.tertiaryFallback]
+    : [];
+
   const handleCopy = () => {
     if (!activeReplacement) return;
-    const cfg = generateDropinConfig(activeReplacement, activeFormat);
+    const cfg = generateDropinConfig(activeReplacement, activeFormat, failoverChain);
     navigator.clipboard.writeText(cfg);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleActivateFallback = () => {
-    setActivatedSuccess(true);
-    confetti({
-      particleCount: 80,
-      spread: 70,
-      origin: { y: 0.6 }
-    });
-    setTimeout(() => setActivatedSuccess(false), 3500);
+  /**
+   * The activation action.
+   *
+   * This used to fire confetti and flip a label for 3.5s, which is theatre in a tool that exists
+   * for outages. It now copies the one artefact that actually mitigates the outage: a litellm
+   * proxy config that fails over between providers on its own, so the app keeps running without
+   * anyone hand-editing a config during an incident.
+   */
+  const handleCopyFailoverConfig = () => {
+    if (!activeReplacement) return;
+    const cfg = generateDropinConfig(activeReplacement, 'litellm', failoverChain);
+    navigator.clipboard.writeText(cfg);
+    setFailoverCopied(true);
+    setTimeout(() => setFailoverCopied(false), 2000);
   };
 
   if (!currentTarget) return null;
@@ -88,7 +112,12 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
         </div>
       </div>
       <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)', marginBottom: 'var(--space-4)' }}>
-        When an upstream provider experiences outages or rate limits (e.g. OpenRouter <code>HTTP 429 Too Many Requests</code> or OpenAI gateway timeouts), ModelPulse computes high-uptime, drop-in replacement models with zero downtime.
+        When a provider is reported down or degraded — or is refusing requests with a rate-limit
+        error such as OpenRouter&rsquo;s <code>HTTP 429 Too Many Requests</code> — ModelPulse ranks
+        alternative models from the catalogue and generates a drop-in config for the one you pick.
+        Ranking uses published catalogue facts plus any latency this client has actually measured.
+        Nothing here measures provider uptime, so treat the ranking as a suggestion rather than an
+        availability promise.
       </p>
 
       {/* Model selector */}
@@ -110,8 +139,8 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
             </option>
           ))}
         </select>
-        <span className={`mp-pill mp-pill--${currentTarget.status === 'down' ? 'down' : currentTarget.status === 'rate_limited' ? 'rate-limited' : currentTarget.status === 'degraded' ? 'degraded' : 'operational'}`}>
-          <span className={`mp-status-dot mp-status-dot--${currentTarget.status === 'down' ? 'down' : currentTarget.status === 'rate_limited' ? 'rate' : currentTarget.status === 'degraded' ? 'degraded' : 'live'}`} aria-hidden="true" />
+        <span className={`mp-pill mp-pill--${currentTarget.status === 'deprecated' ? 'deprecated' : currentTarget.status === 'down' ? 'down' : currentTarget.status === 'rate_limited' ? 'rate-limited' : currentTarget.status === 'degraded' ? 'degraded' : 'operational'}`}>
+          <span className={`mp-status-dot mp-status-dot--${currentTarget.status === 'deprecated' ? 'deprecated' : currentTarget.status === 'down' ? 'down' : currentTarget.status === 'rate_limited' ? 'rate' : currentTarget.status === 'degraded' ? 'degraded' : 'live'}`} aria-hidden="true" />
           Current: {currentTarget.status.replace('_', ' ')}
         </span>
       </div>
@@ -203,12 +232,12 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
             <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
               <button
                 type="button"
-                onClick={handleActivateFallback}
+                onClick={handleCopyFailoverConfig}
                 className="mp-btn mp-btn--primary"
                 style={{ flex: 1, justifyContent: 'center' }}
               >
-                <Zap size={14} />
-                {activatedSuccess ? 'Fallback Activated' : 'Test Activate Fallback'}
+                {failoverCopied ? <Check size={14} /> : <Copy size={14} />}
+                {failoverCopied ? 'Copied failover config' : 'Copy failover proxy config'}
               </button>
               <button
                 type="button"
@@ -218,6 +247,11 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
                 Inspect
               </button>
             </div>
+            <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)', marginTop: 'var(--space-3)', lineHeight: 1.5 }}>
+              Copies a <code>litellm_config.yaml</code> that lists <strong>{activeReplacement.shortName}</strong> first
+              and the alternates below as automatic failovers. Point your app at the proxy and an upstream outage
+              stops reaching it — no redeploy, no hand-edited environment file at 2am.
+            </p>
           </div>
         )}
       </div>
@@ -302,7 +336,7 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
 
             <div className="mp-code-actions">
               <div className="mp-code-tabs" role="group" aria-label="Configuration format">
-                {(['openai', 'cursor', 'continue', 'cline', 'python', 'curl'] as ConfigFormat[]).map((fmt) => (
+                {(['openai', 'cursor', 'continue', 'cline', 'python', 'curl', 'litellm'] as ConfigFormat[]).map((fmt) => (
                   <button
                     key={fmt}
                     type="button"
@@ -323,7 +357,7 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
           </div>
 
           <div className="mp-code">
-            <pre className="mp-code__pre">{generateDropinConfig(activeReplacement, activeFormat)}</pre>
+            <pre className="mp-code__pre">{generateDropinConfig(activeReplacement, activeFormat, failoverChain)}</pre>
           </div>
 
           <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)', marginTop: 'var(--space-3)' }}>
@@ -331,6 +365,60 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
           </p>
         </div>
       )}
+
+      {/* ── ModelPulse Cloud — a product announcement, not a reading ────────────────
+          Deliberately placed *below* the config block rather than above it: the config is the
+          payoff of this tab and the reason someone opened it during an incident, so interrupting
+          the copy action with a promotion would be the opposite of unobtrusive.
+
+          It is also styled as an announcement rather than a data panel — no measurement styling,
+          an explicit "Coming soon" badge, and a note saying it is not part of the catalogue.
+          Nothing else on this page is a sales pitch, and the reader should be able to tell which
+          of these is a product roadmap and which is a measured number. */}
+      <div className="mp-promo">
+        <div className="mp-promo__body">
+          <div className="mp-promo__head">
+            <Cloud size={14} aria-hidden="true" />
+            <span className="mp-promo__badge">Coming soon</span>
+          </div>
+          <h3 className="mp-promo__title">Automate this in production with ModelPulse Gateway</h3>
+          <p className="mp-promo__desc">
+            1-line drop-in proxy with automatic multi-provider failover, rate-limit retries, and
+            unified cost analytics.
+          </p>
+          <p className="mp-promo__disclaimer">
+            Not a shipped feature and not part of the catalogue data above — a roadmap item.
+          </p>
+        </div>
+
+        <div className="mp-promo__action">
+          {WAITLIST_CONFIGURED ? (
+            <a
+              href={WAITLIST_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="mp-btn mp-btn--primary"
+            >
+              Join Pro Early Access
+              <ArrowUpRight size={14} />
+            </a>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="mp-btn"
+                disabled
+                title="Set WAITLIST_URL in src/components/FallbackGenerator.tsx to a real form link to enable this."
+              >
+                Join Pro Early Access
+              </button>
+              <span className="mp-promo__hint">
+                Set <code>WAITLIST_URL</code> in <code>FallbackGenerator.tsx</code> to enable.
+              </span>
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 };

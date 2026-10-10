@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { MODELS_DATA } from './data/modelsData';
 import { INCIDENTS_DATA } from './data/incidentsData';
 import type { AIModel, Incident, ProviderId, ProbeResult } from './types/model';
@@ -12,6 +12,28 @@ import { LivePlayground } from './components/LivePlayground';
 import { QuotaCalculator } from './components/QuotaCalculator';
 import { ApiKeyManagerModal } from './components/ApiKeyManagerModal';
 import { generateDropinConfig } from './services/fallbackRouter';
+import { groupModelsIntoFamilies } from './services/modelIdentity';
+import { enrichFromRegistry } from './services/registryEnrichment';
+import { attachProviderSources } from './services/providerSources';
+import { PROVIDERS } from './data/providersData';
+import {
+  INITIAL_BOOT_LINES,
+  BOOT_TIMEOUT_MS,
+  BOOT_MIN_MS,
+  type BootLine,
+  type BootLineState
+} from './services/bootSequence';
+import { BootScreen } from './components/BootScreen';
+import { CatalogueChangelog } from './components/CatalogueChangelog';
+import { CommandDeck } from './components/CommandDeck';
+import {
+  readViewFromUrl,
+  resolveDeepLinkFamily,
+  buildViewQuery,
+  currentSearch,
+  DEFAULT_TAB,
+  type TabKey
+} from './services/deepLink';
 import { fetchLiveGlobalModels, getUserApiKeys, servingProviderId } from './services/apiProber';
 import {
   fetchRealProviderIncidents,
@@ -21,9 +43,9 @@ import {
   PROVIDER_PING_TARGETS
 } from './services/providerStatusService';
 import type { ProviderProbe } from './services/providerStatusService';
-import { applyProviderProbes, applyInferenceSample } from './services/applyProbe';
+import { applyProviderProbes, applyInferenceSample, appendRttSample } from './services/applyProbe';
 import { discoverProviderModels, discoverStaticModels } from './services/providerModelCatalog';
-import { measureModelWithKey, isMeasurableFormat, isBrowserCallable } from './services/inferenceProbe';
+import { measureModelWithKey, measurableTargets } from './services/inferenceProbe';
 import type { MeasurementOutcome } from './services/inferenceProbe';
 import { detectLocalService, streamProvidersViaService, measureModelViaService } from './services/localMeasureService';
 import type { LocalServiceInfo } from './services/localMeasureService';
@@ -35,8 +57,15 @@ import {
   countStoredSamples
 } from './services/measurementStore';
 
-/** Bounded window of measured RTT samples kept per model for the sparkline. */
-const RTT_HISTORY_LIMIT = 40;
+/**
+ * Where "Give feedback / report an outage" goes.
+ *
+ * Defaults to this project's own issue tracker rather than a placeholder, because a footer link
+ * that 404s is worse than no link at all — the reader clicks it precisely when something is
+ * already going wrong. Point it at a form or a `mailto:` if you would rather not route feedback
+ * through GitHub.
+ */
+const FEEDBACK_URL = 'https://github.com/gowrede-bit/ai-model-dashboard/issues/new';
 
 export function App() {
   // Real measurements from the previous session are restored during the initial render rather
@@ -48,11 +77,147 @@ export function App() {
     return Object.keys(stored).length > 0 ? applyStoredSamples(MODELS_DATA, stored) : MODELS_DATA;
   });
   const [incidents, setIncidents] = useState<Incident[]>(INCIDENTS_DATA);
-  const [activeTab, setActiveTab] = useState<'catalog' | 'fallbacks' | 'playground' | 'quota'>('catalog');
+
+  /**
+   * The view the URL asked for, read once during the first render.
+   *
+   * A lazy `useState` initialiser, matching how `models` and the key-storage mode are read — and
+   * for the same reason: it runs exactly once, and an effect would render the default view first
+   * and then jump, which for a shared link looks like the app ignored it and then corrected
+   * itself.
+   */
+  const [initialView] = useState(() => readViewFromUrl(currentSearch()));
+  const [activeTab, setActiveTab] = useState<TabKey>(initialView.tab ?? DEFAULT_TAB);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedModelDetailId, setSelectedModelDetailId] = useState<string | null>(null);
-  const selectedModelForDetail = models.find((m) => m.id === selectedModelDetailId) || null;
-  const [selectedModelForFallbackId, setSelectedModelForFallbackId] = useState<string>('claude-3-5-sonnet');
+
+  /**
+   * Startup progress, as the boot screen draws it.
+   *
+   * `restore` is resolved in this initialiser: the samples were read by the `models` initialiser
+   * above, so the count is known before anything paints. Every other line resolves from the
+   * startup effects below, from the real call it names — see `services/bootSequence.ts` for why
+   * none of them advance on a timer.
+   */
+  const [bootLines, setBootLines] = useState<BootLine[]>(() => {
+    const restored = countStoredSamples(loadStoredSamples());
+    return INITIAL_BOOT_LINES.map((line) =>
+      line.id === 'restore'
+        ? {
+            ...line,
+            state: (restored > 0 ? 'done' : 'unavailable') satisfies BootLineState,
+            detail: restored > 0 ? `${restored} sample${restored === 1 ? '' : 's'}` : 'none stored'
+          }
+        : line
+    );
+  });
+
+  const markBootLine = useCallback((id: string, state: BootLineState, detail: string) => {
+    setBootLines((prev) =>
+      prev.map((line) => (line.id === id ? { ...line, state, detail } : line))
+    );
+  }, []);
+
+  /**
+   * Whether the catalogue sync has finished — answered or failed.
+   *
+   * This is the line that ends the boot screen, and it is deliberately *not* "everything is
+   * loaded": the telemetry sweep takes ~12s of real round trips, so waiting for it would mean a
+   * 12-second splash. The sweep runs on afterwards, exactly as it already did, and the grid fills
+   * in as readings land.
+   */
+  const [catalogueSynced, setCatalogueSynced] = useState(false);
+  const [bootSkipped, setBootSkipped] = useState(false);
+  const [bootTimedOut, setBootTimedOut] = useState(false);
+  const [bootMinElapsed, setBootMinElapsed] = useState(false);
+
+  // A hard ceiling on the boot screen. A slow or offline network must not hold the app — measured
+  // with 3s of added latency, the screen still cleared 1.8s after it appeared.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setBootTimedOut(true), BOOT_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // The anti-flicker floor. See BOOT_MIN_MS.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setBootMinElapsed(true), BOOT_MIN_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const booting = !((catalogueSynced && bootMinElapsed) || bootSkipped || bootTimedOut);
+
+  /**
+   * The catalogue, viewed as **models** rather than as provider listings.
+   *
+   * `models` remains the source of truth — it is what every probe, measurement and persistence
+   * path writes to, and it is the shape the playground, fallback router and quota calculator all
+   * expect. The families are a derived view over it: one entry per model, each holding every
+   * provider that offers it. Derived here, once, rather than inside `ModelCatalog`, because `App`
+   * mounts that component twice and the drawer needs to resolve a family key back to a family.
+   *
+   * The provider's own documentation is attached in the same step, rather than typed onto 29
+   * entries in `modelsData.ts` — see `attachProviderSources`. It is applied to this derived view
+   * and **not** to `models` itself, because a source is a presentation fact: it must not be
+   * written into the state that probes and persistence own, and deriving it on every load keeps
+   * one provider URL in one place instead of copied 29 times where it can silently drift.
+   */
+  const families = useMemo(
+    () => groupModelsIntoFamilies(attachProviderSources(models, PROVIDERS)),
+    [models]
+  );
+
+  /**
+   * Which model the drawer is showing, by family key.
+   *
+   * A key rather than a listing id, because the drawer now opens a *model* — its job is to compare
+   * the providers that offer it, so opening it on one provider's listing would beg the question.
+   */
+  const [selectedFamilyKey, setSelectedFamilyKey] = useState<string | null>(null);
+  const selectedFamily = families.find((family) => family.key === selectedFamilyKey) ?? null;
+  const [selectedModelForFallbackId, setSelectedModelForFallbackId] = useState<string>(
+    initialView.model ?? 'claude-3-5-sonnet'
+  );
+
+  /**
+   * A `?model=` that has not been resolved against the catalogue yet.
+   *
+   * Resolution is deferred because the catalogue is not complete on the first render: the
+   * OpenRouter registry merges in asynchronously, so a shared link to a registry-only model would
+   * find nothing if it were resolved once on mount and then forgotten. It is retried as `families`
+   * changes, and cleared the moment it resolves.
+   */
+  const [pendingDeepLinkModel, setPendingDeepLinkModel] = useState<string | null>(initialView.model);
+
+  /**
+   * Apply a `?model=` deep link the moment the catalogue can answer it.
+   *
+   * Adjusting state during render is React's sanctioned way to derive from props without an
+   * effect — the same pattern `ModelCatalog` uses to hold grid order during a sweep. It re-renders
+   * before the browser paints, so a shared link opens its drawer on the first frame that can show
+   * one, and it avoids the effect→render→effect cycle an effect would add.
+   *
+   * It has to be re-attempted rather than resolved once, because the catalogue is incomplete on
+   * the first render: the OpenRouter registry merges in asynchronously, so a link to a
+   * registry-only model finds nothing until it lands. While the value stays unresolvable it stays
+   * pending and this block is a cheap lookup on each render.
+   *
+   * Whether the drawer opens is decided by the tab the *link* named, captured at read time, so a
+   * `?tab=fallbacks&model=X` link does not pop the drawer open the first time the reader clicks
+   * through to the catalogue.
+   */
+  if (pendingDeepLinkModel !== null) {
+    const linkedFamily = resolveDeepLinkFamily(pendingDeepLinkModel, families);
+    if (linkedFamily) {
+      const listing =
+        linkedFamily.offers.find((offer) => offer.id === pendingDeepLinkModel) ??
+        linkedFamily.referenceOffer;
+
+      setSelectedModelForFallbackId(listing.id);
+      if (initialView.tab === null || initialView.tab === 'catalog') {
+        setSelectedFamilyKey(linkedFamily.key);
+      }
+      setPendingDeepLinkModel(null);
+    }
+  }
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState<boolean>(false);
   const [isRefreshingTelemetry, setIsRefreshingTelemetry] = useState<boolean>(false);
   const [isStreaming, setIsStreaming] = useState<boolean>(true);
@@ -133,6 +298,15 @@ export function App() {
     detectLocalService().then((info) => {
       if (cancelled) return;
       setLocalService(info);
+      // Reported either way — "absent" is a real answer this app is designed to work with, not a
+      // failure the boot screen should hide.
+      markBootLine(
+        'service',
+        info.available ? 'done' : 'unavailable',
+        info.available
+          ? `online${info.envKeyProviders.length > 0 ? ` · ${info.envKeyProviders.length} .env key(s)` : ' · no .env keys'}`
+          : 'not running · probing from the browser'
+      );
       if (info.available) {
         console.info(
           `[measurements] local measurement service detected${
@@ -146,7 +320,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [markBootLine]);
 
   // Persist after each measurement. These are the only expensive data the app produces — every
   // one spends API credit — so they must not be lost to a reload.
@@ -162,18 +336,31 @@ export function App() {
 
   // 1. Initial Load: Fetch live OpenRouter worldwide model registry, official incidents, and statuses
   useEffect(() => {
-    async function loadRealData() {
-      try {
-        // A. Fetch Live Models from OpenRouter Public API
-        const liveGlobalModels = await fetchLiveGlobalModels();
-        if (liveGlobalModels && liveGlobalModels.length > 0) {
-          setModels((prev) => {
-            // Keep verified priority models and merge live OpenRouter models
-            const existingIds = new Set(prev.map((m) => m.id));
-            const newLiveModels = liveGlobalModels.filter((m) => !existingIds.has(m.id));
-            return [...prev, ...newLiveModels];
-          });
-        }
+      async function loadRealData() {
+        try {
+          // A. Fetch Live Models from OpenRouter Public API
+          const liveGlobalModels = await fetchLiveGlobalModels();
+          if (liveGlobalModels && liveGlobalModels.length > 0) {
+            // Counted against the current catalogue rather than inside the updater: a setState
+            // updater must stay pure, because StrictMode invokes it twice.
+            const known = new Set(modelsRef.current.map((m) => m.id));
+            const added = liveGlobalModels.filter((m) => !known.has(m.id)).length;
+
+            setModels((prev) => {
+              // Existing entries are enriched from the registry first, then the unseen listings
+              // are appended. The append alone leaves a curated entry's own facts intact but never
+              // lets it learn what the registry publishes about the same model; the enrichment
+              // fills exactly those registry-sourced fields and nothing a curator typed. Both
+              // steps are pure, so StrictMode's double-invoke is harmless.
+              const enriched = enrichFromRegistry(prev, liveGlobalModels);
+              const existingIds = new Set(enriched.map((m) => m.id));
+              const newLiveModels = liveGlobalModels.filter((m) => !existingIds.has(m.id));
+              return [...enriched, ...newLiveModels];
+            });
+            markBootLine('registry', 'done', `${liveGlobalModels.length} listed · ${added} new`);
+          } else {
+            markBootLine('registry', 'unavailable', 'no response');
+          }
 
         // B. Fill in the models each provider publishes beyond our curated entries. Network
         // discovery covers the providers a browser can read (Google AI Studio ~30, Groq ~15, and
@@ -188,7 +375,18 @@ export function App() {
             const existingIds = new Set(prev.map((m) => m.id));
             return [...prev, ...discovered.filter((m) => !existingIds.has(m.id))];
           });
+          markBootLine('discovery', 'done', `${discovered.length} listed by providers`);
+        } else {
+          // Reachable only with no curated fallback and no reachable provider list. Absence is
+          // still the app's normal state for most providers — a browser cannot read most of them.
+          markBootLine('discovery', 'unavailable', 'none reachable from here');
         }
+
+        // The model list is complete here, which is what the grid draws — so this is the point
+        // the boot screen has been waiting for. Incidents and status feeds land after it and are
+        // allowed to: they are an enrichment that arrives a moment later and changes a status
+        // pill, not something the grid is blank without.
+        setCatalogueSynced(true);
 
         // C. Fetch real incidents from every provider that publishes a status feed.
         const liveIncidents = await fetchRealProviderIncidents();
@@ -198,6 +396,13 @@ export function App() {
 
         // C. Apply each provider's officially reported status.
         const providerStatuses = await fetchRealProviderStatuses();
+        markBootLine(
+          'status',
+          Object.keys(providerStatuses).length > 0 ? 'done' : 'unavailable',
+          Object.keys(providerStatuses).length > 0
+            ? `${Object.keys(providerStatuses).length} provider(s) reporting`
+            : 'no feed answered'
+        );
         if (Object.keys(providerStatuses).length > 0) {
           setModels((prev) =>
             prev.map((m) => {
@@ -221,12 +426,24 @@ export function App() {
           );
         }
       } catch (err) {
+        // A failed sync is not a broken app — the curated catalogue is already on screen. Say so
+        // rather than leaving the lines pending, which would read as still loading.
         console.info('Live data sync completed with baseline:', err);
+        setBootLines((prev) =>
+          prev.map((line) =>
+            line.state === 'pending' && line.id !== 'sweep'
+              ? { ...line, state: 'unavailable', detail: 'no response' }
+              : line
+          )
+        );
+      } finally {
+        // Ends the boot screen whether the sync answered or not. The sweep continues afterwards.
+        setCatalogueSynced(true);
       }
     }
 
     loadRealData();
-  }, []);
+  }, [markBootLine]);
 
   // 2. Continuous telemetry: sweep every provider gateway **one at a time**.
   //
@@ -287,9 +504,10 @@ export function App() {
        */
       let probed = 0;
       const publish = (providerId: ProviderId, probe: ProviderProbe) => {
-        setModels((prevModels) =>
-          applyProviderProbes(prevModels, { [providerId]: probe }, RTT_HISTORY_LIMIT)
-        );
+        // Read the clock once, outside the updater: StrictMode invokes an updater twice, and a
+        // timestamp taken inside would give the same probe two different positions in the series.
+        const at = Date.now();
+        setModels((prevModels) => applyProviderProbes(prevModels, { [providerId]: probe }, at));
         // Counted after the await, so the progress strip reports gateways that have actually
         // answered rather than ones merely queued.
         probed += 1;
@@ -386,13 +604,42 @@ export function App() {
         const searchInput = document.querySelector('input[type="text"]') as HTMLInputElement;
         if (searchInput) searchInput.focus();
       } else if (e.key === 'Escape') {
-        setSelectedModelDetailId(null);
+        setSelectedFamilyKey(null);
         setIsApiKeyModalOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  /**
+   * Keep the URL in step with the view, so anything worth sharing is already a link.
+   *
+   * `replaceState`, not `pushState`: the URL mirrors what is on screen rather than recording a
+   * trail. Pushing would make the back button step through every tab click and every model
+   * opened, which is not what a reader expects of a back button on a dashboard.
+   */
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    // Written only when it names something the reader is actually looking at: the open drawer on
+    // the catalogue, or the model the fallback router is pointed at.
+    const model =
+      activeTab === 'catalog'
+        ? selectedFamily?.referenceOffer.id ?? null
+        : activeTab === 'fallbacks'
+          ? selectedModelForFallbackId
+          : null;
+
+    const query = buildViewQuery({ tab: activeTab, model });
+    const next = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+    // Compared before writing: `families` is rebuilt on every telemetry publish, so this effect
+    // runs far more often than the URL actually changes and an unconditional call would be one
+    // history write per probe reading.
+    if (next !== current) window.history.replaceState(null, '', next);
+  }, [activeTab, selectedFamily, selectedModelForFallbackId]);
 
   // Probe refresh handler: refresh incidents, then run a full concurrent sweep.
   const handleRefreshTelemetry = async () => {
@@ -416,10 +663,26 @@ export function App() {
     }
   };
 
-  // Inspect Model Handler
-  const handleInspectModel = (modelId: string) => {
-    setSelectedModelDetailId(modelId);
+  // Inspect Model Handler — the catalogue opens a model, by family key.
+  const handleInspectModel = (familyKey: string) => {
+    setSelectedFamilyKey(familyKey);
   };
+
+  /**
+   * Open the drawer for whichever model contains a given listing.
+   *
+   * The fallback router, the playground and the incident banner all name a *listing* — a
+   * (model × provider) pair — because that is what they operate on. The drawer opens a model, so
+   * the listing has to be resolved to its family first. Returns silently when nothing matches,
+   * which happens if the listing was dropped by a catalogue refresh while its card was on screen.
+   */
+  const handleInspectModelById = useCallback(
+    (modelId: string) => {
+      const family = families.find((entry) => entry.offers.some((offer) => offer.id === modelId));
+      if (family) setSelectedFamilyKey(family.key);
+    },
+    [families]
+  );
 
   /**
    * Merge a manual probe result into the model it belongs to.
@@ -433,14 +696,18 @@ export function App() {
    * either, and the whole point of the provenance contract is that we never invent them.
    */
   const handleProbeResult = useCallback((modelId: string, result: ProbeResult) => {
+    // Hoisted for the same reason as the sweep's: a clock read inside a state updater is impure
+    // and StrictMode would invoke it twice.
+    const at = Date.now();
     setModels((prevModels) =>
       prevModels.map((m) => {
         if (m.id !== modelId) return m;
 
-        // Only a completed round trip contributes a sample.
+        // Only a completed round trip contributes a sample, and it is filed as `manual` so it
+        // cannot evict the sweep history the chart is mostly about.
         const rttHistory =
           result.latencyMs !== null
-            ? [...m.metrics.rttHistory, result.latencyMs].slice(-RTT_HISTORY_LIMIT)
+            ? appendRttSample(m.metrics.rttHistory, { at, value: result.latencyMs, source: 'manual' })
             : m.metrics.rttHistory;
 
         return {
@@ -475,7 +742,7 @@ export function App() {
   const handleSelectFallback = (modelId: string) => {
     setSelectedModelForFallbackId(modelId);
     setActiveTab('fallbacks');
-    setSelectedModelDetailId(null);
+    setSelectedFamilyKey(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -508,32 +775,33 @@ export function App() {
   }, []);
 
   /**
-   * Measure every model that has both a usable format and a configured key.
+   * Measure every **free** model that has both a usable format and a configured key.
    *
    * Deliberately sequential: these are free tiers, and firing eighteen concurrent inference calls
    * would trip rate limits and produce a wall of spurious failures.
+   *
+   * Deliberately free-only: the batch runs one real call per model, so sweeping the whole
+   * catalogue would spend money on whichever models happen to be paid without the user choosing
+   * which. `isFreeToCall` is the gate — an exact published price of zero. The per-model button in
+   * the drawer remains for a deliberate paid measurement, where the cost is the user's decision
+   * rather than a side effect.
    */
   const handleMeasureAll = useCallback(async () => {
     const keys = getUserApiKeys();
-    const targets = modelsRef.current.filter((m) => {
-      if (!isMeasurableFormat(m)) return false;
+    const keyedProviders = new Set<ProviderId>([
+      ...(Object.keys(keys) as ProviderId[]).filter((id) => (keys[id] ?? '').trim() !== ''),
+      ...localService.envKeyProviders
+    ]);
 
-      // A key can come from the browser's own store or from `.env` on the service. Either is
-      // enough to run a real call, so neither is treated as the only way. The key that counts
-      // is the serving gateway's — a registry listing published by OpenAI is served by
-      // OpenRouter and needs an OpenRouter key.
-      const serving = servingProviderId(m);
-      const hasKey =
-        (keys[serving] ?? '').trim() !== '' || localService.envKeyProviders.includes(serving);
-      if (!hasKey) return false;
-
-      // A provider that refuses browser calls is still reachable from the service.
-      return localService.available || isBrowserCallable(m);
+    const targets = measurableTargets(modelsRef.current, {
+      keyedProviders,
+      serviceAvailable: localService.available,
+      freeOnly: true
     });
 
     if (targets.length === 0) {
       showToast(
-        'No measurable model has a key configured yet — add one under "API Keys & Config", or put it in a .env file.'
+        'No free model is measurable right now. A model counts as free only when its published price is exactly zero, and it also needs a supported format and a key for the gateway that serves it.'
       );
       return;
     }
@@ -566,7 +834,7 @@ export function App() {
 
     setIsMeasuringAll(false);
     showToast(
-      `Measured ${measured} model${measured === 1 ? '' : 's'} with real calls` +
+      `Measured ${measured} free model${measured === 1 ? '' : 's'} with real calls` +
         (failed > 0
           ? ` — ${failed} could not be measured${firstFailure ? `. First reason: ${firstFailure.slice(0, 160)}` : '.'}`
           : '.')
@@ -590,7 +858,8 @@ export function App() {
     isStreaming && !hasCompletedFirstSweep && sweepProgress ? sweepProgress : null;
 
   return (
-    <div className="mp-shell">
+    <>
+    <div className={`mp-shell ${booting ? 'mp-shell--booting' : ''}`}>
       <a href="#main-content" className="skip-link">Skip to main content</a>
 
       {/* Global Navigation Header (thin, flat) */}
@@ -622,7 +891,7 @@ export function App() {
         <aside className="mp-shell__rail" aria-label="Filters">
           {activeTab === 'catalog' && (
             <ModelCatalog
-              models={models}
+              families={families}
               searchQuery={searchQuery}
               variant="rail"
               onInspectModel={handleInspectModel}
@@ -642,17 +911,39 @@ export function App() {
             </div>
           )}
 
+          {/*
+            The command deck — claim, four counters, and one entry per gateway.
+
+            It sits above the outage banner on purpose. The banner is 344px when expanded and it
+            used to be the first thing on screen on every tab, so a visitor arriving during an
+            incident met a red alert before they met the product. The deck states what the app is
+            and shows the live readings that justify believing it; the outage is still one line
+            below it, and still one click from its full diagnostic.
+
+            Skipped on the changelog, which is a document rather than a live surface.
+          */}
+          {activeTab !== 'changelog' && (
+            <CommandDeck
+              models={models}
+              modelCount={families.length}
+              measurementCount={measurementCount}
+              sweepCadenceMs={sweepCadenceMs}
+              isStreaming={isStreaming}
+              localService={localService}
+            />
+          )}
+
           {/* Outage banner */}
           <IncidentBanner
             incidents={incidents}
             models={models}
             onSelectFallback={handleSelectFallback}
-            onOpenModelDetail={handleInspectModel}
+            onOpenModelDetail={handleInspectModelById}
           />
 
           {activeTab === 'catalog' && (
             <ModelCatalog
-              models={models}
+              families={families}
               searchQuery={searchQuery}
               variant="main"
               firstSweepProgress={firstSweepProgress}
@@ -669,19 +960,24 @@ export function App() {
               models={models}
               selectedModelId={selectedModelForFallbackId}
               onSelectModel={setSelectedModelForFallbackId}
-              onInspectModel={handleInspectModel}
+              onInspectModel={handleInspectModelById}
             />
           )}
 
           {activeTab === 'playground' && (
             <LivePlayground
               models={models}
-              onOpenModelDetail={handleInspectModel}
+              onOpenModelDetail={handleInspectModelById}
+              onOpenApiKeys={() => setIsApiKeyModalOpen(true)}
             />
           )}
 
           {activeTab === 'quota' && (
             <QuotaCalculator models={models} />
+          )}
+
+          {activeTab === 'changelog' && (
+            <CatalogueChangelog />
           )}
 
           {/* App-level footer */}
@@ -700,6 +996,16 @@ export function App() {
                 Probing from the {localService.available ? 'local service' : 'browser'}
               </span>
               <span>·</span>
+              <a
+                href={FEEDBACK_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="mp-footer__link"
+                title="Open an issue — a wrong measurement or a provider outage you spotted is exactly what this is for"
+              >
+                Give feedback / report an outage
+              </a>
+              <span>·</span>
               <span>Zero-Cost Free Tier Optimized</span>
             </div>
           </footer>
@@ -707,16 +1013,18 @@ export function App() {
       </CatalogFiltersProvider>
 
       {/* Model Detail Drawer (right side, replaces the modal) */}
-      {selectedModelForDetail && (
+      {selectedFamily && (
         <ModelDetailModal
-          key={selectedModelForDetail.id}
-          model={selectedModelForDetail}
-          models={models}
-          onClose={() => setSelectedModelDetailId(null)}
+          key={selectedFamily.key}
+          family={selectedFamily}
+          families={families}
+          onClose={() => setSelectedFamilyKey(null)}
           onSelectFallback={handleSelectFallback}
           onProbeResult={handleProbeResult}
           onMeasureModel={handleMeasureModel}
-          isMeasuring={measuringModelIds.includes(selectedModelForDetail.id)}
+          isMeasuring={measuringModelIds.some((id) =>
+            selectedFamily.offers.some((offer) => offer.id === id)
+          )}
           localServiceAvailable={localService.available}
         />
       )}
@@ -727,6 +1035,21 @@ export function App() {
         onClose={() => setIsApiKeyModalOpen(false)}
       />
     </div>
+
+    {/*
+      The boot screen, rendered last so it sits above everything it is covering.
+
+      It stays mounted through its own exit animation — `visible` going false starts the
+      transformation rather than unmounting it — and then removes itself. The shell underneath is
+      real and fully rendered the entire time; only its opacity is held back, so the header's brand
+      mark exists to be measured and flown into.
+    */}
+    <BootScreen
+      visible={booting}
+      lines={bootLines}
+      onSkip={() => setBootSkipped(true)}
+    />
+    </>
   );
 }
 

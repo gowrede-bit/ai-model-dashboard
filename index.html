@@ -2,10 +2,56 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300f2fe' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M22 12h-4l-3 9L9 3l-3 9H2'/></svg>" />
+    <!-- Favicon: the brand mark on the canvas, so a browser tab matches the app. The two paths are
+         the live lane with its pulse peak, then the dimmer standby lane it transfers onto — see
+         src/components/BrandMark.tsx, which renders the same two paths. The tile is drawn slightly
+         larger than the mark so the shape is not cropped by the tab's own rounding. -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230B0F19'/><rect x='3.5' y='3.5' width='25' height='25' rx='6' fill='%233B82F6' fill-opacity='0.16' stroke='%233B82F6' stroke-opacity='0.42'/><g transform='translate(7 7) scale(0.75)' fill='none' stroke='%235C97FF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M2 11.5h3.4l2.2-6.5 2.2 6.5H13'/><path d='M13 11.5l4 6.5H22' stroke-opacity='0.4'/></g></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ModelPulse AI — AI Model & Provider Status, Free Tier Tracker & Fallback Router</title>
     <meta name="description" content="Real-time multi-provider AI model status dashboard, free vs paid tier tracker, live endpoint health monitor, and instant fallback router for NVIDIA NIM, OpenCode Zen, Groq, MiniMax, and OpenRouter." />
+
+    <!-- ─── Social preview ────────────────────────────────────────────────────────
+         Open Graph (Slack, Discord, LinkedIn, Facebook, iMessage) and Twitter/X Card.
+
+         `og:image` / `twitter:image` point at /og-image.png — a 1200x630 placeholder card that
+         ships in public/. Replace that one file with your own 1200x630 image and nothing below
+         needs to change. If you host it on a CDN instead, update both paths to the absolute URL.
+
+         Two tags are deliberately left commented rather than guessed, because a wrong value is
+         worse than an absent one — crawlers cache the preview and keep serving it:
+           og:url        must be the canonical public URL of the deployed app.
+           twitter:site  must be the @handle that should be credited. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ModelPulse AI — Real-time AI Model Status &amp; Fallback Router" />
+    <meta property="og:description" content="Live multi-provider AI model status, latency benchmarks, free tier tracking, and instant fallback configurations." />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:site_name" content="ModelPulse AI" />
+    <!-- <meta property="og:url" content="https://your-domain.example/" /> -->
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ModelPulse AI — Real-time AI Model Status &amp; Fallback Router" />
+    <meta name="twitter:description" content="Live multi-provider AI model status, latency benchmarks, free tier tracking, and instant fallback configurations." />
+    <meta name="twitter:image" content="/og-image.png" />
+    <!-- <meta name="twitter:site" content="@your_handle" /> -->
+
+    <!-- ─── Analytics (opt-in) ────────────────────────────────────────────────────
+         Intentionally left commented out. This app's whole pitch is that a reading is either
+         measured or explicitly unknown, and it asks the user to trust it with API keys — so it
+         should not quietly phone home on load. Nothing here runs until you uncomment it, and
+         that is a deliberate decision for you to make rather than one taken for you.
+
+         Uncomment ONE of the two blocks and fill in the id. Both are cookieless and store no
+         personal data, which is why they are the two offered.
+
+         Cloudflare Web Analytics — get the token from the Cloudflare dashboard:
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon='{"token": "YOUR_CLOUDFLARE_BEACON_TOKEN"}'></script>
+
+         Plausible — replace the domain with the one this is deployed on:
+    <script defer data-domain="your-domain.example"
+            src="https://plausible.io/js/script.js"></script> -->
+
     <!-- The app's two families, declared once. A <link> is preferred over a CSS @import because
          @import serialises the request behind the stylesheet; this way the font fetch starts
          immediately. tokens.css maps these to --font-sans / --font-mono. -->
@@ -14,6 +60,163 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   </head>
   <body>
+    <!-- ─── Static boot frame ────────────────────────────────────────────────────
+         Paints before any JavaScript runs, so the page is never blank: `<div id="root">` is empty
+         until React mounts, and mounting takes long enough to see a flash of empty canvas.
+
+         `BootScreen` removes this element on mount and replaces it with the live version — same
+         brand, same headline, same log lines, and now with real numbers as each startup step
+         resolves. Because both occupy the same boxes, the handover is invisible and reads as the
+         log simply starting to fill in.
+
+         The composition is also, deliberately, `public/og-image.png`: a shared link's preview and
+         this first frame are one image, so following the link is continuous. Regenerate that PNG
+         from this markup if you change the frame.
+
+         Styles are inline and minimal on purpose — an external stylesheet would not be loaded by
+         the time this needs to paint. -->
+    <div id="mp-boot-static" role="status" aria-label="ModelPulse AI is starting">
+      <style>
+        #mp-boot-static {
+          position: fixed; inset: 0; z-index: 900;
+          display: flex; align-items: center; justify-content: center;
+          padding: 24px; background: #0b0f19; color: #e8ebf2;
+          font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          font-variant-numeric: tabular-nums;
+        }
+        #mp-boot-static .frame {
+          width: 100%; max-width: 980px;
+          display: flex; flex-direction: column; gap: 16px;
+          padding: 20px 24px;
+          background: rgba(18,22,31,0.66);
+          border: 1px solid rgba(255,255,255,0.08);
+          border-radius: 14px;
+        }
+        #mp-boot-static .bar {
+          display: flex; align-items: center; gap: 12px;
+          padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        #mp-boot-static .mark {
+          width: 34px; height: 34px; border-radius: 24%;
+          border: 1px solid rgba(59,130,246,0.32); background: rgba(59,130,246,0.14);
+          color: #3b82f6; display: inline-flex; align-items: center; justify-content: center;
+        }
+        #mp-boot-static .word { font-size: 26px; font-weight: 700; letter-spacing: -0.025em; }
+        #mp-boot-static .word span { color: #6b7385; font-weight: 500; }
+        #mp-boot-static .meta {
+          margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+          font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+          font-size: 11px; color: #6b7385; text-transform: uppercase; letter-spacing: 0.1em;
+        }
+        #mp-boot-static .caret { width: 6px; height: 12px; background: #3b82f6; animation: mpbc 1.1s step-end infinite; }
+        #mp-boot-static .skip {
+          display: inline-flex; align-items: center; gap: 4px;
+          font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+          font-size: 11px; color: #4b5364;
+        }
+        #mp-boot-static .trace { height: 44px; margin: 4px 0 -8px; }
+        #mp-boot-static .trace svg { width: 100%; height: 100%; display: block; overflow: visible; }
+        #mp-boot-static .tb { fill: none; stroke: rgba(59,130,246,0.18); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+        #mp-boot-static .tl {
+          fill: none; stroke: #3b82f6; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round;
+          stroke-dasharray: 340 900; animation: mpbt 2.4s linear infinite;
+        }
+        @keyframes mpbt { from { stroke-dashoffset: 1240; } to { stroke-dashoffset: 0; } }
+        #mp-boot-static h1 { font-size: 54px; line-height: 1.06; font-weight: 800; letter-spacing: -0.038em; }
+        #mp-boot-static h1 em { font-style: normal; color: #7ba8ff; }
+        #mp-boot-static .sub {
+          margin-top: 8px; font-size: 17px; line-height: 1.5; color: #9ba3b4; max-width: 660px;
+        }
+        #mp-boot-static .log {
+          background: #0e1219; border: 1px solid rgba(255,255,255,0.08);
+          border-radius: 8px; overflow: hidden;
+        }
+        #mp-boot-static .lines { padding: 8px 14px; }
+        #mp-boot-static .line {
+          display: grid; grid-template-columns: 12px auto 1fr auto; align-items: baseline;
+          gap: 10px; padding: 3px 0;
+          font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
+        }
+        #mp-boot-static .g { text-align: center; color: #6b7385; font-weight: 700; animation: mpb 1.15s ease-in-out infinite; }
+        #mp-boot-static .l { color: #9ba3b4; }
+        #mp-boot-static .d { border-bottom: 1px dotted rgba(255,255,255,0.09); transform: translateY(-4px); }
+        #mp-boot-static .v { color: #4b5364; }
+        #mp-boot-static .prog { height: 2px; background: #0d0e11; }
+        #mp-boot-static .prog i { display: block; height: 100%; width: 0; background: #3b82f6; }
+        #mp-boot-static .foot {
+          padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.06);
+          display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+          font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+          font-size: 12px; color: #6b7385;
+        }
+        #mp-boot-static .promise { color: #9ba3b4; }
+        @keyframes mpb { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+        @keyframes mpbc { 0%,100% { opacity: 0.8; } 50% { opacity: 0.1; } }
+        @media (prefers-reduced-motion: reduce) {
+          #mp-boot-static .g { animation: none; opacity: 0.6; }
+          #mp-boot-static .caret { animation: none; }
+          #mp-boot-static .tl { animation: none; stroke-dasharray: none; stroke: rgba(59,130,246,0.45); }
+        }
+        @media (max-width: 860px) { #mp-boot-static h1 { font-size: 42px; } }
+        @media (max-width: 640px) {
+          #mp-boot-static { padding: 16px; align-items: flex-start; padding-top: 32px; }
+          #mp-boot-static .frame { padding: 16px; }
+          #mp-boot-static h1 { font-size: 31px; }
+          #mp-boot-static .line { grid-template-columns: 12px auto 1fr; font-size: 11px; }
+          #mp-boot-static .v { grid-column: 2 / -1; }
+          #mp-boot-static .foot { flex-direction: column; align-items: flex-start; gap: 4px; }
+        }
+      </style>
+
+      <div class="frame">
+        <div class="bar">
+          <!-- Same two paths as src/components/BrandMark.tsx: the live lane with its pulse peak,
+               then the dimmer standby lane the signal transfers onto. -->
+          <span class="mark" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 11.5h3.4l2.2-6.5 2.2 6.5H13" />
+              <path d="M13 11.5l4 6.5H22" stroke-opacity="0.38" />
+            </svg>
+          </span>
+          <span class="word">ModelPulse<span>·ai</span></span>
+          <span class="meta"><span>boot</span><span class="caret"></span></span>
+          <span class="skip">press any key to skip</span>
+        </div>
+
+        <!-- The brand mark's waveform, tiled. Same path the component draws; the lit dash walks
+             along it so the frame reads as an instrument already running. -->
+        <div class="trace" aria-hidden="true">
+          <svg viewBox="0 0 1000 48" preserveAspectRatio="none" focusable="false">
+            <path class="tb" d="M0 24 H40 L56 8 L72 40 L88 24 H125 H165 L181 8 L197 40 L213 24 H250 H290 L306 8 L322 40 L338 24 H375 H415 L431 8 L447 40 L463 24 H500 H540 L556 8 L572 40 L588 24 H625 H665 L681 8 L697 40 L713 24 H750 H790 L806 8 L822 40 L838 24 H875 H915 L931 8 L947 40 L963 24 H1000" />
+            <path class="tl" d="M0 24 H40 L56 8 L72 40 L88 24 H125 H165 L181 8 L197 40 L213 24 H250 H290 L306 8 L322 40 L338 24 H375 H415 L431 8 L447 40 L463 24 H500 H540 L556 8 L572 40 L588 24 H625 H665 L681 8 L697 40 L713 24 H750 H790 L806 8 L822 40 L838 24 H875 H915 L931 8 L947 40 L963 24 H1000" />
+          </svg>
+        </div>
+
+        <h1>Real-time AI model status &amp; <em>fallback router</em></h1>
+        <p class="sub">
+          Live multi-provider latency, free-tier terms and gateway health — measured from your
+          machine, never estimated.
+        </p>
+
+        <div class="log">
+          <div class="lines">
+            <div class="line"><span class="g">·</span><span class="l">restore measurements</span><span class="d"></span><span class="v">…</span></div>
+            <div class="line"><span class="g">·</span><span class="l">local service</span><span class="d"></span><span class="v">…</span></div>
+            <div class="line"><span class="g">·</span><span class="l">openrouter registry</span><span class="d"></span><span class="v">…</span></div>
+            <div class="line"><span class="g">·</span><span class="l">provider discovery</span><span class="d"></span><span class="v">…</span></div>
+            <div class="line"><span class="g">·</span><span class="l">status feeds</span><span class="d"></span><span class="v">…</span></div>
+            <div class="line"><span class="g">›</span><span class="l">telemetry sweep</span><span class="d"></span><span class="v">after boot · one gateway at a time</span></div>
+          </div>
+          <div class="prog"><i></i></div>
+        </div>
+
+        <div class="foot">
+          <span class="promise">measured or explicitly unknown — never estimated</span>
+          <span>modelpulse.ai</span>
+        </div>
+      </div>
+    </div>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

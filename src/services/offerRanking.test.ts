@@ -1,0 +1,192 @@
+import { describe, it, expect } from 'vitest';
+
+import { rankOffers, pricePerMillion, measuredRtt } from './offerRanking';
+import { makeModel, makeRttSamples } from '../test/makeModel';
+
+/**
+ * The rule under test, and the one the UI repeats:
+ *
+ *   An offer is ranked on measured RTT and published price. A dimension it does not carry is
+ *   charged at the neutral 0.5, **not** at the best value.
+ *
+ * The tempting implementation — treat a missing price as free and a missing round trip as
+ * instantly fast — hands every recommendation to the provider that publishes the least. These
+ * tests exist to stop that.
+ */
+
+const priced = (id: string, input: number, output: number, rtt?: number) =>
+  makeModel(
+    {
+      id,
+      shortName: id,
+      pricing: { freeTier: input === 0 && output === 0, freeTierDescription: 'test', inputPerMillion: input, outputPerMillion: output, priceSource: 'publisher' }
+    },
+    rtt === undefined ? {} : { latencyMs: rtt, probed: true, rttHistory: makeRttSamples([rtt]) }
+  );
+
+/** A discovered listing: the provider published an id and nothing else. */
+const undocumented = (id: string) => makeModel({ id, shortName: id, pricing: { freeTier: false, freeTierDescription: 'Not published by the provider', priceSource: 'publisher' } });
+
+describe('pricePerMillion — absent is not zero', () => {
+  it('reports null when the provider published no price at all', () => {
+    // The catalogue's `Not published` state. Treating it as 0 would make this the cheapest offer
+    // in every family it appears in.
+    expect(pricePerMillion(undocumented('a'))).toBeNull();
+  });
+
+  it('sums the published halves, and accepts a half-published price', () => {
+    expect(pricePerMillion(priced('a', 3, 15))).toBe(18);
+    expect(pricePerMillion(makeModel({ pricing: { freeTier: false, freeTierDescription: '', inputPerMillion: 2, priceSource: 'publisher' } }))).toBe(2);
+  });
+
+  it('treats a genuinely published zero as free', () => {
+    expect(pricePerMillion(priced('a', 0, 0))).toBe(0);
+  });
+});
+
+describe('measuredRtt — a failed probe is not a fast gateway', () => {
+  it('reports null when no round trip completed', () => {
+    expect(measuredRtt(makeModel({}, { probed: true, latencyMs: null }))).toBeNull();
+  });
+
+  it('reports the measured round trip', () => {
+    expect(measuredRtt(makeModel({}, { latencyMs: 143, probed: true }))).toBe(143);
+  });
+});
+
+describe('rankOffers — an unmeasured dimension cannot win', () => {
+  it('does not let a provider that publishes no price be the cheapest', () => {
+    // The silent offer is the trap: treating "no published price" as 0 would make it the winner.
+    const ranking = rankOffers([
+      priced('cheap', 1, 1),
+      priced('dear', 10, 10),
+      undocumented('silent')
+    ]);
+
+    expect(ranking.cheapest?.id).toBe('cheap');
+    // And the recommendation follows the same evidence, not the absence of it.
+    expect(ranking.recommended?.id).toBe('cheap');
+    expect(ranking.pricedCount).toBe(2);
+  });
+
+  it('does not let an unprobed gateway be the fastest', () => {
+    // Same trap on the other dimension: an unmeasured gateway is not an instant one.
+    const ranking = rankOffers([
+      makeModel({ id: 'quick' }, { latencyMs: 100, probed: true, rttHistory: makeRttSamples([100]) }),
+      makeModel({ id: 'slow' }, { latencyMs: 900, probed: true, rttHistory: makeRttSamples([900]) }),
+      makeModel({ id: 'unprobed' })
+    ]);
+
+    expect(ranking.fastest?.id).toBe('quick');
+    expect(ranking.measuredCount).toBe(2);
+  });
+
+  it('withholds the cheapest badge when only one offer published a price', () => {
+    // "Cheapest of one" is a statement about the catalogue's coverage, not a comparison.
+    const ranking = rankOffers([priced('only', 1, 1), undocumented('silent')]);
+    expect(ranking.cheapest).toBeNull();
+    expect(ranking.pricedCount).toBe(1);
+  });
+
+  it('withholds the fastest badge when only one offer has been measured', () => {
+    const ranking = rankOffers([
+      makeModel({ id: 'measured' }, { latencyMs: 400, probed: true, rttHistory: makeRttSamples([400]) }),
+      makeModel({ id: 'idle' })
+    ]);
+    expect(ranking.fastest).toBeNull();
+    expect(ranking.measuredCount).toBe(1);
+  });
+});
+
+describe('rankOffers — the composite', () => {
+  it('prefers the offer that is both cheaper and faster', () => {
+    const ranking = rankOffers([
+      priced('slow-expensive', 10, 10, 900),
+      priced('fast-cheap', 1, 1, 100)
+    ]);
+    expect(ranking.recommended?.id).toBe('fast-cheap');
+    expect(ranking.cheapest?.id).toBe('fast-cheap');
+    expect(ranking.fastest?.id).toBe('fast-cheap');
+  });
+
+  it('picks the balance, not the winner of either single dimension', () => {
+    // `mid` is second on both; the two extremes win one dimension each. A composite should prefer
+    // the offer with no bad dimension.
+    const ranking = rankOffers([
+      priced('cheap-slow', 1, 1, 1000),
+      priced('dear-fast', 100, 100, 100),
+      priced('mid', 50, 50, 500)
+    ]);
+    expect(ranking.recommended?.id).toBe('mid');
+  });
+
+  it('states its basis as the dimensions the pool could compare', () => {
+    const both = rankOffers([priced('a', 1, 1, 100), priced('b', 2, 2, 200)]);
+    expect(both.basis.sort()).toEqual(['price', 'rtt']);
+
+    // Before the first telemetry sweep no offer has a round trip, so price alone decides.
+    const priceOnly = rankOffers([priced('a', 1, 1), priced('b', 2, 2)]);
+    expect(priceOnly.basis).toEqual(['price']);
+    expect(priceOnly.recommended?.id).toBe('a');
+    expect(priceOnly.measuredCount).toBe(0);
+
+    const rttOnly = rankOffers([
+      makeModel({ id: 'a' }, { latencyMs: 900, probed: true }),
+      makeModel({ id: 'b' }, { latencyMs: 100, probed: true })
+    ]);
+    expect(rttOnly.basis).toEqual(['rtt']);
+    expect(rttOnly.recommended?.id).toBe('b');
+  });
+});
+
+describe('rankOffers — when nothing can be compared', () => {
+  it('declines to recommend rather than ordering arbitrarily', () => {
+    const ranking = rankOffers([undocumented('a'), undocumented('b')]);
+    expect(ranking.undecided).toBe(true);
+    expect(ranking.recommended).toBeNull();
+    expect(ranking.basis).toEqual([]);
+    expect(ranking.pricedCount).toBe(0);
+    expect(ranking.measuredCount).toBe(0);
+  });
+
+  it('still lists every offer, so the drawer can show all providers', () => {
+    const ranking = rankOffers([undocumented('a'), undocumented('b')]);
+    expect(ranking.scores).toHaveLength(2);
+    expect(ranking.scores.every((entry) => entry.score === null)).toBe(true);
+  });
+
+  it('returns an empty, undecided ranking for no offers', () => {
+    const ranking = rankOffers([]);
+    expect(ranking.undecided).toBe(true);
+    expect(ranking.scores).toEqual([]);
+  });
+});
+
+describe('rankOffers — ordering and determinism', () => {
+  it('orders offers best-first', () => {
+    const ranking = rankOffers([
+      priced('worst', 10, 10, 900),
+      priced('best', 1, 1, 100),
+      priced('middle', 5, 5, 500)
+    ]);
+    expect(ranking.scores.map((entry) => entry.model.id)).toEqual(['best', 'middle', 'worst']);
+  });
+
+  it('places unrankable offers after the ranked ones', () => {
+    const ranking = rankOffers([undocumented('silent'), priced('priced', 1, 1, 100)]);
+    expect(ranking.scores[0].model.id).toBe('priced');
+    expect(ranking.scores[1].model.id).toBe('silent');
+  });
+
+  it('is stable for equal offers regardless of input order', () => {
+    const a = priced('aaa', 1, 1, 100);
+    const b = priced('bbb', 1, 1, 100);
+    expect(rankOffers([a, b]).recommended?.id).toBe('aaa');
+    expect(rankOffers([b, a]).recommended?.id).toBe('aaa');
+  });
+
+  it('marks exactly one recommendation when anything is rankable', () => {
+    const ranking = rankOffers([priced('a', 1, 1, 100), priced('b', 2, 2, 200)]);
+    expect(ranking.scores.filter((entry) => entry.isRecommended)).toHaveLength(1);
+  });
+});

@@ -1,8 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { applyProviderProbes, applyInferenceSample } from './applyProbe';
+import {
+  applyProviderProbes,
+  applyInferenceSample,
+  appendRttSample,
+  RTT_SWEEP_HISTORY_LIMIT,
+  RTT_MANUAL_HISTORY_LIMIT
+} from './applyProbe';
 import type { ProviderProbe } from './providerStatusService';
-import { makeModel } from '../test/makeModel';
-import type { InferenceSample } from '../types/model';
+import { makeModel, makeRttSamples } from '../test/makeModel';
+import type { InferenceSample, RttSample } from '../types/model';
 
 const sample = (over: Partial<InferenceSample> = {}): InferenceSample => ({
   at: '2026-09-26T14:00:00.000Z',
@@ -24,14 +30,23 @@ const probe = (over: Partial<ProviderProbe> = {}): ProviderProbe => ({
   ...over
 });
 
+/** A gateway reading. `at` is explicit so nothing in these tests depends on the wall clock. */
+const rtt = (value: number, at: number, source: RttSample['source'] = 'sweep'): RttSample => ({
+  at,
+  value,
+  source
+});
+
+const AT = 1_700_000_000_000;
+
 describe('applyProviderProbes', () => {
-  it('records a real round trip as a sample', () => {
+  it('records a real round trip as a sweep sample carrying its timestamp', () => {
     const models = [makeModel({ id: 'a', providerId: 'groq' })];
 
-    const [updated] = applyProviderProbes(models, { groq: probe({ latencyMs: 180 }) }, 40);
+    const [updated] = applyProviderProbes(models, { groq: probe({ latencyMs: 180 }) }, AT);
 
     expect(updated.metrics.latencyMs).toBe(180);
-    expect(updated.metrics.rttHistory).toEqual([180]);
+    expect(updated.metrics.rttHistory).toEqual([{ at: AT, value: 180, source: 'sweep' }]);
     expect(updated.metrics.probed).toBe(true);
     expect(updated.status).toBe('operational');
     expect(updated.metrics.statusVerified).toBe(true);
@@ -45,7 +60,7 @@ describe('applyProviderProbes', () => {
     const [updated] = applyProviderProbes(
       models,
       { groq: probe({ latencyMs: null, status: 'degraded', httpCode: null, statusVerified: false }) },
-      40
+      AT
     );
 
     expect(updated.metrics.rttHistory).toEqual([]);
@@ -54,21 +69,29 @@ describe('applyProviderProbes', () => {
   });
 
   it('preserves real history across a failed probe', () => {
-    const models = [makeModel({ id: 'a', providerId: 'groq' }, { latencyMs: 150, rttHistory: [140, 150], probed: true })];
+    const history = makeRttSamples([140, 150]);
+    const models = [
+      makeModel({ id: 'a', providerId: 'groq' }, { latencyMs: 150, rttHistory: history, probed: true })
+    ];
 
-    const [updated] = applyProviderProbes(models, { groq: probe({ latencyMs: null }) }, 40);
+    const [updated] = applyProviderProbes(models, { groq: probe({ latencyMs: null }) }, AT);
 
     // The two real samples survive; only the current reading becomes unknown.
-    expect(updated.metrics.rttHistory).toEqual([140, 150]);
+    expect(updated.metrics.rttHistory).toBe(history);
     expect(updated.metrics.latencyMs).toBeNull();
   });
 
-  it('caps the history at the supplied limit', () => {
-    const models = [makeModel({ id: 'a', providerId: 'groq' }, { rttHistory: [1, 2, 3] })];
+  it('caps the sweep series at its own limit', () => {
+    const full = makeRttSamples(Array.from({ length: RTT_SWEEP_HISTORY_LIMIT }, (_, i) => i + 1));
+    const models = [
+      makeModel({ id: 'a', providerId: 'groq' }, { rttHistory: full, probed: true })
+    ];
 
-    const [updated] = applyProviderProbes(models, { groq: probe({ latencyMs: 4 }) }, 3);
+    const [updated] = applyProviderProbes(models, { groq: probe({ latencyMs: 999 }) }, AT + 10_000_000);
 
-    expect(updated.metrics.rttHistory).toEqual([2, 3, 4]);
+    expect(updated.metrics.rttHistory).toHaveLength(RTT_SWEEP_HISTORY_LIMIT);
+    expect(updated.metrics.rttHistory[0].value).toBe(2);
+    expect(updated.metrics.rttHistory.at(-1)?.value).toBe(999);
   });
 
   it('leaves models of other providers untouched', () => {
@@ -77,7 +100,7 @@ describe('applyProviderProbes', () => {
       makeModel({ id: 'openai-model', providerId: 'openai' })
     ];
 
-    const updated = applyProviderProbes(models, { groq: probe() }, 40);
+    const updated = applyProviderProbes(models, { groq: probe() }, AT);
 
     expect(updated[1]).toBe(models[1]);
     expect(updated[1].metrics.probed).toBe(false);
@@ -91,16 +114,16 @@ describe('applyProviderProbes', () => {
       makeModel({ id: 'b', providerId: 'groq' })
     ];
 
-    const updated = applyProviderProbes(models, { groq: probe({ latencyMs: 210 }) }, 40);
+    const updated = applyProviderProbes(models, { groq: probe({ latencyMs: 210 }) }, AT);
 
-    expect(updated[0].metrics.rttHistory).toEqual([210]);
-    expect(updated[1].metrics.rttHistory).toEqual([210]);
+    expect(updated[0].metrics.rttHistory).toEqual([{ at: AT, value: 210, source: 'sweep' }]);
+    expect(updated[1].metrics.rttHistory).toEqual([{ at: AT, value: 210, source: 'sweep' }]);
   });
 
   it('never writes TTFT or throughput from a reachability probe', () => {
     const models = [makeModel({ id: 'a', providerId: 'groq' })];
 
-    const [updated] = applyProviderProbes(models, { groq: probe() }, 40);
+    const [updated] = applyProviderProbes(models, { groq: probe() }, AT);
 
     expect(updated.metrics.ttftMs).toBeNull();
     expect(updated.metrics.tokensPerSec).toBeNull();
@@ -108,8 +131,71 @@ describe('applyProviderProbes', () => {
 
   it('leaves models alone when their provider was not probed', () => {
     const models = [makeModel({ id: 'a', providerId: 'groq' })];
-    const updated = applyProviderProbes(models, {}, 40);
+    const updated = applyProviderProbes(models, {}, AT);
     expect(updated[0]).toBe(models[0]);
+  });
+
+  it('is pure in time: the same probe at the same instant produces the same series', () => {
+    // StrictMode invokes a state updater twice. A `Date.now()` inside this function would give the
+    // same probe two different positions in the series across those two invocations.
+    const models = [makeModel({ id: 'a', providerId: 'groq' })];
+    const first = applyProviderProbes(models, { groq: probe({ latencyMs: 120 }) }, AT);
+    const second = applyProviderProbes(models, { groq: probe({ latencyMs: 120 }) }, AT);
+    expect(first[0].metrics.rttHistory).toEqual(second[0].metrics.rttHistory);
+  });
+});
+
+/**
+ * The per-instrument budget.
+ *
+ * This is the fix for a real defect: the series used to be one 40-slot array, so forty rapid
+ * clicks on Ping evicted the whole ~8.8 minutes of sweep history — and because the chart drew both
+ * as one series, the result looked like ordinary traffic rather than like the sweep data having
+ * been overwritten.
+ */
+describe('appendRttSample', () => {
+  it('keeps the series ordered by time however the instruments interleave', () => {
+    // Sorted rather than appended: a ping that lands mid-sweep belongs in the middle of the
+    // series, not at the end, or the chart draws a shape that never happened.
+    let history: RttSample[] = [];
+    history = appendRttSample(history, rtt(100, 3000, 'sweep'));
+    history = appendRttSample(history, rtt(200, 1000, 'manual'));
+    history = appendRttSample(history, rtt(300, 2000, 'sweep'));
+
+    expect(history.map((entry) => entry.at)).toEqual([1000, 2000, 3000]);
+    expect(history.map((entry) => entry.value)).toEqual([200, 300, 100]);
+  });
+
+  it('never lets a manual ping evict a sweep sample', () => {
+    const sweep = makeRttSamples(Array.from({ length: RTT_SWEEP_HISTORY_LIMIT }, () => 200));
+    let history = sweep;
+    for (let index = 0; index < RTT_MANUAL_HISTORY_LIMIT * 3; index += 1) {
+      history = appendRttSample(history, rtt(50 + index, AT + index * 200, 'manual'));
+    }
+
+    expect(history.filter((entry) => entry.source === 'sweep')).toHaveLength(RTT_SWEEP_HISTORY_LIMIT);
+    expect(history.filter((entry) => entry.source === 'manual')).toHaveLength(RTT_MANUAL_HISTORY_LIMIT);
+  });
+
+  it('never lets a sweep evict a manual ping either', () => {
+    // The budget is per source, not "manual is always evicted first" — the rule is symmetric so
+    // neither instrument can be starved by the other.
+    let history: RttSample[] = [];
+    for (let index = 0; index < RTT_MANUAL_HISTORY_LIMIT; index += 1) {
+      history = appendRttSample(history, rtt(50, AT + index, 'manual'));
+    }
+    for (let index = 0; index < RTT_SWEEP_HISTORY_LIMIT * 2; index += 1) {
+      history = appendRttSample(history, rtt(200, AT + 1_000_000 + index * 13_250, 'sweep'));
+    }
+
+    expect(history.filter((entry) => entry.source === 'manual')).toHaveLength(RTT_MANUAL_HISTORY_LIMIT);
+    expect(history.filter((entry) => entry.source === 'sweep')).toHaveLength(RTT_SWEEP_HISTORY_LIMIT);
+  });
+
+  it('does not mutate the array it was given', () => {
+    const history = makeRttSamples([100, 200]);
+    appendRttSample(history, rtt(300, AT + 999_999));
+    expect(history).toHaveLength(2);
   });
 });
 

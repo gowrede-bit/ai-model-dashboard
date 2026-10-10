@@ -14,19 +14,121 @@ import type { CatalogueLedger } from '../types/catalogue';
 
 export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   "scope": "hand-curated catalogue (src/data/modelsData.ts) — registry-sourced models are not tracked",
-  "generatedAt": "2026-10-07T15:30:19.712Z",
-  "sourceFileMtime": "2026-10-06T14:49:21.453Z",
+  "generatedAt": "2026-10-10T07:19:56.501Z",
+  "sourceFileMtime": "2026-10-09T13:26:59.486Z",
   "counts": {
-    "entries": 41,
-    "added": 35,
-    "removed": 6,
+    "entries": 52,
+    "added": 36,
+    "removed": 12,
     "net": 29,
     "byKind": {
-      "removed": 6,
-      "added": 35
+      "removed": 12,
+      "added": 36,
+      "spec-changed": 4
     }
   },
   "entries": [
+    {
+      "at": "2026-10-09T13:26:59.486Z",
+      "kind": "removed",
+      "modelId": "gemini-1.5-pro-free",
+      "name": "Google Gemini 1.5 Pro (2M Context)",
+      "providerId": "google",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-09T13:26:59.486Z",
+      "kind": "removed",
+      "modelId": "gemini-2.0-flash-free",
+      "name": "Google Gemini 2.0 Flash (Free Tier)",
+      "providerId": "google",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-09T13:26:59.486Z",
+      "kind": "removed",
+      "modelId": "gemini-2.0-flash-thinking",
+      "name": "Google Gemini 2.0 Flash Thinking (Free Tier)",
+      "providerId": "google",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-09T13:26:59.486Z",
+      "kind": "added",
+      "modelId": "gemini-2.5-flash",
+      "name": "Google Gemini 2.5 Flash",
+      "providerId": "google",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-09T13:26:59.486Z",
+      "kind": "spec-changed",
+      "modelId": "groq-deepseek-r1-70b",
+      "name": "Groq: DeepSeek-R1 Distill Llama 70B",
+      "providerId": "groq",
+      "evidence": "observed",
+      "fields": [
+        "freeTierType"
+      ]
+    },
+    {
+      "at": "2026-10-09T13:26:59.486Z",
+      "kind": "spec-changed",
+      "modelId": "groq-llama-3.3-70b",
+      "name": "Groq: Meta Llama 3.3 70B Versatile",
+      "providerId": "groq",
+      "evidence": "observed",
+      "fields": [
+        "contextWindow",
+        "freeTierType"
+      ]
+    },
+    {
+      "at": "2026-10-09T13:26:59.486Z",
+      "kind": "spec-changed",
+      "modelId": "llama-3.3-70b-nim",
+      "name": "NVIDIA NIM: Meta Llama 3.3 70B Instruct",
+      "providerId": "nvidia_nim",
+      "evidence": "observed",
+      "fields": [
+        "contextWindow"
+      ]
+    },
+    {
+      "at": "2026-10-09T13:26:59.486Z",
+      "kind": "spec-changed",
+      "modelId": "minimax-m3",
+      "name": "MiniMax M3 (Abab 6.5s Series)",
+      "providerId": "minimax",
+      "evidence": "observed",
+      "fields": [
+        "contextWindow"
+      ]
+    },
+    {
+      "at": "2026-10-09T13:26:59.486Z",
+      "kind": "removed",
+      "modelId": "openrouter-deepseek-r1-free",
+      "name": "OpenRouter: DeepSeek-R1 (Free Tier)",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-09T13:26:59.486Z",
+      "kind": "removed",
+      "modelId": "openrouter-llama-3.3-70b-free",
+      "name": "OpenRouter: Meta Llama 3.3 70B (Free Tier)",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-09T13:26:59.486Z",
+      "kind": "removed",
+      "modelId": "openrouter-qwen-coder-free",
+      "name": "OpenRouter: Qwen 2.5 Coder 32B (Free Tier)",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
     {
       "at": "2026-10-06T14:49:21.453Z",
       "kind": "removed",

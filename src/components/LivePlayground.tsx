@@ -6,16 +6,18 @@ import {
   Zap, 
   AlertOctagon, 
   Trash2,
-  Terminal
+  Terminal,
+  Key
 } from 'lucide-react';
 import type { AIModel, PlaygroundExecution } from '../types/model';
-import { runPlaygroundExecution } from '../services/apiProber';
+import { runPlaygroundExecution, getUserApiKeys, servingProviderId } from '../services/apiProber';
 import { MetricValue } from './MetricValue';
 import { throughputOf, ttftOf } from '../services/metricSelectors';
 
 interface LivePlaygroundProps {
   models: AIModel[];
   onOpenModelDetail: (modelId: string) => void;
+  onOpenApiKeys: () => void;
 }
 
 const PRESET_PROMPTS = [
@@ -35,7 +37,8 @@ const PRESET_PROMPTS = [
 
 export const LivePlayground: React.FC<LivePlaygroundProps> = ({
   models,
-  onOpenModelDetail
+  onOpenModelDetail,
+  onOpenApiKeys
 }) => {
   // Default selected models: Qwen 2.5 Coder, NVIDIA NIM Llama 3.3, Groq DeepSeek-R1, Gemini 2.0 Flash
   const [selectedModelIds, setSelectedModelIds] = useState<string[]>([
@@ -62,20 +65,27 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
   const handleRunAll = async () => {
     setIsRunning(true);
 
-    // Initialize state for each model
+    // Decide up front which tiles can actually run. A provider with no key is marked `blocked`
+    // here rather than flashing "running" and then resolving to nothing — and
+    // `runPlaygroundExecution` refuses the same way, so the two cannot disagree.
+    const keys = getUserApiKeys();
+
     const initialExecs: Record<string, PlaygroundExecution> = {};
     selectedModelIds.forEach((id) => {
+      const model = models.find((m) => m.id === id);
+      const hasKey = !!model && (keys[servingProviderId(model)] ?? '').trim() !== '';
       initialExecs[id] = {
         modelId: id,
-        status: 'running',
+        status: hasKey ? 'running' : 'blocked',
         response: '',
         ttftMs: 0,
         totalTimeMs: 0,
         tokensPerSec: 0,
         tokenCount: 0,
         cost: 0,
-        // Resolved on the first streamed chunk, once we know whether a key was used
-        simulated: false
+        errorMessage: hasKey
+          ? undefined
+          : `No API key configured for ${model?.providerName ?? 'this provider'}. Add one under API Keys to execute live inference.`
       };
     });
     setExecutions(initialExecs);
@@ -84,6 +94,8 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
     const promises = selectedModelIds.map(async (id) => {
       const model = models.find((m) => m.id === id);
       if (!model) return;
+      // Nothing to call; the tile already explains why.
+      if (initialExecs[id]?.status === 'blocked') return;
 
       const result = await runPlaygroundExecution(
         model,
@@ -127,8 +139,8 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
       </div>
       <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)', marginBottom: 'var(--space-4)' }}>
         Run the same prompt side-by-side to compare measured time-to-first-token, streaming throughput and cost.
-        Real measurements require an API key for each provider — add them under <em>API Keys</em>. Without a key the
-        playground streams a local sample and labels the result as simulated.
+        Every tile is a real call to the provider and needs an API key for that provider — add them under{' '}
+        <em>API Keys</em>. Without a key the tile reports the block; the playground never fabricates a response.
       </p>
 
       {/* Prompt + actions */}
@@ -276,23 +288,29 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
                 <div>
                   <div style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>TTFT</div>
                   <div className="mp-metric__value" style={{ fontSize: 'var(--fs-sm)' }}>
-                    {exec && !exec.simulated && exec.ttftMs
-                      ? <span>{exec.ttftMs}ms</span>
+                    {exec
+                      ? (exec.status === 'completed' || exec.status === 'running') && exec.ttftMs
+                        ? <span>{exec.ttftMs}ms</span>
+                        : <span style={{ color: 'var(--text-tertiary)' }}>—</span>
                       : <MetricValue metric={ttftOf(model)} unit="ms" />}
                   </div>
                 </div>
                 <div>
                   <div style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Throughput</div>
-                  <div className="mp-metric__value mp-metric__value--ok" style={{ fontSize: 'var(--fs-sm)' }}>
-                    {exec && !exec.simulated && exec.tokensPerSec
-                      ? <span>{exec.tokensPerSec} t/s</span>
+                  <div className={exec ? 'mp-metric__value' : 'mp-metric__value mp-metric__value--ok'} style={{ fontSize: 'var(--fs-sm)' }}>
+                    {exec
+                      ? (exec.status === 'completed' || exec.status === 'running') && exec.tokensPerSec
+                        ? <span>{exec.tokensPerSec} t/s</span>
+                        : <span style={{ color: 'var(--text-tertiary)' }}>—</span>
                       : <MetricValue metric={throughputOf(model)} unit=" t/s" />}
                   </div>
                 </div>
                 <div>
                   <div style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Cost</div>
                   <div className="mp-metric__value" style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-link)' }}>
-                    {exec && !exec.simulated ? `$${(exec.cost ?? 0).toFixed(4)}` : '—'}
+                    {exec && (exec.status === 'completed' || exec.status === 'running')
+                      ? `$${(exec.cost ?? 0).toFixed(4)}`
+                      : '—'}
                   </div>
                 </div>
               </div>
@@ -302,20 +320,25 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
                 {exec?.status === 'running' && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: 'var(--accent-blue)', marginBottom: 'var(--space-3)', fontSize: 'var(--fs-xs)' }}>
                     <Zap size={12} />
-                    <span>
-                      {exec.simulated
-                        ? 'Streaming locally generated sample text…'
-                        : `Streaming response tokens (${exec.tokensPerSec} t/s)…`}
-                    </span>
+                    <span>Streaming response tokens ({exec.tokensPerSec} t/s)…</span>
                   </div>
                 )}
 
-                {exec?.simulated && (
+                {exec?.status === 'blocked' && (
                   <div className="mp-callout mp-callout--warn" style={{ marginBottom: 'var(--space-3)' }}>
-                    <span className="mp-callout__icon"><Zap size={12} /></span>
+                    <span className="mp-callout__icon"><Key size={14} /></span>
                     <div>
-                      <strong>Simulated output.</strong> No API key is configured for {model.providerName}, so this text was
-                      generated locally. The timings shown describe this playback, not the model.
+                      <strong>Requires an API key to execute inference.</strong>
+                      <div style={{ marginTop: 'var(--space-1)' }}>{exec.errorMessage}</div>
+                      <button
+                        type="button"
+                        onClick={onOpenApiKeys}
+                        className="mp-btn mp-btn--sm"
+                        style={{ marginTop: 'var(--space-2)' }}
+                      >
+                        <Key size={12} />
+                        Add API key
+                      </button>
                     </div>
                   </div>
                 )}
@@ -353,7 +376,7 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
                   >
                     <Terminal size={20} style={{ opacity: 0.5 }} />
                     <span>Ready for prompt execution.</span>
-                    <span>Click <strong>Run All Models</strong> to stream tokens.</span>
+                    <span>Live runs need an API key for this provider — add one under <strong>API Keys</strong>.</span>
                   </div>
                 )}
               </div>
@@ -371,7 +394,11 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
                 }}
               >
                 <span style={{ color: 'var(--text-tertiary)' }}>
-                  {exec?.tokenCount ? `${exec.tokenCount} tokens generated` : 'Standby'}
+                  {exec?.status === 'blocked'
+                    ? 'Blocked — no key'
+                    : exec?.tokenCount
+                      ? `${exec.tokenCount} tokens generated`
+                      : 'Standby'}
                 </span>
                 <button
                   type="button"

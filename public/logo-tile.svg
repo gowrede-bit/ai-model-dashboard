@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="ModelPulse AI">
+  <!-- ModelPulse AI — tiled mark, for app icons, avatars and anything that needs a solid tile.
+       Sized square so it survives being rounded by the platform: the mark is inset 25% so an
+       iOS/Android squircle mask never crops the pulse peak.
+
+       Same two paths as src/components/BrandMark.tsx: live lane with its pulse peak, then the
+       dimmer standby lane the signal transfers onto. -->
+  <rect width="512" height="512" fill="#0B0F19" />
+  <g transform="translate(96 96) scale(13.3333)">
+    <g fill="none" stroke="#5C97FF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 11.5h3.4l2.2-6.5 2.2 6.5H13" />
+      <path d="M13 11.5l4 6.5H22" stroke-opacity="0.38" />
+    </g>
+  </g>
+</svg>

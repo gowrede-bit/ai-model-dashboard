@@ -147,7 +147,11 @@ function toDiscoveredModel(
     metrics: emptyMetrics(),
     pricing: {
       freeTier: false,
-      freeTierDescription: 'Not published by the provider'
+      freeTierDescription: 'Not published by the provider',
+      // The provider's own endpoint is the source of record here, and it publishes no price.
+      // `priceLabel` short-circuits to "Not published" before consulting this, so the value
+      // only matters for the case where a price is later added from the same source.
+      priceSource: 'publisher'
     },
     rateLimits: {},
     bestFor: [],

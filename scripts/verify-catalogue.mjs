@@ -2,7 +2,8 @@
 /**
  * Catalogue verifier — is every value the site publishes still true?
  *
- * Run:  node --experimental-strip-types scripts/verify-catalogue.mjs [--json] [--quiet]
+ * Run:  node --experimental-strip-types scripts/verify-catalogue.mjs [--json] [--quiet] [--record]
+ *       node --experimental-strip-types scripts/verify-catalogue.mjs --self-test   (offline)
  *
  * WHY THIS EXISTS
  * The catalogue is 29 hand-curated model entries across 18 providers. On 2026-10-06 a human
@@ -27,6 +28,28 @@
  * prose or hand-transcribed figure have no machine-readable source. They are listed under "not
  * machine-checkable" with a count. Filling those gaps needs cited `reference` values
  * (ROADMAP.md §4.5), not a regex.
+ *
+ * TWO TIERS, AND WHY THEY ARE NOT THE SAME KIND OF CHECK
+ * Tier 1 — the CLAIM audit above: 29 curated entries against independent sources. A claim was
+ * written down by hand, so it can be wrong, and a second authority can settle it.
+ *
+ * Tier 2 — the REGISTRY audit: every listing the registry publishes (~458), checked for
+ * SELF-CONTRADICTION. This is not the same thing, and the difference matters:
+ *
+ *   - Nothing in the registry is a claim. It is a reading. There is no hand-typed assertion to
+ *     audit, and for price there is no second authority — OpenRouter IS the authority on
+ *     OpenRouter's price. Comparing the registry to itself would report "458 of 458 correct"
+ *     every day and prove nothing, which is the same failure as rendering an unmeasured number
+ *     as a measured one.
+ *   - So tier 2 checks only what needs no second source: a listing that contradicts ITSELF, or
+ *     contradicts a rule that cannot be otherwise (a per-token price below zero, a maximum
+ *     output larger than the context window that contains it, an expiry date in the past).
+ *   - A tier-2 pass therefore means "internally consistent". It does NOT mean "correct", and
+ *     the report says so in those words. Do not let the two tiers' counts be added together.
+ *
+ * Tier 2 exists because tier 1 cannot see the registry's own defects, and one of them reaches
+ * the UI: four router listings publish `pricing.prompt = "-1"` as a sentinel, which
+ * `apiProber.ts` multiplies by 1e6 and renders as -$1,000,000/1M.
  *
  * WHY AN ENDPOINT IS NOT A LINK
  * `endpointUrl` is an API, not a page. An unauthenticated GET returning 401/403/405 is the
@@ -235,7 +258,7 @@ async function loadRegistry() {
     const res = await withTimeout((signal) =>
       fetch('https://openrouter.ai/api/v1/models', { signal, headers: { 'user-agent': UA } })
     );
-    if (!res.ok) return { ok: false, reason: `http ${res.status}`, byKey: new Map(), count: 0 };
+    if (!res.ok) return { ok: false, reason: `http ${res.status}`, byKey: new Map(), count: 0, list: [] };
     const body = await res.json();
     const list = Array.isArray(body?.data) ? body.data : [];
     const byKey = new Map();
@@ -245,9 +268,11 @@ async function loadRegistry() {
       if (!byKey.has(key)) byKey.set(key, []);
       byKey.get(key).push(entry);
     }
-    return { ok: true, byKey, count: list.length };
+    // `list` is kept alongside `byKey` because tier 2 audits every listing as published, not only
+    // the ones a curated entry happened to match.
+    return { ok: true, byKey, count: list.length, list };
   } catch (err) {
-    return { ok: false, reason: err?.name === 'AbortError' ? 'timeout' : 'unreachable', byKey: new Map(), count: 0 };
+    return { ok: false, reason: err?.name === 'AbortError' ? 'timeout' : 'unreachable', byKey: new Map(), count: 0, list: [] };
   }
 }
 
@@ -402,6 +427,291 @@ async function verifyModel(model, registry) {
 }
 
 // ---------------------------------------------------------------------------
+// tier 2 — the registry audit: self-contradiction only, no second source
+// ---------------------------------------------------------------------------
+
+/** `created` is unix seconds; the rest of the registry dates are ISO days. */
+const isoDay = (unixSeconds) => new Date(unixSeconds * 1000).toISOString().slice(0, 10);
+
+/**
+ * Each check returns:
+ *   undefined  not applicable — nothing was examined, so it is neither a pass nor a failure.
+ *   null       examined and consistent.
+ *   {observed, note}  examined and self-contradictory.
+ *
+ * The three-way return is the whole point. A listing that publishes no `hugging_face_id` has not
+ * passed an HF check — it has not been checked, and `examined` must not count it.
+ */
+function registryChecks(today, now) {
+  const sameSet = (a, b) => a.size === b.size && [...a].every((v) => b.has(v));
+  const asSet = (x) => new Set(String(x).split('+').filter(Boolean));
+
+  return [
+    {
+      id: 'registry.idShape',
+      label: 'id is vendor/model',
+      run: (e) => {
+        const parts = String(e.id ?? '').split('/');
+        return parts.length === 2 && parts[0] && parts[1]
+          ? null
+          : { observed: String(e.id), note: 'id is not in vendor/model form' };
+      }
+    },
+    {
+      id: 'registry.contextPositive',
+      label: 'context window is a positive integer',
+      run: (e) => {
+        const c = e.context_length;
+        if (c === null || c === undefined) return { observed: 'absent', note: 'no context window published' };
+        return Number.isInteger(c) && c > 0
+          ? null
+          : { observed: String(c), note: 'context window is not a positive integer' };
+      }
+    },
+    {
+      id: 'registry.maxOutputWithinContext',
+      label: 'maximum output fits inside the context window',
+      run: (e) => {
+        const mc = e.top_provider?.max_completion_tokens;
+        const c = e.context_length;
+        if (!Number.isFinite(mc) || !Number.isFinite(c)) return undefined;
+        return mc <= c
+          ? null
+          : { observed: `${mc} > ${c}`, note: 'a model cannot emit more tokens than its window holds' };
+      }
+    },
+    {
+      id: 'registry.priceNotNegative',
+      label: 'per-token price is not negative',
+      run: (e) => {
+        const pairs = [['prompt', e.pricing?.prompt], ['completion', e.pricing?.completion]]
+          .filter(([, v]) => v !== null && v !== undefined && v !== '');
+        if (pairs.length === 0) return undefined;
+        const bad = pairs.filter(([, v]) => Number(v) < 0);
+        return bad.length === 0
+          ? null
+          : {
+              observed: bad.map(([k, v]) => `${k}=${v}`).join(', '),
+              note: 'a negative per-token price is a sentinel, not a price — these are router '
+                + 'listings with no single rate. The app treats it as unpublished; the registry '
+                + 'still publishes a figure no reader can use'
+            };
+      }
+    },
+    {
+      id: 'registry.expiryNotPast',
+      label: 'listing is not expired',
+      run: (e) => {
+        if (!e.expiration_date) return undefined;
+        return e.expiration_date >= today
+          ? null
+          : { observed: e.expiration_date, note: 'expired but still listed' };
+      }
+    },
+    {
+      id: 'registry.expiryAfterRelease',
+      label: 'expiry does not precede release',
+      run: (e) => {
+        if (!e.expiration_date || !e.created) return undefined;
+        const released = isoDay(e.created);
+        return e.expiration_date >= released
+          ? null
+          : { observed: `${e.expiration_date} < ${released}`, note: 'expires before it was released' };
+      }
+    },
+    {
+      id: 'registry.releaseNotFuture',
+      label: 'release date is not in the future',
+      run: (e) => {
+        if (!e.created) return undefined;
+        return e.created * 1000 <= now
+          ? null
+          : { observed: isoDay(e.created), note: 'release date is in the future' };
+      }
+    },
+    {
+      id: 'registry.knowledgeCutoffNotFuture',
+      label: 'knowledge cutoff is not in the future',
+      run: (e) => {
+        if (!e.knowledge_cutoff) return undefined;
+        return e.knowledge_cutoff <= today
+          ? null
+          : { observed: e.knowledge_cutoff, note: 'knowledge cutoff is in the future' };
+      }
+    },
+    {
+      id: 'registry.modalityMatchesModalities',
+      label: 'modality agrees with input/output modalities',
+      run: (e) => {
+        const a = e.architecture ?? {};
+        const { modality, input_modalities: ins, output_modalities: outs } = a;
+        if (!modality || !ins?.length || !outs?.length) return undefined;
+        const parts = String(modality).split('->');
+        if (parts.length !== 2) {
+          return { observed: String(modality), note: 'modality is not in "inputs->outputs" form' };
+        }
+        // Order is presentation, not meaning: the registry writes "text+image" while
+        // input_modalities lists ["image","text"]. Compared as sets, or this is 128 false alarms.
+        return sameSet(asSet(parts[0]), new Set(ins)) && sameSet(asSet(parts[1]), new Set(outs))
+          ? null
+          : {
+              observed: `${modality} vs ${ins.join('+')}->${outs.join('+')}`,
+              note: 'modality disagrees with the modality arrays beside it'
+            };
+      }
+    },
+    {
+      id: 'registry.huggingFaceIdShape',
+      label: 'Hugging Face id is owner/name',
+      run: (e) => {
+        if (!e.hugging_face_id) return undefined;
+        const parts = String(e.hugging_face_id).split('/');
+        return parts.length === 2 && parts[0] && parts[1]
+          ? null
+          : { observed: String(e.hugging_face_id), note: 'Hugging Face id is not owner/name' };
+      }
+    },
+    {
+      id: 'registry.reasoningFlagHasParameter',
+      label: 'declared reasoning is exposed as a parameter',
+      run: (e) => {
+        if (!e.reasoning) return undefined;
+        const params = e.supported_parameters;
+        if (!Array.isArray(params) || params.length === 0) return undefined;
+        return params.includes('reasoning')
+          ? null
+          : {
+              observed: JSON.stringify(e.reasoning),
+              note: 'listing declares reasoning but exposes no reasoning parameter'
+            };
+      }
+    }
+  ];
+}
+
+/**
+ * Examine every listing the registry publishes, for self-contradiction only.
+ *
+ * Deliberately reports `examined` per check rather than one verdict per listing: "this listing
+ * passed 11 checks" and "this listing is correct" are different sentences, and the report must
+ * not be able to imply the second.
+ */
+function auditRegistry(list, ranAt) {
+  const now = Date.parse(ranAt);
+  const today = ranAt.slice(0, 10);
+  const checks = registryChecks(today, now);
+
+  const stats = new Map(checks.map((c) => [c.id, { id: c.id, label: c.label, examined: 0, violations: 0 }]));
+  const violations = [];
+  const seen = new Set();
+  const duplicateIds = [];
+
+  for (const e of list) {
+    if (seen.has(e.id)) duplicateIds.push(String(e.id));
+    seen.add(e.id);
+  }
+
+  for (const entry of list) {
+    for (const check of checks) {
+      const result = check.run(entry);
+      if (result === undefined) continue;      // not applicable — not examined
+      const stat = stats.get(check.id);
+      stat.examined++;
+      if (result === null) continue;
+      stat.violations++;
+      violations.push({ id: entry.id, check: check.id, observed: result.observed, note: result.note });
+    }
+  }
+
+  return {
+    listings: list.length,
+    uniqueIds: seen.size,
+    duplicateIds,
+    checks: [...stats.values()],
+    violations,
+    violatedListings: new Set(violations.map((v) => v.id)).size
+  };
+}
+
+/**
+ * Prove the tier-2 checks are not vacuous.
+ *
+ * A check that never fires looks exactly like a check that passes, and this whole script exists
+ * because "nothing caught it, because nothing checked". So each check is fed an entry that
+ * violates it and must fire, plus one clean entry that must fire nothing. Keyless, offline,
+ * no network — it tests the rules, not the world.
+ */
+function selfTest() {
+  const released = Date.parse('2026-01-01T00:00:00Z') / 1000;
+  const clean = {
+    id: 'vendor/model',
+    created: released,
+    context_length: 1000,
+    pricing: { prompt: '0.000001', completion: '0.000002' },
+    top_provider: { max_completion_tokens: 500 },
+    architecture: { modality: 'text+image->text', input_modalities: ['text', 'image'], output_modalities: ['text'] },
+    hugging_face_id: 'org/name',
+    supported_parameters: ['reasoning'],
+    reasoning: { mandatory: false },
+    knowledge_cutoff: '2024-01-01',
+    expiration_date: '2099-01-01'
+  };
+  const mutate = (over) => ({ ...clean, ...over });
+
+  const cases = [
+    ['registry.idShape', mutate({ id: 'noslash' })],
+    ['registry.contextPositive', mutate({ context_length: 0 })],
+    ['registry.maxOutputWithinContext', mutate({ top_provider: { max_completion_tokens: 2000 } })],
+    ['registry.priceNotNegative', mutate({ pricing: { prompt: '-1', completion: '-1' } })],
+    ['registry.expiryNotPast', mutate({ expiration_date: '2000-01-01' })],
+    ['registry.expiryAfterRelease', mutate({ expiration_date: '2025-01-01' })],
+    ['registry.releaseNotFuture', mutate({ created: Date.now() / 1000 + 315360000 })],
+    ['registry.knowledgeCutoffNotFuture', mutate({ knowledge_cutoff: '2099-01-01' })],
+    ['registry.modalityMatchesModalities', mutate({
+      architecture: { modality: 'text->text', input_modalities: ['image'], output_modalities: ['text'] }
+    })],
+    ['registry.huggingFaceIdShape', mutate({ hugging_face_id: 'noslash' })],
+    ['registry.reasoningFlagHasParameter', mutate({ supported_parameters: ['tools'] })]
+  ];
+
+  const ranAt = new Date().toISOString();
+  const failures = [];
+
+  const firedFor = (entry) => {
+    const a = auditRegistry([entry], ranAt);
+    return new Set(a.violations.map((v) => v.check));
+  };
+
+  // The clean entry is the important half: it catches a check that fires on everything, which is
+  // how a new rule turns into 458 rows of noise nobody reads.
+  const cleanFired = firedFor(clean);
+  if (cleanFired.size > 0) failures.push(`clean entry fired: ${[...cleanFired].join(', ')}`);
+
+  for (const [expected, entry] of cases) {
+    const fired = firedFor(entry);
+    if (!fired.has(expected)) failures.push(`${expected} did not fire on its violating entry`);
+  }
+
+  // Duplicate ids are a list-level check, not a per-entry one.
+  const dupes = auditRegistry([clean, clean], ranAt).duplicateIds;
+  if (dupes.length !== 1) failures.push(`duplicate-id detection found ${dupes.length}, expected 1`);
+
+  // Not-applicable must be skipped, not silently counted as a pass.
+  const noHf = auditRegistry([mutate({ hugging_face_id: null })], ranAt);
+  const hf = noHf.checks.find((c) => c.id === 'registry.huggingFaceIdShape');
+  if (hf.examined !== 0) failures.push(`absent Hugging Face id counted as examined (${hf.examined})`);
+
+  console.log(`registry audit self-test — ${cases.length + 3} assertions`);
+  if (failures.length === 0) {
+    console.log(`  all ${cases.length} checks fire on a violating entry; the clean entry fires none`);
+    console.log('  duplicate ids detected; a non-applicable check is skipped, not passed');
+    return 0;
+  }
+  for (const f of failures) console.error(`  FAIL ${f}`);
+  return 1;
+}
+
+// ---------------------------------------------------------------------------
 // report
 // ---------------------------------------------------------------------------
 
@@ -426,6 +736,48 @@ function fmt(v) {
   return typeof v === 'string' ? v : JSON.stringify(v);
 }
 
+/**
+ * Tier 2's section, rendered FIRST.
+ *
+ * Violations lead because they are the only part of this report that is actionable by someone who
+ * did not run it. A tier-1 DIFFERS row needs the catalogue's context to judge whether it matters;
+ * "this listing publishes a negative price" needs none. Burying that under four tables of curated
+ * audit is how a real finding gets skipped — and these are the findings nothing else can see.
+ */
+function registrySection(a) {
+  const L = [];
+  L.push('## Registry integrity — every listing, self-consistency only');
+  L.push('');
+  if (a.violations.length === 0) {
+    L.push(`_No listing contradicted itself today, across ${a.listings} listings._`);
+    L.push('');
+  } else {
+    L.push(`**${a.violations.length} violation${a.violations.length === 1 ? '' : 's'} across ${a.violatedListings} of ${a.listings} listings.** Each is a listing contradicting itself, or a rule that cannot be otherwise — no second source is involved, so none of these is a matter of interpretation.`);
+    L.push('');
+    L.push('| Listing | Check | Observed | Why it cannot be true |');
+    L.push('|---|---|---|---|');
+    for (const v of a.violations) {
+      L.push(`| \`${v.id}\` | \`${v.check}\` | ${v.observed} | ${v.note} |`);
+    }
+    L.push('');
+  }
+  if (a.duplicateIds.length > 0) {
+    L.push(`**Duplicate ids (${a.duplicateIds.length}):** ${a.duplicateIds.join(', ')}`);
+    L.push('');
+  }
+  L.push('| Check | Examined | Violations |');
+  L.push('|---|---|---|');
+  for (const c of a.checks) {
+    L.push(`| \`${c.id}\` — ${c.label} | ${c.examined} | ${c.violations === 0 ? '0' : `**${c.violations}**`} |`);
+  }
+  L.push('');
+  L.push('_`Examined` is per check, not the listing count: a check that does not apply — a listing with no Hugging Face id, no expiry date — is skipped, not counted as a pass._');
+  L.push('');
+  L.push('These checks need **no second source**: they look for a listing that contradicts itself. A pass means **internally consistent** — it does **not** mean the values are correct, because OpenRouter is the authority on its own data. **Nothing here is compared to the catalogue**, and these counts must not be added to the verdict table below.');
+  L.push('');
+  return L;
+}
+
 function renderMarkdown(report) {
   const L = [];
   L.push(`# Catalogue verification — ${report.ranAt}`);
@@ -434,6 +786,15 @@ function renderMarkdown(report) {
   L.push('');
   L.push(`Catalogue: **${report.counts.models} models / ${report.counts.providers} providers** · cross-check registry: ${report.registry.ok ? `${report.registry.count} entries (OpenRouter, keyless)` : `**UNAVAILABLE (${report.registry.reason})**`}`);
   L.push('');
+  // Tier 2 leads. A self-contradiction is actionable without any context, and it is the part no
+  // other check in this project can see; a tier-1 DIFFERS row needs the catalogue to judge.
+  const audit = report.registryAudit;
+  if (audit) {
+    const v = audit.violations.length;
+    L.push(`**Today: ${v} registry violation${v === 1 ? '' : 's'} · ${report.totals.DIFFERS} catalogue disagreement${report.totals.DIFFERS === 1 ? '' : 's'} · ${report.totals.UNVERIFIED} unchecked.**`);
+    L.push('');
+    L.push(...registrySection(audit));
+  }
   L.push('## Verdicts');
   L.push('');
   L.push('| Verdict | Count | Meaning |');
@@ -639,6 +1000,12 @@ async function main() {
   const args = new Set(process.argv.slice(2));
   const ranAt = new Date().toISOString();
 
+  // Offline and first, so it can never be the network that decides whether the rules work.
+  if (args.has('--self-test')) {
+    process.exitCode = selfTest();
+    return;
+  }
+
   const { MODELS_DATA } = await import(join(ROOT, 'src', 'data', 'modelsData.ts'));
   const { PROVIDERS } = await import(join(ROOT, 'src', 'data', 'providersData.ts'));
 
@@ -647,6 +1014,10 @@ async function main() {
   const models = await pooled(MODELS_DATA, CONCURRENCY, (m) => verifyModel(m, registry));
 
   const totals = tally([...providers, ...models].flatMap((x) => x.findings));
+  // Tier 2. Kept OUT of `totals` on purpose: the two tiers measure different things, and a
+  // combined number would read as "565 checks, mostly passing" when 458 of them never had a
+  // second source to pass against.
+  const registryAudit = registry.ok ? auditRegistry(registry.list, ranAt) : null;
   const report = {
     ranAt,
     repo: ROOT,
@@ -655,6 +1026,7 @@ async function main() {
     totals,
     providers,
     models,
+    registryAudit,
     uncheckable: { modelFields: UNCHECKABLE_MODEL_FIELDS, providerFields: UNCHECKABLE_PROVIDER_FIELDS }
   };
 
@@ -675,6 +1047,12 @@ async function main() {
     console.log(`  DIFFERS:    ${totals.DIFFERS}   <- needs review`);
     console.log(`  REFERENCE:  ${totals.REFERENCE}   <- informational, not disagreements`);
     console.log(`  UNVERIFIED: ${totals.UNVERIFIED}  <- not a pass`);
+    if (registryAudit) {
+      const v = registryAudit.violations.length;
+      console.log(`  integrity:  ${registryAudit.listings} listings audited for self-contradiction `
+        + `— ${v} violation${v === 1 ? '' : 's'}${v ? ` across ${registryAudit.violatedListings} listing(s)` : ''}`);
+      console.log('              (self-consistency only — no second source exists, so this is NOT "verified")');
+    }
     console.log(`  report:     ${join(OUT_DIR, `verify-${stamp}.md`)}`);
   }
 

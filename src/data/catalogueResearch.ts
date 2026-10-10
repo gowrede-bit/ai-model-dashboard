@@ -13,12 +13,24 @@ import type { ResearchDossier } from '../types/research';
  * The entries below were researched on 2026-10-08. The Groq findings are the first real result of
  * this layer, and they are the ones the automated verifier could NOT have found: Groq publishes
  * no keyless registry, so its entries had no confident match and were never compared to anything.
+ *
+ * Added 2026-10-09: the Cohere provider entry, read from Cohere's own rate-limit page. Rate limits
+ * and free-tier terms are the documented remaining gap — they are per-PROVIDER facts that no
+ * registry publishes, so they can only ever be filled in from vendor documentation, by hand.
+ *
+ * Added 2026-10-10: the OpenRouter provider entry, read from OpenRouter's own limits page. Same
+ * class of fact as Cohere's, and the same failure shape: the summary quotes one dimension of a
+ * multi-dimensional limit as though it were the whole limit.
  */
 export const RESEARCH_DOSSIER: ResearchDossier = {
   scope:
     'Model and provider claims checked against published sources. Not every entry has been '
     + 'researched yet — see `catalogueSize` for the fraction covered. A model with no finding '
-    + 'here has NOT been checked; absence is a gap, not a pass.',
+    + 'here has NOT been checked; absence is a gap, not a pass. '
+    + 'The first six findings below were re-verified against the same vendor pages on 2026-10-09 '
+    + 'and the catalogue was corrected in the same pass; each note records what changed. '
+    + 'Added 2026-10-10: the OpenRouter provider entry, read from OpenRouter\'s own limits page. '
+    + 'Model coverage has NOT moved — a provider finding is not a model finding.',
   generatedAt: '2026-10-08T14:30:00.000Z',
   catalogueSize: 29,
   findings: [
@@ -44,7 +56,9 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
       ],
       note:
         'Retired over a year before this dossier was written. The dashboard still lists it with '
-        + 'free-tier terms. The catalogue id resolves to Groq\'s deepseek-r1-distill-llama-70b.'
+        + 'free-tier terms. The catalogue id resolves to Groq\'s deepseek-r1-distill-llama-70b. '
+        + 'FIXED 2026-10-09: the entry is now marked deprecated, carries the shutdown date as its '
+        + 'status message, and publishes no free-tier or rate-limit figures.'
     },
     {
       subject: 'model',
@@ -74,8 +88,10 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
       note:
         'Two independent vendor pages agree. The model still exists, but only for Enterprise '
         + 'customers — so "100% Free" is wrong, and so is every free-tier figure beside it. '
-        + 'The deprecation applies to free and developer tiers; committed-spend Enterprise '
-        + 'contracts are unaffected.'
+        +         'The deprecation applies to free and developer tiers; committed-spend Enterprise '
+        + 'contracts are unaffected. '
+        + 'FIXED 2026-10-09: freeTierType is now Freemium / Paid, status is deprecated, and the '
+        + 'context window was corrected to 131,072 on the same pass.'
     },
 
     // ── A provider-level claim that overstates the limit 14x ────────────────────────────────
@@ -102,7 +118,9 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
       note:
         'The catalogue appears to have taken 14,400 from the row of a safety classifier and '
         + 'applied it to chat models. That is a 14x overstatement of the daily allowance, on the '
-        + 'field the Free Quota tab is built on.'
+        + 'field the Free Quota tab is built on. '
+        + 'FIXED 2026-10-09: the provider summary now reads 30 RPM / 1,000 RPD / 8,000 TPM, and '
+        + 'the two Groq model entries no longer publish the 14,400 figure.'
     },
 
     // ── Context windows: one confirmed wider, one left as registry-only ─────────────────────
@@ -131,7 +149,8 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
       ],
       note:
         'A vendor page and a registry independently agree on 131,072, and the catalogue says '
-        + '128,000. 128,000 is a common round-number transcription of 131,072 (2^17).'
+        + '128,000. 128,000 is a common round-number transcription of 131,072 (2^17). '
+        + 'FIXED 2026-10-09: contextWindow is now 131,072.'
     },
     {
       subject: 'model',
@@ -165,8 +184,95 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
       ],
       note:
         'The registry reading is authoritative for what OpenRouter serves; the two secondary '
-        + 'sources agree with it. No vendor page was read, so treat the exact figure as strong '
-        + 'but not vendor-confirmed. The catalogue under-reports by roughly 4x.'
+        +         'sources agree with it. No vendor page was read, so treat the exact figure as strong '
+        + 'but not vendor-confirmed. The catalogue under-reports by roughly 4x. '
+        + 'FIXED 2026-10-09: contextWindow is now 1,048,576, taken from the registry reading.'
+    },
+
+    // ── Provider rate limits / free tier — the gap no registry covers ───────────────────────
+    // Read 2026-10-09 from Cohere's own rate-limit page. This is the per-provider class of fact
+    // the verifier structurally cannot reach: no registry publishes rate limits, so the field
+    // has no machine-readable source at all. It has to be read from vendor documentation.
+    {
+      subject: 'provider',
+      id: 'cohere',
+      field: 'freeTierSummary',
+      catalogueValue:
+        'Free Trial key with 1000 calls/month and 5 RPM for non-production developer prototyping.',
+      researchedValue:
+        'Trial keys are limited to 1,000 API calls a month — that part matches. But the trial '
+        + 'Chat limit is 20 requests/min (Command R, Command R+, Command R7B, Command A), not '
+        + '5 RPM. The 5-per-minute figure belongs to non-chat endpoints: Embed (Images) 5 inputs '
+        + '/ min, EmbedJob 5 req / min, Audio Transcriptions 5 req / min.',
+      verdict: 'contradicted',
+      sources: [
+        {
+          url: 'https://docs.cohere.com/docs/rate-limits',
+          authority: 'vendor',
+          title: 'Cohere — Different Types of API Keys and Rate Limits',
+          readAt: '2026-10-09',
+          quote: 'Trial keys (and prod keys on newer Chat model variants) are limited to 1,000 '
+               + 'API calls a month. … Command R+ 20 req / min … Command R 20 req / min … '
+               + 'Audio Transcriptions 5 req / min … Embed (Images) 5 inputs / min … '
+               + 'EmbedJob 5 req / min.'
+        }
+      ],
+      note:
+        'Same failure shape as the Groq finding — an endpoint-specific figure lifted onto chat — '
+        + 'but this one errs the other way: the catalogue tells developers they may make 5 '
+        + 'requests a minute when the trial Chat limit is 20, so it under-states the allowance by '
+        + '4x. The monthly cap is correct. The maintainer has no action for a provider-level '
+        +         'free-tier field (its whitelist edits model blocks in modelsData.ts only), so this '
+        + 'finding is recorded for review rather than auto-applied. '
+        + 'FIXED 2026-10-09: the provider summary now reads 1,000 calls/month with 20 req/min for '
+        + 'trial Chat models, and names the endpoints the 5-per-minute figure actually covers.'
+    },
+
+    // ── OpenRouter — the same class of fact, and the same failure shape ──────────────────────
+    // Read 2026-10-10 from OpenRouter's own limits page. OpenRouter's documentation is the only
+    // authority for OpenRouter's limits: it is a registry for what OTHER services serve, but no
+    // registry publishes OpenRouter's own free-model caps.
+    {
+      subject: 'provider',
+      id: 'openrouter',
+      field: 'freeTierSummary',
+      catalogueValue:
+        'Dedicated `:free` models (DeepSeek-R1, Llama 3.3, Qwen 2.5 Coder) at 20 RPM with zero '
+        + 'balance.',
+      researchedValue:
+        'The 20 requests/min figure is correct, but it is only one of two limits. OpenRouter also '
+        + 'caps free-model requests per DAY, and the daily ceiling is the one that actually binds: '
+        + '50 requests/day while an account has purchased fewer than 10 credits (all time), rising '
+        + 'to 1,000/day once it has purchased at least 10 (granted from 9 credits, to absorb '
+        + 'rounding and top-up fees). The summary names no daily cap, so it reads as 20 requests/min '
+        + 'without end. "Zero balance" is also the boundary rather than a safe state: a NEGATIVE '
+        + 'credit balance returns 402 even for free models.',
+      verdict: 'contradicted',
+      sources: [
+        {
+          url: 'https://openrouter.ai/docs/api-reference/limits',
+          authority: 'vendor',
+          title: 'OpenRouter — Limits: Credit Limits and Rate Limits',
+          readAt: '2026-10-10',
+          quote: 'If you\'re using a free model variant (with an ID ending in `:free`), the '
+               + 'following limits apply: Credits purchased (all time) / Requests per minute / '
+               + 'Requests per day — Less than 10: 20 / 50 · At least 10: 20 / 1000. … If your '
+               + 'account has a negative credit balance, you may see `402` errors, including for '
+               + 'free models.'
+        }
+      ],
+      note:
+        'Same failure shape as the Groq and Cohere findings — one dimension of a '
+        + 'multi-dimensional limit published as though it were the whole limit — but here the '
+        + 'direction is over-generous rather than restrictive: the per-minute figure is accurate, '
+        + 'and the omitted per-day ceiling is the one that stops you. A reader who takes 20 '
+        + 'requests/min as the whole allowance has no reason to expect a wall at 50 requests. '
+        + 'Provider-level free-tier fields have no maintainer action (the whitelist edits model '
+        + 'blocks in modelsData.ts only), so this is recorded for review rather than auto-applied. '
+        + 'One separate inconsistency, verifiable in this repo rather than at the source: the three '
+        + 'models named in the summary are no longer curated free listings — the catalogue '
+        + 'changelog for 2026-10-09 records openrouter-deepseek-r1-free, '
+        + 'openrouter-llama-3.3-70b-free and openrouter-qwen-coder-free as removed.'
     }
   ]
 };

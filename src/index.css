@@ -21,6 +21,15 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  /* Every number in this UI is read as data — a price, a latency, a token count — and they sit
+     in columns: four metric rows per card, seven columns per grid row, five per offers row. With
+     proportional digits a `1` is narrower than a `4`, so the decimal points wander down the
+     column and two cards side by side cannot be compared by eye. Tabular figures fix the advance
+     width, which is the single change that makes a dense dashboard read as a measurement
+     instrument rather than a styled list. Applied globally rather than per-component because
+     "which numbers align" is not a per-component question. */
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'cv05' 1;
 }
 
 body {
@@ -58,15 +67,15 @@ body::before {
 }
 
 body::after {
-  /* Blue top-centre, violet right, cyan left. Alpha raised from the original 0.26/0.14/0.12
-     now that the cards are translucent glass — the blur needs something with actual colour
-     behind it to refract, and the panels now sit over it rather than hiding it. Still well
-     below landing-page levels: this is a measurement dashboard, and the glows stay low enough
-     that they never reach text, which sits on its own surface. */
+  /* Depth only. The alphas were raised when the cards were translucent glass and needed
+     something with colour behind them to refract; the panels are flat and opaque now, so the
+     glows are back to being a faint horizon in the gutters between panels. Kept at all because
+     a pure #0B0F19 field behind a dense table reads as dead space, and this gives the page a
+     top-to-bottom light direction without ever sitting behind text. */
   background-image:
-    radial-gradient(ellipse 620px 520px at 50% -8%,  rgba(30, 64, 175, 0.34), transparent 70%),
-    radial-gradient(ellipse 480px 480px at 100% 28%, rgba(124, 58, 237, 0.20), transparent 70%),
-    radial-gradient(ellipse 520px 520px at 0% 62%,   rgba(14, 116, 144, 0.17), transparent 70%);
+    radial-gradient(ellipse 620px 520px at 50% -8%,  rgba(30, 64, 175, 0.20), transparent 70%),
+    radial-gradient(ellipse 480px 480px at 100% 28%, rgba(124, 58, 237, 0.12), transparent 70%),
+    radial-gradient(ellipse 520px 520px at 0% 62%,   rgba(14, 116, 144, 0.10), transparent 70%);
 }
 
 code, pre, kbd, samp {
@@ -227,27 +236,31 @@ input, select, textarea {
   flex-shrink: 0;
 }
 
-.mp-header__brand-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-sm);
-  background:
-    linear-gradient(135deg, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0.04) 100%);
-  border: 1px solid rgba(59, 130, 246, 0.32);
+/* ─── Brand mark ────────────────────────────────────────────────────────
+   The tile the mark sits in, shared by the header (30px) and the boot screen (44px).
+
+   Flat, like every other panel: a percentage radius so one rule covers both sizes, a single tint,
+   one hairline. This replaced a diagonal gradient fill plus a radial "engraved" highlight, which
+   were the last gradients left in the app and contradicted the tokens file by making one 30px
+   element the only glossy thing on the page.
+
+   `flex-shrink: 0` matters most in the header, where the brand sits beside the tab bar: without it
+   the tile squashes instead of the tabs truncating. */
+.mp-brand-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  border-radius: 24%;
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.32);
   color: var(--accent-blue);
-  position: relative;
-  overflow: hidden;
 }
-.mp-header__brand-mark::before {
-  /* A subtle inner highlight to make the mark feel engraved */
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 30% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 60%);
-  pointer-events: none;
+
+/* The header's tile — kept as a distinct class because the boot screen flies into it by name. */
+.mp-header__brand-mark {
+  width: 30px;
+  height: 30px;
 }
 
 .mp-header__brand-name { color: var(--text-primary); }
@@ -267,7 +280,11 @@ input, select, textarea {
   flex-shrink: 0;
 }
 
-/* Tabs in header — segment control */
+/* Tabs in header — segment control.
+   `min-width: 0` is what lets this shrink. It is an `inline-flex` child of a flex row and it
+   used to have no shrink rule at all, so at 1280px the tab bar held its full 707px, the search
+   box collapsed to 58px instead, and the document grew 95px wider than the viewport — a
+   horizontal scrollbar on a standard laptop. */
 .mp-segments {
   display: inline-flex;
   align-items: center;
@@ -276,11 +293,14 @@ input, select, textarea {
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
+  min-width: 0;
+  flex-shrink: 1;
 }
 .mp-segments__item {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
   padding: 5px var(--space-3);
   font-size: var(--fs-sm);
   font-weight: 500;
@@ -302,29 +322,49 @@ input, select, textarea {
   color: var(--accent-blue-hover);
   box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.18);
 }
+/* The label is the part that gives when the bar runs out of room; the icon and the badge never
+   do. Truncation is CSS-only, so the button's accessible name is still the full label. */
+.mp-segments__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A count of models that are down.
+   Drawn the way every other status in this app is drawn — soft background, coloured text, one
+   hairline border — rather than as a solid crimson chip. The solid fill was the only place a
+   status colour was used as a solid block, and it made the navigation read as permanently
+   alarming. `tokens.css` states the rule: status colours are not chrome. */
 .mp-segments__count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
   font-size: var(--fs-xs);
   font-weight: 700;
   font-family: var(--font-mono);
-  background: var(--status-down);
-  color: white;
+  background: var(--status-down-bg);
+  border: 1px solid var(--status-down-border);
+  color: var(--status-down);
   border-radius: var(--radius-pill);
   letter-spacing: 0;
 }
 
-/* Search bar in header */
+/* Search bar in header.
+   `flex: 0 1 280px` rather than a fixed `width: 280px`: the search box is the most compressible
+   thing on the bar, so it is the one that should give — down to a floor of 148px, below which
+   the placeholder has no room to say anything. It used to be a fixed width, which is why the
+   overflow came out of the document instead of out of here. */
 .mp-search {
   position: relative;
   display: flex;
   align-items: center;
-  width: 280px;
-  max-width: 100%;
+  flex: 0 1 280px;
+  min-width: 148px;
 }
 .mp-search__icon {
   position: absolute;
@@ -370,6 +410,26 @@ input, select, textarea {
   align-items: center;
   gap: var(--space-2);
   margin-left: auto;
+}
+
+/* The UTC clock. `tabular-nums` and `nowrap` because it was the one element on the bar that
+   wrapped to two lines when space ran short — "13:53:59" on one line and "UTC" on the next.
+   Hidden below 1500px: it is the least useful thing on the bar, so it is the first to go.
+   The time is still in the LIVE pill's tooltip. */
+.mp-header__clock {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1500px) {
+  .mp-header__clock { display: none; }
+}
+
+/* Below this the right-side action cluster collapses to icons. Without it, Measure / Probe /
+   API Keys stay as labelled buttons down to a 1280px viewport and the tab labels have to
+   truncate to "Cat...", "Fallb...", "Playgr..." — legible, but only just. The labels matter
+   more than the button text at that width: a tooltip covers the icon. */
+@media (max-width: 1440px) {
+  .mp-header .mp-btn > span { display: none; }
 }
 
 /* Live status pill */
@@ -519,6 +579,7 @@ input, select, textarea {
 .mp-status-dot--degraded { background: var(--status-degraded); color: var(--status-degraded); }
 .mp-status-dot--down     { background: var(--status-down); color: var(--status-down); }
 .mp-status-dot--unknown  { background: var(--status-neutral); color: var(--status-neutral); }
+.mp-status-dot--deprecated { background: var(--status-deprecated); color: var(--status-deprecated); }
 
 .mp-status-dot--pulse::after {
   content: "";
@@ -574,6 +635,13 @@ input, select, textarea {
   background: var(--status-degraded-bg);
   border-color: var(--status-degraded-border);
   color: var(--status-degraded);
+}
+/* A retired model is not a fault: it is a fact about the provider's catalogue. Violet keeps it
+   visually distinct from both "healthy" and "broken", which is the whole point of the state. */
+.mp-pill--deprecated {
+  background: var(--status-deprecated-bg);
+  border-color: var(--status-deprecated-border);
+  color: var(--status-deprecated);
 }
 
 /* Free tier variants */
@@ -648,7 +716,7 @@ input, select, textarea {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding-top: var(--space-3);
+  padding-top: var(--space-2);
   border-top: 1px solid var(--border-divider);
   flex-wrap: nowrap;
 }
@@ -684,73 +752,41 @@ input, select, textarea {
   border-color: var(--accent-blue-border);
 }
 
-/* ─── Model card — glass surface ─────────────────────────────────────────
+/* ─── Model card — flat instrument panel ─────────────────────────────────
    Scoped to .mp-model-card, NOT .mp-card. The plain .mp-card class is shared by the
    playground, detail modal, fallback generator, incident banner and quota calculator —
-   restyling it would drag the glass treatment into every one of them.
+   restyling it would drag this treatment into every one of them.
 
-   The 3px left border is left alone: it carries provider colour, or crimson on an outage.
-   The gradient ring below is painted inside the padding box, so the two never overlap.
-   Ring opacity is deliberately low — at 574 cards a full-strength sweep on each one
-   competes rather than reads as depth. */
+   This replaces a translucent "glass" treatment (diagonal sheen + backdrop blur + a
+   blue→violet→mint gradient ring painted via a mask composite). It was well built and it was
+   the wrong instrument: on a page whose job is comparing measured numbers, a gradient outline
+   around each of 455 panels competes with the data, and a blurred surface makes small
+   monospace text sit on a slightly shifting background. Flat surface, one crisp 1px edge, and
+   the provider colour carried by the left bar alone — which is the only colour here that means
+   something. Elevation is now border contrast plus the surface step, per the tokens file.
+
+   The 3px left border is left alone: it carries provider colour, or crimson on an outage. */
 .mp-model-card {
   position: relative;
-  overflow: hidden;
-  /* The sheen comes first and is the part that actually reads as glass. Blur alone was not
-     enough: the ambient behind the grid is deliberately subtle, so a plain translucent
-     surface measured ~3-6 RGB away from the canvas and looked like a slightly darker flat
-     card. This diagonal highlight gives the panel a lit top-left and a falling-off
-     bottom-right, which is what makes a surface read as glass even over a near-flat
-     background. The base tint sits above canvas so the panel lifts off the page. */
-  background:
-    linear-gradient(158deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.022) 34%, rgba(255, 255, 255, 0) 60%),
-    rgba(30, 38, 54, 0.62);
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
-  border-radius: var(--radius-lg);
+  background: var(--surface-panel);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  gap: var(--space-2);
 }
 
-/* Keep the surface translucent on hover instead of snapping back to the opaque
-   --bg-surface-2 that .mp-card--hover would otherwise apply. */
+/* One step lighter on hover — no colour shift, no border glow. The pointer is already over
+   the card; the row does not need to announce itself. */
 .mp-card--hover.mp-model-card:hover,
 .mp-card--hover.mp-model-card:active {
-  background: rgba(28, 34, 48, 0.78);
+  background: var(--surface-panel-hi);
+  border-color: var(--border-strong);
 }
 
-/* Light catching the top edge — the detail that makes glass read as glass. */
-.mp-model-card::before {
-  content: "";
-  position: absolute;
-  top: 0; left: 12%; right: 12%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.30), transparent);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Hairline gradient ring, painted inside the border box via a mask composite. */
-.mp-model-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, var(--accent-blue) 0%, #C084FC 45%, var(--accent-mint) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  opacity: 0.85;
-  pointer-events: none;
-}
-
-/* Card sizing — the catalogue grid sets the column tracks, and a card on its own
-   has a sweet spot: not so narrow that the four-button footer wraps, not so wide
-   that the sparkline looks lonely. Stretched to 540px+ at 1920px the sparkline
-   stretches thin and the action buttons sit far apart with empty space between
-   them. A 400px cap keeps three cards in a row reading as three cards in a row
-   instead of three billboards, while leaving the grid column the freedom to
-   decide the actual width at smaller viewports. */
+/* Card sizing — the catalogue grid sets the column tracks, and a card on its own has a sweet
+   spot: wide enough that the metric grid and the four-button footer both fit on one line, not
+   so wide that a single sparkline is stretched across empty space. 400px holds two metric
+   columns comfortably. */
 .mp-model-card {
   min-width: 0;
   max-width: 400px;
@@ -758,63 +794,80 @@ input, select, textarea {
   justify-self: center;
 }
 
-/* Inset panels stay translucent so they sit inside the glass rather than on top of it.
-   No backdrop-filter here — nesting blur inside an already-blurred surface is expensive
-   and buys nothing visible. */
+/* Category · size · compatibility. One line, truncated with a real ellipsis — see the comment in
+   ModelCard for why this is inline flow and not a flex row. */
+.mp-model-card__subtitle {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* Inset readout strips stay flat and recessed — one step *below* the card surface, so a nested
+   panel reads as cut into the card rather than floated on top of it. */
 .mp-model-card__status,
 .mp-model-card__tile {
-  background: rgba(28, 34, 48, 0.55);
+  background: var(--surface-inset);
   border: 1px solid var(--border-subtle);
 }
 
-/* Vertical metric list — label left, value right, no dividers between rows.
-   No container background: it sits on the glass card itself, which already provides
-   the surface. */
+/* Metric readout — a two-column grid, label left and value right within each cell.
+   This replaced four full-width rows. Four stacked rows cost ~100px of vertical space for eight
+   short values, which put only six cards in a 1000px viewport; the same eight values fit in two
+   rows and the card roughly halves in height. Two columns also give the eye a second alignment
+   axis: because every cell is label-then-right-aligned-value, the values form two clean columns
+   down the card, so a column of cards can be scanned for the odd number out. */
 .mp-model-card__metrics {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-3);
+  row-gap: 1px;
 }
 .mp-model-card__metric {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 5px 0;
   gap: var(--space-2);
+  padding: 2px 0;
+  min-width: 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
+/* The last row of the grid drops its rule so the block does not end on a stray hairline. */
+.mp-model-card__metric:nth-last-child(-n + 2) { border-bottom: none; }
+
 .mp-model-card__metric-lbl {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--fs-mono-xs);
   color: var(--text-tertiary);
   flex-shrink: 0;
+  letter-spacing: 0.01em;
 }
 .mp-model-card__metric-val {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-mono-sm);
   color: var(--text-primary);
   text-align: right;
-  /* Important: text-align + min-width: 0 lets multi-digit values fit on the right
-     without pushing the label off. The rate_limit row deliberately uses
-     `white-space: normal` via .mp-model-card__metric--rate so its sub-line can
-     wrap onto a second line instead of overflowing. */
+  /* min-width: 0 lets multi-digit values fit on the right without pushing the label off.
+     The rate_limit row opts back into wrapping for its RPD/TPM sub-line. */
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Rate-limit row: when both RPM and the RPD/TPM detail are present, lay the
-   detail out on a smaller sub-line so the row does not wrap "20 RPM · 200 RPD ·
-   20,000 TPM" across three lines. The sub-line is rendered as a sibling so the
-   row stays a single grid cell. */
+/* Rate-limit row: RPM on the primary line, RPD/TPM on a smaller sub-line, so "40 RPM ·
+   4,000 RPD · 100,000 TPM" does not wrap across three lines in a half-width cell. */
 .mp-model-card__metric--rate .mp-model-card__metric-val {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 1px;
+  gap: 0;
   white-space: normal;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 .mp-model-card__metric-sub {
-  font-size: 10.5px;
+  font-size: var(--fs-mono-xs);
   color: var(--text-tertiary);
   font-weight: 400;
   letter-spacing: 0;
@@ -826,31 +879,18 @@ input, select, textarea {
   color: var(--warn);
 }
 
-/* ─── Stacked status panel (v2) ──────────────────────────────────────────
-   The horizontal layout (text on the left, sparkline on the right) left only
-   ~120px for "Gateway RTT · 491ms · HTTP 200 · shared ×178 · Status ↗", which
-   wrapped onto five lines at the narrowest card width. v2 stacks the sparkline
-   below a single-row header that holds the status dot, status pill, latency
-   reading, HTTP code, and the live-status link. The shared-series disclosure
-   moves to its own row at the bottom so it cannot collide with the meta line.
-*/
+/* ─── Readout strip (status + gateway chart) ─────────────────────────────
+   Holds the status dot, status pill, the measured gateway reading, the shared-series chip and
+   the chart. Previously the shared-series disclosure had a full row of its own under the chart
+   — ~20px per card, repeated on every card, to say "×42" — so it is now a chip on the header
+   row and the sentence lives in its tooltip. */
 .mp-model-card__status {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: var(--space-2) var(--space-3) var(--space-3);
-  border-radius: var(--radius-md);
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
   position: relative;
-}
-.mp-model-card__status::after {
-  /* Subtle hairline along the bottom to anchor the panel against the card
-     surface; matches the technique used on the global ambient grid. */
-  content: "";
-  position: absolute;
-  left: 12%; right: 12%; bottom: -1px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
-  pointer-events: none;
 }
 .mp-model-card__status-head {
   display: flex;
@@ -862,7 +902,7 @@ input, select, textarea {
   min-width: 0;
   flex-wrap: nowrap;
   /* Keep the row on a single line at every common card width. */
-  font-size: 10.5px;
+  font-size: var(--fs-mono-xs);
   white-space: nowrap;
 }
 .mp-model-card__status-head .mp-pill {
@@ -926,13 +966,17 @@ input, select, textarea {
 .mp-model-card__status-link:hover { color: var(--accent-blue-hover); }
 
 .mp-model-card__status-spark {
-  /* Full-width sparkline wrapper. The chart itself is `responsive`, so it stretches
-     to fill this container regardless of the card width — unlike the old layout
-     where it had a fixed 125px width that stole too much horizontal space from
-     the meta text. */
+  /* Chart on the left, shared-series chip on the right. The chart flexes, the chip keeps its
+     width — so a long `×578` cannot squash the line. */
   width: 100%;
   display: flex;
   align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.mp-model-card__status-spark > :first-child {
+  flex: 1;
+  min-width: 0;
 }
 .mp-model-card__status-spark svg {
   width: 100%;
@@ -941,23 +985,26 @@ input, select, textarea {
   overflow: visible;
 }
 
+/* Shared-series chip.
+   The gateway probe targets one endpoint per provider, so every listing under that provider
+   shares one chart. That is a real and necessary disclosure, but it is the same fact on every
+   card, so it is a compact `×N` chip with the sentence in the tooltip rather than a line of
+   prose repeated 455 times. */
 .mp-model-card__status-shared {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 3px;
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-mono-xs);
+  font-weight: 600;
   color: var(--text-tertiary);
   cursor: help;
   letter-spacing: 0;
-}
-.mp-model-card__status-shared-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--text-tertiary);
-  opacity: 0.6;
-  flex-shrink: 0;
+  line-height: 1.5;
 }
 
 /* ─── Metric (label + value, mono) ────────────────────────────────────── */
@@ -987,27 +1034,40 @@ input, select, textarea {
 
 /* ─── Data grid (main stage) ──────────────────────────────────────────── */
 .mp-grid {
-  background: var(--bg-surface);
+  background: var(--surface-panel);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
-  overflow: hidden;
+  /* No `overflow: hidden`. It was there to clip the first and last rows to the rounded corners,
+     but it also creates a scroll container, and a `position: sticky` descendant sticks to its
+     nearest scroll container — so the header stopped sticking to the viewport and started
+     sticking to a box that never scrolls, which let rows ride up over it. The corners are now
+     rounded on the header and the last row instead, which is what the clipping was buying.
+     `isolation` keeps the header's z-index local to the grid. */
+  isolation: isolate;
 }
 
 .mp-grid__header {
   display: grid;
   grid-template-columns: var(--mp-grid-cols, 2fr 1fr 1.4fr 1.2fr 1.4fr 1fr);
-  gap: 0;
-  padding: 10px var(--space-4);
+  /* A real column gap, not 0. With `gap: 0` a right-aligned figure in one column and a
+     left-aligned one in the next sit flush against each other — "262k" and "Not published"
+     rendered as "262k Not published", which reads as one value. The gap is what makes the
+     alignment a column rather than a coincidence. */
+  column-gap: var(--space-3);
+  padding: 7px var(--space-3);
   background: var(--bg-canvas-alt);
   border-bottom: 1px solid var(--border-default);
-  font-size: 10px;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  font-size: var(--fs-mono-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-tertiary);
   position: sticky;
   top: var(--header-height);
-  z-index: 1;
+  /* Above the rows, and separated from them by a rule of its own so a row scrolling underneath
+     cannot be mistaken for part of the header. */
+  z-index: 2;
 }
 .mp-grid__header > * {
   display: flex;
@@ -1020,12 +1080,14 @@ input, select, textarea {
 .mp-grid__row {
   display: grid;
   grid-template-columns: var(--mp-grid-cols, 2fr 1fr 1.4fr 1.2fr 1.4fr 1fr);
-  gap: 0;
-  padding: 10px var(--space-4);
+  column-gap: var(--space-3);
+  /* 7px, down from 10px, and min-height 40px down from 56px. Rows were sized for comfortable
+     reading of one row; this table is read as a column, so what matters is how many fit. */
+  padding: 7px var(--space-3);
   border-bottom: 1px solid var(--border-divider);
   transition: background var(--motion-fast);
   align-items: center;
-  min-height: 56px;
+  min-height: 40px;
   background: transparent;
   border-top: none;
   border-left: none;
@@ -1056,31 +1118,55 @@ input, select, textarea {
 .mp-grid__row[aria-selected="true"] {
   background: var(--accent-blue-soft);
 }
-.mp-grid__row:last-child { border-bottom: none; }
+.mp-grid__row:last-child {
+  border-bottom: none;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
 
 .mp-grid__cell {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px;
   min-width: 0;
+}
+/* Numeric columns align on their right edge. Every row is read as a column here — "which model
+   is cheapest", "which gateway is fastest" — and right-aligned figures put the significant
+   digits in one place, so a single pass down the column finds the outlier. Left-aligned numbers
+   of varying length cannot be compared without reading each one. */
+.mp-grid__cell--num {
+  justify-content: flex-end;
+  text-align: right;
 }
 .mp-grid__cell--truncate {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The shared-series chip, same idea as the card's: the fact is identical on every row, so it is
+   a compact marker rather than a repeated sentence. */
+.mp-grid__shared {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0 4px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  color: var(--text-tertiary);
+  cursor: help;
+  line-height: 1.6;
+}
 .mp-grid__model-name {
   font-weight: 600;
   color: var(--text-primary);
-  font-size: var(--fs-md);
+  font-size: var(--fs-base);
+  /* Truncates rather than wrapping, so a long model name cannot make one row taller than the
+     rest of the table. */
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.mp-grid__model-provider {
-  font-size: var(--fs-xs);
-  color: var(--text-tertiary);
-  font-family: var(--font-mono);
 }
 .mp-grid__num {
   font-family: var(--font-mono);
@@ -1092,6 +1178,22 @@ input, select, textarea {
 .mp-grid__num--warn  { color: var(--status-rate-limited); }
 .mp-grid__num--err   { color: var(--status-down); }
 .mp-grid__num--muted { color: var(--text-muted); }
+
+/* Rate limits are the longest text in the table and the least uniform — one row is
+   "40 RPM · 5,000 RPD · 120,000 TPM" and the next is "Not published". Truncating keeps every row
+   the same width and height; the full string is the cell's tooltip. */
+.mp-grid__limits {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  color: var(--text-secondary);
+}
+/* "Not published" is an absence, so it reads dimmer than a published figure — the same
+   distinction the metric selectors make everywhere else. */
+.mp-grid__limits--none { color: var(--text-muted); }
 
 /* Sparkline cell */
 .mp-grid__sparkline {
@@ -1255,10 +1357,13 @@ input, select, textarea {
 }
 
 .mp-drawer__body {
-  padding: var(--space-5);
+  /* 16px rather than 20px, and a 16px section gap rather than 20px: the drawer is the densest
+     reading surface in the app (offers table, specs, chart, config, fallbacks) and the extra
+     4px per gap was spending ~40px of height on nothing. */
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
   flex: 1;
 }
 
@@ -1278,13 +1383,14 @@ input, select, textarea {
 .mp-section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 .mp-section__heading {
-  font-size: var(--fs-xs);
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--text-tertiary);
   display: flex;
   align-items: center;
@@ -1304,31 +1410,28 @@ input, select, textarea {
    throughput = violet, card-required = amber). The tiles are translucent and sit on
    the drawer's surface rather than re-skinning it. */
 
-/* Hero header: 3px provider-colour stripe at the very top, gradient title, subtitle row. */
+/* Hero header: 3px provider-colour stripe at the very top, title, subtitle row.
+   Flat surface and a solid stripe — the previous gradient stripe and gradient title wash read
+   as a product page banner, which is the wrong register for a panel that exists to list
+   measured values. */
 .mp-hero {
   position: relative;
-  padding: calc(var(--space-5) + 3px) var(--space-6) var(--space-5);
+  padding: calc(var(--space-4) + 3px) var(--space-5) var(--space-4);
   border-bottom: 1px solid var(--border-default);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 100%),
-              var(--bg-surface-2);
+  background: var(--bg-surface-2);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
 }
 .mp-hero::before {
-  /* Provider colour stripe across the top. Falls back to the brand accent when the
-     provider badge colour is unset. */
+  /* Provider colour stripe across the top — solid, full width. The colour is the provider's and
+     it is the fastest way to tell which provider a drawer is describing. */
   content: "";
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 3px;
-  background: linear-gradient(90deg,
-    transparent 0%,
-    var(--hero-accent, var(--accent-blue)) 18%,
-    var(--hero-accent, var(--accent-blue)) 82%,
-    transparent 100%);
-  opacity: 0.85;
+  background: var(--hero-accent, var(--accent-blue));
   pointer-events: none;
 }
 .mp-hero__body {
@@ -1343,16 +1446,14 @@ input, select, textarea {
   margin-bottom: var(--space-3);
 }
 .mp-hero__title {
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  /* Subtle gradient on the title — the body keeps it readable, the sheen gives it depth. */
-  background: linear-gradient(180deg, #FFFFFF 0%, rgba(232, 235, 242, 0.86) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  /* Solid, not gradient-filled text. `background-clip: text` on the model name cost the glyph
+     edges their crispness at small sizes, which is the opposite of what a data panel wants —
+     and it is the single most "product page" element the drawer had. */
+  color: var(--text-primary);
 }
 .mp-hero__subtitle {
   font-family: var(--font-mono);
@@ -1377,24 +1478,24 @@ input, select, textarea {
   margin-top: 4px;
 }
 
-/* Stats tile grid — the four boxes that used to be `.mp-card` instances in
-   SPECIFICATIONS. The drawer's body surface stays the parent; these are inset
-   tiles. */
+/* Stats tile grid — the four boxes in SPECIFICATIONS. Inset, flat, and one step below the
+   drawer surface so they read as readouts cut into the panel. The coloured hairline on top of
+   each tile is kept: it is the only thing distinguishing four otherwise identical boxes, and it
+   encodes a real category (context / rate / throughput / card). */
 .mp-stat-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 .mp-stat-tile {
-  background: rgba(11, 15, 25, 0.42);
+  background: var(--surface-inset);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  padding: 7px var(--space-2) var(--space-2);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 2px;
   position: relative;
-  overflow: hidden;
   min-width: 0;
 }
 /* Coloured hairline at the top of every tile — each tile carries its own semantic
@@ -1633,6 +1734,396 @@ input, select, textarea {
   text-align: center;
   font-size: var(--fs-xs);
   color: var(--text-tertiary);
+}
+
+/* ─── Footer feedback link ────────────────────────────────────────────────
+   Sits among the footer's metadata rather than beside it, so it reads as one of the facts about
+   the page rather than as a call to action bolted on. Underlined on hover only — a permanent
+   underline in a row of plain text makes the whole line look like a link. */
+.mp-footer__link {
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color var(--motion-fast);
+}
+.mp-footer__link:hover {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+
+/* ─── Trust banner (API key modal) ────────────────────────────────────────
+   Emerald, with a lock, at the top of the modal — the one thing a reader should not have to go
+   hunting for before pasting a credential. Distinct from `.mp-callout` because this is a
+   standing assurance rather than a warning about the current state. */
+.mp-trust {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: rgba(16, 185, 129, 0.07);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  border-radius: var(--radius-md);
+}
+.mp-trust__icon {
+  flex-shrink: 0;
+  color: var(--status-operational);
+  margin-top: 1px;
+}
+.mp-trust__body { min-width: 0; }
+.mp-trust__headline {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--status-operational);
+  margin-bottom: 5px;
+}
+.mp-trust__list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.mp-trust__list li::marker { color: var(--status-operational); }
+.mp-trust__list strong { color: var(--text-primary); }
+.mp-trust__caveat {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid rgba(16, 185, 129, 0.18);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+.mp-trust__caveat strong { color: var(--text-secondary); }
+
+/* ─── Boot screen ───────────────────────────────────────────────────────
+   The first painted frame, and the thing that becomes the app.
+
+   Composition is deliberately the same as `public/og-image.png`: a shared link's preview and the
+   page's own first frame are one image, so following the link is continuous rather than a jump
+   between two different designs. Regenerate that PNG from this markup if the frame changes.
+
+   The log is the point. It is the app's real startup work (see `services/bootSequence.ts`), so it
+   is set as a terminal log — mono, aligned, with a dotted leader — because that is the shape this
+   audience reads fastest and trusts most. It is also why there is no progress bar: a bar implies
+   a continuous measure of progress that this app does not have, where the log can simply say
+   which steps are done and which have not answered. */
+.mp-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  background: var(--bg-canvas);
+  overscroll-behavior: contain;
+  cursor: pointer;
+}
+/* The same glow the app canvas has, so the frame is not a flat different-coloured rectangle that
+   the app then swaps out for. */
+.mp-boot::before {
+  /* Crosshatch — the app canvas has one, so this screen is not the one surface without it. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 110% 80% at 50% 10%, #000 25%, transparent 78%);
+          mask-image: radial-gradient(ellipse 110% 80% at 50% 10%, #000 25%, transparent 78%);
+  pointer-events: none;
+}
+.mp-boot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse 700px 520px at 46% -10%, rgba(30, 64, 175, 0.26), transparent 70%),
+    radial-gradient(ellipse 520px 480px at 100% 32%, rgba(124, 58, 237, 0.14), transparent 70%),
+    radial-gradient(ellipse 520px 460px at 0% 72%,   rgba(14, 116, 144, 0.12), transparent 70%);
+  pointer-events: none;
+}
+.mp-boot__frame {
+  position: relative;
+  width: 100%;
+  /* 980, not 720: at 720 the headline read small and the composition looked letterboxed when
+     rendered as the 1200x630 social card. This is one layout serving both. */
+  max-width: 980px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  /* A device face rather than a centred splash: the frame is a panel with one crisp edge, which
+     is what the app behind it is made of, so the transition between them is a change of content
+     rather than a change of surface. */
+  background: rgba(18, 22, 31, 0.66);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+}
+
+/* Instrument strip — brand left, the live log label and the skip affordance right. One rule
+   under it ties the strip to the rest of the face. */
+.mp-boot__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-divider);
+}
+.mp-boot__mark {
+  /* The element that flies into the header on exit. It wraps the brand tile rather than being
+     one, so there is only one rounded square to look at — see BootScreen. */
+  display: inline-flex;
+  /* The element that flies into the header on exit. `will-change` here, not on every frame. */
+  will-change: transform;
+}
+.mp-boot__wordmark {
+  font-size: 26px; font-weight: 700; letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+.mp-boot__wordmark span { color: var(--text-tertiary); font-weight: 500; }
+
+.mp-boot__bar-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-tertiary);
+}
+.mp-boot__skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  color: var(--text-muted);
+}
+
+/* The trace: the brand mark's own waveform, tiled. Two identical paths stacked — one static as
+   the scope's baseline, one lit dash travelling along it — so the frame reads as an instrument
+   already running rather than as a progress bar that has not moved yet. */
+.mp-boot__trace {
+  height: 44px;
+  margin: var(--space-1) 0 calc(-1 * var(--space-3));
+}
+.mp-boot__trace svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.mp-boot__trace-base {
+  fill: none;
+  stroke: rgba(59, 130, 246, 0.18);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.mp-boot__trace-lit {
+  fill: none;
+  stroke: var(--accent-blue);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  /* A short lit dash with a long gap: only the dash is drawn, so animating the offset walks it
+     along the path. One element, no JS, no layout, and it cannot delay the app — it is decorative
+     and the screen leaves on the app's schedule regardless. */
+  stroke-dasharray: 340 900;
+  animation: mp-boot-trace 2.4s linear infinite;
+}
+@keyframes mp-boot-trace {
+  from { stroke-dashoffset: 1240; }
+  to   { stroke-dashoffset: 0; }
+}
+
+.mp-boot__headline {
+  font-size: 54px; line-height: 1.06; font-weight: 800; letter-spacing: -0.038em;
+  color: var(--text-primary);
+}
+.mp-boot__headline em { font-style: normal; color: #7BA8FF; }
+.mp-boot__sub {
+  margin-top: var(--space-2);
+  font-size: 17px; line-height: 1.5; color: var(--text-secondary);
+  max-width: 660px;
+}
+
+/* The footer: the promise on the left, the domain on the right. Present on screen and in the
+   social card, so the one claim the app is built on is the last thing read before it loads. */
+.mp-boot__foot {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-divider);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  color: var(--text-tertiary);
+}
+.mp-boot__promise { color: var(--text-secondary); }
+
+/* Blinking cursor after the "boot" label: the cheapest possible signal that this is a live log
+   and not a static list of things. */
+.mp-boot__caret {
+  width: 6px; height: 12px;
+  background: var(--accent-blue);
+  opacity: 0.8;
+  animation: mp-boot-caret 1.1s step-end infinite;
+}
+@keyframes mp-boot-caret { 0%, 100% { opacity: 0.8; } 50% { opacity: 0.1; } }
+
+.mp-boot__log {
+  background: var(--surface-inset);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.mp-boot__lines { padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; }
+
+/* Determinate, and driven by lines that have actually answered — see BootScreen. It steps rather
+   than slides, because that is how the work arrives. */
+.mp-boot__progress {
+  height: 2px;
+  background: var(--bg-canvas-alt);
+}
+.mp-boot__progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent-blue);
+  transition: width var(--motion-base);
+}
+.mp-boot__line {
+  display: grid;
+  grid-template-columns: 12px auto 1fr auto;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 3px 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+}
+.mp-boot__glyph { text-align: center; font-weight: 700; }
+.mp-boot__glyph--pending { color: var(--text-tertiary); animation: mp-boot-pulse 1.15s ease-in-out infinite; }
+.mp-boot__glyph--done { color: var(--status-operational); }
+.mp-boot__glyph--unavailable { color: var(--status-rate-limited); }
+.mp-boot__glyph--queued { color: var(--text-muted); }
+.mp-boot__label { color: var(--text-secondary); }
+.mp-boot__leader {
+  border-bottom: 1px dotted var(--border-default);
+  transform: translateY(-3px);
+}
+.mp-boot__detail { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.mp-boot__line--pending .mp-boot__detail { color: var(--text-muted); }
+.mp-boot__line--unavailable .mp-boot__detail { color: var(--text-tertiary); }
+.mp-boot__line--queued .mp-boot__detail { color: var(--text-muted); }
+
+@keyframes mp-boot-pulse {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 1; }
+}
+
+/* The shell is mounted underneath the whole time — the header brand mark has to exist to be
+   measured for the flight — but held back until the frame starts clearing. */
+.mp-shell--booting { opacity: 0; transform: translateY(6px); }
+.mp-shell {
+  transition: opacity 420ms var(--motion-base), transform 420ms var(--motion-base);
+}
+
+@media (max-width: 860px) {
+  .mp-boot__headline { font-size: 42px; }
+}
+@media (max-width: 640px) {
+  .mp-boot { padding: var(--space-4); align-items: flex-start; padding-top: var(--space-12); }
+  .mp-boot__headline { font-size: 31px; margin-top: var(--space-4); }
+  .mp-boot__sub { font-size: var(--fs-sm); }
+  .mp-boot__line { grid-template-columns: 12px auto 1fr; font-size: var(--fs-mono-xs); }
+  .mp-boot__detail { grid-column: 2 / -1; }
+  /* Stacked rather than split: two mono strings side by side do not fit at phone width. */
+  .mp-boot__foot { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-boot__glyph--pending { animation: none; opacity: 0.6; }
+  .mp-boot__caret { animation: none; }
+  /* The trace keeps its baseline but stops travelling: a line drawing itself forever is exactly
+     the kind of ambient motion this setting exists to suppress. The scope still reads as a
+     scope — it just holds still. */
+  .mp-boot__trace-lit {
+    animation: none;
+    stroke-dasharray: none;
+    stroke: rgba(59, 130, 246, 0.45);
+  }
+  .mp-shell { transition: none; }
+  .mp-shell--booting { opacity: 1; transform: none; }
+}
+
+/* ─── Product announcement (ModelPulse Cloud) ─────────────────────────────
+   Visually separated from every data surface on purpose. Everything else on this page is either
+   a measurement or a catalogue fact; this is the one roadmap item, so it gets its own treatment
+   — an accent-tinted panel with a dashed edge, which reads as "not yet" rather than as a live
+   panel — plus an explicit badge and a disclaimer. If a reader cannot tell the pitch from the
+   data at a glance, the data stops being trustworthy. */
+.mp-promo {
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.07) 0%, rgba(99, 102, 241, 0.02) 100%);
+  border: 1px dashed rgba(129, 140, 248, 0.34);
+  border-radius: var(--radius-md);
+}
+.mp-promo__body { min-width: 0; flex: 1 1 320px; }
+.mp-promo__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #A5B4FC;
+  margin-bottom: var(--space-2);
+}
+.mp-promo__badge {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border: 1px solid rgba(129, 140, 248, 0.34);
+  border-radius: var(--radius-xs);
+  background: rgba(99, 102, 241, 0.12);
+}
+.mp-promo__title {
+  font-size: var(--fs-md);
+  font-weight: 650;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+.mp-promo__desc {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.mp-promo__disclaimer {
+  margin-top: var(--space-2);
+  font-size: var(--fs-mono-xs);
+  color: var(--text-muted);
+}
+.mp-promo__action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+.mp-promo__hint {
+  font-size: var(--fs-mono-xs);
+  color: var(--text-muted);
+  max-width: 260px;
+  text-align: right;
+  line-height: 1.45;
 }
 
 /* ─── Modal (kept for ApiKeyManager) ──────────────────────────────────── */
@@ -2258,3 +2749,501 @@ input, select, textarea {
   }
   .mp-shell__main { padding: 0; }
 }
+
+/* ─── Model families: provider count, recommendation, offers table ────────
+   The catalogue is organised by model, so a card answers two questions the old
+   per-listing card could not: how many providers offer this model, and which one
+   should I use. `.mp-reco` is the second answer, stated on the card and again at
+   the top of the drawer; `.mp-offers` is the evidence behind it. */
+
+.mp-provider-count {
+  background: var(--accent-blue-soft);
+  border-color: var(--accent-blue-border);
+  color: var(--text-link);
+  font-weight: 600;
+}
+
+/* ─── Recommendation strip ────────────────────────────────────────────── */
+.mp-reco {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px var(--space-2) 6px;
+  /* Flat tint, not a gradient. The strip needs to be findable in a scan, and a single accent
+     edge plus a 5% tint does that without a gradient competing with the numbers beside it. */
+  background: rgba(245, 158, 11, 0.055);
+  border: 1px solid rgba(245, 158, 11, 0.22);
+  border-left: 2px solid var(--status-rate-limited);
+  border-radius: var(--radius-sm);
+}
+/* No verdict to show — either nothing could be compared, or there is only one provider and so no
+   choice to make. Deliberately not gold: a recommendation that does not exist must not look like
+   one, and a single provider is not a winner. */
+.mp-reco--plain {
+  background: var(--surface-inset);
+  border-color: var(--border-subtle);
+  border-left-color: var(--border-strong);
+}
+
+.mp-reco__head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.mp-reco__crown { color: var(--status-rate-limited); display: inline-flex; }
+.mp-reco--plain .mp-reco__crown { color: var(--text-tertiary); }
+
+.mp-reco__label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--status-rate-limited);
+}
+.mp-reco--plain .mp-reco__label { color: var(--text-tertiary); }
+
+.mp-reco__body {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.mp-reco__provider {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--text-primary);
+}
+.mp-reco__provider--link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+.mp-reco__provider--link:hover { color: var(--text-link); }
+
+/* The gateway series described by its distribution. Sits between the chart and its caption, in
+   the mono face so it reads as a readout rather than as prose. */
+.mp-perf__summary {
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  color: var(--text-secondary);
+  cursor: help;
+}
+
+/* A citation for a figure that has no measurement behind it. Deliberately quiet — it sits beside
+   numbers, so it must never compete with them. Renders nothing at all when there is no source,
+   which is why this is a link rather than a placeholder: a dash beside an unsourced figure would
+   read as a defect instead of as a gap. */
+.mp-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  color: var(--text-tertiary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mp-source-link:hover { color: var(--text-link); text-decoration: underline; }
+
+.mp-reco__price {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.mp-reco__basis {
+  font-size: var(--fs-mono-xs);
+  line-height: 1.4;
+  color: var(--text-tertiary);
+}
+
+/* In the drawer the strip sits above the table and is the section's headline, so it gets the
+   room back that the card version gives up. */
+.mp-reco--drawer { padding: var(--space-2) var(--space-3) var(--space-3); margin-bottom: var(--space-3); }
+.mp-reco--drawer .mp-reco__provider { font-size: var(--fs-base); }
+.mp-reco--drawer .mp-reco__price { font-size: var(--fs-xs); }
+.mp-reco--drawer .mp-reco__basis { font-size: var(--fs-xs); margin-top: 2px; }
+
+/* ─── Offers comparison table ─────────────────────────────────────────── */
+.mp-offers {
+  /* The drawer is narrow and this table has seven columns; scrolling keeps every
+     column readable rather than crushing them. */
+  overflow-x: auto;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.mp-offers__table {
+  width: 100%;
+  /* Four columns instead of seven. Free tier, limits and status moved under the provider name,
+     because at seven columns they were pushed past the drawer's ~390px width and needed a
+     horizontal scroll to reach — which put the secondary facts behind the primary ones. */
+  min-width: 340px;
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
+}
+.mp-offers__table th {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  background: var(--bg-canvas-alt);
+  border-bottom: 1px solid var(--border-default);
+  white-space: nowrap;
+}
+.mp-offers__table th:last-child { width: 1%; }
+/* The action column was 10px narrower than the button inside it, so "View" rendered as "Vie".
+   `width: 1%` stops the column from growing with its content, and there is no spare room in a
+   500px drawer — halving this column's horizontal padding is what buys back the ~10px. */
+.mp-offers__table th:last-child,
+.mp-offers__table td:last-child {
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+  white-space: nowrap;
+}
+/* Price and round trip align on the right edge, so the four offers can be compared by scanning
+   one column rather than reading four numbers. */
+.mp-offers__table th.mp-offers__num,
+.mp-offers__table td.mp-offers__num { text-align: right; }
+.mp-offers__table th.mp-offers__num { white-space: nowrap; }
+.mp-offers__table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-divider);
+  vertical-align: top;
+  color: var(--text-secondary);
+}
+.mp-offers__table tbody tr:last-child td { border-bottom: 0; }
+
+.mp-offers__row:hover { background: var(--bg-row-hover); }
+/* The recommended provider, marked in the row itself and not only by a badge. */
+.mp-offers__row--best {
+  background: rgba(245, 158, 11, 0.055);
+  box-shadow: inset 2px 0 0 var(--status-rate-limited);
+}
+/* The provider the sections below the table describe. */
+.mp-offers__row--active { background: var(--accent-blue-soft); }
+.mp-offers__row--best.mp-offers__row--active {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.10) 0%, var(--accent-blue-soft) 100%);
+}
+
+.mp-offers__provider {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.mp-offers__swatch {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.mp-offers__provider-name {
+  font-weight: 650;
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+}
+/* The provider's own model id — the evidence behind an inferred grouping. Truncated to one line
+   rather than wrapped: `meta-llama/llama-3.3-70b-instruct` broke across two lines and pushed the
+   row to four lines tall, and the full string is in the tooltip. */
+.mp-offers__upstream {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  color: var(--text-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mp-offers__note {
+  margin-top: 1px;
+  font-size: var(--fs-mono-xs);
+  color: var(--text-muted);
+}
+.mp-offers__price {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.mp-offers__sub {
+  margin-top: 1px;
+  font-size: var(--fs-mono-xs);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+.mp-offers__limits {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  color: var(--text-secondary);
+  /* Truncate rather than wrap. "40 RPM · 4,000 RPD · 100,000 TPM" wrapped to three lines in a
+     narrow cell; the full string is the element's own tooltip. */
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Free tier, limits and status — the secondary facts, stacked under the provider name. */
+.mp-offers__meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+
+/* On a phone the drawer is the full 390px and the table needs ~478px, so it would scroll
+   horizontally to reach the price and round trip. Tightening the cells recovers the difference,
+   which keeps the two figures the reader came for on screen without a sideways swipe. */
+@media (max-width: 640px) {
+  .mp-offers__table { min-width: 0; }
+  .mp-offers__table th,
+  .mp-offers__table td { padding: 6px 7px; }
+  .mp-offers__table th { font-size: 9px; letter-spacing: 0.04em; }
+  .mp-offers__table td { font-size: 10px; }
+  .mp-offers__provider-name { font-size: var(--fs-xs); }
+  .mp-offers__meta { gap: 3px; }
+}
+
+/* How the group was arrived at, and what the RTT column actually measures. */
+.mp-offers__disclosure {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: var(--space-2);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+.mp-offers__disclosure svg { flex-shrink: 0; margin-top: 1px; }
+
+/* ─── Ranking badges ──────────────────────────────────────────────────── */
+.mp-pill--best {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.34);
+  color: var(--status-rate-limited);
+  font-weight: 700;
+}
+.mp-pill--cheap {
+  background: var(--status-operational-bg);
+  border-color: var(--status-operational-border);
+  color: var(--status-operational);
+}
+.mp-pill--fast {
+  background: var(--accent-blue-soft);
+  border-color: var(--accent-blue-border);
+  color: var(--text-link);
+}
+
+/* An unmeasured metric.
+   Drawn an order quieter than the figures beside it. Measured across the whole grid, 976 of
+   1,824 metric values — 54% — are this dash, because time-to-first-token and decode speed need
+   a real inference call and most visitors have no key configured. That is the correct answer:
+   the alternative is inventing a number. But a dash given the same size, colour and weight as
+   `128k tokens` reads as a hole in the data rather than as a statement about it, and 456 cards
+   of holes make the whole grid look broken. The dotted rule is the affordance that says there
+   is an explanation on hover. */
+.mp-metric-none {
+  cursor: help;
+  border-bottom: 1px dotted var(--border-strong);
+  font-size: 0.9em;
+}
+
+/* ─── Rank chip (grid scoped to a ranked subset) ────────────────────────
+   Deliberately neutral. Rank is neither a status nor a measurement, so it gets no status colour
+   and no accent — those are reserved for things with a provenance. What makes it read as a
+   column instead of a label is the mono face, the tabular figures and a fixed minimum width, so
+   `9` and `10` occupy the same box down the grid. */
+.mp-model-card__rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 5px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+}
+
+/* ─── Expand row (below a scoped grid) ──────────────────────────────────
+   Always rendered while the grid is scoped. It names the real total, so a scoped default reads
+   as "here are the top 24 of 445" rather than as a catalogue that only has 24 models. */
+.mp-grid-more {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-divider);
+}
+.mp-grid-more__meta {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+
+/* ─── Command deck (what a visitor sees first) ──────────────────────────
+   The catalogue used to open on a 344px incident banner followed by one row of an
+   unranked 456-card grid, so the app's actual claim was never on screen and the one
+   thing it does that nobody else does — measuring from the reader's own machine — was
+   55,000px below the fold in a footer. This band carries the claim, four counters, and
+   one entry per provider gateway.
+
+   It is a readout, not a marketing panel: flat, one crisp edge, no gradient and no glow.
+   Every figure in it is observed; anything not yet observed is an em dash. */
+.mp-deck {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-5);
+  overflow: hidden;
+}
+
+.mp-deck__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-6);
+  align-items: center;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+}
+/* Below this width the tiles stop fitting beside the claim and stack under it rather than
+   squeezing the headline into three lines. */
+@media (max-width: 1080px) {
+  .mp-deck__top { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+}
+
+.mp-deck__claim { min-width: 0; }
+
+.mp-deck__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+}
+
+/* The only display size in the app. Everything else is 16px or smaller because the rest of the
+   surface is a table; a table does not need a headline, but a first view does. */
+.mp-deck__headline {
+  margin-top: var(--space-2);
+  font-size: var(--fs-3xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: var(--lh-tight);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+@media (max-width: 1440px) { .mp-deck__headline { font-size: var(--fs-2xl); } }
+
+.mp-deck__sub {
+  margin-top: var(--space-2);
+  font-size: var(--fs-md);
+  color: var(--text-secondary);
+  line-height: var(--lh-base);
+  max-width: 64ch;
+}
+
+/* Counters. Right-aligned so the digits of one tile line up with the next — these are read as
+   a column as much as individually. `dd` and `dl` carry a UA margin, so it is reset here. */
+.mp-deck__tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(76px, auto));
+  gap: var(--space-2);
+  margin: 0;
+}
+.mp-deck__tile {
+  background: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  text-align: right;
+  white-space: nowrap;
+}
+.mp-deck__tile-value {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+.mp-deck__tile-label {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+}
+/* An unmeasured figure gets the em dash, never a zero and never a placeholder. */
+.mp-deck__tile-none { color: var(--text-muted); }
+
+.mp-deck__strip {
+  border-top: 1px solid var(--border-divider);
+  background: var(--surface-inset);
+  padding: var(--space-3) var(--space-5) var(--space-4);
+}
+.mp-deck__strip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+}
+.mp-deck__strip-meta { color: var(--text-muted); letter-spacing: 0.04em; }
+
+.mp-deck__strip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mp-deck__gw {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  line-height: 1.5;
+  cursor: help;
+  transition: border-color var(--motion-fast);
+}
+.mp-deck__gw:hover { border-color: var(--border-strong); }
+.mp-deck__gw-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.mp-deck__gw-name { color: var(--text-secondary); }
+.mp-deck__gw-rtt { color: var(--text-primary); }

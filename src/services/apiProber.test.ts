@@ -1,7 +1,17 @@
-import { describe, it, expect } from 'vitest';
-import { toUpstreamModelId, fetchLiveGlobalModels, maskKey, servingProviderId } from './apiProber';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import {
+  toUpstreamModelId,
+  fetchLiveGlobalModels,
+  maskKey,
+  servingProviderId,
+  getUserApiKeys,
+  saveUserApiKeys,
+  getKeyStorageMode,
+  API_KEYS_STORAGE_KEY,
+  KEY_STORAGE_MODE_KEY
+} from './apiProber';
 import { makeModel, makeRegistryModel } from '../test/makeModel';
-import { rateLimitLabel } from './metricSelectors';
+import { rateLimitLabel, priceLabel } from './metricSelectors';
 
 /**
  * The publisher/gateway split.
@@ -104,6 +114,17 @@ describe('fetchLiveGlobalModels registry mapping', () => {
         architecture: { modality: 'text+image->text', input_modalities: ['text', 'image'] },
         supported_parameters: ['tools'],
         top_provider: { is_moderated: true }
+      },
+      {
+        // Real shape, copied from the live registry: routers publish `-1` to mean "no single
+        // price". This fixture exists so the mapping cannot regress into rendering a figure.
+        id: 'openrouter/auto-beta',
+        name: 'Auto Router (Beta)',
+        context_length: 2000000,
+        pricing: { prompt: '-1', completion: '-1' },
+        architecture: { modality: 'text->text', input_modalities: ['text'] },
+        supported_parameters: ['tools'],
+        top_provider: { is_moderated: false }
       }
     ]
   };
@@ -152,6 +173,18 @@ describe('fetchLiveGlobalModels registry mapping', () => {
     const model = await find('deepseek-r1');
     expect(model.rateLimits).toEqual({});
     expect(rateLimitLabel(model)).toBe('Not published');
+  });
+
+  it('treats a negative price sentinel as unpublished, not as a figure', async () => {
+    // Routers publish `-1` for "no single price". `Number(x) * 1e6` used to turn that into a real
+    // number, and because MAX_LIVE_MODELS admits every listing it reached the card as
+    // "$-1000000 in / $-1000000 out per 1M". A negative price is not a price.
+    const router = await find('auto-beta');
+    expect(router.pricing.inputPerMillion).toBeUndefined();
+    expect(router.pricing.outputPerMillion).toBeUndefined();
+    expect(priceLabel(router)).toBe('Not published');
+    // And unknown must not collapse into "free" either.
+    expect(router.pricing.freeTier).toBe(false);
   });
 
   it('does not write the modality string into parameterSize', async () => {
@@ -232,5 +265,76 @@ describe('maskKey', () => {
 
   it('is stable for a given key', () => {
     expect(maskKey('sk-proj-abcdefghijklmnop')).toBe(maskKey('sk-proj-abcdefghijklmnop'));
+  });
+});
+
+/**
+ * Key storage.
+ *
+ * The default is persistent `localStorage`; the alternative is session-only, which exists because
+ * a plaintext key that survives a reload is readable by any script on the origin. The invariant
+ * that matters is the migration: a key saved to one store must not linger in the other, or the
+ * "session only" promise (gone when the tab closes) is quietly false.
+ */
+describe('API key storage', () => {
+  function memoryStorage(seed: Record<string, string> = {}) {
+    const data: Record<string, string> = { ...seed };
+    return {
+      getItem: (k: string) => (k in data ? data[k] : null),
+      setItem: (k: string, v: string) => {
+        data[k] = v;
+      },
+      removeItem: (k: string) => {
+        delete data[k];
+      },
+      clear: () => {
+        for (const k of Object.keys(data)) delete data[k];
+      },
+      _data: data
+    };
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('defaults to persistent storage when no preference has been stored', () => {
+    const local = memoryStorage();
+    const session = memoryStorage();
+    vi.stubGlobal('localStorage', local);
+    vi.stubGlobal('sessionStorage', session);
+
+    saveUserApiKeys({ groq: 'gsk_test' });
+
+    expect(getKeyStorageMode()).toBe('local');
+    expect(local._data[API_KEYS_STORAGE_KEY]).toContain('gsk_test');
+    expect(session._data[API_KEYS_STORAGE_KEY]).toBeUndefined();
+  });
+
+  it('writes to session storage and clears the persistent copy when asked', () => {
+    const local = memoryStorage({ [API_KEYS_STORAGE_KEY]: JSON.stringify({ groq: 'old' }) });
+    const session = memoryStorage();
+    vi.stubGlobal('localStorage', local);
+    vi.stubGlobal('sessionStorage', session);
+
+    saveUserApiKeys({ groq: 'gsk_session' }, 'session');
+
+    expect(session._data[API_KEYS_STORAGE_KEY]).toContain('gsk_session');
+    // Without this the key would survive a tab close — the exact thing session mode promises.
+    expect(local._data[API_KEYS_STORAGE_KEY]).toBeUndefined();
+    expect(getKeyStorageMode()).toBe('session');
+    expect(getUserApiKeys()).toEqual({ groq: 'gsk_session' });
+  });
+
+  it('moves keys back to localStorage when switching to persistent', () => {
+    const local = memoryStorage({ [KEY_STORAGE_MODE_KEY]: 'session' });
+    const session = memoryStorage({
+      [API_KEYS_STORAGE_KEY]: JSON.stringify({ groq: 'gsk_session' })
+    });
+    vi.stubGlobal('localStorage', local);
+    vi.stubGlobal('sessionStorage', session);
+
+    saveUserApiKeys({ groq: 'gsk_persist' }, 'local');
+
+    expect(local._data[API_KEYS_STORAGE_KEY]).toContain('gsk_persist');
+    expect(session._data[API_KEYS_STORAGE_KEY]).toBeUndefined();
   });
 });

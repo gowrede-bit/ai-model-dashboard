@@ -62,6 +62,10 @@
   --status-degraded-bg:  rgba(249, 115, 22, 0.10);
   --status-degraded-border: rgba(249, 115, 22, 0.30);
 
+  --status-deprecated:   #A855F7;  /* violet — retired by the provider; distinct from a fault */
+  --status-deprecated-bg: rgba(168, 85, 247, 0.10);
+  --status-deprecated-border: rgba(168, 85, 247, 0.30);
+
   --status-neutral:      #6B7385;  /* unprobed / unknown */
   --status-neutral-bg:   rgba(107, 115, 133, 0.10);
   --status-neutral-border: rgba(107, 115, 133, 0.24);
@@ -127,10 +131,25 @@
   --fs-mono-sm: 11px;
   --fs-mono:    12px;
   --fs-mono-lg: 14px;
+  /* 10px is the size most of the card and table metadata settles on. It was written as a raw
+     `10px` in a dozen rules, which made a global tightening impossible; naming it means the
+     smallest tier can be adjusted in one place. */
+  --fs-mono-xs: 10px;
 
   --lh-tight: 1.2;
   --lh-snug:  1.35;
   --lh-base:  1.5;
+
+  /* ─── Flat panel surfaces ───────────────────────────────────────────────
+     The catalogue is a measurement table, not a product page. Panels are flat
+     with a crisp 1px edge: elevation is carried by border contrast and by the
+     surface step, never by blur, glow or a gradient. `--surface-inset` is the
+     recessed tone used for the readout strips inside a card, so a nested panel
+     reads as cut into the surface rather than floated above it. */
+  --surface-panel:     #12161F;
+  --surface-panel-hi:  #171C27;   /* hover / selected step */
+  --surface-inset:     #0E1219;   /* recessed readout strips */
+  --surface-inset-hi:  #131824;
 
   /* ─── Layout dimensions ─────────────────────────────────────────────── */
   --header-height: 56px;

@@ -113,6 +113,7 @@ export const MinMaxBarChart: React.FC<MinMaxBarChartProps> = ({
   const color =
     status === 'operational' ? '#10b981' :
     status === 'down' ? '#ef4444' :
+    status === 'deprecated' ? '#a855f7' :
     status === 'rate_limited' ? '#f97316' :
     status === 'degraded' ? '#f59e0b' :
     '#94a3b8';

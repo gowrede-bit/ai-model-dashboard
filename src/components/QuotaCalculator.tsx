@@ -2,7 +2,9 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Calculator, 
   Sparkles, 
-  Clock 
+  Clock,
+  Info,
+  AlertTriangle
 } from 'lucide-react';
 import { PROVIDERS } from '../data/providersData';
 import { KNOWN_FREE_TIERS } from '../services/metricSelectors';
@@ -39,7 +41,14 @@ export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
       .sort((a, b) => (b.best ? 1 : 0) - (a.best ? 1 : 0));
   }, [models]);
 
-  // Rate Limit Reset Countdowns
+  // Rate Limit Reset Countdowns.
+  //
+  // These are local wall-clock countdowns — to the next minute and the next UTC midnight — not
+  // readings from any vendor's quota meter. That distinction is the whole point: most providers
+  // refill on a sliding token bucket and report the true reset in response headers
+  // (`x-ratelimit-reset-requests`), which a browser cannot read cross-origin. A wall-clock
+  // boundary is an estimate of when a per-minute or per-day limit typically clears, and the UI
+  // says so rather than dressing it up as live vendor telemetry.
   const [minuteResetSec, setMinuteResetSec] = useState<number>(60);
   const [dayResetHours, setDayResetHours] = useState<number>(14);
 
@@ -75,24 +84,33 @@ export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
         </div>
       </div>
       <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)', marginBottom: 'var(--space-4)' }}>
-        Understand exact rate limits (RPM, TPM, RPD), live reset windows, and how much money you save by routing requests
-        through free tiers from Google, Groq, NVIDIA NIM, and OpenRouter.
+        See the published rate limits (RPM, TPM, RPD) and free-tier allowances, the wall-clock boundaries
+        providers commonly reset on, and what routing through free tiers would save — within those limits.
       </p>
 
-      {/* Live reset clocks.
+      {/* Reset clocks.
           Full width with the two meters side by side. Previously this sat in a
           two-column split opposite the 18-row provider list, which left ~600px of
           dead space under it — the columns could never balance. */}
       <div className="mp-card" style={{ marginBottom: 'var(--space-4)' }}>
         <div className="mp-section__heading">
           <Clock size={14} />
-          <span>Live quota reset windows</span>
+          <span>Estimated reset boundaries</span>
+        </div>
+
+        <div className="mp-callout" style={{ marginBottom: 'var(--space-3)' }}>
+          <span className="mp-callout__icon"><Info size={14} /></span>
+          <div>
+            Local wall-clock countdowns to the next minute and the next UTC midnight — <strong>not</strong> readings
+            from a vendor's quota meter. Most providers refill on a sliding token bucket and report the real reset in
+            response headers (e.g. <code>x-ratelimit-reset-requests</code>), which a browser cannot read cross-origin.
+          </div>
         </div>
 
         <div className="mp-quota-resets">
           <div className="mp-card mp-quota-reset">
             <div className="mp-quota-reset__row">
-              <span className="mp-quota-reset__label">Per-minute reset</span>
+              <span className="mp-quota-reset__label">Next minute boundary</span>
               <span className="mp-metric__value mp-metric__value--ok">{minuteResetSec}s</span>
             </div>
             <div className="mp-quota-reset__track">
@@ -102,13 +120,14 @@ export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
               />
             </div>
             <div className="mp-quota-reset__note">
-              Refreshes 30 RPM on Groq and 20 RPM on OpenRouter Free models.
+              Nominal per-minute window (e.g. Groq 30 RPM, OpenRouter free 20 RPM). Vendor limits are
+              sliding and do not refill on this boundary.
             </div>
           </div>
 
           <div className="mp-card mp-quota-reset">
             <div className="mp-quota-reset__row">
-              <span className="mp-quota-reset__label">Daily midnight UTC reset</span>
+              <span className="mp-quota-reset__label">Next UTC midnight</span>
               <span className="mp-metric__value mp-metric__value--ok">{dayResetHours}h</span>
             </div>
             <div className="mp-quota-reset__track">
@@ -118,7 +137,8 @@ export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
               />
             </div>
             <div className="mp-quota-reset__note">
-              Refreshes 1,500 daily requests &amp; 1M TPM on Google Gemini 2.0 Flash.
+              Providers that grant a daily quota reset here (e.g. Google AI Studio, 1,500 req/day).
+              Providers on a rolling 24-hour window do not.
             </div>
           </div>
         </div>
@@ -223,7 +243,7 @@ export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
               $0.00<span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-tertiary)' }}> / mo</span>
             </div>
             <div className="mp-metric__label" style={{ marginTop: 'var(--space-1)' }}>
-              100% free via NIM, Groq &amp; Gemini quotas
+              Within published free-tier rate limits
             </div>
           </div>
 
@@ -237,6 +257,19 @@ export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
             <div className="mp-metric__label" style={{ marginTop: 'var(--space-1)' }}>
               Saved in API inference costs
             </div>
+          </div>
+        </div>
+
+        {/* The saving is only real inside the free tiers' rate limits. Stating $0 with no caveat is
+            the claim an engineer will (correctly) push back on, so the assumption is explicit. */}
+        <div className="mp-callout mp-callout--warn" style={{ marginTop: 'var(--space-4)' }}>
+          <span className="mp-callout__icon"><AlertTriangle size={14} /></span>
+          <div>
+            <strong>Assumes distributed routing within free-tier rate limits.</strong> A single free endpoint
+            cannot absorb {monthlyTokensMillions}M tokens/month — Groq's free tier is roughly 30 requests/min and
+            1,000/day, and Google AI Studio around 1,500/day. Sustained traffic past those caps returns
+            <code> HTTP 429</code>. The saving above holds only while requests are spread across providers and
+            kept inside their published limits; a single-endpoint workload of this size needs a paid tier.
           </div>
         </div>
       </div>

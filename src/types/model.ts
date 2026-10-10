@@ -1,3 +1,46 @@
+import type { ResearchSource } from './research';
+
+/**
+ * Where a claim came from.
+ *
+ * The catalogue has always been able to say *what* it knows and *how* it knows it — `priceSource`
+ * separates a publisher's rate from a gateway's, `MetricSource` separates a measurement from an
+ * unknown. What it could not say is **who says so**. `rateLimits` carried `{ rpm: 50, tpm: 160000 }`
+ * with no indication that a human typed those figures after reading a vendor page, so a reader had
+ * no way to check them and no way to tell a sourced figure from a guess.
+ *
+ * This is the same shape the research dossier uses, deliberately — `url`, `authority`, `readAt` —
+ * because it is the same claim. `authority` is required for the reason `research.ts` gives: a
+ * secondary report of a specification is not an observation of one, and treating it as
+ * confirmation is how a fabrication acquires a citation.
+ *
+ * `readAt` is required too. A source without a date cannot be re-checked, and a rate limit with no
+ * date is indistinguishable from one that was true two years ago.
+ *
+ * Absent means **nobody recorded a source** — which is not the same as "no source exists". The
+ * UI must render that absence as an absence, never as confirmation.
+ */
+export type SourceRef = ResearchSource;
+
+/**
+ * The model-level fields that can carry a source.
+ *
+ * Every one of these is a hand-written claim with no machine-readable source of its own, which is
+ * exactly why each needs to say where it came from. Fields that a probe measures (`latencyMs`,
+ * `tokensPerSec`) are excluded — a measurement is its own provenance. Fields that are editorial
+ * judgements (`bestFor`, `category`, `tags`) are excluded too: no source can exist for an opinion,
+ * so inventing a slot for one would invite a citation that means nothing.
+ */
+export type ProvenancedField =
+  | 'contextWindow'
+  | 'parameterSize'
+  | 'releaseDate'
+  | 'modality'
+  | 'knowledgeCutoff'
+  | 'huggingFaceId'
+  | 'description'
+  | 'freeTierType';
+
 /**
  * What the provider says about cost.
  *
@@ -46,7 +89,28 @@ export interface RateLimits {
   concurrent?: number;
   monthlyQuota?: string;
   notes?: string;
+  /**
+   * The page these figures were read from.
+   *
+   * Present even when there are no figures — a provider that publishes no rate limit is a fact
+   * worth citing, and `rateLimitLabel` renders `Not published` for it. Without this the reader
+   * cannot tell "the vendor publishes none" from "nobody looked".
+   */
+  source?: SourceRef;
 }
+
+/**
+ * Who published a price.
+ *
+ * `publisher` — the model's own provider, as recorded in this catalogue's curated entries.
+ * `gateway`   — the listing price on an aggregator we discovered the model through.
+ *
+ * These are not interchangeable. An aggregator sets its own margin and can price a model
+ * differently from its publisher, so a gateway figure is not the vendor's own rate. Both used
+ * to render through `priceLabel` with identical wording, which let a gateway listing read as
+ * the publisher's published price.
+ */
+export type PriceSource = 'publisher' | 'gateway';
 
 export interface Pricing {
   freeTier: boolean;
@@ -54,6 +118,21 @@ export interface Pricing {
   inputPerMillion?: number; // USD per 1M input tokens
   outputPerMillion?: number; // USD per 1M output tokens
   creditsOnSignup?: string; // e.g. "1,000 free inference credits", "$5 free trial"
+  /**
+   * Who published these figures.
+   *
+   * Required rather than optional so every producer has to state it — the same reasoning as
+   * `Incident.source`. A default would silently mislabel whichever producer forgot.
+   */
+  priceSource: PriceSource;
+  /**
+   * The page the money figures and the free-tier terms were read from.
+   *
+   * Separate from `priceSource`, which says *who* published a price; this says *where* it was
+   * read. A gateway price and a publisher price can be read from the same page, and a curator can
+   * record a publisher's rate from a page that also lists a gateway's.
+   */
+  source?: SourceRef;
 }
 
 /**
@@ -74,6 +153,32 @@ export interface MetricValue {
   source: MetricSource;
 }
 
+/**
+ * One gateway round-trip reading.
+ *
+ * The series used to be `number[]` — values only. That was enough to draw a line and not enough to
+ * say anything about it, and it caused three problems at once:
+ *
+ *   - **No time.** The chart mapped sample *index* to x, so three pings 200ms apart drew at exactly
+ *     the same spacing as three sweeps 13s apart. The chart was 66× wrong about elapsed time and
+ *     had no way to say so.
+ *   - **No instrument.** A manual ping and a sweep reading are different observations of the same
+ *     gateway, and merging them into one array meant the chart silently drew both as one series.
+ *   - **Silent eviction.** The array was capped at 40 with `.slice(-40)`, so forty rapid clicks
+ *     replaced ~8.8 minutes of sweep history with a few seconds of clicking, and nothing said so.
+ *
+ * `at` is this client's clock, not a server's — it orders and spaces the readings, which is what
+ * the chart needs. It is not synchronised to anything and must never be compared across machines.
+ */
+export interface RttSample {
+  /** Epoch milliseconds when the round trip completed. */
+  at: number;
+  /** The measured round trip, in ms. */
+  value: number;
+  /** Which instrument produced it: a scheduled sweep, or a user pressing Ping. */
+  source: 'sweep' | 'manual';
+}
+
 export interface EndpointMetric {
   /** Measured client RTT to the provider gateway, in ms. null until a probe completes. */
   latencyMs: number | null;
@@ -88,8 +193,13 @@ export interface EndpointMetric {
   tokensPerSec: number | null;
 
   lastChecked: string;
-  /** Real RTT samples collected this session, oldest first. Empty until the first probe. */
-  rttHistory: number[];
+  /**
+   * Real RTT samples collected this session, oldest first. Empty until the first probe.
+   *
+   * Capped **per source** — see `RTT_SWEEP_HISTORY_LIMIT` and `RTT_MANUAL_HISTORY_LIMIT` — so a
+   * burst of manual pings cannot evict the sweep history it would otherwise overwrite.
+   */
+  rttHistory: RttSample[];
   /** True once at least one real probe has completed for this model. */
   probed: boolean;
   /**
@@ -182,6 +292,27 @@ export interface AIModel {
    * or `-latest` alias rather than our short name. Setting this bypasses the transformation.
    */
   upstreamModelId?: string;
+
+  /**
+   * A **declared** statement of which model this listing actually is, independent of who serves it.
+   *
+   * The catalogue is now organised by model rather than by provider: one card per model, with the
+   * providers that offer it listed inside. That requires answering "are these two listings the
+   * same model?", and for most entries the answer is derivable — `groq-llama-3.3-70b` and
+   * OpenRouter's `meta-llama/llama-3.3-70b-instruct` both normalise to `llama3370b`, because the
+   * hosting prefix and the `instruct` suffix are not part of the model's identity.
+   *
+   * Some listings cannot be derived correctly, and this field is the escape hatch. Together's
+   * `together-llama-3.3-70b` normalises to `togetherllama3370b` — the hosting slug is not one of
+   * the prefixes `toUpstreamModelId` strips, so the derivation would strand it in a family of its
+   * own next to the Llama 3.3 70B card it belongs to.
+   *
+   * Setting this makes the grouping **declared rather than inferred**, which is why it exists
+   * instead of a looser heuristic: inferring that two differently-named listings are the same
+   * weights is a guess, and a wrong guess silently compares two different models. See
+   * `ModelFamily.groupedByInference` for how the UI discloses which of the two it is looking at.
+   */
+  familyId?: string;
   apiFormat: 'openai' | 'anthropic' | 'google' | 'custom';
   tags: string[];
   openCodeCompatible: boolean;
@@ -203,6 +334,19 @@ export interface AIModel {
   huggingFaceId?: string;
   /** Whether the provider states that requests to this model are moderated. */
   isModerated?: boolean;
+
+  /**
+   * Where each hand-written model-level claim came from.
+   *
+   * A map rather than one source per entry because these facts come from different places: a
+   * context window is on the vendor's model page, a parameter count on Hugging Face, a release
+   * date in the registry. Collapsing them into a single "source" would let one good citation
+   * lend authority to nine unchecked neighbours.
+   *
+   * Absent for a field means nobody recorded a source for it. `verify-catalogue.mjs` reports that
+   * count rather than treating it as a pass — the same rule `UNVERIFIED` follows.
+   */
+  provenance?: Partial<Record<ProvenancedField, SourceRef>>;
 }
 
 export interface Provider {
@@ -214,6 +358,24 @@ export interface Provider {
   apiKeyHelpUrl: string;
   statusPageUrl?: string;
   officialPricingUrl?: string;
+  /**
+   * The provider's own rate-limit documentation, when it publishes one.
+   *
+   * Separate from `officialPricingUrl` because the two are different pages and often disagree
+   * about existence: Anthropic, Groq, Cohere, xAI, Azure, Alibaba and OpenRouter publish a full
+   * per-model table, while Google's page says only "view your active rate limits in AI Studio"
+   * and DeepSeek publishes concurrency rather than RPM/TPM. Absent therefore means **the vendor
+   * publishes none that we could find** — which is the fact that makes `Not published` on a rate
+   * limit a sourced statement rather than an admission.
+   */
+  rateLimitsUrl?: string;
+  /**
+   * The date the URLs above were last read, ISO.
+   *
+   * Provider pages move and are restructured: Mistral's and NVIDIA's rate-limit URLs both 404'd
+   * during the 2026-10-10 pass. A link with no read date looks current for ever.
+   */
+  sourcesReadAt?: string;
   description: string;
   overallStatus: HealthStatus;
   freeTierSummary: string;
@@ -269,9 +431,178 @@ export interface ProbeResult {
   errorMessage?: string;
 }
 
+// ── Model families: the catalogue's new unit ────────────────────────────────────────────
+//
+// The catalogue used to be a list of `AIModel`, which is really *(model × serving provider)* —
+// one card per listing. Llama 3.3 70B therefore appeared three or four times, once per gateway,
+// and the choice between those gateways — the actual decision the reader is making — was spread
+// across cards that never referenced each other.
+//
+// A family inverts that: one card per **model**, with the providers as options inside it.
+//
+// The important caveat, and the reason `groupedByInference` exists: a family is an
+// **organisational overlay, not a measurement**. Nothing about a family is observed. Two listings
+// are grouped because their ids normalise to the same thing (or because a curator declared it),
+// which is a claim about identity — so the UI states whether that claim was derived or declared,
+// and the comparison table shows every provider's own upstream id rather than hiding them behind
+// a single label.
+
+/** One dimension an offer can be ranked on. */
+export type OfferDimension = 'price' | 'rtt';
+
+/**
+ * How one provider's listing of a model compares to the others.
+ *
+ * Every field is either a value the source published or measured, or `null`. There is no
+ * placeholder: a provider that publishes no price is *not* free, and one that has never been
+ * probed has no round trip — so neither can be ranked on that dimension, and neither is silently
+ * treated as the best.
+ */
+export interface OfferScore {
+  /** The catalogue entry this score describes. */
+  model: AIModel;
+  /**
+   * Published input + output cost per 1M tokens, or null when the source published neither.
+   *
+   * A sum rather than a pair so offers can be ordered; the table still shows the two figures
+   * separately, because a model that is cheap to read and expensive to write is a different
+   * proposition from one that is uniformly cheap.
+   */
+  pricePerMillion: number | null;
+  /** Measured gateway round trip in ms, or null when no probe has completed. */
+  rttMs: number | null;
+  /** Position among the offers that published a price, 0 = cheapest. null when none was published. */
+  priceIndex: number | null;
+  /** Position among the offers with a measured round trip, 0 = fastest. null when unmeasured. */
+  rttIndex: number | null;
+  /** Composite, lower is better. null when the offer carries no comparable evidence at all. */
+  score: number | null;
+  /** Which dimensions fed `score` — always at least one when `score` is non-null. */
+  basis: OfferDimension[];
+  isRecommended: boolean;
+  isCheapest: boolean;
+  isFastest: boolean;
+}
+
+/**
+ * The outcome of comparing a family's offers.
+ *
+ * `basis` is carried out of the ranking so the UI can state *why* a provider was recommended
+ * instead of asserting it. "Cheapest of the four that publish a price" and "fastest of the two
+ * actually measured" are different claims, and a recommendation that does not say which one it
+ * is asking to be taken on faith.
+ */
+export interface OfferRanking {
+  scores: OfferScore[];
+  /** The provider to suggest, or null when no offer carried any comparable evidence. */
+  recommended: AIModel | null;
+  cheapest: AIModel | null;
+  fastest: AIModel | null;
+  /**
+   * Which dimensions the comparison could use at all — the pool's coverage, not the winner's.
+   *
+   * Kept separate from `OfferScore.basis` because the useful disclosure is about the whole set:
+   * "no provider has been measured yet, so this is ranked on price alone" is a statement about
+   * the offers that exist, and it is what stops a recommendation from looking better-founded
+   * than it is. Empty when `undecided`.
+   */
+  basis: OfferDimension[];
+  /** How many offers published a price. */
+  pricedCount: number;
+  /** How many offers have a measured gateway round trip. */
+  measuredCount: number;
+  /** True when nothing could be compared — the UI must say so rather than pick arbitrarily. */
+  undecided: boolean;
+}
+
+/**
+ * One model, and every provider in the catalogue that offers it.
+ *
+ * Specification fields (context window, parameter size, description) are taken from
+ * `referenceOffer`, because the providers that publish nothing would otherwise blank them out for
+ * the whole family. `contextWindow` is the widest any provider advertises: it is a property of the
+ * model, and a gateway that happens to advertise less does not shrink it.
+ *
+ * There is deliberately no `publisher` field. For a re-hosted open-weight model — Llama 3.3 70B
+ * served by Groq, Together and NVIDIA — "who made it" is Meta, and none of those three entries
+ * records that anywhere reliable. A field derived from whichever listing happened to be richest
+ * would put a hosting company's name where a lab's belongs, so the card names the **recommended
+ * provider** instead, which is a fact the ranking can actually support.
+ */
+export interface ModelFamily {
+  /** Grouping key — normalised, provider-independent. */
+  key: string;
+  name: string;
+  shortName: string;
+  category: ModelCategory;
+  categoryLabel: string;
+  description: string;
+  contextWindow?: number;
+  parameterSize?: string;
+  bestFor: string[];
+  /** One entry per serving provider, ordered best-first by `ranking`. */
+  offers: AIModel[];
+  /**
+   * The best-documented offer, which supplies the specification fields above.
+   *
+   * Chosen by how much a listing actually states — published pricing, a context window, a real
+   * description — not by rank, so the family's own documentation does not depend on which gateway
+   * happens to be fastest this minute.
+   */
+  referenceOffer: AIModel;
+  /**
+   * True when this group was formed by normalising ids rather than from declared `familyId`s.
+   *
+   * Disclosed in the UI. Grouping is inferred identity, and the reader is entitled to know that
+   * the card is asserting two listings are the same model on the strength of their names.
+   */
+  groupedByInference: boolean;
+  ranking: OfferRanking;
+  /** Headline status: the recommended offer's, or the best available when undecided. */
+  status: HealthStatus;
+}
+
 export interface PlayGroundMessage {
   role: 'user' | 'assistant' | 'system';
   content: string;
+}
+
+/**
+ * The rate-limit headroom of **the key that made the call**.
+ *
+ * This is not a property of the model. Two users with different keys get different numbers for the
+ * same model, and one key can have headroom on one model and none on another when the provider
+ * meters per model. It is produced only by a real call, because these arrive as response headers
+ * — and a browser can read a header only if the provider exposes it via
+ * `Access-Control-Expose-Headers`, which most do not. That is why the reading comes from the
+ * measurement service rather than from a gateway probe.
+ *
+ * Absent means the provider published no rate-limit headers on that call, which is the common
+ * case. **Absence does not mean unlimited** — it means not published, and the UI must say so
+ * rather than render a full bar.
+ */
+export interface KeyRateLimit {
+  /** Requests allowed in the current window, as the provider reported it. */
+  limit: number;
+  /** Requests left in the current window at the moment of the call. */
+  remaining: number;
+  /**
+   * What `limit` and `remaining` count — present only when the provider's header name says so.
+   *
+   * Groq sends `x-ratelimit-limit-requests` and `x-ratelimit-limit-tokens`, so its readings can
+   * say which budget they describe. OpenRouter sends a bare `x-ratelimit-limit`, which does not,
+   * so its readings carry no scope rather than a guessed one.
+   *
+   * Deliberately not a *window*. Groq's docs say its `-requests` headers are per day while its own
+   * 429 message says "requests per minute" — the two disagree, so no window is claimed.
+   */
+  scope?: 'requests' | 'tokens';
+  /**
+   * When the window resets, ISO. Null when the provider sent no reset header, or sent a value
+   * that cannot be read unambiguously — a bare number under 1e9 is left null rather than guessed
+   * between "epoch seconds" and "seconds from now".
+   */
+  resetAt: string | null;
 }
 
 /**
@@ -325,24 +656,34 @@ export interface InferenceSample {
    * asked for. It matters when a match came from the provider's list rather than from our own id.
    */
   upstreamModelId?: string;
+
+  /**
+   * The calling key's remaining quota, when the provider published it on that call.
+   *
+   * Absent on every sample taken before this existed, and on every call where the provider sent
+   * no rate-limit headers — which is most of them. See `KeyRateLimit`.
+   */
+  rateLimit?: KeyRateLimit;
 }
 
 export interface PlaygroundExecution {
   modelId: string;
-  status: 'idle' | 'running' | 'completed' | 'failed';
+  /**
+   * `blocked` means the run never left the browser: no API key is configured for the serving
+   * provider, so there was nothing to call. It is deliberately distinct from `failed`, which
+   * means an upstream was called and answered with an error.
+   *
+   * There is no `simulated` state. The playground used to stream a canned sample with paced
+   * timing when no key was present; in a tool whose entire premise is measured-vs-unknown, a
+   * fabricated response — even a labelled one — is worse than an honest block.
+   */
+  status: 'idle' | 'running' | 'completed' | 'failed' | 'blocked';
   response: string;
   ttftMs: number;
   totalTimeMs: number;
   tokensPerSec: number;
   tokenCount: number;
   cost: number;
-  /**
-   * True when this output was generated locally rather than returned by the model.
-   * Without an API key the playground streams a canned sample, and its timing figures
-   * describe our own fake stream — not the provider — so they must not be presented
-   * as a benchmark of the model.
-   */
-  simulated: boolean;
   errorMessage?: string;
   httpStatus?: number;
 }

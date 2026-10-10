@@ -4,6 +4,7 @@ import {
   Flame,
   Radio,
   Calculator,
+  History,
   RefreshCw,
   Search,
   Key,
@@ -11,11 +12,14 @@ import {
   X
 } from 'lucide-react';
 import type { AIModel, ProviderId } from '../types/model';
+import { BrandMark } from './BrandMark';
 import { getUserApiKeys, servingProviderId } from '../services/apiProber';
-import { isMeasurableFormat, isBrowserCallable } from '../services/inferenceProbe';
+import { isMeasurableFormat, measurableTargets } from '../services/inferenceProbe';
 import type { LocalServiceInfo } from '../services/localMeasureService';
-
-type TabKey = 'catalog' | 'fallbacks' | 'playground' | 'quota';
+// Imported rather than re-declared. This file used to define its own `TabKey` union, which is a
+// silent trap: a tab added to `TAB_KEYS` in deepLink (and therefore reachable by URL) would not
+// appear here, and a tab added here would not survive a round-trip through `?tab=`.
+import type { TabKey } from '../services/deepLink';
 
 interface HeaderProps {
   models: AIModel[];
@@ -95,16 +99,17 @@ export const Header: React.FC<HeaderProps> = ({
   const sweepCadenceLabel =
     sweepCadenceMs === null ? null : `${(sweepCadenceMs / 1000).toFixed(1)}s`;
 
-  // How many models could be measured right now: a format we can speak, a key from either store,
-  // and a reachable endpoint. A provider that refuses browser calls is measurable through the
-  // local service, so the blocked-provider exclusion only applies when there is no service.
+  // How many **free** models could be measured right now: a published price of exactly zero, a
+  // format we can speak, a key from either store, and a reachable endpoint. A provider that
+  // refuses browser calls is measurable through the local service, so the blocked-provider
+  // exclusion only applies when there is no service.
+  //
+  // Free-only because this action runs one real call per model. Including paid models would spend
+  // money without the user choosing which — the per-model button in the drawer is where a
+  // deliberate paid measurement belongs.
   const configuredKeys = getUserApiKeys();
   const hasKeyFor = (providerId: ProviderId) =>
     (configuredKeys[providerId] ?? '').trim() !== '' || localService.envKeyProviders.includes(providerId);
-
-  const measurableCount = models.filter(
-    (m) => isMeasurableFormat(m) && hasKeyFor(servingProviderId(m)) && (localService.available || isBrowserCallable(m))
-  ).length;
 
   const keyedProviders = new Set<ProviderId>([
     ...(Object.keys(configuredKeys) as ProviderId[]).filter(
@@ -112,6 +117,14 @@ export const Header: React.FC<HeaderProps> = ({
     ),
     ...localService.envKeyProviders
   ]);
+
+  // The same predicate the batch action uses, so the count on the button and the set the run
+  // actually measures cannot disagree.
+  const measurableCount = measurableTargets(models, {
+    keyedProviders,
+    serviceAvailable: localService.available,
+    freeOnly: true
+  }).length;
 
   /** Cap the provider list so a long catalogue cannot produce an unreadable tooltip. */
   const listProviders = (ids: ProviderId[], max = 6) =>
@@ -122,32 +135,37 @@ export const Header: React.FC<HeaderProps> = ({
 
   const measureActionHint =
     measurableCount > 0
-      ? `Run a real inference call against ${measurableCount} model${measurableCount === 1 ? '' : 's'}, using your own API keys.`
+      ? `Run a real inference call against ${measurableCount} free model${measurableCount === 1 ? '' : 's'}, using your own API keys. Free means a published price of exactly zero, so this batch cannot bill you.`
       : keyedProviders.size === 0
         ? 'No API key is configured yet, so there is nothing honest to measure. Add one under "API Keys & Config", or put it in a .env file.'
-        : `A key is configured for ${listProviders(Array.from(keyedProviders).sort())}, but no model it can measure is in the catalogue.` +
+        : `A key is configured for ${listProviders(Array.from(keyedProviders).sort())}, but no free model it can measure is in the catalogue.` +
           (missingKey.length > 0
             ? ` ${missingKey.length} model${missingKey.length === 1 ? '' : 's'} need a key for ${listProviders(missingKeyProviders)}.`
             : '');
 
-  // Tabs as a segment control (drives main stage + side rail)
-  const tabs: Array<{ key: TabKey; label: string; icon: React.ReactNode; badge?: number }> = [
-    { key: 'catalog',    label: 'Model Catalog',           icon: <Layers size={14} /> },
-    { key: 'fallbacks',  label: 'Fallback Router',         icon: <Flame size={14} />, badge: downModels },
-    { key: 'playground', label: 'Multi-Model Playground',  icon: <Radio size={14} /> },
-    { key: 'quota',      label: 'Free Quota',              icon: <Calculator size={14} /> }
+  /**
+   * Tabs as a segment control (drives main stage + side rail).
+   *
+   * `label` is the short form shown in the bar and `full` is what the tooltip spells out. The
+   * bar used to carry "Multi-Model Playground" and "Fallback Router" — 50 characters of chrome
+   * for five tabs, which is why the segment control measured 707px and pushed the document 95px
+   * past a 1280px viewport. A tab bar is a row of nouns, not a row of descriptions.
+   */
+  const tabs: Array<{ key: TabKey; label: string; full: string; icon: React.ReactNode; badge?: number }> = [
+    { key: 'catalog',    label: 'Catalog',    full: 'Model Catalog',           icon: <Layers size={14} /> },
+    { key: 'fallbacks',  label: 'Fallbacks',  full: 'Fallback Router',         icon: <Flame size={14} />, badge: downModels },
+    { key: 'playground', label: 'Playground', full: 'Multi-Model Playground',  icon: <Radio size={14} /> },
+    { key: 'quota',      label: 'Quota',      full: 'Free Quota calculator',   icon: <Calculator size={14} /> },
+    { key: 'changelog',  label: 'Changelog',  full: 'Catalogue changelog',     icon: <History size={14} /> }
   ];
 
   return (
     <header className="mp-header">
       {/* Brand mark */}
       <a href="#main-content" className="mp-header__brand" aria-label="ModelPulse AI home">
-        <span className="mp-header__brand-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            {/* Stylised waveform — "model pulse" */}
-            <path d="M2 12h3l2-6 4 12 3-9 2 3h6" />
-          </svg>
-        </span>
+        {/* The class is load-bearing beyond styling: the boot screen measures this element to fly
+            the splash's mark into it. See BootScreen. */}
+        <BrandMark size={30} className="mp-header__brand-mark" />
         <span className="mp-header__brand-name">
           <strong>ModelPulse</strong><span>·ai</span>
         </span>
@@ -164,11 +182,21 @@ export const Header: React.FC<HeaderProps> = ({
             className="mp-segments__item"
             aria-current={activeTab === tab.key ? 'page' : undefined}
             onClick={() => setActiveTab(tab.key)}
+            title={tab.full}
           >
             {tab.icon}
-            <span>{tab.label}</span>
+            <span className="mp-segments__label">{tab.label}</span>
             {tab.badge && tab.badge > 0 ? (
-              <span className="mp-segments__count" aria-label={`${tab.badge} active`}>{tab.badge}</span>
+              // Spelled out rather than "N active". The badge counts models that are down and so
+              // need a fallback, and it sits inside the tab button — so whatever it says becomes
+              // part of the tab's accessible name, which otherwise reads "Fallback Router 167
+              // active" and describes neither the number nor the thing being counted.
+              <span
+                className="mp-segments__count"
+                aria-label={`${tab.badge} models currently down`}
+              >
+                {tab.badge}
+              </span>
             ) : null}
           </button>
         ))}
@@ -221,9 +249,9 @@ export const Header: React.FC<HeaderProps> = ({
           {isStreaming ? 'LIVE' : 'PAUSED'}
         </button>
 
-        {/* UTC clock (compact, mono) */}
+        {/* UTC clock (compact, mono). Hidden under 1500px — see .mp-header__clock. */}
         <span
-          className="mp-text-mono"
+          className="mp-text-mono mp-header__clock"
           style={{ color: 'var(--text-tertiary)', fontSize: 'var(--fs-xs)' }}
           title="UTC time"
         >
@@ -253,15 +281,15 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={onMeasureAll}
           disabled={isMeasuringAll}
           title={measureActionHint}
-          aria-label={isMeasuringAll ? 'Measuring models' : 'Measure models with your API keys'}
+          aria-label={isMeasuringAll ? 'Measuring free models' : 'Measure free models with your API keys'}
         >
           <Gauge size={13} />
           <span>
             {isMeasuringAll
               ? 'Measuring…'
               : measurableCount > 0
-                ? `Measure ${measurableCount}`
-                : 'Measure 0'}
+                ? `Measure ${measurableCount} free`
+                : 'Measure 0 free'}
           </span>
         </button>
 

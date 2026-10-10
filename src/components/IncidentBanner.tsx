@@ -19,7 +19,16 @@ export const IncidentBanner: React.FC<IncidentBannerProps> = ({
   onSelectFallback,
   onOpenModelDetail
 }) => {
-  const [isExpanded, setIsExpanded] = useState<boolean>(true);
+  /**
+   * Collapsed by default.
+   *
+   * Expanded, this banner is 344px tall and renders above the grid on every tab, which made it
+   * the first thing on screen for anyone arriving during an incident — a red alert before the
+   * product has said what it is. One line is enough to say an outage is live and where the
+   * official feed is; the diagnostic and the drop-in alternatives are one click away, and the
+   * reader who wants them is already looking for them.
+   */
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
 
   const activeIncidents = incidents.filter((inc) => inc.status !== 'resolved');
   if (activeIncidents.length === 0) return null;

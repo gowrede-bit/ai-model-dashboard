@@ -11,8 +11,8 @@ import {
   Copy,
   Trash2
 } from 'lucide-react';
-import { getUserApiKeys, saveUserApiKeys, maskKey } from '../services/apiProber';
-import type { UserApiKeys } from '../services/apiProber';
+import { getUserApiKeys, saveUserApiKeys, getKeyStorageMode, maskKey } from '../services/apiProber';
+import type { UserApiKeys, KeyStorageMode } from '../services/apiProber';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface ApiKeyManagerModalProps {
@@ -168,6 +168,7 @@ export const ApiKeyManagerModal: React.FC<ApiKeyManagerModalProps> = ({ isOpen, 
 
 const ApiKeyManagerBody: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [keys, setKeys] = useState<UserApiKeys>(() => getUserApiKeys());
+  const [storageMode, setStorageMode] = useState<KeyStorageMode>(() => getKeyStorageMode());
   const [savedSuccess, setSavedSuccess] = useState<boolean>(false);
   /** Provider ids currently shown in plain text. Masked by default. */
   const [revealed, setRevealed] = useState<string[]>([]);
@@ -186,7 +187,7 @@ const ApiKeyManagerBody: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   };
 
   const handleSave = () => {
-    saveUserApiKeys(keys);
+    saveUserApiKeys(keys, storageMode);
     setSavedSuccess(true);
     setTimeout(() => {
       setSavedSuccess(false);
@@ -264,20 +265,94 @@ const ApiKeyManagerBody: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
         {/* Modal Content */}
         <div className="mp-modal__body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <div className="mp-callout">
-            <span className="mp-callout__icon"><ShieldCheck size={16} /></span>
-            <div>
-              <strong>100% Client-Side Privacy:</strong> API keys are stored exclusively in your browser's{' '}
-              <code>localStorage</code>, and are never sent anywhere except the provider they belong to.
-              They are used only when you send a live ping, run a measurement, or run the playground.
-              Nothing here is write-only — any saved key can be revealed or copied again below.
+          {/*
+            Trust banner.
+
+            The brief asked for "Zero-Server Storage: keys are stored strictly in localStorage and
+            sent directly to provider APIs from your client". Two of those clauses are not true of
+            this app, and a security claim that is checkably wrong is worse than none — it is the
+            one place a reader will go looking for the real mechanism:
+
+              * There are two storage modes. `sessionStorage` is the whole point of "Session only",
+                so "strictly localStorage" would contradict the toggle directly below.
+              * When the local measurement service is running, calls do not go straight from the
+                browser — they route through it, which is how providers that refuse browser
+                requests can still be measured. That service is on this machine, so "never leaves
+                your device" holds, but "directly from your client" does not.
+
+            So the banner states the mechanism precisely instead. Being specific is also the
+            stronger pitch to an engineer: "there is no backend, here is the exact key it uses"
+            is verifiable, and a lock emoji is not.
+          */}
+          <div className="mp-trust">
+            <span className="mp-trust__icon"><Lock size={16} /></span>
+            <div className="mp-trust__body">
+              <div className="mp-trust__headline">
+                Zero-server storage — there is no ModelPulse backend.
+              </div>
+              <ul className="mp-trust__list">
+                <li>
+                  Keys live in <strong>this browser only</strong>: <code>localStorage</code> under
+                  Persistent, <code>sessionStorage</code> under Session only — your choice, below.
+                </li>
+                <li>
+                  A key is sent <strong>only to the provider it belongs to</strong>, and only when
+                  you run a ping, a measurement, or the playground.
+                </li>
+                <li>
+                  When the local measurement service is running (<code>npm run dev</code> or{' '}
+                  <code>serve</code>), calls route through that instead — still on this machine. It
+                  exists because some providers refuse requests from a browser.
+                </li>
+              </ul>
+              <div className="mp-trust__caveat">
+                <strong>Neither mode encrypts the key.</strong> Persistent is readable by any script
+                on this origin — an XSS, a compromised dependency, a browser extension. Session only
+                is dropped when the tab closes. Pick the trade-off that matches how much you trust
+                this browser.
+              </div>
+            </div>
+          </div>
+
+          {/* Storage mode. The keys are plaintext either way — the only question is whether they
+              outlive the tab, so the user decides rather than having it decided for them. */}
+          <div className="mp-card" style={{ padding: 'var(--space-3)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+              <div>
+                <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>
+                  Where keys are stored
+                </div>
+                <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)', marginTop: 2 }}>
+                  {storageMode === 'session'
+                    ? 'Session only — cleared when this tab closes. Nothing is written to disk.'
+                    : 'Persistent — survives reload. Readable by any script on this origin.'}
+                </div>
+              </div>
+              <div role="group" aria-label="Key storage mode" style={{ display: 'inline-flex', gap: 'var(--space-2)' }}>
+                <button
+                  type="button"
+                  aria-pressed={storageMode === 'session'}
+                  onClick={() => setStorageMode('session')}
+                  className={storageMode === 'session' ? 'mp-btn mp-btn--primary mp-btn--sm' : 'mp-btn mp-btn--sm'}
+                >
+                  Session only
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={storageMode === 'local'}
+                  onClick={() => setStorageMode('local')}
+                  className={storageMode === 'local' ? 'mp-btn mp-btn--primary mp-btn--sm' : 'mp-btn mp-btn--sm'}
+                >
+                  Persistent
+                </button>
+              </div>
             </div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', fontSize: 'var(--fs-sm)', color: 'var(--text-tertiary)' }}>
             <span>
               {configuredCount === 0
-                ? 'No keys configured. Without a key the playground streams simulated output instead of calling a real model.'
+                ? 'No keys configured. The playground cannot run live inference without one — each tile reports the block rather than fabricate a response.'
                 : `${configuredCount} of ${KEY_FIELDS.length} providers configured. Saved keys are masked — reveal or copy any of them below.`}
             </span>
 

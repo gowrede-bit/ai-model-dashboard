@@ -3,6 +3,7 @@ import type { ProviderProbe } from './providerStatusService';
 import type { MeasurementOutcome } from './inferenceProbe';
 import { PROVIDER_MODELS_URLS } from './modelIdResolver';
 import { servingProviderId } from './apiProber';
+import { parseKeyRateLimit } from './keyRateLimit';
 
 /**
  * Client for the local measurement service.
@@ -255,6 +256,7 @@ export async function measureModelViaService(
       ok?: boolean;
       kind?: string;
       reason?: string;
+      rateLimit?: unknown;
       sample?: Partial<InferenceSample>;
     };
 
@@ -275,14 +277,21 @@ export async function measureModelViaService(
           costUsd: typeof json.sample.costUsd === 'number' ? json.sample.costUsd : null,
           modelId: typeof json.sample.modelId === 'string' ? json.sample.modelId : model.id,
           upstreamModelId:
-            typeof json.sample.upstreamModelId === 'string' ? json.sample.upstreamModelId : undefined
+            typeof json.sample.upstreamModelId === 'string' ? json.sample.upstreamModelId : undefined,
+          // Omitted by the service whenever the provider published no rate-limit headers, which is
+          // the common case. The sanitizer keeps that distinction instead of inventing a reading.
+          rateLimit: parseKeyRateLimit(json.sample.rateLimit)
         }
       };
     }
 
     const kind = json?.kind;
     if (kind === 'no-key' || kind === 'unsupported' || kind === 'failed') {
-      return { kind, reason: json?.reason ?? 'The measurement service could not measure this model.' };
+      const reason = json?.reason ?? 'The measurement service could not measure this model.';
+      // A refusal still carries the headers when the provider sends them, and a 429 is the moment
+      // the remaining quota is worth the most. It rides on the failure rather than being dropped.
+      if (kind === 'failed') return { kind, reason, rateLimit: parseKeyRateLimit(json.rateLimit) };
+      return { kind, reason };
     }
 
     // An unrecognised shape is not something to guess at; fall back to the browser path.

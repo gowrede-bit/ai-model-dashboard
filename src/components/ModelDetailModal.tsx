@@ -13,25 +13,39 @@ import {
   Layers,
   Timer,
   Hash,
-  CreditCard
+  CreditCard,
+  Network,
+  Crown,
+  Scale,
+  Info
 } from 'lucide-react';
-import type { AIModel, ProbeResult } from '../types/model';
+import type { AIModel, KeyRateLimit, ModelFamily, ProbeResult } from '../types/model';
 import { PROVIDERS } from '../data/providersData';
-import { probeModelEndpoint, getUserApiKeys, servingProviderId, servingProviderName } from '../services/apiProber';
+import { probeModelEndpoint, getUserApiKeys, servingProviderId, servingProviderName, toUpstreamModelId } from '../services/apiProber';
 import { generateDropinConfig } from '../services/fallbackRouter';
 import type { ConfigFormat } from '../services/fallbackRouter';
 import { LiveSparkline } from './LiveSparkline';
 import { MinMaxBarChart } from './MinMaxBarChart';
 import { MetricValue } from './MetricValue';
+import { SourceLink } from './SourceLink';
 import {
   latencyOf,
   throughputOf,
   ttftOf,
   rateLimitDetail,
+  rateLimitLabel,
   contextWindowLabel,
-  contextWordsLabel
+  contextWordsLabel,
+  priceLabel,
+  priceSummary,
+  formatMoney,
+  rttSummaryLabel,
+  rttValuesOf
 } from '../services/metricSelectors';
 import { bucketByMinute } from '../services/bucketByMinute';
+import { formatResetAt } from '../services/keyRateLimit';
+import { recommendedOffer } from '../services/modelIdentity';
+import { recommendationBasis, hasProviderChoice } from '../services/offerRanking';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import type { MeasurementOutcome } from '../services/inferenceProbe';
 
@@ -39,8 +53,10 @@ import type { MeasurementOutcome } from '../services/inferenceProbe';
 type ChartSeries = 'ttft' | 'throughput' | 'gateway';
 
 interface ModelDetailModalProps {
-  model: AIModel | null;
-  models: AIModel[];
+  /** The model being inspected, with every provider that offers it. */
+  family: ModelFamily | null;
+  /** The whole catalogue, for resolving fallback targets and gateway-sharing counts. */
+  families: ModelFamily[];
   onClose: () => void;
   onSelectFallback: (modelId: string) => void;
   /** Reports a manual probe so it can be merged into model state. */
@@ -53,15 +69,31 @@ interface ModelDetailModalProps {
 }
 
 /**
+ * "0 of 50 left", or "0 of 5 requests left" when the provider's header names the budget.
+ *
+ * The scope is shown only when it is known — Groq's suffixed headers state it, OpenRouter's bare
+ * one does not — because naming the wrong budget would be worse than naming none.
+ */
+function rateLimitAmount(reading: KeyRateLimit): string {
+  const scope = reading.scope ? ` ${reading.scope}` : '';
+  return `${reading.remaining} of ${reading.limit}${scope} left`;
+}
+
+/**
  * Right-side detail drawer.
  *
- * Slides in from the right, replaces the old centered modal. The shell grid
- * reserves space for it so the catalogue and the drawer are visible together
- * on desktop; on mobile the drawer goes full-screen.
+ * Slides in from the right and reserves space in the shell grid, so the catalogue and the drawer
+ * are visible together on desktop; on mobile it goes full-screen.
+ *
+ * Its centre of gravity is the **providers table**. The catalogue is now organised by model, which
+ * means the choice the reader is making — which gateway to send the request to — is no longer
+ * visible in the grid. This is where it lives: every provider offering the model, its published
+ * price, its measured round trip, its limits and its status side by side, with one of them
+ * marked as the recommendation.
  */
 export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
-  model,
-  models,
+  family,
+  families,
   onClose,
   onSelectFallback,
   onProbeResult,
@@ -72,63 +104,119 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   const [activeCodeTab, setActiveCodeTab] = useState<ConfigFormat>('openai');
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
   const [isProbing, setIsProbing] = useState<boolean>(false);
-  const [probeResult, setProbeResult] = useState<ProbeResult | null>(null);
+  /**
+   * The last probe result, tagged with the offer it came from.
+   *
+   * Tagged rather than cleared because the reader can switch providers while a result is on
+   * screen: an untagged result would sit under the new provider's heading and read as that
+   * provider's reading, which is exactly the misattribution this app exists to prevent.
+   */
+  const [probeResult, setProbeResult] = useState<{ offerId: string; result: ProbeResult } | null>(null);
   const [measureMessage, setMeasureMessage] = useState<string | null>(null);
+  /**
+   * The key's remaining quota when a refused call carried the headers anyway.
+   *
+   * A 429 is exactly when the reset time is worth knowing — the request was rejected for lack of
+   * quota, and the response still says when the window rolls over. Kept separate from
+   * `measureMessage` because it is a reading, not a diagnostic string.
+   */
+  const [measureRateLimit, setMeasureRateLimit] = useState<KeyRateLimit | null>(null);
+
+  /**
+   * Which provider's offer the drawer is currently showing.
+   *
+   * `null` means "follow the recommendation". Storing the choice rather than deriving it lets the
+   * reader compare a specific provider without losing the recommendation, which stays marked in
+   * the table and in the note below it.
+   */
+  const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null);
 
   // Lead with real per-model data as soon as there is a single reading; otherwise show the
   // gateway series, which is the only thing we have.
-  const [chartSeries, setChartSeries] = useState<ChartSeries>(() =>
-    (model?.metrics.inferenceSamples?.length ?? 0) >= 1 ? 'ttft' : 'gateway'
-  );
+  const [chartSeries, setChartSeries] = useState<ChartSeries>('gateway');
 
   // Keeps Tab inside the drawer while it is open, and restores focus to the triggering
   // row on close. Must run before the early return so hook order stays stable.
-  const dialogRef = useFocusTrap<HTMLDivElement>(model !== null);
+  const dialogRef = useFocusTrap<HTMLDivElement>(family !== null);
 
-  if (!model) return null;
+  if (!family) return null;
 
-  const provider = PROVIDERS.find((p) => p.id === model.providerId);
+  const offer = family.offers.find((candidate) => candidate.id === selectedOfferId) ?? recommendedOffer(family);
+  const recommended = family.ranking.recommended;
+  const isViewingRecommendation = recommended === null || recommended.id === offer.id;
+
+  const provider = PROVIDERS.find((p) => p.id === servingProviderId(offer));
+  const providerCount = family.offers.length;
+  /** Whether the ranking reflects a real choice — see `hasProviderChoice`. */
+  const hasChoice = hasProviderChoice(family);
 
   /**
-   * How many catalogue models share this provider's gateway series.
+   * How many catalogue listings share this provider's probed gateway series.
    *
-   * The gateway probe targets the provider's endpoint, so these models' charts are identical by
-   * construction — not by accident and not because the data is invented. Saying the number out
-   * loud is the difference between a shared measurement and what looks like a bug.
+   * Keyed on `providerId` because that is what `applyProviderProbes` writes under — see
+   * `computeGatewaySeriesSize`. The telemetry sweep probes one endpoint per provider, so these
+   * listings' charts are identical by construction, not by accident and not because the data is
+   * invented. Saying the number out loud is the difference between a shared measurement and what
+   * looks like a bug.
    */
-  const siblingsOnProvider = models.filter((m) => m.providerId === model.providerId).length;
+  const siblingsOnGateway = families
+    .flatMap((entry) => entry.offers)
+    .filter((candidate) => candidate.providerId === offer.providerId).length;
+
+  /**
+   * The gateway series described by its distribution, not by its newest point.
+   *
+   * Below `MIN_RTT_SAMPLES_FOR_SUMMARY` there is no summary to give, and saying so is better than
+   * showing nothing — a blank where a figure was expected reads as a defect, while "1 reading"
+   * explains why there is no median yet.
+   */
+  const rttSummary = rttSummaryLabel(offer);
+  const rttSampleCount = offer.metrics.rttHistory.length;
+  const rttNote =
+    rttSummary ??
+    (rttSampleCount > 0
+      ? `${rttSampleCount} reading${rttSampleCount === 1 ? '' : 's'} · too few to summarise`
+      : null);
 
   /**
    * Which provider's key a measurement will actually use.
    *
-   * The badge above the title names the publisher, which is not always who serves the model. A
-   * listing from OpenRouter's registry is callable only at OpenRouter's endpoint, so it needs an
-   * OpenRouter key even when it is badged "OpenAI". Without this stated, a missing or rejected key
-   * reads as "my key is broken" when the truth is "this needs a different key".
+   * The badge above the title names the provider, which is not always who serves the model. A
+   * listing taken from OpenRouter's registry is callable only at OpenRouter's endpoint, so it
+   * needs an OpenRouter key even when it is badged "OpenAI".
    */
-  const servingId = servingProviderId(model);
-  const servedViaGateway = servingId !== model.providerId;
-  const servingProviderLabel = servingProviderName(model);
+  const servingId = servingProviderId(offer);
+  const servedViaGateway = servingId !== offer.providerId;
+  const servingProviderLabel = servingProviderName(offer);
   const hasServingKey = (getUserApiKeys()[servingId] ?? '').trim() !== '';
 
-  const samples = model.metrics.inferenceSamples ?? [];
+  const samples = offer.metrics.inferenceSamples ?? [];
   const latestSample = samples.length > 0 ? samples[samples.length - 1] : null;
+
+  // The calling key's remaining quota, when the provider published it on the last call.
+  //
+  // Absent for most providers, and nothing is rendered in that case: the catalogue's own "Not
+  // published" already answers the general question, and a second empty row would add noise
+  // without adding a fact. Crucially this is never defaulted to a full bar — a provider that
+  // sends no headers has told us nothing, and "nothing" must not look like "unlimited".
+  const rateLimit = latestSample?.rateLimit ?? null;
+  const rateLimitReset = rateLimit ? formatResetAt(rateLimit.resetAt, new Date()) : null;
+  const measureReset = measureRateLimit ? formatResetAt(measureRateLimit.resetAt, new Date()) : null;
 
   /**
    * Whether a card is needed, and whether the model is genuinely free.
    *
    * "No (100% Free)" used to be shown for every model without a card requirement — including paid
    * ones such as Claude 3.5 Sonnet. An account with no balance then failed with "your credit
-   * balance is too low", which the label had actively contradicted. A free tier and trial credit
-   * are different things and are now labelled differently.
+   * balance is too low", which the label had actively contradicted.
    */
-  const cardLabel = model.requiresCreditCard
+  const cardLabel = offer.requiresCreditCard
     ? 'Yes (Card needed)'
-    : model.pricing.freeTier
+    : offer.pricing.freeTier
       ? 'No (100% Free)'
       : 'No card — trial credit only';
   const cardLabelColor =
-    model.requiresCreditCard || !model.pricing.freeTier ? 'var(--status-rate-limited)' : 'var(--status-operational)';
+    offer.requiresCreditCard || !offer.pricing.freeTier ? 'var(--status-rate-limited)' : 'var(--status-operational)';
 
   /**
    * Chart configuration per series. Each carries its own axis step, because a 250ms step suits
@@ -145,17 +233,12 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
       unit: 'ms',
       emptyLabel: 'no measurements yet',
       data: samples.map((s) => Math.round(s.ttftMs)),
-      // Per-minute buckets for the min/max bar chart. `samples` carry `at`
-      // timestamps so this collapses a stream of measurements into one bar
-      // per minute; samples that share a minute collapse to a dot.
-      buckets: bucketByMinute(
-        samples.map((s) => ({ at: s.at, value: s.ttftMs }))
-      ),
+      buckets: bucketByMinute(samples.map((s) => ({ at: s.at, value: s.ttftMs }))),
       domainStep: 250,
       domainMin: 500,
       readout: latestSample ? `latest ${Math.round(latestSample.ttftMs)}ms` : 'no real calls yet',
       caption:
-        `Time from request to the first streamed content token, measured against ${model.shortName} ` +
+        `Time from request to the first streamed content token, measured against ${family.shortName} ` +
         `itself by a real request. A gateway probe cannot observe this, so it stays empty until an ` +
         `API key is configured and a call is run.` +
         (localServiceAvailable
@@ -170,8 +253,6 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
         .map((s) => s.tokensPerSec)
         .filter((value): value is number => value !== null)
         .map((value) => Math.round(value)),
-      // Decode-speed samples also carry timestamps. Filter out the nulls before
-      // bucketing — a sample with no measured rate is not a data point.
       buckets: bucketByMinute(
         samples
           .filter((s): s is typeof s & { tokensPerSec: number } => s.tokensPerSec !== null)
@@ -197,27 +278,27 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
       label: 'Provider gateway round trip',
       unit: 'ms',
       emptyLabel: 'awaiting probe',
-      data: model.metrics.rttHistory,
+      data: rttValuesOf(offer),
       // No buckets for gateway: probes are sequential and the series carries
       // numbers without timestamps, so per-minute min/max would be invented.
       buckets: [] as Array<{ t: number; min: number; max: number }>,
       domainStep: 250,
       domainMin: 500,
       readout:
-        model.metrics.latencyMs !== null
-          ? `latest ${model.metrics.latencyMs}ms`
+        offer.metrics.latencyMs !== null
+          ? `latest ${offer.metrics.latencyMs}ms`
           : 'no completed round trip',
       caption:
         `The round trip from ${
           localServiceAvailable ? 'the local measurement service on this machine' : 'this browser'
-        } to ${provider?.name ?? model.providerName}'s gateway — not to ` +
-        `${model.shortName} itself. ${
-          siblingsOnProvider > 1
-            ? `All ${siblingsOnProvider} catalogue models on ${provider?.name ?? model.providerName} share this one series, so their gateway charts are identical by construction — a real observation, but of the gateway.`
+        } to ${provider?.name ?? servingProviderLabel}'s gateway — not to ` +
+        `${family.shortName} itself. ${
+          siblingsOnGateway > 1
+            ? `All ${siblingsOnGateway} catalogue listings probed under this provider share this one series, so their gateway charts are identical by construction — a real observation, but of the gateway.`
             : 'A real observation, but of the gateway.'
         }` +
-        (model.metrics.probed && model.metrics.latencyMs === null && model.metrics.lastProbeError
-          ? ` Last probe produced no reading: ${model.metrics.lastProbeError}`
+        (offer.metrics.probed && offer.metrics.latencyMs === null && offer.metrics.lastProbeError
+          ? ` Last probe produced no reading: ${offer.metrics.lastProbeError}`
           : '')
     }
   } as const;
@@ -225,10 +306,19 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   const activeSeries = seriesConfig[chartSeries];
 
   const handleMeasure = async () => {
-    const outcome = await onMeasureModel(model);
-    setMeasureMessage(outcome.kind === 'measured' ? null : outcome.reason);
+    const outcome = await onMeasureModel(offer);
+    if (outcome.kind === 'measured') {
+      setMeasureMessage(null);
+      setMeasureRateLimit(null);
+      return;
+    }
+    setMeasureMessage(outcome.reason);
+    // A failed call produces no *sample* — that rule is untouched — but a refusal still carries
+    // the rate-limit headers, and this is the moment they matter most.
+    setMeasureRateLimit(outcome.kind === 'failed' ? outcome.rateLimit ?? null : null);
   };
-  const codeSnippet = generateDropinConfig(model, activeCodeTab);
+
+  const codeSnippet = generateDropinConfig(offer, activeCodeTab);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(codeSnippet);
@@ -239,15 +329,27 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   const handlePing = async () => {
     setIsProbing(true);
     try {
-      const result = await probeModelEndpoint(model);
-      setProbeResult(result);
-      onProbeResult(model.id, result);
+      const result = await probeModelEndpoint(offer);
+      setProbeResult({ offerId: offer.id, result });
+      onProbeResult(offer.id, result);
     } catch {
       // probeModelEndpoint resolves with a failure result rather than throwing.
     } finally {
       setIsProbing(false);
     }
   };
+
+  /** Switch which provider the drawer's detail sections describe. */
+  const selectOffer = (offerId: string) => {
+    setSelectedOfferId(offerId);
+    // Diagnostics belong to the offer that produced them; carrying them across would misattribute
+    // one provider's numbers to another.
+    setMeasureMessage(null);
+    setMeasureRateLimit(null);
+    setProbeResult(null);
+  };
+
+  const visibleProbeResult = probeResult?.offerId === offer.id ? probeResult.result : null;
 
   return (
     <aside
@@ -257,62 +359,40 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
       aria-modal="false"
       aria-labelledby="model-detail-title"
     >
-      {/* Drawer hero header — provider-colour stripe, gradient title, subtitle row.
-          Replaces the flat old `mp-drawer__header`. The CSS variable `--hero-accent`
-          is set inline so the top stripe picks up the provider's brand colour. */}
-      <div
-        className="mp-hero"
-        style={{ ['--hero-accent' as string]: model.providerBadgeColor }}
-      >
+      {/* Drawer hero header — provider-colour stripe, gradient title, subtitle row. The accent
+          follows the offer being viewed, so switching provider is visible at a glance. */}
+      <div className="mp-hero" style={{ ['--hero-accent' as string]: offer.providerBadgeColor }}>
         <div className="mp-hero__body">
           <div className="mp-hero__pills">
-            <span
-              className="mp-pill"
-              style={{
-                color: model.providerBadgeColor,
-                borderColor: `${model.providerBadgeColor}55`,
-                background: `${model.providerBadgeColor}14`
-              }}
-            >
-              <span
-                aria-hidden="true"
-                style={{
-                  display: 'inline-block',
-                  width: 6,
-                  height: 6,
-                  borderRadius: '50%',
-                  background: model.providerBadgeColor,
-                  boxShadow: `0 0 8px ${model.providerBadgeColor}`,
-                  marginRight: 2
-                }}
-              />
-              {model.providerName}
+            <span className="mp-pill mp-provider-count" title={`${providerCount} providers offer this model`}>
+              <Network size={11} />
+              {providerCount} {providerCount === 1 ? 'provider' : 'providers'}
             </span>
-            <span className={`mp-pill mp-pill--${model.status === 'rate_limited' ? 'rate-limited' : model.status === 'down' ? 'down' : model.status === 'degraded' ? 'degraded' : 'operational'}`}>
-              <span className={`mp-status-dot mp-status-dot--${model.status === 'rate_limited' ? 'rate' : model.status === 'down' ? 'down' : model.status === 'degraded' ? 'degraded' : 'live'}`} aria-hidden="true" />
-              {model.status.replace('_', ' ')}
+            <span className={`mp-pill mp-pill--${family.status === 'deprecated' ? 'deprecated' : family.status === 'rate_limited' ? 'rate-limited' : family.status === 'down' ? 'down' : family.status === 'degraded' ? 'degraded' : 'operational'}`}>
+              <span className={`mp-status-dot mp-status-dot--${family.status === 'deprecated' ? 'deprecated' : family.status === 'rate_limited' ? 'rate' : family.status === 'down' ? 'down' : family.status === 'degraded' ? 'degraded' : 'live'}`} aria-hidden="true" />
+              {family.status.replace('_', ' ')}
             </span>
             <span className="mp-pill mp-pill--free-100">
               <Sparkles size={11} />
-              {model.freeTierType}
+              {offer.freeTierType}
             </span>
           </div>
           <h2 id="model-detail-title" className="mp-hero__title">
-            {model.name}
+            {family.name}
           </h2>
           <div className="mp-hero__subtitle">
             <Hash size={11} />
-            <span>{model.shortName}</span>
-            {model.parameterSize && (
+            <span>{family.shortName}</span>
+            {family.parameterSize && (
               <>
                 <span className="mp-hero__subtitle-sep">/</span>
-                <span className="mp-hero__subtitle-accent">{model.parameterSize}</span>
+                <span className="mp-hero__subtitle-accent">{family.parameterSize}</span>
               </>
             )}
-            {model.apiFormat && (
+            {offer.apiFormat && (
               <>
                 <span className="mp-hero__subtitle-sep">/</span>
-                <span>api: {model.apiFormat}</span>
+                <span>api: {offer.apiFormat}</span>
               </>
             )}
           </div>
@@ -330,13 +410,13 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
       {/* Drawer body */}
       <div className="mp-drawer__body">
         {/* Outage banner */}
-        {model.status === 'down' && (
+        {family.status === 'down' && (
           <div className="mp-callout mp-callout--err">
             <span className="mp-callout__icon"><ShieldAlert size={16} /></span>
             <div>
               <strong>Critical upstream outage</strong>
               <div style={{ marginTop: 6, fontFamily: 'var(--font-mono)', fontSize: 'var(--fs-xs)' }}>
-                {model.statusMessage}
+                {offer.statusMessage}
               </div>
               <div style={{ marginTop: 6, fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)' }}>
                 Switch to an active fallback below.
@@ -345,25 +425,235 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
           </div>
         )}
 
-        {/* Description & Best For */}
+        {/* ── Providers ──────────────────────────────────────────────────────────────
+            The reason this drawer exists. Every provider offering the model, its published
+            price, its measured gateway round trip, its limits and its status in one table,
+            with the recommendation marked. */}
         <section className="mp-section">
-          <p className="mp-section__body">{model.description}</p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Best for
+          <div className="mp-section__heading">
+            <Network size={12} aria-hidden="true" />
+            <span>
+              Providers offering this model
             </span>
-            {model.bestFor.map((item, idx) => (
-              <span key={idx} className="mp-pill mp-pill--sm">{item}</span>
-            ))}
+            <span style={{ marginLeft: 'auto', color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>
+              {providerCount}
+            </span>
           </div>
+
+          {/* The recommendation, restated above the table so it is not just a badge on a row. */}
+          <div className={`mp-reco mp-reco--drawer ${hasChoice ? '' : 'mp-reco--plain'}`}>
+            <div className="mp-reco__head">
+              <span className="mp-reco__crown">
+                {family.ranking.undecided ? <Info size={11} /> : hasChoice ? <Crown size={11} /> : <Network size={11} />}
+              </span>
+              <span className="mp-reco__label">
+                {family.ranking.undecided
+                  ? 'No provider could be ranked'
+                  : hasChoice
+                    ? 'Recommended provider'
+                    : 'Sole provider'}
+              </span>
+            </div>
+            <div className="mp-reco__body">
+              <span className="mp-reco__provider">{servingProviderName(recommendedOffer(family))}</span>
+              {!family.ranking.undecided && (
+                <span className="mp-reco__price">
+                  {priceLabel(recommendedOffer(family))}
+                  <SourceLink source={recommendedOffer(family).pricing.source} label="price" />
+                </span>
+              )}
+            </div>
+            <div className="mp-reco__basis">{recommendationBasis(family)}</div>
+          </div>
+
+          <div className="mp-offers">
+            <table className="mp-offers__table">
+              <thead>
+                <tr>
+                  <th scope="col">Provider</th>
+                  <th scope="col" className="mp-offers__num">Price per 1M</th>
+                  <th scope="col" className="mp-offers__num">Gateway RTT</th>
+                  <th scope="col"><span className="sr-only">Show this provider</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {family.ranking.scores.map((score) => {
+                  const candidate = score.model;
+                  const isActive = candidate.id === offer.id;
+                  const statusKind =
+                    candidate.status === 'operational' ? 'operational'
+                    : candidate.status === 'rate_limited' ? 'rate-limited'
+                    : candidate.status === 'degraded' ? 'degraded'
+                    : candidate.status === 'deprecated' ? 'deprecated'
+                    : 'down';
+
+                  return (
+                    <tr
+                      key={candidate.id}
+                      className={`mp-offers__row ${isActive ? 'mp-offers__row--active' : ''} ${score.isRecommended ? 'mp-offers__row--best' : ''}`}
+                    >
+                      <td>
+                        <div className="mp-offers__provider">
+                          <span
+                            className="mp-offers__swatch"
+                            style={{ background: candidate.providerBadgeColor }}
+                            aria-hidden="true"
+                          />
+                          <span className="mp-offers__provider-name">
+                            {servingProviderName(candidate)}
+                          </span>
+                          {score.isRecommended && hasChoice && (
+                            <span className="mp-pill mp-pill--best" title="Ranked best on the evidence below">
+                              <Crown size={9} /> Best
+                            </span>
+                          )}
+                          {score.isCheapest && (
+                            <span className="mp-pill mp-pill--cheap" title={`Lowest combined published price of the ${family.ranking.pricedCount} providers that publish one`}>
+                              Cheapest
+                            </span>
+                          )}
+                          {score.isFastest && (
+                            <span className="mp-pill mp-pill--fast" title={`Lowest measured gateway round trip of the ${family.ranking.measuredCount} measured gateways`}>
+                              Fastest
+                            </span>
+                          )}
+                        </div>
+
+                        {/* The model id this app would actually send to this provider.
+                            Deliberately `toUpstreamModelId` rather than `upstreamModelId ?? id`:
+                            only *some* catalogue entries carry the provider's own id, and for the
+                            rest the fallback would be our internal label — which is not a string
+                            any provider recognises. Claiming otherwise would be the same class of
+                            overclaim this app exists to avoid. */}
+                        <div
+                          className="mp-offers__upstream"
+                          title="The model id this app would send to this provider. Entries whose provider publishes a model list are matched against it at call time."
+                        >
+                          {toUpstreamModelId(candidate)}
+                        </div>
+
+                        {/* Free tier, limits and status live under the provider rather than in
+                            columns of their own: the drawer is ~390px wide, and seven columns of
+                            this data pushed limits and status off the right edge, so the two
+                            figures the reader most needs — price and round trip — came at the cost
+                            of having to scroll for everything else. */}
+                        <div className="mp-offers__meta">
+                          <span className="mp-pill mp-pill--sm">{candidate.freeTierType}</span>
+                          <span className="mp-offers__limits" title={rateLimitLabel(candidate)}>
+                            {rateLimitLabel(candidate)}
+                          </span>
+                          <SourceLink source={candidate.rateLimits.source} label="limits" />
+                          <span className={`mp-pill mp-pill--sm mp-pill--${statusKind}`}>
+                            <span className={`mp-status-dot mp-status-dot--${candidate.status === 'deprecated' ? 'deprecated' : candidate.status === 'rate_limited' ? 'rate' : candidate.status === 'operational' ? 'live' : candidate.status === 'degraded' ? 'degraded' : 'down'}`} aria-hidden="true" />
+                            {candidate.status.replace('_', ' ')}
+                          </span>
+                        </div>
+
+                        {servingProviderId(candidate) !== candidate.providerId && (
+                          <div className="mp-offers__note">
+                            Listed by {candidate.providerName}, served by {servingProviderName(candidate)}
+                          </div>
+                        )}
+                      </td>
+
+                      <td className="mp-offers__num">
+                        <span className="mp-offers__price">
+                          {typeof candidate.pricing.inputPerMillion === 'number' && typeof candidate.pricing.outputPerMillion === 'number'
+                            ? `${formatMoney(candidate.pricing.inputPerMillion)} / ${formatMoney(candidate.pricing.outputPerMillion)}`
+                            : priceLabel(candidate)}
+                        </span>
+                        {score.pricePerMillion !== null && (
+                          <div className="mp-offers__sub">{priceSummary(score.pricePerMillion)}</div>
+                        )}
+                        <SourceLink source={candidate.pricing.source} label="price" />
+                      </td>
+
+                      <td className="mp-offers__num">
+                        <MetricValue metric={latencyOf(candidate)} unit="ms" />
+                        {candidate.metrics.probed && (
+                          <div className="mp-offers__sub">
+                            {candidate.metrics.statusVerified && candidate.metrics.lastHttpCode !== null
+                              ? `HTTP ${candidate.metrics.lastHttpCode}`
+                              : 'reachability only'}
+                          </div>
+                        )}
+                      </td>
+
+                      <td>
+                        <button
+                          type="button"
+                          className={`mp-btn mp-btn--sm ${isActive ? 'mp-btn--ghost' : 'mp-btn--primary'}`}
+                          onClick={() => selectOffer(candidate.id)}
+                          aria-pressed={isActive}
+                          title={
+                            isActive
+                              ? 'This provider is shown below'
+                              : `Show ${servingProviderName(candidate)}'s price, latency and configuration below`
+                          }
+                        >
+                          {isActive ? 'Viewing' : 'Use'}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* How the grouping was arrived at. Two listings are asserted to be the same model on
+              the strength of their ids, which is an inference, and the reader is told so. */}
+          <p className="mp-offers__disclosure">
+            <Scale size={11} aria-hidden="true" />
+            {providerCount > 1 ? (
+              family.groupedByInference ? (
+                <>
+                  These {providerCount} listings were grouped as one model by matching their ids
+                  ({family.key}), which is inferred rather than stated by any provider. The id this
+                  app would send to each provider is shown above, so the grouping can be checked.
+                </>
+              ) : (
+                <>
+                  These {providerCount} listings are declared to be the same model, not inferred
+                  from their names.
+                </>
+              )
+            ) : (
+              <>Only one provider in the catalogue lists this model, so there is nothing to compare yet.</>
+            )}
+          </p>
+
+          <p className="mp-offers__disclosure">
+            <Info size={11} aria-hidden="true" />
+            Gateway RTT is measured to each provider&rsquo;s endpoint, not to the model, and every
+            listing on a provider shares one series{siblingsOnGateway > 1 ? ` (${siblingsOnGateway} here)` : ''}.
+            It says how fast the gateway answers, not how fast the model generates.
+          </p>
         </section>
 
-        {/* Key specifications — v2 stat tiles. Replaces the four opaque `.mp-card`
-            instances that previously carried the metrics; each tile now carries a
-            semantic colour and a hairline at the top so the four-tile block reads
-            as four distinct signals instead of a row of mini-dashboards. */}
+        {/* Description & Best For */}
         <section className="mp-section">
-          <div className="mp-section__heading">Specifications</div>
+          <p className="mp-section__body">{family.description}</p>
+          {family.bestFor.length > 0 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                Best for
+              </span>
+              {family.bestFor.map((item, idx) => (
+                <span key={idx} className="mp-pill mp-pill--sm">{item}</span>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Key specifications for the offer being viewed. */}
+        <section className="mp-section">
+          <div className="mp-section__heading">
+            <span>Specifications</span>
+            <span style={{ marginLeft: 'auto', color: 'var(--text-tertiary)', fontSize: 'var(--fs-xs)' }}>
+              {servingProviderLabel}
+            </span>
+          </div>
           <div className="mp-stat-grid">
             <div className="mp-stat-tile mp-stat-tile--context">
               <div className="mp-stat-tile__head">
@@ -371,10 +661,10 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                 <span>context window</span>
               </div>
               <div className="mp-stat-tile__value">
-                {contextWindowLabel(model, 'exact')}
+                {contextWindowLabel(family, 'exact')}
               </div>
               <div className="mp-stat-tile__sub">
-                {contextWordsLabel(model) ?? 'Capacity not published by the provider'}
+                {contextWordsLabel(family) ?? 'Capacity not published by the provider'}
               </div>
             </div>
 
@@ -384,9 +674,10 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                 <span>rate limit</span>
               </div>
               <div className="mp-stat-tile__value">
-                {model.rateLimits.rpm ? `${model.rateLimits.rpm} RPM` : <span className="mp-stat-tile__value--muted">Not published</span>}
+                {offer.rateLimits.rpm ? `${offer.rateLimits.rpm} RPM` : <span className="mp-stat-tile__value--muted">Not published</span>}
               </div>
-              <div className="mp-stat-tile__sub">{rateLimitDetail(model)}</div>
+              <div className="mp-stat-tile__sub">{rateLimitDetail(offer)}</div>
+              <SourceLink source={offer.rateLimits.source} label="source" />
             </div>
 
             <div className="mp-stat-tile mp-stat-tile--perf">
@@ -395,10 +686,10 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                 <span>throughput / ttft</span>
               </div>
               <div className="mp-stat-tile__value mp-stat-tile__value--sm">
-                <MetricValue metric={throughputOf(model)} unit=" t/s" />
+                <MetricValue metric={throughputOf(offer)} unit=" t/s" />
               </div>
               <div className="mp-stat-tile__sub">
-                ttft <MetricValue metric={ttftOf(model)} unit=" ms" />
+                ttft <MetricValue metric={ttftOf(offer)} unit=" ms" />
               </div>
             </div>
 
@@ -411,7 +702,7 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                 {cardLabel}
               </div>
               <div className="mp-stat-tile__sub">
-                {model.pricing.creditsOnSignup || model.pricing.freeTierDescription}
+                {offer.pricing.creditsOnSignup || offer.pricing.freeTierDescription}
               </div>
             </div>
           </div>
@@ -441,13 +732,12 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
             ))}
           </div>
 
-          {/* The badge names the publisher; the key has to belong to whoever serves the model.
-              When those differ, say so before the user presses the button. */}
+          {/* The heading names the provider, because the measurement belongs to the gateway. */}
           {servedViaGateway && (
             <div className={`mp-callout ${hasServingKey ? '' : 'mp-callout--warn'}`}>
               <span className="mp-callout__icon"><ShieldAlert size={14} /></span>
               <div>
-                <strong>Served by {servingProviderLabel}</strong>, not {model.providerName}. A listing
+                <strong>Served by {servingProviderLabel}</strong>, not {offer.providerName}. A listing
                 taken from OpenRouter&rsquo;s registry is callable only at OpenRouter&rsquo;s endpoint, so
                 this measurement runs with your {servingProviderLabel} key
                 {hasServingKey ? '.' : ' — none is configured yet.'}
@@ -459,9 +749,9 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
             <div className="mp-perf__header">
               <span>{activeSeries.label}</span>
               <span>
-                {chartSeries === 'gateway' && model.metrics.statusVerified && model.metrics.lastHttpCode !== null
-                  ? `HTTP ${model.metrics.lastHttpCode} verified`
-                  : chartSeries === 'gateway' && model.metrics.probed && model.metrics.latencyMs !== null
+                {chartSeries === 'gateway' && offer.metrics.statusVerified && offer.metrics.lastHttpCode !== null
+                  ? `HTTP ${offer.metrics.lastHttpCode} verified`
+                  : chartSeries === 'gateway' && offer.metrics.probed && offer.metrics.latencyMs !== null
                     ? 'reachability only'
                     : ''}
               </span>
@@ -474,7 +764,7 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
               {chartSeries === 'gateway' ? (
                 <LiveSparkline
                   data={activeSeries.data}
-                  status={model.status}
+                  status={offer.status}
                   width={420}
                   height={110}
                   isLive
@@ -488,7 +778,7 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
               ) : (
                 <MinMaxBarChart
                   data={activeSeries.buckets}
-                  status={model.status}
+                  status={offer.status}
                   width={420}
                   height={110}
                   responsive
@@ -500,17 +790,25 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                 />
               )}
             </div>
+            {chartSeries === 'gateway' && rttNote && (
+              <div
+                className="mp-perf__summary"
+                title="Computed from every gateway round trip recorded this session, not from the newest one alone. A single reading is a draw from a distribution, not a value."
+              >
+                {rttNote}
+              </div>
+            )}
             <div className="mp-perf__caption">
               {activeSeries.caption}
-              {chartSeries === 'gateway' && siblingsOnProvider > 1 && (
+              {chartSeries === 'gateway' && siblingsOnGateway > 1 && (
                 <>
-                  {' '}shared with {siblingsOnProvider} {provider?.name ?? model.providerName} models on the same gateway.
+                  {' '}shared with {siblingsOnGateway} {servingProviderLabel} listings on the same gateway.
                 </>
               )}
             </div>
           </div>
 
-          {/* Measure action */}
+          {/* Measure action — targets the offer on screen, not the recommendation. */}
           <button
             type="button"
             onClick={handleMeasure}
@@ -520,13 +818,41 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
             title={`Run a real streaming inference call with your ${servingProviderLabel} key and record time-to-first-token and decode speed`}
           >
             <Gauge size={14} />
-            {isMeasuring ? 'Measuring…' : 'Measure this model'}
+            {isMeasuring ? 'Measuring…' : `Measure this model on ${servingProviderLabel}`}
           </button>
+
+          {/* If the reader has moved off the recommendation, say so — the suggestion must never
+              quietly disappear just because a different row was clicked. */}
+          {!isViewingRecommendation && recommended && (
+            <div className="mp-callout">
+              <span className="mp-callout__icon"><Crown size={14} /></span>
+              <div>
+                You are viewing <strong>{servingProviderLabel}</strong>. The recommended provider is{' '}
+                <strong>{servingProviderName(recommended)}</strong>.
+                <button
+                  type="button"
+                  className="mp-btn mp-btn--sm"
+                  style={{ marginLeft: 'var(--space-2)', marginTop: 'var(--space-1)' }}
+                  onClick={() => selectOffer(recommended.id)}
+                >
+                  Switch to {servingProviderName(recommended)}
+                </button>
+              </div>
+            </div>
+          )}
 
           {measureMessage && (
             <div className="mp-callout mp-callout--warn">
               <span className="mp-callout__icon"><ShieldAlert size={14} /></span>
-              <div>{measureMessage}</div>
+              <div>
+                {measureMessage}
+                {measureRateLimit && (
+                  <div style={{ marginTop: '4px' }}>
+                    your key: {rateLimitAmount(measureRateLimit)}
+                    {measureReset ? ` · resets ${measureReset}` : ''}
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
@@ -554,6 +880,14 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                   </span>
                 ))}
               {latestSample.costUsd !== null && <span>Cost ${latestSample.costUsd.toFixed(6)}</span>}
+              {rateLimit && (
+                <span
+                  title={`Reported by ${servingProviderLabel} on the last call. This is the quota left on the key you used — not a property of the model, and a different key would read differently.`}
+                >
+                  your key: {rateLimitAmount(rateLimit)}
+                  {rateLimitReset ? ` · resets ${rateLimitReset}` : ''}
+                </span>
+              )}
               {latestSample.upstreamModelId && (
                 <span title="The provider's own id for the model actually called">
                   sent as <code>{latestSample.upstreamModelId}</code>
@@ -584,47 +918,42 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
             </button>
           </div>
 
-          {probeResult ? (
+          {visibleProbeResult ? (
             <div className="mp-code">
               <div className="mp-code__header">
-                <span>{probeResult.httpCode !== null ? `HTTP ${probeResult.httpCode}` : 'Reachability'} · {probeResult.status.toUpperCase()}</span>
-                <span>RTT {probeResult.latencyMs}ms</span>
+                <span>{visibleProbeResult.httpCode !== null ? `HTTP ${visibleProbeResult.httpCode}` : 'Reachability'} · {visibleProbeResult.status.toUpperCase()}</span>
+                <span>RTT {visibleProbeResult.latencyMs}ms</span>
               </div>
               <pre className="mp-code__pre">
-{!probeResult.inferenceVerified && (
+{!visibleProbeResult.inferenceVerified && (
   <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--fs-xs)', marginBottom: 'var(--space-2)' }}>
     Reachability check only — no API key configured for this provider, so no inference was performed.
   </div>
 )}
-                {probeResult.responseSnippet}
-                {probeResult.errorMessage && (
+                {visibleProbeResult.responseSnippet}
+                {visibleProbeResult.errorMessage && (
                   <div style={{ color: 'var(--status-down)', marginTop: 'var(--space-2)' }}>
-                    {probeResult.errorMessage}
+                    {visibleProbeResult.errorMessage}
                   </div>
                 )}
               </pre>
             </div>
           ) : (
             <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)' }}>
-              Click <strong>Send live ping</strong> to measure real client round-trip time to {model.endpointUrl}. Add
+              Click <strong>Send live ping</strong> to measure real client round-trip time to {offer.endpointUrl}. Add
               an API key under <em>API Keys</em> to run a real inference call and measure TTFT.
             </p>
           )}
         </section>
 
-        {/* Code configuration */}
+        {/* Code configuration — for the offer on screen. */}
         <section className="mp-section">
           <div className="mp-section__heading">
             <Code2 size={12} aria-hidden="true" />
             <span>Drop-in configuration</span>
-            <button
-              type="button"
-              onClick={handleCopy}
-              className={`mp-btn mp-btn--sm ${copiedCode ? 'mp-btn--ghost' : ''}`}
-              style={{ marginLeft: 'auto' }}
-            >
-              {copiedCode ? <><Check size={12} /> Copied</> : <><Copy size={12} /> Copy</>}
-            </button>
+            <span style={{ marginLeft: 'auto', fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)' }}>
+              via {servingProviderLabel}
+            </span>
           </div>
 
           <div className="mp-code-tabs" role="group" aria-label="Configuration format">
@@ -644,23 +973,33 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
           <div className="mp-code">
             <pre className="mp-code__pre">{codeSnippet}</pre>
           </div>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className={`mp-btn mp-btn--sm ${copiedCode ? 'mp-btn--ghost' : ''}`}
+            style={{ marginTop: 'var(--space-2)' }}
+          >
+            {copiedCode ? <><Check size={12} /> Copied</> : <><Copy size={12} /> Copy configuration</>}
+          </button>
         </section>
 
-        {/* Recommended fallbacks */}
-        {model.recommendedFallbacks.length > 0 && (
+        {/* Recommended fallbacks — other *models* to move to, not other providers of this one. */}
+        {offer.recommendedFallbacks.length > 0 && (
           <section className="mp-section">
             <div className="mp-section__heading">
               <span>Recommended fallbacks</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-              {model.recommendedFallbacks.map((fbId) => {
-                const fb = models.find((m) => m.id === fbId);
-                if (!fb) return null;
+              {offer.recommendedFallbacks.map((fbId) => {
+                const fallback = families
+                  .flatMap((entry) => entry.offers)
+                  .find((candidate) => candidate.id === fbId);
+                if (!fallback) return null;
                 return (
                   <button
-                    key={fb.id}
+                    key={fallback.id}
                     type="button"
-                    onClick={() => onSelectFallback(fb.id)}
+                    onClick={() => onSelectFallback(fallback.id)}
                     className="mp-card mp-card--hover"
                     style={{
                       padding: 'var(--space-3)',
@@ -677,10 +1016,10 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                   >
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: 'var(--fs-sm)' }}>
-                        {fb.name}
+                        {fallback.name}
                       </div>
                       <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)' }}>
-                        {fb.providerName} · <MetricValue metric={latencyOf(fb)} unit="ms" /> · {fb.freeTierType}
+                        {servingProviderName(fallback)} · <MetricValue metric={latencyOf(fallback)} unit="ms" /> · {fallback.freeTierType}
                       </div>
                     </div>
                     <ArrowRight size={14} color="var(--accent-blue)" />
@@ -698,10 +1037,10 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
               <span>
                 Official source: <strong style={{ color: 'var(--text-primary)' }}>{provider.name}</strong>
               </span>
-              <span style={{ color: model.metrics.probed ? 'var(--status-operational)' : 'var(--text-tertiary)' }}>
-                {model.metrics.statusVerified && model.metrics.lastHttpCode !== null
-                  ? `● HTTP ${model.metrics.lastHttpCode} verified this session`
-                  : model.metrics.probed
+              <span style={{ color: offer.metrics.probed ? 'var(--status-operational)' : 'var(--text-tertiary)' }}>
+                {offer.metrics.statusVerified && offer.metrics.lastHttpCode !== null
+                  ? `● HTTP ${offer.metrics.lastHttpCode} verified this session`
+                  : offer.metrics.probed
                     ? '● Reachable — HTTP status not readable (CORS)'
                     : '○ Not probed this session'}
               </span>

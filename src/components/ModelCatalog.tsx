@@ -6,25 +6,63 @@ import {
   X,
   ExternalLink,
   Globe,
-  Search
+  Search,
+  Crown,
+  ChevronDown
 } from 'lucide-react';
-import type { AIModel, ProbeResult } from '../types/model';
+import type { ModelFamily, ProbeResult } from '../types/model';
 import { PROVIDERS } from '../data/providersData';
 import { ModelCard } from './ModelCard';
 import { MetricValue } from './MetricValue';
-import { latencyOf, throughputOf, rateLimitLabel, contextWindowLabel, contextSortValue, KNOWN_FREE_TIERS } from '../services/metricSelectors';
+import {
+  latencyOf,
+  throughputOf,
+  rateLimitLabel,
+  contextWindowLabel,
+  contextSortValue,
+  priceSummary,
+  rttValuesOf,
+  KNOWN_FREE_TIERS
+} from '../services/metricSelectors';
+import { servingProviderId, servingProviderName } from '../services/apiProber';
+import { recommendedOffer } from '../services/modelIdentity';
 import { sharedDomainMax } from '../services/sparklineScale';
 import {
   CatalogDerivedContext,
   computeGatewaySeriesSize,
   computeCatalogCounts,
+  familyHasIssues,
   useCatalogFilters,
   useCatalogDerived,
   type SortKey
 } from '../hooks/useCatalogFilters';
 
+/**
+ * How many models the grid opens with.
+ *
+ * The catalogue is ~456 models and it used to render all of them into one 55,000px scroll, so the
+ * grid's opening move was "here is everything, good luck" — a wall with no ranking, no entry
+ * point and no shape. Twenty-four is two screens of a three-column grid: enough to see the
+ * ranking establish itself, small enough that the leaderboard reads as a leaderboard.
+ *
+ * Scoping the default view does not remove anything. Search and every rail filter still reach the
+ * full catalogue, and the expand control below the grid names the real total, so "how many are
+ * there" is answered rather than hidden.
+ *
+ * Exported because the render test derives its expectation from this number rather than
+ * hard-coding one — see `App.test.tsx`.
+ */
+export const CATALOG_TOP_N = 24;
+
 interface ModelCatalogProps {
-  models: AIModel[];
+  /**
+   * Models, each carrying every provider that offers it.
+   *
+   * Replaces the old `models: AIModel[]`, which was a list of *(model × provider)* listings. That
+   * shape put Llama 3.3 70B on the page three times and made the choice between its gateways
+   * invisible; see `modelIdentity` for how the grouping is decided.
+   */
+  families: ModelFamily[];
   searchQuery: string;
   /**
    * `rail`  — render only the persistent side-rail filter panel.
@@ -44,20 +82,26 @@ interface ModelCatalogProps {
   /**
    * Hold the card order steady while a telemetry sweep is in progress.
    *
-   * Readings now arrive one gateway at a time rather than in a single batch, and the default sort
+   * Readings arrive one gateway at a time rather than in a single batch, and the default sort
    * orders by measured RTT. Left alone, that reshuffles the grid continuously for the ~12s a sweep
-   * takes — cards would visibly swap places while the reader is looking at them. Freezing the
-   * order lets the values tick in place and re-sorts once, when the sweep ends.
+   * takes. Freezing the order lets the values tick in place and re-sorts once, when the sweep ends.
    *
    * A filter or sort change made *by the reader* still applies immediately; only the churn caused
    * by readings landing is held back.
    */
   sortFrozen?: boolean;
-  onInspectModel: (modelId: string) => void;
-  onCopyConfig: (model: AIModel) => void;
+  /** Receives the **family key** — the drawer opens a model, not a listing. */
+  onInspectModel: (familyKey: string) => void;
+  onCopyConfig: (model: ModelFamily['referenceOffer']) => void;
   onFallbackClick: (modelId: string) => void;
   /** Reports a manual probe so it can be merged into model state. */
   onProbeResult: (modelId: string, result: ProbeResult) => void;
+}
+
+/** The recommended provider's combined published cost, or null when it publishes none. */
+function recommendedPrice(family: ModelFamily): number | null {
+  const offer = recommendedOffer(family);
+  return family.ranking.scores.find((score) => score.model.id === offer.id)?.pricePerMillion ?? null;
 }
 
 /**
@@ -69,7 +113,7 @@ interface ModelCatalogProps {
  * duplicated and a click in the rail would never reach the grid.
  */
 export const ModelCatalog: React.FC<ModelCatalogProps> = ({
-  models,
+  families,
   searchQuery,
   variant = 'main',
   firstSweepProgress = null,
@@ -88,26 +132,29 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
     sortBy
   } = f;
 
-  // ─── Derived (recomputed when models change) ──────────────────────────
-  const counts = useMemo(() => computeCatalogCounts(models), [models]);
-  const gatewaySeriesSize = useMemo(() => computeGatewaySeriesSize(models), [models]);
+  // ─── Derived (recomputed when the catalogue changes) ──────────────────
+  const counts = useMemo(() => computeCatalogCounts(families), [families]);
+
+  /** Every listing, flattened — the gateway series is per provider, so it is counted per listing. */
+  const allOffers = useMemo(() => families.flatMap((family) => family.offers), [families]);
+  const gatewaySeriesSize = useMemo(() => computeGatewaySeriesSize(allOffers), [allOffers]);
 
   /**
    * The one y-axis every card's gateway chart is drawn against.
    *
-   * Deliberately computed over the whole catalogue rather than the filtered view, so the axis does
-   * not shift under the reader when a filter changes. Series are deduplicated by provider first:
-   * every model on a provider shares one probe series, so counting each model would weight a
-   * provider by how many entries it happens to have in the catalogue.
+   * Computed over the whole catalogue rather than the filtered view, so the axis does not shift
+   * under the reader when a filter changes. Series are deduplicated by **probed provider** first —
+   * the key `applyProviderProbes` writes under — so every listing sharing a series contributes one
+   * entry rather than weighting its provider by how many entries it happens to have.
    */
   const cardDomainMax = useMemo(() => {
     const perProvider = new Map<string, number[]>();
-    for (const model of models) {
-      const history = model.metrics.rttHistory;
-      if (history.length > 0) perProvider.set(model.providerId, history);
+    for (const offer of allOffers) {
+      const history = rttValuesOf(offer);
+      if (history.length > 0) perProvider.set(offer.providerId, history);
     }
     return sharedDomainMax([...perProvider.values()]);
-  }, [models]);
+  }, [allOffers]);
 
   const derivedCtx = { counts, gatewaySeriesSize, cardDomainMax };
 
@@ -132,65 +179,95 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
     sortBy
   ].join('|');
 
-  const filteredModels = useMemo(() => {
-    const filtered = models.filter((model) => {
+  const filteredFamilies = useMemo(() => {
+    const filtered = families.filter((family) => {
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchesName =
-          model.name.toLowerCase().includes(q) ||
-          model.shortName.toLowerCase().includes(q);
-        const matchesProvider = model.providerName.toLowerCase().includes(q);
-        const matchesTags = model.tags.some((t) => t.toLowerCase().includes(q));
-        const matchesDesc = model.description.toLowerCase().includes(q);
+          family.name.toLowerCase().includes(q) ||
+          family.shortName.toLowerCase().includes(q);
+        // Searching a provider finds the models it offers — which is the useful behaviour now
+        // that providers live inside the card rather than beside it.
+        const matchesProvider = family.offers.some(
+          (offer) =>
+            offer.providerName.toLowerCase().includes(q) ||
+            servingProviderName(offer).toLowerCase().includes(q)
+        );
+        const matchesTags = family.offers.some((offer) =>
+          offer.tags.some((tag) => tag.toLowerCase().includes(q))
+        );
+        const matchesDesc = family.description.toLowerCase().includes(q);
         if (!matchesName && !matchesProvider && !matchesTags && !matchesDesc) {
           return false;
         }
       }
-      if (selectedProvider !== 'all' && model.providerId !== selectedProvider) return false;
-      if (selectedFreeTier !== 'all') {
-        if (selectedFreeTier === '100% Free' && model.freeTierType !== '100% Free') return false;
-        if (selectedFreeTier === 'Free Daily Quota' && model.freeTierType !== 'Free Daily Quota') return false;
-        if (selectedFreeTier === 'Free Trial Credits' && model.freeTierType !== 'Free Trial Credits') return false;
-        if (selectedFreeTier === 'all_free' && !KNOWN_FREE_TIERS.includes(model.freeTierType)) return false;
+
+      // Provider filter: the model is reachable through this provider.
+      if (
+        selectedProvider !== 'all' &&
+        !family.offers.some((offer) => servingProviderId(offer) === selectedProvider)
+      ) {
+        return false;
       }
-      if (selectedCategory !== 'all' && model.category !== selectedCategory) return false;
-      if (selectedStatus === 'operational' && model.status !== 'operational') return false;
-      if (selectedStatus === 'issues' && model.status === 'operational') return false;
+
+      // Free-tier filter: any provider offers this tier.
+      if (selectedFreeTier !== 'all') {
+        const tiers = family.offers.map((offer) => offer.freeTierType);
+        if (selectedFreeTier === 'all_free') {
+          if (!tiers.some((tier) => KNOWN_FREE_TIERS.includes(tier))) return false;
+        } else if (!tiers.includes(selectedFreeTier as (typeof tiers)[number])) {
+          return false;
+        }
+      }
+
+      if (selectedCategory !== 'all' && family.category !== selectedCategory) return false;
+
+      if (selectedStatus === 'operational' && familyHasIssues(family)) return false;
+      if (selectedStatus === 'issues' && !familyHasIssues(family)) return false;
+
       return true;
     });
 
     const sorted = filtered.sort((a, b) => {
+      const offerA = recommendedOffer(a);
+      const offerB = recommendedOffer(b);
+
       if (sortBy === 'speed') {
-        return (throughputOf(b).value ?? -1) - (throughputOf(a).value ?? -1);
+        return (throughputOf(offerB).value ?? -1) - (throughputOf(offerA).value ?? -1);
       }
       if (sortBy === 'latency') {
-        return (latencyOf(a).value ?? Infinity) - (latencyOf(b).value ?? Infinity);
+        return (latencyOf(offerA).value ?? Infinity) - (latencyOf(offerB).value ?? Infinity);
       }
       if (sortBy === 'context') return contextSortValue(b) - contextSortValue(a);
+      if (sortBy === 'price') {
+        // Unpublished prices sort last, never first: a provider that states no price is not the
+        // cheapest one.
+        return (recommendedPrice(a) ?? Infinity) - (recommendedPrice(b) ?? Infinity);
+      }
       // Default: down models surfaced first, then measured RTT ascending, unprobed last.
       if (a.status === 'down' && b.status !== 'down') return -1;
       if (b.status === 'down' && a.status !== 'down') return 1;
-      return (latencyOf(a).value ?? Infinity) - (latencyOf(b).value ?? Infinity);
+      return (latencyOf(offerA).value ?? Infinity) - (latencyOf(offerB).value ?? Infinity);
     });
 
     // Frozen, and the reader has not asked for anything new: keep the order they were already
     // looking at, so cards tick in place instead of swapping under the cursor as readings land.
     if (!sortFrozen || held.signature !== signature) return sorted;
 
-    const remaining = new Map(sorted.map((model) => [model.id, model]));
-    const kept: AIModel[] = [];
-    for (const id of held.ids) {
-      const model = remaining.get(id);
-      if (model) {
-        kept.push(model);
-        remaining.delete(id);
+    const remaining = new Map(sorted.map((family) => [family.key, family]));
+    const kept: ModelFamily[] = [];
+    for (const key of held.ids) {
+      const family = remaining.get(key);
+      if (family) {
+        kept.push(family);
+        remaining.delete(key);
       }
     }
     // Anything that arrived since the freeze — a model merged in from the live registry — goes to
     // the end rather than being dropped.
     return [...kept, ...remaining.values()];
   }, [
-    models,
+    families,
     searchQuery,
     selectedProvider,
     selectedFreeTier,
@@ -207,7 +284,7 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
   // stale order. A ref would work too, but reading or writing one during render is exactly what
   // the refs lint forbids, and it would not re-render when the held order needed to change.
   if (!sortFrozen || held.signature !== signature) {
-    const ids = filteredModels.map((model) => model.id);
+    const ids = filteredFamilies.map((family) => family.key);
     const changed = ids.length !== held.ids.length || ids.some((id, i) => id !== held.ids[i]);
     if (changed || held.signature !== signature) {
       setHeld({ signature, ids });
@@ -228,8 +305,9 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
   return (
     <CatalogDerivedContext.Provider value={derivedCtx}>
       <MainStage
-        filteredModels={filteredModels}
-        totalModels={models.length}
+        filteredFamilies={filteredFamilies}
+        totalFamilies={families.length}
+        totalListings={allOffers.length}
         gatewaySeriesSize={gatewaySeriesSize}
         cardDomainMax={cardDomainMax}
         firstSweepProgress={firstSweepProgress}
@@ -249,7 +327,7 @@ const FiltersRail: React.FC = () => {
 
   return (
     <div className="mp-rail">
-      {/* Provider */}
+      {/* Provider — now answers "which provider can serve me this model". */}
       <section className="mp-rail__section">
         <div className="mp-rail__heading">
           <span>Provider</span>
@@ -263,7 +341,7 @@ const FiltersRail: React.FC = () => {
             onClick={() => f.setSelectedProvider('all')}
           >
             <span className="mp-filter__label">All providers</span>
-            <span className="mp-filter__count">{Object.values(d.counts.byProvider).reduce((a, b) => a + b, 0)}</span>
+            <span className="mp-filter__count">{d.counts.totalFamilies}</span>
           </button>
           {PROVIDERS.map((p) => {
             const count = d.counts.byProvider[p.id] ?? 0;
@@ -275,6 +353,7 @@ const FiltersRail: React.FC = () => {
                 className="mp-filter"
                 aria-pressed={f.selectedProvider === p.id}
                 onClick={() => f.setSelectedProvider(p.id)}
+                title={`Models you can reach through ${p.name}`}
               >
                 <span className="mp-filter__label">{p.name}</span>
                 <span className="mp-filter__count">{count}</span>
@@ -318,8 +397,15 @@ const FiltersRail: React.FC = () => {
             label="All free (excl. paid)"
             active={f.selectedFreeTier === 'all_free'}
             onClick={() => f.setSelectedFreeTier('all_free')}
+            // `all` is excluded along with `Freemium / Paid`. It is the total, not a tier, and
+            // summing it in made this chip report 578 free models out of a catalogue of 455 — a
+            // subset larger than the whole, which is the kind of number that makes a reader stop
+            // trusting every other count on the page. The tiers can legitimately overlap (a model
+            // reachable free on one provider and on a daily quota on another counts in both), so
+            // this total can still exceed the tier chips beside it — but it can no longer exceed
+            // the catalogue.
             count={Object.entries(d.counts.byFreeTier)
-              .filter(([k]) => k !== 'Freemium / Paid')
+              .filter(([k]) => k !== 'Freemium / Paid' && k !== 'all')
               .reduce((sum, [, v]) => sum + v, 0)}
           />
         </div>
@@ -391,6 +477,7 @@ const FiltersRail: React.FC = () => {
             className="mp-filter"
             aria-pressed={f.selectedStatus === 'operational'}
             onClick={() => f.setSelectedStatus(f.selectedStatus === 'operational' ? 'all' : 'operational')}
+            title="Models with every provider reporting operational"
           >
             <span className="mp-status-dot mp-status-dot--live" aria-hidden="true" />
             <span className="mp-filter__label">Only operational</span>
@@ -401,6 +488,7 @@ const FiltersRail: React.FC = () => {
             className="mp-filter"
             aria-pressed={f.selectedStatus === 'issues'}
             onClick={() => f.setSelectedStatus(f.selectedStatus === 'issues' ? 'all' : 'issues')}
+            title="Models with at least one provider degraded or down"
           >
             <span className="mp-status-dot mp-status-dot--down" aria-hidden="true" />
             <span className="mp-filter__label">Outages / degraded</span>
@@ -421,6 +509,7 @@ const FiltersRail: React.FC = () => {
           aria-label="Sort models"
         >
           <option value="recommended">Recommended &amp; health</option>
+          <option value="price">Cheapest recommended provider</option>
           <option value="speed">Throughput (measured)</option>
           <option value="latency">Lowest latency (RTT ms)</option>
           <option value="context">Largest context window</option>
@@ -458,20 +547,22 @@ const FilterChip: React.FC<FilterChipProps> = ({ label, active, onClick, count }
 
 // ─── Main stage ─────────────────────────────────────────────────────────
 interface MainStageProps {
-  filteredModels: AIModel[];
-  totalModels: number;
+  filteredFamilies: ModelFamily[];
+  totalFamilies: number;
+  totalListings: number;
   gatewaySeriesSize: Record<string, number>;
   cardDomainMax: number;
   firstSweepProgress: { done: number; total: number } | null;
-  onInspectModel: (modelId: string) => void;
-  onCopyConfig: (model: AIModel) => void;
+  onInspectModel: (familyKey: string) => void;
+  onCopyConfig: (model: ModelFamily['referenceOffer']) => void;
   onFallbackClick: (modelId: string) => void;
   onProbeResult: (modelId: string, result: ProbeResult) => void;
 }
 
 const MainStage: React.FC<MainStageProps> = ({
-  filteredModels,
-  totalModels,
+  filteredFamilies,
+  totalFamilies,
+  totalListings,
   gatewaySeriesSize,
   cardDomainMax,
   firstSweepProgress,
@@ -483,14 +574,36 @@ const MainStage: React.FC<MainStageProps> = ({
   const f = useCatalogFilters();
   const activeProvider = f.selectedProvider !== 'all' ? PROVIDERS.find((p) => p.id === f.selectedProvider) : null;
 
+  /**
+   * Whether the reader has asked for the whole catalogue.
+   *
+   * Local to this surface rather than in the filter context on purpose: it is a view preference
+   * for one grid, not a filter. A reader who filters to one provider should not find the scope
+   * still expanded from the last tab — and a filter change that leaves fewer than the top N
+   * results should show all of them without asking, which is what the length check below does.
+   */
+  const [showAll, setShowAll] = useState(false);
+  const scoped = !showAll && filteredFamilies.length > CATALOG_TOP_N;
+  const visibleFamilies = scoped ? filteredFamilies.slice(0, CATALOG_TOP_N) : filteredFamilies;
+
   return (
     <div>
       {/* Toolbar */}
       <div className="mp-toolbar">
         <div className="mp-toolbar__heading">
-          <h2 className="mp-toolbar__title">Live Model Grid</h2>
+          <h2 className="mp-toolbar__title">Model Grid</h2>
+          {/* Both counts, because they now differ: the grid shows models, and the provider
+              listings behind them are what the gateway probes actually measure. */}
           <span className="mp-toolbar__meta">
-            {filteredModels.length} of {totalModels} models
+            {/* Two shapes, not one shape with a prefix bolted on: when scoped the reader is
+                looking at the top N *of* the matches, and "24 of 445 of 445" is not a sentence.
+                The listing count is always the catalogue's total, because that is what the
+                gateway probes actually measure and it does not change when the view is scoped. */}
+            {scoped
+              ? `Top ${CATALOG_TOP_N} of ${filteredFamilies.length} models`
+              : `${filteredFamilies.length} of ${totalFamilies} models`}
+            {' · '}
+            {totalListings} provider listings
           </span>
         </div>
         <div className="mp-toolbar__actions">
@@ -506,6 +619,7 @@ const MainStage: React.FC<MainStageProps> = ({
             aria-label="Sort models"
           >
             <option value="recommended">Recommended &amp; health</option>
+            <option value="price">Cheapest recommended provider</option>
             <option value="speed">Throughput (measured)</option>
             <option value="latency">Lowest latency (RTT ms)</option>
             <option value="context">Largest context window</option>
@@ -555,32 +669,69 @@ const MainStage: React.FC<MainStageProps> = ({
       )}
 
       {/* Grid */}
-      {filteredModels.length === 0 ? (
+      {filteredFamilies.length === 0 ? (
         <EmptyState onReset={f.clearAllFilters} />
       ) : f.viewMode === 'grid' ? (
         <div className="mp-catalog-grid">
-          {filteredModels.map((model) => (
-            <ModelCard
-              key={model.id}
-              model={model}
-              sharedSeriesCount={gatewaySeriesSize[model.providerId] ?? 1}
-              domainMax={cardDomainMax}
-              onInspect={onInspectModel}
-              onCopyConfig={onCopyConfig}
-              onFallbackClick={onFallbackClick}
-              onProbeResult={onProbeResult}
-            />
-          ))}
+          {visibleFamilies.map((family, index) => {
+            const offer = recommendedOffer(family);
+            return (
+              <ModelCard
+                key={family.key}
+                family={family}
+                sharedSeriesCount={gatewaySeriesSize[offer.providerId] ?? 1}
+                domainMax={cardDomainMax}
+                /* Rank is only meaningful while the grid is scoped to the top N — it is the
+                   position in the current sort, and the point of scoping is that the positions
+                   1..24 are the ones worth reading. Expanded, it would number 456 rows and mean
+                   nothing, so it is withheld rather than rendered meaninglessly. */
+                rank={scoped ? index + 1 : null}
+                onInspect={onInspectModel}
+                onCopyConfig={onCopyConfig}
+                onFallbackClick={onFallbackClick}
+                onProbeResult={onProbeResult}
+              />
+            );
+          })}
         </div>
       ) : (
         <DataGrid
-          models={filteredModels}
+          families={visibleFamilies}
           gatewaySeriesSize={gatewaySeriesSize}
           onInspectModel={onInspectModel}
         />
       )}
+
+      {/*
+        The expand control. Always rendered while the grid is scoped, and it names the real
+        total — "showing 24, there are 445" — so scoping the default view never reads as though
+        the catalogue were smaller than it is.
+      */}
+      {scoped && (
+        <div className="mp-grid-more">
+          <button type="button" className="mp-btn mp-btn--sm" onClick={() => setShowAll(true)}>
+            <ChevronDown size={12} />
+            <span>
+              Show all {filteredFamilies.length} models
+            </span>
+          </button>
+          <span className="mp-grid-more__meta">
+            ranked by {SORT_LABEL[f.sortBy] ?? 'the current sort'} · search and filters still
+            reach every model
+          </span>
+        </div>
+      )}
     </div>
   );
+};
+
+/** Human names for the sort keys, so the expand row can say what the ranking is by. */
+const SORT_LABEL: Partial<Record<SortKey, string>> = {
+  recommended: 'recommended & health',
+  price: 'cheapest recommended provider',
+  speed: 'measured throughput',
+  latency: 'measured gateway RTT',
+  context: 'largest context window'
 };
 
 // ─── Empty state ────────────────────────────────────────────────────────
@@ -695,48 +846,71 @@ const ProviderHubBanner: React.FC<{ provider: typeof PROVIDERS[number] }> = ({ p
 
 // ─── Data grid (table view) ────────────────────────────────────────────
 interface DataGridProps {
-  models: AIModel[];
+  families: ModelFamily[];
   gatewaySeriesSize: Record<string, number>;
-  onInspectModel: (modelId: string) => void;
+  onInspectModel: (familyKey: string) => void;
 }
 
-const DataGrid: React.FC<DataGridProps> = ({ models, gatewaySeriesSize, onInspectModel }) => {
-  const cols = '2fr 1.2fr 1fr 1.6fr 1fr 0.8fr 1.2fr';
+/**
+ * One row per **model**, not per listing.
+ *
+ * The columns lead with the recommended provider, because that is the answer to "where should I
+ * send this request" — the per-provider detail is one click away in the drawer.
+ */
+const DataGrid: React.FC<DataGridProps> = ({ families, gatewaySeriesSize, onInspectModel }) => {
+  const cols = '1.9fr 1fr 1.5fr 1.1fr 1fr 0.8fr 1.1fr';
   return (
     <div className="mp-grid" style={{ ['--mp-grid-cols' as string]: cols }}>
       <div className="mp-grid__header" style={{ gridTemplateColumns: cols }}>
         <div>Model</div>
         <div>Status</div>
-        <div>Provider</div>
-        <div>Gateway RTT</div>
-        <div>Throughput</div>
-        <div>Context</div>
+        <div>Recommended provider</div>
+        {/* Deliberately not "Best price". The ranking balances price against measured round trip,
+            so the recommended provider is not always the cheapest one — the column shows *its*
+            price, which is what pairs with the column to its left. */}
+        <div className="mp-grid__cell--num" title="Combined published input + output cost of the recommended provider">Price / 1M</div>
+        <div className="mp-grid__cell--num">Gateway RTT</div>
+        <div className="mp-grid__cell--num">Context</div>
         <div>Limits</div>
       </div>
 
-      {models.map((model) => {
-        const sharedSeriesCount = gatewaySeriesSize[model.providerId] ?? 1;
+      {families.map((family) => {
+        const offer = recommendedOffer(family);
+        const sharedSeriesCount = gatewaySeriesSize[offer.providerId] ?? 1;
         const statusKind =
-          model.status === 'down' ? 'down'
-          : model.status === 'rate_limited' ? 'rate-limited'
-          : model.status === 'degraded' ? 'degraded'
-          : model.metrics.probed ? 'operational'
+          family.status === 'deprecated' ? 'deprecated'
+          : family.status === 'down' ? 'down'
+          : family.status === 'rate_limited' ? 'rate-limited'
+          : family.status === 'degraded' ? 'degraded'
+          : offer.metrics.probed ? 'operational'
           : 'neutral';
 
         return (
           <button
-            key={model.id}
+            key={family.key}
             type="button"
             className="mp-grid__row"
-            onClick={() => onInspectModel(model.id)}
-            aria-label={`View ${model.name}`}
+            onClick={() => onInspectModel(family.key)}
+            aria-label={`View ${family.name} and compare its ${family.offers.length} providers`}
             style={{ gridTemplateColumns: cols }}
           >
-            <div className="mp-grid__cell">
-              <div style={{ minWidth: 0 }}>
-                <div className="mp-grid__model-name">{model.name}</div>
-                <div className="mp-grid__model-provider">{model.shortName}</div>
-              </div>
+            <div className="mp-grid__cell mp-grid__cell--truncate">
+              {/* One line, not two. The two-line cell (name over `shortName · N providers`) set
+                  the row height for the whole table at ~53px; folding the provider count into a
+                  chip beside the name takes the row to ~34px and roughly doubles how much of the
+                  catalogue fits on screen. `shortName` moves to the tooltip — it is the same
+                  model under a shorter label, so nothing is lost that the name does not say. */}
+              <span className="mp-grid__model-name" title={family.shortName}>{family.name}</span>
+              <span
+                className="mp-grid__shared"
+                title={
+                  family.offers.length === 1
+                    ? `Only ${servingProviderName(offer)} lists this model`
+                    : `${family.offers.length} providers offer this model: ${family.offers.map((o) => servingProviderName(o)).join(', ')}`
+                }
+              >
+                {family.offers.length} {family.offers.length === 1 ? 'provider' : 'providers'}
+              </span>
             </div>
 
             <div className="mp-grid__cell">
@@ -745,8 +919,8 @@ const DataGrid: React.FC<DataGridProps> = ({ models, gatewaySeriesSize, onInspec
                 aria-hidden="true"
               />
               <span className={`mp-pill mp-pill--${statusKind === 'neutral' ? '' : statusKind}`}>
-                {model.metrics.probed
-                  ? model.status.replace('_', ' ')
+                {offer.metrics.probed
+                  ? family.status.replace('_', ' ')
                   : 'Not probed'}
               </span>
             </div>
@@ -755,38 +929,47 @@ const DataGrid: React.FC<DataGridProps> = ({ models, gatewaySeriesSize, onInspec
               <span
                 className="mp-pill"
                 style={{
-                  borderColor: `${model.providerBadgeColor}55`,
-                  color: model.providerBadgeColor
+                  borderColor: `${offer.providerBadgeColor}55`,
+                  color: offer.providerBadgeColor
                 }}
+                title={family.ranking.undecided ? 'No provider could be compared — this is the best-documented listing, not a recommendation' : undefined}
               >
-                {model.providerName}
+                {!family.ranking.undecided && <Crown size={10} />}
+                {servingProviderName(offer)}
               </span>
             </div>
 
-            <div className="mp-grid__cell">
-              <MetricValue metric={latencyOf(model)} unit="ms" />
+            <div className="mp-grid__cell mp-grid__cell--num">
+              <span className="mp-grid__num">
+                {priceSummary(recommendedPrice(family)) ?? 'Not published'}
+              </span>
+            </div>
+
+            <div className="mp-grid__cell mp-grid__cell--num">
+              <MetricValue metric={latencyOf(offer)} unit="ms" />
               {sharedSeriesCount > 1 && (
                 <span
-                  className="mp-pill mp-pill--sm"
-                  style={{ background: 'transparent' }}
-                  title={`Shared by all ${sharedSeriesCount} ${model.providerName} models — the probe targets the provider gateway, not this model`}
+                  className="mp-grid__shared"
+                  title={`Shared by all ${sharedSeriesCount} catalogue listings probed under ${offer.providerName} — the probe targets the provider gateway, not this model`}
                 >
-                  shared ×{sharedSeriesCount}
+                  ×{sharedSeriesCount}
                 </span>
               )}
             </div>
 
-            <div className="mp-grid__cell">
-              <MetricValue metric={throughputOf(model)} unit=" t/s" />
+            <div className="mp-grid__cell mp-grid__cell--num">
+              <span className="mp-grid__num">{contextWindowLabel(family)}</span>
             </div>
 
-            <div className="mp-grid__cell">
-              <span className="mp-grid__num">{contextWindowLabel(model)}</span>
-            </div>
-
-            <div className="mp-grid__cell">
-              <span className="mp-pill mp-pill--sm" title={rateLimitLabel(model)}>
-                {rateLimitLabel(model)}
+            <div className="mp-grid__cell mp-grid__cell--truncate">
+              {/* Truncated, not wrapped and not a pill. "40 RPM · 5,000 RPD · 120,000 TPM" is
+                  wider than the column, and a `white-space: nowrap` pill cannot wrap, so it ran
+                  past the table's right edge. The full string is the tooltip. */}
+              <span
+                className={`mp-grid__limits ${rateLimitLabel(offer) === 'Not published' ? 'mp-grid__limits--none' : ''}`}
+                title={rateLimitLabel(offer)}
+              >
+                {rateLimitLabel(offer)}
               </span>
             </div>
           </button>

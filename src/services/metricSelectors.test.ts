@@ -4,10 +4,16 @@ import {
   throughputOf,
   ttftOf,
   comparableThroughput,
+  priceLabel,
   rateLimitLabel,
-  rateLimitDetail
+  rateLimitDetail,
+  rttSummaryOf,
+  rttSummaryLabel,
+  formatSpan,
+  isFreeToCall,
+  MIN_RTT_SAMPLES_FOR_SUMMARY
 } from './metricSelectors';
-import { makeModel, makeProbedModel } from '../test/makeModel';
+import { makeModel, makeProbedModel, makeRegistryModel, makeRttSamples } from '../test/makeModel';
 
 describe('metricSelectors', () => {
   describe('before any probe', () => {
@@ -80,6 +86,66 @@ describe('metricSelectors', () => {
     });
   });
 
+  describe('priceLabel', () => {
+    const priced = (
+      input?: number,
+      output?: number,
+      source: 'publisher' | 'gateway' = 'publisher'
+    ) =>
+      makeModel({
+        pricing: {
+          freeTier: false,
+          freeTierDescription: '',
+          inputPerMillion: input,
+          outputPerMillion: output,
+          priceSource: source
+        }
+      });
+
+    it('renders both halves when the publisher states them', () => {
+      expect(priceLabel(priced(0.15, 0.6))).toBe('$0.15 in / $0.6 out per 1M');
+    });
+
+    it('does not qualify a publisher price', () => {
+      expect(priceLabel(priced(3, 15))).not.toContain('gateway');
+    });
+
+    it('qualifies a gateway listing so it cannot read as the publisher rate', () => {
+      // An aggregator sets its own margin. Before this, both provenances rendered with
+      // identical wording, so a gateway figure looked like the vendor's published price.
+      expect(priceLabel(priced(0.15, 0.6, 'gateway'))).toBe(
+        '$0.15 in / $0.6 out per 1M (gateway listing)'
+      );
+    });
+
+    it('reports Not published when neither half is stated, whatever the source', () => {
+      expect(priceLabel(priced(undefined, undefined))).toBe('Not published');
+      // Nothing was published, so there is nothing to qualify. "Not published (gateway
+      // listing)" would imply a price exists and merely came from elsewhere.
+      expect(priceLabel(priced(undefined, undefined, 'gateway'))).toBe('Not published');
+    });
+
+    it('states which half is missing rather than implying a zero', () => {
+      expect(priceLabel(priced(0.5, undefined))).toBe('$0.5 in per 1M · output not published');
+      expect(priceLabel(priced(undefined, 2))).toBe('input not published · $2 out per 1M');
+    });
+
+    it('qualifies a partial gateway listing too', () => {
+      expect(priceLabel(priced(0.5, undefined, 'gateway'))).toBe(
+        '$0.5 in per 1M · output not published (gateway listing)'
+      );
+    });
+
+    it('labels a registry-discovered model as a gateway listing', () => {
+      // The end-to-end case: a model merged in from OpenRouter's registry.
+      expect(priceLabel(makeRegistryModel())).toContain('(gateway listing)');
+    });
+
+    it('labels a curated catalogue entry as a publisher price', () => {
+      expect(priceLabel(makeModel())).not.toContain('gateway listing');
+    });
+  });
+
   describe('rateLimitLabel', () => {
     it('says the limit is not published rather than claiming it is unlimited', () => {
       // Registry-sourced models carry no rate limits at all, and the UI used to render that
@@ -126,6 +192,163 @@ describe('metricSelectors', () => {
     it('prefers a published note when there is one', () => {
       const model = makeModel({ rateLimits: { rpm: 50, notes: 'Unmetered during beta' } });
       expect(rateLimitDetail(model)).toBe('Unmetered during beta');
+    });
+  });
+
+  /**
+   * The client holds `RTT_HISTORY_LIMIT` samples per provider and used to show only the newest
+   * one — a single draw from a distribution already in memory. These pin the distribution, and
+   * the floor below which there is no distribution to describe.
+   */
+  describe('rttSummaryOf', () => {
+    const withSamples = (values: number[]) =>
+      makeModel({}, { rttHistory: makeRttSamples(values), probed: true });
+
+    it('refuses to summarise fewer than three readings', () => {
+      // One reading summarised as a median and a p95 would be the same number printed twice, and
+      // would read as a stable gateway. It is not a distribution and must not be dressed as one.
+      expect(rttSummaryOf(withSamples([]))).toBeNull();
+      expect(rttSummaryOf(withSamples([210]))).toBeNull();
+      expect(rttSummaryOf(withSamples([210, 240]))).toBeNull();
+      expect(MIN_RTT_SAMPLES_FOR_SUMMARY).toBe(3);
+    });
+
+    it('summarises at exactly the floor', () => {
+      const summary = rttSummaryOf(withSamples([100, 200, 300]));
+      expect(summary).toMatchObject({ median: 200, p95: 300, count: 3 });
+    });
+
+    it('takes the middle of an odd sample rather than an average', () => {
+      expect(rttSummaryOf(withSamples([500, 100, 300, 200, 400]))?.median).toBe(300);
+    });
+
+    it('averages the two middles of an even sample', () => {
+      expect(rttSummaryOf(withSamples([100, 200, 300, 400]))?.median).toBe(250);
+    });
+
+    it('rounds a fractional median to a whole millisecond', () => {
+      // A round trip is a whole number of milliseconds; a median of 201.5ms is not a reading
+      // anyone took.
+      expect(rttSummaryOf(withSamples([100, 200, 201, 400]))?.median).toBe(201);
+    });
+
+    it('reports p95 by nearest rank, never by interpolating between two readings', () => {
+      // With 20 samples the 95th percentile is the 19th value. Interpolation would invent a round
+      // trip nobody observed, which is the failure this whole module exists to prevent.
+      const samples = Array.from({ length: 20 }, (_, index) => (index + 1) * 10);
+      const summary = rttSummaryOf(withSamples(samples));
+      expect(summary?.p95).toBe(190);
+      expect(samples).toContain(summary?.p95);
+    });
+
+    it('equals the maximum on a small sample, and says how small', () => {
+      // True rather than convenient: on three readings the 95th percentile *is* the largest. The
+      // count is what stops that being read as a robust outlier figure.
+      const summary = rttSummaryOf(withSamples([80, 120, 900]));
+      expect(summary?.p95).toBe(900);
+      expect(summary?.count).toBe(3);
+    });
+
+    it('states the real elapsed span, because the chart plots samples evenly spaced', () => {
+      // The chart's horizontal axis carries no time of its own, so three pings 200ms apart draw
+      // exactly like three sweeps 13s apart. The span is the number that tells them apart.
+      const burst = makeModel({}, {
+        rttHistory: makeRttSamples([100, 200, 300], 'manual', 200),
+        probed: true
+      });
+      const swept = withSamples([100, 200, 300]);
+
+      expect(rttSummaryOf(burst)?.spanMs).toBe(400);
+      expect(rttSummaryOf(swept)?.spanMs).toBe(26_500);
+    });
+
+    it('reports no span when every reading shares one timestamp', () => {
+      const together = makeModel({}, {
+        rttHistory: makeRttSamples([100, 200, 300], 'sweep', 0),
+        probed: true
+      });
+      expect(rttSummaryOf(together)?.spanMs).toBeNull();
+    });
+
+    it('drops non-finite samples instead of letting one poison the summary', () => {
+      const summary = rttSummaryOf(withSamples([100, Number.NaN, 200, 300, Number.POSITIVE_INFINITY]));
+      expect(summary).toMatchObject({ median: 200, p95: 300, count: 3 });
+    });
+
+    it('does not reorder the samples it was given', () => {
+      const history = makeRttSamples([300, 100, 200]);
+      rttSummaryOf(makeModel({}, { rttHistory: history }));
+      expect(history.map((entry) => entry.value)).toEqual([300, 100, 200]);
+    });
+
+    it('words the summary with its count and span, so both can be judged', () => {
+      expect(rttSummaryLabel(withSamples([100, 200, 300]))).toBe(
+        'median 200ms · p95 300ms · n=3 · over 27s'
+      );
+    });
+
+    it('gives no label when there is nothing to summarise', () => {
+      expect(rttSummaryLabel(withSamples([210]))).toBeNull();
+      expect(rttSummaryLabel(makeModel())).toBeNull();
+    });
+  });
+
+  describe('formatSpan', () => {
+    it('reads in the unit a person would use', () => {
+      expect(formatSpan(400)).toBe('400ms');
+      expect(formatSpan(600)).toBe('600ms');
+      expect(formatSpan(1500)).toBe('1.5s');
+      expect(formatSpan(26_500)).toBe('27s');
+      expect(formatSpan(120_000)).toBe('2.0 min');
+      expect(formatSpan(600_000)).toBe('10 min');
+      expect(formatSpan(7_200_000)).toBe('2.0 h');
+    });
+  });
+
+  /**
+   * The gate on the batch measurement action, which runs one real call per model. Anything that
+   * slips through here spends the user's money without them choosing which model to spend it on.
+   */
+  describe('isFreeToCall', () => {
+    const priced = (inputPerMillion: number | undefined, outputPerMillion: number | undefined) =>
+      makeModel({
+        pricing: {
+          freeTier: false,
+          freeTierDescription: 'test',
+          inputPerMillion,
+          outputPerMillion,
+          priceSource: 'publisher'
+        }
+      });
+
+    it('is true only when both published prices are exactly zero', () => {
+      expect(isFreeToCall(priced(0, 0))).toBe(true);
+      expect(isFreeToCall(priced(0, 0.6))).toBe(false);
+      expect(isFreeToCall(priced(0.15, 0))).toBe(false);
+      expect(isFreeToCall(priced(0.15, 0.6))).toBe(false);
+    });
+
+    it('does not treat an unpublished price as free', () => {
+      // The rule this module exists for: "we do not know what this costs" must never be read as
+      // "it costs nothing". A batch of real calls is exactly where that mistake costs money.
+      expect(isFreeToCall(priced(undefined, undefined))).toBe(false);
+      expect(isFreeToCall(priced(0, undefined))).toBe(false);
+      expect(isFreeToCall(priced(undefined, 0))).toBe(false);
+    });
+
+    it('does not treat a free tier as a free call', () => {
+      // A free *tier* is a plan, not a per-call price — calls beyond the allowance bill.
+      const freemium = makeModel({
+        freeTierType: 'Free Daily Quota',
+        pricing: {
+          freeTier: true,
+          freeTierDescription: 'Free daily quota',
+          inputPerMillion: 0.5,
+          outputPerMillion: 1.5,
+          priceSource: 'publisher'
+        }
+      });
+      expect(isFreeToCall(freemium)).toBe(false);
     });
   });
 });

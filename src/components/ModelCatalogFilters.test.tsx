@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { ModelCatalog } from './ModelCatalog';
 import { CatalogFiltersProvider } from '../hooks/CatalogFiltersProvider';
 import { makeModel } from '../test/makeModel';
+import { groupModelsIntoFamilies } from '../services/modelIdentity';
 
 /**
  * The rail and the grid read the SAME filter state.
@@ -28,11 +29,18 @@ const noop = () => {};
 /** React SSR splits adjacent text nodes with `<!-- -->`; join them before matching. */
 const visibleText = (html: string): string => html.replaceAll('<!-- -->', '');
 
-/** Labels of the rail chips currently rendered as pressed. */
+/**
+ * Labels of the rail chips currently rendered as pressed.
+ *
+ * Scoped to the whole `<button>` rather than matching `aria-pressed="true"><span …` directly: that
+ * form silently depended on `aria-pressed` being the *last* attribute before the children, so
+ * adding any attribute after it — a `title`, as the provider chips now carry — made every chip
+ * invisible to this helper and the assertions below pass for the wrong reason.
+ */
 const pressedFilterLabels = (html: string): string[] =>
-  [...html.matchAll(/aria-pressed="true"><span class="mp-filter__label">([^<]*)<\/span>/g)].map(
-    (m) => m[1]
-  );
+  [...html.matchAll(/<button[^>]*aria-pressed="true"[^>]*>([\s\S]*?)<\/button>/g)]
+    .map((match) => match[1].match(/class="mp-filter__label">([^<]*)</)?.[1])
+    .filter((label): label is string => label !== undefined);
 
 interface RenderPairOptions {
   selectedCategory?: string;
@@ -53,7 +61,7 @@ function renderCatalogPair(
       >
         <aside className="mp-shell__rail">
           <ModelCatalog
-            models={models}
+            families={groupModelsIntoFamilies(models)}
             searchQuery={searchQuery}
             variant="rail"
             onInspectModel={noop}
@@ -64,7 +72,7 @@ function renderCatalogPair(
         </aside>
         <main className="mp-shell__main">
           <ModelCatalog
-            models={models}
+            families={groupModelsIntoFamilies(models)}
             searchQuery={searchQuery}
             variant="main"
             onInspectModel={noop}
@@ -131,7 +139,7 @@ describe('ModelCatalog does not own the filter state', () => {
     expect(() =>
       renderToString(
         <ModelCatalog
-          models={catalog()}
+          families={groupModelsIntoFamilies(catalog())}
           searchQuery=""
           variant="main"
           onInspectModel={noop}
@@ -141,5 +149,40 @@ describe('ModelCatalog does not own the filter state', () => {
         />
       )
     ).toThrow(/CatalogFiltersContext/);
+  });
+});
+
+/** The count rendered on a named rail chip, or null when the chip is absent. */
+function chipCount(html: string, label: string): number | null {
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = html.match(
+    new RegExp(`class="mp-filter__label">${escaped}</span><span class="mp-filter__count">(\\d+)<`)
+  );
+  return match ? Number(match[1]) : null;
+}
+
+/**
+ * The rail's counts have to be consistent with each other, because they are read as a set: if a
+ * subset is larger than the total, every number beside it becomes suspect. The "All free" chip
+ * summed the `all` bucket into itself and reported 578 free models out of a 455-model catalogue.
+ */
+describe('rail counts are internally consistent', () => {
+  it('never reports more free models than there are models', () => {
+    const models = [
+      makeModel({ id: 'a', freeTierType: '100% Free' }),
+      makeModel({ id: 'b', freeTierType: '100% Free' }),
+      makeModel({ id: 'c', freeTierType: 'Free Daily Quota' }),
+      makeModel({ id: 'd', freeTierType: 'Freemium / Paid' }),
+      makeModel({ id: 'e', freeTierType: 'Freemium / Paid' })
+    ];
+    const html = renderCatalogPair(models);
+
+    const allTiers = chipCount(html, 'All tiers');
+    const allFree = chipCount(html, 'All free (excl. paid)');
+
+    expect(allTiers).toBe(5);
+    // Three free (two 100%-free plus one daily quota) and two paid.
+    expect(allFree).toBe(3);
+    expect(allFree).toBeLessThanOrEqual(allTiers!);
   });
 });

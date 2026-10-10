@@ -81,6 +81,8 @@ export const LiveSparkline: React.FC<LiveSparklineProps> = ({
       ? '#10b981'
       : status === 'down'
       ? '#ef4444'
+      : status === 'deprecated'
+      ? '#a855f7'
       : status === 'rate_limited'
       ? '#f97316'
       : '#f59e0b';

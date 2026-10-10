@@ -3,7 +3,9 @@ import { renderToString } from 'react-dom/server';
 
 import { ModelCatalog } from './ModelCatalog';
 import { CatalogFiltersProvider } from '../hooks/CatalogFiltersProvider';
-import { makeModel } from '../test/makeModel';
+import { makeModel, makeRttSamples } from '../test/makeModel';
+import { groupModelsIntoFamilies } from '../services/modelIdentity';
+import { PAD_Y } from '../services/sparklineScale';
 import type { ProviderId } from '../types/model';
 
 /**
@@ -27,13 +29,27 @@ const noop = () => {};
 const lastYOfEachSparkline = (html: string): number[] =>
   [...html.matchAll(/<path d="M 0,[\d.]+ L \d+,([\d.]+)"/g)].map((m) => Number(m[1]));
 
+/**
+ * The card sparkline's viewBox height — keep in step with the `height` prop in `ModelCard`.
+ *
+ * The expected y-coordinates are computed from this rather than written as literals. They used
+ * to be literals derived from `42 - 4 - (500/1000) * 34`, so halving the card's chart height
+ * broke three assertions that are not about the height at all — they are about every card
+ * sharing one axis. Deriving them keeps the tests pointed at the behaviour.
+ */
+const SPARK_HEIGHT = 30;
+
+/** The y a reading is drawn at: zero-anchored, padded by `PAD_Y`, plot area = height − 2·PAD_Y. */
+const sparkY = (value: number, domainMax: number): number =>
+  SPARK_HEIGHT - PAD_Y - (value / domainMax) * (SPARK_HEIGHT - PAD_Y * 2);
+
 function render(models: ReturnType<typeof makeModel>[]): string {
   // The filter state lives above the catalogue (see `CatalogFiltersProvider`), so a bare
   // `<ModelCatalog>` has no provider and throws — wrapping here is mandatory, not optional.
   return renderToString(
     <CatalogFiltersProvider searchQuery="">
       <ModelCatalog
-        models={models}
+        families={groupModelsIntoFamilies(models)}
         searchQuery=""
         variant="main"
         onInspectModel={noop}
@@ -48,7 +64,7 @@ function render(models: ReturnType<typeof makeModel>[]): string {
 const probed = (id: string, providerId: ProviderId, providerName: string, rttHistory: number[]) =>
   makeModel(
     { id, providerId, providerName },
-    { latencyMs: rttHistory[rttHistory.length - 1], probed: true, rttHistory }
+    { latencyMs: rttHistory[rttHistory.length - 1], probed: true, rttHistory: makeRttSamples(rttHistory) }
   );
 
 describe('ModelCatalog — shared gateway axis', () => {
@@ -64,10 +80,9 @@ describe('ModelCatalog — shared gateway axis', () => {
     expect(ys).toHaveLength(2);
     expect(ys[0]).toBe(ys[1]);
 
-    // 42 - 4 - (500 / 1000) * 34. The axis is the median peak (500) x OUTLIER_MULTIPLE.
-    // The sparkline now uses width=280 / height=42 (was 125×30); the plot area is height-8.
-    // A per-series axis would instead have pinned the 500ms peak to the top edge, at y=4.
-    expect(ys[0]).toBeCloseTo(21, 6);
+    // The axis is the median peak (500) x OUTLIER_MULTIPLE, so 500ms sits mid-box. A per-series
+    // axis would instead have pinned the 500ms peak to the top edge, at y=4.
+    expect(ys[0]).toBeCloseTo(sparkY(500, 1000), 6);
   });
 
   it('separates a much slower gateway from a fast one instead of drawing them together', () => {
@@ -83,7 +98,10 @@ describe('ModelCatalog — shared gateway axis', () => {
     expect(ys).toHaveLength(2);
     // The slow gateway is pinned to the top edge; the fast one sits mid-box.
     expect(Math.min(...ys)).toBe(4);
-    expect(Math.max(...ys)).toBeCloseTo(21, 6);
+    // Axis: the *lower* of the two peaks is the median (see `sharedDomainMax` — index
+    // floor((n-1)/2) picks the lower of a pair), so 500 x 2 = 1000. That is the whole point of
+    // the cap: the 2532ms outlier clamps to the top edge instead of flattening every other card.
+    expect(Math.max(...ys)).toBeCloseTo(sparkY(500, 1000), 6);
   });
 
   it('holds one axis across the whole grid, in both directions', () => {
@@ -100,9 +118,8 @@ describe('ModelCatalog — shared gateway axis', () => {
 
     // Axis: median peak (700) x 2 = 1400, rounded up to 1500.
     // The two 500ms readings share a height; 700ms is drawn above them.
-    // Plot area on a height=42 sparkline is 42 - 8 = 34.
-    expect(ys[0]).toBeCloseTo(42 - 4 - (700 / 1500) * 34, 6);
-    expect(ys[1]).toBeCloseTo(42 - 4 - (500 / 1500) * 34, 6);
+    expect(ys[0]).toBeCloseTo(sparkY(700, 1500), 6);
+    expect(ys[1]).toBeCloseTo(sparkY(500, 1500), 6);
     expect(ys[2]).toBeCloseTo(ys[1], 6);
   });
 });
@@ -135,7 +152,7 @@ describe('ModelCatalog — first-sweep progress strip', () => {
       renderToString(
         <CatalogFiltersProvider searchQuery="">
           <ModelCatalog
-            models={models}
+            families={groupModelsIntoFamilies(models)}
             searchQuery=""
             variant="main"
             firstSweepProgress={firstSweepProgress}

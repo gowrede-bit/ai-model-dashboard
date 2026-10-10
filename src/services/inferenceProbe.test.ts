@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { measureModelWithKey, isMeasurableFormat } from './inferenceProbe';
+import { measureModelWithKey, isMeasurableFormat, measurableTargets } from './inferenceProbe';
 import { API_KEYS_STORAGE_KEY } from './apiProber';
 import { clearModelListCache } from './modelIdResolver';
 import { makeModel, makeRegistryModel } from '../test/makeModel';
@@ -59,6 +59,83 @@ describe('isMeasurableFormat', () => {
   it('rejects formats it cannot speak honestly', () => {
     expect(isMeasurableFormat(makeModel({ apiFormat: 'custom' }))).toBe(false);
     expect(isMeasurableFormat(makeModel({ apiFormat: 'google' }))).toBe(false);
+  });
+});
+
+/**
+ * The set a measurement run would actually target.
+ *
+ * The header count and the batch action both read this, so a drift between "Measure 7 free" and
+ * the seven models the run actually calls is impossible rather than merely unlikely. The critical
+ * property is the first test: a paid model must never reach the batch, which runs one real call
+ * per model.
+ */
+describe('measurableTargets', () => {
+  const pricing = (inputPerMillion: number, outputPerMillion: number) => ({
+    freeTier: inputPerMillion === 0,
+    freeTierDescription: 'test',
+    inputPerMillion,
+    outputPerMillion,
+    priceSource: 'publisher' as const
+  });
+
+  const free = (id: string, providerId: AIModel['providerId'] = 'groq') =>
+    makeModel({ id, providerId, apiFormat: 'openai', pricing: pricing(0, 0) });
+
+  const paid = (id: string, providerId: AIModel['providerId'] = 'groq') =>
+    makeModel({ id, providerId, apiFormat: 'openai', pricing: pricing(0.15, 0.6) });
+
+  const options = (over: Partial<Parameters<typeof measurableTargets>[1]> = {}) => ({
+    keyedProviders: new Set<AIModel['providerId']>(['groq']),
+    serviceAvailable: false,
+    freeOnly: true,
+    ...over
+  });
+
+  it('never includes a paid model, however many keys are configured', () => {
+    // The batch runs one real call per model. A paid model reaching it spends the user's money
+    // without them choosing which model to spend it on.
+    const targets = measurableTargets([free('free-one'), paid('paid-one')], options());
+    expect(targets.map((m) => m.id)).toEqual(['free-one']);
+  });
+
+  it('includes every free model it can reach', () => {
+    const targets = measurableTargets(
+      [free('a'), free('b'), free('c')],
+      options()
+    );
+    expect(targets.map((m) => m.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('excludes a free model whose gateway has no key', () => {
+    const targets = measurableTargets([free('a'), free('b', 'openai')], options());
+    expect(targets.map((m) => m.id)).toEqual(['a']);
+  });
+
+  it('excludes a free model whose format cannot be spoken', () => {
+    const unspoken = makeModel({ id: 'custom', apiFormat: 'custom', pricing: pricing(0, 0) });
+    expect(measurableTargets([free('a'), unspoken], options()).map((m) => m.id)).toEqual(['a']);
+  });
+
+  it('still excludes a browser-blocked provider when no service is running', () => {
+    const blocked = makeModel({
+      id: 'blocked',
+      providerId: 'nvidia_nim',
+      apiFormat: 'openai',
+      pricing: pricing(0, 0)
+    });
+    const withNvidiaKey = options({ keyedProviders: new Set<AIModel['providerId']>(['nvidia_nim']) });
+
+    // A key is not enough: NVIDIA NIM sends no CORS headers, so the browser cannot read its
+    // responses however well configured it is. Only the local service can reach it.
+    expect(measurableTargets([blocked], withNvidiaKey)).toEqual([]);
+    expect(measurableTargets([blocked], { ...withNvidiaKey, serviceAvailable: true })).toHaveLength(1);
+  });
+
+  it('includes paid models only when the free restriction is lifted', () => {
+    // The per-model button covers a deliberate paid measurement; the batch does not.
+    const targets = measurableTargets([free('a'), paid('b')], options({ freeOnly: false }));
+    expect(targets.map((m) => m.id)).toEqual(['a', 'b']);
   });
 });
 
@@ -267,7 +344,7 @@ describe('measureModelWithKey — OpenAI-compatible', () => {
     ));
 
     const outcome = await measureModelWithKey(
-      model({ pricing: { freeTier: false, freeTierDescription: 'paid', outputPerMillion: 2.5 } })
+      model({ pricing: { freeTier: false, freeTierDescription: 'paid', outputPerMillion: 2.5, priceSource: 'publisher' } })
     );
 
     expect(outcome.kind).toBe('measured');

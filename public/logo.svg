@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="ModelPulse AI">
+  <!-- ModelPulse AI — mark only, no tile.
+       Inherits `currentColor`, so it drops into any background: set `color` on the parent and both
+       lanes follow, with the standby lane automatically dimmed by its own opacity.
+
+       The upper lane is live telemetry with its pulse peak; the lower, dimmer lane is the standby
+       path the signal transfers onto — the failover router. Keep in step with
+       src/components/BrandMark.tsx, which draws the same two paths. -->
+  <g stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 11.5h3.4l2.2-6.5 2.2 6.5H13" />
+    <path d="M13 11.5l4 6.5H22" stroke-opacity="0.38" />
+  </g>
+</svg>

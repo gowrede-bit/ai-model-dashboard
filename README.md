@@ -179,6 +179,16 @@ Consequences worth knowing:
   `parameterSize`, which is a different fact entirely.
 - **A missing rate limit reads "Not published", never "Unlimited".** Those are different claims,
   and the old UI asserted the stronger one whenever the number was absent.
+- **A price says who published it.** `Pricing.priceSource` is `publisher` or `gateway`, and
+  `priceLabel` qualifies a gateway figure inline — `$0.15 in / $0.6 out per 1M (gateway listing)`.
+  An aggregator sets its own margin, so its listing is not the vendor's rate. Both used to render
+  with identical wording, which let a gateway price read as the publisher's published one. The
+  field is **required rather than optional** so every producer has to state it — the same reasoning
+  as `Incident.source`; a default would silently mislabel whichever producer forgot. Nothing
+  published still reads `Not published`: with no figure there is nothing to qualify, and
+  `Not published (gateway listing)` would imply a price exists and merely came from elsewhere.
+  Qualifying inside the one formatter means the card, the drawer and the comparison list cannot
+  disagree about what the number means.
 - **Who published a model and who serves it are two different questions.** `providerId` is the
   publisher — what the card badge names and what the official-links block points at. `gatewayId`
   is the provider that actually answers a call. They are the same for the hand-curated catalogue
@@ -347,8 +357,10 @@ Clearing site data removes both the keys and the measurements.
 
 ### Keys you need
 
-Keys live only in your browser's `localStorage` and are sent straight to the provider. Add them
-under **API Keys & Config**. Every provider below has a free tier.
+Keys are stored in your browser — `localStorage` or `sessionStorage`, your choice — and calls go
+straight to the provider, or through the local measurement service when it is running. Add them
+under **API Keys & Config**. Free-tier terms differ per provider; the table below notes what each
+one publishes.
 
 Saved keys are **not write-only**: each row shows a masked preview (`gsk_ab…6789`) so you can tell
 which key is which, with per-key **reveal**, **copy** and **remove** controls, plus *Reveal all*
@@ -356,7 +368,7 @@ and *Copy all as JSON* for backing up or moving to another machine.
 
 | Key | Provider | Free tier | Makes measurable |
 |---|---|---|---|
-| `groq` | [GroqCloud](https://console.groq.com/keys) | free, no card | `groq-llama-3.3-70b`, `groq-deepseek-r1-70b` |
+| `groq` | [GroqCloud](https://console.groq.com/keys) | free plan for chat models | `groq-llama-3.3-70b`, `groq-deepseek-r1-70b` — **both deprecated by Groq** |
 | `google` | [Google AI Studio](https://aistudio.google.com/app/apikey) | free, no card | `gemini-2.0-flash-free`, `gemini-2.0-flash-thinking`, `gemini-1.5-pro-free` |
 | `openrouter` | [OpenRouter](https://openrouter.ai/settings/keys) | free `:free` models | the live registry (up to 120 models) |
 | `nvidia_nim` | [NVIDIA NIM](https://build.nvidia.com/settings/api-keys) | 1,000 credits | `llama-3.3-70b-nim`, `llama-3.1-405b-nim`, `nemo-3-ultra`, `deepseek-r1-nim` |
@@ -434,12 +446,14 @@ Four sources are merged on load:
 
 | Source | Count | Where the data comes from |
 |---|---|---|
-| Curated entries | 34 | hand-written in `src/data/modelsData.ts` |
+| Curated entries | 29 | hand-written in `src/data/modelsData.ts` |
 | OpenRouter registry | ~458 | its public `/models` endpoint |
 | NVIDIA NIM | 82 | baked ids in `src/data/providerModelIds.ts` |
 | Provider discovery | varies | each keyed provider's own `/models` endpoint |
 
-**~574 models on a cold start**, up from 154.
+**~570 models on a cold start**, up from 154. Only the curated 29 and NVIDIA's 82 are fixed
+numbers — the registry and discovery rows move as providers add and retire models, so the total
+drifts and should be read as the sum of the rows above rather than a constant.
 
 - **OpenRouter** is the registry merge. `MAX_LIVE_MODELS` was 120, which silently withheld roughly
   340 listings with no indication anything had been dropped. Measured: 500 cards cost ~110ms to
@@ -562,7 +576,7 @@ the keydown listener is actually attached and that focus is restored on close.
 
 - **Four of eighteen providers expose a machine-readable status feed** (see `STATUSPAGE_FEEDS`).
   The rest are reachability-probed, which cannot tell a healthy model from a healthy gateway.
-- **The 34 hand-written catalogue entries still carry unsourced facts** — pricing, rate limits,
+- **The 29 hand-written catalogue entries still carry unsourced facts** — pricing, rate limits,
   context windows, free-tier terms. Only registry-sourced models read their facts from the API.
   Sourcing the catalogue is a data job, not a code fix.
 - **Google AI Studio has no usable feed.** Google's status API only reports GCP infrastructure

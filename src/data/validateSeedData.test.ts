@@ -58,4 +58,63 @@ describe('seed data', () => {
       expect(incident.source, incident.id).toBe('seed');
     }
   });
+
+  it('publishes no sentinel standing in for an unlimited rate limit', () => {
+    // Three local entries used `rpm: 999999` to mean "no limit", and it rendered as a published
+    // figure — the card read "999999 RPM". That is the same failure the copy check below guards
+    // against, in a form the copy check cannot see: a number, not a word. A limit that exists is a
+    // figure; a limit that does not is a `notes` sentence, which `rateLimitDetail` renders.
+    const sentinels = [999999, 9999999, 99999999, -1, 0];
+    for (const model of MODELS_DATA) {
+      const { rpm, rpd, tpm, concurrent } = model.rateLimits;
+      for (const [field, value] of Object.entries({ rpm, rpd, tpm, concurrent })) {
+        if (typeof value !== 'number') continue;
+        expect(sentinels, `${model.id} rateLimits.${field} is a sentinel`).not.toContain(value);
+        expect(value, `${model.id} rateLimits.${field} is not a usable figure`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('gives every model a priced or explicitly-unpriced rate-limit state', () => {
+    // A model with no figures and no note renders "Not published" and nothing else, which is
+    // correct but uninformative. Where the absence has a *reason*, the reason is recorded.
+    const local = MODELS_DATA.filter((model) => model.endpointUrl.includes('localhost'));
+    expect(local.length).toBeGreaterThan(0);
+    for (const model of local) {
+      expect(model.rateLimits.notes, `${model.id} should say why no limit is published`).toBeTruthy();
+    }
+  });
+
+  it('makes no claim the app cannot measure, in any hand-written copy', () => {
+    // Three rules the rest of the codebase already enforces, applied to the seed text:
+    //   - nothing measures uptime (see `fallbackRouter.test.ts`), so no copy may imply an SLA;
+    //   - `rateLimitLabel` renders a missing limit as "Not published" precisely because
+    //     "unlimited" is a claim the data does not support;
+    //   - a throughput figure in status copy reads as a measurement sitting beside a blank one.
+    // The word boundaries are load-bearing: "System analysis" contains "sla".
+    const banned: Array<[RegExp, string]> = [
+      [/\buptime\b|\bSLA\b/i, 'implies an uptime measurement'],
+      [/\bunlimited\b/i, 'claims an unlimited limit'],
+      [/\btokens?\/sec\b|\btok\/s\b/i, 'quotes a throughput figure']
+    ];
+
+    for (const model of MODELS_DATA) {
+      const copy = [
+        model.description,
+        model.statusMessage ?? '',
+        model.pricing.freeTierDescription,
+        ...model.tags
+      ].join(' ');
+      for (const [pattern, why] of banned) {
+        expect(copy, `${model.id} ${why}`).not.toMatch(pattern);
+      }
+    }
+
+    for (const provider of PROVIDERS) {
+      const copy = [provider.description, provider.freeTierSummary].join(' ');
+      for (const [pattern, why] of banned) {
+        expect(copy, `${provider.id} ${why}`).not.toMatch(pattern);
+      }
+    }
+  });
 });

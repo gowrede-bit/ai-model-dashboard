@@ -33,6 +33,7 @@ export const MetricValue: React.FC<MetricValueProps> = ({
   if (metric.source === 'unavailable' || metric.value === null) {
     return (
       <span
+        className="mp-metric-none"
         title={unavailableHint}
         style={{ color: 'var(--text-muted)', cursor: 'help' }}
       >

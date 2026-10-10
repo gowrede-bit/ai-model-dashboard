@@ -1,4 +1,5 @@
 import type { AIModel, InferenceSample } from '../types/model';
+import { parseKeyRateLimit } from './keyRateLimit';
 
 export const MEASUREMENTS_STORAGE_KEY = 'modelpulse_inference_samples';
 
@@ -42,7 +43,10 @@ function parseSample(value: unknown): InferenceSample | null {
     decodeWindowMs: isFiniteNumber(raw.decodeWindowMs) ? raw.decodeWindowMs : undefined,
     costUsd: isFiniteNumber(raw.costUsd) ? raw.costUsd : null,
     modelId: raw.modelId,
-    upstreamModelId: typeof raw.upstreamModelId === 'string' ? raw.upstreamModelId : undefined
+    upstreamModelId: typeof raw.upstreamModelId === 'string' ? raw.upstreamModelId : undefined,
+    // The key's remaining quota at the moment of the call. Survives a reload because the reset
+    // countdown is only meaningful against the time the call was made, which `at` records.
+    rateLimit: parseKeyRateLimit(raw.rateLimit)
   };
 }
 

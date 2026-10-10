@@ -1,22 +1,58 @@
-import type { AIModel, InferenceSample, ProviderId } from '../types/model';
+import type { AIModel, InferenceSample, ProviderId, RttSample } from '../types/model';
 import type { ProviderProbe } from './providerStatusService';
 
 /** How many real inference samples to keep per model. */
 export const INFERENCE_SAMPLE_LIMIT = 30;
 
 /**
+ * How many gateway readings to keep, **per instrument**.
+ *
+ * Deliberately a budget per source rather than one shared cap. With a single 40-slot array, forty
+ * rapid clicks on Ping evicted the whole ~8.8 minutes of sweep history — and because the chart
+ * drew both as one series, the result looked like ordinary traffic rather than like the sweep data
+ * having been overwritten. Splitting the budget makes that impossible: a ping can only ever evict
+ * an earlier ping.
+ *
+ * The manual budget is smaller because a manual ping is a deliberate act on one gateway, whereas
+ * the sweep is what the chart is mostly *about*.
+ */
+export const RTT_SWEEP_HISTORY_LIMIT = 40;
+export const RTT_MANUAL_HISTORY_LIMIT = 10;
+
+/**
+ * Append one reading, evicting only from the instrument that produced it.
+ *
+ * Kept oldest-first by `at` so the chart draws in the order the readings actually happened,
+ * whichever instrument produced them. Sorting rather than appending matters once two instruments
+ * interleave: a ping that lands mid-sweep belongs in the middle of the series, not at the end.
+ */
+export function appendRttSample(history: RttSample[], sample: RttSample): RttSample[] {
+  const limit = sample.source === 'sweep' ? RTT_SWEEP_HISTORY_LIMIT : RTT_MANUAL_HISTORY_LIMIT;
+
+  const sameSource = history
+    .filter((existing) => existing.source === sample.source)
+    .slice(-(limit - 1));
+  const otherSource = history.filter((existing) => existing.source !== sample.source);
+
+  return [...otherSource, ...sameSource, sample].sort((a, b) => a.at - b.at);
+}
+
+/**
  * Fold a batch of provider probe results into the models belonging to those providers.
  *
- * Extracted from the component so the merge rules are testable without rendering React. The
- * important one is that **a failed probe adds no sample**: `latencyMs` is null when no round trip
- * completed, and treating that as a reading is what put fabricated points on the chart.
+ * The important rule is that **a failed probe adds no sample**: `latencyMs` is null when no round
+ * trip completed, and treating that as a reading is what put fabricated points on the chart.
  *
  * TTFT and throughput are deliberately untouched. A reachability probe cannot observe either.
+ *
+ * `at` is a parameter rather than a `Date.now()` inside the function so the merge stays pure —
+ * React StrictMode invokes a state updater twice, and an updater that reads the clock would
+ * produce two different series from the same probe.
  */
 export function applyProviderProbes(
   models: AIModel[],
   probeMap: Partial<Record<ProviderId, ProviderProbe>>,
-  historyLimit: number
+  at: number
 ): AIModel[] {
   return models.map((model) => {
     const probed = probeMap[model.providerId];
@@ -26,7 +62,7 @@ export function applyProviderProbes(
     // reading becomes unknown rather than being back-filled with a stale value.
     const rttHistory =
       probed.latencyMs !== null
-        ? [...model.metrics.rttHistory, probed.latencyMs].slice(-historyLimit)
+        ? appendRttSample(model.metrics.rttHistory, { at, value: probed.latencyMs, source: 'sweep' })
         : model.metrics.rttHistory;
 
     return {

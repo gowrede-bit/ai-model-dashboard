@@ -1,9 +1,85 @@
-import type { AIModel, ProbeResult, PlaygroundExecution, ProviderId, FreeTierType, ModelCategory } from '../types/model';
+import type { AIModel, ProbeResult, PlaygroundExecution, ProviderId, FreeTierType, ModelCategory, ProvenancedField, SourceRef } from '../types/model';
 import { PROVIDER_PING_TARGETS } from './providerStatusService';
 import { PROVIDERS } from '../data/providersData';
 
 // Local storage key for user API keys
 export const API_KEYS_STORAGE_KEY = 'modelpulse_user_api_keys';
+
+/** Preference key recording which store the keys above live in. */
+export const KEY_STORAGE_MODE_KEY = 'modelpulse_key_storage_mode';
+
+/**
+ * API keys, stored per provider id.
+ *
+ * Derived from `ProviderId` rather than hand-written. The previous interface listed ten fields,
+ * so the other providers could never receive a key and their real-inference paths were
+ * unreachable; it also carried an `opencode` field with no matching provider, which unlocked
+ * nothing. Keying by `ProviderId` means a new provider is covered automatically.
+ */
+export type UserApiKeys = Partial<Record<ProviderId, string>>;
+
+/**
+ * Where API keys live.
+ *
+ * `local` (the default) survives a reload but is plaintext in `localStorage`, which any script
+ * on this origin can read — an XSS, a compromised npm dependency or a browser extension. That is
+ * the honest cost of persistence, so the user gets to choose it rather than having it chosen.
+ *
+ * `session` keeps the keys in `sessionStorage`, which the browser clears when the tab closes, so
+ * the secret exists only for the life of the session. Neither mode is encryption; the choice is
+ * between "survives reload" and "smaller window".
+ */
+export type KeyStorageMode = 'local' | 'session';
+
+/** The backing store for a mode, or null where storage is unavailable (private mode, sandbox). */
+function activeStore(mode: KeyStorageMode): Storage | null {
+  try {
+    return mode === 'session' ? sessionStorage : localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function getKeyStorageMode(): KeyStorageMode {
+  try {
+    return localStorage.getItem(KEY_STORAGE_MODE_KEY) === 'session' ? 'session' : 'local';
+  } catch {
+    return 'local';
+  }
+}
+
+function readKeys(mode: KeyStorageMode): UserApiKeys {
+  try {
+    const raw = activeStore(mode)?.getItem(API_KEYS_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function getUserApiKeys(): UserApiKeys {
+  return readKeys(getKeyStorageMode());
+}
+
+/**
+ * Persist keys to the chosen store, then remove any copy left in the other one.
+ *
+ * The cleanup is not optional. Leaving a stale persistent copy behind would mean a key the user
+ * moved to "session only" still survives a tab close — the exact promise that mode makes.
+ */
+export function saveUserApiKeys(
+  keys: UserApiKeys,
+  mode: KeyStorageMode = getKeyStorageMode()
+): void {
+  try {
+    activeStore(mode)?.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(keys));
+    activeStore(mode === 'session' ? 'local' : 'session')?.removeItem(API_KEYS_STORAGE_KEY);
+    localStorage.setItem(KEY_STORAGE_MODE_KEY, mode);
+  } catch {
+    // Storage full or unavailable. There is no server to fall back to, so the keys simply are
+    // not persisted — better than throwing out of a save handler.
+  }
+}
 
 /**
  * Ceiling on how many registry models to merge in.
@@ -35,29 +111,6 @@ export function toUpstreamModelId(model: AIModel): string {
     .replace(/^(?:groq|openrouter|or)-/, '')
     .replace(/-free$/, '')
     .replace(/__/g, '/');
-}
-
-/**
- * API keys, stored per provider id.
- *
- * Derived from `ProviderId` rather than hand-written. The previous interface listed ten fields,
- * so the other providers could never receive a key and their real-inference paths were
- * unreachable; it also carried an `opencode` field with no matching provider, which unlocked
- * nothing. Keying by `ProviderId` means a new provider is covered automatically.
- */
-export type UserApiKeys = Partial<Record<ProviderId, string>>;
-
-export function getUserApiKeys(): UserApiKeys {
-  try {
-    const raw = localStorage.getItem(API_KEYS_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-}
-
-export function saveUserApiKeys(keys: UserApiKeys): void {
-  localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(keys));
 }
 
 /**
@@ -105,11 +158,47 @@ export function maskKey(value: string): string {
  * `fetchImpl` is injectable so the mapping below can be exercised against a recorded registry
  * payload in tests, with no network access. It defaults to the global fetch.
  */
+/** The registry endpoint every gateway listing is read from, and the citation for its facts. */
+const REGISTRY_URL = 'https://openrouter.ai/api/v1/models';
+
+/**
+ * Provenance for every fact one registry listing publishes.
+ *
+ * Only fields the registry actually reported get an entry. A citation on a field the source is
+ * silent about would be worse than no citation at all: it would lend a URL's authority to a value
+ * the URL does not contain.
+ *
+ * The point of building this here rather than at the copy site is that the reader is the only
+ * party that knows when it read and where. `enrichFromRegistry` later copies both the value and
+ * this entry, so a fact derived from the registry carries the registry's citation and its date
+ * rather than appearing to have been observed by whoever happened to copy it.
+ */
+function registryProvenance(item: any, readAt: string): Partial<Record<ProvenancedField, SourceRef>> {
+  const provenance: Partial<Record<ProvenancedField, SourceRef>> = {};
+  const cite = (title: string): SourceRef => ({ url: REGISTRY_URL, authority: 'registry', title, readAt });
+
+  if (typeof item.context_length === 'number' && item.context_length > 0) {
+    provenance.contextWindow = cite('context window');
+  }
+  if (typeof item.architecture?.modality === 'string') provenance.modality = cite('modality');
+  if (typeof item.knowledge_cutoff === 'string') provenance.knowledgeCutoff = cite('knowledge cutoff');
+  if (typeof item.hugging_face_id === 'string') provenance.huggingFaceId = cite('Hugging Face id');
+  if (typeof item.created === 'number') provenance.releaseDate = cite('release date');
+  if (typeof item.description === 'string' && item.description !== '') {
+    provenance.description = cite('description');
+  }
+
+  return provenance;
+}
+
 export async function fetchLiveGlobalModels(
   fetchImpl: typeof fetch = fetch
 ): Promise<AIModel[]> {
   try {
-    const res = await fetchImpl('https://openrouter.ai/api/v1/models', { signal: AbortSignal.timeout(6000) });
+    const res = await fetchImpl(REGISTRY_URL, { signal: AbortSignal.timeout(6000) });
+    // The date this reading was taken, stamped onto every fact copied out of it — so a derived
+    // value carries the date of the observation rather than the date it was copied.
+    const readAt = new Date().toISOString().slice(0, 10);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
     const all: any[] = json.data || [];
@@ -130,12 +219,28 @@ export async function fetchLiveGlobalModels(
     }
 
     return rawList.map((item) => {
-      const promptPerToken = Number(item.pricing?.prompt ?? 0);
-      const completionPerToken = Number(item.pricing?.completion ?? 0);
+      /**
+       * A per-token price is a measurement, or it is absent. There is no third state.
+       *
+       * Some registry listings publish `-1` as a "not applicable" sentinel — they are routers that
+       * dispatch to other models and have no single price of their own. `Number(x) * 1e6` turned
+       * that into a real-looking figure, and since `MAX_LIVE_MODELS` admits every listing, those
+       * entries rendered as `$-1000000 in / $-1000000 out per 1M`. A negative price is not a
+       * price, so it is treated as unpublished and the fields are left undefined — which
+       * `priceLabel` already renders as "Not published".
+       */
+      const perToken = (value: unknown): number | null => {
+        const n = Number(value);
+        return Number.isFinite(n) && n >= 0 ? n : null;
+      };
+      const promptPerToken = perToken(item.pricing?.prompt);
+      const completionPerToken = perToken(item.pricing?.completion);
       // "Free" is derived from the registry's own pricing, not from the id or a hand-written list.
+      // An unpublished price is not free — it is unknown, and unknown must not read as zero.
       const isFree = promptPerToken === 0 && completionPerToken === 0;
-      const inputCost = promptPerToken * 1_000_000;
-      const outputCost = completionPerToken * 1_000_000;
+      const inputCost = promptPerToken === null ? null : promptPerToken * 1_000_000;
+      const outputCost = completionPerToken === null ? null : completionPerToken * 1_000_000;
+      const pricePublished = inputCost !== null && outputCost !== null;
 
       const freeTierType: FreeTierType = isFree ? '100% Free' : 'Freemium / Paid';
 
@@ -237,7 +342,16 @@ export async function fetchLiveGlobalModels(
         category,
         categoryLabel,
         description: item.description || `Model listed on the OpenRouter gateway: ${item.id}`,
-        contextWindow: item.context_length || 128000,
+        // Only when the registry actually publishes one. This previously read
+        // `item.context_length || 128000`, which invented a context window for any listing that
+        // published none and rendered it as though it were a specification — the exact fabrication
+        // the `AIModel.contextWindow` contract forbids. It also fed a fake number into
+        // `enrichFromRegistry`, which would have widened a curated entry to a window no source
+        // advertised.
+        contextWindow:
+          typeof item.context_length === 'number' && item.context_length > 0
+            ? item.context_length
+            : undefined,
         // parameterSize is deliberately unset. The registry publishes no parameter count, and
         // the previous code wrote `architecture.modality` here — a different fact entirely.
         freeTierType,
@@ -259,9 +373,17 @@ export async function fetchLiveGlobalModels(
           freeTier: isFree,
           freeTierDescription: isFree
             ? 'No prompt or completion charge in the registry pricing'
-            : `Input $${inputCost.toFixed(2)}/1M · Output $${outputCost.toFixed(2)}/1M, per the registry`,
-          inputPerMillion: Number(inputCost.toFixed(2)),
-          outputPerMillion: Number(outputCost.toFixed(2))
+            : pricePublished
+              ? `Input $${inputCost.toFixed(2)}/1M · Output $${outputCost.toFixed(2)}/1M, per the registry`
+              : 'The registry publishes no per-token price for this listing.',
+          // Left undefined rather than zeroed when unpublished: `priceLabel` renders undefined as
+          // "Not published", and every consumer (`offerRanking`, `inferenceProbe`) already guards
+          // with a `typeof === 'number'` check. A zero here would read as free.
+          inputPerMillion: pricePublished ? Number(inputCost.toFixed(2)) : undefined,
+          outputPerMillion: pricePublished ? Number(outputCost.toFixed(2)) : undefined,
+          // These are the aggregator's listing prices, not the publisher's own rates. The
+          // aggregator sets its own margin, so this must never render as the vendor's price.
+          priceSource: 'gateway'
         },
         // The registry publishes no rate limits, so we state none. This previously carried
         // invented figures (20 RPM free / 200 RPM paid) that rendered as though published.
@@ -288,7 +410,11 @@ export async function fetchLiveGlobalModels(
         isModerated:
           typeof item.top_provider?.is_moderated === 'boolean'
             ? item.top_provider.is_moderated
-            : undefined
+            : undefined,
+        // Where each of the above facts was read. Copied along with the values by
+        // `enrichFromRegistry`, so a curated entry that learns its modality from here also learns
+        // that the registry is what said so, and on what date.
+        provenance: registryProvenance(item, readAt)
       };
     });
   } catch (err) {
@@ -445,68 +571,6 @@ export async function probeModelEndpoint(
   }
 }
 
-// Live response templates for local developer testing
-const SAMPLE_RESPONSES: Record<string, string> = {
-  coding: `\`\`\`typescript
-// High performance QuickSort implementation with 3-way partitioning
-function quickSort<T>(arr: T[], compare: (a: T, b: T) => number = (a, b) => (a > b ? 1 : a < b ? -1 : 0)): T[] {
-  if (arr.length <= 1) return arr;
-
-  const pivot = arr[Math.floor(arr.length / 2)];
-  const less: T[] = [];
-  const equal: T[] = [];
-  const greater: T[] = [];
-
-  for (const item of arr) {
-    const cmp = compare(item, pivot);
-    if (cmp < 0) less.push(item);
-    else if (cmp === 0) equal.push(item);
-    else greater.push(item);
-  }
-
-  return [...quickSort(less, compare), ...equal, ...quickSort(greater, compare)];
-}
-
-// Usage Example
-const data = [42, 12, 88, 3, 27, 91, 14];
-console.log('Sorted:', quickSort(data));
-\`\`\`
-*Optimization Note: Average time complexity is $O(N \\log N)$, handles duplicate keys gracefully.*`,
-
-  reasoning: `<think>
-1. Analyze user requirement: Step-by-step mathematical breakdown.
-2. Formulate state space and boundary constraints.
-3. Validate invariance across edge cases.
-</think>
-
-### Mathematical Solution & Formal Proof
-
-**Problem Statement:** Prove that for all $n \\ge 1$, the sum of the first $n$ odd integers equals $n^2$.
-
-**Proof by Mathematical Induction:**
-1. **Base Case ($n=1$):**
-   $$1 = 1^2$$ (Holds true).
-
-2. **Inductive Hypothesis:**
-   Assume true for $n=k$:
-   $$1 + 3 + 5 + \\dots + (2k - 1) = k^2$$
-
-3. **Inductive Step ($n=k+1$):**
-   Add the $(k+1)$-th odd term, $(2(k+1) - 1) = 2k + 1$:
-   $$(1 + 3 + \\dots + (2k - 1)) + (2k + 1) = k^2 + 2k + 1 = (k + 1)^2$$
-
-**Conclusion:** By the principle of mathematical induction, $\\sum_{i=1}^n (2i-1) = n^2$ holds for all $n \\in \\mathbb{N}$. $\\blacksquare$`,
-
-  chat: `Hello! I am operational and ready to assist you. 
-
-Here is a summary of current capabilities:
-- **Real low-latency inference** with high throughput
-- **Full tool-calling & structured JSON schema support**
-- **128k+ token context window** for whole-repo analysis
-
-How can I help you build today?`
-};
-
 export async function runPlaygroundExecution(
   model: AIModel,
   prompt: string,
@@ -544,7 +608,6 @@ export async function runPlaygroundExecution(
           tokensPerSec: 0,
           tokenCount: 0,
           cost: 0,
-          simulated: false,
           httpStatus: response.status,
           errorMessage: `HTTP ${response.status}: ${errText.slice(0, 150)}`
         };
@@ -587,8 +650,7 @@ export async function runPlaygroundExecution(
                   totalTimeMs: elapsed,
                   tokensPerSec: tps,
                   tokenCount,
-                  cost: 0,
-                  simulated: false
+                  cost: 0
                 });
               }
             } catch {
@@ -611,7 +673,6 @@ export async function runPlaygroundExecution(
         tokensPerSec: finalTps,
         tokenCount,
         cost: Number(cost.toFixed(6)),
-        simulated: false,
         httpStatus: 200
       };
     } catch (err: any) {
@@ -619,60 +680,22 @@ export async function runPlaygroundExecution(
     }
   }
 
-  // ── No API key for this provider: local sample output ─────────────────────────────
-  // The provider is not being called, so nothing below measures the model. These timings
-  // describe our own paced playback of a canned string, and every return is flagged
-  // `simulated: true` so the UI can never present them as a benchmark.
-  let responseText = SAMPLE_RESPONSES.chat;
-  if (prompt.toLowerCase().includes('code') || prompt.toLowerCase().includes('function') || prompt.toLowerCase().includes('algorithm') || model.category === 'coding') {
-    responseText = SAMPLE_RESPONSES.coding;
-  } else if (prompt.toLowerCase().includes('prove') || prompt.toLowerCase().includes('math') || prompt.toLowerCase().includes('reason') || model.category === 'reasoning') {
-    responseText = SAMPLE_RESPONSES.reasoning;
-  }
-
-  // Cosmetic pacing constants for the local playback. They describe this fake stream, not the
-  // model — there is no vendor figure behind them, which is precisely why the result is
-  // flagged `simulated: true` and the UI labels it as such.
-  const PLAYBACK_TOKENS_PER_SEC = 90;
-  const PLAYBACK_TTFT_MS = 180;
-  await new Promise((r) => setTimeout(r, PLAYBACK_TTFT_MS));
-
-  const words = responseText.split(' ');
-  let accumulated = '';
-  const msPerWord = Math.max(10, Math.round(750 / PLAYBACK_TOKENS_PER_SEC));
-
-  for (let i = 0; i < words.length; i++) {
-    accumulated += (i === 0 ? '' : ' ') + words[i];
-    const currentTokens = Math.round((i + 1) * 1.3);
-    const elapsed = Math.round(performance.now() - startTime);
-    onStreamChunk(accumulated, {
-      modelId: model.id,
-      status: 'running',
-      response: accumulated,
-      ttftMs: PLAYBACK_TTFT_MS,
-      totalTimeMs: elapsed,
-      tokensPerSec: Math.round(currentTokens / (elapsed / 1000)),
-      tokenCount: currentTokens,
-      cost: 0,
-      simulated: true
-    });
-    await new Promise((r) => setTimeout(r, msPerWord));
-  }
-
-  const finalTime = Math.round(performance.now() - startTime);
-  const totalTokens = Math.round(words.length * 1.3);
-
+  // ── No API key for the serving provider: nothing to execute ───────────────────────
+  // This used to stream a canned sample with paced timing, flagged `simulated: true`. Even
+  // labelled, a fabricated response in a tool whose whole point is measured-vs-unknown reads as
+  // a staged demo — and the timings described our own playback, not the model. Report the block
+  // instead: no response, no numbers, and a message that names the key the user needs.
   return {
     modelId: model.id,
-    status: 'completed',
-    response: responseText,
-    ttftMs: PLAYBACK_TTFT_MS,
-    totalTimeMs: finalTime,
-    tokensPerSec: Math.round(totalTokens / (finalTime / 1000)),
-    tokenCount: totalTokens,
-    // No tokens were actually billed — the output never left this browser
+    status: 'blocked',
+    response: '',
+    ttftMs: 0,
+    totalTimeMs: Math.round(performance.now() - startTime),
+    tokensPerSec: 0,
+    tokenCount: 0,
     cost: 0,
-    simulated: true,
-    httpStatus: 200
+    errorMessage:
+      `No API key configured for ${servingProviderName(model)}. ` +
+      'Add one under API Keys to execute live inference.'
   };
 }
