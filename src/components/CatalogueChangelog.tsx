@@ -51,6 +51,12 @@ const chip: React.CSSProperties = {
 const row: React.CSSProperties = {
   display: 'flex',
   alignItems: 'baseline',
+  /* Wraps instead of overflowing. A row is four pieces of real text, and the evidence span
+     is `white-space: nowrap` — so its min-content width is the whole string, and a flex item
+     will not shrink below its min-content. At 320px the row could not fit on one line and
+     grew its parent instead, which is where the document's horizontal scrollbar came from.
+     Wrapping puts the evidence on its own line rather than pushing it off the screen. */
+  flexWrap: 'wrap',
   gap: '0.6rem',
   padding: '0.3rem 0',
   borderTop: '1px solid var(--border-divider)'

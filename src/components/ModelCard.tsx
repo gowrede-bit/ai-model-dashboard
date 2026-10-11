@@ -26,7 +26,8 @@ import {
   rateLimitDetail,
   contextWindowLabel,
   priceSummary,
-  rttValuesOf
+  rttValuesOf,
+  rttTimesOf
 } from '../services/metricSelectors';
 
 interface ModelCardProps {
@@ -333,6 +334,7 @@ export const ModelCard: React.FC<ModelCardProps> = ({
         >
           <LiveSparkline
             data={rttValuesOf(offer)}
+            times={rttTimesOf(offer)}
             status={family.status}
             width={280}
             height={30}

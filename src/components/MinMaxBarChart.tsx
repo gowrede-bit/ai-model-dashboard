@@ -51,8 +51,14 @@ interface MinMaxBarChartProps {
  * The shape was lifted from the system heart-rate panel on watchOS, which
  * compresses ~400 minutes of 1Hz samples into a viewport-sized strip
  * without losing the worst and best readings in each minute. Same idea here:
- * collapse a stream of model measurements into one bar per minute so the
- * sparkline no longer flattens away the real range.
+ * collapse a stream of model measurements into one bar per bucket so the
+ * sparkline no longer flattens away the real range. The bucket is the
+ * caller's choice, and the chart neither knows nor assumes its size.
+ *
+ * Each bar sits at its bucket's own timestamp, so the horizontal axis is
+ * elapsed time. Laying the buckets out by index instead — one equal slot
+ * each — drew a session measured once a minute for ten minutes identically
+ * to one measured once, then again an hour later, and hid the hour.
  */
 export const MinMaxBarChart: React.FC<MinMaxBarChartProps> = ({
   data,
@@ -129,7 +135,7 @@ export const MinMaxBarChart: React.FC<MinMaxBarChartProps> = ({
   const hasData = data && data.length > 0;
 
   const ariaLabel = hasData && globalMin !== null && globalMax !== null
-    ? `${label}: ${data.length} minute${data.length === 1 ? '' : 's'}, range ${Math.round(globalMin)} to ${Math.round(globalMax)}${unit}`
+    ? `${label}: ${data.length} bar${data.length === 1 ? '' : 's'}, range ${Math.round(globalMin)} to ${Math.round(globalMax)}${unit}`
     : `${label}: ${emptyLabel}`;
 
   return (
@@ -162,12 +168,24 @@ export const MinMaxBarChart: React.FC<MinMaxBarChartProps> = ({
         )}
 
         {hasData && (() => {
-          // Each bucket gets an equal horizontal slot; the bar is a thin vertical
-          // line, centred in its slot, with a tiny dot at the max for emphasis.
-          const slotW = width / data.length;
+          // Bars are placed by their bucket's own timestamp, so a gap in the measurements draws
+          // as a gap. Buckets sharing one timestamp have no span to lay out against, so they fall
+          // back to equal slots rather than stacking on one x.
+          const ordered = [...data].sort((a, b) => a.t - b.t);
+          const slotW = width / ordered.length;
           // Bar width tapers as more buckets arrive. Floor 1px so a single tick
           // is still drawn; ceiling 4px so 20 buckets don't crowd each other.
           const barW = Math.max(1, Math.min(4, slotW * 0.45));
+          const first = ordered[0].t;
+          const span = ordered[ordered.length - 1].t - first;
+          // Half a bar of inset keeps the outermost bars inside the box instead of clipped
+          // against its edge, where half of each would be cut off.
+          const bandW = Math.max(0, width - barW);
+          const xFor = (bucket: MinMaxBucket, idx: number): number => {
+            if (span > 0) return barW / 2 + ((bucket.t - first) / span) * bandW;
+            if (ordered.length === 1) return width / 2;
+            return slotW * (idx + 0.5);
+          };
           const gradientId = `grad-range-${uniqueId}`;
 
           return (
@@ -182,8 +200,8 @@ export const MinMaxBarChart: React.FC<MinMaxBarChartProps> = ({
                 </linearGradient>
               </defs>
 
-              {data.map((b, i) => {
-                const x = slotW * (i + 0.5);
+              {ordered.map((b, i) => {
+                const x = xFor(b, i);
                 const yTop = yFor(b.max);
                 const yBottom = yFor(b.min);
                 // Force at least 2px of vertical extent so a bucket whose

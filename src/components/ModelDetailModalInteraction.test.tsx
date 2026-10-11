@@ -4,7 +4,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 
 import { ModelDetailModal } from './ModelDetailModal';
-import { makeModel, makeFamily, makeRttSamples } from '../test/makeModel';
+import { makeModel, makeFamily, makeFamilyOf, makeRttSamples } from '../test/makeModel';
 import type { AIModel, ModelFamily } from '../types/model';
 
 /**
@@ -153,5 +153,83 @@ describe('ModelDetailModal — switching providers', () => {
 
     expect(useButtonFor(el, 'GroqCloud').textContent).toContain('Viewing');
     expect(el.textContent).not.toContain('You are viewing');
+  });
+});
+
+/**
+ * The bar chart's resolution.
+ *
+ * A fixed one-minute bucket put five measurements taken inside forty seconds into a single bar,
+ * and a single bar cannot show a range — which is the only reason the chart exists. These click
+ * the series tabs, so they need jsdom.
+ */
+describe('ModelDetailModal — the bar chart bucket size', () => {
+  /** Five real inference samples, ten seconds apart, over forty seconds. */
+  const measuredFiveTimes = () => {
+    const base = Date.UTC(2026, 9, 11, 9, 0, 0);
+    const samples = [0, 1, 2, 3, 4].map((index) => ({
+      at: new Date(base + index * 10_000).toISOString(),
+      ttftMs: 300 + index * 50,
+      totalMs: 900 + index * 50,
+      outputTokens: 40,
+      tokensEstimated: false,
+      tokensPerSec: 30 + index,
+      decodeWindowMs: 1200,
+      costUsd: null,
+      modelId: 'measured-model'
+    }));
+
+    return makeModel(
+      { id: 'measured-model' },
+      { inferenceSamples: samples, ttftMs: 500, tokensPerSec: 34, probed: true }
+    );
+  };
+
+  const ttftTab = (el: HTMLElement): HTMLButtonElement => {
+    const button = [...el.querySelectorAll('button')].find(
+      (candidate) => candidate.textContent?.trim() === 'TTFT'
+    );
+    if (!button) throw new Error('no TTFT tab in the drawer');
+    return button;
+  };
+
+  /** One max-marker circle is drawn per bucket, so this is the bar count. */
+  const barCount = (el: HTMLElement): number =>
+    el.querySelectorAll('.mp-perf__chart svg circle').length;
+
+  it('narrows the bucket so every measurement gets its own bar', () => {
+    const el = mount(makeFamilyOf(measuredFiveTimes()));
+
+    click(ttftTab(el));
+
+    // Five readings over forty seconds, so the axis is 40s and the bucket is 10s — not a minute.
+    expect(el.textContent).toContain('x axis: elapsed time');
+    expect(el.textContent).toContain('40s from first reading to last');
+    expect(el.textContent).toContain('bars are 10s');
+
+    // One bar per reading. A fixed minute bucket drew exactly one.
+    expect(barCount(el)).toBe(5);
+  });
+
+  it('states the elapsed span for the decode-speed series too', () => {
+    const el = mount(makeFamilyOf(measuredFiveTimes()));
+
+    click(
+      [...el.querySelectorAll('button')].find(
+        (candidate) => candidate.textContent?.trim() === 'Tokens/s'
+      )!
+    );
+
+    expect(el.textContent).toContain('x axis: elapsed time');
+    expect(barCount(el)).toBe(5);
+  });
+
+  it('draws no bars before anything has been measured', () => {
+    const el = mount(makeFamilyOf(makeModel()));
+
+    click(ttftTab(el));
+
+    expect(barCount(el)).toBe(0);
+    expect(el.textContent).not.toContain('x axis: elapsed time');
   });
 });

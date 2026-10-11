@@ -1,5 +1,5 @@
 /**
- * Bucket samples into one-minute intervals and return min/max per bucket.
+ * Bucket samples into fixed windows and return min/max per bucket.
  *
  * The Apple Health heart-rate panel does this: each minute gets a single
  * vertical bar whose top is the max and whose bottom is the min for that
@@ -7,8 +7,13 @@
  *
  * Same shape for ModelPulse: TTFT and decode-speed samples carry an `at`
  * timestamp (InferenceSample.at), so we can collapse a stream of
- * measurements into one bar per minute and recover detail the sparkline
+ * measurements into one bar per window and recover detail the sparkline
  * flattened away.
+ *
+ * The window is the caller's choice, and a minute is only the default. A
+ * fixed minute is wrong for a short session — five readings inside forty
+ * seconds collapse into one bar, and one bar cannot show a range — so
+ * callers with a span to hand use `bucketMsForSpan` to pick one.
  */
 
 export interface MinMaxBucket {
@@ -22,6 +27,9 @@ export interface MinMaxBucket {
   count: number;
 }
 
+/** The bucket size used when the caller has no span to choose from. */
+export const DEFAULT_BUCKET_MS = 60_000;
+
 /**
  * Group `samples` into `bucketMs`-sized windows and return min/max per window.
  * Buckets with no samples are not emitted. The result is sorted by `t`
@@ -33,7 +41,7 @@ export interface MinMaxBucket {
  */
 export function bucketByMinute(
   samples: ReadonlyArray<{ at: string; value: number }>,
-  bucketMs: number = 60_000
+  bucketMs: number = DEFAULT_BUCKET_MS
 ): MinMaxBucket[] {
   if (bucketMs <= 0) throw new Error('bucketMs must be positive');
   if (samples.length === 0) return [];
@@ -62,4 +70,28 @@ export function bucketByMinute(
  */
 export function maxBy(buckets: ReadonlyArray<MinMaxBucket>): number[] {
   return buckets.map((b) => b.max);
+}
+
+/**
+ * Pick a bucket size from the span the readings actually cover.
+ *
+ * A fixed one-minute bucket is right for an all-day series and wrong for everything else. Five
+ * measurements taken inside forty seconds all land in one minute, so the chart drew a single bar
+ * — and a single bar cannot show a range, which is the only reason this chart exists. The
+ * readings were there; the bucket size threw them away.
+ *
+ * The ladder therefore narrows as the span shortens, and is capped so a long session does not
+ * produce a bar per pixel: each tier is chosen to land under about a dozen bars across the
+ * drawer's ~420px plot.
+ *
+ * A span of `null` (one reading, or several sharing a timestamp) has nothing to choose from, so
+ * the caller's default is used — with one bucket either way, the size does not matter.
+ */
+export function bucketMsForSpan(spanMs: number | null): number {
+  if (spanMs === null || !Number.isFinite(spanMs) || spanMs <= 0) return DEFAULT_BUCKET_MS;
+  if (spanMs <= 20_000) return 2_000;
+  if (spanMs <= 120_000) return 10_000;
+  if (spanMs <= 600_000) return 60_000;
+  if (spanMs <= 1_800_000) return 300_000;
+  return 3_600_000;
 }

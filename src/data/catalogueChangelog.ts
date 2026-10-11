@@ -14,176 +14,131 @@ import type { CatalogueLedger } from '../types/catalogue';
 
 export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   "scope": "hand-curated catalogue (src/data/modelsData.ts) — registry-sourced models are not tracked",
-  "generatedAt": "2026-10-10T07:19:56.501Z",
-  "sourceFileMtime": "2026-10-09T13:26:59.486Z",
+  "generatedAt": "2026-10-11T13:08:24.974Z",
+  "sourceFileMtime": "2026-10-10T07:36:11.827Z",
   "counts": {
-    "entries": 52,
-    "added": 36,
-    "removed": 12,
+    "entries": 45,
+    "added": 35,
+    "removed": 6,
     "net": 29,
     "byKind": {
-      "removed": 12,
-      "added": 36,
+      "removed": 6,
+      "added": 35,
       "spec-changed": 4
     }
   },
   "entries": [
     {
-      "at": "2026-10-09T13:26:59.486Z",
+      "at": "2026-10-10T17:08:56+05:30",
       "kind": "removed",
       "modelId": "gemini-1.5-pro-free",
       "name": "Google Gemini 1.5 Pro (2M Context)",
       "providerId": "google",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "a6b18f7"
     },
     {
-      "at": "2026-10-09T13:26:59.486Z",
+      "at": "2026-10-10T17:08:56+05:30",
       "kind": "removed",
       "modelId": "gemini-2.0-flash-free",
       "name": "Google Gemini 2.0 Flash (Free Tier)",
       "providerId": "google",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "a6b18f7"
     },
     {
-      "at": "2026-10-09T13:26:59.486Z",
+      "at": "2026-10-10T17:08:56+05:30",
       "kind": "removed",
       "modelId": "gemini-2.0-flash-thinking",
       "name": "Google Gemini 2.0 Flash Thinking (Free Tier)",
       "providerId": "google",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "a6b18f7"
     },
     {
-      "at": "2026-10-09T13:26:59.486Z",
+      "at": "2026-10-10T17:08:56+05:30",
       "kind": "added",
       "modelId": "gemini-2.5-flash",
       "name": "Google Gemini 2.5 Flash",
       "providerId": "google",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "a6b18f7"
     },
     {
-      "at": "2026-10-09T13:26:59.486Z",
+      "at": "2026-10-10T17:08:56+05:30",
       "kind": "spec-changed",
       "modelId": "groq-deepseek-r1-70b",
       "name": "Groq: DeepSeek-R1 Distill Llama 70B",
       "providerId": "groq",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "freeTierType"
-      ]
+      ],
+      "commit": "a6b18f7"
     },
     {
-      "at": "2026-10-09T13:26:59.486Z",
+      "at": "2026-10-10T17:08:56+05:30",
       "kind": "spec-changed",
       "modelId": "groq-llama-3.3-70b",
       "name": "Groq: Meta Llama 3.3 70B Versatile",
       "providerId": "groq",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "contextWindow",
         "freeTierType"
-      ]
+      ],
+      "commit": "a6b18f7"
     },
     {
-      "at": "2026-10-09T13:26:59.486Z",
+      "at": "2026-10-10T17:08:56+05:30",
       "kind": "spec-changed",
       "modelId": "llama-3.3-70b-nim",
       "name": "NVIDIA NIM: Meta Llama 3.3 70B Instruct",
       "providerId": "nvidia_nim",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "contextWindow"
-      ]
+      ],
+      "commit": "a6b18f7"
     },
     {
-      "at": "2026-10-09T13:26:59.486Z",
+      "at": "2026-10-10T17:08:56+05:30",
       "kind": "spec-changed",
       "modelId": "minimax-m3",
       "name": "MiniMax M3 (Abab 6.5s Series)",
       "providerId": "minimax",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "contextWindow"
-      ]
+      ],
+      "commit": "a6b18f7"
     },
     {
-      "at": "2026-10-09T13:26:59.486Z",
+      "at": "2026-10-10T17:08:56+05:30",
       "kind": "removed",
       "modelId": "openrouter-deepseek-r1-free",
       "name": "OpenRouter: DeepSeek-R1 (Free Tier)",
       "providerId": "openrouter",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "a6b18f7"
     },
     {
-      "at": "2026-10-09T13:26:59.486Z",
+      "at": "2026-10-10T17:08:56+05:30",
       "kind": "removed",
       "modelId": "openrouter-llama-3.3-70b-free",
       "name": "OpenRouter: Meta Llama 3.3 70B (Free Tier)",
       "providerId": "openrouter",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "a6b18f7"
     },
     {
-      "at": "2026-10-09T13:26:59.486Z",
+      "at": "2026-10-10T17:08:56+05:30",
       "kind": "removed",
       "modelId": "openrouter-qwen-coder-free",
       "name": "OpenRouter: Qwen 2.5 Coder 32B (Free Tier)",
       "providerId": "openrouter",
-      "evidence": "observed"
-    },
-    {
-      "at": "2026-10-06T14:49:21.453Z",
-      "kind": "removed",
-      "modelId": "gemini-1.5-pro-free",
-      "name": "Google Gemini 1.5 Pro (2M Context)",
-      "providerId": "google",
-      "evidence": "observed"
-    },
-    {
-      "at": "2026-10-06T14:49:21.453Z",
-      "kind": "removed",
-      "modelId": "gemini-2.0-flash-free",
-      "name": "Google Gemini 2.0 Flash (Free Tier)",
-      "providerId": "google",
-      "evidence": "observed"
-    },
-    {
-      "at": "2026-10-06T14:49:21.453Z",
-      "kind": "removed",
-      "modelId": "gemini-2.0-flash-thinking",
-      "name": "Google Gemini 2.0 Flash Thinking (Free Tier)",
-      "providerId": "google",
-      "evidence": "observed"
-    },
-    {
-      "at": "2026-10-06T14:49:21.453Z",
-      "kind": "added",
-      "modelId": "gemini-2.5-flash",
-      "name": "Google Gemini 2.5 Flash",
-      "providerId": "google",
-      "evidence": "observed"
-    },
-    {
-      "at": "2026-10-06T14:49:21.453Z",
-      "kind": "removed",
-      "modelId": "openrouter-deepseek-r1-free",
-      "name": "OpenRouter: DeepSeek-R1 (Free Tier)",
-      "providerId": "openrouter",
-      "evidence": "observed"
-    },
-    {
-      "at": "2026-10-06T14:49:21.453Z",
-      "kind": "removed",
-      "modelId": "openrouter-llama-3.3-70b-free",
-      "name": "OpenRouter: Meta Llama 3.3 70B (Free Tier)",
-      "providerId": "openrouter",
-      "evidence": "observed"
-    },
-    {
-      "at": "2026-10-06T14:49:21.453Z",
-      "kind": "removed",
-      "modelId": "openrouter-qwen-coder-free",
-      "name": "OpenRouter: Qwen 2.5 Coder 32B (Free Tier)",
-      "providerId": "openrouter",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "a6b18f7"
     },
     {
       "at": "2026-09-13T21:13:40+05:30",

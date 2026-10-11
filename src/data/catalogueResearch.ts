@@ -21,6 +21,11 @@ import type { ResearchDossier } from '../types/research';
  * Added 2026-10-10: the OpenRouter provider entry, read from OpenRouter's own limits page. Same
  * class of fact as Cohere's, and the same failure shape: the summary quotes one dimension of a
  * multi-dimensional limit as though it were the whole limit.
+ *
+ * Added 2026-10-11: the DeepSeek provider entry, read from DeepSeek's own Rate Limit and Pricing
+ * pages. Same per-provider class of fact again, but a different failure shape: the catalogue
+ * publishes RPM/RPD/TPM for two DeepSeek models, while DeepSeek documents per-account CONCURRENCY
+ * and no request-rate figures at all.
  */
 export const RESEARCH_DOSSIER: ResearchDossier = {
   scope:
@@ -30,6 +35,9 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
     + 'The first six findings below were re-verified against the same vendor pages on 2026-10-09 '
     + 'and the catalogue was corrected in the same pass; each note records what changed. '
     + 'Added 2026-10-10: the OpenRouter provider entry, read from OpenRouter\'s own limits page. '
+    + 'Added 2026-10-11: the DeepSeek provider entry, read from DeepSeek\'s own Rate Limit and '
+    + 'Pricing pages — DeepSeek documents concurrency, not RPM/TPM, so the catalogue\'s per-minute '
+    + 'figures for its two models have no vendor counterpart. '
     + 'Model coverage has NOT moved — a provider finding is not a model finding.',
   generatedAt: '2026-10-08T14:30:00.000Z',
   catalogueSize: 29,
@@ -273,6 +281,61 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
         + 'models named in the summary are no longer curated free listings — the catalogue '
         + 'changelog for 2026-10-09 records openrouter-deepseek-r1-free, '
         + 'openrouter-llama-3.3-70b-free and openrouter-qwen-coder-free as removed.'
+    },
+
+    // ── DeepSeek — the catalogue publishes a limit the vendor does not ──────────────────────
+    // Read 2026-10-11 from DeepSeek's own Rate Limit and Pricing pages. DeepSeek documents its
+    // account-level limit as CONCURRENCY (simultaneous in-flight requests), not requests per
+    // minute — a different unit from every other provider summary, and one the catalogue's own
+    // DeepSeek model entries do not use.
+    {
+      subject: 'provider',
+      id: 'deepseek',
+      field: 'rateLimits',
+      catalogueValue:
+        'Per-model RPM / RPD / TPM: deepseek-v3-direct 60 / 10,000 / 120,000; '
+        + 'deepseek-r1-direct 30 / (none) / 60,000.',
+      researchedValue:
+        'DeepSeek publishes no RPM, RPD or TPM figure for its API. Its own "Rate Limit & '
+        + 'Isolation" page defines the account-level limit as CONCURRENCY — simultaneous in-flight '
+        + 'requests — of 2,500 for deepseek-flash and 500 for deepseek-v4-pro, returning HTTP 429 '
+        + 'once the concurrency limit is exceeded. Concurrency is counted per account, regardless '
+        + 'of which API key is used.',
+      verdict: 'contradicted',
+      sources: [
+        {
+          url: 'https://api-docs.deepseek.com/quick_start/rate_limit',
+          authority: 'vendor',
+          title: 'DeepSeek — Rate Limit & Isolation',
+          readAt: '2026-10-11',
+          quote: 'For each account, the concurrency limits for different DeepSeek API models are '
+               + 'shown in the table below. … deepseek-flash 2500 · deepseek-v4-pro 500 … when the '
+               + 'concurrency limit is exceeded, you will receive an HTTP 429 error code.'
+        },
+        {
+          url: 'https://api-docs.deepseek.com/quick_start/pricing',
+          authority: 'vendor',
+          title: 'DeepSeek — Models & Pricing',
+          readAt: '2026-10-11',
+          quote: 'Concurrency Limit: deepseek-flash 2500 · deepseek-v4-pro 500. … the corresponding '
+               + 'fees will be directly deducted from your topped-up balance or granted balance.'
+        }
+      ],
+      note:
+        'A different failure shape from the Groq, Cohere and OpenRouter findings. Those quoted one '
+        + 'dimension of a multi-dimensional limit as though it were the whole limit; this one '
+        + 'quotes a dimension the vendor does not publish at all. DeepSeek\'s documented constraint '
+        + 'is a count of simultaneous connections, and it differs 5x between its two models (2,500 '
+        + 'vs 500), while the catalogue publishes per-minute / per-day / per-token request counts '
+        + 'that appear on no DeepSeek page. The provider entry in providersData.ts already carries '
+        + 'a comment saying DeepSeek "publishes per-account *concurrency*, not RPM/TPM" — so the '
+        + 'two model entries\' rpm/rpd/tpm figures contradict the catalogue\'s own note. A reader '
+        + 'budgeting against "60 RPM" is budgeting against a limit the provider never published, '
+        + 'while the one that will actually return 429 (500 concurrent) is invisible. '
+        + 'Separately, the free-tier claim ("5 Million free tokens for all new developer accounts") '
+        + 'is NOT confirmed by the vendor: the pricing page refers to a "granted balance" but '
+        + 'publishes no amount, so the 5-million figure has no vendor source. Recorded, not '
+        + 'asserted — it was not separately re-verified.'
     }
   ]
 };

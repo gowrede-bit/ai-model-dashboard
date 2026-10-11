@@ -194,11 +194,60 @@ function merge(existing, incoming) {
     byKey.set(k, e);
     added++;
   }
+  return { all: [...byKey.values()], added };
+}
+
+/**
+ * Collapse entries that are the same event recorded more than once.
+ *
+ * WHY THIS HAS TO EXIST. The observed pass dates its entries by the source file's mtime, and
+ * `at` is part of the merge key — so every rewrite of `modelsData.ts` handed the same fact a
+ * fresh `at` and appended it again. By 2026-10-11 the ledger held three copies of one removal
+ * and three of one addition, which made `counts.added` and `counts.removed` numbers that no
+ * longer described anything (it claimed 18 removals; 6 models had actually left). A changelog
+ * that overstates its own history is worse than one that omits it, so duplicates are folded
+ * rather than left to accumulate.
+ *
+ * WHAT COUNTS AS THE SAME EVENT. Agreement on `kind`, `modelId`, and — for a spec change —
+ * which fields moved. Note this deliberately does NOT include `at`: two entries describing
+ * one change are the same change even when the mtime moved.
+ *
+ * WHICH ONE SURVIVES. A `commit` entry beats an `observed` one, because it cites a SHA the
+ * reader can check, and an observation of a fact that a commit already records adds nothing.
+ * Among committed duplicates one per SHA survives, so a model genuinely added, removed and
+ * added again keeps both additions. Falling back to observation, the earliest survives — the
+ * first time the change was seen.
+ */
+function collapse(entries) {
+  const groupKey = (e) =>
+    e.kind === 'spec-changed'
+      ? `${e.kind}|${e.modelId}|${(e.fields ?? []).join(',')}`
+      : `${e.kind}|${e.modelId}`;
+
+  const groups = new Map();
+  for (const e of entries) {
+    const k = groupKey(e);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(e);
+  }
+
+  const out = [];
+  for (const group of groups.values()) {
+    const committed = group.filter((e) => e.evidence === 'commit');
+    if (committed.length > 0) {
+      const bySha = new Map();
+      for (const e of committed) if (!bySha.has(e.commit)) bySha.set(e.commit, e);
+      out.push(...bySha.values());
+      continue;
+    }
+    const observed = [...group].sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    out.push(observed[0]);
+  }
+
   // Newest first; ties broken by id so the file is stable across runs.
-  const all = [...byKey.values()].sort(
+  return out.sort(
     (a, b) => b.at.localeCompare(a.at) || String(a.modelId).localeCompare(String(b.modelId))
   );
-  return { all, added };
 }
 
 async function main() {
@@ -220,7 +269,8 @@ async function main() {
     // No ledger yet — first run.
   }
 
-  const { all, added } = merge(existing, entries);
+  const { all: merged } = merge(existing, entries);
+  const all = collapse(merged);
 
   const byKind = all.reduce((acc, e) => ({ ...acc, [e.kind]: (acc[e.kind] ?? 0) + 1 }), {});
   const addedIds = all.filter((e) => e.kind === 'added').length;
@@ -242,16 +292,21 @@ async function main() {
     entries: all
   };
 
+  // Compared against what is already on disk, not against how many were appended: `collapse`
+  // may fold entries the previous run duplicated, and that is a change worth writing even when
+  // nothing new was appended.
+  const delta = all.length - existing.length;
+
   if (dryRun) {
     console.log(JSON.stringify(payload.counts, null, 2));
-    console.log(`would add ${added} new entr${added === 1 ? 'y' : 'ies'}`);
+    console.log(`would change ${delta} entr${Math.abs(delta) === 1 ? 'y' : 'ies'}`);
     return;
   }
 
   // Written only when the ENTRIES change. `generatedAt` moves on every run, so an unconditional
   // write left the file permanently dirty with a one-line diff and no change in meaning — and a
   // diff that is always present is a diff nobody reads.
-  if (added === 0) {
+  if (delta === 0 && JSON.stringify(all) === JSON.stringify(existing)) {
     console.log(`catalogue changelog — ${all.length} entries (unchanged, not rewritten)`);
     console.log(`  catalogue now: ${working.size} models`);
     console.log(`  added: ${addedIds}   removed: ${removedIds}`);
@@ -278,7 +333,7 @@ async function main() {
   ].join('\n');
 
   await writeFile(LEDGER, header, 'utf8');
-  console.log(`catalogue changelog — ${all.length} entries (+${added} new)`);
+  console.log(`catalogue changelog — ${all.length} entries (${delta >= 0 ? '+' : ''}${delta})`);
   console.log(`  catalogue now: ${working.size} models`);
   console.log(`  added: ${addedIds}   removed: ${removedIds}`);
   console.log(`  by kind: ${JSON.stringify(byKind)}`);

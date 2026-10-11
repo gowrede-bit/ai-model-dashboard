@@ -117,15 +117,20 @@
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
 
-  /* Display sizes (sans) */
+  /* Display sizes (sans).
+     The three display steps are *fluid*: `clamp()` scales them continuously with the
+     viewport instead of stepping at a breakpoint, so a 1440px laptop and a 3440px
+     ultrawide are both tuned rather than one of them being wrong. The small steps stay
+     fixed on purpose — they are the density of a measurement table, and a table that
+     grows with the window stops being a table. */
   --fs-xs: 11px;
   --fs-sm: 12px;
   --fs-base: 13px;
   --fs-md: 14px;
   --fs-lg: 16px;
-  --fs-xl: 18px;
-  --fs-2xl: 22px;
-  --fs-3xl: 28px;
+  --fs-xl:  clamp(17px, 0.35vw + 13px, 19px);
+  --fs-2xl: clamp(19px, 0.7vw + 12px, 24px);
+  --fs-3xl: clamp(22px, 1.05vw + 12px, 30px);
 
   /* Mono sizes (for data, metrics, code) */
   --fs-mono-sm: 11px;
@@ -155,6 +160,18 @@
   --header-height: 56px;
   --sidebar-width: 248px;
   --drawer-width:  500px;
+
+  /* ─── Fluid page gutter ─────────────────────────────────────────────────
+     The page's side padding, continuous rather than stepped. A fixed 24px is too generous
+     on a 320px phone — it leaves 272px of content — and too tight on a 27" display, where
+     the content runs edge to edge with no margin to breathe. `clamp()` closes both ends:
+     12px at 320px, ~24px at a laptop, capped at 36px. Everything that pads the page
+     horizontally reads this one token, so the gutter is adjusted in one place. */
+  --gutter: clamp(12px, 1.1vw + 8px, 36px);
+
+  /* Vertical rhythm of the page column: tighter on a phone (where every pixel of fold
+     matters), looser on a large display. */
+  --gutter-block: clamp(16px, 1vw + 10px, 32px);
 
   /* ─── Motion ────────────────────────────────────────────────────────── */
   --motion-fast:   120ms cubic-bezier(0.16, 1, 0.3, 1);

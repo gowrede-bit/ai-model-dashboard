@@ -9,6 +9,9 @@ import {
   rateLimitDetail,
   rttSummaryOf,
   rttSummaryLabel,
+  rttSeriesOf,
+  rttValuesOf,
+  rttTimesOf,
   formatSpan,
   isFreeToCall,
   MIN_RTT_SAMPLES_FOR_SUMMARY
@@ -249,9 +252,9 @@ describe('metricSelectors', () => {
       expect(summary?.count).toBe(3);
     });
 
-    it('states the real elapsed span, because the chart plots samples evenly spaced', () => {
-      // The chart's horizontal axis carries no time of its own, so three pings 200ms apart draw
-      // exactly like three sweeps 13s apart. The span is the number that tells them apart.
+    it('states the real elapsed span, because a sparkline cannot be read to the minute', () => {
+      // The axis is proportional to time, so the shape itself now tells a burst from a sweep —
+      // but it carries no tick labels. The span is the number that says how much time it covers.
       const burst = makeModel({}, {
         rttHistory: makeRttSamples([100, 200, 300], 'manual', 200),
         probed: true
@@ -290,6 +293,44 @@ describe('metricSelectors', () => {
     it('gives no label when there is nothing to summarise', () => {
       expect(rttSummaryLabel(withSamples([210]))).toBeNull();
       expect(rttSummaryLabel(makeModel())).toBeNull();
+    });
+  });
+
+  /**
+   * The chart's inputs. Values and times must describe the same readings — a value plotted
+   * against another reading's timestamp moves the point without changing what the shape means,
+   * and the error is invisible because the picture still looks plausible.
+   */
+  describe('rttSeriesOf', () => {
+    it('exposes the readings as values and times that line up index for index', () => {
+      const history = makeRttSamples([100, 200, 300]);
+      const model = makeModel({}, { rttHistory: history, probed: true });
+
+      expect(rttValuesOf(model)).toEqual([100, 200, 300]);
+      expect(rttTimesOf(model)).toEqual(history.map((sample) => sample.at));
+      expect(rttSeriesOf(model)).toEqual(
+        history.map((sample) => ({ at: sample.at, value: sample.value }))
+      );
+    });
+
+    it('drops an unplottable reading from the values and the times together', () => {
+      const model = makeModel({}, {
+        rttHistory: [
+          { at: 1000, value: 100, source: 'sweep' },
+          { at: Number.NaN, value: 200, source: 'sweep' },
+          { at: 3000, value: Number.NaN, source: 'sweep' },
+          { at: 4000, value: 400, source: 'sweep' }
+        ],
+        probed: true
+      });
+
+      expect(rttValuesOf(model)).toEqual([100, 400]);
+      expect(rttTimesOf(model)).toEqual([1000, 4000]);
+    });
+
+    it('gives an empty series rather than a partly-plotted one when nothing was measured', () => {
+      expect(rttSeriesOf(makeModel())).toEqual([]);
+      expect(rttTimesOf(makeModel())).toEqual([]);
     });
   });
 

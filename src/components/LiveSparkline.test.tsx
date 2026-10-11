@@ -3,6 +3,20 @@ import { renderToString } from 'react-dom/server';
 import { LiveSparkline } from './LiveSparkline';
 
 /**
+ * The x coordinates of the drawn line, in order.
+ *
+ * The component emits two paths: the gradient area (which closes with `Z`) and the line itself.
+ * Only the line's coordinates are wanted, so the closed one is filtered out rather than picked
+ * by position — that way the assertion does not depend on which is rendered first.
+ */
+function lineXs(html: string): number[] {
+  const paths = [...html.matchAll(/<path d="([^"]+)"/g)].map((match) => match[1]);
+  const line = paths.find((d) => !d.includes('Z'));
+  if (!line) return [];
+  return [...line.matchAll(/[ML] ([\d.eE+-]+),/g)].map((match) => Number(match[1]));
+}
+
+/**
  * When the chart draws a line, a point, or nothing.
  *
  * History worth keeping: the original catalogue shipped a hardcoded `sparklineHistory` of 24
@@ -59,6 +73,36 @@ describe('LiveSparkline', () => {
       <LiveSparkline data={[120]} status="operational" label="Decode speed" unit=" t/s" />
     );
     expect(html).toContain('Decode speed: 1 sample, range 120 to 120 t/s');
+  });
+
+  it('plots readings against elapsed time when it is given timestamps', () => {
+    // The regression guard. Both series hold the same three readings, so index spacing drew them
+    // identically — a burst of pings was indistinguishable from a steady sweep.
+    const steady = renderToString(
+      <LiveSparkline data={[100, 100, 100]} times={[0, 5000, 10_000]} status="operational" />
+    );
+    const burst = renderToString(
+      <LiveSparkline data={[100, 100, 100]} times={[0, 500, 10_000]} status="operational" />
+    );
+
+    // 130px wide: evenly spaced lands on the midpoint, a 0.5s reading does not.
+    expect(lineXs(steady)).toEqual([0, 65, 130]);
+    expect(lineXs(burst)).toEqual([0, 6.5, 130]);
+    expect(lineXs(burst)[1]).toBeLessThan(lineXs(steady)[1]);
+  });
+
+  it('spaces readings evenly when it has no timestamps to plot', () => {
+    const html = renderToString(<LiveSparkline data={[100, 100, 100]} status="operational" />);
+    expect(lineXs(html)).toEqual([0, 65, 130]);
+  });
+
+  it('ignores a times array that does not line up with the data', () => {
+    // A shorter or longer `times` cannot be paired with the readings, and pairing them by
+    // position anyway would plot each value against the wrong moment.
+    const html = renderToString(
+      <LiveSparkline data={[100, 100, 100]} times={[0, 500]} status="operational" />
+    );
+    expect(lineXs(html)).toEqual([0, 65, 130]);
   });
 
   it('scales to its container when asked, so it cannot clip', () => {

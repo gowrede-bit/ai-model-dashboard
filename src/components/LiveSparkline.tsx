@@ -1,10 +1,19 @@
 import { useMemo, useId } from 'react';
 import type { HealthStatus } from '../types/model';
-import { sparklineDomainMax, sparklinePoints } from '../services/sparklineScale';
+import { sparklineDomainMax, sparklinePoints, sparklinePointsByTime } from '../services/sparklineScale';
 
 interface LiveSparklineProps {
   /** Measured samples, oldest first. Empty until the first reading exists. */
   data: number[];
+  /**
+   * Epoch-ms timestamp for each entry in `data`, in the same order.
+   *
+   * Supplying these makes the horizontal axis proportional to **elapsed time** instead of to
+   * sample index, so an idle gap draws as a gap and a burst draws as a burst. Omit them and the
+   * series is spaced evenly — the honest fallback for a caller that has no timestamps to plot.
+   * Ignored unless it is the same length as `data`.
+   */
+  times?: number[];
   status: HealthStatus;
   width?: number;
   height?: number;
@@ -37,6 +46,7 @@ interface LiveSparklineProps {
 
 export const LiveSparkline: React.FC<LiveSparklineProps> = ({
   data,
+  times,
   status,
   width = 130,
   height = 32,
@@ -58,10 +68,21 @@ export const LiveSparkline: React.FC<LiveSparklineProps> = ({
     [domainMax, data, domainStep, domainMin]
   );
 
-  const points = useMemo(
-    () => (data && data.length > 0 ? sparklinePoints(data, width, height, resolvedDomainMax) : []),
-    [data, width, height, resolvedDomainMax]
-  );
+  // Timestamps win when they are usable: they are what turns the horizontal axis into elapsed
+  // time. A series that spans no time at all (one reading, or several sharing a timestamp) falls
+  // back to even spacing inside `sparklinePointsByTime`, so this needs no special case here.
+  const points = useMemo(() => {
+    if (!data || data.length === 0) return [];
+    if (times && times.length === data.length) {
+      return sparklinePointsByTime(
+        data.map((value, idx) => ({ at: times[idx], value })),
+        width,
+        height,
+        resolvedDomainMax
+      );
+    }
+    return sparklinePoints(data, width, height, resolvedDomainMax);
+  }, [data, times, width, height, resolvedDomainMax]);
 
   const pathD = useMemo(() => {
     // A line needs two points. One sample is a reading, not a trend, and is drawn as a dot.

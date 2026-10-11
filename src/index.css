@@ -33,7 +33,13 @@ html {
 }
 
 body {
+  /* `dvh`, not `vh`: on a phone `100vh` is the height with the browser's toolbars
+     *retracted*, so the page is taller than the visible area and the last row of content
+     sits under the toolbar until the user scrolls it away. `dvh` tracks the toolbar, so
+     the page is exactly as tall as what is actually on screen. The `vh` line stays first
+     as the fallback for browsers without dynamic viewport units. */
   min-height: 100vh;
+  min-height: 100dvh;
   /* No background here on purpose. The canvas colour lives on <html>, which lets the two
      ambient layers below sit between it and the content: a negative z-index on a child of
      <body> still paints above <html>'s background, but below every in-flow descendant.
@@ -158,6 +164,7 @@ input, select, textarea {
     "header header"
     "rail   main";
   min-height: 100vh;
+  min-height: 100dvh;
   /* Transparent, not var(--bg-canvas): the ambient layers are the canvas now. An opaque
      shell would cover them completely. Every panel inside still paints its own surface. */
   background: transparent;
@@ -167,7 +174,7 @@ input, select, textarea {
 .mp-shell__main   {
   grid-area: main;
   min-width: 0; /* allow children to shrink */
-  padding: var(--space-6) var(--space-6) var(--space-8);
+  padding: var(--gutter-block) var(--gutter) var(--space-8);
 }
 .mp-shell__main--with-drawer {
   /* Reserve drawer width when it's open so the grid doesn't reflow */
@@ -197,7 +204,7 @@ input, select, textarea {
   align-items: center;
   gap: var(--space-3);
   height: var(--header-height);
-  padding: 0 var(--space-5);
+  padding: 0 var(--gutter);
   min-width: 0;
   background: rgba(13, 14, 17, 0.85);
   -webkit-backdrop-filter: saturate(140%) blur(10px);
@@ -736,6 +743,30 @@ input, select, textarea {
 }
 .mp-btn--lg { padding: 10px 18px; font-size: var(--fs-md); }
 
+/* ─── Tile grids ──────────────────────────────────────────────────────────
+   Auto-fitting columns, expressed as classes rather than inline styles.
+
+   Four components used to carry `gridTemplateColumns: 'repeat(auto-fit, minmax(320px,
+   1fr))'` inline, and an inline style cannot be reached by any media or container query
+   without `!important` — so the floor held at 320px on a 320px-wide phone and the panel
+   pushed the document sideways. That is the whole reason these are classes.
+
+   `min(320px, 100%)` is the other half of it. `auto-fit` alone does not help when the
+   container is *narrower* than the floor: it cannot fit one track, so it fits one overflowing
+   track. `min()` lets the floor collapse to the container instead, which is the behaviour
+   "adjusts to any size" actually requires at the small end. */
+.mp-tile-grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+}
+.mp-tile-grid--wide {
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+}
+.mp-tile-grid--tight {
+  gap: var(--space-3);
+}
+
 /* ─── Card ────────────────────────────────────────────────────────────── */
 .mp-card {
   background: var(--bg-surface);
@@ -786,10 +817,11 @@ input, select, textarea {
 /* Card sizing — the catalogue grid sets the column tracks, and a card on its own has a sweet
    spot: wide enough that the metric grid and the four-button footer both fit on one line, not
    so wide that a single sparkline is stretched across empty space. 400px holds two metric
-   columns comfortably. */
+   columns comfortably; the cap is 440px so a card can fill the widest track the column ladder
+   ever produces (~430px) instead of leaving a strip of empty canvas beside it. */
 .mp-model-card {
   min-width: 0;
-  max-width: 400px;
+  max-width: 440px;
   width: 100%;
   justify-self: center;
 }
@@ -1282,6 +1314,11 @@ input, select, textarea {
 .mp-sweep {
   display: flex;
   align-items: center;
+  /* Wraps rather than overflowing. The label is one sentence of real text
+     ("Measuring provider gateways — 18 of 18 probed") and does not shrink: at 320px the
+     label, the bar and the status dot together are wider than the viewport, and a
+     nowrap flex row pushed the whole document into a horizontal scroll. */
+  flex-wrap: wrap;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
   padding: var(--space-2) var(--space-3);
@@ -1298,8 +1335,11 @@ input, select, textarea {
   white-space: nowrap;
 }
 .mp-sweep__track {
-  flex: 1;
-  min-width: 60px;
+  /* `1 1 120px`, not `1 1 auto`: the bar needs a real basis to decide whether it fits on
+     this line. With `auto` it measures to zero, stays beside the label, and the row
+     overflows instead of wrapping. `min-width: 0` so it can still shrink once wrapped. */
+  flex: 1 1 120px;
+  min-width: 0;
   height: 3px;
   background: var(--bg-surface-2);
   border-radius: var(--radius-pill);
@@ -1588,6 +1628,16 @@ input, select, textarea {
   font-size: var(--fs-xs);
   color: var(--text-tertiary);
   line-height: 1.55;
+}
+/* The x-axis readout. Sits directly under the plot, above the caption, because it describes the
+   chart rather than the measurement. Monospace and tabular so the span does not jitter as the
+   series grows. */
+.mp-perf__axis {
+  padding: 0 var(--space-4) var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  letter-spacing: 0.02em;
 }
 
 /* Code block */
@@ -1938,13 +1988,18 @@ input, select, textarea {
 }
 
 .mp-boot__headline {
-  font-size: 54px; line-height: 1.06; font-weight: 800; letter-spacing: -0.038em;
+  /* Fluid, matching the static twin in index.html to the same curve. The two frames must be
+     interchangeable — the static one paints, then the live one replaces it in place — so if
+     their sizes are stepped differently the swap is visible as a reflow of the headline. */
+  font-size: clamp(30px, 3.4vw + 14px, 54px);
+  line-height: 1.06; font-weight: 800; letter-spacing: -0.038em;
   color: var(--text-primary);
 }
 .mp-boot__headline em { font-style: normal; color: #7BA8FF; }
 .mp-boot__sub {
   margin-top: var(--space-2);
-  font-size: 17px; line-height: 1.5; color: var(--text-secondary);
+  font-size: clamp(14px, 0.45vw + 11px, 17px);
+  line-height: 1.5; color: var(--text-secondary);
   max-width: 660px;
 }
 
@@ -2030,13 +2085,12 @@ input, select, textarea {
   transition: opacity 420ms var(--motion-base), transform 420ms var(--motion-base);
 }
 
-@media (max-width: 860px) {
-  .mp-boot__headline { font-size: 42px; }
-}
+/* The headline and the sub scale continuously, so the 860px/640px steps below only carry
+   the things that genuinely change *shape* — a four-column log line becoming three, the
+   footer splitting into two rows. Sizes that merely got smaller are handled by `clamp()`. */
 @media (max-width: 640px) {
   .mp-boot { padding: var(--space-4); align-items: flex-start; padding-top: var(--space-12); }
-  .mp-boot__headline { font-size: 31px; margin-top: var(--space-4); }
-  .mp-boot__sub { font-size: var(--fs-sm); }
+  .mp-boot__headline { margin-top: var(--space-4); }
   .mp-boot__line { grid-template-columns: 12px auto 1fr; font-size: var(--fs-mono-xs); }
   .mp-boot__detail { grid-column: 2 / -1; }
   /* Stacked rather than split: two mono strings side by side do not fit at phone width. */
@@ -2447,7 +2501,10 @@ input, select, textarea {
 /* ─── Quota calculator ────────────────────────────────────────────────── */
 .mp-quota-resets {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  /* `min(300px, 100%)`: at 320px the container is 262px, so a 300px floor did not fit one
+     track and *still* produced one — 38px wider than its parent, which is where the
+     document's horizontal scrollbar came from. */
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: var(--space-3);
 }
 .mp-quota-reset {
@@ -2485,7 +2542,7 @@ input, select, textarea {
    an endless single column. */
 .mp-quota-tiers {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(258px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(258px, 100%), 1fr));
   gap: var(--space-2);
 }
 .mp-quota-tier {
@@ -2561,7 +2618,10 @@ input, select, textarea {
   .mp-drawer {
     position: fixed;
     inset: 0;
+    /* `dvh`: a full-screen drawer on a phone must be exactly as tall as the visible area,
+       or its bottom row — the close and measure buttons — sits under the browser toolbar. */
     height: 100vh;
+    height: 100dvh;
     top: 0;
     width: 100%;
     z-index: var(--z-drawer);
@@ -2603,7 +2663,10 @@ input, select, textarea {
 
   .mp-search { width: auto; flex: 1 1 100px; min-width: 0; }
   .mp-actions { margin-left: auto; }
-  .mp-shell__main { padding: var(--space-4); }
+  /* Gutter, not a flat 16px: below 960px the window spans phone to tablet, and a fixed
+     padding gives a 320px phone 16px of margin it cannot spare while giving an 820px
+     tablet the same cramped edge. */
+  .mp-shell__main { padding: var(--space-4) var(--gutter) var(--space-6); }
 
   /* The UTC clock is the least load-bearing item in the bar, and the first to go: without
      this the controls alone are wider than a phone viewport. */
@@ -2686,17 +2749,73 @@ input, select, textarea {
    `minmax(0, 1fr)`, not `1fr`: a bare `1fr` has `min-width: auto`, so a card whose content
    has a wide min-content width can push the track wider than its share and break the count.
 */
+/* The canvas is a **container query container**, so everything below it sizes from the width
+   it is actually given rather than from the window. That is the difference that matters: the
+   window being 1440px says nothing about the space the cards have, because the 248px filter
+   rail and the 500px drawer are both taken out of it. Querying the window forced every case
+   to be restated twice ("two columns at 1200px, and also two columns when the drawer is
+   open"), and the cases drifted. Querying the container states each rule once. */
+.mp-catalog-canvas {
+  container-type: inline-size;
+  container-name: mp-catalog;
+}
+
 .mp-catalog-grid {
   display: grid;
   gap: var(--space-4);
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-/* An open drawer takes a 460px column out of the shell, so main narrows sharply and three
-   tracks would be ~200px each. Drop to two rather than let the cards crush. */
-.mp-shell:has(.mp-drawer) .mp-catalog-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* ─── Column count, by the width the grid actually gets ──────────────────────
+   The bands are chosen so a card lands between roughly 320px and 430px at every size —
+   wide enough for the two-column metric grid and the four-button footer to sit on one
+   line, never so wide that a single sparkline is stretched across empty space. That is
+   the range a laptop produced before; these bands extend it in both directions instead
+   of stopping at 1200px.
+
+   Measured container widths, which is what these numbers are cut against (viewport, minus
+   the 248px rail, minus two gutters, minus `(n-1) × 16px` of gap, over `n`):
+     1280 → 988 → 3 × 319      1600 → 1301 → 3 × 423
+     1440 → 1144 → 3 × 371     1920 → 1614 → 4 × 392
+     2560 → 2240 → 6 × 360     3440 → 3120 → 8 × 376      3840 → 3520 → 9 × 377
+
+   The upper bands are what make a 4K or ultrawide display usable. A card is capped at
+   440px, so three tracks on a 3840px screen are three cards floating in 2,300px of empty
+   canvas. Nine columns fill it. The same band also covers a laptop with the drawer open:
+   the drawer takes 500px out of the container, and the count drops on its own.
+
+   `minmax(0, 1fr)`, not `1fr`: a bare `1fr` has `min-width: auto`, so a card whose content
+   has a wide min-content width can push the track wider than its share and break the
+   count. */
+@container mp-catalog (max-width: 599px) {
+  .mp-catalog-grid { grid-template-columns: minmax(0, 1fr); }
 }
+@container mp-catalog (min-width: 600px) and (max-width: 929px) {
+  .mp-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container mp-catalog (min-width: 1320px) and (max-width: 1759px) {
+  .mp-catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container mp-catalog (min-width: 1760px) and (max-width: 2199px) {
+  .mp-catalog-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@container mp-catalog (min-width: 2200px) and (max-width: 2639px) {
+  .mp-catalog-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@container mp-catalog (min-width: 2640px) and (max-width: 3079px) {
+  .mp-catalog-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+@container mp-catalog (min-width: 3080px) and (max-width: 3519px) {
+  .mp-catalog-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@container mp-catalog (min-width: 3520px) and (max-width: 3959px) {
+  .mp-catalog-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+}
+@container mp-catalog (min-width: 3960px) {
+  .mp-catalog-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+}
+/* 930–1319px keeps the base three columns — the laptop band, and the one the old pinned
+   `repeat(3, …)` was written for. */
 
 /* ─── Header compaction ──────────────────────────────────────────────────
    Measured: with the brand, four labelled section tabs, the search field and the
@@ -2726,18 +2845,23 @@ input, select, textarea {
   .mp-actions .mp-text-mono { display: none; }
 }
 
-@media (max-width: 1200px) {
-  .mp-catalog-grid,
-  .mp-shell:has(.mp-drawer) .mp-catalog-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Fallback for a browser without container queries. The default above is three columns,
+   which is right for a laptop and wrong for a phone, so the two narrow cases are restated
+   against the viewport. They are behind `@supports not` rather than left unconditional:
+   where container queries do work, a viewport rule and a container rule would both match
+   and the later one in source order would silently win. */
+@supports not (container-type: inline-size) {
+  @media (max-width: 1200px) {
+    .mp-catalog-grid,
+    .mp-shell:has(.mp-drawer) .mp-catalog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
-}
-
-/* Single column on phones, drawer or not. */
-@media (max-width: 640px) {
-  .mp-catalog-grid,
-  .mp-shell:has(.mp-drawer) .mp-catalog-grid {
-    grid-template-columns: minmax(0, 1fr);
+  @media (max-width: 640px) {
+    .mp-catalog-grid,
+    .mp-shell:has(.mp-drawer) .mp-catalog-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }
 
@@ -3152,7 +3276,8 @@ input, select, textarea {
   color: var(--text-primary);
   text-wrap: balance;
 }
-@media (max-width: 1440px) { .mp-deck__headline { font-size: var(--fs-2xl); } }
+/* No width override here any more. `--fs-3xl` is itself fluid, so the headline scales
+   continuously instead of dropping 28px → 22px in one step at 1440px. */
 
 .mp-deck__sub {
   margin-top: var(--space-2);
@@ -3166,7 +3291,13 @@ input, select, textarea {
    a column as much as individually. `dd` and `dl` carry a UA margin, so it is reset here. */
 .mp-deck__tiles {
   display: grid;
-  grid-template-columns: repeat(4, minmax(76px, auto));
+  /* `auto-fit`, not a pinned `repeat(4, …)`: the four counters adapt to the space they
+     actually have instead of assuming a desktop. Pinned at four with a 76px floor, the
+     strip needed 328px of track plus 40px of deck padding plus the page gutter — 416px —
+     so every viewport below ~390px overflowed the document. `min(96px, 100%)` lets the
+     tracks wrap to 2-up on a phone and still fill the row on a wide screen, and the
+     `100%` guard means the floor can never exceed the container on its own. */
+  grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr));
   gap: var(--space-2);
   margin: 0;
 }
@@ -3174,14 +3305,20 @@ input, select, textarea {
   background: var(--surface-inset);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) clamp(8px, 0.5vw + 6px, 16px);
   text-align: right;
   white-space: nowrap;
+  /* A track can be narrower than its own label at the small end of the clamp; without
+     these the label pushes the tile back out past the deck's edge. */
+  min-width: 0;
+  overflow: hidden;
 }
 .mp-deck__tile-value {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 26px;
+  /* The one figure on the page meant to be read from across the room, so it is the one
+     figure that scales with the room: 20px on a phone, 28px on a large display. */
+  font-size: clamp(20px, 0.8vw + 13px, 28px);
   font-weight: 600;
   line-height: 1.1;
   color: var(--text-primary);

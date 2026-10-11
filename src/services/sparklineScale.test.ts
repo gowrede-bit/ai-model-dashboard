@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import {
   sparklineDomainMax,
   sparklinePoints,
+  sparklinePointsByTime,
   sharedDomainMax,
+  seriesSpanMs,
   MIN_DOMAIN_MS,
   DOMAIN_STEP_MS,
   PAD_Y
@@ -65,6 +67,8 @@ describe('sparklinePoints', () => {
   });
 
   it('spreads points across the full plot width, oldest first', () => {
+    // This is the *fallback* mapping, for a caller with no timestamps to plot. It is only correct
+    // when the readings are evenly spaced; `sparklinePointsByTime` is the one the charts use.
     const points = sparklinePoints([100, 200, 300], 200, 32, 1000);
     expect(points.map((p) => p.x)).toEqual([0, 100, 200]);
   });
@@ -79,6 +83,82 @@ describe('sparklinePoints', () => {
     expect(points).toHaveLength(1);
     expect(Number.isFinite(points[0].x)).toBe(true);
     expect(Number.isFinite(points[0].y)).toBe(true);
+  });
+});
+
+describe('sparklinePointsByTime', () => {
+  const at = (at: number, value: number) => ({ at, value });
+
+  it('places the oldest reading at 0 and the newest at the plot width', () => {
+    const points = sparklinePointsByTime([at(1000, 100), at(5000, 200), at(9000, 300)], 200, 32, 1000);
+    expect(points.map((p) => p.x)).toEqual([0, 100, 200]);
+  });
+
+  it('puts an unevenly spaced reading where its timestamp falls, not in an equal slot', () => {
+    // The regression guard. Three readings at 0s, 0.5s and 10s are three readings at 0s, 5s and
+    // 10s under index spacing — so a burst of pings drew exactly like a steady sweep, and the
+    // gap that followed it was invisible.
+    const points = sparklinePointsByTime([at(0, 100), at(500, 200), at(10_000, 300)], 200, 32, 1000);
+    expect(points.map((p) => p.x)).toEqual([0, 10, 200]);
+    // Index spacing would have put the middle reading at the midpoint of the plot.
+    expect(points[1].x).not.toBe(100);
+  });
+
+  it('falls back to even spacing when every reading shares one timestamp', () => {
+    // There is no elapsed time to plot against, and collapsing all three onto x=0 would hide two
+    // readings that really were taken.
+    const points = sparklinePointsByTime([at(7000, 100), at(7000, 200), at(7000, 300)], 200, 32, 1000);
+    expect(points.map((p) => p.x)).toEqual([0, 100, 200]);
+  });
+
+  it('orders the readings oldest-first whatever order they arrive in', () => {
+    const points = sparklinePointsByTime([at(9000, 300), at(1000, 100), at(5000, 200)], 200, 32, 1000);
+    expect(points.map((p) => p.x)).toEqual([0, 100, 200]);
+  });
+
+  it('drops a reading whose timestamp cannot be placed instead of emitting NaN', () => {
+    const points = sparklinePointsByTime([at(Number.NaN, 100), at(0, 200), at(1000, 300)], 200, 32, 1000);
+    expect(points).toHaveLength(2);
+    expect(points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))).toBe(true);
+  });
+
+  it('maps values to y exactly as the index-spaced plotter does', () => {
+    // Only the horizontal axis changed. A reading must still sit at the same height, or a shared
+    // card axis stops being comparable across the grid.
+    const byTime = sparklinePointsByTime([at(0, 250), at(1000, 250)], 100, 32, 500);
+    const byIndex = sparklinePoints([250, 250], 100, 32, 500);
+    expect(byTime.map((p) => p.y)).toEqual(byIndex.map((p) => p.y));
+    // y = 32 - PAD_Y - (250 / 500) * (32 - 2 * PAD_Y) = 16.
+    expect(byTime[0].y).toBe(16);
+  });
+
+  it('handles a single reading without dividing by zero', () => {
+    const points = sparklinePointsByTime([at(1000, 250)], 200, 32, 500);
+    expect(points).toHaveLength(1);
+    expect(Number.isFinite(points[0].x)).toBe(true);
+  });
+
+  it('returns nothing for an empty series', () => {
+    expect(sparklinePointsByTime([], 200, 32, 500)).toEqual([]);
+  });
+});
+
+describe('seriesSpanMs', () => {
+  it('reports no span when there is no elapsed time to state', () => {
+    // One reading spans nothing, and neither do several sharing a timestamp. Both are null
+    // rather than 0, so the UI omits the line instead of printing "over 0ms".
+    expect(seriesSpanMs([])).toBeNull();
+    expect(seriesSpanMs([1000])).toBeNull();
+    expect(seriesSpanMs([1000, 1000])).toBeNull();
+  });
+
+  it('is the interval between the earliest and latest reading', () => {
+    expect(seriesSpanMs([5000, 1000, 9000])).toBe(8000);
+  });
+
+  it('ignores timestamps that are not finite', () => {
+    expect(seriesSpanMs([1000, Number.NaN, 5000])).toBe(4000);
+    expect(seriesSpanMs([Number.NaN])).toBeNull();
   });
 });
 

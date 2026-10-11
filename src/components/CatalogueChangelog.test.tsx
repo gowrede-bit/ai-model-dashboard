@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { CatalogueChangelog } from './CatalogueChangelog';
 import { ledger } from '../services/catalogueChangelog';
+import type { CatalogueChange } from '../types/catalogue';
 
 /**
  * Renders the panel to HTML and asserts on the output.
@@ -11,6 +12,34 @@ import { ledger } from '../services/catalogueChangelog';
  *
  * SSR splits adjacent text nodes with `<!-- -->`, so assertions run against a stripped string.
  */
+
+/**
+ * The real ledger is generated, so whether it happens to hold an `observed` row depends entirely
+ * on whether `modelsData.ts` is currently dirty — one assertion used to rely on it being dirty,
+ * and broke the moment everything got committed. The observed path is part of the component's
+ * contract, not a property of today's file, so it is pinned with a fixture instead: the ledger
+ * below is the real one plus one observed entry, which keeps every other test honest about real
+ * data while making this one independent of the working tree.
+ */
+const { OBSERVED } = vi.hoisted(() => ({
+  OBSERVED: {
+    at: '2026-10-06T12:00:00.000Z',
+    kind: 'added',
+    modelId: 'observed-fixture',
+    name: 'Observed Fixture',
+    providerId: 'groq',
+    evidence: 'observed'
+  } as CatalogueChange
+}));
+
+vi.mock('../services/catalogueChangelog', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../services/catalogueChangelog')>();
+  return {
+    ...actual,
+    ledger: { ...actual.ledger, entries: [...actual.ledger.entries, OBSERVED] }
+  };
+});
+
 const html = (now = new Date('2026-10-07T00:00:00.000Z')) =>
   renderToString(<CatalogueChangelog now={now} />).replace(/<!--\s*-->/g, '');
 
@@ -25,9 +54,11 @@ describe('CatalogueChangelog', () => {
   });
 
   it('states that an observed row is not yet committed', () => {
-    // The ledger currently contains observed entries, so this text must be present. It is the
-    // reader's only signal that the date is a file mtime rather than a decision date.
+    // Pinned against the fixture rather than against whatever the generated file holds today.
+    // It is the reader's only signal that the date is a file mtime rather than a decision date,
+    // so it has to be tested even when nothing in the catalogue is currently uncommitted.
     expect(html()).toContain('not yet committed');
+    expect(html()).toContain(OBSERVED.modelId);
   });
 
   it('shows the generated file name so the source is traceable', () => {

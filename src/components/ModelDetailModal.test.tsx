@@ -351,3 +351,34 @@ describe('ModelDetailModal — the gateway distribution', () => {
     expect(html).not.toContain('p95');
   });
 });
+
+/**
+ * The chart's horizontal axis.
+ *
+ * The plot is proportional to elapsed time, but a 420px-wide chart carries no tick labels — the
+ * shape shows that the readings were unevenly spaced without saying over how long. The readout
+ * under the chart states it, read from the same timestamps the plotter used.
+ */
+describe('ModelDetailModal — the chart time axis', () => {
+  const probed = (values: number[]) =>
+    makeModel({}, {
+      rttHistory: makeRttSamples(values),
+      probed: true,
+      latencyMs: values[values.length - 1]
+    });
+
+  it('states the span the x axis covers', () => {
+    // Three readings 13.25s apart span 26.5s, which `formatSpan` renders as "27s".
+    const html = renderWith(makeFamilyOf(probed([100, 200, 300])));
+
+    expect(html).toContain('x axis: elapsed time');
+    expect(html).toContain('27s from first reading to last');
+  });
+
+  it('omits the axis readout when there is no elapsed time to state', () => {
+    // One reading spans nothing. "over 0ms" would be a number the axis does not have.
+    const html = renderWith(makeFamilyOf(probed([210])));
+
+    expect(html).not.toContain('x axis: elapsed time');
+  });
+});

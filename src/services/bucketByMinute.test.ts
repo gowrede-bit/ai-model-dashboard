@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bucketByMinute, maxBy } from './bucketByMinute';
+import { bucketByMinute, maxBy, bucketMsForSpan, DEFAULT_BUCKET_MS } from './bucketByMinute';
 
 describe('bucketByMinute', () => {
   it('returns an empty array for empty input', () => {
@@ -79,5 +79,36 @@ describe('bucketByMinute', () => {
     ];
     const buckets = bucketByMinute(samples);
     expect(maxBy(buckets)).toEqual([5, 3]);
+  });
+});
+
+describe('bucketMsForSpan', () => {
+  it('narrows the bucket as the span shortens', () => {
+    // The regression guard. Five measurements taken inside forty seconds all landed in one
+    // one-minute bucket, so the chart drew a single bar — and one bar cannot show a range, which
+    // is the only reason the chart exists.
+    expect(bucketMsForSpan(40_000)).toBeLessThan(DEFAULT_BUCKET_MS);
+    expect(bucketMsForSpan(10_000)).toBeLessThan(bucketMsForSpan(40_000));
+    expect(bucketMsForSpan(40_000)).toBeLessThan(bucketMsForSpan(300_000));
+  });
+
+  it('keeps a short session to a readable number of bars', () => {
+    // Each tier should land under roughly a dozen bars across the drawer's plot.
+    for (const span of [8_000, 40_000, 300_000, 1_200_000, 7_200_000]) {
+      expect(span / bucketMsForSpan(span)).toBeLessThanOrEqual(12);
+    }
+  });
+
+  it('never returns a bucket longer than the span it was given', () => {
+    // A bucket longer than the span would draw one bar for readings that are plainly separated.
+    for (const span of [5_000, 25_000, 90_000, 400_000, 1_500_000, 9_000_000]) {
+      expect(bucketMsForSpan(span)).toBeLessThanOrEqual(span);
+    }
+  });
+
+  it('falls back to the default when there is no span to choose from', () => {
+    expect(bucketMsForSpan(null)).toBe(DEFAULT_BUCKET_MS);
+    expect(bucketMsForSpan(0)).toBe(DEFAULT_BUCKET_MS);
+    expect(bucketMsForSpan(Number.NaN)).toBe(DEFAULT_BUCKET_MS);
   });
 });

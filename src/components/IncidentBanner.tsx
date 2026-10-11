@@ -108,7 +108,7 @@ export const IncidentBanner: React.FC<IncidentBannerProps> = ({
 
         {/* Expanded diagnostic */}
         {isExpanded && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-4)', marginTop: 'var(--space-4)' }}>
+          <div className="mp-tile-grid" style={{ marginTop: 'var(--space-4)' }}>
             {/* Diagnostic log */}
             <div>
               <div className="mp-section__heading" style={{ marginBottom: 'var(--space-2)' }}>

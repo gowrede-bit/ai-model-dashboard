@@ -40,9 +40,12 @@ import {
   priceSummary,
   formatMoney,
   rttSummaryLabel,
-  rttValuesOf
+  rttValuesOf,
+  rttTimesOf,
+  formatSpan
 } from '../services/metricSelectors';
-import { bucketByMinute } from '../services/bucketByMinute';
+import { seriesSpanMs } from '../services/sparklineScale';
+import { bucketByMinute, bucketMsForSpan } from '../services/bucketByMinute';
 import { formatResetAt } from '../services/keyRateLimit';
 import { recommendedOffer } from '../services/modelIdentity';
 import { recommendationBasis, hasProviderChoice } from '../services/offerRanking';
@@ -193,6 +196,36 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   const samples = offer.metrics.inferenceSamples ?? [];
   const latestSample = samples.length > 0 ? samples[samples.length - 1] : null;
 
+  /**
+   * The samples that actually observed a decode window, with their times.
+   *
+   * Derived once so the chart's values, its timestamps and its buckets are three views of one
+   * list. Built separately they could disagree about which readings exist, and the bars would
+   * then be plotted against times that belonged to different samples.
+   */
+  const throughputSamples = samples.filter(
+    (sample): sample is typeof sample & { tokensPerSec: number } => sample.tokensPerSec !== null
+  );
+
+  /**
+   * `InferenceSample.at` is an ISO string; the chart's axis wants epoch ms. A timestamp that
+   * cannot be parsed becomes `NaN` and is dropped by the plotter rather than drawn at x=NaN.
+   */
+  const atEpochMs = (at: string): number => new Date(at).getTime();
+
+  /**
+   * The inference samples' times, oldest-first as recorded, and the bucket size each series
+   * needs.
+   *
+   * The span decides the bucket size, so a session measured five times inside forty seconds draws
+   * five bars rather than one — one bar cannot show a range, which is the only reason this chart
+   * exists. Derived here so the values, the times and the bars are three views of one list.
+   */
+  const sampleTimes = samples.map((s) => atEpochMs(s.at));
+  const sampleBucketMs = bucketMsForSpan(seriesSpanMs(sampleTimes));
+  const throughputTimes = throughputSamples.map((s) => atEpochMs(s.at));
+  const throughputBucketMs = bucketMsForSpan(seriesSpanMs(throughputTimes));
+
   // The calling key's remaining quota, when the provider published it on the last call.
   //
   // Absent for most providers, and nothing is rendered in that case: the catalogue's own "Not
@@ -222,10 +255,15 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
    * Chart configuration per series. Each carries its own axis step, because a 250ms step suits
    * latency and would flatten a throughput series measured in tens of tokens per second.
    *
-   * TTFT and throughput are rendered as a min-max-per-minute bar chart (Apple Health-style)
-   * because the sparkline flattened the range that an actual user cares about. The gateway
-   * series stays a sparkline — each gateway probe is a single reading, and the series does
-   * not carry per-reading timestamps, so per-minute bucketing would be made up.
+   * TTFT and throughput are rendered as a min-max range bar chart (Apple Health-style) because
+   * the sparkline flattened the range that an actual user cares about. The bucket size is chosen
+   * from each series' own span — see `bucketMsForSpan` — so a session measured a few times inside
+   * a minute still draws a bar per measurement rather than one bar for all of them. The gateway
+   * series stays a sparkline: it *does* carry per-reading timestamps, but every reading is
+   * already on the chart, so bucketing it would throw readings away to redraw the same shape.
+   *
+   * All three series now plot against elapsed time — `times` for the sparkline, the bucket's own
+   * `t` for the bars — so a gap between measurements draws as a gap.
    */
   const seriesConfig = {
     ttft: {
@@ -233,7 +271,12 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
       unit: 'ms',
       emptyLabel: 'no measurements yet',
       data: samples.map((s) => Math.round(s.ttftMs)),
-      buckets: bucketByMinute(samples.map((s) => ({ at: s.at, value: s.ttftMs }))),
+      times: sampleTimes,
+      bucketMs: sampleBucketMs,
+      buckets: bucketByMinute(
+        samples.map((s) => ({ at: s.at, value: s.ttftMs })),
+        sampleBucketMs
+      ),
       domainStep: 250,
       domainMin: 500,
       readout: latestSample ? `latest ${Math.round(latestSample.ttftMs)}ms` : 'no real calls yet',
@@ -249,14 +292,12 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
       label: 'Decode speed',
       unit: ' t/s',
       emptyLabel: samples.length > 0 ? 'no decode window observed' : 'no measurements yet',
-      data: samples
-        .map((s) => s.tokensPerSec)
-        .filter((value): value is number => value !== null)
-        .map((value) => Math.round(value)),
+      data: throughputSamples.map((s) => Math.round(s.tokensPerSec)),
+      times: throughputTimes,
+      bucketMs: throughputBucketMs,
       buckets: bucketByMinute(
-        samples
-          .filter((s): s is typeof s & { tokensPerSec: number } => s.tokensPerSec !== null)
-          .map((s) => ({ at: s.at, value: s.tokensPerSec }))
+        throughputSamples.map((s) => ({ at: s.at, value: s.tokensPerSec })),
+        throughputBucketMs
       ),
       domainStep: 25,
       domainMin: 50,
@@ -279,8 +320,10 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
       unit: 'ms',
       emptyLabel: 'awaiting probe',
       data: rttValuesOf(offer),
-      // No buckets for gateway: probes are sequential and the series carries
-      // numbers without timestamps, so per-minute min/max would be invented.
+      times: rttTimesOf(offer),
+      // No bars for gateway: every reading is already plotted on the line, so bucketing it would
+      // discard readings to redraw the same shape. Hence no bucket size either.
+      bucketMs: null,
       buckets: [] as Array<{ t: number; min: number; max: number }>,
       domainStep: 250,
       domainMin: 500,
@@ -304,6 +347,16 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   } as const;
 
   const activeSeries = seriesConfig[chartSeries];
+
+  /**
+   * Elapsed time the active series covers, or null when it covers none.
+   *
+   * Stated under the chart because the axis is proportional to time but carries no tick labels:
+   * a 420px-wide plot makes uneven spacing visible without making the interval readable. Read
+   * from the same `times` the plotter uses, so the caption cannot describe a different span from
+   * the one drawn.
+   */
+  const activeSpanMs = seriesSpanMs(activeSeries.times);
 
   const handleMeasure = async () => {
     const outcome = await onMeasureModel(offer);
@@ -758,12 +811,13 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
             </div>
             <div className="mp-perf__chart">
               {/* TTFT and throughput are rendered as Apple Health-style
-                  min/max-per-minute range bars; gateway stays a line because
-                  it carries numbers without per-reading timestamps and the
-                  user can only see it as one reading per cycle. */}
+                  min/max range bars, one bar per bucket; gateway stays a line
+                  because every one of its readings is already a point on the
+                  chart, so bucketing it would only discard readings. */}
               {chartSeries === 'gateway' ? (
                 <LiveSparkline
                   data={activeSeries.data}
+                  times={activeSeries.times}
                   status={offer.status}
                   width={420}
                   height={110}
@@ -790,6 +844,15 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                 />
               )}
             </div>
+            {activeSpanMs !== null && (
+              <div
+                className="mp-perf__axis"
+                title="The horizontal axis is proportional to elapsed time, so a gap between readings is drawn as a gap. It carries no tick labels, so the interval is stated here."
+              >
+                x axis: elapsed time · {formatSpan(activeSpanMs)} from first reading to last
+                {activeSeries.bucketMs !== null && ` · bars are ${formatSpan(activeSeries.bucketMs)}`}
+              </div>
+            )}
             {chartSeries === 'gateway' && rttNote && (
               <div
                 className="mp-perf__summary"

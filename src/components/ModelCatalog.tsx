@@ -672,27 +672,34 @@ const MainStage: React.FC<MainStageProps> = ({
       {filteredFamilies.length === 0 ? (
         <EmptyState onReset={f.clearAllFilters} />
       ) : f.viewMode === 'grid' ? (
-        <div className="mp-catalog-grid">
-          {visibleFamilies.map((family, index) => {
-            const offer = recommendedOffer(family);
-            return (
-              <ModelCard
-                key={family.key}
-                family={family}
-                sharedSeriesCount={gatewaySeriesSize[offer.providerId] ?? 1}
-                domainMax={cardDomainMax}
-                /* Rank is only meaningful while the grid is scoped to the top N — it is the
-                   position in the current sort, and the point of scoping is that the positions
-                   1..24 are the ones worth reading. Expanded, it would number 456 rows and mean
-                   nothing, so it is withheld rather than rendered meaninglessly. */
-                rank={scoped ? index + 1 : null}
-                onInspect={onInspectModel}
-                onCopyConfig={onCopyConfig}
-                onFallbackClick={onFallbackClick}
-                onProbeResult={onProbeResult}
-              />
-            );
-          })}
+        /* `mp-catalog-canvas` exists to be a *container query* container. The grid inside it
+           chooses its column count from the width it is actually given, not from the width of
+           the window — so opening the drawer, or losing the 248px filter rail below 960px,
+           reflows the cards correctly without a second rule restating each case. The wrapper
+           carries no styling of its own beyond establishing that container. */
+        <div className="mp-catalog-canvas">
+          <div className="mp-catalog-grid">
+            {visibleFamilies.map((family, index) => {
+              const offer = recommendedOffer(family);
+              return (
+                <ModelCard
+                  key={family.key}
+                  family={family}
+                  sharedSeriesCount={gatewaySeriesSize[offer.providerId] ?? 1}
+                  domainMax={cardDomainMax}
+                  /* Rank is only meaningful while the grid is scoped to the top N — it is the
+                     position in the current sort, and the point of scoping is that the positions
+                     1..24 are the ones worth reading. Expanded, it would number 456 rows and mean
+                     nothing, so it is withheld rather than rendered meaninglessly. */
+                  rank={scoped ? index + 1 : null}
+                  onInspect={onInspectModel}
+                  onCopyConfig={onCopyConfig}
+                  onFallbackClick={onFallbackClick}
+                  onProbeResult={onProbeResult}
+                />
+              );
+            })}
+          </div>
         </div>
       ) : (
         <DataGrid

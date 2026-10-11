@@ -226,7 +226,10 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
           row alignment that makes the tiles comparable in the first place. */}
       <div
         className="mp-pg-grid"
-        style={{ gridTemplateColumns: `repeat(${selectedModelIds.length}, minmax(260px, 1fr))` }}
+        /* `min(260px, 100%)` rather than a bare `260px`: the floor has to be able to
+           collapse below 260px, or one comparison tile is wider than a phone viewport and
+           the whole grid is. See `.mp-tile-grid` in index.css. */
+        style={{ gridTemplateColumns: `repeat(${selectedModelIds.length}, minmax(min(260px, 100%), 1fr))` }}
       >
         {selectedModelIds.map((modelId) => {
           const model = models.find((m) => m.id === modelId);

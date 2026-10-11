@@ -1,4 +1,5 @@
 import type { AIModel, FreeTierType, MetricValue } from '../types/model';
+import { seriesSpanMs } from './sparklineScale';
 
 /**
  * Effective-value selectors.
@@ -53,11 +54,9 @@ export interface RttSummary {
   /**
    * Real time the readings span, in ms, or null when there is only one to span.
    *
-   * The chart plots samples evenly spaced, because that is what is readable — 40 readings 13s
-   * apart would be one pixel apart on a card. The cost is that the horizontal axis says nothing
-   * about elapsed time, so a burst of three pings in 600ms draws exactly like 40 seconds of
-   * sweeps. This is the number that fixes that: it states the span the shape actually covers,
-   * without distorting the shape to do it.
+   * The chart now plots readings at their true times, so the *shape* already shows a burst and a
+   * long sweep differently. This number is still stated because a 130px-wide sparkline cannot be
+   * read to the minute: the shape says "these were unevenly spaced", this says "over 8.8 min".
    */
   spanMs: number | null;
 }
@@ -66,10 +65,38 @@ export interface RttSummary {
  * The measured values alone, in the order the readings happened.
  *
  * The chart plots numbers, so this is the one place the `RttSample` wrapper is unwrapped. Kept
- * beside the summary so both read the same series the same way.
+ * beside the summary so both read the same series the same way — and derived from `rttSeriesOf`
+ * rather than filtering `rttHistory` again, so the values and the times it is plotted against
+ * cannot be two different sets of readings.
  */
 export function rttValuesOf(model: AIModel): number[] {
-  return model.metrics.rttHistory.map((sample) => sample.value);
+  return rttSeriesOf(model).map((point) => point.value);
+}
+
+/**
+ * The reading times alone, parallel to `rttValuesOf` by construction.
+ *
+ * These are what give the chart a horizontal axis: `at` is the x coordinate, so the reader can
+ * see that ten pings landed inside twenty seconds and that nothing was measured for an hour
+ * afterwards. Dropping them — as the chart used to — made every series evenly spaced whether it
+ * was or not.
+ */
+export function rttTimesOf(model: AIModel): number[] {
+  return rttSeriesOf(model).map((point) => point.at);
+}
+
+/**
+ * The gateway series as `{ at, value }` pairs, oldest first.
+ *
+ * The single unwrap point for the chart. Readings that cannot be plotted are dropped here rather
+ * than in the renderer: a non-finite value or timestamp would otherwise reach the SVG path as a
+ * `NaN` and take the whole line with it, and `rttValuesOf`/`rttTimesOf` both read this so they
+ * can never disagree about which readings exist.
+ */
+export function rttSeriesOf(model: AIModel): Array<{ at: number; value: number }> {
+  return model.metrics.rttHistory
+    .filter((sample) => Number.isFinite(sample.at) && Number.isFinite(sample.value))
+    .map((sample) => ({ at: sample.at, value: sample.value }));
 }
 
 /** A duration a person can read at a glance. */
@@ -107,7 +134,7 @@ export const MIN_RTT_SAMPLES_FOR_SUMMARY = 3;
  * silently produce a summary that describes nothing.
  */
 export function rttSummaryOf(model: AIModel): RttSummary | null {
-  const samples = model.metrics.rttHistory.filter((sample) => Number.isFinite(sample.value));
+  const samples = rttSeriesOf(model);
   if (samples.length < MIN_RTT_SAMPLES_FOR_SUMMARY) return null;
 
   const sorted = samples.map((sample) => sample.value).sort((a, b) => a - b);
@@ -125,18 +152,17 @@ export function rttSummaryOf(model: AIModel): RttSummary | null {
 
   // Taken from the timestamps rather than assumed from the sample count: the whole point is that
   // the interval between readings is not fixed.
-  const times = samples.map((sample) => sample.at);
-  const spanMs = Math.max(...times) - Math.min(...times);
+  const spanMs = seriesSpanMs(samples.map((sample) => sample.at));
 
-  return { median, p95, count: sorted.length, spanMs: spanMs > 0 ? spanMs : null };
+  return { median, p95, count: sorted.length, spanMs };
 }
 
 /**
  * The summary as one line, or null when there is nothing to summarise.
  *
  * Kept here rather than in the component so the drawer and the card cannot word the same figures
- * differently. The span is stated because the chart plots samples evenly spaced, so its
- * horizontal axis carries no elapsed time of its own.
+ * differently. The span travels with the figures because the chart is 130px wide on a card —
+ * enough to see that the readings were unevenly spaced, not enough to read the interval off.
  */
 export function rttSummaryLabel(model: AIModel): string | null {
   const summary = rttSummaryOf(model);

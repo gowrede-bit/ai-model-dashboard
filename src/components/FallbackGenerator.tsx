@@ -146,7 +146,7 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
       </div>
 
       {/* Problem / replacement panels */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-4)', marginTop: 'var(--space-4)' }}>
+      <div className="mp-tile-grid mp-tile-grid--wide" style={{ marginTop: 'var(--space-4)' }}>
         {/* Current problem */}
         <div className="mp-card" style={{ borderLeft: '3px solid var(--status-down)' }}>
           <div className="mp-section__heading" style={{ color: 'var(--status-down)' }}>
@@ -262,7 +262,7 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
           Top 3 drop-in replacements for {currentTarget.shortName}
         </h3>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-3)' }}>
+        <div className="mp-tile-grid mp-tile-grid--tight">
           {[fallbackInfo.primaryFallback, fallbackInfo.secondaryFallback, fallbackInfo.tertiaryFallback].map((fb, idx) => {
             const isSelected = activeReplacement?.id === fb.id;
             return (
