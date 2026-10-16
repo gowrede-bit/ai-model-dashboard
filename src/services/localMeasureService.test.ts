@@ -26,7 +26,8 @@ const HEALTHY = {
   ok: true,
   service: 'modelpulse-local-measurement',
   version: 1,
-  envKeyProviders: ['groq', 'openai']
+  envKeyProviders: ['groq', 'openai'],
+  vaultKeyProviders: ['deepseek']
 };
 
 beforeEach(() => {
@@ -44,22 +45,45 @@ describe('detectLocalService', () => {
       throw new TypeError('fetch failed');
     }) as unknown as typeof fetch;
 
-    await expect(detectLocalService()).resolves.toEqual({ available: false, envKeyProviders: [] });
+    await expect(detectLocalService()).resolves.toEqual({
+      available: false,
+      envKeyProviders: [],
+      vaultKeyProviders: []
+    });
   });
 
   it('reports unavailable when something else answers /api/health', async () => {
     // Any dev server can answer that path. Only ours is allowed to unlock server-side measurement.
     globalThis.fetch = vi.fn(async () => jsonResponse({ ok: true })) as unknown as typeof fetch;
 
-    await expect(detectLocalService()).resolves.toEqual({ available: false, envKeyProviders: [] });
+    await expect(detectLocalService()).resolves.toEqual({
+      available: false,
+      envKeyProviders: [],
+      vaultKeyProviders: []
+    });
   });
 
-  it('reports the providers that hold a key in .env', async () => {
+  it('reports the providers that hold a key in .env, and those in the vault', async () => {
     globalThis.fetch = vi.fn(async () => jsonResponse(HEALTHY)) as unknown as typeof fetch;
 
     await expect(detectLocalService()).resolves.toEqual({
       available: true,
-      envKeyProviders: ['groq', 'openai']
+      envKeyProviders: ['groq', 'openai'],
+      vaultKeyProviders: ['deepseek']
+    });
+  });
+
+  it('treats an older service that reports no vault as having an empty one', async () => {
+    // The health payload gained `vaultKeyProviders` with the vault itself. A service still running
+    // from before that must not crash the client — it just has no machine keys to report.
+    globalThis.fetch = vi.fn(async () =>
+      jsonResponse({ ok: true, service: 'modelpulse-local-measurement', version: 1, envKeyProviders: ['groq'] })
+    ) as unknown as typeof fetch;
+
+    await expect(detectLocalService()).resolves.toEqual({
+      available: true,
+      envKeyProviders: ['groq'],
+      vaultKeyProviders: []
     });
   });
 

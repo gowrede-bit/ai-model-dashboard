@@ -17,6 +17,11 @@ dist-ssr
 .env.*
 !.env.example
 
+# The machine key vault written by the app: keys saved in one browser, readable by the others on
+# this machine. Plaintext, so it must never be committed.
+.modelpulse-keys.json
+.modelpulse-keys.json.*.tmp
+
 # Assistant working notes. Useful locally, but they are not source and are not reviewed like
 # source. Delete these two lines to version them alongside the project.
 .workbuddy-ai/

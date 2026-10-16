@@ -19,9 +19,10 @@ npm start        # build, then serve
 npm run lint     # oxlint
 ```
 
-`npm run dev` and `npm run serve` both expose the [local measurement service](#the-local-measurement-service).
+`npm run dev` and `npm run serve` both expose the [local measurement service](#the-local-measurement-service),
+including the machine key vault — so one key set is shared by every browser on this machine.
 `npm run preview` does not — it is Vite's static preview, so the app falls back to probing from the
-browser. Everything still renders; it just observes less.
+browser and to storing keys in this browser alone. Everything still renders; it just observes less.
 
 ## What's in it
 
@@ -242,7 +243,9 @@ Nothing about the honesty contract changes: a failed request still reports `late
 
 | Route | What it does |
 |---|---|
-| `GET /api/health` | Reports whether the service is up, and the *names* of providers holding a key in `.env` |
+| `GET /api/health` | Reports whether the service is up, and the *names* of providers holding a key in the machine vault or in `.env` |
+| `GET /api/keys` | Returns the machine key vault, so a browser that has never seen the keys adopts them on load |
+| `PUT /api/keys` | Replaces the vault with the key set the "API Keys & Config" panel just saved |
 | `POST /api/telemetry` | Sweeps every gateway server-side and returns real round trips and real status codes |
 | `POST /api/measure` | Runs a real streaming inference call and returns the sample |
 
@@ -252,16 +255,32 @@ the difference between a gateway being unreadable and a gateway being down.
 
 ### Keys
 
-Two sources, in priority order:
+Three sources, in priority order:
 
 1. **The key the browser sent with the request.** It already lives in `localStorage` and is
    already sent straight to the provider, so routing it through `127.0.0.1` adds no exposure. The
    existing "API Keys & Config" panel keeps working unchanged.
-2. **A `.env` file** next to `package.json` — see `.env.example`. This is what makes measurement
-   hands-free: put a key in `.env` and the service can measure that provider without the UI being
-   involved. Only the provider *names* that hold a key are sent to the page; the key never is.
+2. **The machine key vault** — `.modelpulse-keys.json` at the repo root, written by
+   `server/keyVault.mjs`. This is what makes a key typed in one browser present in *every* browser
+   on the same machine: the vault is the one key store all of them already share. `GET /api/keys`
+   hands it back, so opening the app in a fresh browser shows the keys rather than an empty form.
+   A key the panel saves is written here; a key the panel deletes is removed here. **Plaintext,
+   mode `0600`, gitignored.** A key the browser already had but the vault did not is pushed up on
+   boot, so nobody who entered keys before the vault existed loses them.
+3. **A `.env` file** next to `package.json` — see `.env.example`. Hand-configured and static, so
+   it is the last resort rather than the first. Only the provider *names* that hold a key are sent
+   to the page; the key never is.
 
-`.env` is gitignored.
+`.env` and `.modelpulse-keys.json` are both gitignored.
+
+The vault is the trade the feature requires, and it is worth naming: a shared store has to live
+somewhere both browsers can reach, and on a single machine that is a file. It is therefore readable
+by any process running as your user — more exposure than `localStorage`, which at least required
+code running in that one browser. The panel's **Session only** mode writes no file at all and never
+reads the vault, which is the option for a machine you do not fully trust.
+
+`MODELPULSE_VAULT_DIR` moves the file, which is how the tests point it at a temporary directory
+instead of overwriting the developer's real keys.
 
 ### Why this is not an open local API
 
@@ -269,9 +288,12 @@ A local server that spends API credit on request is worth being careful with. Br
 page POST to `127.0.0.1` unless something stops it, so two things do:
 
 - **No CORS headers are ever sent.** A cross-origin `application/json` POST triggers a preflight,
-  and without `Access-Control-Allow-Origin` the browser refuses to send the real request.
+  and without `Access-Control-Allow-Origin` the browser refuses to send the real request. This is
+  also what keeps `GET /api/keys` private: another origin may *send* the request, but it cannot
+  read the response, and `PUT` is preflighted and refused outright. Verified — a request carrying
+  `Origin: https://evil.example.com` gets a `403` and a body containing no key.
 - **A non-local `Origin` is rejected outright**, which covers the simple-request cases a preflight
-  would not. Verified: a request carrying `Origin: https://evil.example.com` gets a `403`.
+  would not.
 
 The server also binds to `127.0.0.1` only, so it is not reachable from the network.
 
@@ -353,18 +375,22 @@ measurements never having worked. The header shows how many readings are held.
 Gateway RTT is deliberately **not** persisted: it costs nothing to recollect and refreshes within
 seconds of load, so storing it would only add staleness.
 
-Clearing site data removes both the keys and the measurements.
+Clearing site data removes the measurements, and the browser's copy of the keys — but **not the
+machine key vault**, which is a file rather than site data. Keys are not lost to a browser reset
+while the local service is running.
 
 ### Keys you need
 
-Keys are stored in your browser — `localStorage` or `sessionStorage`, your choice — and calls go
-straight to the provider, or through the local measurement service when it is running. Add them
-under **API Keys & Config**. Free-tier terms differ per provider; the table below notes what each
-one publishes.
+Keys are stored on **this machine** when the local measurement service is running — in
+`.modelpulse-keys.json`, so every browser on it shares one key set — and in this browser alone
+(`localStorage`, or `sessionStorage` in **Session only** mode) when it is not. Calls go straight to
+the provider, or through the local service when it is running. Add keys under **API Keys &
+Config**. Free-tier terms differ per provider; the table below notes what each one publishes.
 
 Saved keys are **not write-only**: each row shows a masked preview (`gsk_ab…6789`) so you can tell
 which key is which, with per-key **reveal**, **copy** and **remove** controls, plus *Reveal all*
-and *Copy all as JSON* for backing up or moving to another machine.
+and *Copy all as JSON* for backing up or moving to **another machine** — the vault is per-machine,
+so a second laptop still needs the JSON (or its own `.env`).
 
 | Key | Provider | Free tier | Makes measurable |
 |---|---|---|---|
@@ -498,8 +524,8 @@ npm test         # single run
 npm run test:watch
 ```
 
-`vitest`, node environment — the suite covers pure logic and server-rendered output (230 tests
-across 18 files):
+`vitest`, node environment — the suite covers pure logic and server-rendered output (640 tests
+across 43 files):
 
 - `metricSelectors.test.ts` — the provenance contract. Most importantly that a reachability
   probe promotes latency to `live` but leaves TTFT and throughput `unavailable`, and that a
@@ -549,7 +575,23 @@ across 18 files):
   rather than a sample.
 - `localMeasureService.test.ts` — the service is optional: every entry point answers "not
   available" rather than throwing when it is absent, a different service answering `/api/health`
-  is not mistaken for ours, and an unrecognised payload never becomes a sample.
+  is not mistaken for ours, and an unrecognised payload never becomes a sample. Also that a service
+  build from before the vault existed reports no machine keys instead of crashing the client.
+- `keyVault.test.ts` — the machine vault from the browser's side. An absent service answers `null`
+  and an empty vault answers `{}`, because conflating the two would let a boot-time merge wipe keys
+  the user already had; a key only this browser held is pushed up; the vault wins a conflict;
+  nothing is written when the two already agree; and **session-only mode makes no request at all**.
+- `server/keyVault.test.mjs` — the file itself, against a real temporary directory: a missing vault
+  reads as empty rather than throwing, a corrupt one does too, the write replaces rather than merges
+  (a merge would resurrect a deleted key), it lands mode `0600` with no `.tmp` left behind, and a
+  payload of junk provider ids cannot turn the file into a dumping ground. Also the credential
+  order — request, then vault, then `.env`.
+- `server/api.test.mjs` — the routes, with a stubbed `fetch` and a vault in a temp directory: a key
+  saved is visible to the next reader, a replaced set really drops the removed key, a non-object
+  payload is refused, and a page we did not invite gets a `403` **whose body carries no key**.
+- `ApiKeyManagerModal.test.tsx` — the panel's copy for each service state and stored mode, because
+  that copy is the only thing telling a user their key is now a plaintext file on disk. Includes
+  the retracted claim ("Zero-server storage") staying gone.
 
 CI runs lint, test and build on every push to `main` and every pull request
 (`.github/workflows/ci.yml`).
@@ -598,6 +640,14 @@ the keydown listener is actually attached and that focus is restored on close.
   use; free tiers and negotiated rates will differ.
 - `upstreamModelId` is hand-set for Anthropic and derived by string transformation everywhere
   else. A provider that changes its id scheme would need that field filled in.
+- **The key vault is per-machine, not per-account.** It answers "every browser on this laptop" and
+  nothing more — a second computer still needs the JSON from *Copy all as JSON*, or its own
+  `.env`. Syncing across devices would mean an account and a server holding the keys, which is a
+  different product from this one.
+- **The vault is plaintext on disk.** Any process running as your user can read
+  `.modelpulse-keys.json`. That is the cost of a store every browser can share, and it is stated in
+  the panel rather than glossed; **Session only** writes no file at all. It is not a secret store
+  and should not be used as one.
 - The quota calculator's cost baselines ($2.50/$10 GPT-4o, $3/$15 Claude) and its reset windows
   are assumptions, not measured figures.
 - Registry-merged models arrive with an assumed `status: 'operational'`. The header no longer

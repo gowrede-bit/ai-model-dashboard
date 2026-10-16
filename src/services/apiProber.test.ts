@@ -7,6 +7,8 @@ import {
   getUserApiKeys,
   saveUserApiKeys,
   getKeyStorageMode,
+  hasStoredKeyStorageMode,
+  setKeyStorageMode,
   API_KEYS_STORAGE_KEY,
   KEY_STORAGE_MODE_KEY
 } from './apiProber';
@@ -271,10 +273,14 @@ describe('maskKey', () => {
 /**
  * Key storage.
  *
- * The default is persistent `localStorage`; the alternative is session-only, which exists because
- * a plaintext key that survives a reload is readable by any script on the origin. The invariant
- * that matters is the migration: a key saved to one store must not linger in the other, or the
- * "session only" promise (gone when the tab closes) is quietly false.
+ * Three modes. `machine` shares one key set across every browser on the laptop through the vault;
+ * `local` keeps it in this browser; `session` keeps it in this tab and writes no file. The
+ * invariant that matters is the migration: a key saved to one store must not linger in the other,
+ * or the "session only" promise (gone when the tab closes) is quietly false.
+ *
+ * The second invariant is the mode preference itself. `session` must survive the key rename — it
+ * is a request not to touch the disk — while the old `local` default must not, because it was
+ * never a request at all.
  */
 describe('API key storage', () => {
   function memoryStorage(seed: Record<string, string> = {}) {
@@ -336,5 +342,57 @@ describe('API key storage', () => {
 
     expect(local._data[API_KEYS_STORAGE_KEY]).toContain('gsk_persist');
     expect(session._data[API_KEYS_STORAGE_KEY]).toBeUndefined();
+  });
+
+  it('keeps a machine-wide choice in localStorage and clears the session copy', () => {
+    const local = memoryStorage();
+    const session = memoryStorage({
+      [API_KEYS_STORAGE_KEY]: JSON.stringify({ groq: 'gsk_session' })
+    });
+    vi.stubGlobal('localStorage', local);
+    vi.stubGlobal('sessionStorage', session);
+
+    saveUserApiKeys({ groq: 'gsk_machine' }, 'machine');
+
+    // Machine mode keeps a browser copy on purpose — the vault is the source of truth, but the
+    // app still has to work on the render before the service answers.
+    expect(local._data[API_KEYS_STORAGE_KEY]).toContain('gsk_machine');
+    expect(session._data[API_KEYS_STORAGE_KEY]).toBeUndefined();
+    expect(getKeyStorageMode()).toBe('machine');
+    expect(hasStoredKeyStorageMode()).toBe(true);
+  });
+
+  it('honours a legacy "session only" choice through the key rename', () => {
+    // The mode key was renamed when the vault arrived. `session` was always an explicit "do not
+    // write this to disk", so it must survive; losing it would silently start writing keys to
+    // disk for someone who had asked the app not to.
+    const local = memoryStorage({ modelpulse_key_storage_mode: 'session' });
+    vi.stubGlobal('localStorage', local);
+    vi.stubGlobal('sessionStorage', memoryStorage());
+
+    expect(getKeyStorageMode()).toBe('session');
+    expect(hasStoredKeyStorageMode()).toBe(true);
+  });
+
+  it('treats a legacy "local" as no choice at all', () => {
+    // Before the vault existed, `local` was the default rather than a decision. Reporting it as a
+    // choice would pin every existing user to browser-only storage and hide the machine option
+    // from them permanently.
+    const local = memoryStorage({ modelpulse_key_storage_mode: 'local' });
+    vi.stubGlobal('localStorage', local);
+    vi.stubGlobal('sessionStorage', memoryStorage());
+
+    expect(hasStoredKeyStorageMode()).toBe(false);
+  });
+
+  it('records a mode without touching the keys', () => {
+    const local = memoryStorage({ [API_KEYS_STORAGE_KEY]: JSON.stringify({ groq: 'gsk_keep' }) });
+    vi.stubGlobal('localStorage', local);
+    vi.stubGlobal('sessionStorage', memoryStorage());
+
+    setKeyStorageMode('machine');
+
+    expect(local._data[KEY_STORAGE_MODE_KEY]).toBe('machine');
+    expect(getUserApiKeys()).toEqual({ groq: 'gsk_keep' });
   });
 });

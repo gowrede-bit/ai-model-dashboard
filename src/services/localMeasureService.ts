@@ -19,6 +19,8 @@ import { parseKeyRateLimit } from './keyRateLimit';
  *  - Real inference measurement for providers the browser cannot read a response from — NVIDIA
  *    NIM being the concrete case.
  *  - Keys held in `.env` instead of `localStorage`, for hands-free measurement.
+ *  - The machine key vault (`keyVault.ts`), so a key saved in one browser is present in every
+ *    other browser on this laptop.
  */
 
 /** Kept short: a missing service should cost a moment, not a stall on first paint. */
@@ -39,9 +41,15 @@ export interface LocalServiceInfo {
   available: boolean;
   /** Providers with a key in `.env`. Names only — the key itself never leaves the server. */
   envKeyProviders: ProviderId[];
+  /**
+   * Providers with a key in the machine vault. Names only, and separate from `.env` on purpose:
+   * "I wrote this into a file by hand" and "the app saved this on this machine" are different
+   * facts, and the header says which.
+   */
+  vaultKeyProviders: ProviderId[];
 }
 
-const UNAVAILABLE: LocalServiceInfo = { available: false, envKeyProviders: [] };
+const UNAVAILABLE: LocalServiceInfo = { available: false, envKeyProviders: [], vaultKeyProviders: [] };
 
 let cachedHealth: Promise<LocalServiceInfo> | null = null;
 
@@ -62,13 +70,20 @@ export function detectLocalService(): Promise<LocalServiceInfo> {
     cachedHealth = fetch('/api/health', { signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS) })
       .then(async (response) => {
         if (!response.ok) return UNAVAILABLE;
-        const json = (await response.json()) as { service?: unknown; envKeyProviders?: unknown };
+        const json = (await response.json()) as {
+          service?: unknown;
+          envKeyProviders?: unknown;
+          vaultKeyProviders?: unknown;
+        };
         if (json?.service !== 'modelpulse-local-measurement') return UNAVAILABLE;
+
+        const providerIds = (value: unknown): ProviderId[] =>
+          Array.isArray(value) ? (value.filter((id) => typeof id === 'string') as ProviderId[]) : [];
+
         return {
           available: true,
-          envKeyProviders: Array.isArray(json.envKeyProviders)
-            ? (json.envKeyProviders.filter((id) => typeof id === 'string') as ProviderId[])
-            : []
+          envKeyProviders: providerIds(json.envKeyProviders),
+          vaultKeyProviders: providerIds(json.vaultKeyProviders)
         };
       })
       .catch(() => UNAVAILABLE);

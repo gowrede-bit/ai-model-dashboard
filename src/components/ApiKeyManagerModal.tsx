@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   X,
   Key,
@@ -13,11 +13,27 @@ import {
 } from 'lucide-react';
 import { getUserApiKeys, saveUserApiKeys, getKeyStorageMode, maskKey } from '../services/apiProber';
 import type { UserApiKeys, KeyStorageMode } from '../services/apiProber';
+import { loadVaultKeys, saveVaultKeys } from '../services/keyVault';
+import type { ProviderId } from '../types/model';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface ApiKeyManagerModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /**
+   * Whether the local measurement service is running.
+   *
+   * It is what makes "every browser on this machine" real — without it there is no shared store to
+   * write to, so the option is shown as unavailable rather than offered and silently ignored.
+   */
+  serviceAvailable: boolean;
+  /**
+   * Called after a successful save, so the app's key state refreshes.
+   *
+   * Needed because a `storage` event is delivered to *other* tabs, never to the one that wrote —
+   * so this tab's own save would otherwise leave the header on the previous key set.
+   */
+  onSaved: () => void;
 }
 
 interface KeyField {
@@ -158,23 +174,72 @@ const KEY_FIELDS: KeyField[] = [
   }
 ];
 
-export const ApiKeyManagerModal: React.FC<ApiKeyManagerModalProps> = ({ isOpen, onClose }) => {
+export const ApiKeyManagerModal: React.FC<ApiKeyManagerModalProps> = ({
+  isOpen,
+  onClose,
+  serviceAvailable,
+  onSaved
+}) => {
   // Render nothing while closed so the body remounts on every open. That lets the form
   // read localStorage in its useState initializer rather than syncing through an effect,
   // which would trigger a cascading render on each open.
   if (!isOpen) return null;
-  return <ApiKeyManagerBody onClose={onClose} />;
+  return (
+    <ApiKeyManagerBody onClose={onClose} serviceAvailable={serviceAvailable} onSaved={onSaved} />
+  );
 };
 
-const ApiKeyManagerBody: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+const ApiKeyManagerBody: React.FC<{
+  onClose: () => void;
+  serviceAvailable: boolean;
+  onSaved: () => void;
+}> = ({ onClose, serviceAvailable, onSaved }) => {
   const [keys, setKeys] = useState<UserApiKeys>(() => getUserApiKeys());
   const [storageMode, setStorageMode] = useState<KeyStorageMode>(() => getKeyStorageMode());
   const [savedSuccess, setSavedSuccess] = useState<boolean>(false);
+  /** Set when the save reached this browser but not the machine vault, so it is never silent. */
+  const [saveError, setSaveError] = useState<string | null>(null);
   /** Provider ids currently shown in plain text. Masked by default. */
   const [revealed, setRevealed] = useState<string[]>([]);
   /** Label of whatever was last copied, so the button can confirm it. */
   const [copied, setCopied] = useState<string | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
+
+  /**
+   * The mode this dialog opened with.
+   *
+   * Fixed for the life of the dialog so the vault refresh below can depend on it without
+   * re-running — and re-fetching over the user's unsaved edits — every time they toggle the mode.
+   */
+  const [openedMode] = useState<KeyStorageMode>(() => getKeyStorageMode());
+
+  // Machine-wide storage needs the service. Without it the mode is not merely unavailable, it is
+  // meaningless, so the effective mode falls back rather than pretending.
+  const effectiveMode: KeyStorageMode =
+    storageMode === 'machine' && !serviceAvailable ? 'local' : storageMode;
+
+  /**
+   * Refresh from the machine vault on open.
+   *
+   * A second browser may have added or replaced a key since this tab loaded, and the whole point
+   * of the vault is that opening the panel shows what the machine actually holds. Deliberately
+   * read-only: this never writes back, so merely opening the dialog cannot change anyone's keys.
+   */
+  useEffect(() => {
+    if (!serviceAvailable || openedMode !== 'machine') return;
+
+    let cancelled = false;
+    loadVaultKeys().then((vault) => {
+      // `null` means the vault could not be read — keep whatever this browser already has rather
+      // than blanking the form over a failed request.
+      if (cancelled || vault === null) return;
+      setKeys(vault);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [serviceAvailable, openedMode]);
 
   // Keeps Tab inside the dialog while open and restores focus on close
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
@@ -186,8 +251,38 @@ const ApiKeyManagerBody: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     }));
   };
 
-  const handleSave = () => {
-    saveUserApiKeys(keys, storageMode);
+  /**
+   * Save to every store the chosen mode implies, and say so if one of them failed.
+   *
+   * The browser write is synchronous and cannot really fail loudly; the vault write is a request
+   * that can, and a save that only reached one browser while the panel claimed "saved" would be
+   * the kind of quiet half-truth this app is supposed to avoid.
+   */
+  const handleSave = async () => {
+    setSaveError(null);
+
+    // An emptied field means "remove this key", so blanks are dropped rather than stored — a
+    // stored empty string would read as configured everywhere downstream.
+    const cleaned: UserApiKeys = {};
+    for (const [providerId, value] of Object.entries(keys)) {
+      if (typeof value === 'string' && value.trim() !== '') {
+        cleaned[providerId as ProviderId] = value.trim();
+      }
+    }
+
+    saveUserApiKeys(cleaned, effectiveMode);
+
+    if (effectiveMode === 'machine' && !(await saveVaultKeys(cleaned))) {
+      setSaveError(
+        'Saved in this browser, but the machine vault could not be written — the local service may have stopped. Other browsers will not see these keys until it is running again and you save once more.'
+      );
+      return;
+    }
+
+    // Only after both writes have landed, so the header cannot show a key set that was never
+    // persisted anywhere.
+    onSaved();
+
     setSavedSuccess(true);
     setTimeout(() => {
       setSavedSuccess(false);
@@ -268,54 +363,65 @@ const ApiKeyManagerBody: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           {/*
             Trust banner.
 
-            The brief asked for "Zero-Server Storage: keys are stored strictly in localStorage and
-            sent directly to provider APIs from your client". Two of those clauses are not true of
-            this app, and a security claim that is checkably wrong is worse than none — it is the
-            one place a reader will go looking for the real mechanism:
+            This used to read "Zero-server storage — there is no ModelPulse backend", and that was
+            true when it was written: keys lived in `localStorage` and nothing else. It stopped
+            being true the moment the machine vault landed, and a security claim that is checkably
+            wrong is worse than no claim — it is exactly where a reader goes looking for the real
+            mechanism. So the banner states the mechanism instead.
 
-              * There are two storage modes. `sessionStorage` is the whole point of "Session only",
-                so "strictly localStorage" would contradict the toggle directly below.
-              * When the local measurement service is running, calls do not go straight from the
-                browser — they route through it, which is how providers that refuse browser
-                requests can still be measured. That service is on this machine, so "never leaves
-                your device" holds, but "directly from your client" does not.
-
-            So the banner states the mechanism precisely instead. Being specific is also the
-            stronger pitch to an engineer: "there is no backend, here is the exact key it uses"
-            is verifiable, and a lock emoji is not.
+            Every clause below is verifiable from this repo:
+              * the vault is `server/keyVault.mjs`, a JSON file at `.modelpulse-keys.json`;
+              * it is written only through `PUT /api/keys` on the local service;
+              * `.env` is still read as a fallback, and `resolveKey` is the single place that
+                decides which of the three a measurement spends.
+            Being specific is also the stronger pitch: "here is the exact file" can be checked, and
+            a lock emoji cannot.
           */}
           <div className="mp-trust">
             <span className="mp-trust__icon"><Lock size={16} /></span>
             <div className="mp-trust__body">
               <div className="mp-trust__headline">
-                Zero-server storage — there is no ModelPulse backend.
+                {serviceAvailable
+                  ? 'Stored on this machine — there is no ModelPulse cloud account.'
+                  : 'Stored in this browser only — the local service is not running.'}
               </div>
               <ul className="mp-trust__list">
                 <li>
-                  Keys live in <strong>this browser only</strong>: <code>localStorage</code> under
-                  Persistent, <code>sessionStorage</code> under Session only — your choice, below.
+                  {serviceAvailable ? (
+                    <>
+                      Keys are saved to <code>.modelpulse-keys.json</code> on this machine, which
+                      is why <strong>every browser on it already has them</strong> — plus a copy in
+                      this browser so the app works the moment it loads.
+                    </>
+                  ) : (
+                    <>
+                      Keys live in <strong>this browser only</strong>: <code>localStorage</code>{' '}
+                      under Persistent, <code>sessionStorage</code> under Session only. Start the
+                      app with <code>npm run dev</code> or <code>npm run serve</code> to share one
+                      key set across every browser on this machine.
+                    </>
+                  )}
                 </li>
                 <li>
                   A key is sent <strong>only to the provider it belongs to</strong>, and only when
                   you run a ping, a measurement, or the playground.
                 </li>
                 <li>
-                  When the local measurement service is running (<code>npm run dev</code> or{' '}
-                  <code>serve</code>), calls route through that instead — still on this machine. It
-                  exists because some providers refuse requests from a browser.
+                  When the local measurement service is running, calls route through it — still on
+                  this machine. It exists because some providers refuse requests from a browser.
                 </li>
               </ul>
               <div className="mp-trust__caveat">
-                <strong>Neither mode encrypts the key.</strong> Persistent is readable by any script
-                on this origin — an XSS, a compromised dependency, a browser extension. Session only
-                is dropped when the tab closes. Pick the trade-off that matches how much you trust
-                this browser.
+                <strong>Nothing here encrypts the key.</strong> The machine vault is plaintext on
+                disk, readable by any process running as your user — that is the price of sharing
+                one key set across browsers. Session only writes no file at all. Pick the trade-off
+                that matches this machine.
               </div>
             </div>
           </div>
 
-          {/* Storage mode. The keys are plaintext either way — the only question is whether they
-              outlive the tab, so the user decides rather than having it decided for them. */}
+          {/* Storage mode. The keys are plaintext either way — the only question is *where* the
+              plaintext sits, so the user decides rather than having it decided for them. */}
           <div className="mp-card" style={{ padding: 'var(--space-3)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
               <div>
@@ -323,30 +429,58 @@ const ApiKeyManagerBody: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                   Where keys are stored
                 </div>
                 <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)', marginTop: 2 }}>
-                  {storageMode === 'session'
-                    ? 'Session only — cleared when this tab closes. Nothing is written to disk.'
-                    : 'Persistent — survives reload. Readable by any script on this origin.'}
+                  {effectiveMode === 'machine'
+                    ? 'This machine — saved to .modelpulse-keys.json, so every browser here shares them.'
+                    : effectiveMode === 'session'
+                      ? 'Session only — cleared when this tab closes. Nothing is written to disk.'
+                      : 'This browser only — survives reload. Readable by any script on this origin.'}
                 </div>
               </div>
-              <div role="group" aria-label="Key storage mode" style={{ display: 'inline-flex', gap: 'var(--space-2)' }}>
+              <div role="group" aria-label="Key storage mode" style={{ display: 'inline-flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
                 <button
                   type="button"
-                  aria-pressed={storageMode === 'session'}
+                  aria-pressed={effectiveMode === 'machine'}
+                  disabled={!serviceAvailable}
+                  title={
+                    serviceAvailable
+                      ? 'Save on this machine, so every browser here has the same keys'
+                      : 'Needs the local measurement service — start the app with npm run dev or npm run serve'
+                  }
+                  onClick={() => setStorageMode('machine')}
+                  className={effectiveMode === 'machine' ? 'mp-btn mp-btn--primary mp-btn--sm' : 'mp-btn mp-btn--sm'}
+                  style={{ opacity: serviceAvailable ? 1 : 0.45, cursor: serviceAvailable ? 'pointer' : 'not-allowed' }}
+                >
+                  This machine
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={effectiveMode === 'local'}
+                  onClick={() => setStorageMode('local')}
+                  className={effectiveMode === 'local' ? 'mp-btn mp-btn--primary mp-btn--sm' : 'mp-btn mp-btn--sm'}
+                >
+                  This browser
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={effectiveMode === 'session'}
                   onClick={() => setStorageMode('session')}
-                  className={storageMode === 'session' ? 'mp-btn mp-btn--primary mp-btn--sm' : 'mp-btn mp-btn--sm'}
+                  className={effectiveMode === 'session' ? 'mp-btn mp-btn--primary mp-btn--sm' : 'mp-btn mp-btn--sm'}
                 >
                   Session only
                 </button>
-                <button
-                  type="button"
-                  aria-pressed={storageMode === 'local'}
-                  onClick={() => setStorageMode('local')}
-                  className={storageMode === 'local' ? 'mp-btn mp-btn--primary mp-btn--sm' : 'mp-btn mp-btn--sm'}
-                >
-                  Persistent
-                </button>
               </div>
             </div>
+            {/*
+              Machine mode was previously selected here and the service has since stopped. Say so
+              plainly: the stored preference is not being honoured, and silently saving to the
+              browser instead would make the app look like it lost the setting.
+            */}
+            {storageMode === 'machine' && !serviceAvailable && (
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--status-down)', marginTop: 'var(--space-2)' }}>
+                Machine-wide storage was selected, but the local service is not running. Saving now
+                keeps these keys in this browser only.
+              </div>
+            )}
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', fontSize: 'var(--fs-sm)', color: 'var(--text-tertiary)' }}>
@@ -469,12 +603,26 @@ const ApiKeyManagerBody: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         </div>
 
         {/* Footer */}
-        <div className="mp-modal__footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
-          <button type="button" onClick={onClose} className="mp-btn">Cancel</button>
-          <button type="button" onClick={handleSave} className="mp-btn mp-btn--primary">
-            {savedSuccess ? <Check size={14} /> : <Lock size={14} />}
-            {savedSuccess ? 'Saved' : 'Save Keys'}
-          </button>
+        <div className="mp-modal__footer" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+          {saveError && (
+            <div className="mp-callout mp-callout--warn">
+              <span className="mp-callout__icon"><ShieldCheck size={14} /></span>
+              <div>{saveError}</div>
+            </div>
+          )}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
+            <button type="button" onClick={onClose} className="mp-btn">Cancel</button>
+            <button
+              type="button"
+              onClick={() => {
+                void handleSave();
+              }}
+              className="mp-btn mp-btn--primary"
+            >
+              {savedSuccess ? <Check size={14} /> : <Lock size={14} />}
+              {savedSuccess ? 'Saved' : 'Save Keys'}
+            </button>
+          </div>
         </div>
       </div>
     </div>

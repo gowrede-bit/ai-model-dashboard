@@ -1,13 +1,16 @@
 /**
  * The local measurement service's HTTP surface.
  *
- * Three routes, all same-origin with the app:
+ * Seven routes, all same-origin with the app:
  *
- *   GET  /api/health     — is the service up, and which providers have a key in `.env`
- *   POST /api/telemetry  — sweep every gateway server-side and return real round trips
- *                          (send `Accept: application/x-ndjson` to receive one line per gateway
- *                          as each answers, instead of the whole batch at the end)
- *   POST /api/measure    — run a real streaming inference call and return the sample
+ *   GET  /api/health         — is the service up, and which providers have a key in the vault or `.env`
+ *   GET  /api/keys           — the machine key vault, so any browser on this machine has the same keys
+ *   GET  /api/keys/revision  — a fingerprint of the vault, so an open browser can notice a change cheaply
+ *   PUT  /api/keys           — replace the vault with the key set the UI just saved
+ *   POST /api/telemetry      — sweep every gateway server-side and return real round trips
+ *                              (send `Accept: application/x-ndjson` to receive one line per gateway
+ *                              as each answers, instead of the whole batch at the end)
+ *   POST /api/measure        — run a real streaming inference call and return the sample
  *
  * ## Why this is not just an open local API
  *
@@ -26,6 +29,7 @@
  */
 import { probeGateways } from './gatewayProbe.mjs';
 import { measureModel } from './inferenceMeasure.mjs';
+import { providersWithVaultKeys, readVault, vaultRevision, writeVault } from './keyVault.mjs';
 import { providersWithEnvKeys, resolveKey } from './providerKeys.mjs';
 
 const SERVICE_NAME = 'modelpulse-local-measurement';
@@ -92,9 +96,64 @@ export async function handleApiRequest(req, res) {
       ok: true,
       service: SERVICE_NAME,
       version: SERVICE_VERSION,
-      // Names only. The key itself is never sent to the browser.
-      envKeyProviders: providersWithEnvKeys()
+      // Names only. The key itself is never sent here.
+      envKeyProviders: providersWithEnvKeys(),
+      // Reported separately from `.env` rather than merged into it: "I put this in a file by hand"
+      // and "the app saved this on this machine" are different facts, and the UI says which.
+      vaultKeyProviders: providersWithVaultKeys()
     });
+    return true;
+  }
+
+  /**
+   * The machine key vault.
+   *
+   * This is the route that makes a key entered in one browser show up in every other browser on
+   * the same machine, and it is the reason the vault exists at all.
+   *
+   * Reading keys back out is a deliberate trade, not an oversight. The alternative — write-only —
+   * would mean a second browser could *use* the keys but never display or edit them, so the "API
+   * Keys & Config" panel would show an empty form over working credentials. A cross-origin page
+   * cannot read this: no CORS headers are sent, so a `GET` from another origin is answered but
+   * unreadable, and the `PUT` below is `application/json` and therefore preflighted and refused
+   * outright. `originIsLocal` covers the rest.
+   */
+  if (path === '/api/keys' && req.method === 'GET') {
+    const keys = readVault();
+    sendJson(res, 200, { ok: true, keys, providers: Object.keys(keys) });
+    return true;
+  }
+
+  /**
+   * Has the vault changed? A fingerprint, not the contents.
+   *
+   * An already-open browser polls this to find out that another browser saved a key. It is a
+   * separate route rather than a flag on `GET /api/keys` precisely so the poll does not move the
+   * whole secret set across the wire every few seconds — the point of a revision is that the
+   * cheap question stays cheap.
+   */
+  if (path === '/api/keys/revision' && req.method === 'GET') {
+    sendJson(res, 200, { ok: true, revision: vaultRevision() });
+    return true;
+  }
+
+  if (path === '/api/keys' && req.method === 'PUT') {
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch (err) {
+      sendJson(res, 400, { ok: false, reason: String(err?.message ?? 'Malformed request body.') });
+      return true;
+    }
+
+    if (body?.keys !== undefined && (typeof body.keys !== 'object' || body.keys === null || Array.isArray(body.keys))) {
+      sendJson(res, 400, { ok: false, reason: '`keys` must be an object of provider id to key.' });
+      return true;
+    }
+
+    // Replace, not merge — the UI saves the whole set, so a key it dropped has to go.
+    const written = writeVault(body?.keys ?? {});
+    sendJson(res, 200, { ok: true, providers: Object.keys(written) });
     return true;
   }
 
@@ -165,14 +224,14 @@ export async function handleApiRequest(req, res) {
       return true;
     }
 
-    // The browser's own key wins; `.env` is the fallback. Either way the key stays on this
-    // machine and goes only to the provider it belongs to.
+    // The browser's own key wins; the machine vault is next; `.env` is the last fallback. Either
+    // way the key stays on this machine and goes only to the provider it belongs to.
     const { key, source } = resolveKey(model.providerId, body?.apiKey);
     if (!key) {
       sendJson(res, 200, {
         ok: false,
         kind: 'no-key',
-        reason: `No API key configured for ${model.providerName ?? model.providerId}. Add one under "API Keys & Config", or put it in a .env file next to package.json.`
+        reason: `No API key configured for ${model.providerName ?? model.providerId}. Add one under "API Keys & Config" — it is saved on this machine, so every browser here will have it — or put it in a .env file next to package.json.`
       });
       return true;
     }

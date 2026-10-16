@@ -49,6 +49,8 @@ import { measureModelWithKey, measurableTargets } from './services/inferenceProb
 import type { MeasurementOutcome } from './services/inferenceProbe';
 import { detectLocalService, streamProvidersViaService, measureModelViaService } from './services/localMeasureService';
 import type { LocalServiceInfo } from './services/localMeasureService';
+import { adoptVaultKeys, watchMachineKeys } from './services/keyVault';
+import type { UserApiKeys } from './services/apiProber';
 import {
   loadStoredSamples,
   saveStoredSamples,
@@ -262,8 +264,19 @@ export function App() {
    */
   const [localService, setLocalService] = useState<LocalServiceInfo>({
     available: false,
-    envKeyProviders: []
+    envKeyProviders: [],
+    vaultKeyProviders: []
   });
+
+  /**
+   * The keys the header and the batch action render from.
+   *
+   * Held in state rather than read from storage during render, because the machine vault can now
+   * change *underneath* an open page: another browser saves a key, or another tab does. A plain
+   * `getUserApiKeys()` in `Header` would be correct on the next render and there would be no
+   * reason for one to happen, so the panel would keep reporting "no key" over working keys.
+   */
+  const [userKeys, setUserKeys] = useState<UserApiKeys>(() => getUserApiKeys());
 
   // Latest models, readable from inside the telemetry loop. Listing `models` as an effect
   // dependency meant every `setModels` tick tore down and rebuilt the interval, so the
@@ -293,34 +306,80 @@ export function App() {
 
   // Is the local measurement service running? Asked once, on mount. Its answer decides whether
   // gateway probing and inference measurement go through Node or through the page.
+  //
+  // The machine key vault is adopted *before* `setLocalService`, not after, and that ordering is
+  // load-bearing: `Header` and `onMeasureAll` read the keys through `getUserApiKeys()` on render,
+  // so the keys have to be in place by the time the render that follows this state change happens.
+  // Adopting afterwards would leave the header reporting "no key" over keys that are already
+  // usable, until some unrelated state change happened to re-render it.
   useEffect(() => {
     let cancelled = false;
-    detectLocalService().then((info) => {
+    detectLocalService().then(async (info) => {
       if (cancelled) return;
-      setLocalService(info);
+
       // Reported either way — "absent" is a real answer this app is designed to work with, not a
       // failure the boot screen should hide.
+      const keySummary = [
+        info.vaultKeyProviders.length > 0 ? `${info.vaultKeyProviders.length} on this machine` : null,
+        info.envKeyProviders.length > 0 ? `${info.envKeyProviders.length} in .env` : null
+      ]
+        .filter(Boolean)
+        .join(' · ');
+
       markBootLine(
         'service',
         info.available ? 'done' : 'unavailable',
         info.available
-          ? `online${info.envKeyProviders.length > 0 ? ` · ${info.envKeyProviders.length} .env key(s)` : ' · no .env keys'}`
+          ? `online${keySummary ? ` · ${keySummary}` : ' · no keys yet'}`
           : 'not running · probing from the browser'
       );
-      if (info.available) {
+
+      if (!info.available) {
+        setLocalService(info);
+        return;
+      }
+
+      console.info(
+        `[measurements] local measurement service detected — ${
+          info.vaultKeyProviders.length > 0
+            ? `${info.vaultKeyProviders.length} machine vault key(s): ${info.vaultKeyProviders.join(', ')}`
+            : 'machine vault empty'
+        }${info.envKeyProviders.length > 0 ? ` · .env keys for: ${info.envKeyProviders.join(', ')}` : ''}`
+      );
+
+      const adopted = await adoptVaultKeys();
+      if (cancelled) return;
+
+      if (adopted) {
+        setUserKeys(adopted);
+        const count = Object.keys(adopted).length;
         console.info(
-          `[measurements] local measurement service detected${
-            info.envKeyProviders.length > 0
-              ? ` — .env keys for: ${info.envKeyProviders.join(', ')}`
-              : ' — no keys in .env'
-          }`
+          `[keys] ${count} key(s) adopted from the machine vault — every browser on this machine shares them`
         );
       }
+
+      setLocalService(info);
     });
     return () => {
       cancelled = true;
     };
   }, [markBootLine]);
+
+  /**
+   * Keep this open page in step with the machine vault.
+   *
+   * Without this, "every browser on this machine has the keys" only held after a reload — save a
+   * key in Chrome, switch to the Firefox window that is already open, and it still showed nothing.
+   * Cross-tab changes arrive as `storage` events for free; changes made by a *different browser*
+   * have no shared channel, so those are polled. See `watchMachineKeys`.
+   *
+   * The poll is only wired up when the service is actually running — there is nothing to ask
+   * otherwise — but the cross-tab listener is always attached, because it works regardless.
+   */
+  useEffect(
+    () => watchMachineKeys(setUserKeys, { pollVault: localService.available }),
+    [localService.available]
+  );
 
   // Persist after each measurement. These are the only expensive data the app produces — every
   // one spends API credit — so they must not be lost to a reload.
@@ -790,7 +849,11 @@ export function App() {
     const keys = getUserApiKeys();
     const keyedProviders = new Set<ProviderId>([
       ...(Object.keys(keys) as ProviderId[]).filter((id) => (keys[id] ?? '').trim() !== ''),
-      ...localService.envKeyProviders
+      // Both server-side stores count, because the service will spend a key from either. This is
+      // also what keeps the count honest in "Session only" mode, where this browser deliberately
+      // holds no keys but the machine's vault still makes the model measurable.
+      ...localService.envKeyProviders,
+      ...localService.vaultKeyProviders
     ]);
 
     const targets = measurableTargets(modelsRef.current, {
@@ -877,6 +940,7 @@ export function App() {
         onMeasureAll={handleMeasureAll}
         isMeasuringAll={isMeasuringAll}
         measurementCount={measurementCount}
+        keys={userKeys}
         localService={localService}
         sweepCadenceMs={sweepCadenceMs}
       />
@@ -1033,6 +1097,10 @@ export function App() {
       <ApiKeyManagerModal
         isOpen={isApiKeyModalOpen}
         onClose={() => setIsApiKeyModalOpen(false)}
+        serviceAvailable={localService.available}
+        // A `storage` event does not fire in the tab that wrote, so this tab's own save has to
+        // report back or the header would keep showing the previous key set until a reload.
+        onSaved={() => setUserKeys(getUserApiKeys())}
       />
     </div>
 

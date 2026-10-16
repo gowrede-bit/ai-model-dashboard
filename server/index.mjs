@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 import { handleApiRequest } from './api.mjs';
 import { loadDotEnv } from './env.mjs';
+import { providersWithVaultKeys } from './keyVault.mjs';
 import { providersWithEnvKeys } from './providerKeys.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -111,13 +112,15 @@ async function main() {
 
   server.listen(PORT, HOST, () => {
     const envKeys = providersWithEnvKeys();
+    const vaultKeys = providersWithVaultKeys();
     console.log(`\n  ModelPulse AI — app + measurement service`);
     console.log(`  ➜  http://${HOST}:${PORT}/\n`);
     console.log(
-      envKeys.length > 0
-        ? `  .env keys detected for: ${envKeys.join(', ')}`
-        : '  No keys in .env — add them under "API Keys & Config" in the app, or create a .env file.'
+      vaultKeys.length > 0
+        ? `  ${vaultKeys.length} key(s) in the machine vault: ${vaultKeys.join(', ')}`
+        : '  Machine vault is empty — keys you save in the app are stored here, so every browser on this machine has them.'
     );
+    if (envKeys.length > 0) console.log(`  .env keys detected for: ${envKeys.join(', ')}`);
     console.log('');
   });
 }

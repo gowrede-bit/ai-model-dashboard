@@ -5,8 +5,17 @@ import { PROVIDERS } from '../data/providersData';
 // Local storage key for user API keys
 export const API_KEYS_STORAGE_KEY = 'modelpulse_user_api_keys';
 
-/** Preference key recording which store the keys above live in. */
-export const KEY_STORAGE_MODE_KEY = 'modelpulse_key_storage_mode';
+/**
+ * Preference key recording which store the keys above live in.
+ *
+ * Renamed when the machine vault arrived. The old name is still read, but only for `session`: in
+ * the pre-vault version `local` was the *default* rather than a decision anyone made, so treating
+ * it as a deliberate choice would strand every existing user on browser-only storage — the exact
+ * thing the vault exists to fix. `session`, by contrast, was always an explicit "do not write this
+ * to disk", and it stays honoured.
+ */
+export const KEY_STORAGE_MODE_KEY = 'modelpulse_key_storage_mode_v2';
+const LEGACY_KEY_STORAGE_MODE_KEY = 'modelpulse_key_storage_mode';
 
 /**
  * API keys, stored per provider id.
@@ -21,17 +30,29 @@ export type UserApiKeys = Partial<Record<ProviderId, string>>;
 /**
  * Where API keys live.
  *
- * `local` (the default) survives a reload but is plaintext in `localStorage`, which any script
+ * `machine` — the default whenever the local measurement service is running. Keys are written to
+ * the machine vault (`server/keyVault.mjs`) as well as to a copy here, so the next browser on this
+ * laptop, and any headless run, already has them. Plaintext on disk, readable by any process
+ * running as this user; that is the cost of sharing one key set across browsers.
+ *
+ * `local` — this browser only, surviving a reload. Plaintext in `localStorage`, which any script
  * on this origin can read — an XSS, a compromised npm dependency or a browser extension. That is
  * the honest cost of persistence, so the user gets to choose it rather than having it chosen.
  *
- * `session` keeps the keys in `sessionStorage`, which the browser clears when the tab closes, so
- * the secret exists only for the life of the session. Neither mode is encryption; the choice is
- * between "survives reload" and "smaller window".
+ * `session` — this browser, this tab. `sessionStorage` is cleared when the tab closes and nothing
+ * is written to the vault, so the secret never reaches the disk.
+ *
+ * None of the three encrypts anything. The choice is *where the plaintext sits*, and it stays the
+ * user's to make.
  */
-export type KeyStorageMode = 'local' | 'session';
+export type KeyStorageMode = 'machine' | 'local' | 'session';
 
-/** The backing store for a mode, or null where storage is unavailable (private mode, sandbox). */
+/**
+ * The backing store for a mode, or null where storage is unavailable (private mode, sandbox).
+ *
+ * `machine` keeps a browser copy as well, deliberately: the app then works instantly on reload
+ * even if the service has not answered yet, and the vault remains the source of truth on boot.
+ */
 function activeStore(mode: KeyStorageMode): Storage | null {
   try {
     return mode === 'session' ? sessionStorage : localStorage;
@@ -42,9 +63,39 @@ function activeStore(mode: KeyStorageMode): Storage | null {
 
 export function getKeyStorageMode(): KeyStorageMode {
   try {
-    return localStorage.getItem(KEY_STORAGE_MODE_KEY) === 'session' ? 'session' : 'local';
+    const stored = localStorage.getItem(KEY_STORAGE_MODE_KEY);
+    if (stored === 'machine' || stored === 'local' || stored === 'session') return stored;
+
+    // A legacy "session only" is a deliberate opt-out of the disk, so it survives the rename.
+    if (localStorage.getItem(LEGACY_KEY_STORAGE_MODE_KEY) === 'session') return 'session';
   } catch {
-    return 'local';
+    // Storage unavailable — fall through to the conservative default.
+  }
+  return 'local';
+}
+
+/**
+ * Has the user actually chosen a mode, or is this just a default?
+ *
+ * The difference decides what happens on boot: an unchosen mode is upgraded to `machine` when the
+ * service is available, but a chosen one is never overridden — including a chosen `local`.
+ */
+export function hasStoredKeyStorageMode(): boolean {
+  try {
+    const stored = localStorage.getItem(KEY_STORAGE_MODE_KEY);
+    if (stored === 'machine' || stored === 'local' || stored === 'session') return true;
+    return localStorage.getItem(LEGACY_KEY_STORAGE_MODE_KEY) === 'session';
+  } catch {
+    return false;
+  }
+}
+
+/** Record the choice without touching the keys themselves. */
+export function setKeyStorageMode(mode: KeyStorageMode): void {
+  try {
+    localStorage.setItem(KEY_STORAGE_MODE_KEY, mode);
+  } catch {
+    // Storage unavailable; the mode simply does not persist.
   }
 }
 
@@ -66,6 +117,9 @@ export function getUserApiKeys(): UserApiKeys {
  *
  * The cleanup is not optional. Leaving a stale persistent copy behind would mean a key the user
  * moved to "session only" still survives a tab close — the exact promise that mode makes.
+ *
+ * Synchronous and browser-only on purpose. Writing the machine vault is a network call and lives
+ * in `keyVault.ts`; this runs from render-adjacent paths that cannot await.
  */
 export function saveUserApiKeys(
   keys: UserApiKeys,
@@ -76,8 +130,8 @@ export function saveUserApiKeys(
     activeStore(mode === 'session' ? 'local' : 'session')?.removeItem(API_KEYS_STORAGE_KEY);
     localStorage.setItem(KEY_STORAGE_MODE_KEY, mode);
   } catch {
-    // Storage full or unavailable. There is no server to fall back to, so the keys simply are
-    // not persisted — better than throwing out of a save handler.
+    // Storage full or unavailable. The machine vault may still hold them, so this is not
+    // necessarily a loss — `keyVault.ts` reports that separately.
   }
 }
 

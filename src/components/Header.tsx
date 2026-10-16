@@ -13,7 +13,8 @@ import {
 } from 'lucide-react';
 import type { AIModel, ProviderId } from '../types/model';
 import { BrandMark } from './BrandMark';
-import { getUserApiKeys, servingProviderId } from '../services/apiProber';
+import { servingProviderId } from '../services/apiProber';
+import type { UserApiKeys } from '../services/apiProber';
 import { isMeasurableFormat, measurableTargets } from '../services/inferenceProbe';
 import type { LocalServiceInfo } from '../services/localMeasureService';
 // Imported rather than re-declared. This file used to define its own `TabKey` union, which is a
@@ -37,6 +38,14 @@ interface HeaderProps {
   isMeasuringAll: boolean;
   /** Real measurements currently held, including any restored from a previous session. */
   measurementCount: number;
+  /**
+   * The configured keys, owned by `App`.
+   *
+   * Passed in rather than read from storage here, because the machine vault can change while this
+   * page is open — another browser saving a key, or another tab. A `getUserApiKeys()` call during
+   * render would be correct only if something happened to re-render, and nothing would.
+   */
+  keys: UserApiKeys;
   /** Whether the local measurement service is running, and which providers it holds keys for. */
   localService: LocalServiceInfo;
   /**
@@ -71,6 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
   onMeasureAll,
   isMeasuringAll,
   measurementCount,
+  keys: configuredKeys,
   localService,
   sweepCadenceMs
 }) => {
@@ -100,22 +110,26 @@ export const Header: React.FC<HeaderProps> = ({
     sweepCadenceMs === null ? null : `${(sweepCadenceMs / 1000).toFixed(1)}s`;
 
   // How many **free** models could be measured right now: a published price of exactly zero, a
-  // format we can speak, a key from either store, and a reachable endpoint. A provider that
+  // format we can speak, a key from any store, and a reachable endpoint. A provider that
   // refuses browser calls is measurable through the local service, so the blocked-provider
   // exclusion only applies when there is no service.
+  //
+  // All three key stores count, not just this browser's. The service spends a key from the machine
+  // vault or `.env` just as happily as one from `localStorage`, so ignoring them would under-report
+  // what is measurable — most visibly in "Session only" mode, where this browser holds nothing.
   //
   // Free-only because this action runs one real call per model. Including paid models would spend
   // money without the user choosing which — the per-model button in the drawer is where a
   // deliberate paid measurement belongs.
-  const configuredKeys = getUserApiKeys();
+  const serviceKeyProviders = [...localService.vaultKeyProviders, ...localService.envKeyProviders];
   const hasKeyFor = (providerId: ProviderId) =>
-    (configuredKeys[providerId] ?? '').trim() !== '' || localService.envKeyProviders.includes(providerId);
+    (configuredKeys[providerId] ?? '').trim() !== '' || serviceKeyProviders.includes(providerId);
 
   const keyedProviders = new Set<ProviderId>([
     ...(Object.keys(configuredKeys) as ProviderId[]).filter(
       (id) => (configuredKeys[id] ?? '').trim() !== ''
     ),
-    ...localService.envKeyProviders
+    ...serviceKeyProviders
   ]);
 
   // The same predicate the batch action uses, so the count on the button and the set the run
@@ -137,7 +151,7 @@ export const Header: React.FC<HeaderProps> = ({
     measurableCount > 0
       ? `Run a real inference call against ${measurableCount} free model${measurableCount === 1 ? '' : 's'}, using your own API keys. Free means a published price of exactly zero, so this batch cannot bill you.`
       : keyedProviders.size === 0
-        ? 'No API key is configured yet, so there is nothing honest to measure. Add one under "API Keys & Config", or put it in a .env file.'
+        ? 'No API key is configured yet, so there is nothing honest to measure. Add one under "API Keys & Config" — it is saved on this machine, so every browser here gets it — or put it in a .env file.'
         : `A key is configured for ${listProviders(Array.from(keyedProviders).sort())}, but no free model it can measure is in the catalogue.` +
           (missingKey.length > 0
             ? ` ${missingKey.length} model${missingKey.length === 1 ? '' : 's'} need a key for ${listProviders(missingKeyProviders)}.`
@@ -293,10 +307,14 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
         </button>
 
-        {/* Probe-refresh action */}
+        {/* Probe-refresh action.
+            Was `mp-btn--ghost`, which left the middle button of three borderless beside two
+            bordered ones. Whatever that was meant to signal, it read as an accident — and it
+            became obvious only once the bar's controls were all the same height. Three adjacent
+            peers in a toolbar are drawn alike; emphasis is a fill colour, not a missing border. */}
         <button
           type="button"
-          className="mp-btn mp-btn--ghost mp-btn--sm"
+          className="mp-btn mp-btn--sm"
           onClick={onRefreshTelemetry}
           disabled={isRefreshing}
           title="Probe every gateway now"
