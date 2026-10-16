@@ -3,7 +3,8 @@ import {
   normaliseModelId,
   resolveUpstreamModelId,
   fetchProviderModelIds,
-  clearModelListCache
+  clearModelListCache,
+  PROVIDER_MODELS_URLS
 } from './modelIdResolver';
 import { makeModel } from '../test/makeModel';
 import type { AIModel } from '../types/model';
@@ -61,6 +62,74 @@ describe('fetchProviderModelIds', () => {
     await fetchProviderModelIds('groq', 'k');
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Google's model list", () => {
+  // Regression guards for the 2026-10-15 fix. Google published no discoverable model list before
+  // it, so its chip showed exactly one model however valid the user's key was:
+  //   - the configured URL was the OpenAI-compatible `/v1beta/openai/models`, which does not
+  //     exist (404 for GET and POST alike, matching a deliberately fake sibling path);
+  //   - the native route reads `Authorization: Bearer` as OAuth and answers 401, so the key the
+  //     app was sending could never work there either;
+  //   - and its list is `{ models: [{ name }] }`, not the `{ data: [{ id }] }` the parser expected.
+
+  it('reads the native endpoint, not the OpenAI-compatible surface that does not exist', () => {
+    expect(PROVIDER_MODELS_URLS.google).toBe(
+      'https://generativelanguage.googleapis.com/v1beta/models'
+    );
+    expect(PROVIDER_MODELS_URLS.google).not.toContain('/openai/');
+  });
+
+  it('sends the key as x-goog-api-key, because Google reads Bearer as OAuth', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+      new Response(JSON.stringify({ models: [] }), { status: 200 })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await fetchProviderModelIds('google', 'the-key');
+
+    const headers = (fetchMock.mock.calls[0][1]?.headers ?? {}) as Record<string, string>;
+    expect(headers['x-goog-api-key']).toBe('the-key');
+    expect(headers.Authorization).toBeUndefined();
+  });
+
+  it('sends no auth header at all when no key is held', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+      new Response(JSON.stringify({ models: [] }), { status: 200 })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await fetchProviderModelIds('google', '');
+
+    expect(fetchMock.mock.calls[0][1]?.headers).toEqual({});
+  });
+
+  it('parses { models: [{ name }] } and strips the models/ prefix', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          models: [
+            { name: 'models/gemini-3.8-flash' },
+            { name: 'models/gemini-4-argon' },
+            { name: 'models/gemma-4-31b-it' }
+          ]
+        }),
+        { status: 200 }
+      )
+    ));
+
+    expect(await fetchProviderModelIds('google', 'k')).toEqual([
+      'gemini-3.8-flash',
+      'gemini-4-argon',
+      'gemma-4-31b-it'
+    ]);
+  });
+
+  it('still parses the OpenAI-compatible { data: [{ id }] } shape', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => listResponse(['a', 'b'])));
+
+    expect(await fetchProviderModelIds('groq', 'k')).toEqual(['a', 'b']);
   });
 });
 

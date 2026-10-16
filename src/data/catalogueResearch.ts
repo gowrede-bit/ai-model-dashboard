@@ -26,6 +26,11 @@ import type { ResearchDossier } from '../types/research';
  * pages. Same per-provider class of fact again, but a different failure shape: the catalogue
  * publishes RPM/RPD/TPM for two DeepSeek models, while DeepSeek documents per-account CONCURRENCY
  * and no request-rate figures at all.
+ *
+ * Added 2026-10-13: the Perplexity provider entry, read from Perplexity's own rate-limit page. The
+ * DeepSeek shape again — the catalogue publishes a per-model RPM/TPM pair, and the vendor's page
+ * states in as many words that there is no per-model requests-per-minute limit, expressing every
+ * figure as organization-level QPS or query units per second instead.
  */
 export const RESEARCH_DOSSIER: ResearchDossier = {
   scope:
@@ -38,6 +43,9 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
     + 'Added 2026-10-11: the DeepSeek provider entry, read from DeepSeek\'s own Rate Limit and '
     + 'Pricing pages — DeepSeek documents concurrency, not RPM/TPM, so the catalogue\'s per-minute '
     + 'figures for its two models have no vendor counterpart. '
+    + 'Added 2026-10-13: the Perplexity provider entry, read from Perplexity\'s own rate-limit page '
+    + '— it states there is no per-model requests-per-minute limit, so the catalogue\'s per-model '
+    + 'rpm/tpm pair for sonar-huge-online has no vendor counterpart either. '
     + 'Model coverage has NOT moved — a provider finding is not a model finding.',
   generatedAt: '2026-10-08T14:30:00.000Z',
   catalogueSize: 29,
@@ -336,6 +344,62 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
         + 'is NOT confirmed by the vendor: the pricing page refers to a "granted balance" but '
         + 'publishes no amount, so the 5-million figure has no vendor source. Recorded, not '
         + 'asserted — it was not separately re-verified.'
+    },
+
+    // ── Perplexity — the DeepSeek shape again: a limit the vendor does not publish ───────────
+    // Read 2026-10-13 from Perplexity's own rate-limit page. The page is the one the catalogue's
+    // own provider entry already cites as `rateLimitsUrl`, and that entry carries an honest
+    // comment — "Publishes QPS per usage tier, not RPM/TPM". The per-MODEL entry does not: it
+    // still publishes rpm/tpm. So here the model block contradicts the catalogue's own note.
+    {
+      subject: 'provider',
+      id: 'perplexity',
+      field: 'rateLimits',
+      catalogueValue:
+        'Per-model rateLimits on the curated Perplexity model sonar-huge-online: '
+        + 'rpm 50, tpm 100,000.',
+      researchedValue:
+        'Perplexity publishes no per-model RPM or TPM figure. Its rate-limit page states outright '
+        + 'that there is "no separate per-model requests-per-minute limit", and expresses every '
+        + 'limit as an organization-level QPS allowance by tier — Tier 0 1 QPS, Tier 1 3 QPS, Tier 2 '
+        + '8 QPS, Tier 3 17 QPS, Tier 4 and Tier 5 33 QPS — on a rolling one-second window shared '
+        + 'across models and API keys. The Search API has its own limit that is "independent of your '
+        + 'usage tier": 50 QUERY UNITS per second, with 50 query units of burst — query units, not '
+        + 'requests, and per second, not per minute. The only tier ladder the page publishes is a '
+        + 'spend ladder: Tier 0 is "$0 / New accounts, limited access", rising to Tier 5 at '
+        + '"$5,000+", and "Tiers are based on cumulative purchases across your account lifetime, not '
+        + 'current balance."',
+      verdict: 'contradicted',
+      sources: [
+        {
+          url: 'https://docs.perplexity.ai/docs/admin/rate-limits-usage-tiers',
+          authority: 'vendor',
+          title: 'Perplexity — Rate Limits & Usage Tiers',
+          readAt: '2026-10-13',
+          quote: 'The standard Agent API request-count limit applies per API organization. Requests '
+               + 'to the Responses API share this limit across models and API keys in the '
+               + 'organization. There is no separate per-model requests-per-minute limit. … Tier / '
+               + 'QPS (Queries per Second): Tier 0 1 QPS … Tier 5 33 QPS. … POST /search — 50 query '
+               + 'units per second, burst capacity 50 query units. … Tiers are based on cumulative '
+               + 'purchases across your account lifetime, not current balance.'
+        }
+      ],
+      note:
+        'The same failure shape as the DeepSeek finding: not a dimension quoted as the whole '
+        + 'limit, but a dimension the vendor does not publish at all. Perplexity\'s documented unit '
+        + 'is queries per second, per ORGANIZATION, and its page says a per-model per-minute limit '
+        + 'does not exist; the catalogue nonetheless publishes rpm 50 / tpm 100,000 against a '
+        + 'single model. The provider block in providersData.ts already says so in a comment '
+        + '("Publishes QPS per usage tier, not RPM/TPM"), so the model block contradicts the '
+        + 'catalogue\'s own note — the same internal inconsistency the DeepSeek finding records. '
+        + 'A hypothesis a human should check rather than a claim: the Search API\'s "50 query units '
+        + 'per second" is the only 50 on the page, and it is tempting to read the catalogue\'s '
+        + '"rpm 50" as that figure re-expressed as 50 requests per minute — one second mistaken for '
+        + 'one minute, and query units for requests. Nothing in the catalogue says this, so it is '
+        + 'recorded as a lead, not asserted. Provider-level rate-limit findings have no maintainer '
+        + 'action (the whitelist edits model blocks in modelsData.ts only). The separate '
+        + 'free-tier claim on this provider ("$5 free credit for Perplexity Pro subscribers each '
+        + 'month") was NOT re-verified in this pass and is not asserted either way.'
     }
   ]
 };

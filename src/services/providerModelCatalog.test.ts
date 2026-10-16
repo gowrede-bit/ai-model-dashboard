@@ -60,12 +60,23 @@ describe('discoverStaticModels', () => {
 });
 
 describe('discoverProviderModels', () => {
-  it('adds nothing when no provider has a key', async () => {
-    const fetchMock = vi.fn();
+  it('fetches the keyless tier even when no provider has a key', async () => {
+    // Discovery otherwise gates on holding a key, which is right for the auth-gated tier — the key
+    // is what makes those lists readable. The keyless tier is the exception: those endpoints answer
+    // 200 to an anonymous caller (curl, 2026-10-15), so requiring a key would leave models the app
+    // can already see permanently undiscovered.
+    const fetchMock = vi.fn(async (_url: unknown) => listResponse(['x']));
     vi.stubGlobal('fetch', fetchMock);
 
-    expect(await discoverProviderModels({}, [])).toEqual([]);
-    expect(fetchMock).not.toHaveBeenCalled();
+    const models = await discoverProviderModels({}, []);
+    const urls = fetchMock.mock.calls.map((call) => String(call[0]));
+
+    expect(urls).toHaveLength(5);
+    expect(urls.every((url) => /deepinfra|huggingface|novita|jina|modelscope/.test(url))).toBe(true);
+    // A provider whose list needs a credential is not asked without one.
+    expect(urls.some((url) => url.includes('groq') || url.includes('api.openai.com'))).toBe(false);
+    // Every response carried the same id, so the cross-provider dedupe keeps exactly one.
+    expect(models).toHaveLength(1);
   });
 
   it('adds the models a keyed provider publishes', async () => {
@@ -84,8 +95,14 @@ describe('discoverProviderModels', () => {
   it('does not re-add a model the catalogue covers under a different internal id', async () => {
     // The catalogue's `groq-llama-3.3-70b` resolves to Groq's `llama-3.3-70b-versatile`, so
     // comparing internal ids would put a second card next to an existing one.
-    vi.stubGlobal('fetch', vi.fn(async () =>
-      listResponse(['llama-3.3-70b-versatile', 'mixtral-8x7b-32768'])
+    //
+    // Scoped to Groq on purpose: the keyless providers are fetched in the same call, and letting
+    // them answer too would add their own copy of the same id under a different provider — a real
+    // behaviour, but not the one under test here.
+    vi.stubGlobal('fetch', vi.fn(async (url: unknown) =>
+      String(url).includes('groq')
+        ? listResponse(['llama-3.3-70b-versatile', 'mixtral-8x7b-32768'])
+        : listResponse([])
     ));
     const existing = [makeModel({ id: 'groq-llama-3.3-70b', providerId: 'groq' })];
 
@@ -95,12 +112,13 @@ describe('discoverProviderModels', () => {
   });
 
   it('never touches OpenRouter, which the registry merge already covers', async () => {
-    const fetchMock = vi.fn(async () => listResponse(['x']));
+    const fetchMock = vi.fn(async (_url: unknown) => listResponse(['x']));
     vi.stubGlobal('fetch', fetchMock);
 
     await discoverProviderModels({ openrouter: 'k' }, []);
 
-    expect(fetchMock).not.toHaveBeenCalled();
+    const urls = fetchMock.mock.calls.map((call) => String(call[0]));
+    expect(urls.some((url) => url.includes('openrouter'))).toBe(false);
   });
 
   it('ignores a provider whose list call fails, without failing the rest', async () => {

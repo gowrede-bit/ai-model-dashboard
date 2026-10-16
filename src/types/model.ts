@@ -78,7 +78,43 @@ export type ProviderId =
   | 'zhipu'
   | 'moonshot'
   | 'yi'
-  | 'ollama';
+  | 'ollama'
+  // ── Added 2026-10-15 from the provider survey. Every id here was curl-probed on that date:
+  // the model-list endpoint answered 200 (keyless), 401/403 (auth-gated) or 404 (ping-only).
+  // The three hosts that did not resolve at all (api.kluster.ai, api.01.ai, Meta's retired
+  // Llama API) are deliberately absent — a target that can never answer would occupy a probe
+  // slot in every sweep forever, which is the failure §4 of the survey documents.
+  | 'deepinfra'
+  | 'huggingface'
+  | 'novita'
+  | 'jina'
+  | 'modelscope'
+  | 'featherless'
+  | 'deepgram'
+  | 'sambanova'
+  | 'lmstudio'
+  | 'fireworks'
+  | 'cerebras'
+  | 'siliconflow'
+  | 'z_ai'
+  | 'volcengine_ark'
+  | 'tencent_hunyuan'
+  | 'baidu_qianfan'
+  | 'stability'
+  | 'stepfun'
+  | 'parasail'
+  | 'replicate'
+  | 'hyperbolic'
+  | 'baichuan'
+  | 'nebius'
+  | 'cloudflare'
+  | 'ibm'
+  | 'oracle_oci'
+  | 'google_vertex'
+  | 'voyage'
+  | 'elevenlabs'
+  | 'assemblyai'
+  | 'blackforestlabs';
 
 export type ModelCategory = 'coding' | 'reasoning' | 'chat' | 'vision' | 'embedding' | 'audio' | 'search';
 
@@ -354,8 +390,18 @@ export interface Provider {
   name: string;
   logo: string;
   website: string;
-  dashboardUrl: string;
-  apiKeyHelpUrl: string;
+  /**
+   * The provider's developer console.
+   *
+   * Optional because the survey could only substantiate a console URL for a handful of the
+   * providers it added: a `/models` probe returns a status code, not a link, and most vendors'
+   * consoles are not linked from the page that was read. Absent means **nobody found the console**,
+   * which is a different statement from "the provider has none" — the UI renders no link rather
+   * than a guessed one.
+   */
+  dashboardUrl?: string;
+  /** Where to obtain an API key. Absent for the same reason as `dashboardUrl`. */
+  apiKeyHelpUrl?: string;
   statusPageUrl?: string;
   officialPricingUrl?: string;
   /**
@@ -379,7 +425,15 @@ export interface Provider {
   description: string;
   overallStatus: HealthStatus;
   freeTierSummary: string;
-  creditCardRequired: boolean;
+  /**
+   * Whether signing up requires a payment method.
+   *
+   * Optional because most vendors state this only inside their sign-up flow, which no probe and
+   * few documentation pages reveal. `true` and `false` are both claims; absent means the claim was
+   * never substantiated, and the UI says so rather than defaulting to "no card needed" — the
+   * friendlier-sounding answer, and the one a default would silently pick.
+   */
+  creditCardRequired?: boolean;
   color: string;
   badgeBg: string;
 }

@@ -1119,12 +1119,16 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                   Pricing <ExternalLink size={11} />
                 </a>
               )}
-              <a href={provider.dashboardUrl} target="_blank" rel="noreferrer" className="mp-btn mp-btn--sm">
-                Console <ExternalLink size={11} />
-              </a>
-              <a href={provider.apiKeyHelpUrl} target="_blank" rel="noreferrer" className="mp-btn mp-btn--sm">
-                Get API key <ExternalLink size={11} />
-              </a>
+              {provider.dashboardUrl && (
+                <a href={provider.dashboardUrl} target="_blank" rel="noreferrer" className="mp-btn mp-btn--sm">
+                  Console <ExternalLink size={11} />
+                </a>
+              )}
+              {provider.apiKeyHelpUrl && (
+                <a href={provider.apiKeyHelpUrl} target="_blank" rel="noreferrer" className="mp-btn mp-btn--sm">
+                  Get API key <ExternalLink size={11} />
+                </a>
+              )}
             </div>
           </section>
         )}

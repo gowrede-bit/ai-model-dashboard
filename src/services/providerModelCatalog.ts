@@ -1,4 +1,4 @@
-import type { AIModel, ProviderId } from '../types/model';
+import type { AIModel, ModelCategory, ProviderId } from '../types/model';
 import { PROVIDERS } from '../data/providersData';
 import { STATIC_PROVIDER_MODEL_IDS } from '../data/providerModelIds';
 import { PROVIDER_MODELS_URLS, fetchProviderModelIds, normaliseModelId } from './modelIdResolver';
@@ -30,7 +30,12 @@ const PROVIDER_CHAT_URL: Partial<Record<ProviderId, string>> = {
   zhipu: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
   together: 'https://api.together.xyz/v1/chat/completions',
   google: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-  nvidia_nim: 'https://integrate.api.nvidia.com/v1/chat/completions'
+  nvidia_nim: 'https://integrate.api.nvidia.com/v1/chat/completions',
+  deepinfra: 'https://api.deepinfra.com/v1/openai/chat/completions',
+  huggingface: 'https://router.huggingface.co/v1/chat/completions',
+  novita: 'https://api.novita.ai/v3/openai/chat/completions',
+  jina: 'https://api.jina.ai/v1/embeddings',
+  modelscope: 'https://api-inference.modelscope.cn/v1/chat/completions',
 };
 
 /**
@@ -43,6 +48,33 @@ const PROVIDER_CHAT_URL: Partial<Record<ProviderId, string>> = {
  * `discoverStaticModels`.
  */
 const DISCOVERY_EXCLUDED: ProviderId[] = ['openrouter', 'nvidia_nim'];
+
+/**
+ * Providers whose model list answers **without a credential**.
+ *
+ * Discovery otherwise gates on holding a key, which is correct for the auth-gated tier: the key is
+ * what makes those lists readable. These five are a different case — the endpoint returns 200 to an
+ * anonymous caller, so requiring a key would leave models we can already see permanently
+ * undiscovered. Each was curl-probed on 2026-10-15 and each returns CORS headers a browser can
+ * read, which is why the fetch happens in the page rather than being baked.
+ *
+ * SambaNova is deliberately absent: its list is keyless but sends no CORS headers, so it travels
+ * the static path in `providerModelIds.ts` instead.
+ */
+const KEYLESS_PROVIDERS: ProviderId[] = ['deepinfra', 'huggingface', 'novita', 'jina', 'modelscope'];
+
+/**
+ * Category for providers whose listings are not chat models.
+ *
+ * `toDiscoveredModel` defaults to `chat`, which is right for a text endpoint and wrong for Jina —
+ * it serves embeddings and rerankers and no chat completions at all, so labelling its listings as
+ * chat would be a claim the endpoint contradicts. Providers absent here keep the default.
+ */
+const PROVIDER_DISCOVERY_CATEGORY: Partial<
+  Record<ProviderId, { category: ModelCategory; label: string }>
+> = {
+  jina: { category: 'embedding', label: 'Embedding model listed by the provider' }
+};
 
 /** Providers excluded from the *static* path too — OpenRouter is covered by the registry merge. */
 const STATIC_DISCOVERY_EXCLUDED: ProviderId[] = ['openrouter'];
@@ -137,8 +169,8 @@ function toDiscoveredModel(
     providerId,
     providerName: provider.name,
     providerBadgeColor: badgeColor,
-    category: 'chat',
-    categoryLabel: 'Listed by the provider',
+    category: PROVIDER_DISCOVERY_CATEGORY[providerId]?.category ?? 'chat',
+    categoryLabel: PROVIDER_DISCOVERY_CATEGORY[providerId]?.label ?? 'Listed by the provider',
     description: `Listed by ${provider.name}'s own /models endpoint. That endpoint publishes no description, context window or price for this model, so those are left unstated rather than filled in.`,
     // contextWindow is deliberately omitted — the provider does not publish one.
     freeTierType: 'Not published',
@@ -184,7 +216,7 @@ export async function discoverProviderModels(
     (providerId) =>
       !DISCOVERY_EXCLUDED.includes(providerId) &&
       PROVIDER_CHAT_URL[providerId] !== undefined &&
-      (apiKeys[providerId] ?? '').trim() !== ''
+      (KEYLESS_PROVIDERS.includes(providerId) || (apiKeys[providerId] ?? '').trim() !== '')
   );
 
   const settled = await Promise.allSettled(

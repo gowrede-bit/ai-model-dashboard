@@ -167,9 +167,29 @@ describe('the provider source table', () => {
     }
   });
 
-  it('gives every provider a pricing page', () => {
+  it('gives every provider a pricing page, or pins the ones where none was found', () => {
+    // The 2026-10-15 provider survey could not substantiate a pricing page for every provider it
+    // added: a `/models` probe returns a status code, not a link, and several vendors' pricing
+    // pages were never read. The absence is pinned here rather than papered over with a guessed
+    // URL — the same treatment the rate-limit test below gives its own gaps.
+    const noPricingPage = PROVIDERS.filter((provider) => !provider.officialPricingUrl)
+      .map((provider) => provider.id)
+      .sort();
+    expect(noPricingPage).toEqual([
+      'featherless',
+      'jina',
+      'lmstudio',
+      'modelscope',
+      'nebius',
+      'novita',
+      'parasail',
+      'sambanova'
+    ]);
+
     for (const provider of PROVIDERS) {
-      expect(provider.officialPricingUrl, provider.id).toMatch(/^https:\/\//);
+      if (provider.officialPricingUrl) {
+        expect(provider.officialPricingUrl, provider.id).toMatch(/^https:\/\//);
+      }
     }
   });
 
@@ -177,11 +197,45 @@ describe('the provider source table', () => {
     // Pinned deliberately. Each of these was searched on 2026-10-10 and no page was found:
     // Mistral's and NVIDIA's rate-limit URLs both 404, Zhipu's docs are JS-rendered, MiniMax's
     // page returns no document body, and Ollama has no provider-imposed limit by definition.
-    // If one of them publishes a page later, this test is where the change gets noticed.
+    // Extended 2026-10-15 with the 25 providers the survey added and could not substantiate a
+    // rate-limit page for — none of them was probed for one, and several (DeepInfra among them)
+    // publish no such page at all. If one of them publishes a page later, this test is where the
+    // change gets noticed.
     const noRateLimitsPage = PROVIDERS.filter((provider) => !provider.rateLimitsUrl)
       .map((provider) => provider.id)
       .sort();
-    expect(noRateLimitsPage).toEqual(['minimax', 'mistral', 'nvidia_nim', 'ollama', 'zhipu']);
+    expect(noRateLimitsPage).toEqual([
+      'assemblyai',
+      'baichuan',
+      'baidu_qianfan',
+      'blackforestlabs',
+      'cerebras',
+      'deepgram',
+      'deepinfra',
+      'featherless',
+      'huggingface',
+      'hyperbolic',
+      'ibm',
+      'jina',
+      'lmstudio',
+      'minimax',
+      'mistral',
+      'modelscope',
+      'nebius',
+      'novita',
+      'nvidia_nim',
+      'ollama',
+      'oracle_oci',
+      'parasail',
+      'sambanova',
+      'siliconflow',
+      'stepfun',
+      'tencent_hunyuan',
+      'volcengine_ark',
+      'voyage',
+      'z_ai',
+      'zhipu'
+    ]);
   });
 
   it('uses https for every rate-limit page', () => {

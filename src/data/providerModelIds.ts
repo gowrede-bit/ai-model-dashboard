@@ -101,5 +101,15 @@ export const STATIC_PROVIDER_MODEL_IDS: Partial<Record<ProviderId, string[]>> = 
     'z-ai/glm-5.3',
     'z-ai/glm-5.3-flash',
     'zyphra/zamba2-7b-instruct',
+  ],
+  // Keyless but CORS-blocked, so the browser can never read this list itself. Read from
+  // https://api.sambanova.ai/v1/models on 2026-10-15; ids only, nothing else is published.
+  sambanova: [
+    'DeepSeek-V3.1',
+    'DeepSeek-V3.2',
+    'Meta-Llama-3.3-70B-Instruct',
+    'MiniMax-M3',
+    'gemma-4-31B-it',
+    'gpt-oss-120b',
   ]
 };

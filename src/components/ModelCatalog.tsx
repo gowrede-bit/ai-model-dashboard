@@ -821,12 +821,16 @@ const ProviderHubBanner: React.FC<{ provider: typeof PROVIDERS[number] }> = ({ p
             Pricing <ExternalLink size={10} />
           </a>
         )}
-        <a href={provider.dashboardUrl} target="_blank" rel="noreferrer" className="mp-btn mp-btn--primary mp-btn--sm">
-          Console <ExternalLink size={10} />
-        </a>
-        <a href={provider.apiKeyHelpUrl} target="_blank" rel="noreferrer" className="mp-btn mp-btn--sm">
-          Get API key <ExternalLink size={10} />
-        </a>
+        {provider.dashboardUrl && (
+          <a href={provider.dashboardUrl} target="_blank" rel="noreferrer" className="mp-btn mp-btn--primary mp-btn--sm">
+            Console <ExternalLink size={10} />
+          </a>
+        )}
+        {provider.apiKeyHelpUrl && (
+          <a href={provider.apiKeyHelpUrl} target="_blank" rel="noreferrer" className="mp-btn mp-btn--sm">
+            Get API key <ExternalLink size={10} />
+          </a>
+        )}
       </div>
     </div>
     <div
@@ -844,8 +848,22 @@ const ProviderHubBanner: React.FC<{ provider: typeof PROVIDERS[number] }> = ({ p
       }}
     >
       <span><strong>Free tier:</strong> {provider.freeTierSummary}</span>
-      <span style={{ color: provider.creditCardRequired ? 'var(--status-down)' : 'var(--status-operational)', fontWeight: 600 }}>
-        {provider.creditCardRequired ? '💳 Card required' : '✨ No card needed'}
+      <span
+        style={{
+          color:
+            provider.creditCardRequired === undefined
+              ? 'var(--text-secondary)'
+              : provider.creditCardRequired
+                ? 'var(--status-down)'
+                : 'var(--status-operational)',
+          fontWeight: 600
+        }}
+      >
+        {provider.creditCardRequired === undefined
+          ? 'Card requirement not established'
+          : provider.creditCardRequired
+            ? '💳 Card required'
+            : '✨ No card needed'}
       </span>
     </div>
   </div>
