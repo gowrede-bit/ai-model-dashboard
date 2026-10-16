@@ -296,19 +296,24 @@ input, select, textarea {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
+  padding: 2px;
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   min-width: 0;
   flex-shrink: 1;
 }
+/* A fixed height rather than `min-height: 28px`. The item is the only thing in the bar whose
+   height came from padding + line-height + a floor, which is how the segment control ended up
+   at 36px while every control beside it was 26–29px. 24px inside a 2px-padded, 1px-bordered
+   container is exactly the bar's 30px control height. */
 .mp-segments__item {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-  padding: 5px var(--space-3);
+  height: 24px;
+  padding: 0 var(--space-3);
   font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-secondary);
@@ -318,7 +323,6 @@ input, select, textarea {
   cursor: pointer;
   transition: color var(--motion-fast), background var(--motion-fast);
   white-space: nowrap;
-  min-height: 28px;
 }
 .mp-segments__item:hover {
   color: var(--text-primary);
@@ -362,16 +366,25 @@ input, select, textarea {
 }
 
 /* Search bar in header.
-   `flex: 0 1 280px` rather than a fixed `width: 280px`: the search box is the most compressible
-   thing on the bar, so it is the one that should give — down to a floor of 148px, below which
-   the placeholder has no room to say anything. It used to be a fixed width, which is why the
-   overflow came out of the document instead of out of here. */
+   `flex: 1 1 260px` with a 420px ceiling, not the fixed `0 1 280px` it used to be. The search
+   was the only flexible-width thing on the bar and it was told never to grow, while `.mp-actions`
+   was pinned right with `margin-left: auto` — so every pixel of slack the bar had piled up
+   *between* the search box and the buttons. Measured: 94px of dead space at 1024, 279px at 1200,
+   213px at 1440. Growing the search into that slack removes the void, and the 420px ceiling stops
+   it becoming a 900px field on an ultrawide.
+
+   The `margin-left: auto` lives here now rather than on `.mp-actions`, so the bar's one gap sits
+   between the *sections* and the *tools* instead of inside the tool cluster. That is the
+   conventional toolbar reading — navigation on the left, search and actions grouped right — and
+   it is the difference between a gap that looks deliberate and one that looks like a mistake. */
 .mp-search {
   position: relative;
   display: flex;
   align-items: center;
-  flex: 0 1 280px;
+  flex: 1 1 260px;
   min-width: 148px;
+  max-width: 420px;
+  margin-left: auto;
 }
 .mp-search__icon {
   position: absolute;
@@ -382,7 +395,8 @@ input, select, textarea {
 }
 .mp-search__input {
   width: 100%;
-  padding: 6px var(--space-6) 6px 32px;
+  height: 30px;
+  padding: 0 var(--space-6) 0 32px;
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
@@ -411,12 +425,13 @@ input, select, textarea {
 }
 .mp-search__clear:hover { background: var(--bg-hover); color: var(--text-primary); }
 
-/* Right-side action cluster in header */
+/* Right-side action cluster in header.
+   No `margin-left: auto` here any more — the search box's own auto margin collects the slack,
+   which is what puts the gap before the search instead of between the search and these buttons. */
 .mp-actions {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  margin-left: auto;
 }
 
 /* The UTC clock. `tabular-nums` and `nowrap` because it was the one element on the bar that
@@ -431,20 +446,43 @@ input, select, textarea {
   .mp-header__clock { display: none; }
 }
 
-/* Below this the right-side action cluster collapses to icons. Without it, Measure / Probe /
-   API Keys stay as labelled buttons down to a 1280px viewport and the tab labels have to
-   truncate to "Cat...", "Fallb...", "Playgr..." — legible, but only just. The labels matter
-   more than the button text at that width: a tooltip covers the icon. */
-@media (max-width: 1440px) {
+/* One control height across the bar.
+
+   The bar carried four of them: the segment control was 36px (a 28px item floor plus the
+   container's 3px padding and 1px border), the search box 29px, the action buttons 26px, and the
+   readings pill ~20px. Four heights inside 56px reads as an accident, and it was one — each value
+   was set where it was needed and nothing compared them. 30px is the value `.mp-btn` already
+   defaults to, so the bar agrees with the rest of the app instead of inventing a fifth number.
+
+   Scoped to `.mp-header` deliberately: `.mp-btn--sm` is also the model card's footer action and
+   the modal's secondary button, where 26px is right and 30px would be wrong. */
+.mp-header .mp-btn--sm { min-height: 30px; padding: 0 10px; }
+.mp-header .mp-pill { height: 30px; padding: 0 10px; }
+
+/* Below this the right-side action cluster collapses to icons.
+
+   Was 1440px — and `max-width: 1440px` includes 1440, so the labels vanished exactly at the
+   width where they were still affordable, next to a 213px gap of dead space. The bar now grows
+   its search into that slack instead, so the labels and the search are competing for the same
+   pixels and the only question is where the trade lands.
+
+   Measured with the labels forced visible: at 1400px the sections still render essentially
+   untruncated (530px of 531px) with a 259px search. At 1366px the same layout squeezes the
+   sections to 508px and they begin to ellipsise. 1366 is the single most common laptop width,
+   and at 1366 the icon-only bar is the better one anyway — full section labels, a 407px search,
+   and three icons whose `title` and `aria-label` still carry the names. So the labels return at
+   1400px, not 1360px. */
+@media (max-width: 1399px) {
   .mp-header .mp-btn > span { display: none; }
 }
 
-/* Live status pill */
+/* Live status pill — the bar's 30px control height, so it lines up with the buttons beside it. */
 .mp-live {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  height: 30px;
+  padding: 0 12px;
   background: var(--status-operational-bg);
   border: 1px solid var(--status-operational-border);
   border-radius: var(--radius-pill);
@@ -2661,7 +2699,9 @@ input, select, textarea {
   .mp-segments::-webkit-scrollbar { display: none; }
   .mp-segments__item { flex: 0 0 auto; }
 
-  .mp-search { width: auto; flex: 1 1 100px; min-width: 0; }
+  /* The search takes the whole row here, so the desktop ceiling and the auto margin that
+     positions it on the wide bar are both released. */
+  .mp-search { width: auto; flex: 1 1 100px; min-width: 0; max-width: none; margin-left: 0; }
   .mp-actions { margin-left: auto; }
   /* Gutter, not a flat 16px: below 960px the window spans phone to tablet, and a fixed
      padding gives a 320px phone 16px of margin it cannot spare while giving an 820px
@@ -2818,17 +2858,19 @@ input, select, textarea {
    `repeat(3, …)` was written for. */
 
 /* ─── Header compaction ──────────────────────────────────────────────────
-   Measured: with the brand, four labelled section tabs, the search field and the
-   full action group all visible, the header's natural content width is ~1265px.
-   Any viewport narrower than that overflowed — the old 960px breakpoint was the
-   only place anything was dropped, so 961–1265px had a horizontal scrollbar.
+   The first thing shed when the bar runs out of room. The section labels are the single biggest
+   consumer of header width (~300px for five), and the icons still identify each section — the
+   label text is hidden with the sr-only pattern rather than `display: none` so the buttons keep
+   their accessible name, since the icons are decorative and carry none.
 
-   This is the first thing shed, because it is the single biggest consumer of
-   header width (~250px) and the icons still identify each section. The label text
-   is hidden with the sr-only pattern rather than `display: none` so the buttons
-   keep their accessible name — the tab icons are decorative and carry none.
+   Was 1260px; 1240px is where the labels stop fitting *cleanly*. The distinction matters: at
+   1200px the bar does still lay out with zero overflow, but only by squeezing the sections to
+   516px, and at that point a label ellipsises to "Playgro…" — a truncated word is worse than an
+   icon with a tooltip, which is the whole reason this breakpoint exists. Measured, the labels
+   need 535px (their width moves with the live down-count in the Fallbacks badge) plus a 260px
+   search, which is 1223px of bar before the brand, the actions and the padding are counted.
 */
-@media (max-width: 1260px) {
+@media (max-width: 1240px) {
   .mp-segments__item > span:not(.mp-segments__count) {
     position: absolute;
     width: 1px;
@@ -3230,7 +3272,14 @@ input, select, textarea {
    one entry per provider gateway.
 
    It is a readout, not a marketing panel: flat, one crisp edge, no gradient and no glow.
-   Every figure in it is observed; anything not yet observed is an em dash. */
+   Every figure in it is observed; anything not yet observed is an em dash.
+
+   The gateway strip is a grid of aligned columns, not a wrapped row of pills, and each gateway
+   that answered gets a bar proportional to its round trip. The bars share one linear scale —
+   the slowest reading in the current sweep — and the head names that scale. Linear rather than
+   logarithmic on purpose: latency spans three decades, so a log bar would be better looking,
+   but it would also draw a 200ms gateway and a 400ms one at nearly the same length, and a
+   panel whose whole claim is "the number is the number" cannot quietly halve a factor of two. */
 .mp-deck {
   background: var(--surface-panel);
   border: 1px solid var(--border-default);
@@ -3241,37 +3290,58 @@ input, select, textarea {
 
 .mp-deck__top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* The counter block is a definite 248px column, not `auto`. `auto` sized itself to the
+     *content* of a nested grid whose tracks were `auto-fit` — and `auto-fit` cannot resolve
+     against a width it is itself defining, so it collapsed to one track and stacked the four
+     counters into a 312px ladder. That ladder was 200px taller than the claim beside it, and
+     centring the two turned the difference into ~100px of dead space above and below the
+     headline. A definite width here breaks the circularity: the counters are 2×2 by
+     construction, and the top band is as tall as its taller column.
+     248px gives each of the four cells 122px after the 1px dividers and the outline — enough
+     for a four-digit reading at 27px without the number crowding its own label. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 248px);
   gap: var(--space-6);
-  align-items: center;
-  padding: var(--space-5) var(--space-5) var(--space-4);
+  align-items: start;
+  padding: var(--space-5);
 }
-/* Below this width the tiles stop fitting beside the claim and stack under it rather than
-   squeezing the headline into three lines. */
+/* Below this width the counters stop fitting beside the claim, so the panel becomes one column
+   and they run the full width. */
 @media (max-width: 1080px) {
   .mp-deck__top { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 }
 
 .mp-deck__claim { min-width: 0; }
 
+/* The live state, as a pill rather than a bare line of text. It is the one thing on the panel
+   that changes without a sweep, and it is drawn in the operational status colour — which is
+   exactly what that colour is for. Nothing else in the deck borrows it. */
 .mp-deck__eyebrow {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  padding: 3px var(--space-3);
+  border: 1px solid var(--status-neutral-border);
+  border-radius: var(--radius-pill);
+  background: var(--status-neutral-bg);
   font-family: var(--font-mono);
   font-size: var(--fs-mono-xs);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--text-secondary);
 }
+.mp-deck__eyebrow--live {
+  border-color: var(--status-operational-border);
+  background: var(--status-operational-bg);
+  color: var(--text-primary);
+}
 
 /* The only display size in the app. Everything else is 16px or smaller because the rest of the
    surface is a table; a table does not need a headline, but a first view does. */
 .mp-deck__headline {
-  margin-top: var(--space-2);
+  margin-top: var(--space-4);
   font-size: var(--fs-3xl);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   line-height: var(--lh-tight);
   color: var(--text-primary);
   text-wrap: balance;
@@ -3280,59 +3350,99 @@ input, select, textarea {
    continuously instead of dropping 28px → 22px in one step at 1440px. */
 
 .mp-deck__sub {
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
   font-size: var(--fs-md);
   color: var(--text-secondary);
   line-height: var(--lh-base);
-  max-width: 64ch;
+  max-width: 62ch;
 }
 
-/* Counters. Right-aligned so the digits of one tile line up with the next — these are read as
-   a column as much as individually. `dd` and `dl` carry a UA margin, so it is reset here. */
+/* Counters. One instrument, not four chips.
+
+   The 1px `gap` *is* the divider: the container carries the rule colour and the cells carry the
+   surface, so the container shows through every gap as an exact 1px hairline. That survives a
+   change of track count — 2×2 on a laptop, 4-across on a tablet, 2×2 again on a phone — with no
+   nth-child rules at all, which is what a `border-right`/`border-top` scheme would have needed
+   and would have got wrong at the first breakpoint. Four bordered boxes with an 8px gap read as
+   four detached cards; the same four cells divided by hairlines read as one readout, which is
+   what they are.
+
+   A fixed two-track count, not `auto-fit`: `repeat(2, …)` cannot collapse to one track and
+   stack. Label above value, the way a stat panel is read.
+   `dd` and `dl` carry a UA margin, so it is reset here. */
 .mp-deck__tiles {
   display: grid;
-  /* `auto-fit`, not a pinned `repeat(4, …)`: the four counters adapt to the space they
-     actually have instead of assuming a desktop. Pinned at four with a 76px floor, the
-     strip needed 328px of track plus 40px of deck padding plus the page gutter — 416px —
-     so every viewport below ~390px overflowed the document. `min(96px, 100%)` lets the
-     tracks wrap to 2-up on a phone and still fill the row on a wide screen, and the
-     `100%` guard means the floor can never exceed the container on its own. */
-  grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr));
-  gap: var(--space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
   margin: 0;
-}
-.mp-deck__tile {
-  background: var(--surface-inset);
+  background: var(--border-subtle);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: var(--space-3) clamp(8px, 0.5vw + 6px, 16px);
-  text-align: right;
-  white-space: nowrap;
-  /* A track can be narrower than its own label at the small end of the clamp; without
-     these the label pushes the tile back out past the deck's edge. */
+  overflow: hidden;
+}
+/* Once the panel is one column the counters own the full width, and a 2×2 of 500px tiles with
+   one small figure adrift in each is worse than the strip they replaced — so they become a row.
+   Track counts are pinned rather than `auto-fit`: four counters cannot divide evenly into three,
+   and `auto-fit` produced 3 + 1 with the fourth tile orphaned on a row of its own across a wide
+   band of widths. Two counts cover the whole range with no orphan: four across, then two.
+   These overrides must sit *after* the base rule above — same specificity, so source order
+   decides, and the first draft put them before and they silently never applied. */
+@media (max-width: 1080px) {
+  .mp-deck__tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* Below ~560px a quarter of the row is too narrow for the longest label ("Gateways"), so the
+   counters go back to 2×2 rather than truncating every label to an ellipsis. */
+@media (max-width: 560px) {
+  .mp-deck__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* A cell of the cluster. No border and no radius of its own any more — the container draws the
+   outline and the gaps draw the rules, so a cell that painted its own edge would double it.
+   Content is pinned to the TOP of the cell, not the bottom: `justify-content: flex-end` pushed
+   the label 12px down off the divider and left it 4px from the value, which read as two things
+   that happened to be near each other rather than as a label and its reading. */
+.mp-deck__tile {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-inset);
+  padding: var(--space-3);
+  /* A track can be narrower than its own label at the small end; without these the label
+     pushes the tile back out past the deck's edge. */
   min-width: 0;
   overflow: hidden;
 }
-.mp-deck__tile-value {
+.mp-deck__tile-label {
   margin: 0;
   font-family: var(--font-mono);
-  /* The one figure on the page meant to be read from across the room, so it is the one
-     figure that scales with the room: 20px on a phone, 28px on a large display. */
-  font-size: clamp(20px, 0.8vw + 13px, 28px);
-  font-weight: 600;
-  line-height: 1.1;
-  color: var(--text-primary);
-}
-.mp-deck__tile-label {
-  margin: var(--space-1) 0 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs-mono-xs);
+  font-size: var(--fs-mono-sm);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--text-tertiary);
+  /* `--text-secondary`, not `--text-tertiary`. These four labels are load-bearing — they are
+     what the number beneath them means — and tertiary grey on the inset surface measures
+     3.95:1, under the 4.5:1 that text this size needs. Secondary measures 7.5:1 and reads as a
+     label rather than as a smudge. The value still leads, by size. */
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-/* An unmeasured figure gets the em dash, never a zero and never a placeholder. */
-.mp-deck__tile-none { color: var(--text-muted); }
+.mp-deck__tile-value {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-mono);
+  /* The one figure on the page meant to be read from across the room, so it is the one
+     figure that scales with the room: 22px on a phone, 30px on a large display. */
+  font-size: clamp(22px, 0.9vw + 14px, 30px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+/* An unmeasured figure gets the em dash, never a zero and never a placeholder.
+   `--text-tertiary`, not `--text-muted`: muted is 2.43:1 on the inset surface, under even the
+   3:1 that large text needs, so the one mark whose entire job is to be *noticed* as absent was
+   the hardest thing on the panel to see. Tertiary is 3.95:1 and still reads as quieter than the
+   figures beside it. */
+.mp-deck__tile-none { color: var(--text-tertiary); }
 
 .mp-deck__strip {
   border-top: 1px solid var(--border-divider);
@@ -3343,44 +3453,112 @@ input, select, textarea {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-3);
   font-family: var(--font-mono);
   font-size: var(--fs-mono-xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-tertiary);
 }
-.mp-deck__strip-meta { color: var(--text-muted); letter-spacing: 0.04em; }
+.mp-deck__strip-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+/* The bars are relative to each other, so the scale they are relative to is stated rather than
+   left to be inferred. It is the first thing to drop when the row cannot hold both facts. */
+.mp-deck__strip-scale { color: var(--text-muted); }
+@media (max-width: 900px) {
+  .mp-deck__strip-scale { display: none; }
+}
 
+/* One gateway per row, as aligned columns rather than a wrapped row of pills.
+   Pills size to their own content, so 174ms and 3802ms drew the same shape, "DeepInfra" made
+   its own pill 19px wider than "HF", and no number ever lined up with the number above it. Here
+   every row is a track in one definite grid: the name occupies a fixed column so every bar
+   starts at the same x, the bar is a shared track so lengths are directly comparable, and the
+   round trip is right-aligned in its own column so the digits stack into a column. */
 .mp-deck__strip-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-1) var(--space-4);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 .mp-deck__gw {
-  display: inline-flex;
+  display: grid;
+  /* The name column and the round-trip column are both fixed, and that is the whole point:
+     each row is its own grid, so an `auto` column would be sized by that row's own content —
+     a four-digit reading left the bar 7px less track than a three-digit one, and a row reading
+     `—` left it 28px more. Bars drawn on different-length tracks cannot be compared, which is
+     the only thing the bar is for. Fixed columns make every bar the same length. 56px fits the
+     widest reading the sweep can produce (an 8s timeout retried once → `16000ms`). */
+  grid-template-columns: 6px minmax(0, 76px) minmax(24px, 1fr) 56px;
   align-items: center;
-  gap: 6px;
-  padding: 3px 9px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-pill);
+  gap: var(--space-2);
+  /* Negative margin plus matching padding: the hover target is wider than the row, but the
+     text stays on the strip head's left edge. */
+  margin-inline: -6px;
+  padding: 3px 6px;
+  border-radius: var(--radius-xs);
   font-family: var(--font-mono);
   font-size: var(--fs-mono-sm);
   line-height: 1.5;
   cursor: help;
-  transition: border-color var(--motion-fast);
+  transition: background var(--motion-fast);
 }
-.mp-deck__gw:hover { border-color: var(--border-strong); }
+.mp-deck__gw:hover { background: var(--bg-hover); }
 .mp-deck__gw-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   flex-shrink: 0;
 }
-.mp-deck__gw-name { color: var(--text-secondary); }
-.mp-deck__gw-rtt { color: var(--text-primary); }
+.mp-deck__gw-name {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The comparison bar.
+   The rail is the scale a fill is read against, and it exists **only on a row that has a
+   reading to place on it**. A gateway that did not answer draws nothing at all here — no rail,
+   no outline, no zero-length fill — because an empty rail beside a full one is a picture of a
+   measurement that was never taken, and an empty rail and a 0ms fill would be the same picture.
+   The element still occupies its column either way, so the name and the number keep their
+   alignment across every row.
+   The fill is a neutral, never a status colour: length means "slower", and painting it green
+   would call a 3.8s round trip healthy. Status stays on the dot, where it belongs. */
+.mp-deck__gw-meter {
+  position: relative;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.mp-deck__gw-meter--measured { background: var(--border-default); }
+.mp-deck__gw-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text-tertiary);
+}
+
+/* Right-aligned so the digits form a column, and the unit is dimmed so it does not compete with
+   the number it qualifies. */
+.mp-deck__gw-rtt {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.mp-deck__gw-num { font-weight: 500; }
+.mp-deck__gw-unit { font-size: var(--fs-mono-xs); color: var(--text-tertiary); }
+.mp-deck__gw-none { color: var(--text-muted); }
