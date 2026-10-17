@@ -3,9 +3,14 @@
 A client-side dashboard for tracking AI model and provider health, free-tier quotas, and
 drop-in fallback routing.
 
-There is no backend. Every figure is either read from a hand-written catalogue in `src/data/`
-or measured in the browser at runtime. That distinction matters, and the UI is built to keep
-it visible — see [Metric provenance](#metric-provenance).
+There is no backend for the figures. Every metric is either read from the hand-written
+catalogue in `src/data/` or measured in the browser at runtime, and the UI is built to keep that
+distinction visible — see [Metric provenance](#metric-provenance).
+
+There *is* an optional backend for **accounts**: a self-hosted service that signs readers in with
+an emailed code and keeps their measurements. It stores no metrics of its own and is not required
+for anything except following one reader's readings to another machine — see
+[Accounts](#accounts).
 
 ## Running it
 
@@ -15,6 +20,7 @@ npm run dev      # dev server with HMR, measurement service included
 npm run build    # tsc -b && vite build
 npm run preview  # serve the production build (no measurement service)
 npm run serve    # serve dist + the measurement service on one origin
+npm run serve:public   # same, but bound to the network — for a machine that IS the server
 npm start        # build, then serve
 npm run lint     # oxlint
 ```
@@ -52,15 +58,22 @@ src/
     inferenceProbe        Real per-model measurement using the user's own API key (browser path)
     localMeasureService   Client for the local measurement service; degrades to null when absent
   components/             UI. MetricValue renders a value with its provenance.
+  hooks/useAuth           Binds the shared account snapshot to React
   hooks/useFocusTrap      Modal focus containment and restore
   styles/tokens.css       Design tokens
 
 server/                   Local measurement service. Plain .mjs — no build step.
-  api.mjs                 HTTP surface: /api/health, /api/telemetry, /api/measure
+  api.mjs                 HTTP surface: /api/health, /api/keys, /api/telemetry, /api/measure
   gatewayProbe.mjs        Server-side gateway probing (no CORS, real status codes)
   inferenceMeasure.mjs    Server-side real streaming measurement + upstream id resolution
   providerKeys.mjs        Where keys come from: the request, then .env
-  index.mjs               Standalone server: dist + API on one origin
+  cloud/                  Optional account service — SQLite, no build step
+    index.mjs             Boots the DB, the mailer and the routes; takes the backups
+    store.mjs             Accounts, one-time codes, sessions, per-account state
+    routes.mjs            HTTP surface under /auth-api/*
+    mailer.mjs            Real email via SMTP, or printed to the terminal
+    index.d.mts           Types so vite.config.ts can import it
+  index.mjs               Standalone server: dist + /api + /auth-api on one origin
 ```
 
 State lives entirely in `App.tsx`. There is no router and no state library.
@@ -244,7 +257,8 @@ Nothing about the honesty contract changes: a failed request still reports `late
 | Route | What it does |
 |---|---|
 | `GET /api/health` | Reports whether the service is up, and the *names* of providers holding a key in the machine vault or in `.env` |
-| `GET /api/keys` | Returns the machine key vault, so a browser that has never seen the keys adopts them on load |
+| `GET /api/keys` | Returns the machine key vault, plus `exists` so a client can tell "never written" from "deliberately emptied" |
+| `GET /api/keys/revision` | A fingerprint of the vault, so an already-open page can notice a change without moving the keys |
 | `PUT /api/keys` | Replaces the vault with the key set the "API Keys & Config" panel just saved |
 | `POST /api/telemetry` | Sweeps every gateway server-side and returns real round trips and real status codes |
 | `POST /api/measure` | Runs a real streaming inference call and returns the sample |
@@ -265,8 +279,7 @@ Three sources, in priority order:
    on the same machine: the vault is the one key store all of them already share. `GET /api/keys`
    hands it back, so opening the app in a fresh browser shows the keys rather than an empty form.
    A key the panel saves is written here; a key the panel deletes is removed here. **Plaintext,
-   mode `0600`, gitignored.** A key the browser already had but the vault did not is pushed up on
-   boot, so nobody who entered keys before the vault existed loses them.
+   mode `0600`, gitignored.**
 3. **A `.env` file** next to `package.json` — see `.env.example`. Hand-configured and static, so
    it is the last resort rather than the first. Only the provider *names* that hold a key are sent
    to the page; the key never is.
@@ -282,20 +295,52 @@ reads the vault, which is the option for a machine you do not fully trust.
 `MODELPULSE_VAULT_DIR` moves the file, which is how the tests point it at a temporary directory
 instead of overwriting the developer's real keys.
 
+**Once it exists, the vault is the source of truth.** A browser seeds it only when it has never been
+written — the upgrade path for keys entered before the vault existed, and it runs exactly once.
+After that the vault wins, *including when it is empty*. That asymmetry is deliberate: merging every
+browser's copy back in looks generous, but it makes deleting a key impossible to finish. Remove a
+key in Chrome and Firefox — still holding its old copy, or opening tomorrow — pushes it straight
+back, and the user watches a key they deleted reappear. `GET /api/keys` reports `exists` precisely
+so the client can tell "never written" from "deliberately emptied"; without it, an empty vault looks
+like a fresh install and gets seeded from whatever a stale browser still remembers.
+
+**An open page updates itself.** `watchMachineKeys` covers two gaps, because one channel cannot:
+`storage` events cross tabs of the same browser for free, and `GET /api/keys/revision` is polled
+every 5s for *other* browsers, which share no event channel at all. Only the fingerprint crosses the
+wire on a poll; the key set is fetched when, and only when, it moved. Polling pauses while the page
+is hidden and checks immediately when it becomes visible again. Saving a key in one browser and
+switching to an already-open window therefore shows it with no reload — and deleting one removes it
+there too.
+
 ### Why this is not an open local API
 
 A local server that spends API credit on request is worth being careful with. Browsers let any
-page POST to `127.0.0.1` unless something stops it, so two things do:
+page POST to `127.0.0.1` unless something stops it, so three things do:
 
+- **A request addressed to anything but loopback is refused.** This is the guard that survives
+  deployment, and it was added after the other two turned out not to cover it. `Host` must be
+  `localhost`, `127.0.0.1` or `::1` — a browser cannot forge it, and a request to a published
+  hostname carries that hostname whatever a proxy forwards. Measured before the fix: the production
+  server answered `Host: my-modelpulse.example.com` with the whole vault, because a same-origin
+  `GET` sends no `Origin` at all and the guard below read that as "local".
 - **No CORS headers are ever sent.** A cross-origin `application/json` POST triggers a preflight,
   and without `Access-Control-Allow-Origin` the browser refuses to send the real request. This is
   also what keeps `GET /api/keys` private: another origin may *send* the request, but it cannot
   read the response, and `PUT` is preflighted and refused outright. Verified — a request carrying
   `Origin: https://evil.example.com` gets a `403` and a body containing no key.
 - **A non-local `Origin` is rejected outright**, which covers the simple-request cases a preflight
-  would not.
+  would not. It is checked *in addition to* the host guard, not instead of it: one asks where the
+  request was addressed, the other who sent it.
 
 The server also binds to `127.0.0.1` only, so it is not reachable from the network.
+
+**What publishing does.** The vault is a feature of *one machine*, and it stays that way. A deployed
+copy has no `.modelpulse-keys.json` (it is gitignored), and every `/api/*` route refuses a public
+`Host`, so `detectLocalService` reports the service absent and the app falls back to browser-only
+storage: each visitor pastes their own key, it lives in their own browser, and nobody sees anybody
+else's. Publishing with `server/` therefore does **not** give other users the shared-key feature —
+which is the correct outcome, since the alternative is serving one visitor's credentials to the
+next. A public deployment needs no keys of its own and should not have any.
 
 ### What it unlocks
 
@@ -304,6 +349,88 @@ The server also binds to `127.0.0.1` only, so it is not reachable from the netwo
 - **NVIDIA NIM becomes measurable.** It sends no `Access-Control-Allow-Origin` on either the
   preflight or the response, so a browser cannot read its reply whatever key you hold. That is a
   property of the endpoint, not of the key — and it does not apply to Node.
+
+## Accounts
+
+An optional self-hosted account service, so a reader's measurements survive the browser that
+produced them. Everything a reader measures costs API credit, and losing that history to a cleared
+cache is the one data loss this app is not willing to excuse.
+
+**One machine runs everything.** `npm run serve` already serves `dist/`, `/api/*` and
+`/auth-api/*` on a single origin — the account service is not a second process to manage, and the
+page needs no CORS exception to talk to it. Storage is SQLite in `server/data/modelpulse.db`, in
+WAL mode with `synchronous = FULL`, so a committed sign-up is on disk before the response goes out.
+Backups are taken every six hours and once more on `SIGINT`/`SIGTERM`, keeping the last 14.
+
+```bash
+npm run build && npm run serve:public   # HOST=0.0.0.0 — for the machine that IS the server
+```
+
+The measurement API is **not** widened by that: `hostIsLocal` in `server/api.mjs` still refuses
+every `/api/*` route whose `Host` is not loopback, so a remote visitor gets the app and the account
+service and nothing else. The key vault and the routes that spend credit stay on this machine.
+
+### Sign-in flow
+
+1. **Email** → a six-digit code is issued (10 minutes, one use, five wrong guesses, one code per
+   minute per address, six per hour per address).
+2. **Verify**. An existing account is signed in immediately. A new address returns a signup ticket,
+   because an account created without a password could never use the password form again.
+3. **Choose a password**, and the account exists.
+
+A **Password** tab signs a returning reader in with the password alone, and handles
+forgotten passwords through a reset code of the same shape.
+
+The dialog never states whether an address is registered: "wrong email or password" is the answer
+for both, and a new address is only revealed as new *after* the code proves the reader can read its
+mail.
+
+### Configuration
+
+`.env` is read at boot (Vite's `loadEnv` picks it up for the dev server; `loadDotEnv` does the same
+for `npm run serve`). See `.env.example` for the full list.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `PORT` | `4173` | Port the app and the account service share |
+| `HOST` | `127.0.0.1` | Bind address. `0.0.0.0` is what a machine that serves others needs |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` | — | Real email. Without these, codes are printed to the server terminal and appended to `server/data/outbox.log`, and the sign-in dialog says so instead of claiming an email was sent |
+| `SMTP_URL` | — | Alternative to the five above, for a provider that hands out one |
+| `AUTH_ALLOWED_ORIGINS` | — | Comma-separated extra origins that may call the account API. Only needed when the site and the account service are on different hostnames |
+| `AUTH_DB` | `server/data/modelpulse.db` | Database file |
+| `AUTH_DEV_ECHO` | `auto` | `auto` returns the code in the response **only** to a loopback caller with no mail configured, so the server's own machine can complete a sign-in with no setup. `1` always, `0` never |
+| `SITE_NAME` | `ModelPulse AI` | Name on the envelope |
+
+### Deploying on a separate hostname
+
+The token is a bearer token in `localStorage`, deliberately: a cookie would work on one origin but
+`SameSite=None; Secure` fails across a plain-HTTP service, and a session that silently never sends
+its credential is harder to debug than one that visibly works.
+
+Two conditions follow, and neither can be fixed in code:
+
+- **The service must be HTTPS.** An HTTPS site cannot call an HTTP endpoint — the browser blocks it
+  as mixed content. Put a TLS terminator in front of it (Caddy, nginx, a tunnel) and set
+  `AUTH_ALLOWED_ORIGINS` to the site's origin.
+- **The published host must be the same machine** or a proxy in front of it, because
+  `hostIsLocal` is what keeps the key vault local.
+
+With no account service running, the app is unchanged: the header shows a Sign in button, the
+dialog reports that the service cannot be reached, and measurements stay in the browser exactly as
+they do today.
+
+### What is stored
+
+| Kept on the account | Never stored |
+|---|---|
+| email, password hash (`scrypt`), display name | **API keys** — they stay in the browser vault |
+| one-time codes, sessions, synced documents | anything the app has not measured |
+| measurements, preferences, profile | |
+
+`user_kv` accepts exactly three keys — `profile`, `preferences`, `measurements` — as an allow-list,
+so no route exists for putting a provider key in the database. Passwords are hashed with `scrypt`,
+codes are stored salted-hashed and single-use, and sessions are opaque 32-byte tokens of which only
+the SHA-256 hash is written to disk.
 
 ## Measuring with your own keys
 
@@ -524,8 +651,8 @@ npm test         # single run
 npm run test:watch
 ```
 
-`vitest`, node environment — the suite covers pure logic and server-rendered output (640 tests
-across 43 files):
+`vitest`, node environment — the suite covers pure logic and server-rendered output (715 tests
+across 47 files):
 
 - `metricSelectors.test.ts` — the provenance contract. Most importantly that a reachability
   probe promotes latency to `live` but leaves TTFT and throughput `unavailable`, and that a
@@ -579,19 +706,48 @@ across 43 files):
   build from before the vault existed reports no machine keys instead of crashing the client.
 - `keyVault.test.ts` — the machine vault from the browser's side. An absent service answers `null`
   and an empty vault answers `{}`, because conflating the two would let a boot-time merge wipe keys
-  the user already had; a key only this browser held is pushed up; the vault wins a conflict;
-  nothing is written when the two already agree; and **session-only mode makes no request at all**.
+  the user already had; a never-written vault is seeded from this browser; **an existing vault is
+  adopted wholesale, so a key deleted in another browser stays deleted** rather than being pushed
+  back from a stale copy; nothing is written when the two already agree; and **session-only mode
+  makes no request at all**. The watcher is pinned separately: it adopts a key saved elsewhere with
+  no reload, drops one deleted elsewhere, stays silent when nothing changed, and neither polls while
+  the page is hidden nor in session mode.
 - `server/keyVault.test.mjs` — the file itself, against a real temporary directory: a missing vault
   reads as empty rather than throwing, a corrupt one does too, the write replaces rather than merges
   (a merge would resurrect a deleted key), it lands mode `0600` with no `.tmp` left behind, and a
-  payload of junk provider ids cannot turn the file into a dumping ground. Also the credential
-  order — request, then vault, then `.env`.
+  payload of junk provider ids cannot turn the file into a dumping ground. `vaultExists` keeps
+  "never written" and "deliberately emptied" apart — the distinction the delete depends on. Also the
+  credential order — request, then vault, then `.env`.
 - `server/api.test.mjs` — the routes, with a stubbed `fetch` and a vault in a temp directory: a key
   saved is visible to the next reader, a replaced set really drops the removed key, a non-object
   payload is refused, and a page we did not invite gets a `403` **whose body carries no key**.
+  Also the host guard, on **every** route: a request addressed to a public hostname is refused
+  (including the write, which is what would have let a stranger seed a deployed vault), the loopback
+  names are accepted, a missing `Host` is refused, and a foreign `Origin` is still refused on a
+  local host — the two guards are independent.
 - `ApiKeyManagerModal.test.tsx` — the panel's copy for each service state and stored mode, because
   that copy is the only thing telling a user their key is now a plaintext file on disk. Includes
   the retracted claim ("Zero-server storage") staying gone.
+- `server/cloud/store.test.mjs` — the account rules, against a real in-memory SQLite: a code is
+  single-use, a wrong guess is counted and burns the challenge after five, the resend cooldown
+  returns the seconds the UI should count down, an address is normalised before it can split an
+  account, an account cannot be created without a password, and **a wrong password and an unknown
+  address return the identical error** so sign-in is not an account-existence oracle. Sessions
+  expire, slide at most once a day, and are never stored in the clear. Per-account state keeps
+  accounts apart and refuses any key outside the allow-list.
+- `server/cloud/routes.test.mjs` — the same rules over real HTTP, plus what only the wire can show:
+  the signup ticket is single-use, an unauthenticated read of synced state is refused, an unlisted
+  origin gets no `Access-Control-Allow-Origin`, and **a same-origin `POST` carrying an `Origin`
+  header is accepted** — a browser sends `Origin` on every `POST`, so refusing those made the app
+  unable to talk to its own account service.
+- `userStateSync.test.ts` — measurement merge is a union, not a replace: pushing a merge back and
+  forth converges instead of duplicating, a browser that was offline for a week does not overwrite
+  the account with stale data, junk off the wire is dropped rather than displayed, and the
+  30-per-model cap holds after merging.
+- `AuthModal.test.tsx` — the OTP contract, with `fetch` stubbed so no mail is sent: a send happens
+  on the button, the verify call reuses **that** challenge and sends no new code, a wrong code
+  leaves the user signed out, the resend is disabled until the cooldown runs out, and the new-account
+  branch goes to a password step instead of silently creating a passwordless account.
 
 CI runs lint, test and build on every push to `main` and every pull request
 (`.github/workflows/ci.yml`).
