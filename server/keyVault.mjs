@@ -20,7 +20,7 @@
  * "Session only" mode — see `ApiKeyManagerModal` — which does not write here at all.
  */
 import { createHash } from 'node:crypto';
-import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -85,6 +85,24 @@ export function readVault(rootDir = defaultRoot()) {
   } catch {
     return {};
   }
+}
+
+/**
+ * Has the vault ever been written?
+ *
+ * `readVault` answers `{}` both for "no vault yet" and for "a vault somebody deliberately
+ * emptied", and the two need different treatment on the client:
+ *
+ *  - **Never written** → seed it from whatever the browser already holds. This is the upgrade path
+ *    for keys entered before the vault existed, and it runs exactly once.
+ *  - **Written, now empty** → the vault is the truth, and the emptiness is the user's decision.
+ *    Seeding it here would resurrect every key they just deleted.
+ *
+ * A single `existsSync` is what separates them. It is reported to the client rather than acted on
+ * here, because only the client knows what its own copy contains.
+ */
+export function vaultExists(rootDir = defaultRoot()) {
+  return existsSync(vaultPath(rootDir));
 }
 
 /**

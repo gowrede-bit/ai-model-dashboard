@@ -7,6 +7,7 @@ import {
   providersWithVaultKeys,
   readVault,
   sanitizeKeys,
+  vaultExists,
   vaultKeyFor,
   vaultPath,
   vaultRevision,
@@ -196,6 +197,37 @@ describe('vaultRevision', () => {
     // It is sent to every open page on a timer, so it must not be reversible by inspection.
     expect(vaultRevision(root)).not.toContain('gsk');
     expect(vaultRevision(root)).not.toContain('secret');
+  });
+});
+
+/**
+ * "Never written" vs. "deliberately emptied".
+ *
+ * `readVault` answers `{}` for both, and the client has to treat them in opposite ways: seed the
+ * first from the browser (the upgrade path), adopt the second as the truth (or a deleted key comes
+ * back). This flag is the only thing that separates them.
+ */
+describe('vaultExists', () => {
+  it('is false before anything has been written', () => {
+    expect(vaultExists(tempRoot())).toBe(false);
+  });
+
+  it('is true once the vault has been written', () => {
+    const root = tempRoot();
+    writeVault({ groq: 'gsk_abc' }, root);
+
+    expect(vaultExists(root)).toBe(true);
+  });
+
+  it('stays true after every key is deleted', () => {
+    const root = tempRoot();
+    writeVault({ groq: 'gsk_abc' }, root);
+    writeVault({}, root);
+
+    // The important case. An empty vault that exists is a decision; reporting it as "never
+    // written" would let the next browser seed it from its own stale copy and undo the delete.
+    expect(readVault(root)).toEqual({});
+    expect(vaultExists(root)).toBe(true);
   });
 });
 

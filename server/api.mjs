@@ -29,7 +29,13 @@
  */
 import { probeGateways } from './gatewayProbe.mjs';
 import { measureModel } from './inferenceMeasure.mjs';
-import { providersWithVaultKeys, readVault, vaultRevision, writeVault } from './keyVault.mjs';
+import {
+  providersWithVaultKeys,
+  readVault,
+  vaultExists,
+  vaultRevision,
+  writeVault
+} from './keyVault.mjs';
 import { providersWithEnvKeys, resolveKey } from './providerKeys.mjs';
 
 const SERVICE_NAME = 'modelpulse-local-measurement';
@@ -61,6 +67,41 @@ function originIsLocal(req) {
   }
 }
 
+/** The loopback names a request may be addressed to. */
+const LOOPBACK_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1']);
+
+/**
+ * Was this request *addressed to* this machine?
+ *
+ * `originIsLocal` answers a different question — "did a local page send this" — and it cannot
+ * answer this one, because **a same-origin GET carries no `Origin` header at all**. So on a
+ * published deployment, `curl https://the-site/api/keys` was indistinguishable from a request by
+ * the local app, and every `/api` route answered it. That was measured, not assumed: a production
+ * server handed back the whole vault to a request carrying `Host: my-modelpulse.example.com`.
+ *
+ * `Host` is the part that cannot be omitted. A request to a deployed hostname is addressed to that
+ * hostname, whatever a proxy forwards, and a browser cannot forge it. Requiring loopback here is
+ * what keeps this service a *machine* feature: published, every route refuses, `detectLocalService`
+ * reports the service absent, and the app falls back to browser-only storage — so each visitor uses
+ * their own keys in their own browser and nobody ever sees anybody else's.
+ *
+ * Deliberately checked on **every** route, not just the key ones. The measurement routes spend API
+ * credit and the vault hands out credentials; a service that is safe only in the routes someone
+ * remembered to guard is not safe.
+ */
+function hostIsLocal(req) {
+  const host = req.headers.host;
+  if (typeof host !== 'string' || host === '') return false;
+
+  try {
+    // Bracket-stripped, because `new URL` reports IPv6 hosts as `[::1]`.
+    const hostname = new URL(`http://${host}`).hostname.replace(/^\[|\]$/g, '');
+    return LOOPBACK_HOSTNAMES.has(hostname);
+  } catch {
+    return false;
+  }
+}
+
 async function readJsonBody(req) {
   const chunks = [];
   let size = 0;
@@ -85,6 +126,18 @@ async function readJsonBody(req) {
 export async function handleApiRequest(req, res) {
   const path = new URL(req.url ?? '/', 'http://127.0.0.1').pathname;
   if (!path.startsWith('/api/')) return false;
+
+  // Addressed to a public hostname: this is a published deployment, and none of this belongs on
+  // one. Checked first, because it is the one guard that does not depend on a header the caller
+  // can leave out. See `hostIsLocal`.
+  if (!hostIsLocal(req)) {
+    sendJson(res, 403, {
+      ok: false,
+      reason:
+        'This measurement service runs only on the machine it is installed on. A published copy of the app stores keys in each visitor\'s own browser instead.'
+    });
+    return true;
+  }
 
   if (!originIsLocal(req)) {
     sendJson(res, 403, { ok: false, reason: 'This service only accepts requests from the local app.' });
@@ -120,7 +173,9 @@ export async function handleApiRequest(req, res) {
    */
   if (path === '/api/keys' && req.method === 'GET') {
     const keys = readVault();
-    sendJson(res, 200, { ok: true, keys, providers: Object.keys(keys) });
+    // `exists` distinguishes "never written" from "deliberately emptied" — the client seeds the
+    // former from its own copy and treats the latter as the truth. See `vaultExists`.
+    sendJson(res, 200, { ok: true, keys, providers: Object.keys(keys), exists: vaultExists() });
     return true;
   }
 

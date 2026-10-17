@@ -128,11 +128,13 @@ describe('adoptVaultKeys', () => {
     expect(local._data[KEY_STORAGE_MODE_KEY]).toBe('machine');
   });
 
-  it('pushes keys this browser already had up to the vault', async () => {
+  it('seeds a never-written vault from keys this browser already had', async () => {
     freshBrowser({ [API_KEYS_STORAGE_KEY]: JSON.stringify({ openai: 'sk_from_browser' }) });
 
     const spy = vi.fn(async (_url: string, init?: RequestInit) =>
-      init?.method === 'PUT' ? jsonResponse({ ok: true }) : jsonResponse({ ok: true, keys: {} })
+      init?.method === 'PUT'
+        ? jsonResponse({ ok: true })
+        : jsonResponse({ ok: true, exists: false, keys: {} })
     );
     globalThis.fetch = spy as unknown as typeof fetch;
 
@@ -150,7 +152,7 @@ describe('adoptVaultKeys', () => {
   it('lets the vault win when both hold a key for the same provider', async () => {
     freshBrowser({ [API_KEYS_STORAGE_KEY]: JSON.stringify({ groq: 'gsk_stale' }) });
     globalThis.fetch = vi.fn(async () =>
-      jsonResponse({ ok: true, keys: { groq: 'gsk_fresh' } })
+      jsonResponse({ ok: true, exists: true, keys: { groq: 'gsk_fresh' } })
     ) as unknown as typeof fetch;
 
     await expect(adoptVaultKeys()).resolves.toEqual({ groq: 'gsk_fresh' });
@@ -160,7 +162,9 @@ describe('adoptVaultKeys', () => {
     freshBrowser({ [API_KEYS_STORAGE_KEY]: JSON.stringify({ groq: 'gsk_same' }) });
 
     const spy = vi.fn(async (_url: string, init?: RequestInit) =>
-      init?.method === 'PUT' ? jsonResponse({ ok: true }) : jsonResponse({ ok: true, keys: { groq: 'gsk_same' } })
+      init?.method === 'PUT'
+        ? jsonResponse({ ok: true })
+        : jsonResponse({ ok: true, exists: false, keys: { groq: 'gsk_same' } })
     );
     globalThis.fetch = spy as unknown as typeof fetch;
 
@@ -204,6 +208,55 @@ describe('adoptVaultKeys', () => {
     await expect(adoptVaultKeys()).resolves.toBeNull();
 
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  /**
+   * Deleting a key has to stick.
+   *
+   * The boot merge pushes keys only this browser held *up* into the vault, which is what makes the
+   * upgrade path work — and it is also how a deleted key comes back. Browser A removes a key, the
+   * vault loses it, and browser B, still holding its old copy, pushes it straight back. The user
+   * deletes a key and watches it reappear, which makes the delete look broken.
+   *
+   * The rule that fixes it: **a vault that exists is the truth.** Seeding from the browser happens
+   * exactly once, when the vault has never been written at all.
+   */
+  it('adopts a deletion made in another browser instead of resurrecting it', async () => {
+    freshBrowser({ [API_KEYS_STORAGE_KEY]: JSON.stringify({ groq: 'gsk_deleted_elsewhere' }) });
+
+    const spy = vi.fn(async (_url: string, init?: RequestInit) =>
+      init?.method === 'PUT'
+        ? jsonResponse({ ok: true })
+        : jsonResponse({ ok: true, exists: true, keys: { openai: 'sk_still_here' } })
+    );
+    globalThis.fetch = spy as unknown as typeof fetch;
+
+    await expect(adoptVaultKeys()).resolves.toEqual({ openai: 'sk_still_here' });
+
+    // Writing our stale copy back would make the delete impossible to complete — it would undo
+    // itself on every load of any browser that still held the key.
+    expect(spy.mock.calls.some(([, init]) => (init as RequestInit | undefined)?.method === 'PUT')).toBe(
+      false
+    );
+  });
+
+  it('seeds a vault that has never been written from the keys this browser already holds', async () => {
+    freshBrowser({ [API_KEYS_STORAGE_KEY]: JSON.stringify({ groq: 'gsk_first_run' }) });
+
+    const spy = vi.fn(async (_url: string, init?: RequestInit) =>
+      init?.method === 'PUT'
+        ? jsonResponse({ ok: true })
+        : jsonResponse({ ok: true, exists: false, keys: {} })
+    );
+    globalThis.fetch = spy as unknown as typeof fetch;
+
+    await expect(adoptVaultKeys()).resolves.toEqual({ groq: 'gsk_first_run' });
+
+    // The upgrade path: keys entered before the vault existed must not be lost on first run.
+    const put = spy.mock.calls.find(([, init]) => (init as RequestInit | undefined)?.method === 'PUT');
+    expect(JSON.parse(String((put![1] as RequestInit).body))).toEqual({
+      keys: { groq: 'gsk_first_run' }
+    });
   });
 });
 
@@ -256,7 +309,7 @@ describe('watchMachineKeys', () => {
         revision = `rev:${JSON.stringify(vault)}`;
         return jsonResponse({ ok: true });
       }
-      if (url === '/api/keys') return jsonResponse({ ok: true, keys: vault });
+      if (url === '/api/keys') return jsonResponse({ ok: true, keys: vault, exists: true });
       return jsonResponse({ ok: false }, 404);
     }) as unknown as typeof fetch;
   }
@@ -291,8 +344,7 @@ describe('watchMachineKeys', () => {
 
     // Adopting on the first reading is deliberate: a page opened while the service was down takes
     // its first reading *after* another browser may already have saved, and recording a baseline
-    // instead would leave it ignoring the change it just detected. It is safe because adoption
-    // merges rather than overwrites.
+    // instead would leave it ignoring the change it just detected.
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith({ groq: 'gsk_already_there' });
 
@@ -325,6 +377,33 @@ describe('watchMachineKeys', () => {
     expect(JSON.parse(String(local._data[API_KEYS_STORAGE_KEY]))).toEqual({
       groq: 'gsk_saved_elsewhere'
     });
+
+    stop();
+  });
+
+  it('drops a key another browser deleted, instead of keeping its own copy', async () => {
+    const { local } = freshBrowser({ [KEY_STORAGE_MODE_KEY]: 'machine' });
+    vault = { groq: 'gsk_a', openai: 'sk_b' };
+    revision = 'rev:two';
+    stubService();
+
+    const onChange = vi.fn();
+    const stop = watchMachineKeys(onChange);
+    await settle();
+    expect(JSON.parse(String(local._data[API_KEYS_STORAGE_KEY]))).toEqual({
+      groq: 'gsk_a',
+      openai: 'sk_b'
+    });
+
+    // Another browser removes one of them.
+    vault = { openai: 'sk_b' };
+    revision = 'rev:one';
+    await pollOnce();
+
+    // The delete has to land here too. Holding on to `groq` and pushing it back would undo the
+    // delete in the vault, which is the difference between a live update and a live argument.
+    expect(onChange).toHaveBeenLastCalledWith({ openai: 'sk_b' });
+    expect(JSON.parse(String(local._data[API_KEYS_STORAGE_KEY]))).toEqual({ openai: 'sk_b' });
 
     stop();
   });

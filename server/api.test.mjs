@@ -155,7 +155,14 @@ describe('/api/keys', () => {
     await handleApiRequest(fakeReq({ url: '/api/keys', method: 'GET' }), res);
 
     expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.chunks.join(''))).toEqual({ ok: true, keys: {}, providers: [] });
+    // `exists: false` is what tells the client to seed this vault from its own copy. Reporting it
+    // as an existing empty vault would make a first run silently discard the user's keys.
+    expect(JSON.parse(res.chunks.join(''))).toEqual({
+      ok: true,
+      keys: {},
+      providers: [],
+      exists: false
+    });
   });
 
   it('hands the saved keys back to the next browser', async () => {
@@ -185,6 +192,23 @@ describe('/api/keys', () => {
     const get = fakeRes();
     await handleApiRequest(fakeReq({ url: '/api/keys', method: 'GET' }), get);
     expect(JSON.parse(get.chunks.join('')).providers).toEqual(['groq']);
+  });
+
+  it('still reports the vault as existing after every key is removed', async () => {
+    await handleApiRequest(
+      fakeReq({ url: '/api/keys', method: 'PUT', body: { keys: { groq: 'gsk_abc' } } }),
+      fakeRes()
+    );
+    await handleApiRequest(fakeReq({ url: '/api/keys', method: 'PUT', body: { keys: {} } }), fakeRes());
+
+    const get = fakeRes();
+    await handleApiRequest(fakeReq({ url: '/api/keys', method: 'GET' }), get);
+
+    // "Empty" and "never written" must stay distinguishable, or the next browser to load seeds
+    // the vault from its own copy and the keys the user just deleted come straight back.
+    const body = JSON.parse(get.chunks.join(''));
+    expect(body.keys).toEqual({});
+    expect(body.exists).toBe(true);
   });
 
   it('rejects a keys payload that is not an object', async () => {
@@ -294,5 +318,110 @@ describe('GET /api/keys/revision', () => {
     // A fingerprint that drifted between two identical reads would make every open page re-adopt
     // on a timer, forever, for no reason.
     expect((await revision()).revision).toBe((await revision()).revision);
+  });
+});
+
+/**
+ * The local-only host guard.
+ *
+ * `originIsLocal` answers "did a local page send this", which is not the same as "is this a local
+ * request" — **a same-origin GET carries no `Origin` header at all**. Measured on the production
+ * server: a request carrying `Host: my-modelpulse.example.com` and no `Origin` was handed the whole
+ * vault. Publishing the app with `server/` would therefore have served one visitor's keys to the
+ * next.
+ *
+ * `Host` cannot be left out and a browser cannot forge it, so requiring loopback there is the guard
+ * that survives deployment. These cases pin it on **every** route, because a service that is only
+ * safe in the routes someone remembered to guard is not safe.
+ */
+describe('the local-only host guard', () => {
+  const savedDir = process.env.MODELPULSE_VAULT_DIR;
+  const dirs = [];
+
+  const ROUTES = [
+    ['GET', '/api/health'],
+    ['GET', '/api/keys'],
+    ['GET', '/api/keys/revision'],
+    ['PUT', '/api/keys'],
+    ['POST', '/api/telemetry'],
+    ['POST', '/api/measure']
+  ];
+
+  beforeEach(() => {
+    const dir = mkdtempSync(join(tmpdir(), 'modelpulse-api-host-'));
+    dirs.push(dir);
+    process.env.MODELPULSE_VAULT_DIR = dir;
+  });
+
+  afterEach(() => {
+    if (savedDir === undefined) delete process.env.MODELPULSE_VAULT_DIR;
+    else process.env.MODELPULSE_VAULT_DIR = savedDir;
+
+    while (dirs.length > 0) rmSync(dirs.pop(), { recursive: true, force: true });
+  });
+
+  it('refuses every route when the request is addressed to a public host', async () => {
+    for (const [method, url] of ROUTES) {
+      const res = fakeRes();
+      await handleApiRequest(
+        fakeReq({ url, method, headers: { host: 'my-modelpulse.example.com' }, body: {} }),
+        res
+      );
+
+      // Reported per route, so a failure names the route that leaked rather than just "403s differ".
+      expect({ method, url, status: res.statusCode }).toEqual({ method, url, status: 403 });
+    }
+  });
+
+  it('does not leak a key in the refusal', async () => {
+    await handleApiRequest(
+      fakeReq({ url: '/api/keys', method: 'PUT', body: { keys: { groq: 'gsk_must_not_leak' } } }),
+      fakeRes()
+    );
+
+    const res = fakeRes();
+    await handleApiRequest(
+      fakeReq({ url: '/api/keys', method: 'GET', headers: { host: 'my-modelpulse.example.com' } }),
+      res
+    );
+
+    expect(res.statusCode).toBe(403);
+    expect(res.chunks.join('')).not.toContain('gsk_must_not_leak');
+  });
+
+  it('accepts the loopback names the app is actually served on', async () => {
+    for (const host of ['localhost:5180', '127.0.0.1:5180', '[::1]:5180', 'localhost']) {
+      const res = fakeRes();
+      await handleApiRequest(fakeReq({ url: '/api/health', method: 'GET', headers: { host } }), res);
+
+      expect({ host, status: res.statusCode }).toEqual({ host, status: 200 });
+    }
+  });
+
+  it('refuses a request with no Host header at all', async () => {
+    // HTTP/1.0, or a hand-rolled client. Absent is not the same as local, so it is refused.
+    const res = fakeRes();
+    await handleApiRequest(
+      fakeReq({ url: '/api/health', method: 'GET', headers: { host: undefined } }),
+      res
+    );
+
+    expect(res.statusCode).toBe(403);
+  });
+
+  it('still refuses a foreign Origin, even on a local host', async () => {
+    // The two guards are independent: one asks where the request was addressed, the other who sent
+    // it. Neither replaces the other.
+    const res = fakeRes();
+    await handleApiRequest(
+      fakeReq({
+        url: '/api/keys',
+        method: 'GET',
+        headers: { host: 'localhost:5180', origin: 'https://evil.example' }
+      }),
+      res
+    );
+
+    expect(res.statusCode).toBe(403);
   });
 });

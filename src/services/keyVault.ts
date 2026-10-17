@@ -65,6 +65,35 @@ function sameKeys(a: UserApiKeys, b: UserApiKeys): boolean {
 }
 
 /**
+ * The vault and whether it has ever been written.
+ *
+ * `exists` is not decoration: `keys` is `{}` both for a vault nobody has touched and for one
+ * somebody deliberately emptied, and those two need opposite treatment on this side. See
+ * `adoptVaultKeys`.
+ */
+async function fetchVault(): Promise<{ keys: UserApiKeys; exists: boolean } | null> {
+  try {
+    const response = await fetch('/api/keys', { signal: AbortSignal.timeout(VAULT_TIMEOUT_MS) });
+    if (!response.ok) return null;
+
+    const json = (await response.json()) as { ok?: unknown; keys?: unknown; exists?: unknown };
+    if (json?.ok !== true) return null;
+
+    return {
+      keys: normaliseKeys(json.keys),
+      /**
+       * An older service does not send this field. Fall back to `false` — "seed it" — because
+       * dropping a key the user still has is worse than re-adding one they deleted, and a client
+       * this new against a service that old is not a combination that ships.
+       */
+      exists: json.exists === true
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Every key on this machine, or `null` when the vault could not be read.
  *
  * `null` and `{}` mean different things and the callers depend on the difference: `{}` is "the
@@ -72,17 +101,8 @@ function sameKeys(a: UserApiKeys, b: UserApiKeys): boolean {
  * service as an empty vault would let the boot-time merge wipe a browser's keys.
  */
 export async function loadVaultKeys(): Promise<UserApiKeys | null> {
-  try {
-    const response = await fetch('/api/keys', { signal: AbortSignal.timeout(VAULT_TIMEOUT_MS) });
-    if (!response.ok) return null;
-
-    const json = (await response.json()) as { ok?: unknown; keys?: unknown };
-    if (json?.ok !== true) return null;
-
-    return normaliseKeys(json.keys);
-  } catch {
-    return null;
-  }
+  const vault = await fetchVault();
+  return vault === null ? null : vault.keys;
 }
 
 /**
@@ -110,19 +130,23 @@ export async function saveVaultKeys(keys: UserApiKeys): Promise<boolean> {
 }
 
 /**
- * Pull the machine's keys into this browser, once, at boot.
+ * Bring this browser in line with the machine's keys, once, at boot.
  *
- * Called after the service is known to be running. The merge runs in both directions on purpose:
+ * The merge runs in both directions, but **only while the vault has never been written**:
  *
- *  - A key only in the vault is adopted, which is the feature — open the app in a browser that has
- *    never seen it and the keys are already there.
- *  - A key only in this browser is pushed up. That is the upgrade path: anyone who entered keys
- *    before the vault existed has them in `localStorage` and nowhere else, and silently ignoring
- *    them would look like the feature losing their keys.
+ *  - A vault that does not exist yet is seeded from whatever this browser holds. That is the
+ *    upgrade path — anyone who entered keys before the vault existed has them in `localStorage`
+ *    and nowhere else, and silently ignoring them would look like the feature losing their keys.
+ *  - A vault that exists is the truth, and this browser adopts it wholesale.
  *
- * Where both hold a key for the same provider the vault wins, because it is the shared copy and
- * the browser's may be stale. Nothing here runs in `session` mode — that mode's whole promise is
- * that nothing touches the disk, so adopting a file of keys into it would break the promise.
+ * The second rule is the one that is easy to get wrong, and it is worth stating why. Merging the
+ * browser's copy back in *every* time looks generous, but it makes deleting a key impossible to
+ * complete: browser A removes it, the vault loses it, and browser B — still holding its old copy,
+ * or opening tomorrow — pushes it straight back. The user deletes a key and watches it reappear.
+ * Seeding exactly once is what makes a delete stick.
+ *
+ * Nothing here runs in `session` mode — that mode's whole promise is that nothing touches the
+ * disk, so adopting a file of keys into it would break the promise.
  *
  * Returns the adopted set, or `null` when the service was absent or the mode opted out.
  */
@@ -132,14 +156,19 @@ export async function adoptVaultKeys(): Promise<UserApiKeys | null> {
   if (!hasStoredKeyStorageMode()) setKeyStorageMode('machine');
   if (getKeyStorageMode() !== 'machine') return null;
 
-  const vault = await loadVaultKeys();
+  const vault = await fetchVault();
   if (vault === null) return null;
 
-  const merged: UserApiKeys = { ...getUserApiKeys(), ...vault };
-  if (!sameKeys(merged, vault)) await saveVaultKeys(merged);
+  if (!vault.exists) {
+    const merged: UserApiKeys = { ...getUserApiKeys(), ...vault.keys };
+    if (!sameKeys(merged, vault.keys)) await saveVaultKeys(merged);
 
-  saveUserApiKeys(merged, 'machine');
-  return merged;
+    saveUserApiKeys(merged, 'machine');
+    return merged;
+  }
+
+  saveUserApiKeys(vault.keys, 'machine');
+  return vault.keys;
 }
 
 /**
