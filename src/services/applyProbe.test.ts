@@ -52,6 +52,20 @@ describe('applyProviderProbes', () => {
     expect(updated.metrics.statusVerified).toBe(true);
   });
 
+  it('does not revive a retired model just because the provider gateway answers', () => {
+    // A provider probe measures reachability of the gateway, not the lifecycle of one model.
+    // Anthropic retiring claude-3-5-sonnet left api.anthropic.com up, so a 200 was overwriting
+    // `deprecated` with `operational` and the card claimed a dead model was callable.
+    const models = [makeModel({ id: 'claude-3-5-sonnet', providerId: 'anthropic', status: 'deprecated' })];
+
+    const [updated] = applyProviderProbes(models, { anthropic: probe({ latencyMs: 595 }) }, AT);
+
+    expect(updated.status).toBe('deprecated');
+    // The probe still owns the measurements it actually made.
+    expect(updated.metrics.latencyMs).toBe(595);
+    expect(updated.metrics.probed).toBe(true);
+  });
+
   it('adds no sample when the probe completed no round trip', () => {
     // The regression guard for the fabricated-graph bug: a failed probe used to report its
     // time-to-failure as a latency, which landed on the chart as a fast-looking point.

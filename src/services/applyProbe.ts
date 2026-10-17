@@ -38,6 +38,21 @@ export function appendRttSample(history: RttSample[], sample: RttSample): RttSam
 }
 
 /**
+ * Whether a **provider-level** observation may replace a model's own status.
+ *
+ * It may not, once the publisher has retired the model. Both instruments that write a status here
+ * — a gateway probe and an official status feed — observe the *provider*, and a provider being up
+ * says nothing about whether one of its models is still served. Anthropic's status page reported
+ * `operational` while `claude-3-5-sonnet` had been retired for a year, and the app repeated it:
+ * a dead model rendered as callable, with a retirement message underneath contradicting the pill.
+ *
+ * `deprecated` is a lifecycle verdict from the publisher. Only the publisher can lift it.
+ */
+export function mayAdoptProviderStatus(model: AIModel): boolean {
+  return model.status !== 'deprecated';
+}
+
+/**
  * Fold a batch of provider probe results into the models belonging to those providers.
  *
  * The important rule is that **a failed probe adds no sample**: `latencyMs` is null when no round
@@ -67,7 +82,10 @@ export function applyProviderProbes(
 
     return {
       ...model,
-      status: probed.status,
+      // A reachability probe answers "is the provider's gateway up", not "is this model still
+      // served" — see `mayAdoptProviderStatus`. The probe still owns `latencyMs`,
+      // `lastHttpCode` and `statusVerified` for that model; it does not own its lifecycle.
+      status: mayAdoptProviderStatus(model) ? probed.status : model.status,
       metrics: {
         ...model.metrics,
         latencyMs: probed.latencyMs,

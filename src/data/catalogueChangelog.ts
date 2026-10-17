@@ -14,20 +14,132 @@ import type { CatalogueLedger } from '../types/catalogue';
 
 export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   "scope": "hand-curated catalogue (src/data/modelsData.ts) — registry-sourced models are not tracked",
-  "generatedAt": "2026-10-11T13:08:24.974Z",
-  "sourceFileMtime": "2026-10-10T07:36:11.827Z",
+  "generatedAt": "2026-10-17T04:30:45.582Z",
+  "sourceFileMtime": "2026-10-17T04:30:08.553Z",
   "counts": {
-    "entries": 45,
-    "added": 35,
+    "entries": 59,
+    "added": 49,
     "removed": 6,
-    "net": 29,
+    "net": 43,
     "byKind": {
+      "added": 49,
       "removed": 6,
-      "added": 35,
       "spec-changed": 4
     }
   },
   "entries": [
+    {
+      "at": "2026-10-17T04:30:08.553Z",
+      "kind": "added",
+      "modelId": "claude-fable-5",
+      "name": "Anthropic: Claude Fable 5",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-17T04:30:08.553Z",
+      "kind": "added",
+      "modelId": "claude-fable-5-1",
+      "name": "Anthropic: Claude Fable 5.1",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-17T04:30:08.553Z",
+      "kind": "added",
+      "modelId": "claude-haiku-4-5",
+      "name": "Anthropic: Claude Haiku 4.5",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-17T04:30:08.553Z",
+      "kind": "added",
+      "modelId": "claude-haiku-5-5",
+      "name": "Anthropic: Claude Haiku 5.5",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-17T04:30:08.553Z",
+      "kind": "added",
+      "modelId": "claude-opus-4-5",
+      "name": "Anthropic: Claude Opus 4.5",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-17T04:30:08.553Z",
+      "kind": "added",
+      "modelId": "claude-opus-4-6",
+      "name": "Anthropic: Claude Opus 4.6",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-17T04:30:08.553Z",
+      "kind": "added",
+      "modelId": "claude-opus-4-7",
+      "name": "Anthropic: Claude Opus 4.7",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-17T04:30:08.553Z",
+      "kind": "added",
+      "modelId": "claude-opus-4-8",
+      "name": "Anthropic: Claude Opus 4.8",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-17T04:30:08.553Z",
+      "kind": "added",
+      "modelId": "claude-opus-5",
+      "name": "Anthropic: Claude Opus 5",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-17T04:30:08.553Z",
+      "kind": "added",
+      "modelId": "claude-opus-5-5",
+      "name": "Anthropic: Claude Opus 5.5",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-17T04:30:08.553Z",
+      "kind": "added",
+      "modelId": "claude-sonnet-4-5",
+      "name": "Anthropic: Claude Sonnet 4.5",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-17T04:30:08.553Z",
+      "kind": "added",
+      "modelId": "claude-sonnet-4-6",
+      "name": "Anthropic: Claude Sonnet 4.6",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-17T04:30:08.553Z",
+      "kind": "added",
+      "modelId": "claude-sonnet-5",
+      "name": "Anthropic: Claude Sonnet 5",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-10-17T04:30:08.553Z",
+      "kind": "added",
+      "modelId": "claude-sonnet-5-5",
+      "name": "Anthropic: Claude Sonnet 5.5",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
     {
       "at": "2026-10-10T17:08:56+05:30",
       "kind": "removed",

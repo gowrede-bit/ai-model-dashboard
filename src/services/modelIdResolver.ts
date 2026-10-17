@@ -39,11 +39,34 @@ export const PROVIDER_MODELS_URLS: Partial<Record<ProviderId, string>> = {
   // to a bad key, i.e. it exists and is auth-gated — which is why Google discovery yielded nothing
   // even for a user holding a valid key.
   google: 'https://generativelanguage.googleapis.com/v1beta/models',
+  // Anthropic's Models API. Answers `{ data: [{ id, display_name, max_input_tokens, max_tokens,
+  // line }] }`, which the shared `{ data: [{ id }] }` parser already reads. Two headers are
+  // mandatory and neither is `Authorization`: `anthropic-version` (a request without it is a
+  // 400 — verified by curl 2026-10-17) and `x-api-key`. Verified against the vault key: 200 with
+  // both, and `access-control-allow-origin: *` when the browser-access header is also sent.
+  anthropic: 'https://api.anthropic.com/v1/models',
   deepinfra: 'https://api.deepinfra.com/v1/openai/models',
   huggingface: 'https://router.huggingface.co/v1/models',
   novita: 'https://api.novita.ai/v3/openai/models',
   jina: 'https://api.jina.ai/v1/models',
   modelscope: 'https://api-inference.modelscope.cn/v1/models',
+  // Providers whose `/models` route is confirmed to exist but is auth-gated: each answered 401 to
+  // an anonymous curl (not 404), so the path is real and discovery will populate the moment a key
+  // for it lands in the vault. Verified by curl, 2026-10-17. They stay at zero models until then —
+  // which is the honest state, and better than having no path at all.
+  fireworks: 'https://api.fireworks.ai/inference/v1/models',
+  siliconflow: 'https://api.siliconflow.cn/v1/models',
+  hyperbolic: 'https://api.hyperbolic.xyz/v1/models',
+  nebius: 'https://api.studio.nebius.com/v1/models',
+  stepfun: 'https://api.stepfun.com/v1/models',
+  z_ai: 'https://open.bigmodel.cn/api/paas/v4/models',
+  volcengine_ark: 'https://ark.cn-beijing.volces.com/api/v3/models',
+  tencent_hunyuan: 'https://api.hunyuan.cloud.tencent.com/v1/models',
+  stability: 'https://api.stability.ai/v1/models',
+  baichuan: 'https://api.baichuan-ai.com/v1/models',
+  oracle_oci:
+    'https://inference.generativeai.us-chicago-1.oci.oraclecloud.com/20231130/models',
+  replicate: 'https://api.replicate.com/v1/models'
 };
 
 /**
@@ -55,7 +78,23 @@ export const PROVIDER_MODELS_URLS: Partial<Record<ProviderId, string>> = {
  * the header was read. Verified by curl, 2026-10-15. Providers absent here use Bearer.
  */
 const API_KEY_HEADER: Partial<Record<ProviderId, string>> = {
-  google: 'x-goog-api-key'
+  google: 'x-goog-api-key',
+  anthropic: 'x-api-key'
+};
+
+/**
+ * Headers a provider requires in addition to its credential.
+ *
+ * Anthropic needs two: `anthropic-version` on every request (omitting it is a 400, not a
+ * default), and `anthropic-dangerous-direct-browser-access`, which is what makes the API return
+ * CORS headers to a page rather than only to a server. Both are static, so they belong here
+ * rather than in a call site.
+ */
+const EXTRA_HEADERS: Partial<Record<ProviderId, Record<string, string>>> = {
+  anthropic: {
+    'anthropic-version': '2023-06-01',
+    'anthropic-dangerous-direct-browser-access': 'true'
+  }
 };
 
 /**
@@ -115,11 +154,14 @@ export async function fetchProviderModelIds(
     // It expects `x-goog-api-key`, which returns `400 API key not valid` for a bad key — i.e. the
     // header was read. Verified by curl, 2026-10-15.
     const headerName = API_KEY_HEADER[providerId];
-    const headers: Record<string, string> = !apiKey
-      ? {}
-      : headerName
-        ? { [headerName]: apiKey }
-        : { Authorization: `Bearer ${apiKey}` };
+    const headers: Record<string, string> = {
+      ...(EXTRA_HEADERS[providerId] ?? {}),
+      ...(!apiKey
+        ? {}
+        : headerName
+          ? { [headerName]: apiKey }
+          : { Authorization: `Bearer ${apiKey}` })
+    };
 
     const response = await fetch(url, { headers, signal: AbortSignal.timeout(8000) });
     if (!response.ok) return null;

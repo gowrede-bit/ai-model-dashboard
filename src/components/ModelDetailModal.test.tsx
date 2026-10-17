@@ -269,7 +269,9 @@ describe('ModelDetailModal — sources on the figures', () => {
     )!;
     const html = renderWith(family, [family]);
 
-    expect(html).toContain('https://docs.anthropic.com/en/api/rate-limits');
+    // Anthropic moved its docs to docs.claude.com; the old docs.anthropic.com path still 301s
+    // there, but the provider record now carries the canonical host (curl, 2026-10-17: both 200).
+    expect(html).toContain('https://docs.claude.com/en/api/rate-limits');
   });
 
   it('leaves an unsourced figure with no link rather than a placeholder', () => {

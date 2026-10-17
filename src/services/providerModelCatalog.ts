@@ -36,6 +36,37 @@ const PROVIDER_CHAT_URL: Partial<Record<ProviderId, string>> = {
   novita: 'https://api.novita.ai/v3/openai/chat/completions',
   jina: 'https://api.jina.ai/v1/embeddings',
   modelscope: 'https://api-inference.modelscope.cn/v1/chat/completions',
+  // Anthropic's Messages API, not an OpenAI-compatible surface: different path, different body,
+  // and `apiFormat` below is what keeps a discovered card honest about which one it speaks.
+  anthropic: 'https://api.anthropic.com/v1/messages',
+  // SambaNova's `/models` answers 200 with no credential but sends no CORS headers, so its ids
+  // travel the static path in `providerModelIds.ts` (verified against the live list on 2026-10-15,
+  // all 6 ids matching). Without this entry `discoverStaticModels` skipped the provider entirely —
+  // it gates on `PROVIDER_CHAT_URL[providerId]` — so six listed models were invisible.
+  sambanova: 'https://api.sambanova.ai/v1/chat/completions',
+  // Auth-gated today, path verified by curl 2026-10-17: a POST to each of these returned 401, not
+  // 404, so the route exists and discovery fills in as soon as a key is in the vault. Fireworks,
+  // Hyperbolic, Stability, Oracle OCI and Replicate are deliberately absent — their `/models` route
+  // is verified but their chat surface is not OpenAI-compatible (or 404'd), and a discovered card
+  // claiming an endpoint it cannot use is worse than no card.
+  siliconflow: 'https://api.siliconflow.cn/v1/chat/completions',
+  nebius: 'https://api.studio.nebius.com/v1/chat/completions',
+  stepfun: 'https://api.stepfun.com/v1/chat/completions',
+  z_ai: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
+  volcengine_ark: 'https://ark.cn-beijing.volces.com/api/v3/chat/completions',
+  tencent_hunyuan: 'https://api.hunyuan.cloud.tencent.com/v1/chat/completions',
+  baichuan: 'https://api.baichuan-ai.com/v1/chat/completions'
+};
+
+/**
+ * The wire format each provider's endpoint speaks.
+ *
+ * Absent means OpenAI-compatible, which is true of everything else here. Anthropic is the one
+ * exception: a card that claimed `apiFormat: 'openai'` would send an OpenAI-shaped body to
+ * `/v1/messages` and fail with a 400 that looks like a bad key.
+ */
+const PROVIDER_API_FORMAT: Partial<Record<ProviderId, 'openai' | 'anthropic'>> = {
+  anthropic: 'anthropic'
 };
 
 /**
@@ -191,7 +222,7 @@ function toDiscoveredModel(
     endpointUrl,
     // The whole point: the id comes straight from the provider, so nothing has to be resolved.
     upstreamModelId: upstreamId,
-    apiFormat: 'openai',
+    apiFormat: PROVIDER_API_FORMAT[providerId] ?? 'openai',
     tags: [provider.name, 'Discovered'],
     openCodeCompatible: true,
     requiresCreditCard: false
@@ -227,13 +258,26 @@ export async function discoverProviderModels(
   );
 
   const discovered: AIModel[] = [];
-  const seen = new Set<string>();
+  // Deduped **per provider**, not globally. Within one provider's list the same upstream id twice
+  // is a genuine duplicate and must be dropped. Across providers it is the opposite: the same
+  // upstream id means *the same model served by two different gateways*, which is exactly what the
+  // family view exists to show.
+  //
+  // A global `seen` set quietly deleted the second provider instead. HuggingFace and DeepInfra both
+  // publish `qwen/qwen3.8-27b`; whichever list was read first kept it and the other lost a model it
+  // really serves — and which one won depended on key insertion order, so adding a Groq key moved
+  // two models off DeepInfra's and HuggingFace's chips. `groupModelsIntoFamilies` merges the two
+  // listings into one card and `computeCatalogCounts` credits each provider once, so per-provider
+  // dedupe loses no card and stops the counts depending on iteration order.
+  const seenByProvider = new Map<ProviderId, Set<string>>();
 
   for (const outcome of settled) {
     if (outcome.status !== 'fulfilled') continue;
     const { providerId, ids } = outcome.value;
     const badgeColor =
       existingModels.find((m) => m.providerId === providerId)?.providerBadgeColor ?? '#64748b';
+    const seen = seenByProvider.get(providerId) ?? new Set<string>();
+    seenByProvider.set(providerId, seen);
 
     for (const upstreamId of ids) {
       const normalised = normaliseModelId(upstreamId);
@@ -262,7 +306,8 @@ export function discoverStaticModels(existingModels: AIModel[]): AIModel[] {
   const coveredByProvider = coveredUpstreamIdsByProvider(existingModels);
 
   const discovered: AIModel[] = [];
-  const seen = new Set<string>();
+  // Per provider, for the same reason as the network path above.
+  const seenByProvider = new Map<ProviderId, Set<string>>();
 
   for (const [rawProviderId, ids] of Object.entries(STATIC_PROVIDER_MODEL_IDS)) {
     const providerId = rawProviderId as ProviderId;
@@ -271,6 +316,8 @@ export function discoverStaticModels(existingModels: AIModel[]): AIModel[] {
 
     const badgeColor =
       existingModels.find((m) => m.providerId === providerId)?.providerBadgeColor ?? '#64748b';
+    const seen = seenByProvider.get(providerId) ?? new Set<string>();
+    seenByProvider.set(providerId, seen);
 
     for (const upstreamId of ids ?? []) {
       const normalised = normaliseModelId(upstreamId);

@@ -210,31 +210,35 @@ export const ModelCard: React.FC<ModelCardProps> = ({
             inconsistent card heights are worse than a truncated label. The full string is the
             tooltip, and the drawer spells it out.
 
-            Rendered as inline flow rather than as a flex row. `text-overflow: ellipsis` applies
-            to the inline content of a block container; a flex row blockifies its children, so
-            each one clipped independently and a long category label was cut mid-word with the
-            separators and the following spans pushed around it. Inline flow gives one clean
-            ellipsis at the end. */}
+            The line is a flex row with exactly one truncating child — the label span — and the
+            OpenCode chip pinned at the end with `flex: 0 0 auto`. So when the card is narrow
+            the ellipsis eats the LABEL and the chip stays whole; before this it was one inline
+            flow and the ellipsis landed inside the badge, cutting it mid-icon (measured: 20 of
+            the top 24 cards at 1280px, by up to 95px). */}
         <div
           className="mp-model-card__subtitle"
           title={[family.categoryLabel, family.parameterSize, offer.openCodeCompatible ? 'OpenCode Ready' : null]
             .filter(Boolean)
             .join(' · ')}
         >
-          {family.categoryLabel}
-          {family.parameterSize && (
-            <>
-              {' · '}
-              <span style={{ color: 'var(--text-secondary)' }}>{family.parameterSize}</span>
-            </>
-          )}
+          <span className="mp-model-card__subtitle-text">
+            {family.categoryLabel}
+            {family.parameterSize && (
+              <>
+                {' · '}
+                <span style={{ color: 'var(--text-secondary)' }}>{family.parameterSize}</span>
+              </>
+            )}
+          </span>
           {offer.openCodeCompatible && (
-            <>
-              {' · '}
-              <span style={{ color: 'var(--accent-blue)', display: 'inline-flex', alignItems: 'center', gap: 4, verticalAlign: '-2px' }}>
-                <Terminal size={11} /> OpenCode Ready
+            <span className="mp-model-card__subtitle-chip">
+              {/* The separator travels with the chip, so it can never orphan onto its own
+                  line the way it did when the whole value wrapped. */}
+              <span className="mp-model-card__subtitle-sep" aria-hidden="true">
+                ·
               </span>
-            </>
+              <Terminal size={11} /> OpenCode Ready
+            </span>
           )}
         </div>
       </div>

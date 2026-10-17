@@ -1,7 +1,54 @@
 import type { AIModel } from '../types/model';
 
+/**
+ * The two Anthropic pages the Claude entries cite, declared once.
+ *
+ * These are facts about Anthropic, not about any one model, so repeating the same URL on fourteen
+ * entries would create fourteen places for it to drift — the same reasoning that keeps a pricing
+ * URL on the `Provider` and copies it onto models in `attachProviderSources`.
+ *
+ * `ANTHROPIC_MODELS_API` is the endpoint itself: it is where `max_input_tokens` was read for each
+ * model, and a reader with a key can re-run it.
+ */
+const ANTHROPIC_MODELS_API = {
+  url: 'https://api.anthropic.com/v1/models',
+  authority: 'vendor' as const,
+  title: 'Anthropic Models API — max_input_tokens',
+  readAt: '2026-10-17'
+};
+
+const ANTHROPIC_RATE_LIMITS = {
+  url: 'https://docs.claude.com/en/api/rate-limits',
+  authority: 'vendor' as const,
+  title: 'Anthropic — rate limits',
+  readAt: '2026-10-17'
+};
+
 export const MODELS_DATA: AIModel[] = [
   // ==================== ANTHROPIC ====================
+  //
+  // The two Claude 3.5 entries are kept, not deleted, and marked `deprecated` because Anthropic
+  // has **retired** them: `claude-3-5-sonnet-20241022` on 2025-10-28 and
+  // `claude-3-5-haiku-20241022` on 2026-02-19, after which the API rejects requests. A catalogue
+  // that silently drops them cannot explain why an integration broke, so the row stays and the
+  // status says what happened. Source: docs.claude.com/en/docs/about-claude/model-deprecations.
+  //
+  // Everything below them is the line Anthropic actually serves today, read on 2026-10-17 from
+  // two publisher sources:
+  //
+  //   - `https://api.anthropic.com/v1/models` — the authoritative callable list (14 ids), and the
+  //     source of `contextWindow` and `maxOutputTokens` per model. Verified with the vault key:
+  //     200 with `anthropic-version` + `x-api-key`, 400 without the version header.
+  //   - `https://docs.claude.com/en/docs/about-claude/pricing` — per-token prices, which is why
+  //     `priceSource` is `'publisher'` here and not a gateway pass-through.
+  //
+  // Ids are the family label (`claude-opus-4-5`) with the dated snapshot in `upstreamModelId`
+  // (`claude-opus-4-5-20251101`), because that is what makes `canonicalModelKey` fold a curated
+  // entry into the same family as the OpenRouter listing of the same model — one card, two offers.
+  //
+  // Claude Mythos 5.1 and 5 are `Active` in Anthropic's lifecycle table and priced, but absent
+  // from the Models API, so they are **not** listed here: a card for a model the standard API key
+  // cannot call would be a promise the catalogue cannot keep.
   {
     id: 'claude-3-5-sonnet',
     name: 'Anthropic: Claude 3.5 Sonnet (Latest)',
@@ -15,8 +62,8 @@ export const MODELS_DATA: AIModel[] = [
     contextWindow: 200000,
     parameterSize: 'Proprietary',
     freeTierType: 'Freemium / Paid',
-    status: 'operational',
-    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    status: 'deprecated',
+    statusMessage: 'Retired 2025-10-28 — the Anthropic API rejects requests to this model. Replacement: Claude Sonnet 5.5.',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -63,8 +110,8 @@ export const MODELS_DATA: AIModel[] = [
     contextWindow: 200000,
     parameterSize: 'Proprietary',
     freeTierType: 'Freemium / Paid',
-    status: 'operational',
-    statusMessage: 'Operational · Low latency',
+    status: 'deprecated',
+    statusMessage: 'Retired 2026-02-19 — the Anthropic API rejects requests to this model. Replacement: Claude Haiku 4.5.',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -94,6 +141,714 @@ export const MODELS_DATA: AIModel[] = [
     tags: ['Anthropic', 'Haiku', 'Fast'],
     openCodeCompatible: true,
     requiresCreditCard: false
+  },
+
+  {
+    id: 'claude-opus-5-5',
+    name: 'Anthropic: Claude Opus 5.5',
+    shortName: 'Claude Opus 5.5',
+    providerId: 'anthropic',
+    providerName: 'Anthropic',
+    providerBadgeColor: '#D97706',
+    category: 'coding',
+    categoryLabel: 'Frontier Coding & Agents',
+    description: 'Anthropic\u2019s recommended default for long-running agentic coding and knowledge work, with adaptive thinking always on, 1M context and 128K output.',
+    contextWindow: 1000000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Paid API ($4 / $20 per 1M tokens). Free access is on claude.ai, not through the API.',
+      inputPerMillion: 4.00,
+      outputPerMillion: 20.00,
+      priceSource: 'publisher'
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 2000000,
+      notes: 'Start tier, input tokens per minute; Anthropic publishes output separately (400,000 OTPM). Limits are shared with Claude Opus 5.',
+      source: ANTHROPIC_RATE_LIMITS
+    },
+    bestFor: ['Long-running agents', 'Repo-scale coding', 'Knowledge work', 'Tool orchestration'],
+    recommendedFallbacks: ['claude-sonnet-5-5', 'claude-haiku-5-5'],
+    endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-opus-5-5',
+    apiFormat: 'anthropic',
+    tags: ['Anthropic', 'Claude Opus 5.5', '1M Context', 'Adaptive Thinking'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2026-09-22',
+    maxOutputTokens: 128000,
+    provenance: { contextWindow: { ...ANTHROPIC_MODELS_API, quote: 'max_input_tokens: 1000000' } }
+  },
+  {
+    id: 'claude-sonnet-5-5',
+    name: 'Anthropic: Claude Sonnet 5.5',
+    shortName: 'Claude Sonnet 5.5',
+    providerId: 'anthropic',
+    providerName: 'Anthropic',
+    providerBadgeColor: '#D97706',
+    category: 'coding',
+    categoryLabel: 'Frontier Coding & Agents',
+    description: 'The speed/intelligence balance of the 5.5 line: 1M context, 128K output and adaptive thinking at $2 / $10 per 1M, half the price of Opus 5.5.',
+    contextWindow: 1000000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Paid API ($2 / $10 per 1M tokens). Free access is on claude.ai, not through the API.',
+      inputPerMillion: 2.00,
+      outputPerMillion: 10.00,
+      priceSource: 'publisher'
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 2000000,
+      notes: 'Start tier, input tokens per minute; Anthropic publishes output separately (400,000 OTPM). Limits are shared with Claude Sonnet 5.',
+      source: ANTHROPIC_RATE_LIMITS
+    },
+    bestFor: ['General coding', 'Agentic tool use', 'Long-context analysis', 'High-volume production'],
+    recommendedFallbacks: ['claude-haiku-5-5', 'claude-opus-5-5'],
+    endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-sonnet-5-5',
+    apiFormat: 'anthropic',
+    tags: ['Anthropic', 'Claude Sonnet 5.5', '1M Context', 'Best Value'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2026-09-28',
+    maxOutputTokens: 128000,
+    provenance: { contextWindow: { ...ANTHROPIC_MODELS_API, quote: 'max_input_tokens: 1000000' } }
+  },
+  {
+    id: 'claude-haiku-5-5',
+    name: 'Anthropic: Claude Haiku 5.5',
+    shortName: 'Claude Haiku 5.5',
+    providerId: 'anthropic',
+    providerName: 'Anthropic',
+    providerBadgeColor: '#D97706',
+    category: 'chat',
+    categoryLabel: 'Ultra-Fast Lightweight',
+    description: 'The smallest current model, built for high-volume, latency-sensitive work such as classification, extraction and routing. Priced by prompt length: $0.10 / $0.50 per 1M below 100k input tokens, $0.50 / $2.50 above — this card shows the lower tier.',
+    contextWindow: 1000000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Paid API, tiered by prompt length ($0.10 / $0.50 per 1M up to 100k input tokens; $0.50 / $2.50 above).',
+      inputPerMillion: 0.10,
+      outputPerMillion: 0.50,
+      priceSource: 'publisher'
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 2000000,
+      notes: 'Start tier, input tokens per minute; Anthropic publishes output separately (400,000 OTPM).',
+      source: ANTHROPIC_RATE_LIMITS
+    },
+    bestFor: ['Classification', 'Extraction', 'Routing', 'Subagents'],
+    recommendedFallbacks: ['claude-sonnet-5-5'],
+    endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-haiku-5-5',
+    apiFormat: 'anthropic',
+    tags: ['Anthropic', 'Claude Haiku 5.5', '1M Context', 'Lowest Cost'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2026-10-07',
+    maxOutputTokens: 128000,
+    provenance: { contextWindow: { ...ANTHROPIC_MODELS_API, quote: 'max_input_tokens: 1000000' } }
+  },
+  {
+    id: 'claude-fable-5-1',
+    name: 'Anthropic: Claude Fable 5.1',
+    shortName: 'Claude Fable 5.1',
+    providerId: 'anthropic',
+    providerName: 'Anthropic',
+    providerBadgeColor: '#D97706',
+    category: 'reasoning',
+    categoryLabel: 'Chain-of-Thought Reasoning',
+    description: 'Anthropic\u2019s top reasoning line, for demanding reasoning and long-horizon agentic work where Opus 5.5 at higher effort still falls short. Slowest and most expensive of the current four.',
+    contextWindow: 1000000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Paid API ($10 / $50 per 1M tokens). Free access is on claude.ai, not through the API.',
+      inputPerMillion: 10.00,
+      outputPerMillion: 50.00,
+      priceSource: 'publisher'
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 500000,
+      notes: 'Start tier, input tokens per minute; Anthropic publishes output separately (100,000 OTPM). Limits are shared with Claude Fable 5.',
+      source: ANTHROPIC_RATE_LIMITS
+    },
+    bestFor: ['Hardest reasoning', 'Long-horizon agents', 'Deep research', 'Eval-stumping work'],
+    recommendedFallbacks: ['claude-opus-5-5', 'claude-sonnet-5-5'],
+    endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-fable-5-1',
+    apiFormat: 'anthropic',
+    tags: ['Anthropic', 'Claude Fable 5.1', '1M Context', 'Reasoning'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2026-09-01',
+    maxOutputTokens: 128000,
+    provenance: { contextWindow: { ...ANTHROPIC_MODELS_API, quote: 'max_input_tokens: 1000000' } }
+  },
+  {
+    id: 'claude-opus-5',
+    name: 'Anthropic: Claude Opus 5',
+    shortName: 'Claude Opus 5',
+    providerId: 'anthropic',
+    providerName: 'Anthropic',
+    providerBadgeColor: '#D97706',
+    category: 'coding',
+    categoryLabel: 'Frontier Coding & Agents',
+    description: 'Opus generation of July 2026, superseded by Opus 5.5 and still callable at $5 / $25 per 1M — the previous frontier tier now priced above its successor.',
+    contextWindow: 1000000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Paid API ($5 / $25 per 1M tokens). Free access is on claude.ai, not through the API.',
+      inputPerMillion: 5.00,
+      outputPerMillion: 25.00,
+      priceSource: 'publisher'
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 2000000,
+      notes: 'Start tier, input tokens per minute; Anthropic publishes output separately (400,000 OTPM). Limits are shared with Claude Opus 5.5.',
+      source: ANTHROPIC_RATE_LIMITS
+    },
+    bestFor: ['Agentic coding', 'Migration targets', 'Long context'],
+    recommendedFallbacks: ['claude-opus-5-5'],
+    endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-opus-5',
+    apiFormat: 'anthropic',
+    tags: ['Anthropic', 'Claude Opus 5', '1M Context'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2026-07-24',
+    maxOutputTokens: 128000,
+    provenance: { contextWindow: { ...ANTHROPIC_MODELS_API, quote: 'max_input_tokens: 1000000' } }
+  },
+  {
+    id: 'claude-sonnet-5',
+    name: 'Anthropic: Claude Sonnet 5',
+    shortName: 'Claude Sonnet 5',
+    providerId: 'anthropic',
+    providerName: 'Anthropic',
+    providerBadgeColor: '#D97706',
+    category: 'coding',
+    categoryLabel: 'Frontier Coding & Agents',
+    description: 'Mid-2026 Sonnet generation with 1M context at $2 / $10 per 1M, superseded by Sonnet 5.5 at the same price.',
+    contextWindow: 1000000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Paid API ($2 / $10 per 1M tokens). Free access is on claude.ai, not through the API.',
+      inputPerMillion: 2.00,
+      outputPerMillion: 10.00,
+      priceSource: 'publisher'
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 2000000,
+      notes: 'Start tier, input tokens per minute; Anthropic publishes output separately (400,000 OTPM). Limits are shared with Claude Sonnet 5.5.',
+      source: ANTHROPIC_RATE_LIMITS
+    },
+    bestFor: ['General coding', 'Long context', 'Cost-sensitive agents'],
+    recommendedFallbacks: ['claude-sonnet-5-5'],
+    endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-sonnet-5',
+    apiFormat: 'anthropic',
+    tags: ['Anthropic', 'Claude Sonnet 5', '1M Context'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2026-06-30',
+    maxOutputTokens: 128000,
+    provenance: { contextWindow: { ...ANTHROPIC_MODELS_API, quote: 'max_input_tokens: 1000000' } }
+  },
+  {
+    id: 'claude-fable-5',
+    name: 'Anthropic: Claude Fable 5',
+    shortName: 'Claude Fable 5',
+    providerId: 'anthropic',
+    providerName: 'Anthropic',
+    providerBadgeColor: '#D97706',
+    category: 'reasoning',
+    categoryLabel: 'Chain-of-Thought Reasoning',
+    description: 'The first Fable release, superseded by Fable 5.1 at the same $10 / $50 per 1M. Anthropic\u2019s rate limits pool both Fable models.',
+    contextWindow: 1000000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Paid API ($10 / $50 per 1M tokens). Free access is on claude.ai, not through the API.',
+      inputPerMillion: 10.00,
+      outputPerMillion: 50.00,
+      priceSource: 'publisher'
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 500000,
+      notes: 'Start tier, input tokens per minute; Anthropic publishes output separately (100,000 OTPM). Limits are shared with Claude Fable 5.1.',
+      source: ANTHROPIC_RATE_LIMITS
+    },
+    bestFor: ['Hard reasoning', 'Long-horizon agents', 'Deep research'],
+    recommendedFallbacks: ['claude-fable-5-1'],
+    endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-fable-5',
+    apiFormat: 'anthropic',
+    tags: ['Anthropic', 'Claude Fable 5', '1M Context', 'Reasoning'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2026-06-09',
+    maxOutputTokens: 128000,
+    provenance: { contextWindow: { ...ANTHROPIC_MODELS_API, quote: 'max_input_tokens: 1000000' } }
+  },
+  {
+    id: 'claude-opus-4-8',
+    name: 'Anthropic: Claude Opus 4.8',
+    shortName: 'Claude Opus 4.8',
+    providerId: 'anthropic',
+    providerName: 'Anthropic',
+    providerBadgeColor: '#D97706',
+    category: 'coding',
+    categoryLabel: 'Frontier Coding & Agents',
+    description: 'Opus generation of May 2026, superseded by Opus 5 in July 2026 and still priced at $5 / $25 per 1M.',
+    contextWindow: 1000000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Paid API ($5 / $25 per 1M tokens). Free access is on claude.ai, not through the API.',
+      inputPerMillion: 5.00,
+      outputPerMillion: 25.00,
+      priceSource: 'publisher'
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 2000000,
+      notes: 'Start tier, input tokens per minute; Anthropic publishes output separately (400,000 OTPM). Limits are shared across Opus 4.x.',
+      source: ANTHROPIC_RATE_LIMITS
+    },
+    bestFor: ['Agentic coding', 'Long context'],
+    recommendedFallbacks: ['claude-opus-5'],
+    endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-opus-4-8',
+    apiFormat: 'anthropic',
+    tags: ['Anthropic', 'Claude Opus 4.8', '1M Context'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2026-05-27',
+    maxOutputTokens: 128000,
+    provenance: { contextWindow: { ...ANTHROPIC_MODELS_API, quote: 'max_input_tokens: 1000000' } }
+  },
+  {
+    id: 'claude-opus-4-7',
+    name: 'Anthropic: Claude Opus 4.7',
+    shortName: 'Claude Opus 4.7',
+    providerId: 'anthropic',
+    providerName: 'Anthropic',
+    providerBadgeColor: '#D97706',
+    category: 'coding',
+    categoryLabel: 'Frontier Coding & Agents',
+    description: 'Opus generation of April 2026. From 4.7 onward Anthropic returns a 400 for non-default temperature, top_p and top_k, so sampling must be steered by prompting.',
+    contextWindow: 1000000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Paid API ($5 / $25 per 1M tokens). Free access is on claude.ai, not through the API.',
+      inputPerMillion: 5.00,
+      outputPerMillion: 25.00,
+      priceSource: 'publisher'
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 2000000,
+      notes: 'Start tier, input tokens per minute; Anthropic publishes output separately (400,000 OTPM). Limits are shared across Opus 4.x.',
+      source: ANTHROPIC_RATE_LIMITS
+    },
+    bestFor: ['Agentic coding', 'Long context'],
+    recommendedFallbacks: ['claude-opus-4-8'],
+    endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-opus-4-7',
+    apiFormat: 'anthropic',
+    tags: ['Anthropic', 'Claude Opus 4.7', '1M Context'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2026-04-16',
+    maxOutputTokens: 128000,
+    provenance: { contextWindow: { ...ANTHROPIC_MODELS_API, quote: 'max_input_tokens: 1000000' } }
+  },
+  {
+    id: 'claude-sonnet-4-6',
+    name: 'Anthropic: Claude Sonnet 4.6',
+    shortName: 'Claude Sonnet 4.6',
+    providerId: 'anthropic',
+    providerName: 'Anthropic',
+    providerBadgeColor: '#D97706',
+    category: 'coding',
+    categoryLabel: 'Frontier Coding & Agents',
+    description: 'Sonnet generation of February 2026 and the start of the 1M-context-at-standard-pricing era. $3 / $15 per 1M, superseded by Sonnet 5.',
+    contextWindow: 1000000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Paid API ($3 / $15 per 1M tokens). Free access is on claude.ai, not through the API.',
+      inputPerMillion: 3.00,
+      outputPerMillion: 15.00,
+      priceSource: 'publisher'
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 2000000,
+      notes: 'Start tier, input tokens per minute; Anthropic publishes output separately (400,000 OTPM). Limits are shared across Sonnet 4.x.',
+      source: ANTHROPIC_RATE_LIMITS
+    },
+    bestFor: ['General coding', 'Long context', 'Cost-sensitive agents'],
+    recommendedFallbacks: ['claude-sonnet-5'],
+    endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-sonnet-4-6',
+    apiFormat: 'anthropic',
+    tags: ['Anthropic', 'Claude Sonnet 4.6', '1M Context'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2026-02-17',
+    maxOutputTokens: 128000,
+    provenance: { contextWindow: { ...ANTHROPIC_MODELS_API, quote: 'max_input_tokens: 1000000' } }
+  },
+  {
+    id: 'claude-opus-4-6',
+    name: 'Anthropic: Claude Opus 4.6',
+    shortName: 'Claude Opus 4.6',
+    providerId: 'anthropic',
+    providerName: 'Anthropic',
+    providerBadgeColor: '#D97706',
+    category: 'coding',
+    categoryLabel: 'Frontier Coding & Agents',
+    description: 'Opus generation of February 2026, 1M context at $5 / $25 per 1M. Eligible for retirement from 2027-02-05.',
+    contextWindow: 1000000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Paid API ($5 / $25 per 1M tokens). Free access is on claude.ai, not through the API.',
+      inputPerMillion: 5.00,
+      outputPerMillion: 25.00,
+      priceSource: 'publisher'
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 2000000,
+      notes: 'Start tier, input tokens per minute; Anthropic publishes output separately (400,000 OTPM). Limits are shared across Opus 4.x.',
+      source: ANTHROPIC_RATE_LIMITS
+    },
+    bestFor: ['Agentic coding', 'Long context'],
+    recommendedFallbacks: ['claude-opus-4-7'],
+    endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-opus-4-6',
+    apiFormat: 'anthropic',
+    tags: ['Anthropic', 'Claude Opus 4.6', '1M Context'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2026-02-04',
+    maxOutputTokens: 128000,
+    provenance: { contextWindow: { ...ANTHROPIC_MODELS_API, quote: 'max_input_tokens: 1000000' } }
+  },
+  {
+    id: 'claude-opus-4-5',
+    name: 'Anthropic: Claude Opus 4.5',
+    shortName: 'Claude Opus 4.5',
+    providerId: 'anthropic',
+    providerName: 'Anthropic',
+    providerBadgeColor: '#D97706',
+    category: 'coding',
+    categoryLabel: 'Frontier Coding & Agents',
+    description: '200K-context Opus generation of late 2025, still active at $5 / $25 per 1M. The API serves it under the dated id claude-opus-4-5-20251101.',
+    contextWindow: 200000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Paid API ($5 / $25 per 1M tokens). Free access is on claude.ai, not through the API.',
+      inputPerMillion: 5.00,
+      outputPerMillion: 25.00,
+      priceSource: 'publisher'
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 2000000,
+      notes: 'Start tier, input tokens per minute; Anthropic publishes output separately (400,000 OTPM). Limits are shared across Opus 4.x.',
+      source: ANTHROPIC_RATE_LIMITS
+    },
+    bestFor: ['Agentic coding', 'Long-running tasks'],
+    recommendedFallbacks: ['claude-opus-4-6'],
+    endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-opus-4-5-20251101',
+    // Declared, because the derivation would key this entry on its dated snapshot id
+    // (`claudeopus4520251101`) while OpenRouter lists the same weights as `claude-opus-4.5`
+    // (`claudeopus45`) — one model, two cards. The 4.6+ entries need no such help: their ids carry
+    // no date, so `canonicalModelKey` already folds them together.
+    familyId: 'claude-opus-4-5',
+    apiFormat: 'anthropic',
+    tags: ['Anthropic', 'Claude Opus 4.5', '200K Context'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2025-11-24',
+    maxOutputTokens: 64000,
+    provenance: { contextWindow: { ...ANTHROPIC_MODELS_API, quote: 'max_input_tokens: 200000' } }
+  },
+  {
+    id: 'claude-haiku-4-5',
+    name: 'Anthropic: Claude Haiku 4.5',
+    shortName: 'Claude Haiku 4.5',
+    providerId: 'anthropic',
+    providerName: 'Anthropic',
+    providerBadgeColor: '#D97706',
+    category: 'chat',
+    categoryLabel: 'Ultra-Fast Lightweight',
+    description: '200K-context Haiku generation of October 2025 at $1 / $5 per 1M. Still active, but Anthropic may retire it from 2026-10-15.',
+    contextWindow: 200000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Paid API ($1 / $5 per 1M tokens). Free access is on claude.ai, not through the API.',
+      inputPerMillion: 1.00,
+      outputPerMillion: 5.00,
+      priceSource: 'publisher'
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 2000000,
+      notes: 'Start tier, input tokens per minute; Anthropic publishes output separately (400,000 OTPM).',
+      source: ANTHROPIC_RATE_LIMITS
+    },
+    bestFor: ['Classification', 'Extraction', 'Subagents', 'High volume'],
+    recommendedFallbacks: ['claude-haiku-5-5'],
+    endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-haiku-4-5-20251001',
+    familyId: 'claude-haiku-4-5',
+    apiFormat: 'anthropic',
+    tags: ['Anthropic', 'Claude Haiku 4.5', '200K Context'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2025-10-15',
+    maxOutputTokens: 64000,
+    provenance: { contextWindow: { ...ANTHROPIC_MODELS_API, quote: 'max_input_tokens: 200000' } }
+  },
+  {
+    id: 'claude-sonnet-4-5',
+    name: 'Anthropic: Claude Sonnet 4.5',
+    shortName: 'Claude Sonnet 4.5',
+    providerId: 'anthropic',
+    providerName: 'Anthropic',
+    providerBadgeColor: '#D97706',
+    category: 'coding',
+    categoryLabel: 'Frontier Coding & Agents',
+    description: 'Deprecated on 2026-09-30 and retired on 2026-11-30, after which the API rejects requests. Anthropic\u2019s stated replacement is Claude Sonnet 5.5.',
+    contextWindow: 200000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'deprecated',
+    statusMessage: 'Deprecated 2026-09-30 — retires 2026-11-30. Migrate to Claude Sonnet 5.5.',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'Paid API ($3 / $15 per 1M tokens). Free access is on claude.ai, not through the API.',
+      inputPerMillion: 3.00,
+      outputPerMillion: 15.00,
+      priceSource: 'publisher'
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 2000000,
+      notes: 'Start tier, input tokens per minute; Anthropic publishes output separately (400,000 OTPM). Limits are shared across Sonnet 4.x.',
+      source: ANTHROPIC_RATE_LIMITS
+    },
+    bestFor: ['Legacy integrations', 'Migration planning'],
+    recommendedFallbacks: ['claude-sonnet-5-5'],
+    endpointUrl: 'https://api.anthropic.com/v1/messages',
+    upstreamModelId: 'claude-sonnet-4-5-20250929',
+    familyId: 'claude-sonnet-4-5',
+    apiFormat: 'anthropic',
+    tags: ['Anthropic', 'Claude Sonnet 4.5', '200K Context', 'Deprecated'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2025-09-29',
+    maxOutputTokens: 64000,
+    provenance: { contextWindow: { ...ANTHROPIC_MODELS_API, quote: 'max_input_tokens: 200000' } }
   },
 
   // ==================== OPENAI ====================

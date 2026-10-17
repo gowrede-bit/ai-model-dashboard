@@ -118,10 +118,13 @@ export const PROVIDERS: Provider[] = [
     dashboardUrl: 'https://console.anthropic.com',
     apiKeyHelpUrl: 'https://console.anthropic.com/settings/keys',
     statusPageUrl: 'https://status.claude.com',
-    officialPricingUrl: 'https://www.anthropic.com/pricing',
-    rateLimitsUrl: 'https://docs.anthropic.com/en/api/rate-limits',
-    sourcesReadAt: '2026-10-10',
-    description: 'Creators of Claude 3.5 Sonnet, Claude 3.5 Haiku, and Claude 3 Opus. Gold standard for software engineering, nuance, and agentic workflows.',
+    // The API price table, not the consumer plans page at anthropic.com/pricing: that page sells
+    // Free/Pro/Max subscriptions and carries no per-token figure, so citing it for a price would
+    // point a reader at a page that cannot confirm the number.
+    officialPricingUrl: 'https://docs.claude.com/en/docs/about-claude/pricing',
+    rateLimitsUrl: 'https://docs.claude.com/en/api/rate-limits',
+    sourcesReadAt: '2026-10-17',
+    description: 'Creators of the Claude line: Fable 5.1 for hard reasoning, Opus 5.5 for agentic coding, Sonnet 5.5 for the speed/intelligence balance, Haiku 5.5 for high volume. All current models carry a 1M context window.',
     overallStatus: 'operational',
     freeTierSummary: '$5 free trial credit on initial developer registration. Paid pay-as-you-go thereafter.',
     creditCardRequired: false,

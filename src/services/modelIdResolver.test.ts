@@ -133,6 +133,42 @@ describe("Google's model list", () => {
   });
 });
 
+describe("Anthropic's model list", () => {
+  // Before this, Anthropic was absent from `PROVIDER_MODELS_URLS` entirely, so its chip could
+  // only ever show the two Claude 3.5 entries a curator had typed — both of which Anthropic has
+  // since retired — however valid the user's key was. Its endpoint is not OpenAI-compatible and
+  // does not read `Authorization` at all.
+
+  it('reads /v1/models on the Messages API host', () => {
+    expect(PROVIDER_MODELS_URLS.anthropic).toBe('https://api.anthropic.com/v1/models');
+  });
+
+  it('sends x-api-key plus the mandatory version and browser-access headers', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+      new Response(JSON.stringify({ data: [] }), { status: 200 })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await fetchProviderModelIds('anthropic', 'the-key');
+
+    const headers = (fetchMock.mock.calls[0][1]?.headers ?? {}) as Record<string, string>;
+    expect(headers['x-api-key']).toBe('the-key');
+    expect(headers.Authorization).toBeUndefined();
+    // Omitting `anthropic-version` is a 400, not a default — verified by curl, 2026-10-17.
+    expect(headers['anthropic-version']).toBe('2023-06-01');
+    expect(headers['anthropic-dangerous-direct-browser-access']).toBe('true');
+  });
+
+  it('parses the { data: [{ id }] } shape it returns', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => listResponse(['claude-opus-5-5', 'claude-haiku-5-5'])));
+
+    expect(await fetchProviderModelIds('anthropic', 'k')).toEqual([
+      'claude-opus-5-5',
+      'claude-haiku-5-5'
+    ]);
+  });
+});
+
 describe('resolveUpstreamModelId', () => {
   const model = (over: Partial<AIModel> = {}) =>
     makeModel({ id: 'groq-llama-3.3-70b', providerId: 'groq', ...over });

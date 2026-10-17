@@ -31,6 +31,11 @@ import type { ResearchDossier } from '../types/research';
  * DeepSeek shape again — the catalogue publishes a per-model RPM/TPM pair, and the vendor's page
  * states in as many words that there is no per-model requests-per-minute limit, expressing every
  * figure as organization-level QPS or query units per second instead.
+ *
+ * Added 2026-10-17: the Google AI Studio provider entry, read from Google's own rate-limit page.
+ * The DeepSeek/Perplexity shape a third time, but with the sharpest internal contradiction yet: the
+ * provider block's own `rateLimitsUrl` comment says the page is "authoritative for the *negative*",
+ * and the very next field publishes three specific figures as though they were the page's.
  */
 export const RESEARCH_DOSSIER: ResearchDossier = {
   scope:
@@ -46,6 +51,9 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
     + 'Added 2026-10-13: the Perplexity provider entry, read from Perplexity\'s own rate-limit page '
     + '— it states there is no per-model requests-per-minute limit, so the catalogue\'s per-model '
     + 'rpm/tpm pair for sonar-huge-online has no vendor counterpart either. '
+    + 'Added 2026-10-17: the Google AI Studio provider entry, read from Google\'s own rate-limit '
+    + 'page — it publishes no per-model free-tier figures at all and defers to AI Studio, so the '
+    + 'catalogue\'s "15 RPM / 1,000,000 TPM / 1,500 RPD" has no vendor source to check it against. '
     + 'Model coverage has NOT moved — a provider finding is not a model finding.',
   generatedAt: '2026-10-08T14:30:00.000Z',
   catalogueSize: 29,
@@ -400,6 +408,63 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
         + 'action (the whitelist edits model blocks in modelsData.ts only). The separate '
         + 'free-tier claim on this provider ("$5 free credit for Perplexity Pro subscribers each '
         + 'month") was NOT re-verified in this pass and is not asserted either way.'
+    },
+
+    // ── Google AI Studio — the same shape again, and the sharpest self-contradiction ─────────
+    // Read 2026-10-17. Google's rate-limit page defines RPM/TPM/RPD, then declines to publish any
+    // per-model figure: "Rate limits depend on a variety of factors (such as your usage tier) and
+    // can be viewed in Google AI Studio." The catalogue's own `rateLimitsUrl` comment (line ~29 of
+    // providersData.ts) says exactly this — and then `freeTierSummary` three lines later publishes
+    // three specific numbers under "100% Free Forever".
+    {
+      subject: 'provider',
+      id: 'google',
+      field: 'freeTierSummary',
+      catalogueValue:
+        '15 RPM, 1,000,000 TPM, and 1,500 Requests/Day 100% Free Forever (No credit card needed).',
+      researchedValue:
+        'Google publishes no per-model free-tier RPM/TPM/RPD figures in its documentation. Its '
+        + 'rate-limit page defines the three dimensions, then states that limits "depend on a variety '
+        + 'of factors (such as your usage tier) and can be viewed in Google AI Studio", and that '
+        + '"Specified rate limits are not guaranteed and actual capacity may vary." The page also '
+        + 'states limits are "applied per project, not per API key", that RPD quotas reset at '
+        + 'midnight Pacific time, and that the Free tier qualifies via an "Active project or free '
+        + 'trial" with no billing account required — which is the one part of the catalogue claim the '
+        + 'page does support.',
+      verdict: 'contradicted',
+      sources: [
+        {
+          url: 'https://ai.google.dev/gemini-api/docs/rate-limits',
+          authority: 'vendor',
+          title: 'Google — Gemini API Rate limits',
+          readAt: '2026-10-17',
+          quote: 'Rate limits depend on a variety of factors (such as your usage tier) and can be '
+               + 'viewed in Google AI Studio. As your tier and account status change over time, your '
+               + 'rate limits will automatically update. … Specified rate limits are not guaranteed '
+               + 'and actual capacity may vary. … Rate limits are applied per project, not per API '
+               + 'key. Requests per day (RPD) quotas reset at midnight Pacific time. … Usage tier / '
+               + 'Qualification: Free — Active project or free trial. Tier 1 — Set up and link an '
+               + 'active billing account.'
+        }
+      ],
+      note:
+        'The DeepSeek and Perplexity shape a third time — a dimension the vendor does not publish — '
+        + 'but here the contradiction is internal to the catalogue rather than only against the '
+        + 'vendor. `providersData.ts` cites this exact URL as `rateLimitsUrl` and annotates it '
+        + '"authoritative for the *negative*: … the figures are only visible per-project in AI '
+        + 'Studio", then the next field publishes 15 RPM / 1,000,000 TPM / 1,500 RPD as though the '
+        + 'page had said so. What is contradicted is the claim to publication, and the word '
+        + '"Forever": Google calls the tier Free and qualifies it by an active project, but states '
+        + 'outright that the limits are not guaranteed and update automatically as tier and account '
+        + 'status change. What is NOT contradicted is the "No credit card needed" half — the page '
+        + 'puts Free at "Active project or free trial" with no billing account, so that part holds. '
+        + 'The three figures themselves were not disproven and may be correct for a particular '
+        + 'model in a particular project; no Google page can confirm or refute them, which is the '
+        + 'point. Recorded as a lead, not a claim: the trio looks like a blend of two different '
+        + 'models\' rows (Flash-Lite-class RPM with a Pro-class TPM), and a human with an AI Studio '
+        + 'account could settle it in a minute. Provider-level free-tier fields have no maintainer '
+        + 'action — the whitelist edits model blocks in modelsData.ts only — so this is recorded for '
+        + 'review rather than auto-applied.'
     }
   ]
 };
