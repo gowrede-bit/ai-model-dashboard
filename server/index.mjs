@@ -6,8 +6,13 @@
  * routes together, so the page and the service share an origin and the browser needs no CORS
  * exception to talk to it.
  *
- * Bound to 127.0.0.1 only. The service spends API credit on request, so it must not be reachable
- * from the network.
+ * Binds to 127.0.0.1 by default. The measurement service spends API credit on request, so it must
+ * not be reachable from the network unless someone asks for that deliberately with `HOST=0.0.0.0`
+ * — which is what you do when this machine *is* the server for a published site.
+ *
+ * Note that raising the bind address does not widen the measurement API: `hostIsLocal` in
+ * `api.mjs` still refuses every `/api/*` route whose `Host` is not loopback, so a remote visitor
+ * gets the app and the account service and nothing else. The key vault stays on this machine.
  */
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -15,13 +20,14 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { handleApiRequest } from './api.mjs';
+import { createCloudServices } from './cloud/index.mjs';
 import { loadDotEnv } from './env.mjs';
 import { providersWithVaultKeys } from './keyVault.mjs';
 import { providersWithEnvKeys } from './providerKeys.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const DIST_DIR = join(ROOT, 'dist');
-const HOST = '127.0.0.1';
+const HOST = (process.env.HOST ?? '127.0.0.1').trim() || '127.0.0.1';
 const PORT = Number(process.env.PORT ?? 4173);
 
 const MIME_TYPES = {
@@ -96,8 +102,15 @@ async function main() {
     return;
   }
 
+  const cloud = await createCloudServices({ rootDir: ROOT, env: process.env });
+
   const server = createServer(async (req, res) => {
     try {
+      // Accounts first: they are the one surface that must answer on a published hostname, and
+      // `/auth-api/*` carries its own origin policy rather than inheriting the local-only guard.
+      const handledAuth = await cloud.handleAuthRequest(req, res);
+      if (handledAuth) return;
+
       const handled = await handleApiRequest(req, res);
       if (handled) return;
       await serveStatic(req, res);
@@ -113,16 +126,58 @@ async function main() {
   server.listen(PORT, HOST, () => {
     const envKeys = providersWithEnvKeys();
     const vaultKeys = providersWithVaultKeys();
-    console.log(`\n  ModelPulse AI — app + measurement service`);
-    console.log(`  ➜  http://${HOST}:${PORT}/\n`);
+    console.log(`\n  ModelPulse AI — app + measurement service + accounts`);
+    console.log(`  ➜  http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}/\n`);
     console.log(
       vaultKeys.length > 0
         ? `  ${vaultKeys.length} key(s) in the machine vault: ${vaultKeys.join(', ')}`
         : '  Machine vault is empty — keys you save in the app are stored here, so every browser on this machine has them.'
     );
     if (envKeys.length > 0) console.log(`  .env keys detected for: ${envKeys.join(', ')}`);
+
+    console.log(`\n  Accounts`);
+    console.log(`  ➜  ${cloud.store.countUsers()} account(s) in ${cloud.dbPath}`);
+    console.log(`  ➜  code delivery: ${cloud.mailer.describe()}`);
+    if (cloud.mailer.delivery === 'console') {
+      console.log(
+        '  ➜  no SMTP configured, so sign-in codes print here. Add SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS\n' +
+          '     to .env to email them to real visitors instead.'
+      );
+    }
+    if (HOST !== '127.0.0.1' && HOST !== 'localhost') {
+      console.log(
+        `\n  ⚠  Bound to ${HOST}: anyone who can reach this port can sign up. The measurement API and the\n` +
+          `     key vault remain loopback-only.`
+      );
+    }
     console.log('');
   });
+
+  /**
+   * Take one last backup before going down.
+   *
+   * `SIGINT` is what Ctrl-C sends, which is how this server will actually be stopped most days;
+   * without this the newest backup could be six hours stale.
+   */
+  let shuttingDown = false;
+  const shutdown = async (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`\n  ${signal} — saving a final backup…`);
+    await cloud.runBackup().catch(() => {});
+    server.close(() => {
+      cloud.close();
+      process.exit(0);
+    });
+    // Do not hang forever on a stuck connection.
+    setTimeout(() => {
+      cloud.close();
+      process.exit(0);
+    }, 3000).unref();
+  };
+
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
 }
 
 main();

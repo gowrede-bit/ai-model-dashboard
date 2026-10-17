@@ -1,0 +1,361 @@
+/**
+ * The browser's side of the account service.
+ *
+ * ## Where the token lives, and why
+ *
+ * In `localStorage`, sent as `Authorization: Bearer`. A cookie would be tidier on one origin, but
+ * the deployment this is built for is the awkward one: the site may be published on one hostname
+ * while the account service runs on another machine. A cross-site cookie needs `SameSite=None;
+ * Secure`, which means HTTPS on the service, which a home server usually does not have — and a
+ * cookie that silently fails is worse than a token that visibly works. A bearer token also keeps
+ * the account service stateless about the browser: no `SameSite` matrix, no CSRF surface, because
+ * nothing is sent automatically.
+ *
+ * The trade is XSS exposure, which is the same exposure the key vault already has in this app, and
+ * the reason the token is opaque, server-revocable and expiring rather than a signed claim.
+ *
+ * ## Failure is a first-class answer
+ *
+ * Every call can fail in ways the UI must distinguish — the service is unreachable, the token
+ * expired, the code is wrong, the address is already registered. So every failure is an
+ * `AuthRequestError` carrying a stable `code`, and callers branch on that, never on the message.
+ */
+
+const TOKEN_STORAGE_KEY = 'modelpulse_auth_token';
+
+/**
+ * Same origin by default. `VITE_AUTH_BASE` exists for the split deployment — a site published on
+ * one hostname talking to an account service on another — and must include the scheme.
+ */
+const meta = import.meta as unknown as { env?: Record<string, string | undefined> };
+export const AUTH_BASE = (meta.env?.VITE_AUTH_BASE ?? '').replace(/\/+$/, '');
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  displayName: string | null;
+  createdAt: string;
+  lastLoginAt: string | null;
+  hasPassword: boolean;
+}
+
+export interface AuthSession {
+  token: string;
+  expiresAt: string;
+  user: AuthUser;
+}
+
+export type AuthErrorCode =
+  | 'network'
+  | 'unauthenticated'
+  | 'invalid_email'
+  | 'invalid_credentials'
+  | 'weak_password'
+  | 'cooldown'
+  | 'rate_limited'
+  | 'code_incorrect'
+  | 'code_expired'
+  | 'code_missing'
+  | 'code_burned'
+  | 'password_required'
+  | 'signup_expired'
+  | 'email_taken'
+  | 'unknown_state_key'
+  | 'state_too_large'
+  | 'origin_not_allowed'
+  | 'server_error'
+  | 'unknown';
+
+export class AuthRequestError extends Error {
+  readonly code: AuthErrorCode;
+  readonly status: number;
+  /** Seconds the caller must wait, for the two rate-limit codes. */
+  readonly retryAfterSec?: number;
+  /** Guesses left on this code, so the form can warn before the challenge dies. */
+  readonly attemptsLeft?: number;
+
+  constructor(
+    code: AuthErrorCode,
+    message: string,
+    status = 0,
+    extra: { retryAfterSec?: number; attemptsLeft?: number } = {}
+  ) {
+    super(message);
+    this.name = 'AuthRequestError';
+    this.code = code;
+    this.status = status;
+    this.retryAfterSec = extra.retryAfterSec;
+    this.attemptsLeft = extra.attemptsLeft;
+  }
+}
+
+/** Storage can be blocked (private mode, a policy); a missing token must not throw. */
+export function readToken(): string | null {
+  try {
+    const value = localStorage.getItem(TOKEN_STORAGE_KEY);
+    return value && value.trim() !== '' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeToken(token: string | null): void {
+  try {
+    if (token) localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    else localStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // Nothing to do: the session still works for this page view.
+  }
+}
+
+interface ApiOptions {
+  method?: string;
+  body?: unknown;
+  token?: string | null;
+}
+
+async function apiFetch<T>(path: string, { method = 'GET', body, token }: ApiOptions = {}): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers['content-type'] = 'application/json';
+  if (token) headers.authorization = `Bearer ${token}`;
+
+  let response: Response;
+  try {
+    response = await fetch(`${AUTH_BASE}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+  } catch {
+    // A published site whose account server is a switched-off PC lands here. Say that, rather
+    // than "something went wrong".
+    throw new AuthRequestError(
+      'network',
+      'Cannot reach the account server. If it runs on your own machine, check that it is up.',
+      0
+    );
+  }
+
+  let payload: unknown = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+
+  const record = (payload ?? {}) as Record<string, unknown>;
+
+  if (!response.ok) {
+    const code = (typeof record.code === 'string' ? record.code : 'unknown') as AuthErrorCode;
+    const message =
+      typeof record.message === 'string' && record.message !== ''
+        ? record.message
+        : `The account service refused that request (HTTP ${response.status}).`;
+    throw new AuthRequestError(code, message, response.status, {
+      retryAfterSec: typeof record.retryAfterSec === 'number' ? record.retryAfterSec : undefined,
+      attemptsLeft: typeof record.attemptsLeft === 'number' ? record.attemptsLeft : undefined
+    });
+  }
+
+  return record as T;
+}
+
+function sessionFrom(payload: Record<string, unknown>): AuthSession {
+  const token = String(payload.token ?? '');
+  // A session without a token is not a session. Storing `""` would make every later request
+  // unauthenticated with no visible cause.
+  if (token === '') {
+    throw new AuthRequestError('server_error', 'The account service returned no session token.', 502);
+  }
+  const session = {
+    token,
+    expiresAt: String(payload.expiresAt ?? ''),
+    user: payload.user as AuthUser
+  };
+  writeToken(session.token);
+  return session;
+}
+
+export interface HealthInfo {
+  ok: boolean;
+  delivery: 'smtp' | 'console';
+  deliveryDetail: string;
+  accounts: number;
+}
+
+export async function fetchHealth(): Promise<HealthInfo> {
+  const payload = await apiFetch<Record<string, unknown>>('/auth-api/health');
+  return {
+    ok: payload.ok === true,
+    delivery: payload.delivery === 'smtp' ? 'smtp' : 'console',
+    deliveryDetail: typeof payload.deliveryDetail === 'string' ? payload.deliveryDetail : '',
+    accounts: typeof payload.accounts === 'number' ? payload.accounts : 0
+  };
+}
+
+export interface CodeRequestResult {
+  delivery: 'smtp' | 'console';
+  resendAfterSec: number;
+  expiresInSec: number;
+  /**
+   * Present only when the service is on the caller's own machine with no mail configured. It is
+   * a preview convenience, and the dialog labels it as one.
+   */
+  devCode?: string;
+}
+
+export async function requestCode(
+  email: string,
+  purpose: 'login' | 'reset' = 'login'
+): Promise<CodeRequestResult> {
+  const payload = await apiFetch<Record<string, unknown>>('/auth-api/code', {
+    method: 'POST',
+    body: { email, purpose }
+  });
+  return {
+    delivery: payload.delivery === 'smtp' ? 'smtp' : 'console',
+    resendAfterSec: typeof payload.resendAfterSec === 'number' ? payload.resendAfterSec : 60,
+    expiresInSec: typeof payload.expiresInSec === 'number' ? payload.expiresInSec : 600,
+    devCode: typeof payload.devCode === 'string' ? payload.devCode : undefined
+  };
+}
+
+export type VerifyResult =
+  | { kind: 'session'; session: AuthSession }
+  | { kind: 'signup'; signupToken: string; email: string };
+
+/**
+ * Exchange a code for a session.
+ *
+ * A verified address with no account comes back as `kind: 'signup'` rather than an error: it is
+ * the middle of the flow, not a failure. The caller collects a password and calls
+ * `completeSignup`.
+ */
+export async function verifyCode(email: string, code: string): Promise<VerifyResult> {
+  const payload = await apiFetch<Record<string, unknown>>('/auth-api/verify', {
+    method: 'POST',
+    body: { email, code }
+  });
+
+  if (payload.code === 'password_required') {
+    return {
+      kind: 'signup',
+      signupToken: String(payload.signupToken ?? ''),
+      email: String(payload.email ?? email)
+    };
+  }
+
+  // The route answers `200` with `ok: false` for exactly one reason — the new-address case above —
+  // but a proxy, a cache or a future change can put any body on a 200. Treating one as a session
+  // would sign a reader into an account they never verified.
+  if (payload.ok !== true) {
+    const code = (typeof payload.code === 'string' ? payload.code : 'unknown') as AuthErrorCode;
+    throw new AuthRequestError(
+      code,
+      typeof payload.message === 'string' && payload.message !== ''
+        ? payload.message
+        : 'That code could not be verified.',
+      400
+    );
+  }
+
+  return { kind: 'session', session: sessionFrom(payload) };
+}
+
+export async function completeSignup(
+  signupToken: string,
+  password: string,
+  displayName?: string
+): Promise<AuthSession> {
+  const payload = await apiFetch<Record<string, unknown>>('/auth-api/signup', {
+    method: 'POST',
+    body: { signupToken, password, displayName }
+  });
+  return sessionFrom(payload);
+}
+
+export async function signInWithPassword(email: string, password: string): Promise<AuthSession> {
+  const payload = await apiFetch<Record<string, unknown>>('/auth-api/password', {
+    method: 'POST',
+    body: { email, password }
+  });
+  return sessionFrom(payload);
+}
+
+export async function requestPasswordReset(email: string): Promise<CodeRequestResult> {
+  const payload = await apiFetch<Record<string, unknown>>('/auth-api/reset', {
+    method: 'POST',
+    body: { email }
+  });
+  return {
+    delivery: payload.delivery === 'smtp' ? 'smtp' : 'console',
+    resendAfterSec: 60,
+    expiresInSec: 600,
+    devCode: typeof payload.devCode === 'string' ? payload.devCode : undefined
+  };
+}
+
+export async function confirmPasswordReset(
+  email: string,
+  code: string,
+  password: string
+): Promise<AuthSession> {
+  const payload = await apiFetch<Record<string, unknown>>('/auth-api/reset/confirm', {
+    method: 'POST',
+    body: { email, code, password }
+  });
+  return sessionFrom(payload);
+}
+
+/** The current user for the stored token, or null. A 401 clears the stale token. */
+export async function fetchSession(token = readToken()): Promise<AuthUser | null> {
+  if (!token) return null;
+  try {
+    const payload = await apiFetch<Record<string, unknown>>('/auth-api/session', { token });
+    return payload.ok === true ? (payload.user as AuthUser) : null;
+  } catch (err) {
+    if (err instanceof AuthRequestError && err.code === 'unauthenticated') {
+      writeToken(null);
+      return null;
+    }
+    throw err;
+  }
+}
+
+export async function signOut(token = readToken()): Promise<void> {
+  try {
+    if (token) await apiFetch('/auth-api/signout', { method: 'POST', token });
+  } finally {
+    // Local state goes first-class: a failed network call must still log this browser out.
+    writeToken(null);
+  }
+}
+
+export async function updateProfile(displayName: string): Promise<AuthUser> {
+  const token = readToken();
+  const payload = await apiFetch<Record<string, unknown>>('/auth-api/profile', {
+    method: 'PATCH',
+    body: { displayName },
+    token
+  });
+  return payload.user as AuthUser;
+}
+
+export type SyncedState = Record<string, { value: unknown; updatedAt: string }>;
+
+export async function fetchState(): Promise<SyncedState> {
+  const token = readToken();
+  if (!token) return {};
+  const payload = await apiFetch<Record<string, unknown>>('/auth-api/state', { token });
+  return (payload.state as SyncedState) ?? {};
+}
+
+export async function putState(key: string, value: unknown): Promise<void> {
+  const token = readToken();
+  if (!token) return;
+  await apiFetch(`/auth-api/state/${encodeURIComponent(key)}`, {
+    method: 'PUT',
+    body: { value },
+    token
+  });
+}

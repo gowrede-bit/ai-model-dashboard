@@ -11,10 +11,12 @@
     "test:watch": "vitest",
     "preview": "vite preview",
     "serve": "node server/index.mjs",
+    "serve:public": "HOST=0.0.0.0 PORT=4173 node server/index.mjs",
     "start": "npm run build && npm run serve"
   },
   "dependencies": {
     "lucide-react": "^1.34.0",
+    "nodemailer": "^10.1.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

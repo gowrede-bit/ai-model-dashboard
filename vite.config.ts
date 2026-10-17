@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { handleApiRequest } from './server/api.mjs'
+import { createCloudServices, type CloudServices } from './server/cloud/index.mjs'
 
 /**
  * Serve the local measurement API from the dev server.
@@ -25,6 +26,40 @@ function localMeasurementService(): Plugin {
   }
 }
 
+/**
+ * Serve the account API from the dev server too.
+ *
+ * `npm start` is the real deployment, but signing in while iterating on the UI is the whole
+ * reason this feature is testable at all — and the dev server is where the UI gets built. The
+ * services are created lazily on the first `/auth-api` request, so `npm run dev` still starts
+ * instantly and never opens the database for a session that only reads the catalogue.
+ *
+ * Both entry points share `server/data/modelpulse.db`, deliberately: an account created under
+ * `npm run dev` is the same account `npm start` signs in.
+ */
+function accountService(): Plugin {
+  let pending: Promise<CloudServices> | null = null
+
+  return {
+    name: 'modelpulse-accounts',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (!req.url?.startsWith('/auth-api/')) return next()
+
+        pending ??= createCloudServices({ rootDir: process.cwd(), env: process.env })
+        void pending
+          .then((cloud) => cloud.handleAuthRequest(req, res))
+          .then(
+            (handled) => {
+              if (!handled) next()
+            },
+            (err) => next(err)
+          )
+      })
+    }
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   // Load *every* variable from .env, not just the VITE_-prefixed ones. Provider keys live here so
@@ -36,6 +71,6 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), localMeasurementService()]
+    plugins: [react(), localMeasurementService(), accountService()]
   }
 })

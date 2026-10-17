@@ -22,6 +22,11 @@ dist-ssr
 .modelpulse-keys.json
 .modelpulse-keys.json.*.tmp
 
+# The account service's state: the SQLite database (password hashes, session tokens, one-time
+# code hashes), its auth pepper, and its backups. All local to the machine that runs the service,
+# and none of it belongs in a repo.
+server/data/
+
 # Assistant working notes. Useful locally, but they are not source and are not reviewed like
 # source. Delete these two lines to version them alongside the project.
 .workbuddy-ai/
