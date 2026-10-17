@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { X } from 'lucide-react';
 import { MODELS_DATA } from './data/modelsData';
 import { INCIDENTS_DATA } from './data/incidentsData';
 import type { AIModel, Incident, ProviderId, ProbeResult } from './types/model';
@@ -11,6 +12,12 @@ import { FallbackGenerator } from './components/FallbackGenerator';
 import { LivePlayground } from './components/LivePlayground';
 import { QuotaCalculator } from './components/QuotaCalculator';
 import { ApiKeyManagerModal } from './components/ApiKeyManagerModal';
+import { AuthModal } from './components/AuthModal';
+import { useAuth } from './hooks/useAuth';
+import {
+  pushMeasurements,
+  restoreMeasurementsFromAccount
+} from './services/userStateSync';
 import { generateDropinConfig } from './services/fallbackRouter';
 import { groupModelsIntoFamilies } from './services/modelIdentity';
 import { enrichFromRegistry } from './services/registryEnrichment';
@@ -43,7 +50,7 @@ import {
   PROVIDER_PING_TARGETS
 } from './services/providerStatusService';
 import type { ProviderProbe } from './services/providerStatusService';
-import { applyProviderProbes, applyInferenceSample, appendRttSample } from './services/applyProbe';
+import { applyProviderProbes, applyInferenceSample, appendRttSample, mayAdoptProviderStatus } from './services/applyProbe';
 import { discoverProviderModels, discoverStaticModels } from './services/providerModelCatalog';
 import { measureModelWithKey, measurableTargets } from './services/inferenceProbe';
 import type { MeasurementOutcome } from './services/inferenceProbe';
@@ -256,6 +263,52 @@ export function App() {
   const [measurementRevision, setMeasurementRevision] = useState<number>(0);
 
   /**
+   * The account.
+   *
+   * The app is fully usable signed out — the account exists for one job, which is keeping the
+   * readings when the browser that produced them goes away. So nothing below gates the page on
+   * `auth.status`; the header renders one button and the sync effects no-op until there is a user.
+   */
+  const auth = useAuth();
+  const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
+  /**
+   * Whether the catalogue's filter rail is open as a full-screen sheet on a phone.
+   *
+   * The rail is `display: none` below 960px — it is a 248px sidebar and a phone has no room
+   * for it — which used to make every catalogue filter unreachable on a phone: status,
+   * free-tier, provider, all of it. `.mp-rail--mobile-open` has existed in the stylesheet
+   * since the rail did, but nothing ever added the class, so the phone layout silently had
+   * no filtering at all. This state is that missing switch.
+   */
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState<boolean>(false);
+
+  /**
+   * Change tab, and take the phone's filter sheet with it.
+   *
+   * The sheet is the catalogue's surface: leaving the catalogue is the one moment it must
+   * go away, and it goes in the same event that changed the tab rather than in an effect
+   * that runs after — a state change caused by the reader is not something to be
+   * synchronised with an external system.
+   */
+  const changeTab = useCallback((tab: TabKey) => {
+    setIsFilterSheetOpen(false);
+    setActiveTab(tab);
+  }, []);
+
+  // The sheet covers the page while open, so Escape is the way out.
+  useEffect(() => {
+    if (!isFilterSheetOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFilterSheetOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isFilterSheetOpen]);
+  /** Readings the account holds, for the account popover. `null` until the first answer. */
+  const [syncedReadings, setSyncedReadings] = useState<number | null>(null);
+  const [isSyncing, setIsSyncing] = useState<boolean>(false);
+
+  /**
    * The local measurement service, when one is running.
    *
    * Present under `npm run dev` and `npm run serve`, absent for a static build. Everything that
@@ -393,6 +446,90 @@ export function App() {
     setTimeout(() => setToastMessage(null), 3000);
   }, []);
 
+  /**
+   * Pull the account's readings into this browser.
+   *
+   * Merged, never replaced — see `mergeSamples`. `applyStoredSamples` is the same function the
+   * boot path uses, so a reading that arrives from the account lands in exactly the same shape as
+   * one that survived a reload, and nothing downstream can tell them apart.
+   */
+  const syncInFlight = useRef(false);
+  const syncFromAccount = useCallback(
+    async (announce: boolean) => {
+      syncInFlight.current = true;
+      setIsSyncing(true);
+      try {
+        const outcome = await restoreMeasurementsFromAccount();
+        if (outcome) {
+          setModels((prev) => applyStoredSamples(prev, outcome.restored));
+          setSyncedReadings(countStoredSamples(outcome.restored));
+          if (announce && outcome.addedFromRemote > 0) {
+            showToast(
+              `Restored ${outcome.addedFromRemote} reading${
+                outcome.addedFromRemote === 1 ? '' : 's'
+              } from your account.`
+            );
+          }
+        } else {
+          setSyncedReadings(countStoredSamples(loadStoredSamples()));
+        }
+      } catch {
+        // The account is optional infrastructure. A failure here must not interrupt measuring,
+        // probing or reading the catalogue — so it is reported in the popover and nowhere else.
+        setSyncedReadings(null);
+      } finally {
+        syncInFlight.current = false;
+        setIsSyncing(false);
+      }
+    },
+    [showToast]
+  );
+
+  const signedInUserId = auth.status === 'signed-in' ? auth.user?.id ?? null : null;
+
+  // Sign-in is the moment the account's readings become this browser's. There is nothing to
+  // reset on sign-out: `syncedReadings` is only ever shown for a signed-in user (see the header
+  // prop below), so clearing it would be a second source of truth for the same fact.
+  useEffect(() => {
+    if (!signedInUserId) return;
+    // The lint rule below is aimed at effects that set state synchronously and could have derived
+    // it during render. This one cannot: the account's readings live on a server, and the only
+    // trigger for fetching them is "the identity resolved", which has no render-time equivalent.
+    // oxlint-disable-next-line react/set-state-in-effect
+    void syncFromAccount(true);
+  }, [signedInUserId, syncFromAccount]);
+
+  /**
+   * Push after each measurement, debounced.
+   *
+   * Debounced because a batch run records one reading per model in quick succession, and each
+   * one would otherwise rewrite the whole document. Four seconds is longer than a batch takes to
+   * settle and shorter than anyone would notice.
+   *
+   * The `syncInFlight` guard closes a narrow race: a measurement finishing *during* the sign-in
+   * restore would push this browser's local-only copy over the account's before the merge has
+   * read it, and the merge would then find nothing to restore. The steady-state version of that
+   * race is closed inside `pushMeasurements`, which reads the account's copy and writes the
+   * union — so an open page can never delete a reading another machine added while it sat there.
+   */
+  useEffect(() => {
+    if (!signedInUserId || measurementRevision === 0) return;
+
+    const timer = window.setTimeout(() => {
+      if (syncInFlight.current) return;
+      const samples = collectSamples(modelsRef.current);
+      void pushMeasurements(samples)
+        // The union, not `samples`: the read-back can learn of readings this browser does not
+        // hold yet, and the counter is about what the *account* has.
+        .then((outcome) => setSyncedReadings(countStoredSamples(outcome.merged)))
+        .catch(() => {
+          /* best effort — the local copy is still the source of truth */
+        });
+    }, 4000);
+
+    return () => window.clearTimeout(timer);
+  }, [measurementRevision, signedInUserId]);
+
   // 1. Initial Load: Fetch live OpenRouter worldwide model registry, official incidents, and statuses
   useEffect(() => {
       async function loadRealData() {
@@ -467,6 +604,9 @@ export function App() {
             prev.map((m) => {
               const reported = providerStatuses[m.providerId];
               if (!reported) return m;
+              // The feed reports on the *provider*. It cannot speak for a model the publisher has
+              // retired, so it may not overwrite that verdict — the same rule the probe follows.
+              if (!mayAdoptProviderStatus(m)) return m;
               return {
                 ...m,
                 status: reported,
@@ -800,7 +940,7 @@ export function App() {
   // Navigate to Fallback Router with selected model
   const handleSelectFallback = (modelId: string) => {
     setSelectedModelForFallbackId(modelId);
-    setActiveTab('fallbacks');
+    changeTab('fallbacks');
     setSelectedFamilyKey(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -922,14 +1062,18 @@ export function App() {
 
   return (
     <>
-    <div className={`mp-shell ${booting ? 'mp-shell--booting' : ''}`}>
+    <div
+      className={`mp-shell ${booting ? 'mp-shell--booting' : ''} ${
+        activeTab === 'catalog' ? '' : 'mp-shell--no-rail'
+      }`}
+    >
       <a href="#main-content" className="skip-link">Skip to main content</a>
 
       {/* Global Navigation Header (thin, flat) */}
       <Header
         models={models}
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={changeTab}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onOpenApiKeys={() => setIsApiKeyModalOpen(true)}
@@ -943,6 +1087,20 @@ export function App() {
         keys={userKeys}
         localService={localService}
         sweepCadenceMs={sweepCadenceMs}
+        account={{
+          status: auth.status,
+          user: auth.user,
+          syncedCount: signedInUserId ? syncedReadings : null,
+          syncing: isSyncing,
+          onSignIn: () => setIsAuthOpen(true),
+          onSignOut: () => {
+            void auth.signOut();
+            // Said out loud, because signing out does not delete anything — a reader who thinks
+            // it does will hesitate to press it.
+            showToast('Signed out. Readings stay on this machine.');
+          },
+          onSyncNow: () => void syncFromAccount(true)
+        }}
       />
 
       {/* Catalogue filter state.
@@ -951,8 +1109,24 @@ export function App() {
           other — which is why the rail used to highlight a filter while the grid ignored it.
           A context provider renders no DOM, so the shell's grid layout is unaffected. */}
       <CatalogFiltersProvider searchQuery={searchQuery}>
-        {/* Side rail — filters for the active tab. Only Catalog has filters today. */}
-        <aside className="mp-shell__rail" aria-label="Filters">
+        {/* Side rail — filters for the active tab. Only Catalog has filters today.
+            On a phone the same markup is a full-screen sheet, opened by the toolbar's
+            Filters button and closed by its own button or the Escape key — see the
+            `.mp-rail--mobile-open` rules in index.css. */}
+        <aside
+          className={`mp-shell__rail${isFilterSheetOpen ? ' mp-rail--mobile-open' : ''}`}
+          aria-label="Filters"
+        >
+          {/* Hidden on desktop by rule, so it never appears beside the static rail. */}
+          <button
+            type="button"
+            className="mp-rail__close"
+            onClick={() => setIsFilterSheetOpen(false)}
+            aria-label="Close filters"
+          >
+            <X size={13} />
+            Close
+          </button>
           {activeTab === 'catalog' && (
             <ModelCatalog
               families={families}
@@ -1012,6 +1186,7 @@ export function App() {
               variant="main"
               firstSweepProgress={firstSweepProgress}
               sortFrozen={sweepProgress !== null}
+              onOpenFilters={() => setIsFilterSheetOpen(true)}
               onInspectModel={handleInspectModel}
               onCopyConfig={handleCopyConfig}
               onFallbackClick={handleSelectFallback}
@@ -1102,6 +1277,18 @@ export function App() {
         // report back or the header would keep showing the previous key set until a reload.
         onSaved={() => setUserKeys(getUserApiKeys())}
       />
+
+      {/* Account dialog. Mounted only while open: it owns a form, a countdown and a focus trap,
+          and none of that should exist behind a closed dialog. */}
+      {isAuthOpen && (
+        <AuthModal
+          onClose={() => setIsAuthOpen(false)}
+          onSignedIn={(session) => {
+            auth.signIn(session);
+            setIsAuthOpen(false);
+          }}
+        />
+      )}
     </div>
 
     {/*

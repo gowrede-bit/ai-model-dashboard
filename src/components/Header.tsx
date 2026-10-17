@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import type { AIModel, ProviderId } from '../types/model';
 import { BrandMark } from './BrandMark';
+import { AccountMenu } from './AccountMenu';
+import type { AccountMenuProps } from './AccountMenu';
 import { servingProviderId } from '../services/apiProber';
 import type { UserApiKeys } from '../services/apiProber';
 import { isMeasurableFormat, measurableTargets } from '../services/inferenceProbe';
@@ -57,6 +59,13 @@ interface HeaderProps {
    * "every 20s" that the app was not actually achieving.
    */
   sweepCadenceMs: number | null;
+  /**
+   * The account control's whole state, passed as one object.
+   *
+   * Seven related booleans flattened into this component would read as seven unrelated toolbar
+   * flags; they are one thing — who is signed in and what the sync is doing.
+   */
+  account: AccountMenuProps;
 }
 
 /**
@@ -82,7 +91,8 @@ export const Header: React.FC<HeaderProps> = ({
   measurementCount,
   keys: configuredKeys,
   localService,
-  sweepCadenceMs
+  sweepCadenceMs,
+  account
 }) => {
   const [timeUtc, setTimeUtc] = useState<string>('');
 
@@ -339,6 +349,10 @@ export const Header: React.FC<HeaderProps> = ({
           <Key size={13} />
           <span>API Keys</span>
         </button>
+
+        {/* Account — last, because it is the least frequent action in the bar and the only one
+            that is about the reader rather than the data. */}
+        <AccountMenu {...account} />
       </div>
     </header>
   );

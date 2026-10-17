@@ -189,6 +189,28 @@ input, select, textarea {
     "rail   main   drawer";
 }
 
+/* Tabs without a rail must not reserve its column.
+
+   The rail holds the catalogue's filters and the catalogue is the only tab with any — but the
+   grid kept the 248px track on every tab, so Fallbacks, Playground, Quota and the Changelog
+   each opened with a strip of dead space down the left side while their content began 270px
+   in. The column is dropped with the tab rather than emptied with it. */
+.mp-shell--no-rail {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "header"
+    "main";
+}
+.mp-shell--no-rail .mp-shell__rail { display: none; }
+/* A detail drawer can still open over a tab that has no rail, so it gets its own two-column
+   shape rather than the three-column one above. */
+.mp-shell--no-rail:has(.mp-drawer) {
+  grid-template-columns: minmax(0, 1fr) var(--drawer-width);
+  grid-template-areas:
+    "header header"
+    "main   drawer";
+}
+
 /* ─── Header ──────────────────────────────────────────────────────────── */
 .mp-header {
   /* `grid-area: header` is load-bearing. `<Header>` is rendered as a direct child of
@@ -206,6 +228,10 @@ input, select, textarea {
   height: var(--header-height);
   padding: 0 var(--gutter);
   min-width: 0;
+  /* Translucent + blur on desktop — the bar is sticky and content scrolls under it. The
+     phone rules below drop both, because the tab bar becomes a `position: fixed` child of
+     this header and a filter makes an element the containing block for its fixed
+     descendants, which would pin that bar to the header's own bottom edge. */
   background: rgba(13, 14, 17, 0.85);
   -webkit-backdrop-filter: saturate(140%) blur(10px);
   backdrop-filter: saturate(140%) blur(10px);
@@ -753,6 +779,17 @@ input, select, textarea {
 
 .mp-btn--sm { padding: 3px 9px; font-size: var(--fs-xs); min-height: 26px; }
 
+/* The catalogue's "Filters" opener — a phone affordance. The catalogue's static filter rail
+   is a 248px sidebar and is `display: none` below 960px, so without this button a phone
+   has no way to reach any filter. It is hidden everywhere else by rule (the responsive
+   block re-shows it below 960px), so the control can never appear where its rail is. */
+.mp-toolbar__filters { display: none; }
+
+/* The way out of the phone's filter sheet. Hidden everywhere else, including the static
+   desktop rail, so it can never appear where the rail is simply always open — the styling
+   that shows it below 960px lives with the rest of the phone rules. */
+.mp-rail__close { display: none; }
+
 /* Compact footer actions — used by .mp-model-card__footer. The four buttons need
    to fit in one row even when the card is the narrowest allowed (~317px at 1280px
    viewport, three columns). flex:1 spreads the available width, padding drops to
@@ -869,10 +906,39 @@ input, select, textarea {
 .mp-model-card__subtitle {
   font-size: var(--fs-xs);
   color: var(--text-tertiary);
+  /* A row, not a plain block: the text truncates inside its own span and the OpenCode
+     chip keeps its width at the end, so the ellipsis always lands on the *label* and
+     never mid-badge. (A flat flex row would blockify every child and clip each one
+     independently — that was the original reason this stayed inline flow. One
+     truncating child plus one fixed child is the pattern that avoids both failure
+     modes.) */
+  display: flex;
+  align-items: baseline;
+  gap: 0;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
   min-width: 0;
+}
+/* The only truncating part of the row. */
+.mp-model-card__subtitle-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The chip travels with its separator, so the "·" never orphans onto its own line, and
+     it never shrinks — the text gives way instead. */
+.mp-model-card__subtitle-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: -2px;
+  color: var(--accent-blue);
+}
+.mp-model-card__subtitle-sep {
+  margin-right: 4px;
+  color: var(--text-tertiary);
 }
 
 /* Inset readout strips stay flat and recessed — one step *below* the card surface, so a nested
@@ -2680,11 +2746,25 @@ input, select, textarea {
     min-width: 0;
     padding: var(--space-2) var(--space-3);
     gap: var(--space-2);
+    /* No blur and no translucency on a phone. The tab bar becomes a `position: fixed`
+       child of this header, and a filter — like `transform` or `contain` — makes an
+       element the containing block for its fixed descendants, which would pin the bar to
+       the header's own bottom edge instead of the viewport's. A blur-less translucent bar
+       also lets scrolled content ghost through it, which reads as a rendering fault;
+       opaque over this dark canvas is what the blur was approximating. */
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--bg-canvas);
   }
   .mp-header__divider { display: none; }
 
-  /* The segment control is the app's only navigation, so it must not be hidden — it moves to
-     its own full-width row and scrolls sideways instead of wrapping or being clipped. */
+  /* The segment control is the app's only navigation, so it must not be hidden. On a phone
+     it leaves the header entirely and becomes a floating pill pinned to the bottom edge —
+     the App Store pattern, in the thumb zone. (The header must therefore drop its
+     `backdrop-filter` below this width: a filtered ancestor is the containing block for
+     `position: fixed` descendants, and the bar would pin to the header's own bottom edge.)
+     The toolbar's view-mode control (also `.mp-segments`) keeps the full-width scrollable
+     row it had, because it is not navigation and must not be pinned anywhere. */
   .mp-segments {
     order: 10;
     flex: 0 0 100%;
@@ -2699,14 +2779,107 @@ input, select, textarea {
   .mp-segments::-webkit-scrollbar { display: none; }
   .mp-segments__item { flex: 0 0 auto; }
 
-  /* The search takes the whole row here, so the desktop ceiling and the auto margin that
-     positions it on the wide bar are both released. */
-  .mp-search { width: auto; flex: 1 1 100px; min-width: 0; max-width: none; margin-left: 0; }
-  .mp-actions { margin-left: auto; }
+  /* ─── The phone tab bar — an App Store-style floating pill ──────────────────
+     A bar that floats above the content rather than sitting on the screen edge: icon over
+     label, every tab an equal share, the active one filled with a pill of the accent tint,
+     the whole thing lifted with a shadow and inset from the left/right edges. */
+  .mp-header .mp-segments {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-2));
+    transform: translateX(-50%);
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 2px;
+    width: min(560px, calc(100% - var(--space-4)));
+    padding: 6px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface-2);
+    box-shadow: var(--shadow-lg);
+    overflow: visible;
+    z-index: var(--z-sticky);
+  }
+  .mp-header .mp-segments__item {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 48px;
+    padding: 0 2px;
+    flex-direction: column;
+    gap: 3px;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--text-tertiary);
+  }
+  .mp-header .mp-segments__item svg { width: 20px; height: 20px; }
+  /* The labels come back: the 1240px icon-only rule exists for the desktop bar and the
+     toolbar's view-mode control, not for this one — five anonymous glyphs are not
+     navigation. Higher specificity than `.mp-segments__item > span:not(.mp-segments__count)`,
+     so it wins by rule, not by source order. */
+  .mp-header .mp-segments__item > span:not(.mp-segments__count) {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip-path: none;
+    clip: auto;
+    overflow: visible;
+    white-space: nowrap;
+    max-width: 100%;
+    text-overflow: ellipsis;
+  }
+  /* The active tab is a filled pill, the way the reference bar marks it — not a top rule.
+     Status colours are never used for chrome, so the fill is the accent tint and the ring
+     is its border token, both from `tokens.css`. */
+  .mp-header .mp-segments__item[aria-current="page"] {
+    background: var(--accent-blue-soft);
+    color: var(--accent-blue-hover);
+    box-shadow: inset 0 0 0 1px var(--accent-blue-border);
+  }
+  /* The down-count badge sits on the tab's top-right corner, overlapping it the way an app
+     icon's badge does — never on the label row, which at phone widths it would collide
+     with. */
+  .mp-header .mp-segments__count {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+  }
+
+  /* The bar becomes two rows on a phone: brand, live state and actions on the first —
+     where a thumb finds them — and the search full-width on the second, because a field
+     squeezed between them would get ~120px of the 390. */
+  .mp-header .mp-search {
+    order: 20;
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin-left: 0;
+  }
+  .mp-header .mp-search__input { height: 38px; font-size: var(--fs-md); }
+  .mp-header .mp-search__clear { width: 30px; height: 30px; right: 8px; }
+  .mp-actions { margin-left: auto; gap: var(--space-1); }
+
+  /* Control heights on the bar, and the least target-fit anywhere in the app until this
+     rule: the icon buttons were 30px, which under the 44px a fingertip needs misses. */
+  .mp-header .mp-btn--sm { min-height: 38px; padding: 0 9px; }
+  .mp-header .mp-live { height: 38px; }
+
   /* Gutter, not a flat 16px: below 960px the window spans phone to tablet, and a fixed
      padding gives a 320px phone 16px of margin it cannot spare while giving an 820px
      tablet the same cramped edge. */
-  .mp-shell__main { padding: var(--space-4) var(--gutter) var(--space-6); }
+  .mp-shell__main {
+    padding: var(--space-4) var(--gutter) calc(var(--space-8) + 76px + env(safe-area-inset-bottom, 0px));
+  }
 
   /* The UTC clock is the least load-bearing item in the bar, and the first to go: without
      this the controls alone are wider than a phone viewport. */
@@ -2746,16 +2919,63 @@ input, select, textarea {
   .mp-code-tabs::-webkit-scrollbar { display: none; }
   .mp-code-tabs__btn { flex: 0 0 auto; white-space: nowrap; }
 
+  /* The filter rail as a full-screen sheet — the reachable filters for a phone. `inset: 0`
+     rather than `var(--header-height)`: the header is two rows tall on a phone and its
+     height is no longer the token's, so a fixed top would either clip it or overlap it
+     wrongly. It covers the bar, including the tab bar, because z-drawer (400) sits above
+     z-sticky (100) and a sheet that leaves the navigation tappable is not a sheet. */
   .mp-rail--mobile-open {
     display: block;
     position: fixed;
-    inset: var(--header-height) 0 0 0;
+    inset: 0;
     background: var(--bg-surface-2);
     z-index: var(--z-drawer);
-    border-right: 1px solid var(--border-default);
-    padding: var(--space-5);
+    border-right: none;
+    padding: var(--space-5) var(--space-4) calc(var(--space-8) + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
+    overscroll-behavior: contain;
+    animation: mp-drawer-slide-mobile var(--motion-base);
   }
+  /* The way out of the sheet — `display: none` is the global default; this rule re-shows
+     it, and positions it, only inside the phone sheet. */
+  .mp-rail__close {
+    display: none;
+    position: sticky;
+    top: 0;
+    float: right;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    margin-bottom: var(--space-2);
+    padding: 0 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .mp-rail--mobile-open .mp-rail__close { display: inline-flex; }
+  .mp-rail__close:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+  /* The sheet's rows were ~26px tall — precise for a mouse, short for a thumb on a list of
+     49 providers. 40px keeps the sheet scrollable and stops the mis-taps. */
+  .mp-rail--mobile-open .mp-filter { min-height: 40px; }
+
+  /* Phone-only: the rail is display:none here, so the toolbar's Filters button is the one
+     way to reach it. The rule that hides it everywhere else is global, next to the base
+     `.mp-btn` block — so the button's existence can never drift from the breakpoint that
+     needs it. */
+  .mp-toolbar__filters { display: inline-flex; }
+
+  /* Touch targets. The card footer's four buttons are 26–27px tall — half what a fingertip
+     needs — and the "Status" link is 15px. Nothing moves: the buttons grow into their row
+     and the link's hit area grows with padding balanced by a negative margin. */
+  .mp-model-card__action { min-height: 38px; }
+  .mp-model-card__status-link { padding: 9px 2px; margin: -9px 0; }
+  .mp-toolbar__actions .mp-rail-select--auto { min-height: 38px; }
 }
 
 @media (max-width: 560px) {
@@ -2770,8 +2990,62 @@ input, select, textarea {
 @media (max-width: 640px) {
   .mp-toolbar__title { font-size: var(--fs-md); }
   .mp-grid__num { font-size: var(--fs-mono-sm); }
-  .mp-search__input { font-size: var(--fs-xs); }
+  /* 16px, not 11px: a search field is where the keyboard opens, and a field sized like a
+     caption is the wrong thing to hand a reader who arrived to filter 766 models. */
+  .mp-search__input { font-size: var(--fs-md); }
   .mp-pill { font-size: 10px; padding: 1px 6px; }
+
+  /* ─── First view on a phone ────────────────────────────────────────────────
+     The deck is the product's claim plus its live proof, and on a phone it is the entire
+     first screen. `--fs-3xl` floors at 22px, which is small for a 390px display that has
+     the width to spare, and the panel's 20px padding is a desktop value. Both are given
+     back here — a headline this size on this width reads as a product, not as a widget. */
+  .mp-deck { border-radius: var(--radius-md); margin-bottom: var(--space-4); }
+  .mp-deck__top { padding: var(--space-4); gap: var(--space-3); }
+  .mp-deck__headline { font-size: clamp(24px, 8.4vw, 32px); margin-top: var(--space-3); }
+  .mp-deck__sub { font-size: var(--fs-sm); margin-top: var(--space-2); }
+  .mp-deck__strip { padding: var(--space-3) var(--space-4) var(--space-4); }
+  .mp-deck__tile { padding: var(--space-2) var(--space-3); }
+  .mp-deck__tile-value { font-size: clamp(20px, 6.4vw, 26px); }
+  .mp-deck__strip-meta { gap: var(--space-2); }
+
+  /* Toolbar row: four controls (filters, sort, view mode, clear) squeezed into one line
+     at 358px each get ~89px, which truncates the sort options. The actions row wraps —
+     `flex-wrap: wrap` is already in place — so give sort the room and let the view-mode
+     segments follow it rather than competing for the same pixels. */
+  .mp-toolbar__actions { gap: var(--space-2); }
+  .mp-toolbar__actions .mp-rail-select--auto { flex: 1 1 100%; }
+
+  /* The pill bar at phone size. 10px labels and 18px glyphs, because the longest label
+     ("Playground") has to fit inside a fifth of a 320px screen. Measured: no label clips
+     down to 280px at this size. */
+  .mp-header .mp-segments__item { height: 46px; font-size: var(--fs-mono-xs); }
+  .mp-header .mp-segments__item svg { width: 18px; height: 18px; }
+}
+
+/* ─── Very narrow phones (≤360px): the card readout ────────────────────────────
+   A 280–320px phone gives each half-width metric cell ~77px, and the longest published
+   context figure — "1,000k tokens" — needs 86px, so the number ellipsised: the one
+   figure a reader opened the card for. The readout stacks instead; the value cell
+   becomes the card's full width, every figure fits, and the rate-limit sub-line stops
+   wrapping its own "·" separator onto a third line. Two columns return from 360px up,
+   where the longest figure does fit. */
+@media (max-width: 360px) {
+  .mp-model-card__metrics { grid-template-columns: minmax(0, 1fr); }
+  /* The `nth-last-child(-n + 2)` rule above clears the last row's rule for a *two*-column
+     grid; stacked, that would also strip the second-to-last row. Restate, then clear only
+     what is now genuinely last. Same specificity, later in source — so it wins. */
+  .mp-model-card__metrics .mp-model-card__metric { border-bottom: 1px solid var(--border-subtle); }
+  .mp-model-card__metrics .mp-model-card__metric:last-child { border-bottom: none; }
+}
+
+/* ─── Very narrow phones (≤340px): the card footer ─────────────────────────────
+   Four labelled actions across a ~224px card each get ~51px, and every label ellipsises
+   ("Official" → "Officia…") — four buttons that cannot say what they do. Two rows of two
+   keeps the words whole; the extra 38px is the honest cost of being readable. */
+@media (max-width: 340px) {
+  .mp-model-card__footer { flex-wrap: wrap; }
+  .mp-model-card__action { flex: 1 1 calc(50% - 3px); }
 }
 
 /* ─── Catalogue card grid ─────────────────────────────────────────────────
@@ -2862,6 +3136,10 @@ input, select, textarea {
    consumer of header width (~300px for five), and the icons still identify each section — the
    label text is hidden with the sr-only pattern rather than `display: none` so the buttons keep
    their accessible name, since the icons are decorative and carry none.
+
+   This now applies only to the toolbar's view-mode control: the app's own tab bar is a fixed
+   floating pill below the header (see "The tab bar" above), and its labels come back at every
+   width via a more specific rule — five anonymous glyphs are not navigation.
 
    Was 1260px; 1240px is where the labels stop fitting *cleanly*. The distinction matters: at
    1200px the bar does still lay out with zero overflow, but only by squeezing the sections to
@@ -3562,3 +3840,375 @@ input, select, textarea {
 .mp-deck__gw-num { font-weight: 500; }
 .mp-deck__gw-unit { font-size: var(--fs-mono-xs); color: var(--text-tertiary); }
 .mp-deck__gw-none { color: var(--text-muted); }
+
+/* ─── Account chip + sign-in dialog ──────────────────────────────────────
+   The account control is the last thing in the top bar, so it must not
+   compete with the tab segment for attention: signed out it is one ordinary
+   button, signed in it is a 22px avatar and a name. The dialog below is the
+   only place in the app with a form, so it is also the only place with an
+   input style — hence the local `mp-auth__input` rather than a global one
+   that would tempt the next panel to invent a second input look. */
+
+.mp-account {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.mp-account--pending { padding: 0 var(--space-1); }
+.mp-account__avatar--ghost {
+  background: var(--bg-surface-2);
+  border-color: var(--border-subtle);
+}
+
+.mp-account__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 3px var(--space-2) 3px 3px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  color: var(--text-primary);
+  cursor: pointer;
+  min-height: 30px;
+  transition: background var(--motion-fast), border-color var(--motion-fast);
+}
+.mp-account__trigger:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+.mp-account__trigger:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Initials rather than a photo: there is no avatar upload, and a generic
+   silhouette repeated for every user says less than two letters do. */
+.mp-account__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-blue-soft);
+  border: 1px solid var(--accent-blue-border);
+  color: var(--text-primary);
+  font-size: var(--fs-mono-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  flex: none;
+}
+.mp-account__avatar--lg { width: 32px; height: 32px; font-size: var(--fs-sm); }
+
+.mp-account__name {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-account__menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  width: 272px;
+  background: var(--bg-surface-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-3);
+  z-index: var(--z-tooltip);
+  animation: mp-scale-up var(--motion-fast);
+}
+
+.mp-account__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.mp-account__email {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+  font-weight: 500;
+  word-break: break-all;
+}
+.mp-account__since {
+  margin: 2px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+
+.mp-account__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+.mp-account__stats dt {
+  font-size: var(--fs-mono-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+}
+.mp-account__stats dd {
+  margin: 2px 0 0;
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.mp-account__note {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-tertiary);
+  border-left: 2px solid var(--border-default);
+  padding-left: var(--space-2);
+}
+
+.mp-account__actions { display: flex; gap: var(--space-2); }
+.mp-account__actions .mp-btn { flex: 1; }
+
+/* ─── Sign-in dialog ─────────────────────────────────────────────────────── */
+
+.mp-auth-backdrop { backdrop-filter: blur(2px); }
+
+.mp-auth {
+  width: 100%;
+  max-width: 408px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  animation: mp-scale-up var(--motion-base);
+}
+
+.mp-auth__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+}
+.mp-auth__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+}
+
+.mp-auth__intro { padding: 0 var(--space-5); }
+.mp-auth__title {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+.mp-auth__subtitle {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* A segment control, not tabs-with-an-underline: the two are alternatives
+   for the same action, and the bar already uses this shape for sections. */
+.mp-auth__tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin: var(--space-4) var(--space-5) 0;
+  padding: 2px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.mp-auth__tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px var(--space-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--motion-fast), color var(--motion-fast);
+}
+.mp-auth__tab:hover { color: var(--text-primary); }
+.mp-auth__tab[aria-selected="true"] {
+  background: var(--bg-surface-3);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+}
+
+.mp-auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.mp-auth__field { display: flex; flex-direction: column; gap: 6px; }
+.mp-auth__label {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+}
+.mp-auth__optional {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.mp-auth__input {
+  width: 100%;
+  padding: 9px var(--space-3);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--fs-md);
+  font-family: inherit;
+  transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
+}
+.mp-auth__input::placeholder { color: var(--text-muted); }
+.mp-auth__input:hover { border-color: var(--border-strong); }
+.mp-auth__input:focus {
+  outline: none;
+  border-color: var(--accent-blue-border);
+  box-shadow: 0 0 0 3px var(--accent-blue-soft);
+}
+.mp-auth__input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* The one field that is read as a unit: six digits, spaced, monospaced, so
+   the reader can see at a glance whether all six arrived. The left padding
+   compensates for the trailing letter-space that `text-align: center` counts
+   as part of the text — half of it, because centring splits the error. */
+.mp-auth__input--code {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 22px;
+  letter-spacing: 0.42em;
+  text-align: center;
+  padding: 10px var(--space-3) 10px calc(var(--space-3) + 0.21em);
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-auth__preview {
+  border: 1px dashed var(--status-rate-limited-border);
+  background: var(--status-rate-limited-bg);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+.mp-auth__preview p {
+  margin: 6px 0 0;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.mp-auth__preview code {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  color: var(--text-primary);
+}
+.mp-auth__preview-tag {
+  display: inline-block;
+  font-size: var(--fs-mono-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--status-rate-limited);
+}
+.mp-auth__preview-tag--warn { color: var(--status-degraded); }
+.mp-auth__preview > code {
+  display: block;
+  margin-top: 6px;
+  font-size: 20px;
+  letter-spacing: 0.3em;
+}
+
+.mp-auth__notice,
+.mp-auth__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+}
+.mp-auth__notice {
+  background: var(--status-operational-bg);
+  border: 1px solid var(--status-operational-border);
+  color: var(--text-secondary);
+}
+.mp-auth__notice svg { color: var(--status-operational); flex: none; margin-top: 1px; }
+.mp-auth__error {
+  background: var(--status-down-bg);
+  border: 1px solid var(--status-down-border);
+  color: #FCA5A5;
+}
+
+.mp-auth__submit { width: 100%; min-height: 36px; font-size: var(--fs-md); }
+.mp-auth__spin { animation: radar-sweep 1s linear infinite; }
+
+.mp-auth__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 16px;
+}
+.mp-auth__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mp-auth__link:hover:not(:disabled) { color: var(--text-link); }
+.mp-auth__link:disabled { opacity: 0.55; cursor: default; text-decoration: none; }
+
+.mp-auth__foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.mp-auth__foot svg { flex: none; margin-top: 2px; }
+
+@media (max-width: 1180px) {
+  .mp-account__name { display: none; }
+}
+
+@media (max-width: 560px) {
+  .mp-auth-backdrop { padding: var(--space-3); align-items: flex-end; }
+  .mp-auth { max-width: 100%; max-height: 88vh; }
+  .mp-auth__title { font-size: var(--fs-xl); }
+}

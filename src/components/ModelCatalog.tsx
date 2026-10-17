@@ -4,6 +4,7 @@ import {
   Table as TableIcon,
   ArrowUpDown,
   X,
+  SlidersHorizontal,
   ExternalLink,
   Globe,
   Search,
@@ -90,6 +91,14 @@ interface ModelCatalogProps {
    * by readings landing is held back.
    */
   sortFrozen?: boolean;
+  /**
+   * Opens the filter rail as a full-screen sheet.
+   *
+   * Phone-only affordance: the rail itself is a 248px sidebar and is `display: none`
+   * below 960px, so without this the catalogue's filters have no way to be reached
+   * there at all. Owned by `App`, which renders the rail markup in both variants.
+   */
+  onOpenFilters?: () => void;
   /** Receives the **family key** — the drawer opens a model, not a listing. */
   onInspectModel: (familyKey: string) => void;
   onCopyConfig: (model: ModelFamily['referenceOffer']) => void;
@@ -118,6 +127,7 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
   variant = 'main',
   firstSweepProgress = null,
   sortFrozen = false,
+  onOpenFilters,
   onInspectModel,
   onCopyConfig,
   onFallbackClick,
@@ -311,6 +321,7 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
         gatewaySeriesSize={gatewaySeriesSize}
         cardDomainMax={cardDomainMax}
         firstSweepProgress={firstSweepProgress}
+        onOpenFilters={onOpenFilters}
         onInspectModel={onInspectModel}
         onCopyConfig={onCopyConfig}
         onFallbackClick={onFallbackClick}
@@ -553,6 +564,7 @@ interface MainStageProps {
   gatewaySeriesSize: Record<string, number>;
   cardDomainMax: number;
   firstSweepProgress: { done: number; total: number } | null;
+  onOpenFilters?: () => void;
   onInspectModel: (familyKey: string) => void;
   onCopyConfig: (model: ModelFamily['referenceOffer']) => void;
   onFallbackClick: (modelId: string) => void;
@@ -566,6 +578,7 @@ const MainStage: React.FC<MainStageProps> = ({
   gatewaySeriesSize,
   cardDomainMax,
   firstSweepProgress,
+  onOpenFilters,
   onInspectModel,
   onCopyConfig,
   onFallbackClick,
@@ -607,6 +620,20 @@ const MainStage: React.FC<MainStageProps> = ({
           </span>
         </div>
         <div className="mp-toolbar__actions">
+          {/* Phone-only: the rail is hidden below 960px, so this is the one way to reach the
+              filters there. The class hides it everywhere else — see the responsive block. */}
+          {onOpenFilters && (
+            <button
+              type="button"
+              className="mp-btn mp-btn--sm mp-toolbar__filters"
+              onClick={onOpenFilters}
+              aria-label="Open catalogue filters"
+            >
+              <SlidersHorizontal size={13} />
+              <span>Filters</span>
+            </button>
+          )}
+
           <label className="mp-toolbar__meta" htmlFor="sort-select">
             <ArrowUpDown size={12} style={{ verticalAlign: '-2px', marginRight: 4 }} />
             Sort
