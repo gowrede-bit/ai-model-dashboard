@@ -1,0 +1,143 @@
+/**
+ * Boot the assistant: one catalogue projection, one search instrument, one request handler.
+ *
+ * Created by `server/cloud/index.mjs` with the accounts' own database connection, because the
+ * assistant logs its questions into the same SQLite file the accounts live in — one file to
+ * back up, one place to look. It never touches the auth tables.
+ *
+ * ## Which model answers
+ *
+ * The assistant runs on the keys the machine already has, in a declared order: OpenRouter first
+ * (one key, many models), then OpenAI, then Anthropic. `ASSISTANT_PROVIDER` forces one and
+ * `ASSISTANT_MODEL` names the model; without either, the first provider with a key wins and its
+ * default model is used. No key means no assistant — `/assistant-api/health` says so and the chat
+ * endpoint answers 503 with that explanation rather than failing confusingly.
+ */
+import { findCatalogueEntry, loadCatalogueDigest, searchCatalogue } from './catalog.mjs';
+import { createAssistantRoutes } from './routes.mjs';
+import { fetchUrlPage, webSearch } from './search.mjs';
+import { resolveKey } from '../providerKeys.mjs';
+
+/** Default model per provider: small, fast, tool-capable, cheap. */
+const DEFAULT_MODELS = {
+  groq: 'qwen/qwen3.8-27b',
+  openai: 'gpt-5.4-mini',
+  anthropic: 'claude-haiku-5-5',
+  openrouter: 'anthropic/claude-haiku-5.5'
+};
+
+/**
+ * Preference order when nothing is forced by `ASSISTANT_PROVIDER`.
+ *
+ * Ordered by what was *measured* on this machine on 2026-10-18, not by reputation:
+ *
+ *   groq       — the only vault key that can actually complete a call (200 on a real completion)
+ *   openai     — key valid, but the account has no credits (HTTP 429 on a real completion)
+ *   anthropic  — key valid for the model list, but no credit balance (HTTP 400 on a real call)
+ *   openrouter — valid, but the key carries a $0.00 spending limit (HTTP 403)
+ *
+ * A key that can list models is not a key that can spend, and the assistant only finds out when
+ * a call fails — so the order reflects the one working rail first. Forcing one with
+ * `ASSISTANT_PROVIDER` overrides this entirely, and a topped-up balance moves any of them back
+ * to the front.
+ *
+ * The Groq default is `qwen/qwen3.8-27b`, and the choice is a measured compromise (2026-10-18):
+ * asked about the previewed model it once invented a measurement history, which the hardened
+ * prompt now names explicitly as forbidden; the larger `openai/gpt-oss-120b` refuses to fabricate
+ * but ignores its own tool results entirely, recommending models the catalogue never returned.
+ * qwen grounds its catalogue answers correctly and is faster. Neither Groq model is fully
+ * trustworthy on the provenance rules — a stronger provider (OpenRouter/OpenAI/Anthropic with
+ * credit) is the real fix, and the ordering above puts those first the moment they can pay.
+ */
+const PROVIDER_ORDER = ['groq', 'openai', 'anthropic', 'openrouter'];
+
+/** Base URLs for the OpenAI-compatible providers; Anthropic's is fixed in `providers.mjs`. */
+const BASE_URLS = {
+  openai: 'https://api.openai.com/v1',
+  groq: 'https://api.groq.com/openai/v1',
+  openrouter: 'https://openrouter.ai/api/v1'
+};
+
+/** Which search instrument a query would use, in the same order `search.mjs` degrades through. */
+function describeSearch(env) {
+  if (env.TAVILY_API_KEY) return { provider: 'tavily', keyless: false };
+  if (env.BRAVE_API_KEY) return { provider: 'brave', keyless: false };
+  if (env.GOOGLE_API_KEY && env.GOOGLE_CSE_ID) return { provider: 'google_cse', keyless: false };
+  return { provider: 'duckduckgo', keyless: true };
+}
+
+/**
+ * @param {{
+ *   db: import('node:sqlite').DatabaseSync,
+ *   env?: Record<string, string|undefined>,
+ *   pepper: string,
+ *   rootDir: string,
+ *   log?: (...args: any[]) => void
+ * }} options
+ */
+export function createAssistantServices({ db, env = process.env, pepper, rootDir, log = console.log }) {
+  const requested = String(env.ASSISTANT_PROVIDER ?? '')
+    .trim()
+    .toLowerCase();
+  const order = PROVIDER_ORDER.includes(requested)
+    ? [requested, ...PROVIDER_ORDER.filter((provider) => provider !== requested)]
+    : PROVIDER_ORDER;
+
+  let config = { provider: null, model: null, apiKey: null, baseUrl: null, configured: false };
+  for (const provider of order) {
+    const { key } = resolveKey(provider, null);
+    if (key) {
+      const model = String(env.ASSISTANT_MODEL ?? '').trim() || DEFAULT_MODELS[provider];
+      config = { provider, model, apiKey: key, baseUrl: BASE_URLS[provider] ?? null, configured: true };
+      break;
+    }
+  }
+
+  const digestCache = new Map();
+
+  const catalog = {
+    digest: null,
+    /** Re-read the digest when its file changed. Called at the top of every chat turn. */
+    async refresh() {
+      this.digest = await loadCatalogueDigest(rootDir, digestCache);
+      return this.digest;
+    },
+    search(digest, options) {
+      return searchCatalogue(digest, options);
+    },
+    find(digest, id) {
+      return findCatalogueEntry(digest, id);
+    },
+    describe() {
+      if (!this.digest) {
+        return {
+          entries: 0,
+          generatedAt: null,
+          note: 'The catalogue digest is not built. Run: node scripts/build-assistant-index.mjs'
+        };
+      }
+      return {
+        entries: this.digest.counts?.total ?? 0,
+        generatedAt: this.digest.generatedAt ?? null
+      };
+    }
+  };
+
+  const web = {
+    search: (query) => webSearch(query, { env, log }),
+    fetchPage: (url) => fetchUrlPage(url),
+    describe: () => describeSearch(env)
+  };
+
+  const handleAssistantRequest = createAssistantRoutes({
+    db,
+    env,
+    pepper,
+    config,
+    catalog,
+    web,
+    log
+  });
+
+  return { config, catalog, web, handleAssistantRequest };
+}

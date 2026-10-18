@@ -67,6 +67,11 @@ interface ModelDetailModalProps {
   /** Runs a real inference call with the user's key and records the measurement. */
   onMeasureModel: (model: AIModel) => Promise<MeasurementOutcome>;
   isMeasuring: boolean;
+  /**
+   * Opens the assistant with a question about the model being viewed, prefilled.
+   * Optional: the drawer renders (and tests render) without the assistant mounted.
+   */
+  onAskAboutModel?: () => void;
   /** Whether the local measurement service is doing the probing, so the caption can say which. */
   localServiceAvailable: boolean;
 }
@@ -102,7 +107,8 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   onProbeResult,
   onMeasureModel,
   isMeasuring,
-  localServiceAvailable
+  localServiceAvailable,
+  onAskAboutModel
 }) => {
   const [activeCodeTab, setActiveCodeTab] = useState<ConfigFormat>('openai');
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
@@ -458,6 +464,22 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
         >
           <X size={16} />
         </button>
+
+        {/* Ask the assistant about *this* model.
+            The assistant already knows which model is open — the site context carries the previewed
+            model on every question — so this button is a prefill and an entry point, not a context
+            hand-off. It sits beside Close because both act on the whole drawer. */}
+        {onAskAboutModel && (
+          <button
+            type="button"
+            onClick={onAskAboutModel}
+            className="mp-btn mp-btn--ghost mp-btn--icon mp-hero__close mp-hero__ask"
+            aria-label="Ask the assistant about this model"
+            title="Ask the assistant about this model — it can see what you're viewing"
+          >
+            <Sparkles size={16} />
+          </button>
+        )}
       </div>
 
       {/* Drawer body */}

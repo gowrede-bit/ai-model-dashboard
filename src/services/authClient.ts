@@ -180,6 +180,10 @@ export interface HealthInfo {
   ok: boolean;
   delivery: 'smtp' | 'console';
   deliveryDetail: string;
+  /** Which OAuth providers the server has a client for, so the dialog knows what to offer. */
+  google: boolean;
+  github: boolean;
+  microsoft: boolean;
   accounts: number;
 }
 
@@ -189,9 +193,55 @@ export async function fetchHealth(): Promise<HealthInfo> {
     ok: payload.ok === true,
     delivery: payload.delivery === 'smtp' ? 'smtp' : 'console',
     deliveryDetail: typeof payload.deliveryDetail === 'string' ? payload.deliveryDetail : '',
+    google: payload.google === true,
+    github: payload.github === true,
+    microsoft: payload.microsoft === true,
     accounts: typeof payload.accounts === 'number' ? payload.accounts : 0
   };
 }
+
+export type OAuthProvider = 'google' | 'github' | 'microsoft';
+
+/**
+ * The URL to send the browser to for "Continue with <provider>".
+ *
+ * A full navigation, not a fetch: the consent screen belongs to the provider and must be able to
+ * set its own cookies. The callback comes back to this origin with a session in the fragment.
+ */
+export async function startOAuthSignIn(provider: OAuthProvider): Promise<string> {
+  const payload = await apiFetch<Record<string, unknown>>(`/auth-api/${provider}/start`);
+  const url = typeof payload.url === 'string' ? payload.url : '';
+  if (url === '') {
+    throw new AuthRequestError('server_error', 'The account service did not return a sign-in URL.', 502);
+  }
+  return url;
+}
+
+/** Human wording for the `#auth_error=` codes any provider's callback can produce. */
+export const OAUTH_ERROR_COPY: Record<string, string> = {
+  cancelled: 'Google sign-in was cancelled.',
+  bad_state: 'That sign-in link expired or came from somewhere else. Try again.',
+  expired_state: 'That sign-in took too long. Try again.',
+  missing_code: 'Google did not send an authorisation code. Try again.',
+  google_error: 'Google refused the sign-in. Try again, or use an email code.',
+  github_error: 'GitHub refused the sign-in. Try again, or use an email code.',
+  microsoft_error: 'Microsoft refused the sign-in. Try again, or use an email code.',
+  exchange_failed:
+    'Google refused the sign-in. If this is a new setup, check the redirect URI in the Google console.',
+  bad_token: 'Google returned a token that could not be read.',
+  bad_signature: 'That Google token could not be verified.',
+  bad_issuer: 'That token did not come from Google.',
+  bad_audience: 'That Google token was issued for a different application.',
+  expired_token: 'That Google token has expired. Try again.',
+  email_unverified: 'That Google account has no verified email address.',
+  no_email: 'That Google account did not share an email address.',
+  keys_unavailable: 'Google’s signing keys could not be fetched. Try again in a moment.',
+  google_failed: 'Google sign-in failed. Try again, or use an email code.',
+  github_failed: 'GitHub sign-in failed. Try again, or use an email code.',
+  microsoft_failed: 'Microsoft sign-in failed. Try again, or use an email code.',
+  profile_unavailable: 'GitHub would not return your profile. Try again.',
+  email_unavailable: 'GitHub would not share your email addresses. Try again.'
+};
 
 export interface CodeRequestResult {
   delivery: 'smtp' | 'console';

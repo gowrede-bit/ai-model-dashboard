@@ -22,6 +22,73 @@ let base;
 let store;
 let loopback = true;
 
+/**
+ * A stand-in for the Google provider.
+ *
+ * The crypto is proved in `google.test.mjs`; what these tests are about is the route wiring — that
+ * the callback redirects to the app with a token in the fragment, and that every failure lands the
+ * reader back on the page with a reason rather than on a JSON body.
+ */
+const fakeGitHub = {
+  configured: true,
+  redirectUri: 'http://127.0.0.1/auth-api/github/callback',
+  signState: ({ origin }) => `gh-state::${origin}`,
+  verifyState: (state) => {
+    const origin = String(state).replace(/^gh-state::/, '');
+    if (origin === String(state)) throw new Error('bad state');
+    return { o: origin };
+  },
+  buildAuthorizeUrl: (state) =>
+    `https://github.com/login/oauth/authorize?state=${encodeURIComponent(state)}`,
+  exchangeCode: async (code) => {
+    if (code === 'gh-good') {
+      return { email: 'octocat@example.com', name: 'The Octocat', emailVerified: true, subject: '1' };
+    }
+    throw Object.assign(new Error('GitHub refused the sign-in: bad_verification_code'), {
+      code: 'exchange_failed'
+    });
+  }
+};
+
+const fakeMicrosoft = {
+  configured: true,
+  redirectUri: 'http://127.0.0.1/auth-api/microsoft/callback',
+  signState: ({ origin }) => `ms-state::${origin}`,
+  verifyState: (state) => {
+    const origin = String(state).replace(/^ms-state::/, '');
+    if (origin === String(state)) throw new Error('bad state');
+    return { o: origin };
+  },
+  buildAuthorizeUrl: (state) =>
+    `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?state=${encodeURIComponent(state)}`,
+  exchangeCode: async () => ({
+    email: 'ada@outlook.com',
+    name: 'Ada Reader',
+    emailVerified: true,
+    subject: 'ms-1'
+  })
+};
+
+const fakeGoogle = {
+  configured: true,
+  redirectUri: 'http://127.0.0.1/auth-api/google/callback',
+  signState: ({ origin }) => `state::${origin}`,
+  verifyState: (state) => {
+    const origin = String(state).replace(/^state::/, '');
+    if (origin === String(state)) throw new Error('bad state');
+    return { o: origin };
+  },
+  buildAuthorizeUrl: (state) => `https://accounts.google.com/o/oauth2/v2/auth?state=${encodeURIComponent(state)}`,
+  exchangeCode: async (code) => {
+    if (code === 'good-code') {
+      return { email: 'google@example.com', name: 'Google Reader', emailVerified: true, subject: 'g-1' };
+    }
+    throw Object.assign(new Error('Google refused the sign-in: invalid_grant'), {
+      code: 'exchange_failed'
+    });
+  }
+};
+
 beforeAll(async () => {
   const rootDir = await mkdtemp(join(tmpdir(), 'modelpulse-auth-'));
   const db = new DatabaseSync(':memory:');
@@ -31,6 +98,9 @@ beforeAll(async () => {
   const handleAuthRequest = createAuthRoutes({
     store,
     mailer,
+    google: fakeGoogle,
+    github: fakeGitHub,
+    microsoft: fakeMicrosoft,
     env: {},
     isLoopback: () => loopback,
     log: () => {}
@@ -83,6 +153,79 @@ describe('GET /auth-api/health', () => {
     expect(status).toBe(200);
     expect(body.ok).toBe(true);
     expect(body.delivery).toBe('console');
+    // The dialog asks before drawing a provider button.
+    expect(body.google).toBe(true);
+    expect(body.github).toBe(true);
+    expect(body.microsoft).toBe(true);
+  });
+});
+
+describe('Google sign-in', () => {
+  const origin = () => `http://127.0.0.1:${server.address().port}`;
+
+  it('hands back a consent URL carrying a signed state', async () => {
+    const { status, body } = await get('/auth-api/google/start');
+    expect(status).toBe(200);
+    expect(body.url).toContain('accounts.google.com');
+    expect(decodeURIComponent(body.url)).toContain(`state::${origin()}`);
+  });
+
+  it('creates the account on first sign-in and redirects with the token in the fragment', async () => {
+    const before = store.countUsers();
+
+    const response = await fetch(
+      `${base}/auth-api/google/callback?code=good-code&state=${encodeURIComponent(`state::${origin()}`)}`,
+      { redirect: 'manual' }
+    );
+
+    expect(response.status).toBe(302);
+    const location = response.headers.get('location');
+    // In the fragment, so it never reaches a server or a Referer.
+    expect(location).toContain('/#auth=');
+    expect(location).not.toContain('?auth=');
+
+    const token = decodeURIComponent(location.split('#auth=')[1]);
+    const me = await get('/auth-api/session', { authorization: `Bearer ${token}` });
+    expect(me.body.ok).toBe(true);
+    expect(me.body.user.email).toBe('google@example.com');
+    // A Google account has no password, and says so.
+    expect(me.body.user.hasPassword).toBe(false);
+    expect(store.countUsers()).toBe(before + 1);
+  });
+
+  it('reuses the same account on the second sign-in', async () => {
+    const before = store.countUsers();
+    await fetch(
+      `${base}/auth-api/google/callback?code=good-code&state=${encodeURIComponent(`state::${origin()}`)}`,
+      { redirect: 'manual' }
+    );
+    expect(store.countUsers()).toBe(before);
+  });
+
+  it('sends the reader back to the app when they cancel', async () => {
+    const response = await fetch(
+      `${base}/auth-api/google/callback?error=access_denied&state=${encodeURIComponent(`state::${origin()}`)}`,
+      { redirect: 'manual' }
+    );
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toContain('#auth_error=cancelled');
+  });
+
+  it('sends the reader back with a reason when the state is not ours', async () => {
+    const response = await fetch(`${base}/auth-api/google/callback?code=good-code&state=forged`, {
+      redirect: 'manual'
+    });
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toContain('#auth_error=bad_state');
+  });
+
+  it('sends the reader back with a reason when Google refuses the code', async () => {
+    const response = await fetch(
+      `${base}/auth-api/google/callback?code=stale-code&state=${encodeURIComponent(`state::${origin()}`)}`,
+      { redirect: 'manual' }
+    );
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toContain('#auth_error=exchange_failed');
   });
 });
 
@@ -263,6 +406,91 @@ describe('synced state', () => {
     });
     expect(response.status).toBe(400);
     expect((await response.json()).code).toBe('unknown_state_key');
+  });
+});
+
+describe('GitHub sign-in', () => {
+  const origin = () => `http://127.0.0.1:${server.address().port}`;
+
+  it('uses the same handshake as Google, driven by the provider in the path', async () => {
+    const start = await get('/auth-api/github/start');
+    expect(start.status).toBe(200);
+    expect(decodeURIComponent(start.body.url)).toContain(`gh-state::${origin()}`);
+
+    const before = store.countUsers();
+    const response = await fetch(
+      `${base}/auth-api/github/callback?code=gh-good&state=${encodeURIComponent(`gh-state::${origin()}`)}`,
+      { redirect: 'manual' }
+    );
+
+    expect(response.status).toBe(302);
+    const location = response.headers.get('location');
+    expect(location).toContain('/#auth=');
+
+    const token = decodeURIComponent(location.split('#auth=')[1]);
+    const me = await get('/auth-api/session', { authorization: `Bearer ${token}` });
+    expect(me.body.user.email).toBe('octocat@example.com');
+    expect(store.countUsers()).toBe(before + 1);
+  });
+
+  it('reports its own failures with the provider name in the code', async () => {
+    const response = await fetch(
+      `${base}/auth-api/github/callback?code=stale&state=${encodeURIComponent(`gh-state::${origin()}`)}`,
+      { redirect: 'manual' }
+    );
+    expect(response.headers.get('location')).toContain('#auth_error=exchange_failed');
+  });
+
+  it('answers 503 for a provider that is not configured', async () => {
+    const unconfigured = createAuthRoutes({
+      store,
+      mailer: { delivery: 'console', describe: () => 'console', sendCode: async () => {} },
+      google: fakeGoogle,
+      github: { ...fakeGitHub, configured: false },
+      env: {},
+      isLoopback: () => true,
+      log: () => {}
+    });
+
+    let payload = null;
+    const res = {
+      headers: {},
+      setHeader() {},
+      writeHead(status, headers) {
+        this.status = status;
+        Object.assign(this.headers, headers ?? {});
+      },
+      end(body) {
+        payload = body ? JSON.parse(body) : null;
+      }
+    };
+
+    await unconfigured(
+      { method: 'GET', url: '/auth-api/github/start', headers: {}, socket: { remoteAddress: '127.0.0.1' } },
+      res
+    );
+
+    expect(res.status).toBe(503);
+    expect(payload.code).toBe('github_not_configured');
+  });
+});
+
+describe('Microsoft sign-in', () => {
+  it('dispatches through the same handshake as the other two', async () => {
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const start = await get('/auth-api/microsoft/start');
+    expect(start.status).toBe(200);
+    expect(decodeURIComponent(start.body.url)).toContain(`ms-state::${origin}`);
+
+    const response = await fetch(
+      `${base}/auth-api/microsoft/callback?code=ms-code&state=${encodeURIComponent(`ms-state::${origin}`)}`,
+      { redirect: 'manual' }
+    );
+
+    expect(response.status).toBe(302);
+    const token = decodeURIComponent(response.headers.get('location').split('#auth=')[1]);
+    const me = await get('/auth-api/session', { authorization: `Bearer ${token}` });
+    expect(me.body.user.email).toBe('ada@outlook.com');
   });
 });
 

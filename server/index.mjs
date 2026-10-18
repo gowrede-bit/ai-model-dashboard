@@ -111,6 +111,10 @@ async function main() {
       const handledAuth = await cloud.handleAuthRequest(req, res);
       if (handledAuth) return;
 
+      // The assistant is published-host too, with its own prefix and its own guards.
+      const handledAssistant = await cloud.handleAssistantRequest(req, res);
+      if (handledAssistant) return;
+
       const handled = await handleApiRequest(req, res);
       if (handled) return;
       await serveStatic(req, res);
@@ -138,6 +142,23 @@ async function main() {
     console.log(`\n  Accounts`);
     console.log(`  ➜  ${cloud.store.countUsers()} account(s) in ${cloud.dbPath}`);
     console.log(`  ➜  code delivery: ${cloud.mailer.describe()}`);
+    console.log(
+      `  ➜  Google sign-in: ${
+        cloud.google.configured ? 'on' : 'off — set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET'
+      }`
+    );
+    console.log(
+      `  ➜  GitHub sign-in: ${
+        cloud.github.configured ? 'on' : 'off — set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET'
+      }`
+    );
+    console.log(
+      `  ➜  Microsoft sign-in: ${
+        cloud.microsoft.configured
+          ? `on (tenant: ${cloud.microsoft.tenant})`
+          : 'off — set MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET'
+      }`
+    );
     if (cloud.mailer.delivery === 'console') {
       console.log(
         '  ➜  no SMTP configured, so sign-in codes print here. Add SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS\n' +
@@ -148,6 +169,21 @@ async function main() {
       console.log(
         `\n  ⚠  Bound to ${HOST}: anyone who can reach this port can sign up. The measurement API and the\n` +
           `     key vault remain loopback-only.`
+      );
+    }
+
+    // The assistant answers on the same host the accounts do, so it is reported beside them.
+    if (cloud.assistant.config.configured) {
+      const search = cloud.assistant.web.describe();
+      console.log(
+        `\n  Assistant\n` +
+          `  ➜  ${cloud.assistant.config.provider} / ${cloud.assistant.config.model} (override with ASSISTANT_MODEL)\n` +
+          `  ➜  web search: ${search.provider}${search.keyless ? ' (keyless)' : ''}`
+      );
+    } else {
+      console.log(
+        '\n  Assistant\n' +
+          '  ➜  off — no provider key found. Add one (OpenRouter, OpenAI or Anthropic) and it switches on.'
       );
     }
     console.log('');

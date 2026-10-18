@@ -404,13 +404,22 @@ input, select, textarea {
    conventional toolbar reading — navigation on the left, search and actions grouped right — and
    it is the difference between a gap that looks deliberate and one that looks like a mistake. */
 .mp-search {
-  position: relative;
   display: flex;
   align-items: center;
   flex: 1 1 260px;
   min-width: 148px;
   max-width: 420px;
   margin-left: auto;
+}
+/* The positioning context for the icon and the clear button. It is a separate box from
+   `.mp-search` so that Cancel — a sibling — cannot sit under the absolutely positioned
+   clear button, which is what happened when both anchored to the outer box. */
+.mp-search__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .mp-search__icon {
   position: absolute;
@@ -784,6 +793,11 @@ input, select, textarea {
    has no way to reach any filter. It is hidden everywhere else by rule (the responsive
    block re-shows it below 960px), so the control can never appear where its rail is. */
 .mp-toolbar__filters { display: none; }
+
+/* The phone's search opener and the way back out of it. Both are phone-only; on desktop
+   the field is permanently on screen, so neither control has a job. */
+.mp-actions__search,
+.mp-search__cancel { display: none; }
 
 /* The way out of the phone's filter sheet. Hidden everywhere else, including the static
    desktop rail, so it can never appear where the rail is simply always open — the styling
@@ -1620,6 +1634,14 @@ input, select, textarea {
 .mp-hero__close {
   flex-shrink: 0;
   margin-top: 4px;
+}
+
+/* The assistant entry in the drawer hero. `margin-left: auto` keeps the ask/close pair together at
+   the right edge — the hero is `justify-content: space-between`, so a third flex child without it
+   lands in the middle of the header. */
+.mp-hero__ask {
+  margin-left: auto;
+  margin-right: var(--space-1);
 }
 
 /* Stats tile grid — the four boxes in SPECIFICATIONS. Inset, flat, and one step below the
@@ -2741,8 +2763,10 @@ input, select, textarea {
   .mp-header {
     height: auto;
     min-height: var(--header-height);
-    flex-wrap: wrap;
-    /* Lets the wrapped rows shrink to the viewport instead of to their content. */
+    /* One row, never two: everything in the bar either fits or is behind the search
+       button. `nowrap` is the rule that keeps a narrow screen from stacking the controls. */
+    flex-wrap: nowrap;
+    /* Lets the row shrink to the viewport instead of to its content. */
     min-width: 0;
     padding: var(--space-2) var(--space-3);
     gap: var(--space-2);
@@ -2857,22 +2881,94 @@ input, select, textarea {
   /* The bar becomes two rows on a phone: brand, live state and actions on the first —
      where a thumb finds them — and the search full-width on the second, because a field
      squeezed between them would get ~120px of the 390. */
-  .mp-header .mp-search {
-    order: 20;
-    flex: 1 1 100%;
-    width: 100%;
+  /* ─── One row on a phone ──────────────────────────────────────────────────
+     Brand · live chip · tools capsule. The search field is not in that row — it would take
+     the space the controls need and leave a 90px field at 390 — so it lives behind the
+     tools' search button and, when opened, *replaces* the row rather than adding a second
+     one. `.mp-header--searching` is the switch; nothing about the desktop bar changes. */
+  .mp-header { flex-wrap: nowrap; }
+  .mp-search { display: none; }
+  .mp-header--searching .mp-search {
+    display: flex;
+    flex: 1 1 auto;
+    width: auto;
     min-width: 0;
     max-width: none;
     margin-left: 0;
   }
-  .mp-header .mp-search__input { height: 38px; font-size: var(--fs-md); }
-  .mp-header .mp-search__clear { width: 30px; height: 30px; right: 8px; }
-  .mp-actions { margin-left: auto; gap: var(--space-1); }
+  .mp-header--searching .mp-header__brand,
+  .mp-header--searching .mp-live,
+  .mp-header--searching .mp-actions { display: none; }
+  /* 40px pill, the same radius language as the tab bar it sits above. */
+  .mp-header .mp-search__input {
+    height: 40px;
+    padding-left: 36px;
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-md);
+  }
+  .mp-header .mp-search__icon { left: 13px; }
+  .mp-header .mp-search__clear { width: 30px; height: 30px; right: 6px; }
+  /* Cancel sits outside the pill so the field keeps its full width for the query. */
+  .mp-search__cancel {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    margin-left: var(--space-2);
+    height: 40px;
+    padding: 0 var(--space-1);
+    background: transparent;
+    border: none;
+    color: var(--accent-blue-hover);
+    font-size: var(--fs-md);
+    font-weight: 500;
+    cursor: pointer;
+  }
 
-  /* Control heights on the bar, and the least target-fit anywhere in the app until this
-     rule: the icon buttons were 30px, which under the 44px a fingertip needs misses. */
-  .mp-header .mp-btn--sm { min-height: 38px; padding: 0 9px; }
-  .mp-header .mp-live { height: 38px; }
+  /* The tools, as one capsule — and the LIVE chip beside it, not inside it.
+     With the labels gone on a phone, four separately bordered buttons read as four
+     unrelated controls that happen to sit in a row — five objects competing for attention
+     in a 56px strip. One hairline around the group, borderless icons inside it, and the
+     same 44px height as the LIVE chip gives the bar three objects instead of six, and one
+     baseline instead of three. Each icon keeps its own 36px target. */
+  .mp-live { margin-left: auto; }
+  .mp-actions {
+    margin-left: var(--space-2);
+    gap: 0;
+    padding: 3px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+  }
+  .mp-actions .mp-btn--sm,
+  .mp-actions .mp-account__trigger {
+    width: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+  }
+  .mp-actions .mp-btn--sm:hover,
+  .mp-actions .mp-account__trigger:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+    border-color: transparent;
+  }
+  .mp-actions .mp-account { margin: 0; }
+  /* 18px glyphs, not the 13px they carry in the labelled desktop bar: with the words gone,
+     the icon is the whole control, and 13px inside a 36px target reads as a smudge. */
+  .mp-actions .mp-btn--sm svg,
+  .mp-actions .mp-account__trigger svg { width: 18px; height: 18px; }
+  .mp-actions .mp-account__trigger:focus-visible,
+  .mp-actions .mp-btn--sm:focus-visible { outline-offset: -2px; }
+  .mp-actions__search { display: inline-flex; }
+
+  /* The live state, matched to the capsule: one 44px row, one hairline, a 6px dot. */
+  .mp-header .mp-live { height: 44px; padding: 0 13px; gap: 7px; }
 
   /* Gutter, not a flat 16px: below 960px the window spans phone to tablet, and a fixed
      padding gives a 320px phone 16px of margin it cannot spare while giving an 820px
@@ -2982,7 +3078,6 @@ input, select, textarea {
   /* Below this the wordmark is the next thing to give up so the actions stay reachable. The
      brand mark and the link's aria-label keep the identity and the accessible name. */
   .mp-header__brand-name { display: none; }
-  .mp-actions .mp-live { padding: 4px 6px; }
   .mp-toolbar__title { font-size: var(--fs-md); }
   .mp-quota-tiers { grid-template-columns: 1fr; }
 }
@@ -3046,6 +3141,19 @@ input, select, textarea {
 @media (max-width: 340px) {
   .mp-model-card__footer { flex-wrap: wrap; }
   .mp-model-card__action { flex: 1 1 calc(50% - 3px); }
+
+  /* The header's one row, at its tightest: brand + LIVE + five tools must fit inside a
+     280px screen's 256px of content. 34px targets, a dot-only live chip and a 6px gap do
+     it; the words "LIVE"/"PAUSED" are the first thing a 280px bar can live without, and
+     the chip keeps its aria-label and tooltip. */
+  .mp-header { gap: 6px; }
+  /* The gap between the chip and the capsule is the header's own 6px at this width — the
+     capsule's extra 8px margin was the pixel that pushed it to a second row. */
+  .mp-actions { margin-left: 0; }
+  .mp-actions .mp-btn--sm,
+  .mp-actions .mp-account__trigger { width: 34px; min-width: 34px; min-height: 34px; }
+  .mp-header .mp-live { height: 42px; padding: 0 10px; }
+  .mp-live__label { display: none; }
 }
 
 /* ─── Catalogue card grid ─────────────────────────────────────────────────
@@ -4211,4 +4319,512 @@ input, select, textarea {
   .mp-auth-backdrop { padding: var(--space-3); align-items: flex-end; }
   .mp-auth { max-width: 100%; max-height: 88vh; }
   .mp-auth__title { font-size: var(--fs-xl); }
+}
+
+/* ─── Continue with Google ──────────────────────────────────────────────────
+   Sits above the tabs because it is one click against three, and the email
+   paths are the fallback rather than the default. The divider is a real rule
+   between two halves of a choice, not decoration: without it the tabs read as
+   a second row of the same control. */
+
+.mp-auth__oauth {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5) 0;
+}
+
+.mp-auth__oauth-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 38px;
+  padding: 0 var(--space-4);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background var(--motion-fast), border-color var(--motion-fast);
+}
+.mp-auth__oauth-btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--text-muted); }
+.mp-auth__oauth-btn:active:not(:disabled) { transform: translateY(0.5px); }
+.mp-auth__oauth-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.mp-auth__oauth-btn svg { flex: none; }
+
+.mp-auth__or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5) 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.mp-auth__or::before,
+.mp-auth__or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+/* ─── Assistant dock ────────────────────────────────────────────────────────────────────
+   An instrument, not a chat app. The panel shares the catalogue's own design contract: structural
+   dark surfaces, no glows, no gradients — position, colour and typography carry the meaning. Flat
+   blocks with a role gutter instead of speech bubbles; every machine part (model id, tool trace,
+   token counts, source refs) is monospace, because that is what those things are in every other
+   tool an engineer uses. The meta line under an answer is the difference that matters: what the
+   turn actually did, cost and took, reported rather than decorated. */
+
+.mp-assistant {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(400px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface-2);
+  border-left: 1px solid var(--border-default);
+  box-shadow: -24px 0 48px rgba(5, 8, 14, 0.45);
+  z-index: 60;
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-assistant__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5) var(--space-2);
+}
+
+.mp-assistant__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+}
+.mp-assistant__title svg { color: var(--accent-blue); }
+
+.mp-assistant__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--motion-fast), color var(--motion-fast);
+}
+.mp-assistant__close:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+/* The instrument line: provider/model/search in mono, read like a status line. */
+.mp-assistant__instrument {
+  margin: 0;
+  padding: 0 var(--space-5) var(--space-2);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mp-assistant__instrument-key {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 10px;
+}
+.mp-assistant__instrument-value { color: var(--text-secondary); }
+
+.mp-assistant__awareness {
+  margin: 0;
+  padding: var(--space-2) var(--space-5) var(--space-3);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-base);
+  color: var(--text-tertiary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mp-assistant__stream {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Vertically centred: with no conversation yet, the manifest and prompts are the panel's whole
+   content, and pinning them to the top of a full-height column leaves the lower half looking
+   unfinished. */
+.mp-assistant__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-4);
+  margin: auto 0;
+  color: var(--text-muted);
+}
+.mp-assistant__empty-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--text-secondary);
+}
+
+/* The capabilities manifest — a `--help` screen. The strongest first-impression signal this
+   panel has: it shows the vocabulary of what the assistant can do before a word is typed, in the
+   register this audience already reads. Plain monospace, one hairline border, no decoration. */
+.mp-assistant__manifest {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  padding: var(--space-3);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+.mp-assistant__manifest-head {
+  margin: 0 0 var(--space-2);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mp-assistant__prompt-sign {
+  color: var(--accent-blue);
+  margin-right: 0.5em;
+}
+.mp-assistant__manifest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.mp-assistant__manifest-list li {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: baseline;
+}
+.mp-assistant__manifest-name {
+  color: var(--accent-blue);
+  grid-column: 1;
+  white-space: nowrap;
+}
+.mp-assistant__manifest-args {
+  color: var(--text-muted);
+  grid-column: 1;
+  font-size: 9.5px;
+}
+.mp-assistant__manifest-note {
+  color: var(--text-tertiary);
+  grid-column: 2;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 11px;
+}
+.mp-assistant__manifest-foot {
+  margin: var(--space-2) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.mp-assistant__prompts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+.mp-assistant__prompt {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
+}
+.mp-assistant__prompt:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--accent-blue-border);
+}
+.mp-assistant__prompt:disabled { opacity: 0.5; cursor: not-allowed; }
+.mp-assistant__prompt--contextual {
+  border-color: var(--accent-blue-border);
+  background: var(--accent-blue-soft);
+  color: var(--text-primary);
+}
+.mp-assistant__prompt .mp-assistant__prompt-sign { font-family: var(--font-mono, ui-monospace, monospace); }
+
+/* A turn is a row: a glyph gutter for the speaker, the content beside it. No bubbles — the role
+   is structural, the way a terminal marks prompts. */
+.mp-assistant__msg {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-base);
+}
+.mp-assistant__glyph {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-base);
+  color: var(--text-muted);
+  text-align: center;
+  user-select: none;
+}
+.mp-assistant__msg--user .mp-assistant__glyph { color: var(--accent-blue); }
+.mp-assistant__msg--assistant .mp-assistant__glyph { color: var(--text-muted); }
+.mp-assistant__msg--user .mp-assistant__body { color: var(--text-primary); }
+.mp-assistant__msg--assistant .mp-assistant__body { color: var(--text-primary); }
+.mp-assistant__body { min-width: 0; word-break: break-word; }
+
+.mp-assistant__prose { display: block; }
+.mp-assistant__prose strong { color: var(--text-primary); font-weight: 600; }
+.mp-assistant__code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--bg-surface-3);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.92em;
+}
+
+/* Domain facts — model ids, prices, token counts — in mono with the accent, the way every other
+   tool presents machine-readable values. This is the answer's syntax highlighting. */
+.mp-assistant__fact {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.92em;
+  color: var(--accent-blue);
+  background: var(--bg-surface);
+  padding: 0 0.25em;
+  border-radius: 3px;
+  border: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.mp-assistant__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-tertiary);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+}
+.mp-assistant__spin { animation: mp-spin 1s linear infinite; }
+@keyframes mp-spin { to { transform: rotate(360deg); } }
+
+/* The provenance line: tool trace, token cost, wall clock. Mono, tertiary, small — it is data
+   about the answer, so it reads as data. */
+.mp-assistant__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.mp-assistant__trace { color: var(--text-tertiary); }
+.mp-assistant__tokens { color: var(--text-muted); }
+.mp-assistant__elapsed { color: var(--text-muted); }
+.mp-assistant__meta > span + span::before {
+  content: '·';
+  margin-right: var(--space-2);
+  color: var(--text-muted);
+}
+
+/* The action line: a verb in the gutter, the machine part in mono. */
+.mp-assistant__action {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+.mp-assistant__action-verb {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 9.5px;
+  color: var(--accent-blue);
+}
+
+.mp-assistant__sources {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mp-assistant__source {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--text-link);
+  text-decoration: none;
+  overflow: hidden;
+}
+.mp-assistant__source:hover { text-decoration: underline; }
+.mp-assistant__ref { color: var(--text-muted); flex: none; }
+.mp-assistant__source > :not(.mp-assistant__ref) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-assistant__error {
+  padding: var(--space-3);
+  border: 1px solid var(--status-down-border);
+  border-radius: var(--radius-md);
+  background: var(--status-down-bg);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+}
+
+.mp-assistant__note {
+  padding: var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-tertiary);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-base);
+}
+
+.mp-assistant__trending {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+}
+.mp-assistant__trending-label {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+.mp-assistant__chip {
+  padding: 1px var(--space-2);
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--text-tertiary);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+}
+.mp-assistant__chip-count { color: var(--text-secondary); }
+
+.mp-assistant__composer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5) var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+}
+.mp-assistant__prompt-line {
+  grid-column: 1;
+  grid-row: 1;
+  padding-bottom: 9px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--fs-md);
+  color: var(--accent-blue);
+  user-select: none;
+}
+.mp-assistant__composer textarea {
+  grid-column: 2;
+  grid-row: 1;
+  resize: none;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-family: inherit;
+  line-height: var(--lh-base);
+}
+.mp-assistant__composer textarea:focus {
+  outline: none;
+  border-color: var(--border-focus);
+}
+.mp-assistant__composer textarea::placeholder { color: var(--text-muted); }
+.mp-assistant__composer button {
+  grid-column: 3;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--accent-blue-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-blue-soft);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background var(--motion-fast);
+}
+.mp-assistant__composer button:hover:not(:disabled) {
+  background: var(--accent-blue);
+  color: var(--text-inverse);
+}
+.mp-assistant__composer button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Keyboard affordance, under the composer — the convention every chat surface has, said once. */
+.mp-assistant__hint {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+.mp-assistant__hint kbd {
+  font-family: inherit;
+  padding: 0 3px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  background: var(--bg-surface);
+  font-size: 10px;
+}
+
+/* The model drawer opens from the same right edge. Give the assistant the lower rail so the
+   drawer — the surface the reader came for — is never covered by the one that recommends it.
+   Desktop-only: on a phone the drawer is full-width and covers everything anyway, and shifting
+   the panel by 100% would push it off-screen. */
+.mp-shell:has(.mp-drawer) .mp-assistant {
+  right: var(--drawer-width);
+}
+@media (max-width: 520px) {
+  .mp-assistant { width: 100vw; }
+  .mp-shell:has(.mp-drawer) .mp-assistant { right: 0; }
 }

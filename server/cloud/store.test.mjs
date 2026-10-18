@@ -203,8 +203,52 @@ describe('accounts', () => {
   });
 });
 
-describe('signup tickets', () => {
-  it('is single use', () => {
+describe('accounts created by Google', () => {
+  it('creates the account on first sign-in with no password', () => {
+    const { store } = makeStore(clock);
+    const user = store.findOrCreateProviderUser({ email: 'Ada@Example.com', displayName: 'Ada' });
+
+    expect(user.email).toBe('ada@example.com');
+    expect(user.display_name).toBe('Ada');
+    // No password was ever set, and the account says so — the password form must not accept it.
+    expect(user.password_hash).toBeNull();
+    expect(toUser(user).hasPassword).toBe(false);
+    expect(() => store.verifyPassword('ada@example.com', '')).toThrow(/Wrong email or password/i);
+  });
+
+  it('reuses the account on the next sign-in, and never duplicates the address', () => {
+    const { store } = makeStore(clock);
+    const first = store.findOrCreateProviderUser({ email: 'ada@example.com', displayName: 'Ada' });
+    const second = store.findOrCreateProviderUser({ email: 'ADA@example.com', displayName: 'Ada L' });
+
+    expect(second.id).toBe(first.id);
+    expect(store.countUsers()).toBe(1);
+    // A name from Google does not overwrite the one the account already has.
+    expect(second.display_name).toBe('Ada');
+  });
+
+  it('lands on the same account as a code sign-up with the same address', () => {
+    const { store } = makeStore(clock);
+    const byCode = store.createUser({ email: 'ada@example.com', password: 'correct horse' });
+    const byGoogle = store.findOrCreateProviderUser({ email: 'ada@example.com', displayName: 'Ada' });
+
+    // One person, one account — and the password they set still works.
+    expect(byGoogle.id).toBe(byCode.id);
+    expect(store.countUsers()).toBe(1);
+    expect(() => store.verifyPassword('ada@example.com', 'correct horse')).not.toThrow();
+  });
+
+  it('fills in a display name only when there is none', () => {
+    const { store } = makeStore(clock);
+    const created = store.findOrCreateProviderUser({ email: 'ada@example.com' });
+    expect(created.display_name).toBeNull();
+
+    const named = store.findOrCreateProviderUser({ email: 'ada@example.com', displayName: 'Ada' });
+    expect(named.display_name).toBe('Ada');
+  });
+});
+
+describe('signup tickets', () => {  it('is single use', () => {
     const { store } = makeStore(clock);
     const ticket = store.issueSignupTicket('ada@example.com');
 

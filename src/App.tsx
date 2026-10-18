@@ -14,6 +14,8 @@ import { QuotaCalculator } from './components/QuotaCalculator';
 import { ApiKeyManagerModal } from './components/ApiKeyManagerModal';
 import { AuthModal } from './components/AuthModal';
 import { useAuth } from './hooks/useAuth';
+import { consumePendingAuthError } from './services/authStore';
+import { OAUTH_ERROR_COPY } from './services/authClient';
 import {
   pushMeasurements,
   restoreMeasurementsFromAccount
@@ -33,12 +35,18 @@ import {
 import { BootScreen } from './components/BootScreen';
 import { CatalogueChangelog } from './components/CatalogueChangelog';
 import { CommandDeck } from './components/CommandDeck';
+import { AssistantPanel } from './components/AssistantPanel';
+import { AssistantFilterBridge, type AssistantFilterApi } from './components/AssistantFilterBridge';
+import { logAssistantEvent, SEARCH_LOG_DEBOUNCE_MS } from './services/assistantClient';
+import { buildSiteContext, type SiteContextFilters } from './services/siteContext';
+import { sanitizeAssistantAction } from './services/assistantActions';
 import {
   readViewFromUrl,
   resolveDeepLinkFamily,
   buildViewQuery,
   currentSearch,
   DEFAULT_TAB,
+  isTabKey,
   type TabKey
 } from './services/deepLink';
 import { fetchLiveGlobalModels, getUserApiKeys, servingProviderId } from './services/apiProber';
@@ -270,7 +278,21 @@ export function App() {
    * `auth.status`; the header renders one button and the sync effects no-op until there is a user.
    */
   const auth = useAuth();
-  const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
+
+  /**
+   * A Google round trip that failed comes back as `#auth_error=…`, consumed once at boot.
+   *
+   * Read in a lazy initialiser rather than an effect so the dialog can open on the *first* render:
+   * an effect would paint the page, then pop the dialog a frame later, and the reader would see
+   * the app flash before being told what went wrong.
+   */
+  const [authEntry] = useState(() => {
+    const code = consumePendingAuthError();
+    return {
+      error: code ? OAUTH_ERROR_COPY[code] ?? 'That sign-in did not complete. Try again.' : null
+    };
+  });
+  const [isAuthOpen, setIsAuthOpen] = useState<boolean>(() => authEntry.error !== null);
   /**
    * Whether the catalogue's filter rail is open as a full-screen sheet on a phone.
    *
@@ -281,6 +303,33 @@ export function App() {
    * no filtering at all. This state is that missing switch.
    */
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState<boolean>(false);
+
+  /**
+   * The assistant dock's open state.
+   *
+   * `assistantFilterApi` — the filter state the assistant reads — arrives from
+   * `AssistantFilterBridge`, a child of the filters provider, because a context provider cannot
+   * consume its own context and `App` renders the provider. `null` until the bridge's first
+   * effect, which both the site context and the `clear_filters` action tolerate.
+   */
+  const [assistantOpen, setAssistantOpen] = useState<boolean>(false);
+  const [assistantFilterApi, setAssistantFilterApi] = useState<AssistantFilterApi | null>(null);
+
+  /**
+   * A question drafted for the reader, sent to the panel when it opens.
+   *
+   * Set by "Ask about this model" in the drawer, which knows which family is being viewed. The
+   * panel consumes it once and calls back here to clear it, so the next open starts empty.
+   */
+  const [assistantPrefill, setAssistantPrefill] = useState<string | null>(null);
+
+  /** Draft a question about the open model and open the panel. */
+  const handleAskAboutModel = useCallback(() => {
+    const family = families.find((entry) => entry.key === selectedFamilyKey);
+    if (!family) return;
+    setAssistantPrefill(`Is ${family.shortName} the right choice for my use case?`);
+    setAssistantOpen(true);
+  }, [families, selectedFamilyKey]);
 
   /**
    * Change tab, and take the phone's filter sheet with it.
@@ -884,6 +933,66 @@ export function App() {
   );
 
   /**
+   * Execute one action the assistant took.
+   *
+   * Every action has already passed the whitelist twice — in the engine, and again in
+   * `sanitizeAssistantAction` at the edge of the panel — and this switch is the last, narrowest
+   * door: only these four things can happen to the page. Nothing here trusts an id to exist; a
+   * stale one resolves to nothing and the drawer simply does not open, which is the honest
+   * outcome for "open a model that is not in the catalogue".
+   */
+  const executeAssistantAction = useCallback(
+    (rawAction: unknown) => {
+      const action = sanitizeAssistantAction(rawAction);
+      if (!action) return;
+
+      switch (action.type) {
+        case 'show_model': {
+          // A family key and a listing id both resolve, exactly like a deep link does.
+          const family =
+            families.find((entry) => entry.key === action.modelId) ??
+            resolveDeepLinkFamily(action.modelId, families);
+          if (family) {
+            changeTab('catalog');
+            handleInspectModel(family.key);
+            void logAssistantEvent({ type: 'suggest_open', modelId: action.modelId });
+          }
+          break;
+        }
+        case 'open_tab': {
+          if (isTabKey(action.tab)) changeTab(action.tab);
+          break;
+        }        case 'set_search': {
+          changeTab('catalog');
+          setSearchQuery(action.query);
+          break;
+        }
+        case 'clear_filters': {
+          assistantFilterApi?.clearAllFilters();
+          break;
+        }
+      }
+    },
+    [families, changeTab, assistantFilterApi]
+  );
+
+  /**
+   * Log what visitors type into the catalogue search, debounced.
+   *
+   * Without this, "what users are searching for" would only cover questions asked *inside* the
+   * assistant — and most searches on the site never touch it. The debounce keeps a half-typed
+   * query from logging four partial strings, and the server rate-limits the endpoint regardless.
+   */
+  useEffect(() => {
+    const query = searchQuery.trim();
+    if (query === '') return;
+    const timer = window.setTimeout(() => {
+      void logAssistantEvent({ type: 'search', query });
+    }, SEARCH_LOG_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
+
+  /**
    * Merge a manual probe result into the model it belongs to.
    *
    * Previously a "Ping" wrote only to the component that triggered it, so the reading vanished
@@ -1051,6 +1160,29 @@ export function App() {
   );
 
   /**
+   * What the assistant can see of the page, built at render and sent at ask time.
+   *
+   * Declared here, after its last dependency (`measurementCount`), because a `useMemo`'s
+   * dependency array is evaluated during the render it runs in — referencing a `const` declared
+   * further down the component is a TDZ error on the *first* render, not merely a lint warning.
+   * The filters arrive from the bridge; everything else is state `App` already owns. The previewed
+   * model is the family's recommended offer — the same card the reader is looking at, so "this
+   * model" resolves to the same thing for both of them.
+   */
+  const assistantSiteContext = useMemo(
+    () =>
+      buildSiteContext({
+        tab: activeTab,
+        searchQuery,
+        filters: (assistantFilterApi?.snapshot ?? {}) as SiteContextFilters,
+        previewedModel: selectedFamily?.referenceOffer ?? null,
+        visibleModelCount: families.length,
+        measurementCount
+      }),
+    [activeTab, searchQuery, assistantFilterApi, selectedFamily, families.length, measurementCount]
+  );
+
+  /**
    * Progress of the very first sweep, or `null` when there is nothing to announce.
    *
    * Only the first sweep gets a progress strip. Later sweeps are a quiet background refresh
@@ -1077,6 +1209,7 @@ export function App() {
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onOpenApiKeys={() => setIsApiKeyModalOpen(true)}
+        onOpenAssistant={() => setAssistantOpen(true)}
         onRefreshTelemetry={handleRefreshTelemetry}
         isRefreshing={isRefreshingTelemetry}
         isStreaming={isStreaming}
@@ -1249,6 +1382,28 @@ export function App() {
             </div>
           </footer>
         </main>
+
+        {/* The assistant's two mounts, both inside the filters provider.
+
+            The bridge is how `App` sees (and clears) the provider-owned filters — a context
+            provider cannot consume its own context. The panel is inside for the same reason it is
+            fixed-position: it must be able to read the same filter state the grid filters on.
+            Together they are the only reason the assistant can say "provider: Groq, free tier
+            only" and mean exactly what the reader sees. */}
+        <AssistantFilterBridge onApi={setAssistantFilterApi} />
+        <AssistantPanel
+          open={assistantOpen}
+          onClose={() => {
+            setAssistantOpen(false);
+            // Clearing the prefill on close is what makes "ask about this model" repeatable: the
+            // panel adopts a prefill once per distinct string, and without this the second ask
+            // about the same model would arrive as an empty box.
+            setAssistantPrefill(null);
+          }}
+          siteContext={assistantSiteContext}
+          onAction={executeAssistantAction}
+          prefill={assistantPrefill}
+        />
       </CatalogFiltersProvider>
 
       {/* Model Detail Drawer (right side, replaces the modal) */}
@@ -1265,6 +1420,7 @@ export function App() {
             selectedFamily.offers.some((offer) => offer.id === id)
           )}
           localServiceAvailable={localService.available}
+          onAskAboutModel={handleAskAboutModel}
         />
       )}
 
@@ -1287,6 +1443,10 @@ export function App() {
             auth.signIn(session);
             setIsAuthOpen(false);
           }}
+          googleEnabled={auth.googleEnabled}
+          githubEnabled={auth.githubEnabled}
+          microsoftEnabled={auth.microsoftEnabled}
+          initialError={authEntry.error}
         />
       )}
     </div>

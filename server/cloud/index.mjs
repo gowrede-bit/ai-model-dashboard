@@ -21,7 +21,11 @@ import { join } from 'node:path';
 
 import { AuthStore } from './store.mjs';
 import { createMailer } from './mailer.mjs';
+import { createGoogleProvider } from './google.mjs';
+import { createGitHubProvider } from './github.mjs';
+import { createMicrosoftProvider } from './microsoft.mjs';
 import { createAuthRoutes } from './routes.mjs';
+import { createAssistantServices } from '../assistant/index.mjs';
 
 const BACKUP_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const BACKUP_KEEP = 14;
@@ -82,11 +86,30 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
   store.pruneExpired();
 
   const mailer = await createMailer({ env, rootDir, log });
+  // The pepper doubles as the state-signing key: it is already secret, already on disk, and
+  // already required for the service to run.
+  const google = createGoogleProvider({ env, pepper, log });
+  const github = createGitHubProvider({ env, pepper, log });
+  const microsoft = createMicrosoftProvider({ env, pepper, log });
   const handleAuthRequest = createAuthRoutes({
     store,
     mailer,
+    google,
+    github,
+    microsoft,
     env,
     isLoopback: requestIsLoopback,
+    log
+  });
+
+  // The assistant shares this database — its question log lives beside the accounts in one SQLite
+  // file — but it is its own service: own prefix, own rate limits, own key resolution. Created here
+  // so there is one lazy creation point for `npm run dev` (the vite plugin) and `npm start` alike.
+  const assistant = createAssistantServices({
+    db,
+    env,
+    pepper,
+    rootDir,
     log
   });
 
@@ -117,7 +140,12 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
   return {
     store,
     mailer,
+    google,
+    github,
+    microsoft,
     handleAuthRequest,
+    handleAssistantRequest: assistant.handleAssistantRequest,
+    assistant,
     dbPath,
     dataDir,
     runBackup,

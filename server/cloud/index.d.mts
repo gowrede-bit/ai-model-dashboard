@@ -20,10 +20,19 @@ export interface CloudServices {
   store: AuthStoreLike;
   mailer: MailerLike;
   handleAuthRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
+  /** The assistant's own surface, under `/assistant-api/*`. */
+  handleAssistantRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
+  assistant: AssistantServicesLike;
   dbPath: string;
   dataDir: string;
   runBackup(): Promise<string | null>;
   close(): void;
+}
+
+/** The part of the assistant the boot log reports. */
+export interface AssistantServicesLike {
+  config: { provider: string | null; model: string | null; configured: boolean };
+  web: { describe(): { provider: string; keyless: boolean } };
 }
 
 export declare function createCloudServices(options: {

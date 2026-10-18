@@ -15,6 +15,7 @@
  */
 import {
   AuthRequestError,
+  fetchHealth,
   fetchSession,
   readToken,
   signOut as apiSignOut,
@@ -30,9 +31,47 @@ export interface AuthSnapshot {
   user: AuthUser | null;
   /** Set when a token exists but the server could not answer. Never a sign-out by itself. */
   error: string | null;
+  /** Which OAuth providers the server can offer. Read once at boot, from `/auth-api/health`. */
+  googleEnabled: boolean;
+  githubEnabled: boolean;
+  microsoftEnabled: boolean;
 }
 
 const TOKEN_KEY = 'modelpulse_auth_token';
+
+/** Set by the Google callback (`#auth_error=…`), read once by the shell so the dialog can explain. */
+let pendingAuthError: string | null = null;
+
+export function consumePendingAuthError(): string | null {
+  const value = pendingAuthError;
+  pendingAuthError = null;
+  return value;
+}
+
+/**
+ * Take the token out of the URL fragment after a Google round trip.
+ *
+ * The fragment is where the callback puts it: never sent to a server, never in a Referer, never in
+ * a proxy log. It is read here, stored, and **removed from the address bar** — leaving a bearer
+ * token in the URL means it survives in history and in any screenshot of the page.
+ */
+function adoptTokenFromHash(): boolean {
+  if (typeof window === 'undefined') return false;
+
+  const hash = window.location.hash;
+  if (hash.startsWith('#auth=')) {
+    const token = decodeURIComponent(hash.slice('#auth='.length));
+    writeToken(token);
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    return true;
+  }
+
+  if (hash.startsWith('#auth_error=')) {
+    pendingAuthError = decodeURIComponent(hash.slice('#auth_error='.length));
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+  }
+  return false;
+}
 
 /**
  * A token in storage means "maybe signed in", not "signed in".
@@ -45,7 +84,10 @@ function initialSnapshot(): AuthSnapshot {
   return {
     status: readToken() ? 'checking' : 'signed-out',
     user: null,
-    error: null
+    error: null,
+    googleEnabled: false,
+    githubEnabled: false,
+    microsoftEnabled: false
   };
 }
 
@@ -59,6 +101,11 @@ let started = false;
 function setSnapshot(next: AuthSnapshot): void {
   snapshot = next;
   for (const listener of [...listeners]) listener();
+}
+
+/** Update one field and keep the rest — the snapshot is replaced, never mutated. */
+function patch(changes: Partial<AuthSnapshot>): void {
+  setSnapshot({ ...snapshot, ...changes });
 }
 
 export function getAuthSnapshot(): AuthSnapshot {
@@ -77,14 +124,14 @@ async function resolveSession(): Promise<void> {
   const token = readToken();
 
   if (!token) {
-    setSnapshot({ status: 'signed-out', user: null, error: null });
+    patch({ status: 'signed-out', user: null, error: null });
     return;
   }
 
   try {
     const user = await fetchSession(token);
     if (mine !== generation) return;
-    setSnapshot(
+    patch(
       user
         ? { status: 'signed-in', user, error: null }
         : { status: 'signed-out', user: null, error: null }
@@ -93,7 +140,7 @@ async function resolveSession(): Promise<void> {
     if (mine !== generation) return;
     // A network failure is not a sign-out: the token is kept, so the session resumes when the
     // service does. For a service running on someone's own machine, that is the common case.
-    setSnapshot({
+    patch({
       status: 'signed-out',
       user: null,
       error:
@@ -101,6 +148,26 @@ async function resolveSession(): Promise<void> {
           ? err.message
           : 'The account service could not be reached.'
     });
+  }
+}
+
+/**
+ * Ask the service what it can do.
+ *
+ * One request at boot, so the dialog knows whether to draw a "Continue with Google" button. Done
+ * here rather than in a component because it is a property of the server, not of any one screen —
+ * and an effect that fetched it would set state during a render pass for no reason.
+ */
+async function loadCapabilities(): Promise<void> {
+  try {
+    const health = await fetchHealth();
+    patch({
+      googleEnabled: health.google,
+      githubEnabled: health.github,
+      microsoftEnabled: health.microsoft
+    });
+  } catch {
+    // Unreachable service: leave the button off. The dialog's own error says why.
   }
 }
 
@@ -115,6 +182,9 @@ export function bootstrapAuth(): void {
   if (started) return;
   started = true;
 
+  // A Google round trip lands here with the token in the fragment, before anything renders.
+  adoptTokenFromHash();
+
   if (typeof window !== 'undefined') {
     // Fires only in *other* documents, which is exactly the gap: this tab updates itself when it
     // changes the token.
@@ -124,13 +194,18 @@ export function bootstrapAuth(): void {
     });
   }
 
-  if (snapshot.status === 'checking') void resolveSession();
+  void loadCapabilities();
+
+  // `adoptTokenFromHash` may have just written a token, so re-read rather than trusting the
+  // snapshot taken at module load.
+  if (readToken()) void resolveSession();
+  else patch({ status: 'signed-out' });
 }
 
 export function applySession(session: AuthSession): void {
   generation += 1;
   writeToken(session.token);
-  setSnapshot({ status: 'signed-in', user: session.user, error: null });
+  patch({ status: 'signed-in', user: session.user, error: null });
 }
 
 export async function signOutNow(): Promise<void> {
@@ -140,7 +215,7 @@ export async function signOutNow(): Promise<void> {
   const token = readToken();
   // Local first — the button must work even when the service is down.
   writeToken(null);
-  setSnapshot({ status: 'signed-out', user: null, error: null });
+  patch({ status: 'signed-out', user: null, error: null });
   await apiSignOut(token).catch(() => {});
 }
 

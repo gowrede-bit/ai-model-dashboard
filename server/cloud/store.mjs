@@ -310,6 +310,43 @@ export class AuthStore {
     this.db.prepare('UPDATE users SET last_login_at = ? WHERE id = ?').run(this.iso(), userId);
   }
 
+  /**
+   * The account for an address Google has already verified — created on first sign-in.
+   *
+   * `password_hash` stays **NULL**, deliberately: this account was never given a password, so the
+   * password form must not be able to sign into it, and `toUser` reports `hasPassword: false` so
+   * the UI can say "this account signs in with Google". Creating it with a random password would
+   * look tidier and would be a lie.
+   *
+   * The email is the identity. That means a reader who signs up with a code and later uses Google
+   * with the same address lands on the same account — which is what they expect, and is safe
+   * because Google only hands us a token for an address it has verified.
+   */
+  findOrCreateProviderUser({ email, displayName = null }) {
+    const normalized = assertEmail(email);
+
+    const existing = this.findUserByEmail(normalized);
+    if (existing) {
+      // A name from Google is a better label than none, but it must not overwrite a name the
+      // reader chose.
+      if (displayName && !existing.display_name) {
+        return this.setDisplayName(existing.id, displayName);
+      }
+      return existing;
+    }
+
+    const id = newId();
+    const now = this.iso();
+    const clean = typeof displayName === 'string' ? displayName.trim().slice(0, 80) : '';
+    this.db
+      .prepare(
+        'INSERT INTO users (id, email, password_hash, display_name, created_at, last_login_at) VALUES (?, ?, NULL, ?, ?, ?)'
+      )
+      .run(id, normalized, clean === '' ? null : clean, now, now);
+
+    return this.findUserById(id);
+  }
+
   // ── one-time codes ──────────────────────────────────────────────────────────
 
   /** The most recent code for an address, consumed or not — used for cooldowns and counting. */

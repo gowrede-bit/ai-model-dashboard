@@ -16,6 +16,10 @@
  *   GET    /auth-api/session         who is this token
  *   POST   /auth-api/signout         drop the session
  *   PATCH  /auth-api/profile         set a display name
+ *   GET    /auth-api/google/start    → the consent URL to navigate to
+ *   GET    /auth-api/google/callback the round trip back; redirects with the session in the fragment
+ *   GET    /auth-api/github/start    same, for GitHub
+ *   GET    /auth-api/github/callback
  *   GET    /auth-api/state           every synced document for the caller
  *   PUT    /auth-api/state/:key      replace one document
  *
@@ -29,6 +33,9 @@ const SERVICE_VERSION = 1;
 
 const MAX_BODY_BYTES = 256 * 1024;
 
+/** Only used for human-readable errors; the wire contract is the provider name in the path. */
+const PROVIDER_LABELS = { google: 'Google', github: 'GitHub', microsoft: 'Microsoft' };
+
 /** Endpoints that must be reachable without a session. */
 const PUBLIC_ROUTES = new Set([
   'GET /auth-api/health',
@@ -39,6 +46,7 @@ const PUBLIC_ROUTES = new Set([
   'POST /auth-api/reset',
   'POST /auth-api/reset/confirm',
   'GET /auth-api/session'
+  // `/auth-api/<provider>/{start,callback}` is matched separately — see `OAUTH_PATH`.
 ]);
 
 function sendJson(res, status, payload, extraHeaders = {}) {
@@ -135,9 +143,21 @@ function clientIp(req) {
  *   log?: (...args: any[]) => void
  * }} options
  */
-export function createAuthRoutes({ store, mailer, env, isLoopback, log = console.log }) {
+export function createAuthRoutes({ store, mailer, google, github, microsoft, env, isLoopback, log = console.log }) {
   const allowedOrigins = parseOrigins(env.AUTH_ALLOWED_ORIGINS);
   const codeLimitPerIp = createRateLimiter({ limit: 40, windowMs: 60 * 60 * 1000 });
+
+  /**
+   * The OAuth providers, by name.
+   *
+   * One map rather than a block of `if`s per provider: `/auth-api/<name>/{start,callback}` is the
+   * same handshake every time, and the only thing that differs is which module answers. Adding a
+   * third provider is one entry here.
+   */
+  const providers = { google, github, microsoft };
+
+  /** `/auth-api/google/start`, `/auth-api/github/callback`, … */
+  const OAUTH_PATH = /^\/auth-api\/(google|github|microsoft)\/(start|callback)$/;
 
   /**
    * `auto` (default) hands the code back to a **loopback** caller only, so the machine running the
@@ -189,6 +209,40 @@ export function createAuthRoutes({ store, mailer, env, isLoopback, log = console
     return { ok: true, origin: normalized };
   }
 
+  /**
+   * The origin the browser should be sent back to after the Google round trip.
+   *
+   * Only two answers are acceptable, and both are checked: this service's own origin, or one the
+   * operator listed in `AUTH_ALLOWED_ORIGINS`. A redirect target taken straight from the request
+   * would be an open redirect — a link that looks like ours and lands anywhere.
+   */
+  function resolveAppOrigin(req, stateOrigin) {
+    const host = typeof req.headers.host === 'string' ? req.headers.host : '';
+    const proto = String(req.headers['x-forwarded-proto'] ?? '').split(',')[0].trim() || 'http';
+    const selfOrigin = host === '' ? '' : `${proto}://${host}`;
+
+    for (const candidate of [stateOrigin, selfOrigin]) {
+      if (!candidate) continue;
+      try {
+        const parsed = new URL(candidate);
+        const origin = `${parsed.protocol}//${parsed.host}`;
+        if (origin === selfOrigin || allowedOrigins.includes(origin)) return origin;
+      } catch {
+        // Not a URL; try the next candidate.
+      }
+    }
+    return selfOrigin;
+  }
+
+  function redirectToApp(res, origin, errorCode) {
+    res.writeHead(302, {
+      location: `${origin}/#auth_error=${encodeURIComponent(errorCode)}`,
+      'cache-control': 'no-store'
+    });
+    res.end();
+    return true;
+  }
+
   function issueSession(user, req) {
     const { token, expiresAt } = store.createSession(user.id, {
       userAgent: req.headers['user-agent']
@@ -229,7 +283,10 @@ export function createAuthRoutes({ store, mailer, env, isLoopback, log = console
     const token = bearerToken(req);
     const resolved = token ? store.resolveSession(token) : null;
 
-    if (!PUBLIC_ROUTES.has(route) && !resolved) {
+    // The OAuth handshake happens before there is any session, by definition.
+    const isOAuthRoute = req.method === 'GET' && OAUTH_PATH.test(path);
+
+    if (!PUBLIC_ROUTES.has(route) && !isOAuthRoute && !resolved) {
       sendJson(res, 401, {
         ok: false,
         code: 'unauthenticated',
@@ -247,9 +304,91 @@ export function createAuthRoutes({ store, mailer, env, isLoopback, log = console
           version: SERVICE_VERSION,
           delivery: mailer.delivery,
           deliveryDetail: mailer.describe(),
+          // Which OAuth buttons can work at all. The dialog asks before it draws one, so an
+          // unconfigured deployment never offers a button that cannot succeed.
+          google: Boolean(google?.configured),
+          github: Boolean(github?.configured),
+          microsoft: Boolean(microsoft?.configured),
           accounts: store.countUsers()
         });
         return true;
+      }
+
+      // ── OAuth sign-in (Google, GitHub, Microsoft) ───────────────────────────
+      // The same pattern as `isOAuthRoute` above, deliberately: one regex decides both "is this
+      // public" and "which provider", so a provider added to one is added to both.
+      const oauthMatch = OAUTH_PATH.exec(path);
+      if (oauthMatch) {
+        const [, name, action] = oauthMatch;
+        const provider = providers[name];
+
+        if (!provider?.configured) {
+          sendJson(res, 503, {
+            ok: false,
+            code: `${name}_not_configured`,
+            message: `${PROVIDER_LABELS[name] ?? name} sign-in is not configured on this server.`
+          });
+          return true;
+        }
+
+        if (action === 'start') {
+          const origin = resolveAppOrigin(req, null);
+          sendJson(res, 200, {
+            ok: true,
+            url: provider.buildAuthorizeUrl(provider.signState({ origin }))
+          });
+          return true;
+        }
+
+        /**
+         * The browser lands here from the provider, so every answer is a redirect — a JSON body
+         * would leave the reader staring at `{"ok":false}` on a blank page.
+         */
+        const params = url.searchParams;
+
+        let stateData = null;
+        try {
+          stateData = provider.verifyState(params.get('state'));
+        } catch {
+          return redirectToApp(res, resolveAppOrigin(req, null), 'bad_state');
+        }
+
+        const origin = resolveAppOrigin(req, stateData?.o);
+
+        // Both providers report a refusal in the query, not with an error status.
+        const refused = params.get('error');
+        if (refused) {
+          log(`[modelpulse] ${name} sign-in refused:`, refused);
+          return redirectToApp(
+            res,
+            origin,
+            refused === 'access_denied' ? 'cancelled' : `${name}_error`
+          );
+        }
+
+        const code = params.get('code');
+        if (!code) return redirectToApp(res, origin, 'missing_code');
+
+        try {
+          const identity = await provider.exchangeCode(code);
+          const user = store.findOrCreateProviderUser({
+            email: identity.email,
+            displayName: identity.name
+          });
+          const session = issueSession(user, req);
+          // In the fragment, not the query: a fragment is never sent to a server, never appears in
+          // a Referer, and never lands in a proxy log. The page reads it, stores it, and clears it.
+          res.writeHead(302, {
+            location: `${origin}/#auth=${encodeURIComponent(session.token)}`,
+            'cache-control': 'no-store'
+          });
+          res.end();
+          return true;
+        } catch (err) {
+          const errorCode = err?.code && typeof err.code === 'string' ? err.code : `${name}_failed`;
+          log(`[modelpulse] ${name} callback failed:`, err?.message ?? err);
+          return redirectToApp(res, origin, errorCode);
+        }
       }
 
       // ── ask for a code ──────────────────────────────────────────────────────

@@ -10,6 +10,8 @@ import {
   requestCode,
   requestPasswordReset,
   signInWithPassword,
+  startOAuthSignIn,
+  type OAuthProvider,
   verifyCode,
   type AuthSession
 } from '../services/authClient';
@@ -33,14 +35,77 @@ import {
 
 type Step = 'email' | 'code' | 'choose-password' | 'reset-email' | 'reset-code';
 
+/**
+ * Google's own mark, drawn inline.
+ *
+ * Four paths rather than an icon font: the brand colours are what make the button recognisable as
+ * Google, and a monochrome glyph in a dark UI reads as a generic "sign in with something".
+ */
+const GoogleGlyph: React.FC = () => (
+  <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <path
+      fill="#4285F4"
+      d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"
+    />
+    <path
+      fill="#34A853"
+      d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M11.69 28.18C11.25 26.86 11 25.45 11 24s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24s.85 6.91 2.34 9.88l7.35-5.7z"
+    />
+    <path
+      fill="#EA4335"
+      d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"
+    />
+  </svg>
+);
+
+/** Microsoft's four squares. The colours are the brand; a monochrome version reads as a grid. */
+const MicrosoftGlyph: React.FC = () => (
+  <svg width="15" height="15" viewBox="0 0 23 23" aria-hidden="true" focusable="false">
+    <rect x="1" y="1" width="10" height="10" fill="#F25022" />
+    <rect x="12" y="1" width="10" height="10" fill="#7FBA00" />
+    <rect x="1" y="12" width="10" height="10" fill="#00A4EF" />
+    <rect x="12" y="12" width="10" height="10" fill="#FFB900" />
+  </svg>
+);
+
+/**
+ * GitHub's mark, which is deliberately monochrome — the brand is one silhouette, not a colour.
+ * `currentColor` lets it sit at the same weight as the text beside it in a dark dialog.
+ */
+const GitHubGlyph: React.FC = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <path
+      fill="currentColor"
+      d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+    />
+  </svg>
+);
+
 interface AuthModalProps {
   onClose: () => void;
   onSignedIn: (session: AuthSession) => void;
+  /** True when the server has a client for that provider; the button is not drawn otherwise. */
+  googleEnabled?: boolean;
+  githubEnabled?: boolean;
+  microsoftEnabled?: boolean;
+  /** A reason to show on open — used when the Google callback comes back with `#auth_error=`. */
+  initialError?: string | null;
 }
 
 const MIN_PASSWORD = 8;
 
-export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSignedIn }) => {
+export const AuthModal: React.FC<AuthModalProps> = ({
+  onClose,
+  onSignedIn,
+  googleEnabled = false,
+  githubEnabled = false,
+  microsoftEnabled = false,
+  initialError = null
+}) => {
   const [tab, setTab] = useState<'code' | 'password'>('code');
   const [step, setStep] = useState<Step>('email');
 
@@ -50,7 +115,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSignedIn }) => 
   const [displayName, setDisplayName] = useState('');
 
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [oauthBusy, setOauthBusy] = useState<OAuthProvider | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [notice, setNotice] = useState<string | null>(null);
 
   const [signupToken, setSignupToken] = useState<string | null>(null);
@@ -96,9 +162,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSignedIn }) => 
     setPassword('');
   }, []);
 
+  /**
+   * Leave the page for Google's consent screen.
+   *
+   * A full navigation rather than a popup: the consent page is Google's, it sets its own cookies,
+   * and a popup blocker turns a popup into a button that silently does nothing. The callback
+   * returns to this origin with the session in the fragment.
+   */
+  const startOAuth = useCallback(
+    async (provider: OAuthProvider) => {
+      if (oauthBusy) return;
+      setOauthBusy(provider);
+      setError(null);
+      try {
+        window.location.href = await startOAuthSignIn(provider);
+      } catch (err) {
+        setOauthBusy(null);
+        fail(err);
+      }
+    },
+    [fail, oauthBusy]
+  );
+
   // ── step 1: ask for a code ──────────────────────────────────────────────────
-  const sendCode = useCallback(async () => {
-    if (!emailIsValid || busy) return;
+  const sendCode = useCallback(async () => {    if (!emailIsValid || busy) return;
     setBusy(true);
     reset();
     try {
@@ -233,7 +320,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSignedIn }) => 
         ? 'One password, and this account is yours on any machine.'
         : step === 'reset-code'
           ? 'Enter the code and pick a new password.'
-          : 'No password to remember — we email you a six-digit code.';
+          : googleEnabled || githubEnabled || microsoftEnabled
+            ? 'One click with a provider, or a six-digit code by email.'
+            : 'No password to remember — we email you a six-digit code.';
 
   const showTabs = step === 'email';
 
@@ -276,6 +365,51 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSignedIn }) => 
             {subtitle}
           </p>
         </div>
+
+        {(googleEnabled || githubEnabled || microsoftEnabled) && step === 'email' && (
+          <>
+            <div className="mp-auth__oauth">
+              {googleEnabled && (
+                <button
+                  type="button"
+                  className="mp-auth__oauth-btn"
+                  onClick={() => void startOAuth('google')}
+                  disabled={oauthBusy !== null || busy}
+                >
+                  <GoogleGlyph />
+                  <span>{oauthBusy === 'google' ? 'Opening Google…' : 'Continue with Google'}</span>
+                </button>
+              )}
+              {githubEnabled && (
+                <button
+                  type="button"
+                  className="mp-auth__oauth-btn"
+                  onClick={() => void startOAuth('github')}
+                  disabled={oauthBusy !== null || busy}
+                >
+                  <GitHubGlyph />
+                  <span>{oauthBusy === 'github' ? 'Opening GitHub…' : 'Continue with GitHub'}</span>
+                </button>
+              )}
+              {microsoftEnabled && (
+                <button
+                  type="button"
+                  className="mp-auth__oauth-btn"
+                  onClick={() => void startOAuth('microsoft')}
+                  disabled={oauthBusy !== null || busy}
+                >
+                  <MicrosoftGlyph />
+                  <span>
+                    {oauthBusy === 'microsoft' ? 'Opening Microsoft…' : 'Continue with Microsoft'}
+                  </span>
+                </button>
+              )}
+            </div>
+            <div className="mp-auth__or" aria-hidden="true">
+              <span>or use an email code</span>
+            </div>
+          </>
+        )}
 
         {showTabs && (
           <div className="mp-auth__tabs" role="tablist" aria-label="Sign-in method">

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Layers,
   Flame,
@@ -9,6 +9,7 @@ import {
   Search,
   Key,
   Gauge,
+  Sparkles,
   X
 } from 'lucide-react';
 import type { AIModel, ProviderId } from '../types/model';
@@ -31,6 +32,8 @@ interface HeaderProps {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   onOpenApiKeys: () => void;
+  /** Opens the assistant dock. */
+  onOpenAssistant: () => void;
   onRefreshTelemetry: () => void;
   isRefreshing: boolean;
   isStreaming: boolean;
@@ -82,6 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
   searchQuery,
   setSearchQuery,
   onOpenApiKeys,
+  onOpenAssistant,
   onRefreshTelemetry,
   isRefreshing,
   isStreaming,
@@ -95,6 +99,27 @@ export const Header: React.FC<HeaderProps> = ({
   account
 }) => {
   const [timeUtc, setTimeUtc] = useState<string>('');
+
+  /**
+   * Whether the phone's search field is open.
+   *
+   * On a phone the header is one row — brand, live chip, tools — and a full-width search
+   * field cannot live in it without squeezing everything else, so search is a button in the
+   * tools cluster that expands the field in place and hides the rest of the row. Desktop
+   * ignores this entirely: the field is always visible there and the button is not rendered
+   * by rule, so the state cannot desynchronise a layout that does not use it.
+   */
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (searchOpen) searchInputRef.current?.focus();
+  }, [searchOpen]);
+
+  const closeSearch = () => {
+    setSearchQuery('');
+    setSearchOpen(false);
+  };
 
   useEffect(() => {
     const updateTime = () => {
@@ -184,7 +209,7 @@ export const Header: React.FC<HeaderProps> = ({
   ];
 
   return (
-    <header className="mp-header">
+    <header className={`mp-header${searchOpen ? ' mp-header--searching' : ''}`}>
       {/* Brand mark */}
       <a href="#main-content" className="mp-header__brand" aria-label="ModelPulse AI home">
         {/* The class is load-bearing beyond styling: the boot screen measures this element to fly
@@ -226,51 +251,87 @@ export const Header: React.FC<HeaderProps> = ({
         ))}
       </nav>
 
-      {/* Search */}
+      {/* Search. On a phone this field is hidden until the tools' search button opens it —
+          see `.mp-header--searching`. On desktop it is simply always here.
+          The input and its two icon buttons live in `.mp-search__field`, which is the
+          positioning context: with Cancel as a sibling, an absolutely positioned clear
+          button anchored to the outer box landed on top of Cancel. */}
       <div className="mp-search">
-        <Search size={14} className="mp-search__icon" aria-hidden="true" />
-        <input
-          type="search"
-          className="mp-search__input"
-          placeholder="Search models, providers…"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          aria-label="Search models"
-        />
-        {searchQuery && (
-          <button
-            type="button"
-            className="mp-search__clear"
-            onClick={() => setSearchQuery('')}
-            aria-label="Clear search"
-          >
-            <X size={12} />
+        <div className="mp-search__field">
+          <Search size={14} className="mp-search__icon" aria-hidden="true" />
+          <input
+            ref={searchInputRef}
+            type="search"
+            className="mp-search__input"
+            placeholder="Search models, providers…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') closeSearch();
+            }}
+            aria-label="Search models"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              className="mp-search__clear"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+            >
+              <X size={12} />
+            </button>
+          )}
+        </div>
+        {/* The way out of search mode. Only rendered while it is open, and hidden on
+            desktop by rule — there is no mode to leave there. */}
+        {searchOpen && (
+          <button type="button" className="mp-search__cancel" onClick={closeSearch}>
+            Cancel
           </button>
         )}
       </div>
 
+      {/* Live probing toggle.
+          Outside `.mp-actions` on purpose: on a phone that cluster becomes one capsule of
+          icon buttons, and the live state is a status chip, not a tool — inside the capsule
+          it would read as a green segment of the toolbar, and on a 280px screen its width
+          would push the capsule onto a second row. */}
+      <button
+        type="button"
+        className={`mp-live${isStreaming ? '' : ' mp-live--paused'}`}
+        onClick={onToggleStreaming}
+        title={
+          isStreaming
+            ? `All ${probedProviderCount} provider gateways are probed one at a time${
+                sweepCadenceLabel ? `, about every ${sweepCadenceLabel}` : ''
+              }`
+            : 'Live probing is paused'
+        }
+        aria-pressed={isStreaming}
+        aria-label={isStreaming ? 'Live probing is on — click to pause' : 'Live probing is paused — click to resume'}
+      >
+        <span
+          className={`mp-status-dot mp-status-dot--pulse ${isStreaming ? 'mp-status-dot--live' : 'mp-status-dot--unknown'}`}
+          aria-hidden="true"
+        />
+        {/* Wrapped so a 280px screen can drop the word and keep the dot — see the ≤340px
+            rule. A bare text node cannot be hidden. */}
+        <span className="mp-live__label">{isStreaming ? 'LIVE' : 'PAUSED'}</span>
+      </button>
       {/* Right-side actions */}
       <div className="mp-actions">
-        {/* Live probing toggle */}
+        {/* Phone-only: opens the search field in place of this row. Hidden on desktop by
+            rule, where the field is always visible and this button would be a second way to
+            do what is already on screen. */}
         <button
           type="button"
-          className={`mp-live${isStreaming ? '' : ' mp-live--paused'}`}
-          onClick={onToggleStreaming}
-          title={
-            isStreaming
-              ? `All ${probedProviderCount} provider gateways are probed one at a time${
-                  sweepCadenceLabel ? `, about every ${sweepCadenceLabel}` : ''
-                }`
-              : 'Live probing is paused'
-          }
-          aria-pressed={isStreaming}
-          aria-label={isStreaming ? 'Live probing is on — click to pause' : 'Live probing is paused — click to resume'}
+          className="mp-btn mp-btn--sm mp-actions__search"
+          onClick={() => setSearchOpen(true)}
+          aria-label="Search models and providers"
+          aria-expanded={searchOpen}
         >
-          <span
-            className={`mp-status-dot mp-status-dot--pulse ${isStreaming ? 'mp-status-dot--live' : 'mp-status-dot--unknown'}`}
-            aria-hidden="true"
-          />
-          {isStreaming ? 'LIVE' : 'PAUSED'}
+          <Search size={13} />
+          <span>Search</span>
         </button>
 
         {/* UTC clock (compact, mono). Hidden under 1500px — see .mp-header__clock. */}
@@ -337,6 +398,20 @@ export const Header: React.FC<HeaderProps> = ({
             }}
           />
           <span>{isRefreshing ? 'Pinging' : 'Probe'}</span>
+        </button>
+
+        {/* The assistant — first in the tools cluster, because asking a question is what this
+            bar is for. It shares the button styling of its neighbours deliberately: a toolbar
+            where one control is styled differently reads as an accident, not an invitation. */}
+        <button
+          type="button"
+          className="mp-btn mp-btn--sm"
+          onClick={onOpenAssistant}
+          aria-label="Ask the catalogue"
+          title="Ask the catalogue — it can see what you're viewing, search the web, and open the model it recommends"
+        >
+          <Sparkles size={13} />
+          <span>Ask</span>
         </button>
 
         {/* API keys manager */}

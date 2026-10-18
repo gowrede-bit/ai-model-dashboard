@@ -12,6 +12,11 @@ an emailed code and keeps their measurements. It stores no metrics of its own an
 for anything except following one reader's readings to another machine — see
 [Accounts](#accounts).
 
+There is also a **site-aware assistant** — the Ask button in the header — that answers questions
+about the catalogue, researches the web when the catalogue is not enough, and can open the model it
+recommends in the reader's preview drawer. It runs on the same provider keys as the measurement
+service and logs only aggregates — see [The site assistant](#the-site-assistant).
+
 ## Running it
 
 ```bash
@@ -385,6 +390,89 @@ The dialog never states whether an address is registered: "wrong email or passwo
 for both, and a new address is only revealed as new *after* the code proves the reader can read its
 mail.
 
+### Continue with Google
+
+Optional, and off unless `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. When they are, the
+dialog grows a Google button above the email tabs, and the email paths stay as the fallback.
+
+Setup is one manual step, because Google requires every client to be registered:
+
+1. `console.cloud.google.com` → **APIs & Services → Credentials → Create credentials → OAuth client
+   ID → Web application**
+2. Authorized redirect URI: `http://localhost:4173/auth-api/google/callback`
+3. Copy the client id and secret into `.env`
+4. **Audience → Test users**: add every address that needs to sign in while the consent screen is
+   in *Testing*. Without this Google answers "access blocked", which is the most common reason this
+   flow looks broken.
+
+What the server does with the round trip: it signs a `state` with the same pepper the codes use and
+verifies it on return, exchanges the code at Google's token endpoint, then **verifies the ID
+token** — signature against Google's published keys, `aud` against our client id, `iss` against
+Google, expiry, and `email_verified`. Nothing the browser claims about identity is trusted; the
+browser only ever carries an opaque code, and the session comes back in the URL **fragment**, which
+is never sent to a server or a proxy.
+
+The account is keyed on the email, so a reader who signed up with a code and later uses Google with
+the same address lands on the same account. Google-created accounts have **no password** and say so
+(`hasPassword: false`): an account that a password form could enter without ever having set one
+would be a hole, not a convenience.
+
+**Google allows a plain-`http` redirect only for `localhost`.** So it works on this machine, on a
+phone through `adb reverse`, and on a published HTTPS domain once that domain is added to the same
+client — but not over a plain-HTTP LAN address such as `http://192.168.31.39:4173`.
+
+### Continue with GitHub
+
+Also optional, also off unless both halves are set, and it can be enabled independently of Google.
+The dialog draws whichever buttons the server reports it can actually complete.
+
+Setup, again one manual step:
+
+1. `github.com/settings/developers` → **OAuth Apps → New OAuth App**
+2. Homepage URL `http://localhost:4173`, **Authorization callback URL**
+   `http://localhost:4173/auth-api/github/callback`
+3. Copy the **Client ID**, generate a **Client secret**, put both in `.env`
+
+GitHub has **no signed ID token**, so the flow differs from Google in one important way: the access
+token is exchanged server-side, and identity is then whatever **GitHub's own API** answers for that
+token (`/user`, then `/user/emails`). The address comes from the emails list filtered to
+`primary && verified` — `/user`'s `email` field is null for anyone keeping their address private,
+and it is not guaranteed verified, so trusting it would let someone claim a mailbox they do not own.
+Scope is the minimum: `read:user user:email`.
+
+GitHub permits a plain-`http` callback on **any** host, so unlike Google this one also works over a
+LAN address such as `http://192.168.31.39:4173`.
+
+Both providers share one handshake (`server/cloud/oauthState.mjs` for the signed `state`,
+`/auth-api/<provider>/{start,callback}` for the routes), so adding a third is one module and one
+entry in the provider map.
+
+### Continue with Microsoft
+
+Optional, independent of the other two. Setup is a little longer than GitHub's because Azure wants
+an app registration rather than a single page:
+
+1. `portal.azure.com` → **Microsoft Entra ID → App registrations → New registration**
+2. Supported account types: **Accounts in any organizational directory and personal Microsoft
+   accounts** (this is what makes `common` work for outlook.com addresses too)
+3. **Redirect URI**, platform **Web**: `http://localhost:4173/auth-api/microsoft/callback`
+4. **Certificates & secrets → New client secret** → copy the secret's **value**, not its id
+5. Put the Application (client) ID and the secret in `.env`
+
+Two differences from Google worth knowing, because both are in the code:
+
+- **The issuer is not a constant.** Microsoft's is
+  `https://login.microsoftonline.com/<tenant-id>/v2.0`, where the tenant belongs to the account —
+  so the check is a pattern over that shape rather than one fixed string.
+- **There is no `email_verified` claim.** What Microsoft can send is **`xms_edov`**, "email domain
+  owner verified". When that is explicitly `false`, the tenant issuing the token does not own the
+  domain in the address — and accepting it would let any tenant administrator create a user whose
+  address is `someone@gmail.com` and sign into that person's account here. So `xms_edov === false`
+  is a refusal.
+
+`MICROSOFT_TENANT` defaults to `common`; set it to `consumers`, `organizations` or a tenant id to
+narrow who can sign in at all.
+
 ### Configuration
 
 `.env` is read at boot (Vite's `loadEnv` picks it up for the dev server; `loadDotEnv` does the same
@@ -399,6 +487,13 @@ for `npm run serve`). See `.env.example` for the full list.
 | `AUTH_ALLOWED_ORIGINS` | — | Comma-separated extra origins that may call the account API. Only needed when the site and the account service are on different hostnames |
 | `AUTH_DB` | `server/data/modelpulse.db` | Database file |
 | `AUTH_DEV_ECHO` | `auto` | `auto` returns the code in the response **only** to a loopback caller with no mail configured, so the server's own machine can complete a sign-in with no setup. `1` always, `0` never |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | — | Turns on **Continue with Google**. Both are required; either alone leaves the button hidden |
+| `GOOGLE_REDIRECT_URI` | `http://localhost:4173/auth-api/google/callback` | Must match the URI registered on the OAuth client exactly |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | — | Turns on **Continue with GitHub**, independently of Google |
+| `GITHUB_REDIRECT_URI` | `http://localhost:4173/auth-api/github/callback` | Must match the OAuth App's callback URL exactly |
+| `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` | — | Turns on **Continue with Microsoft** |
+| `MICROSOFT_TENANT` | `common` | `common`, `consumers`, `organizations`, or a tenant id |
+| `MICROSOFT_REDIRECT_URI` | `http://localhost:4173/auth-api/microsoft/callback` | Must match the redirect URI on the app registration |
 | `SITE_NAME` | `ModelPulse AI` | Name on the envelope |
 
 ### Deploying on a separate hostname
@@ -431,6 +526,95 @@ they do today.
 so no route exists for putting a provider key in the database. Passwords are hashed with `scrypt`,
 codes are stored salted-hashed and single-use, and sessions are opaque 32-byte tokens of which only
 the SHA-256 hash is written to disk.
+
+## The site assistant
+
+The **Ask** button in the header opens an assistant that answers questions about the catalogue,
+researches the web when the catalogue is not enough, and can drive the reader's preview. It is the
+one surface on the site that talks back, so it inherits every rule the catalogue enforces about
+honesty — and adds a few of its own.
+
+### What it can see
+
+The browser sends a **site context** with every question (`src/services/siteContext.ts`): the
+active tab, the search box contents, the active filters, the model currently open in the preview
+drawer (with its live measurements), and the session's measurement count. The server keeps no
+session and no view state — that object *is* its awareness, so "this model" resolves to the same
+card the reader is looking at, and a question about price or latency is answered with the figures
+actually on screen, measured or published as labelled.
+
+### How it answers
+
+```
+browser                            server (this machine)
+  │  POST /assistant-api/chat        │
+  │  { message, history, siteContext│
+  │ ────────────────────────────────►│  tool loop: search_catalogue → answer
+  │◄──── SSE stream, as it types ────│            ↘ web_search / fetch_url when it must research
+  │  events: text, action, sources   │            ↘ show_model / open_tab / set_search / clear_filters
+  │  then on 'end': the action runs  │
+```
+
+The loop runs on the same provider keys the measurement service uses — no new credentials. With no
+key at all, `/assistant-api/chat` answers 503 with that explanation and the panel says so. The
+provider is chosen in a declared order (see `.env.example`: Groq first, because on 2026-10-18 it
+was the only machine key that could actually complete a call); `ASSISTANT_PROVIDER` and
+`ASSISTANT_MODEL` override it.
+
+The model can only obtain a number through a tool result — a catalogue row, a search page, a
+fetched URL — or from the site context. It cannot recall a price from memory and assert it. The
+prompt (`server/assistant/prompt.mjs`) makes measured / published / gateway-listing figures
+distinct, requires "not published" when a field is null, and requires a URL for any web claim.
+The catalogue digest it searches is generated from the same `src/data` files the app ships:
+
+```bash
+npm run build:assistant-index   # → server/data/assistant-catalogue.json (512 entries)
+npm start                       # builds the app, then the digest, then serves
+```
+
+### Driving the page
+
+Four actions, a closed whitelist declared once in `server/assistant/actions.mjs` and mirrored in
+`src/services/assistantActions.ts` (with a parity test that imports both). `show_model` opens the
+preview drawer, `open_tab` / `set_search` / `clear_filters` move the view to match the answer.
+Actions execute **when the answer finishes streaming**, never mid-sentence, and an action the
+whitelist refuses is dropped — an LLM's output is untrusted input, exactly like a request body.
+Nothing navigates a window; web sources arrive as links the reader chooses.
+
+The dock is styled as an instrument rather than a chat app — the catalogue's own design contract
+applied to a conversation: flat blocks with a role gutter instead of bubbles, every machine part
+monospaced, and a header line naming the exact brain answering (`model groq/qwen/qwen3.8-27b ·
+web duckduckgo (keyless)`). Its first look is a capabilities manifest — a `--help` screen listing
+what it can call (`search_catalogue`, `web_search`, `fetch_url`, `show_model`, …) and the one rule
+it works under — because that is the register this audience reads and the whole vocabulary in one
+glance. While an answer is being assembled the panel names what it is doing (`Searching the
+catalogue…`), and inside the answer, model ids, prices and token counts render as mono accent
+chips: `131k`, `$0.20/$0.40`, `llama-3.3-70b-instruct` — syntax highlighting for domain facts. Under each answer sits its provenance line: the tool trace in call
+order (`search_catalogue → show_model`), the turn's tokens (`4.4k in · 340 out`, summed across
+every round of the loop) and its wall-clock seconds — all reported by the stream or measured in
+the tab, none of it estimated. Web sources are numbered refs, and the composer states the
+keyboard convention once (`⏎ send · ⇧⏎ newline`).
+
+Two entry points into the dock: the header's **Ask** button, and a **Sparkles button beside Close
+in the preview drawer**, which prefills "Is <model> the right choice for my use case?" — the
+assistant already knows which model is open, so the question is drafted for editing rather than
+fired on the reader's behalf. While a drawer is open the panel docks immediately to its left
+(`.mp-shell:has(.mp-drawer) .mp-assistant { right: var(--drawer-width) }`, measured at zero
+overlap), so neither surface covers the other; on a phone the drawer is full-width and the panel
+rides above it as before.
+
+### What it learns
+
+Every question is logged to the accounts' own SQLite database (`server/data/modelpulse.db`, so one
+file to back up), classified into a topic by a deterministic keyword map, and matched against the
+catalogue's model ids. Catalogue searches from the header's search box are logged too, debounced.
+The **API exposes aggregates only** — topic counts, model counts, daily volumes, rendered as the
+panel's "What people ask" strip. No question text, no answer text, and nothing tied to a person
+leaves the database; the IP is stored as a salted hash for rate limiting only. Raw rows are
+readable by the operator with any SQLite client, because it is the operator's own machine.
+
+Both limits refuse-and-explain rather than fail silently: 20 questions per hour per connection, and
+a global 500 per day (`ASSISTANT_DAILY_LIMIT`), because every question spends provider credit.
 
 ## Measuring with your own keys
 
@@ -651,8 +835,8 @@ npm test         # single run
 npm run test:watch
 ```
 
-`vitest`, node environment — the suite covers pure logic and server-rendered output (715 tests
-across 47 files):
+`vitest`, node environment — the suite covers pure logic and server-rendered output (773 tests
+across 50 files):
 
 - `metricSelectors.test.ts` — the provenance contract. Most importantly that a reachability
   probe promotes latency to `live` but leaves TTFT and throughput `unavailable`, and that a
@@ -744,6 +928,23 @@ across 47 files):
   forth converges instead of duplicating, a browser that was offline for a week does not overwrite
   the account with stale data, junk off the wire is dropped rather than displayed, and the
   30-per-model cap holds after merging.
+- `server/cloud/google.test.mjs` — the OAuth checks, against a keypair the test controls. A valid
+  token is accepted; then, one at a time, a token that is **signed by someone else**, minted for
+  **another application**, from **another issuer**, **expired**, with **`email_verified: false`**, or
+  with **`alg: none`** is rejected. The state round-trips its origin, and a tampered, re-keyed or
+  stale state is refused. Also that a refused code exchange surfaces Google's own
+  `redirect_uri_mismatch` rather than a generic failure.
+- `server/cloud/microsoft.test.mjs` — an ID token whose issuer varies by tenant, so the issuer check
+  is a pattern; and the refusals that matter: **`xms_edov: false` is rejected** (a tenant that does
+  not own the address's domain must not be able to sign in as it), an unverified address falls back
+  to `preferred_username` for work accounts, and wrong audience, wrong issuer, expiry and a foreign
+  signature are each refused on their own.
+- `server/cloud/github.test.mjs` — the same handshake where there is no signed token to verify, so
+  the load-bearing check is the address: the **primary verified** email is chosen, an unverified
+  primary is skipped in favour of a verified one, and an account with no verified address is
+  refused. Plus the minimum scope, the bearer header on the API calls (never a query string), a
+  missing `user:email` scope explained rather than reported as "no address", and a form-encoded
+  token response parsed, which is what GitHub sends if `Accept: application/json` is dropped.
 - `AuthModal.test.tsx` — the OTP contract, with `fetch` stubbed so no mail is sent: a send happens
   on the button, the verify call reuses **that** challenge and sends no new code, a wrong code
   leaves the user signed out, the resend is disabled until the cooldown runs out, and the new-account
