@@ -31,6 +31,12 @@ export const ASSISTANT_ACTIONS = {
     args: ['query'],
     description: 'Type this query into the catalogue search box.'
   },
+  /** Set one catalogue filter — the difference between naming models and showing them. */
+  set_filter: {
+    args: ['field', 'value'],
+    description:
+      'Set one catalogue filter so the grid shows what you are describing. field is one of: provider, category, freeTier, status, sort.'
+  },
   /** Clear every active catalogue filter. */
   clear_filters: {
     args: [],
@@ -40,6 +46,41 @@ export const ASSISTANT_ACTIONS = {
 
 /** The tab ids `open_tab` accepts — mirrors TAB_KEYS in src/services/deepLink.ts. */
 export const ASSISTANT_TABS = ['catalog', 'fallbacks', 'playground', 'quota', 'changelog'];
+
+/** The filter names `set_filter` accepts. The *values* are the client's own vocabulary. */
+export const ASSISTANT_FILTER_FIELDS = ['provider', 'category', 'freeTier', 'status', 'sort'];
+
+/**
+ * The filter name a loose spelling refers to, or `null`.
+ *
+ * The vocabulary is ours, so a model writing `free_tier`, `freeTier` or `FREE TIER` means the same
+ * switch as `freeTier` — and the browser can only act on the name it has. The prefix allowance is
+ * for the near-misses models produce under pressure (`sortBy`, `statusFilter`); it is bounded, so
+ * a name that is not one of these five is refused rather than guessed at. Measured live: a turn
+ * whose grid never moved because the tool call said `free_tier`.
+ */
+export function canonicalFilterField(field) {
+  const collapsed = String(field ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, '');
+  if (collapsed === '') return null;
+  return (
+    ASSISTANT_FILTER_FIELDS.find(
+      (known) => collapsed === known.toLowerCase() || collapsed.startsWith(known.toLowerCase())
+    ) ?? null
+  );
+}
+
+/**
+ * How long one action's argument may be.
+ *
+ * A model that misreads a tool schema can emit a paragraph where an id belongs, and a 5,000
+ * character `set_search` would be typed into a real input box in someone's browser. The cap is
+ * generous for every legitimate use (the longest is a search phrase) and small enough that a
+ * runaway call cannot do anything surprising.
+ */
+const MAX_ACTION_VALUE_CHARS = 200;
 
 /**
  * Validate one raw action object against the whitelist.
@@ -59,10 +100,15 @@ export function sanitizeAction(raw) {
   for (const arg of spec.args) {
     const value = raw[arg];
     if (typeof value !== 'string' || value.trim() === '') return null;
-    action[arg] = value.trim();
+    action[arg] = value.trim().slice(0, MAX_ACTION_VALUE_CHARS);
   }
 
   if (type === 'open_tab' && !ASSISTANT_TABS.includes(action.tab)) return null;
+  if (type === 'set_filter') {
+    const field = canonicalFilterField(action.field);
+    if (!field) return null;
+    action.field = field;
+  }
 
   return action;
 }

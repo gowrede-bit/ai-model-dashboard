@@ -36,18 +36,23 @@ const DEFAULT_MODELS = {
  * reader waits.
  *
  * The per-minute figure is the stricter one in practice, because a single turn is up to three
- * requests and every one re-sends the prompt plus the tool declarations (measured: ~1,624 tokens).
- * A live three-round turn at 5,500 per request asked for 4,600 + 5,000 + 5,409 — more than the
- * whole minute — and the third round was refused. At 2,800 the same turn sizes ~2,100 + 2,300 +
- * 2,500 ≈ 6,900, which fits, so the budget is set for the *turn* rather than the request. The cost
- * is history: there is only room for about one recent exchange, and `engine.mjs` drops the oldest
- * turns first to find it.
+ * requests and every one re-sends the prompt plus the tool declarations. Measured live at the
+ * current prompt size — nine tool schemas, the site context, and the visitors' pulse — a turn with
+ * no history cost 2,973 input tokens, so the fixed overhead is ~3,000 on its own. At 4,000 a
+ * two-round turn asks for roughly 3,300 + 4,000 and fits the minute; a third round is what the 429
+ * path in `providers.mjs` is for, and it waits rather than failing. An earlier 2,800 was derived
+ * when the prompt was ~1,624 tokens; at today's size it is *below* the fixed overhead, which made
+ * `fitMessagesToBudget` clip every tool result to 250 characters to compensate — worse answers for
+ * no rate-limit benefit at all.
+ *
+ * The cost of the freed room is history: there is space for about one recent exchange. The oldest
+ * turns are dropped first to find it, and `fitMessagesToBudget` never drops the question itself.
  *
  * The other three meter far higher (and cannot currently pay), so their budgets exist only to stop
  * a runaway history being sent to someone else's endpoint. `ASSISTANT_INPUT_BUDGET` overrides.
  */
 const INPUT_BUDGET_TOKENS = {
-  groq: 2800,
+  groq: 4000,
   openai: 60000,
   anthropic: 60000,
   openrouter: 60000
@@ -100,10 +105,18 @@ function describeSearch(env) {
  *   env?: Record<string, string|undefined>,
  *   pepper: string,
  *   rootDir: string,
+ *   resolveSession?: ((token: string) => { id?: string, email?: string } | null) | null,
  *   log?: (...args: any[]) => void
  * }} options
  */
-export function createAssistantServices({ db, env = process.env, pepper, rootDir, log = console.log }) {
+export function createAssistantServices({
+  db,
+  env = process.env,
+  pepper,
+  rootDir,
+  resolveSession = null,
+  log = console.log
+}) {
   const requested = String(env.ASSISTANT_PROVIDER ?? '')
     .trim()
     .toLowerCase();
@@ -174,6 +187,7 @@ export function createAssistantServices({ db, env = process.env, pepper, rootDir
     config,
     catalog,
     web,
+    resolveSession,
     log
   });
 

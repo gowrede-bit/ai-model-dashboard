@@ -11,12 +11,16 @@
  * exact bug the provider was built to fix, in a place nobody would think to look.
  */
 import { useEffect, useRef } from 'react';
+import { PROVIDERS } from '../data/providersData';
 import { useCatalogFilters } from '../hooks/useCatalogFilters';
+import type { SortKey } from '../hooks/useCatalogFilters';
 import type { SiteContextFilters } from '../services/siteContext';
 
 export interface AssistantFilterApi {
   /** Clear every active filter. */
   clearAllFilters: () => void;
+  /** Apply one filter the assistant named. An unknown value does nothing at all. */
+  setFilter: (field: string, value: string) => void;
   /** The current filter values, as the assistant's site context wants them. */
   snapshot: SiteContextFilters;
 }
@@ -43,9 +47,45 @@ export const AssistantFilterBridge: React.FC<{ onApi: (api: AssistantFilterApi) 
   // snapshot is only new when a filter actually moved — a parent that re-renders for an unrelated
   // reason does not fire this again.
   const { selectedProvider, selectedFreeTier, selectedCategory, selectedStatus, sortBy } = filters;
+
+  /**
+   * Apply one filter value the assistant named.
+   *
+   * `provider` is resolved against the provider list the rail itself renders, by id or by name and
+   * case-insensitively — so "Groq", "groq" and "Groq" all land, and a provider nobody serves is a
+   * no-op rather than a wrong one. The other fields are fixed vocabularies, already checked against
+   * the rail's own values by `sanitizeAssistantAction` before this is reached; if one still slips
+   * through, the hook simply holds a value no chip matches and the grid shows what it shows.
+   */
+  function setFilter(field: string, value: string) {
+    switch (field) {
+      case 'provider': {
+        const wanted = value.trim().toLowerCase();
+        const provider = PROVIDERS.find(
+          (entry) => entry.id.toLowerCase() === wanted || entry.name.toLowerCase() === wanted
+        );
+        if (provider) filters.setSelectedProvider(provider.id);
+        break;
+      }
+      case 'category':
+        filters.setSelectedCategory(value);
+        break;
+      case 'freeTier':
+        filters.setSelectedFreeTier(value);
+        break;
+      case 'status':
+        filters.setSelectedStatus(value);
+        break;
+      case 'sort':
+        filters.setSortBy(value as SortKey);
+        break;
+    }
+  }
+
   useEffect(() => {
     latest.current({
       clearAllFilters: filters.clearAllFilters,
+      setFilter,
       snapshot: { selectedProvider, selectedFreeTier, selectedCategory, selectedStatus, sortBy }
     });
   });

@@ -19,13 +19,16 @@
  * with no sources that claims a fresh fact is a weaker answer, and the panel shows it as one.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Sparkles, X, Send, Loader2 } from 'lucide-react';
+import { Sparkles, X, Send, Loader2, BarChart3, Lightbulb } from 'lucide-react';
 import {
   askAssistant,
   fetchAssistantHealth,
   fetchAssistantStats,
+  fetchAssistantInsights,
+  submitAssistantFeedback,
   type AssistantEvent,
   type AssistantHealth,
+  type AssistantInsights,
   type AssistantSource,
   type AssistantStats,
   type AssistantUsage
@@ -80,8 +83,9 @@ const CAPABILITIES: { name: string; args?: string; note: string }[] = [
   { name: 'search_catalogue', args: '--query', note: '512 models — price, context, free tier' },
   { name: 'web_search', args: '--query', note: 'current facts from the open web' },
   { name: 'fetch_url', args: '--url', note: 'read one page as text' },
+  { name: 'how_to_use_site', args: '--topic', note: 'this site’s own guide, so it never guesses at the UI' },
   { name: 'show_model', args: '--id', note: 'open a model in your preview drawer' },
-  { name: 'open_tab / set_search / clear_filters', note: 'drive the page to match the answer' }
+  { name: 'open_tab / set_search / set_filter', note: 'drive the page to match the answer' }
 ];
 
 /**
@@ -136,6 +140,10 @@ function actionLabel(action: AssistantAction): string {
       return `switched to the ${action.tab} tab`;
     case 'set_search':
       return `searched the catalogue for “${action.query}”`;
+    case 'set_filter':
+      // The filter's own name and value, so the chip says which switch moved — "filtered
+      // freeTier to 100% Free" is checkable against the rail at a glance.
+      return `set the ${action.field} filter to “${action.value}”`;
     case 'clear_filters':
       return 'cleared the catalogue filters';
     default:
@@ -162,6 +170,37 @@ function formatTrace(tools: string[]): string {
   return tools
     .filter((tool, index) => tool !== tools[index - 1])
     .join(' → ');
+}
+
+/**
+ * One ranked list in the owner's insights sheet.
+ *
+ * Renders nothing when it has no rows, so a fresh deployment does not show five empty headings —
+ * "nothing yet" is said once, at the top, rather than five times.
+ */
+function InsightRows({
+  title,
+  rows
+}: {
+  title: string;
+  rows: Array<{ label: string; count?: number | string }>;
+}) {
+  if (rows.length === 0) return null;
+  return (
+    <section className="mp-assistant__insight-group">
+      <h4 className="mp-assistant__insight-title">{title}</h4>
+      <ul className="mp-assistant__insight-list">
+        {rows.slice(0, 8).map((row, index) => (
+          <li key={`${row.label}-${index}`}>
+            <span className="mp-assistant__insight-label">{row.label}</span>
+            {row.count !== undefined && (
+              <span className="mp-assistant__insight-count">{row.count}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 export interface AssistantPanelProps {
@@ -191,6 +230,17 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
   const [isStreaming, setIsStreaming] = useState(false);
   const [health, setHealth] = useState<AssistantHealth | null>(null);
   const [stats, setStats] = useState<AssistantStats | null>(null);
+  /**
+   * The owner's view of what visitors asked. `null` is the normal case — every visitor, and every
+   * deployment with no owner named, gets a refusal from the server — and it is what decides
+   * whether the Insights button exists at all.
+   */
+  const [insights, setInsights] = useState<AssistantInsights | null>(null);
+  const [showInsights, setShowInsights] = useState(false);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [suggestion, setSuggestion] = useState('');
+  const [sendingSuggestion, setSendingSuggestion] = useState(false);
+  const [suggestResult, setSuggestResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   /**
    * The latest status event of the stream in flight — "Searching the catalogue…", "Reading a
@@ -208,6 +258,9 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
     if (!open) return;
     void fetchAssistantHealth().then(setHealth);
     void fetchAssistantStats().then(setStats);
+    // Asked by everyone and answered only to an owner: a refusal is the ordinary outcome here, so
+    // a `null` is not an error state to render — it is the absence of one button.
+    void fetchAssistantInsights().then(setInsights);
   }, [open]);
 
   // Keep the newest turn in view as it streams. `scrollTo` is optional-called because jsdom does
@@ -366,6 +419,29 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
     [isStreaming, messages, onAction, siteContext]
   );
 
+  /**
+   * Send a suggestion to whoever runs this site.
+   *
+   * Deliberately not part of the conversation: this is a note to a person, so it has its own box,
+   * its own rate limit on the server, and its own outcome line. A failure keeps the text in the
+   * box — losing somebody's typed paragraph to a dropped connection would be the worst version of
+   * this feature.
+   */
+  const sendSuggestion = useCallback(async () => {
+    const note = suggestion.trim();
+    if (note.length < 4 || sendingSuggestion) return;
+
+    setSendingSuggestion(true);
+    const outcome = await submitAssistantFeedback(note);
+    setSendingSuggestion(false);
+    setSuggestResult({
+      ok: outcome.ok,
+      message:
+        outcome.message ?? (outcome.ok ? 'Thank you — it is on the owner’s list.' : 'That did not go through.')
+    });
+    if (outcome.ok) setSuggestion('');
+  }, [suggestion, sendingSuggestion]);
+
   if (!open) return null;
 
   // The previewed model's short name, when one is open. Read from the same site context every
@@ -383,6 +459,21 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
           <Sparkles size={16} aria-hidden />
           <span>Ask the catalogue</span>
         </div>
+        {/* Rendered only when the server actually answered with insights. A visitor — or a
+            deployment with no owner named — simply never sees the button, rather than seeing one
+            that refuses. */}
+        {insights && (
+          <button
+            type="button"
+            className="mp-assistant__head-button"
+            onClick={() => setShowInsights((value) => !value)}
+            aria-pressed={showInsights}
+            title="What visitors asked, searched and suggested"
+          >
+            <BarChart3 size={14} aria-hidden />
+            {showInsights ? 'Back' : 'Insights'}
+          </button>
+        )}
         <button type="button" className="mp-assistant__close" onClick={onClose} aria-label="Close the assistant">
           <X size={16} />
         </button>
@@ -410,188 +501,314 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
         </p>
       )}
 
-      <p className="mp-assistant__awareness">
-        It can see what you&rsquo;re viewing, search the catalogue and the web, and open the model it
-        recommends.
-      </p>
+      {showInsights && insights ? (
+        <div className="mp-assistant__insights">
+          <p className="mp-assistant__insights-intro">
+            What visitors asked, searched and suggested in the last {insights.days} days. Only the
+            site&rsquo;s owner can read this: the text is kept in this site&rsquo;s own database,
+            addresses are hashed, and no names are stored with it.
+          </p>
+          <div className="mp-assistant__insights-totals">
+            <span>
+              <strong>{insights.totals.asks}</strong> questions
+            </span>
+            <span>
+              <strong>{insights.totals.searches}</strong> searches
+            </span>
+            <span>
+              <strong>{insights.feedback.length}</strong> suggestions
+            </span>
+          </div>
 
-      <div className="mp-assistant__stream" ref={scrollRef}>
-        {messages.length === 0 && (
-          <div className="mp-assistant__empty">
-            {/* The capabilities manifest — the panel's first impression and its only docs. A
-                `--help` screen, because that is the register this audience reads fluently and
-                because it is literally what the assistant can call. */}
-            <div className="mp-assistant__manifest">
-              <p className="mp-assistant__manifest-head">
-                <span className="mp-assistant__prompt-sign">$</span> modelpulse --ask --help
-              </p>
-              <ul className="mp-assistant__manifest-list">
-                {CAPABILITIES.map((capability) => (
-                  <li key={capability.name}>
-                    <span className="mp-assistant__manifest-name">{capability.name}</span>
-                    {capability.args && (
-                      <span className="mp-assistant__manifest-args">{capability.args}</span>
-                    )}
-                    <span className="mp-assistant__manifest-note">{capability.note}</span>
+          <InsightRows
+            title="Most asked topics"
+            rows={insights.topTopics.map((row) => ({ label: row.topic, count: row.count }))}
+          />
+          <InsightRows
+            title="Most searched phrases"
+            rows={insights.topSearches.map((row) => ({ label: row.query, count: row.count }))}
+          />
+          <InsightRows
+            title="Models people asked about"
+            rows={insights.topModels.map((row) => ({ label: row.modelId, count: row.count }))}
+          />
+          <InsightRows
+            title="Suggestions people opened"
+            rows={insights.opens.map((row) => ({ label: row.modelId, count: row.count }))}
+          />
+          <InsightRows
+            title="Latest questions"
+            rows={insights.recentQuestions.map((row) => ({ label: row.question, count: row.topic }))}
+          />
+
+          <InsightRows
+            title="Latest searches"
+            rows={insights.recentSearches.map((row) => ({ label: row.query, count: row.at.slice(5, 10) }))}
+          />
+
+          {insights.feedback.length > 0 && (
+            <section className="mp-assistant__insight-group">
+              <h4 className="mp-assistant__insight-title">Suggestions for the site</h4>
+              <ul className="mp-assistant__insight-list mp-assistant__insight-list--notes">
+                {insights.feedback.slice(0, 8).map((row, index) => (
+                  <li key={`${row.at}-${index}`}>
+                    <span className="mp-assistant__insight-note">{row.text}</span>
+                    <span className="mp-assistant__insight-when">
+                      {row.contact ? `${row.contact} · ` : ''}
+                      {row.at.slice(0, 10)}
+                    </span>
                   </li>
                 ))}
               </ul>
-              <p className="mp-assistant__manifest-foot">
-                  # every number is measured, published or gateway-labelled — never invented
-              </p>
-            </div>
+            </section>
+          )}
 
-            <div className="mp-assistant__prompts">
-              {/* The first chip is contextual: a model is being previewed, so the most likely
-                  question is about it. This is the same site context every answer carries, made
-                  visible as an affordance rather than a hidden mechanism. */}
-              {previewedName && (
-                <button
-                  type="button"
-                  className="mp-assistant__prompt mp-assistant__prompt--contextual"
-                  onClick={() => void ask(`What am I looking at, and is ${previewedName} right for me?`)}
-                  disabled={busy}
-                >
-                  <span className="mp-assistant__prompt-sign">›</span> About the model I&rsquo;m
-                  viewing ({previewedName})?
-                </button>
-              )}
-              {SUGGESTED_PROMPTS.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  className="mp-assistant__prompt"
-                  onClick={() => void ask(prompt)}
-                  disabled={busy}
-                >
-                  <span className="mp-assistant__prompt-sign">›</span> {prompt}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+          {insights.totals.asks === 0 && insights.feedback.length === 0 && (
+            <p className="mp-assistant__insight-empty">
+              Nothing has been asked yet — this fills in as visitors use the assistant.
+            </p>
+          )}
+        </div>
+      ) : (
+        <>
+            <p className="mp-assistant__awareness">
+              It can see what you&rsquo;re viewing, search the catalogue and the web, and open the model
+              it recommends.
+            </p>
 
-        {messages.map((message) =>
-          message.role === 'user' ? (
-            <div key={message.id} className="mp-assistant__msg mp-assistant__msg--user">
-              <span className="mp-assistant__glyph" aria-hidden>
-                ›
-              </span>
-              <span className="mp-assistant__body">{message.text}</span>
-            </div>
-          ) : (
-            <div key={message.id} className="mp-assistant__msg mp-assistant__msg--assistant">
-              <span className="mp-assistant__glyph" aria-hidden>
-                ✦
-              </span>
-              <div className="mp-assistant__body">
-                {message.text === '' && message.streaming ? (
-                  <span className="mp-assistant__status">
-                    <Loader2 size={12} className="mp-assistant__spin" aria-hidden />
-                    {status ?? 'Thinking…'}
-                  </span>
-                ) : (
-                  <div className="mp-assistant__prose">{renderRich(message.text)}</div>
+        <div className="mp-assistant__stream" ref={scrollRef}>
+          {messages.length === 0 && (
+            <div className="mp-assistant__empty">
+              {/* The capabilities manifest — the panel's first impression and its only docs. A
+                  `--help` screen, because that is the register this audience reads fluently and
+                  because it is literally what the assistant can call. */}
+              <div className="mp-assistant__manifest">
+                <p className="mp-assistant__manifest-head">
+                  <span className="mp-assistant__prompt-sign">$</span> modelpulse --ask --help
+                </p>
+                <ul className="mp-assistant__manifest-list">
+                  {CAPABILITIES.map((capability) => (
+                    <li key={capability.name}>
+                      <span className="mp-assistant__manifest-name">{capability.name}</span>
+                      {capability.args && (
+                        <span className="mp-assistant__manifest-args">{capability.args}</span>
+                      )}
+                      <span className="mp-assistant__manifest-note">{capability.note}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mp-assistant__manifest-foot">
+                    # every number is measured, published or gateway-labelled — never invented
+                </p>
+              </div>
+
+              <div className="mp-assistant__prompts">
+                {/* The first chip is contextual: a model is being previewed, so the most likely
+                    question is about it. This is the same site context every answer carries, made
+                    visible as an affordance rather than a hidden mechanism. */}
+                {previewedName && (
+                  <button
+                    type="button"
+                    className="mp-assistant__prompt mp-assistant__prompt--contextual"
+                    onClick={() => void ask(`What am I looking at, and is ${previewedName} right for me?`)}
+                    disabled={busy}
+                  >
+                    <span className="mp-assistant__prompt-sign">›</span> About the model I&rsquo;m
+                    viewing ({previewedName})?
+                  </button>
                 )}
-
-                {/* The instrument line under an answer: what ran, what it cost, how long it took.
-                    Everything here is reported by the stream or measured in this tab. */}
-                {message.meta && (message.meta.tools.length > 0 || message.meta.usage) && (
-                  <div className="mp-assistant__meta">
-                    {message.meta.tools.length > 0 && (
-                      <span className="mp-assistant__trace">{formatTrace(message.meta.tools)}</span>
-                    )}
-                    {message.meta.usage && (
-                      <span className="mp-assistant__tokens">{formatUsage(message.meta.usage)}</span>
-                    )}
-                    {message.meta.seconds !== null && (
-                      <span className="mp-assistant__elapsed">{message.meta.seconds.toFixed(1)}s</span>
-                    )}
-                  </div>
-                )}
-
-                {(message.actions ?? []).map((action, index) => (
-                  <div key={`${action.type}-${index}`} className="mp-assistant__action">
-                    <span className="mp-assistant__action-verb">action</span>
-                    {actionLabel(action)}
-                  </div>
+                {SUGGESTED_PROMPTS.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    className="mp-assistant__prompt"
+                    onClick={() => void ask(prompt)}
+                    disabled={busy}
+                  >
+                    <span className="mp-assistant__prompt-sign">›</span> {prompt}
+                  </button>
                 ))}
-
-                {(message.sources ?? []).length > 0 && (
-                  <div className="mp-assistant__sources">
-                    {(message.sources ?? []).map((source, index) => (
-                      <a
-                        key={source.url}
-                        className="mp-assistant__source"
-                        href={source.url}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                      >
-                        <span className="mp-assistant__ref">[{index + 1}]</span>
-                        {source.title || source.url}
-                      </a>
-                    ))}
-                  </div>
-                )}
               </div>
             </div>
-          )
-        )}
+          )}
 
-        {error && <div className="mp-assistant__error">{error}</div>}
+          {messages.map((message) =>
+            message.role === 'user' ? (
+              <div key={message.id} className="mp-assistant__msg mp-assistant__msg--user">
+                <span className="mp-assistant__glyph" aria-hidden>
+                  ›
+                </span>
+                <span className="mp-assistant__body">{message.text}</span>
+              </div>
+            ) : (
+              <div key={message.id} className="mp-assistant__msg mp-assistant__msg--assistant">
+                <span className="mp-assistant__glyph" aria-hidden>
+                  ✦
+                </span>
+                <div className="mp-assistant__body">
+                  {message.text === '' && message.streaming ? (
+                    <span className="mp-assistant__status">
+                      <Loader2 size={12} className="mp-assistant__spin" aria-hidden />
+                      {status ?? 'Thinking…'}
+                    </span>
+                  ) : (
+                    <div className="mp-assistant__prose">{renderRich(message.text)}</div>
+                  )}
 
-        {health && !health.configured && (
-          <div className="mp-assistant__note">
-            The assistant has no language model configured on this deployment. Add a provider key
-            (OpenRouter, OpenAI or Anthropic) and it switches on by itself.
+                  {/* The instrument line under an answer: what ran, what it cost, how long it took.
+                      Everything here is reported by the stream or measured in this tab. */}
+                  {message.meta && (message.meta.tools.length > 0 || message.meta.usage) && (
+                    <div className="mp-assistant__meta">
+                      {message.meta.tools.length > 0 && (
+                        <span className="mp-assistant__trace">{formatTrace(message.meta.tools)}</span>
+                      )}
+                      {message.meta.usage && (
+                        <span className="mp-assistant__tokens">{formatUsage(message.meta.usage)}</span>
+                      )}
+                      {message.meta.seconds !== null && (
+                        <span className="mp-assistant__elapsed">{message.meta.seconds.toFixed(1)}s</span>
+                      )}
+                    </div>
+                  )}
+
+                  {(message.actions ?? []).map((action, index) => (
+                    <div key={`${action.type}-${index}`} className="mp-assistant__action">
+                      <span className="mp-assistant__action-verb">action</span>
+                      {actionLabel(action)}
+                    </div>
+                  ))}
+
+                  {(message.sources ?? []).length > 0 && (
+                    <div className="mp-assistant__sources">
+                      {(message.sources ?? []).map((source, index) => (
+                        <a
+                          key={source.url}
+                          className="mp-assistant__source"
+                          href={source.url}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                        >
+                          <span className="mp-assistant__ref">[{index + 1}]</span>
+                          {source.title || source.url}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )
+          )}
+
+          {error && <div className="mp-assistant__error">{error}</div>}
+
+          {health && !health.configured && (
+            <div className="mp-assistant__note">
+              The assistant has no language model configured on this deployment. Add a provider key
+              (OpenRouter, OpenAI or Anthropic) and it switches on by itself.
+            </div>
+          )}
+        </div>
+
+        {stats && stats.topTopics.length > 0 && (
+          <div className="mp-assistant__trending">
+            <span className="mp-assistant__trending-label">topics</span>
+            {stats.topTopics.slice(0, 4).map((topic) => (
+              <span key={topic.topic} className="mp-assistant__chip">
+                {topic.topic} <span className="mp-assistant__chip-count">{topic.count}</span>
+              </span>
+            ))}
           </div>
         )}
-      </div>
 
-      {stats && stats.topTopics.length > 0 && (
-        <div className="mp-assistant__trending">
-          <span className="mp-assistant__trending-label">topics</span>
-          {stats.topTopics.slice(0, 4).map((topic) => (
-            <span key={topic.topic} className="mp-assistant__chip">
-              {topic.topic} <span className="mp-assistant__chip-count">{topic.count}</span>
-            </span>
-          ))}
-        </div>
-      )}
+        {/* A note to the person who runs this site, not a message to the model. Collapsed until
+            asked for, because it is a rare act and the composer is the common one. */}
+        {suggestOpen ? (
+          <div className="mp-assistant__suggest">
+            <label className="mp-assistant__suggest-label" htmlFor="mp-assistant-suggestion">
+              What would make this site better?
+            </label>
+            <textarea
+              id="mp-assistant-suggestion"
+              className="mp-assistant__suggest-box"
+              value={suggestion}
+              onChange={(event) => setSuggestion(event.target.value)}
+              rows={2}
+              maxLength={2000}
+              placeholder="A missing model, a filter you wanted, a rough edge…"
+            />
+            <div className="mp-assistant__suggest-actions">
+              <span
+                className={
+                  suggestResult
+                    ? `mp-assistant__suggest-note mp-assistant__suggest-note--${suggestResult.ok ? 'ok' : 'error'}`
+                    : 'mp-assistant__suggest-note'
+                }
+              >
+                {suggestResult
+                  ? suggestResult.message
+                  : 'Goes to whoever runs this site. No account needed.'}
+              </span>
+              <button
+                type="button"
+                onClick={() => void sendSuggestion()}
+                disabled={sendingSuggestion || suggestion.trim().length < 4}
+              >
+                {sendingSuggestion ? 'Sending…' : 'Send'}
+              </button>
+              <button
+                type="button"
+                className="mp-assistant__suggest-cancel"
+                onClick={() => setSuggestOpen(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="mp-assistant__suggest-open"
+            onClick={() => setSuggestOpen(true)}
+          >
+            <Lightbulb size={13} aria-hidden /> Suggest an improvement
+          </button>
+        )}
 
-      <form
-        className="mp-assistant__composer"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void ask(input);
-        }}
-      >
-        {/* The prompt line: a terminal's `›` marks where input goes, and it costs nothing. */}
-        <span className="mp-assistant__prompt-line" aria-hidden>
-          ›
-        </span>
-        <textarea
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          onKeyDown={(event) => {
-            // Enter sends; Shift+Enter is a newline, the convention every chat surface has.
-            if (event.key === 'Enter' && !event.shiftKey) {
-              event.preventDefault();
-              void ask(input);
-            }
+        <form
+          className="mp-assistant__composer"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void ask(input);
           }}
-          placeholder={busy ? 'The assistant is answering…' : 'Ask about a model, a price, a status…'}
-          rows={2}
-          disabled={busy}
-          aria-label="Your question"
-        />
-        <button type="submit" disabled={busy || input.trim() === ''} aria-label="Send the question">
-          <Send size={15} />
-        </button>
-        <span className="mp-assistant__hint" aria-hidden>
-          <kbd>⏎</kbd> send · <kbd>⇧⏎</kbd> newline
-        </span>
-      </form>
+        >
+          {/* The prompt line: a terminal's `›` marks where input goes, and it costs nothing. */}
+          <span className="mp-assistant__prompt-line" aria-hidden>
+            ›
+          </span>
+          <textarea
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              // Enter sends; Shift+Enter is a newline, the convention every chat surface has.
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                void ask(input);
+              }
+            }}
+            placeholder={busy ? 'The assistant is answering…' : 'Ask about a model, a price, a status…'}
+            rows={2}
+            disabled={busy}
+            aria-label="Your question"
+          />
+          <button type="submit" disabled={busy || input.trim() === ''} aria-label="Send the question">
+            <Send size={15} />
+          </button>
+          <span className="mp-assistant__hint" aria-hidden>
+            <kbd>⏎</kbd> send · <kbd>⇧⏎</kbd> newline
+          </span>
+        </form>
+        </>
+      )}
     </aside>
   );
 };

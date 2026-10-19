@@ -113,4 +113,89 @@ describe('buildSiteContext', () => {
       measuredTokensPerSec: null
     });
   });
+
+  it('sends live incidents only — never the hand-written seed example, never resolved history', () => {
+    const context = buildSiteContext({
+      tab: 'catalog',
+      searchQuery: '',
+      filters: {},
+      previewedModel: null,
+      visibleModelCount: 1,
+      measurementCount: 0,
+      incidents: [
+        {
+          providerId: 'openai',
+          severity: 'major',
+          status: 'investigating',
+          title: 'Elevated error rates on the API',
+          source: 'live'
+        },
+        {
+          providerId: 'deepseek',
+          severity: 'minor',
+          status: 'identified',
+          title: 'Gateway timeout during peak hours',
+          source: 'seed'
+        },
+        { providerId: 'groq', severity: 'minor', status: 'resolved', title: 'Fixed', source: 'live' }
+      ]
+    });
+
+    expect(context.activeIncidents).toEqual([
+      {
+        provider: 'openai',
+        severity: 'major',
+        status: 'investigating',
+        title: 'Elevated error rates on the API'
+      }
+    ]);
+  });
+
+  it('keeps the incident list to three, and says nothing when there is nothing live', () => {
+    const live = (providerId: string) => ({
+      providerId,
+      severity: 'minor',
+      status: 'investigating',
+      title: 'Slow',
+      source: 'live'
+    });
+
+    const context = buildSiteContext({
+      tab: 'catalog',
+      searchQuery: '',
+      filters: {},
+      previewedModel: null,
+      visibleModelCount: 1,
+      measurementCount: 0,
+      incidents: [live('a'), live('b'), live('c'), live('d')]
+    });
+    expect(context.activeIncidents).toHaveLength(3);
+
+    // Nothing passed at all: an empty list, which the prompt reads as "the page is not reporting
+    // anything" — not as an assertion that every provider is healthy.
+    const bare = buildSiteContext({
+      tab: 'catalog',
+      searchQuery: '',
+      filters: {},
+      previewedModel: null,
+      visibleModelCount: 0,
+      measurementCount: 0
+    });
+    expect(bare.activeIncidents).toEqual([]);
+    expect(bare.catalogueHealth).toEqual({ operational: 0, degraded: 0, down: 0, other: 0 });
+  });
+
+  it('counts catalogue health, and keeps rate-limited or deprecated out of the outage counts', () => {
+    const context = buildSiteContext({
+      tab: 'catalog',
+      searchQuery: '',
+      filters: {},
+      previewedModel: null,
+      visibleModelCount: 6,
+      measurementCount: 2,
+      modelStatuses: ['operational', 'operational', 'degraded', 'down', 'rate_limited', 'deprecated']
+    });
+
+    expect(context.catalogueHealth).toEqual({ operational: 2, degraded: 1, down: 1, other: 2 });
+  });
 });

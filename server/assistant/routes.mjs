@@ -5,6 +5,9 @@
  *   POST /assistant-api/chat     — one question in, an SSE event stream back
  *   GET  /assistant-api/stats    — aggregates only (see analytics.mjs for why)
  *   POST /assistant-api/log      — client-side events (catalogue searches, suggested-model opens)
+ *   POST /assistant-api/feedback — a visitor's suggestion for the site
+ *   GET  /assistant-api/insights — what everyone asked: questions, searches and suggestions, for
+ *                                  the owner only, and the one endpoint here that returns text
  *
  * ## Why its own prefix, again
  *
@@ -19,6 +22,7 @@
  */
 import { createRateLimiter } from './rateLimit.mjs';
 import {
+  assistantInsights,
   assistantStats,
   classifyTopic,
   countAsksToday,
@@ -26,6 +30,7 @@ import {
   extractModelIds,
   hashIp,
   recordAsk,
+  recordFeedback,
   recordSearch
 } from './analytics.mjs';
 import { runAssistantTurn } from './engine.mjs';
@@ -36,6 +41,11 @@ const MAX_BODY_BYTES = 64 * 1024;
 /** Sliding-window counters, in memory. A restart resetting the hour is acceptable; see routes.mjs. */
 const CHAT_LIMIT_PER_IP = 20; // per hour
 const LOG_LIMIT_PER_IP = 120; // per hour
+/** Suggestions are a considered act, not a stream of events, so the cap is deliberately tiny. */
+const FEEDBACK_LIMIT_PER_IP = 5; // per hour
+
+/** How far back the prompt's "what visitors care about" counts reach. */
+const PULSE_DAYS = 14;
 
 function sendJson(res, status, payload, extraHeaders = {}) {
   const body = JSON.stringify(payload);
@@ -118,12 +128,22 @@ export function explainTurnFailure(err) {
  *   log?: (...args: any[]) => void
  * }} options
  */
-export function createAssistantRoutes({ db, env, pepper, config, catalog, web, log = console.log }) {
+export function createAssistantRoutes({
+  db,
+  env,
+  pepper,
+  config,
+  catalog,
+  web,
+  resolveSession = null,
+  log = console.log
+}) {
   ensureAssistantTables(db);
 
   const allowedOrigins = parseOrigins(env.AUTH_ALLOWED_ORIGINS);
   const chatLimit = createRateLimiter({ limit: CHAT_LIMIT_PER_IP, windowMs: 60 * 60 * 1000 });
   const logLimit = createRateLimiter({ limit: LOG_LIMIT_PER_IP, windowMs: 60 * 60 * 1000 });
+  const feedbackLimit = createRateLimiter({ limit: FEEDBACK_LIMIT_PER_IP, windowMs: 60 * 60 * 1000 });
   const dailyLimit = Math.max(10, Number(env.ASSISTANT_DAILY_LIMIT ?? 500));
 
   function applyCors(req, res) {
@@ -140,7 +160,7 @@ export function createAssistantRoutes({ db, env, pepper, config, catalog, web, l
     res.setHeader('access-control-allow-origin', normalized);
     res.setHeader('vary', 'Origin');
     res.setHeader('access-control-allow-methods', 'GET, POST, OPTIONS');
-    res.setHeader('access-control-allow-headers', 'content-type');
+    res.setHeader('access-control-allow-headers', 'authorization, content-type');
     res.setHeader('access-control-max-age', '600');
     return { ok: true, origin: normalized };
   }
@@ -153,6 +173,77 @@ export function createAssistantRoutes({ db, env, pepper, config, catalog, web, l
     } catch {
       /* the reader is gone */
     }
+  }
+
+  /**
+   * What visitors have been asking, counts only, for the prompt's pulse section.
+   *
+   * Read per turn rather than cached: it is four small indexed queries on a local table, and a
+   * stale pulse would be a worse answer than none. A failure here is never allowed to fail the
+   * turn — a broken analytics table is not a reason someone cannot get an answer.
+   */
+  function readPulse() {
+    try {
+      const stats = assistantStats(db, { days: PULSE_DAYS });
+      return { days: PULSE_DAYS, topics: stats.topTopics, models: stats.topModels };
+    } catch (err) {
+      log('[assistant] site pulse unavailable:', err?.message ?? err);
+      return null;
+    }
+  }
+
+  /** The signed-in reader, when this deployment can tell. The assistant has no sign-in of its own. */
+  function readerOf(req) {
+    if (typeof resolveSession !== 'function') return null;
+    const header = typeof req.headers.authorization === 'string' ? req.headers.authorization : '';
+    const match = /^Bearer\s+(.+)$/i.exec(header.trim());
+    if (!match) return null;
+    try {
+      const user = resolveSession(match[1].trim());
+      return user ? { id: user.id ?? null, email: String(user.email ?? '').toLowerCase() } : null;
+    } catch (err) {
+      log('[assistant] session lookup failed:', err?.message ?? err);
+      return null;
+    }
+  }
+
+  /**
+   * May this reader see what everyone asked?
+   *
+   * Two ways in, and neither is a guess: the signed-in account's email is on
+   * `ASSISTANT_OWNER_EMAILS`, or the request comes from the machine running the service and no
+   * owner list has been configured at all. The second case is what makes `npm run dev` work
+   * without setup, and it cannot be reached from a published host — the peer address is the
+   * socket's, not the Host header's.
+   *
+   * With no owner configured and a remote reader, the answer is a refusal that says how to fix it.
+   * A permissive default here would put every visitor's questions on a public URL.
+   */
+  function ownerAccess(req) {
+    const owners = String(env.ASSISTANT_OWNER_EMAILS ?? '')
+      .split(',')
+      .map((entry) => entry.trim().toLowerCase())
+      .filter(Boolean);
+
+    if (owners.length > 0) {
+      const reader = readerOf(req);
+      if (reader && owners.includes(reader.email)) return { allowed: true };
+      return {
+        allowed: false,
+        message:
+          'These insights are for the site owner. Sign in with the owner account, or set ASSISTANT_OWNER_EMAILS if that address has changed.'
+      };
+    }
+
+    const peer = req.socket?.remoteAddress ?? '';
+    const loopback = peer === '127.0.0.1' || peer === '::1' || peer === '::ffff:127.0.0.1' || peer === '';
+    if (loopback) return { allowed: true };
+
+    return {
+      allowed: false,
+      message:
+        'No owner is configured on this deployment, so insights are readable only from the machine this service runs on. Set ASSISTANT_OWNER_EMAILS to the account that should read them.'
+    };
   }
 
   return async function handleAssistantRequest(req, res) {
@@ -239,6 +330,58 @@ export function createAssistantRoutes({ db, env, pepper, config, catalog, web, l
       return true;
     }
 
+    // ── feedback: a visitor's suggestion, for the owner to read ───────────────
+    if (path === '/assistant-api/feedback' && req.method === 'POST') {
+      if (!feedbackLimit.check(ip)) {
+        sendJson(res, 429, {
+          ok: false,
+          message: 'That is as many suggestions as one connection may leave in an hour.'
+        });
+        return true;
+      }
+      let body;
+      try {
+        body = await readJsonBody(req);
+      } catch {
+        sendJson(res, 400, { ok: false, message: 'Malformed request body.' });
+        return true;
+      }
+
+      const text = typeof body?.text === 'string' ? body.text.trim() : '';
+      const contact = typeof body?.contact === 'string' ? body.contact.trim() : '';
+      if (text.length < 4) {
+        sendJson(res, 400, { ok: false, message: 'Tell us a little more than that.' });
+        return true;
+      }
+
+      const reader = readerOf(req);
+      recordFeedback({
+        db,
+        text,
+        contact: contact === '' ? null : contact,
+        ipHash,
+        userId: reader?.id ?? null
+      });
+      sendJson(res, 200, { ok: true, message: 'Thank you — it is on the owner\'s list.' });
+      return true;
+    }
+
+    // ── insights: what everyone asked, for the owner only ─────────────────────
+    if (path === '/assistant-api/insights' && req.method === 'GET') {
+      const access = ownerAccess(req);
+      if (!access.allowed) {
+        sendJson(res, 403, { ok: false, code: 'not_owner', message: access.message });
+        return true;
+      }
+      try {
+        sendJson(res, 200, { ok: true, ...assistantInsights(db, { days: PULSE_DAYS }) });
+      } catch (err) {
+        log('[assistant] insights failed:', err?.message ?? err);
+        sendJson(res, 500, { ok: false, message: 'Could not read the assistant insights.' });
+      }
+      return true;
+    }
+
     // ── chat ─────────────────────────────────────────────────────────────────
     if (path === '/assistant-api/chat' && req.method === 'POST') {
       if (!config.configured) {
@@ -307,6 +450,7 @@ export function createAssistantRoutes({ db, env, pepper, config, catalog, web, l
           catalog,
           web,
           siteContext: body?.siteContext && typeof body.siteContext === 'object' ? body.siteContext : {},
+          pulse: readPulse(),
           history: Array.isArray(body?.history) ? body.history : [],
           message,
           onEvent: (event) => writeEvent(res, event),

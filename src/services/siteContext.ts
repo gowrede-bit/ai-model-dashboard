@@ -50,6 +50,27 @@ export interface AssistantSiteContext {
   visibleModelCount: number;
   /** How many models have a measured sample this session. */
   measurementCount: number;
+  /**
+   * Real outages the dashboard is showing right now, from providers' own status pages.
+   *
+   * Only what the page is actually displaying, and only live ones: the hand-written seed incident
+   * that ships with the app is filtered out here, because a model told "DeepSeek is down" would
+   * repeat it as fact and it is an example, not an outage.
+   */
+  activeIncidents: Array<{
+    provider: string;
+    severity: string;
+    status: string;
+    title: string;
+  }>;
+  /** The catalogue's own health, counted from the cards the page is holding. */
+  catalogueHealth: {
+    operational: number;
+    degraded: number;
+    down: number;
+    /** Rate-limited or deprecated — real states, but not outages. */
+    other: number;
+  };
 }
 
 /** The minimal model shape the builder reads, so any AIModel can be passed in. */
@@ -95,7 +116,9 @@ export function buildSiteContext({
   filters,
   previewedModel,
   visibleModelCount,
-  measurementCount
+  measurementCount,
+  incidents = [],
+  modelStatuses = []
 }: {
   tab: string;
   searchQuery: string;
@@ -103,6 +126,16 @@ export function buildSiteContext({
   previewedModel: SiteContextModel | null;
   visibleModelCount: number;
   measurementCount: number;
+  /** The incidents the page holds, seed and live alike; only live ones are sent. */
+  incidents?: Array<{
+    providerId: string;
+    severity: string;
+    status: string;
+    title: string;
+    source?: string;
+  }>;
+  /** Every model's health status, in catalogue order. Counted here so the count is testable. */
+  modelStatuses?: string[];
 }): AssistantSiteContext {
   const activeFilters: Record<string, string> = {};
   if (filters.selectedProvider && filters.selectedProvider !== 'all') {
@@ -139,6 +172,28 @@ export function buildSiteContext({
         }
       : null,
     visibleModelCount,
-    measurementCount
+    measurementCount,
+    activeIncidents: incidents
+      // `live` only: the seed incident is a hand-written example, and the UI says so. An assistant
+      // repeating it as today's news would be exactly the confident-but-wrong this site exists to
+      // avoid. A resolved incident is history, not "what is happening".
+      .filter((incident) => incident.source === 'live' && incident.status !== 'resolved')
+      .slice(0, 3)
+      .map((incident) => ({
+        provider: incident.providerId,
+        severity: incident.severity,
+        status: incident.status,
+        title: String(incident.title ?? '').slice(0, 120)
+      })),
+    catalogueHealth: modelStatuses.reduce(
+      (counts, status) => {
+        if (status === 'operational') counts.operational += 1;
+        else if (status === 'degraded') counts.degraded += 1;
+        else if (status === 'down') counts.down += 1;
+        else counts.other += 1;
+        return counts;
+      },
+      { operational: 0, degraded: 0, down: 0, other: 0 }
+    )
   };
 }

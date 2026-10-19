@@ -18,6 +18,10 @@ export interface AssistantActionSpec {
 
 export declare const ASSISTANT_ACTIONS: Record<string, AssistantActionSpec>;
 export declare const ASSISTANT_TABS: string[];
+export declare const ASSISTANT_FILTER_FIELDS: string[];
+
+/** The filter name a loose spelling refers to, or `null` when it is not one of the five. */
+export declare function canonicalFilterField(field: unknown): string | null;
 
 /** Validate one raw action object against the whitelist; `null` when it is not one. */
 export declare function sanitizeAction(raw: unknown): Record<string, string> | null;

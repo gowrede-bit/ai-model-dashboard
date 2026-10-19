@@ -105,11 +105,16 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
   // The assistant shares this database — its question log lives beside the accounts in one SQLite
   // file — but it is its own service: own prefix, own rate limits, own key resolution. Created here
   // so there is one lazy creation point for `npm run dev` (the vite plugin) and `npm start` alike.
+  //
+  // `resolveSession` is the whole of the assistant's identity: it turns the `Authorization: Bearer`
+  // token the browser already sends into an account, so the owner-only insights endpoint can tell
+  // the site's owner from a visitor without the assistant growing a sign-in of its own.
   const assistant = createAssistantServices({
     db,
     env,
     pepper,
     rootDir,
+    resolveSession: (token) => store.resolveSession(token),
     log
   });
 

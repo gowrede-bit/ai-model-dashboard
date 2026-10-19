@@ -22,11 +22,22 @@
  * context, which the browser measured — and it says so, per field.
  */
 import { ASSISTANT_ACTIONS, sanitizeAction } from './actions.mjs';
+import { siteGuide } from './guide.mjs';
 import { buildSystemPrompt, SERVER_TOOLS, TOOL_SPECS } from './prompt.mjs';
 import { anthropicChat, openAiChat } from './providers.mjs';
 
 /** A confused model gets five tool rounds, then answers with what it has. */
-const MAX_TOOL_ROUNDS = 5;
+/**
+ * How many tool rounds one turn may run.
+ *
+ * This is a spending cap, not a quality knob: every round re-sends the whole prompt and the tool
+ * declarations, so on the free tier a round costs ~3,000 tokens against a minute that holds 8,000.
+ * Five rounds is six requests — measured live, a chatty turn asked for ~18,000 tokens and spent
+ * most of its wall-clock time waiting out two rate-limit windows. Three rounds still covers the
+ * shapes that matter (search → read → answer; search → filter and open → answer) and keeps the
+ * worst case to one wait. A model that has not answered in three rounds is not about to.
+ */
+const MAX_TOOL_ROUNDS = 3;
 
 /** Prior turns kept, and the per-message clip. Older history is context the model rarely needs. */
 const HISTORY_LIMIT = 12;
@@ -68,14 +79,15 @@ export function normalizeHistory(history) {
  * Every round of the loop below re-sends the whole conversation, so an unbounded history is not a
  * tidiness problem: it is a request the provider will never accept.
  *
- * `config.inputBudgetTokens` is set per provider in `index.mjs` (Groq's is the small one); this
- * default matches the working rail, so a caller that forgets still sends a body the free tier
- * will take. Erring small costs history; erring large costs the whole answer.
+ * This default is the *whole request*, not just its history: the prompt and the tool declarations
+ * are counted into the same budget (see `overheadChars` below), because on the free tier they are
+ * most of it — measured live at 2,973 input tokens for a two-round turn with no history at all.
+ * The per-provider numbers in `index.mjs` are derived from that measurement.
  *
  * Four characters to the token is the same estimate the dashboard flags as an estimate — good
  * enough to decide *whether* to drop context, which is all it is used for.
  */
-const DEFAULT_INPUT_BUDGET_TOKENS = 2800;
+const DEFAULT_INPUT_BUDGET_TOKENS = 4000;
 const CHARS_PER_TOKEN = 4;
 /** Where a tool result is clipped to when there is no optional context left to drop. */
 const TOOL_RESULT_CLIP_CHARS = 1200;
@@ -122,6 +134,7 @@ const STATUS_TEXT = {
   search_catalogue: 'Searching the catalogue…',
   web_search: 'Searching the web…',
   fetch_url: 'Reading a page…',
+  how_to_use_site: 'Reading the site guide…',
   default: 'Thinking…'
 };
 
@@ -146,13 +159,14 @@ export async function runAssistantTurn({
   catalog,
   web,
   siteContext,
+  pulse = null,
   history,
   message,
   onEvent,
   signal,
   log = console.log
 }) {
-  const system = buildSystemPrompt(siteContext);
+  const system = buildSystemPrompt(siteContext, pulse);
   const historyMessages = normalizeHistory(history);
   const messages = [
     ...historyMessages,
@@ -225,6 +239,12 @@ export async function runAssistantTurn({
         }
         return JSON.stringify({ url: page.url, text: page.text });
       }
+      case 'how_to_use_site': {
+        // No network, no model, no judgement: the guide is a document, and the answer to "how do I
+        // use this" must be the same words every time — including when the model would rather
+        // describe a UI it has never seen.
+        return JSON.stringify(siteGuide(args.topic));
+      }
 
       default:
         return JSON.stringify({ error: 'unknown_tool', message: `No tool named "${name}".` });
@@ -239,10 +259,24 @@ export async function runAssistantTurn({
       return JSON.stringify({ error: 'invalid_action', message: 'That action was malformed and was not sent.' });
     }
 
-    // show_model is the one action that can fire twice by accident (the model retries a call);
-    // the prompt forbids it and this enforces it, because two drawers opening is a visible bug.
-    if (actions.some((existing) => existing.type === action.type && existing.modelId === action.modelId)) {
-      return JSON.stringify({ ok: true, note: 'Already shown in this answer.' });
+    /**
+     * An exact duplicate is dropped, and the model is told so.
+     *
+     * The original case was `show_model`: the model retries a call, and two drawers opening is a
+     * visible bug. The comparison is over *every* field, which matters more than it looks — an
+     * earlier version compared type plus `modelId` only, so a second `set_filter` in the same
+     * answer looked identical to the first (same type, both without a `modelId`). It was swallowed
+     * and the model was told "already done", so the answer promised two filters while the grid got
+     * one. Measured live: "the grid now shows only 100% free coding models" over a grid filtered by
+     * category alone.
+     */
+    const isSameAction = (a, b) => {
+      const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+      return [...keys].every((key) => a[key] === b[key]);
+    };
+
+    if (actions.some((existing) => isSameAction(existing, action))) {
+      return JSON.stringify({ ok: true, note: 'Already done in this answer.' });
     }
 
     actions.push(action);

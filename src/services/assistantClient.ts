@@ -13,6 +13,7 @@
  * service's keys; the browser sends a question and receives events. That is the whole security
  * model, and it survives the browser being hostile.
  */
+import { readToken } from './authClient';
 
 /** One thing the web search or fetch tool actually read. */
 export interface AssistantSource {
@@ -71,6 +72,27 @@ export interface AssistantStats {
   daily: { day: string; asks: number; searches: number }[];
   topTopics: { topic: string; count: number }[];
   topModels: { modelId: string; count: number }[];
+}
+
+/**
+ * What the owner sees: the same aggregates as `/stats`, plus the text.
+ *
+ * Questions, search phrases and suggestions are the one thing the public shape deliberately
+ * leaves out, and the server only answers this shape to a proven owner. The panel treats a
+ * refusal as "no button", not as an error.
+ */
+export interface AssistantInsights {
+  ok: boolean;
+  days: number;
+  totals: { asks: number; searches: number };
+  daily: { day: string; asks: number; searches: number }[];
+  topTopics: { topic: string; count: number }[];
+  topModels: { modelId: string; count: number }[];
+  topSearches: { query: string; count: number }[];
+  opens: { modelId: string; count: number }[];
+  recentSearches: { at: string; query: string }[];
+  recentQuestions: { at: string; question: string; topic: string; models: string; actions: string }[];
+  feedback: { at: string; text: string; contact: string | null }[];
 }
 
 /**
@@ -202,6 +224,63 @@ export async function logAssistantEvent(
     });
   } catch {
     // A lost event is a lost statistic, not a lost answer. Never surface this.
+  }
+}
+
+/**
+ * The signed-in reader's token, if there is one.
+ *
+ * The assistant has no sign-in of its own: it borrows the account session the browser already
+ * holds, and only for the one thing that needs an identity — reading back what everyone asked.
+ */
+function authHeaders(): Record<string, string> {
+  const token = readToken();
+  return token ? { authorization: `Bearer ${token}` } : {};
+}
+
+/**
+ * The owner's view of what visitors asked, searched and suggested.
+ *
+ * `null` is the normal answer for everyone else — a visitor, or a deployment with no owner named —
+ * and the panel reads it as "no insights to show" rather than as a failure. Questions and
+ * suggestions are text, so nothing here is called without that distinction being made first.
+ */
+export async function fetchAssistantInsights(): Promise<AssistantInsights | null> {
+  try {
+    const response = await fetch('/assistant-api/insights', { headers: authHeaders() });
+    if (!response.ok) return null;
+    const json = (await response.json()) as AssistantInsights;
+    return json.ok ? json : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Leave a suggestion for whoever runs this site.
+ *
+ * Resolves with a sentence rather than throwing, because this is a note to a person: "thank you"
+ * and "that did not go through" are both outcomes the panel shows in place.
+ */
+export async function submitAssistantFeedback(
+  text: string,
+  contact = ''
+): Promise<{ ok: boolean; message?: string }> {
+  try {
+    const response = await fetch('/assistant-api/feedback', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...authHeaders() },
+      body: JSON.stringify(contact.trim() === '' ? { text } : { text, contact: contact.trim() })
+    });
+    const json = (await response.json().catch(() => null)) as
+      | { ok?: boolean; message?: string }
+      | null;
+    if (!response.ok) {
+      return { ok: false, message: json?.message ?? 'That did not go through.' };
+    }
+    return { ok: true, ...(json?.message ? { message: json.message } : {}) };
+  } catch {
+    return { ok: false, message: 'Could not reach the server — your note was not sent.' };
   }
 }
 

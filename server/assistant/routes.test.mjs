@@ -64,12 +64,15 @@ afterAll(() => {
 });
 
 /** Enough of an IncomingMessage for the handler. */
-function fakeReq({ url, method = 'POST', headers = {}, body }) {
+function fakeReq({ url, method = 'POST', headers = {}, body, remoteAddress }) {
   const chunks = body === undefined ? [] : [Buffer.from(JSON.stringify(body))];
   return {
     url,
     method,
     headers: { host: 'localhost', ...headers },
+    // Only when a test asks for one: some checks (the owner gate) read the peer address, and the
+    // absence of a socket is itself a case worth keeping — `clientIp` calls it "unknown".
+    ...(remoteAddress === undefined ? {} : { socket: { remoteAddress } }),
     async *[Symbol.asyncIterator]() {
       for (const chunk of chunks) yield chunk;
     }
@@ -270,6 +273,136 @@ describe('the assistant HTTP surface', () => {
     const res = fakeRes();
     await handleAssistantRequest(fakeReq({ url: '/assistant-api/nope', method: 'GET' }), res);
     expect(res.statusCode).toBe(404);
+  });
+});
+
+describe('feedback and owner insights', () => {
+  it('stores a suggestion and hands it to the owner, newest first', async () => {
+    const posted = fakeRes();
+    await handleAssistantRequest(
+      fakeReq({
+        url: '/assistant-api/feedback',
+        body: { text: 'A dark mode toggle would help late at night.', contact: 'nightowl@example.com' }
+      }),
+      posted
+    );
+    expect(posted.statusCode).toBe(200);
+
+    const insights = fakeRes();
+    await handleAssistantRequest(fakeReq({ url: '/assistant-api/insights', method: 'GET' }), insights);
+    expect(insights.statusCode).toBe(200);
+
+    const body = JSON.parse(insights.chunks.join(''));
+    expect(body.ok).toBe(true);
+    expect(body.days).toBe(14);
+    expect(body.feedback[0].text).toBe('A dark mode toggle would help late at night.');
+    expect(body.feedback[0].contact).toBe('nightowl@example.com');
+    // The owner's own list of what people searched, which only this endpoint returns.
+    expect(Array.isArray(body.topSearches)).toBe(true);
+    expect(Array.isArray(body.recentQuestions)).toBe(true);
+    expect(Array.isArray(body.opens)).toBe(true);
+  });
+
+  it('refuses a suggestion that is not a sentence', async () => {
+    const res = fakeRes();
+    await handleAssistantRequest(fakeReq({ url: '/assistant-api/feedback', body: { text: '  ' } }), res);
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('counts a catalogue search in the owner’s insights, and keeps @open events apart', async () => {
+    const logged = fakeRes();
+    await handleAssistantRequest(
+      fakeReq({ url: '/assistant-api/log', body: { type: 'search', query: 'cheap reasoning' } }),
+      logged
+    );
+    await handleAssistantRequest(
+      fakeReq({ url: '/assistant-api/log', body: { type: 'suggest_open', modelId: 'qwen-2.5-coder-32b' } }),
+      logged
+    );
+
+    const insights = fakeRes();
+    await handleAssistantRequest(fakeReq({ url: '/assistant-api/insights', method: 'GET' }), insights);
+    const body = JSON.parse(insights.chunks.join(''));
+
+    expect(body.topSearches.some((row) => row.query === 'cheap reasoning')).toBe(true);
+    // The open is what proves a recommendation landed; it is not a search phrase.
+    expect(body.topSearches.some((row) => row.query.startsWith('@open:'))).toBe(false);
+    expect(body.opens.some((row) => row.modelId === 'qwen-2.5-coder-32b')).toBe(true);
+  });
+
+  it('refuses every reader who is not the configured owner', async () => {
+    const gated = createAssistantRoutes({
+      db,
+      env: { ASSISTANT_OWNER_EMAILS: 'owner@example.com' },
+      pepper: 'test-pepper',
+      config: { provider: 'groq', model: 'test', apiKey: 'test', configured: true },
+      catalog: { digest: null, refresh: vi.fn(), search: vi.fn(), find: vi.fn(), describe: () => ({}) },
+      web: { search: vi.fn(), fetchPage: vi.fn(), describe: () => ({}) },
+      resolveSession: (token) => (token === 'owner-token' ? { id: 'u1', email: 'Owner@Example.com' } : null),
+      log: () => {}
+    });
+
+    const anonymous = fakeRes();
+    await gated(fakeReq({ url: '/assistant-api/insights', method: 'GET' }), anonymous);
+    expect(anonymous.statusCode).toBe(403);
+    expect(JSON.parse(anonymous.chunks.join('')).code).toBe('not_owner');
+
+    // A signed-in stranger is still a stranger — and the email match is case-insensitive, so the
+    // owner's own capitalisation in the console cannot lock them out of their own list.
+    const stranger = fakeRes();
+    await gated(
+      fakeReq({
+        url: '/assistant-api/insights',
+        method: 'GET',
+        headers: { authorization: 'Bearer not-the-owner' }
+      }),
+      stranger
+    );
+    expect(stranger.statusCode).toBe(403);
+
+    const owner = fakeRes();
+    await gated(
+      fakeReq({ url: '/assistant-api/insights', method: 'GET', headers: { authorization: 'Bearer owner-token' } }),
+      owner
+    );
+    expect(owner.statusCode).toBe(200);
+    expect(JSON.parse(owner.chunks.join('')).ok).toBe(true);
+  });
+
+  it('refuses a remote reader when no owner is configured, and says how to fix it', async () => {
+    // The default handler has no ASSISTANT_OWNER_EMAILS: from this machine that is the local
+    // development case and it is allowed; from anywhere else it must not be.
+    const remote = fakeRes();
+    await handleAssistantRequest(
+      fakeReq({ url: '/assistant-api/insights', method: 'GET', remoteAddress: '203.0.113.9' }),
+      remote
+    );
+    expect(remote.statusCode).toBe(403);
+    expect(JSON.parse(remote.chunks.join('')).message).toContain('ASSISTANT_OWNER_EMAILS');
+  });
+
+  it('takes suggestions from anyone, owner or not', async () => {
+    const gated = createAssistantRoutes({
+      db,
+      env: { ASSISTANT_OWNER_EMAILS: 'owner@example.com' },
+      pepper: 'test-pepper',
+      config: { provider: 'groq', model: 'test', apiKey: 'test', configured: true },
+      catalog: { digest: null, refresh: vi.fn(), search: vi.fn(), find: vi.fn(), describe: () => ({}) },
+      web: { search: vi.fn(), fetchPage: vi.fn(), describe: () => ({}) },
+      resolveSession: () => null,
+      log: () => {}
+    });
+
+    const res = fakeRes();
+    await gated(
+      fakeReq({
+        url: '/assistant-api/feedback',
+        body: { text: 'Please add a compare-three-models view.' },
+        remoteAddress: '203.0.113.9'
+      }),
+      res
+    );
+    expect(res.statusCode).toBe(200);
   });
 });
 

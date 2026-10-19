@@ -158,6 +158,44 @@ describe('runAssistantTurn', () => {
     expect(outcome.actions).toEqual([{ type: 'show_model', modelId: 'qwen-2.5-coder-32b' }]);
   });
 
+  it('lets two different filters through, and drops only an exact repeat', async () => {
+    // The regression this pins, found live: a second `set_filter` in the same answer looked
+    // identical to the first to a guard that compared type plus `modelId` — both absent for a
+    // filter — so it was swallowed while the model was told "already done". The answer then
+    // promised a grid it had not actually filtered.
+    stubFetchOnce(
+      [
+        { type: 'content_block_start', content_block: { type: 'tool_use', id: 't1', name: 'set_filter' } },
+        { type: 'content_block_delta', delta: { type: 'input_json_delta', partial_json: '{"field":"category","value":"coding"}' } },
+        { type: 'content_block_stop' },
+        { type: 'content_block_start', content_block: { type: 'tool_use', id: 't2', name: 'set_filter' } },
+        { type: 'content_block_delta', delta: { type: 'input_json_delta', partial_json: '{"field":"freeTier","value":"100% Free"}' } },
+        { type: 'content_block_stop' },
+        { type: 'content_block_start', content_block: { type: 'tool_use', id: 't3', name: 'set_filter' } },
+        { type: 'content_block_delta', delta: { type: 'input_json_delta', partial_json: '{"field":"freeTier","value":"100% Free"}' } },
+        { type: 'content_block_stop' },
+        { type: 'message_delta', delta: { stop_reason: 'tool_use' } },
+        { type: 'message_stop' }
+      ],
+      [
+        { type: 'content_block_delta', delta: { type: 'text_delta', text: 'Filtered to those.' } },
+        { type: 'message_delta', delta: { stop_reason: 'end_turn' } },
+        { type: 'message_stop' }
+      ]
+    );
+
+    const events = [];
+    const outcome = await runAssistantTurn(baseOptions({ onEvent: (event) => events.push(event) }));
+
+    // Both distinct filters reach the browser, in the order the model asked for them; the third
+    // call is the same filter again and is dropped, which is the guard's real job.
+    expect(events.filter((event) => event.type === 'action').map((event) => event.action)).toEqual([
+      { type: 'set_filter', field: 'category', value: 'coding' },
+      { type: 'set_filter', field: 'freeTier', value: '100% Free' }
+    ]);
+    expect(outcome.actions).toHaveLength(2);
+  });
+
   it('drops a malformed action and tells the model why', async () => {
     stubFetchOnce(
       [
@@ -198,7 +236,7 @@ describe('runAssistantTurn', () => {
 
     const outcome = await runAssistantTurn(baseOptions());
     // One assistant turn plus MAX_TOOL_ROUNDS tool rounds.
-    expect(globalThis.fetch).toHaveBeenCalledTimes(6);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(4);
     expect(outcome.text).toMatch(/ran out of research steps/);
   });
 
@@ -286,6 +324,82 @@ describe('runAssistantTurn', () => {
     expect(body.messages).toHaveLength(1);
     expect(body.messages[0].content[0].text).toBe('Which free model is best for coding?');
     expect(log.mock.calls.some(([line]) => String(line).includes('dropped'))).toBe(true);
+  });
+
+  it('carries the fortnight of visitor counts into the prompt', async () => {
+    stubFetchOnce([
+      { type: 'content_block_delta', delta: { type: 'text_delta', text: 'ok' } },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' } },
+      { type: 'message_stop' }
+    ]);
+
+    await runAssistantTurn(
+      baseOptions({
+        pulse: {
+          days: 14,
+          topics: [
+            { topic: 'pricing & cost', count: 4 },
+            { topic: 'speed & latency', count: 3 }
+          ],
+          models: [{ modelId: 'qwen-2.5-coder-32b', count: 3 }]
+        }
+      })
+    );
+
+    const system = JSON.parse(globalThis.fetch.mock.calls[0][1].body).system;
+    expect(system).toContain('WHAT VISITORS CARE ABOUT (counts from the last 14 days)');
+    expect(system).toContain('pricing & cost (4), speed & latency (3)');
+    expect(system).toContain('qwen-2.5-coder-32b (3)');
+    // The rule that stops a busy topic from becoming a recommendation.
+    expect(system).toMatch(/never evidence about a model/);
+  });
+
+  it('sends no pulse section at all when there is nothing to report', async () => {
+    stubFetchOnce([
+      { type: 'content_block_delta', delta: { type: 'text_delta', text: 'ok' } },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' } },
+      { type: 'message_stop' }
+    ]);
+
+    await runAssistantTurn(baseOptions({ pulse: { days: 14, topics: [], models: [] } }));
+
+    const system = JSON.parse(globalThis.fetch.mock.calls[0][1].body).system;
+    expect(system).not.toContain('WHAT VISITORS CARE ABOUT');
+  });
+
+  it('answers "how do I use this?" from the guide, without researching anything', async () => {
+    // A model asked about its own UI will happily describe buttons that do not exist. The guide
+    // tool is the fix: a fixed document, so the answer is the same words every time.
+    web.search.mockClear();
+    web.fetchPage.mockClear();
+
+    stubFetchOnce(
+      [
+        { type: 'content_block_start', content_block: { type: 'tool_use', id: 'tu_g', name: 'how_to_use_site' } },
+        { type: 'content_block_delta', delta: { type: 'input_json_delta', partial_json: '{"topic":"ping"}' } },
+        { type: 'content_block_stop' },
+        { type: 'message_delta', delta: { stop_reason: 'tool_use' } },
+        { type: 'message_stop' }
+      ],
+      [
+        { type: 'content_block_start', content_block: { type: 'text' } },
+        { type: 'content_block_delta', delta: { type: 'text_delta', text: 'Ping is a real request.' } },
+        { type: 'message_delta', delta: { stop_reason: 'end_turn' } },
+        { type: 'message_stop' }
+      ]
+    );
+
+    const outcome = await runAssistantTurn(baseOptions({ message: 'what does the ping button do?' }));
+
+    const secondRound = JSON.parse(globalThis.fetch.mock.calls[1][1].body);
+    const toolResult = secondRound.messages.at(-1).content.find((block) => block.type === 'tool_result');
+    const guide = JSON.parse(toolResult.content);
+    expect(guide.topic).toBe('ping');
+    expect(guide.text).toMatch(/real request from your browser/);
+
+    expect(outcome.toolNames).toEqual(['how_to_use_site']);
+    expect(web.search).not.toHaveBeenCalled();
+    expect(web.fetchPage).not.toHaveBeenCalled();
   });
 });
 

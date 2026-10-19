@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { addressIsPublic, fetchUrlPage, hostIsPublic, htmlToText, webSearch } from './search.mjs';
+import { addressIsPublic, fetchUrlPage, hostIsPublic, htmlToText, rankResults, sourceFor, webSearch } from './search.mjs';
 
 /**
  * The research tools are the one part of the assistant that talks to the open internet, so the
@@ -80,7 +80,8 @@ describe('webSearch (keyless DuckDuckGo path)', () => {
     expect(outcome.results[0]).toEqual({
       title: 'Pricing - Claude Platform Docs',
       url: 'https://platform.claude.com/docs/pricing',
-      snippet: 'Claude API pricing per million tokens.'
+      snippet: 'Claude API pricing per million tokens.',
+      source: 'Claude platform docs'
     });
     expect(outcome.results[1].url).toBe('https://example.com/second');
   });
@@ -155,6 +156,45 @@ describe('fetchUrlPage', () => {
     const outcome = await fetchUrlPage('https://example.com/start');
     expect(outcome.ok).toBe(false);
     expect(outcome.reason).toMatch(/not on the public internet/);
+  });
+});
+
+describe('rankResults', () => {
+  const result = (url) => ({ title: url, url, snippet: '' });
+
+  it('moves a curated source above engine order, and keeps engine order inside each group', () => {
+    const ranked = rankResults([
+      result('https://random-blog.example/qwen-price'),
+      result('https://artificialanalysis.ai/models/qwen'),
+      result('https://another-blog.example/notes'),
+      result('https://llm-stats.com/models/qwen')
+    ]);
+
+    expect(ranked.map((entry) => entry.url)).toEqual([
+      'https://artificialanalysis.ai/models/qwen',
+      'https://llm-stats.com/models/qwen',
+      'https://random-blog.example/qwen-price',
+      'https://another-blog.example/notes'
+    ]);
+  });
+
+  it('drops nothing — an uncurated result may still be the only honest source', () => {
+    const input = [result('https://blog.example/a'), result('https://blog.example/b')];
+    expect(rankResults(input)).toHaveLength(2);
+  });
+
+  it('labels a curated result with its publisher, and leaves the rest without a source', () => {
+    const ranked = rankResults([result('https://blog.example/a'), result('https://arxiv.org/abs/1234')]);
+    expect(ranked[0]).toMatchObject({ url: 'https://arxiv.org/abs/1234', source: 'arXiv' });
+    expect(ranked[1].source).toBeUndefined();
+  });
+
+  it('matches subdomains and www, and refuses a lookalike domain', () => {
+    expect(sourceFor('https://docs.together.ai/docs/pricing')?.label).toBe('Together docs');
+    expect(sourceFor('https://www.llm-stats.com/models')).toMatchObject({ label: 'llm-stats' });
+    // The classic: a curated name as a subdomain of somebody else's domain.
+    expect(sourceFor('https://lmarena.ai.evil.example/leaderboard')).toBeNull();
+    expect(sourceFor('not a url')).toBeNull();
   });
 });
 

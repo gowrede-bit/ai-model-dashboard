@@ -967,6 +967,11 @@ export function App() {
           setSearchQuery(action.query);
           break;
         }
+        case 'set_filter': {
+          changeTab('catalog');
+          assistantFilterApi?.setFilter(action.field, action.value);
+          break;
+        }
         case 'clear_filters': {
           assistantFilterApi?.clearAllFilters();
           break;
@@ -1177,9 +1182,20 @@ export function App() {
         filters: (assistantFilterApi?.snapshot ?? {}) as SiteContextFilters,
         previewedModel: selectedFamily?.referenceOffer ?? null,
         visibleModelCount: families.length,
-        measurementCount
+        measurementCount,
+        incidents,
+        modelStatuses: models.map((model) => model.status)
       }),
-    [activeTab, searchQuery, assistantFilterApi, selectedFamily, families.length, measurementCount]
+    [
+      activeTab,
+      searchQuery,
+      assistantFilterApi,
+      selectedFamily,
+      families.length,
+      measurementCount,
+      incidents,
+      models
+    ]
   );
 
   /**

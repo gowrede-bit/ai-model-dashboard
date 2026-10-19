@@ -175,6 +175,78 @@ export async function searchDuckDuckGo(query) {
   });
 }
 
+/* ── Which sources to prefer ────────────────────────────────────────────────────
+
+   Search engines rank by relevance to words, not by who is worth reading. For this assistant the
+   question is usually "what does this model cost, how big is its context, how fast is it" — and
+   the honest sources for that are a short list: the provider's own docs for prices and limits,
+   and a handful of independent trackers for comparisons.
+
+   So results are *re-ranked*, not filtered. Nothing is dropped — an engine that found the one
+   blog post with a leaked price is still telling the truth — but the curated sources come first
+   and carry their publisher's name, so the model can prefer them and cite who measured what.
+   A model quoting a benchmark must be able to say who ran it, which is the whole difference
+   between "measured" and "on the internet". */
+
+/** Curated sources, in the order they win ties. Hostname is matched exactly or as a parent domain. */
+export const TRUSTED_SOURCES = [
+  { host: 'artificialanalysis.ai', label: 'Artificial Analysis' },
+  { host: 'llm-stats.com', label: 'llm-stats' },
+  { host: 'lmarena.ai', label: 'LMArena' },
+  { host: 'huggingface.co', label: 'Hugging Face' },
+  { host: 'openrouter.ai', label: 'OpenRouter' },
+  { host: 'platform.claude.com', label: 'Claude platform docs' },
+  { host: 'docs.anthropic.com', label: 'Anthropic docs' },
+  { host: 'platform.openai.com', label: 'OpenAI platform docs' },
+  { host: 'openai.com', label: 'OpenAI' },
+  { host: 'ai.google.dev', label: 'Google AI docs' },
+  { host: 'cloud.google.com', label: 'Google Cloud docs' },
+  { host: 'docs.mistral.ai', label: 'Mistral docs' },
+  { host: 'console.groq.com', label: 'Groq docs' },
+  { host: 'docs.together.ai', label: 'Together docs' },
+  { host: 'api-docs.deepseek.com', label: 'DeepSeek docs' },
+  { host: 'docs.x.ai', label: 'xAI docs' },
+  { host: 'arxiv.org', label: 'arXiv' },
+  { host: 'github.com', label: 'GitHub' }
+];
+
+/** The curated entry a URL belongs to, or null. `docs.example.com` matches `example.com`. */
+export function sourceFor(rawUrl) {
+  let hostname;
+  try {
+    hostname = new URL(String(rawUrl)).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+
+  return (
+    TRUSTED_SOURCES.find(
+      (entry) => hostname === entry.host || hostname.endsWith(`.${entry.host}`)
+    ) ?? null
+  );
+}
+
+/**
+ * Curated sources first, engine order kept everywhere else.
+ *
+ * A stable two-key sort: curated rank (curated beat uncurated), then the position the engine gave
+ * it. `source` is added rather than replacing anything, so the model can cite the publisher.
+ */
+export function rankResults(results) {
+  return results
+    .map((entry, index) => {
+      const source = sourceFor(entry.url);
+      return {
+        entry,
+        index,
+        source,
+        rank: source ? TRUSTED_SOURCES.indexOf(source) : TRUSTED_SOURCES.length
+      };
+    })
+    .sort((a, b) => (a.rank === b.rank ? a.index - b.index : a.rank - b.rank))
+    .map(({ entry, source }) => (source ? { ...entry, source: source.label } : entry));
+}
+
 /**
  * Run a web search through the first configured provider that answers.
  *
@@ -194,7 +266,7 @@ export async function webSearch(query, { env = process.env, log = console.log } 
   for (const provider of chain) {
     try {
       const results = await provider.run();
-      return { provider: provider.name, results };
+      return { provider: provider.name, results: rankResults(results) };
     } catch (err) {
       failures.push(`${provider.name}: ${err?.message ?? err}`);
     }
@@ -203,6 +275,7 @@ export async function webSearch(query, { env = process.env, log = console.log } 
   log(`[assistant] web search failed (${failures.join('; ')})`);
   return { provider: null, results: [], failures };
 }
+
 
 /* ── Page fetching ────────────────────────────────────────────────────────────── */
 

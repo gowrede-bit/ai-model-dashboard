@@ -106,6 +106,16 @@ export function ensureAssistantTables(db) {
     );
     CREATE INDEX IF NOT EXISTS assistant_asks_day ON assistant_asks(day);
     CREATE INDEX IF NOT EXISTS assistant_searches_day ON assistant_searches(day);
+    CREATE TABLE IF NOT EXISTS assistant_feedback (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      at TEXT NOT NULL,
+      day TEXT NOT NULL,
+      text TEXT NOT NULL,
+      contact TEXT,
+      ip_hash TEXT NOT NULL,
+      user_id TEXT
+    );
+    CREATE INDEX IF NOT EXISTS assistant_feedback_day ON assistant_feedback(day);
   `);
 }
 
@@ -147,6 +157,92 @@ export function recordSearch({ db, query, ipHash }) {
     String(query).slice(0, 500),
     ipHash
   );
+}
+
+/** Record one suggestion a visitor left. Clipped hard: this is a note, not a document. */
+export function recordFeedback({ db, text, contact = null, ipHash, userId = null }) {
+  const result = db
+    .prepare(
+      `INSERT INTO assistant_feedback (at, day, text, contact, ip_hash, user_id)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      new Date().toISOString(),
+      todayKey(),
+      String(text).slice(0, 2000),
+      contact ? String(contact).slice(0, 200) : null,
+      ipHash,
+      userId
+    );
+  return result.lastInsertRowid;
+}
+
+/**
+ * What the owner came for: topics, models, searches, questions and suggestions.
+ *
+ * This is the one read in the module that returns *question and suggestion text* rather than
+ * counts. It is deliberately not reachable without proof of ownership — see `routes.mjs`, where
+ * the caller must be a signed-in owner or the machine itself. The public `/stats` endpoint next to
+ * it keeps to the counts-only contract.
+ */
+export function assistantInsights(db, { days = 14, limit = 20 } = {}) {
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const base = assistantStats(db, { days });
+
+  const topSearches = db
+    .prepare(
+      `SELECT query, COUNT(*) AS count FROM assistant_searches
+       WHERE day >= ? AND query NOT LIKE '@open:%'
+       GROUP BY query ORDER BY count DESC, query LIMIT ?`
+    )
+    .all(since, limit);
+
+  // `@open:<id>` rows are the client telling the server a suggestion was opened — not a search,
+  // and the most direct signal there is that a recommendation landed.
+  const opens = db
+    .prepare(
+      `SELECT substr(query, 7) AS modelId, COUNT(*) AS count FROM assistant_searches
+       WHERE day >= ? AND query LIKE '@open:%'
+       GROUP BY modelId ORDER BY count DESC, modelId LIMIT ?`
+    )
+    .all(since, limit);
+
+  const recentSearches = db
+    .prepare(
+      `SELECT at, query FROM assistant_searches
+       WHERE day >= ? AND query NOT LIKE '@open:%'
+       ORDER BY id DESC LIMIT ?`
+    )
+    .all(since, limit);
+
+  const recentQuestions = db
+    .prepare(
+      `SELECT at, question, topic, models, actions FROM assistant_asks
+       WHERE day >= ? ORDER BY id DESC LIMIT ?`
+    )
+    .all(since, limit);
+
+  const feedback = listFeedback(db, { limit });
+
+  return {
+    days,
+    totals: base.totals,
+    daily: base.daily,
+    topTopics: base.topTopics,
+    topModels: base.topModels,
+    topSearches,
+    opens,
+    recentSearches,
+    recentQuestions,
+    feedback
+  };
+}
+
+/** Newest suggestions first. Owner-only, like `assistantInsights`. */
+export function listFeedback(db, { limit = 20 } = {}) {
+  return db
+    .prepare(`SELECT at, text, contact FROM assistant_feedback ORDER BY id DESC LIMIT ?`)
+    .all(limit);
 }
 
 /** How many assistant calls today — the global daily cap reads this. */

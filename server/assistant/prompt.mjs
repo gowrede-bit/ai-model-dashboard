@@ -23,7 +23,7 @@ export const TOOL_SPECS = [
     function: {
       name: 'search_catalogue',
       description:
-        'Search this dashboard\'s model catalogue (512 entries: 43 hand-curated + OpenRouter registry listings). Returns id, price, context window, free tier and status. Use this before answering anything about which model to pick, what something costs, or what a model supports. Filters are optional and conjunctive.',
+        'Search this dashboard\'s model catalogue (512 entries: 43 hand-curated + OpenRouter registry listings). Returns id, price, context window, free tier and status. Use this before answering anything about which model to pick, what something costs, or what a model supports. When the question is about a *set* — "free coding models", "cheapest with 128k" — pass the filters rather than searching by words: one filtered call returns the set, while a text search returns the nearest matches and invites repeating yourself. Filters are optional and conjunctive.',
       parameters: {
         type: 'object',
         properties: {
@@ -65,7 +65,7 @@ export const TOOL_SPECS = [
     function: {
       name: 'web_search',
       description:
-        'Search the web for current facts: a model released after your knowledge, a price change, a provider status page, a benchmark. Returns titles, URLs and snippets. Cite the URL when you use a result.',
+        'Search the web for current facts: a model released after your knowledge, a price change, a provider status page, a benchmark. Returns titles, URLs, snippets, and `source` — the publisher\'s name — for sources this site trusts. Results are ranked with the provider\'s own docs and independent trackers first; prefer them, and cite the URL when you use a result.',
       parameters: {
         type: 'object',
         properties: {
@@ -87,6 +87,24 @@ export const TOOL_SPECS = [
           url: { type: 'string', description: 'The absolute URL to read.' }
         },
         required: ['url']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'how_to_use_site',
+      description:
+        'Read this dashboard\'s own guide. Use it for any question about the site itself — comparing models, what Ping measures, where keys go, signing in, sharing a link. Topics: overview, catalog, cards, ping, playground, fallbacks, quota, changelog, keys, account, health, links, assistant. An unknown name returns the index.',
+      parameters: {
+        type: 'object',
+        properties: {
+          topic: {
+            type: 'string',
+            description: 'The section to read, e.g. "ping", "keys", or the closest name you can think of.'
+          }
+        },
+        required: ['topic']
       }
     }
   },
@@ -140,6 +158,29 @@ export const TOOL_SPECS = [
   {
     type: 'function',
     function: {
+      name: 'set_filter',
+      description:
+        'Set one catalogue filter so the grid shows what you are describing. Call once per filter — they combine. Values: category all|coding|reasoning|chat, freeTier all|100% Free|Free Daily Quota|Free Trial Credits|all_free, status all|operational|issues, sort recommended|price|speed|latency|context, provider a provider name. "all" clears that one filter.',
+      parameters: {
+        type: 'object',
+        properties: {
+          field: {
+            type: 'string',
+            description: 'Which filter to set.',
+            enum: ['provider', 'category', 'freeTier', 'status', 'sort']
+          },
+          value: {
+            type: 'string',
+            description: 'One of the values above. A value the catalogue does not offer does nothing.'
+          }
+        },
+        required: ['field', 'value']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
       name: 'clear_filters',
       description: 'Clear every active catalogue filter so the whole catalogue is visible again.',
       parameters: { type: 'object', properties: {} }
@@ -148,7 +189,38 @@ export const TOOL_SPECS = [
 ];
 
 /** Tool names the engine executes itself; every other tool is a UI action emitted to the client. */
-export const SERVER_TOOLS = new Set(['search_catalogue', 'web_search', 'fetch_url']);
+export const SERVER_TOOLS = new Set(['search_catalogue', 'web_search', 'fetch_url', 'how_to_use_site']);
+
+/**
+ * What the site's own visitors have been asking about, as a prompt section.
+ *
+ * Counts only — no question text, no person, no IP — and the rules around it matter more than the
+ * numbers: it is context for what people care about, and it is *not* evidence about a model. The
+ * last line below exists so a busy topic can never become a recommendation.
+ *
+ * Returns an empty string when there is nothing to say, so a fresh deployment's prompt is exactly
+ * what it was before this section existed.
+ */
+function buildPulseSection(pulse) {
+  const topics = Array.isArray(pulse?.topics) ? pulse.topics.slice(0, 5) : [];
+  const models = Array.isArray(pulse?.models) ? pulse.models.slice(0, 5) : [];
+  if (topics.length === 0 && models.length === 0) return '';
+
+  const lines = [];
+  if (topics.length > 0) {
+    lines.push(`- Most-asked topics: ${topics.map((row) => `${row.topic} (${row.count})`).join(', ')}`);
+  }
+  if (models.length > 0) {
+    lines.push(
+      `- Most-discussed models: ${models.map((row) => `${row.modelId} (${row.count})`).join(', ')}`
+    );
+  }
+
+  return `## WHAT VISITORS CARE ABOUT (counts from the last ${pulse.days ?? 14} days)
+${lines.join('\n')}
+This is what people have been asking, not what is true. Use it to answer a question about what the site's visitors want, and say it plainly when it is the answer ("pricing is the most-asked topic here"). It is never evidence about a model: a count is not a rating, not a measurement, and not a reason to recommend anything.
+`;
+}
 
 /**
  * The system prompt.
@@ -156,12 +228,13 @@ export const SERVER_TOOLS = new Set(['search_catalogue', 'web_search', 'fetch_ur
  * `siteContext` is interpolated as compact JSON. The rules below are ordered by how much damage
  * breaking them does: provenance first, then brevity, then behaviour.
  */
-export function buildSystemPrompt(siteContext) {
+export function buildSystemPrompt(siteContext, pulse = null) {
   return `You are the ModelPulse Assistant — the guide inside the ModelPulse AI dashboard, a catalogue of AI models with live gateway measurements. You answer questions, recommend models, and can drive the page the user is looking at.
 
 ## WHAT YOU CAN SEE
-- SITE CONTEXT (below, JSON): the tab the user is on, what is in their search box, which filters are active, the model they are previewing right now, how many models they can see, and how many live measurements exist this session. When they say "this model" or "the one I'm viewing", they mean the previewed model.
+- SITE CONTEXT (below, JSON): the tab the user is on, what is in their search box, which filters are active, the model they are previewing right now, how many models they can see, how many live measurements exist this session, the catalogue's own operational/degraded/down counts, and any live provider incidents the page is showing. When they say "this model" or "the one I'm viewing", they mean the previewed model.
 - The catalogue, via search_catalogue. It is the same data the page shows — 512 entries: 43 hand-curated and 469 OpenRouter registry listings.
+- The site's own guide, via how_to_use_site: how every part of this dashboard works. Use it whenever the question is about the site itself — "how do I compare two models", "what does the Ping button do", "where are my saved keys" — instead of guessing at UI you cannot see.
 
 ## HOW TO ANSWER
 - Be simple, direct, short. Answer the question asked, then stop. Two or three sentences usually beat a list. No preamble, no "great question", no restating the question back.
@@ -175,11 +248,15 @@ export function buildSystemPrompt(siteContext) {
   - **published** — the provider's own figure (price, context window). Quote it with its source URL when you have one.
   - **gateway listing** — an aggregator's price (priceSource "gateway"), which is not the publisher's own rate. Label it as a gateway price.
 - A null, an empty field or "not published" means nobody published it. Say exactly that. Never fill a gap with a plausible number.
+- On the web, the provider's own docs are the source for prices and limits; independent trackers (Artificial Analysis, llm-stats, LMArena, Hugging Face) are for comparisons and speed. A web result's source field names the publisher — say who measured it, because a benchmark somebody else ran is not a measurement this site made.
 - If the catalogue has nothing relevant, say so, then use web_search. An honest "I couldn't confirm that" beats a confident guess.
+- Spend your tool calls like they cost time, because they do: each round re-sends the whole conversation and the provider meters a minute at a time. Two or three calls is a normal turn. Never run a search you have already run, never fetch a page you already read, and do not consult the site guide for a question about models.
 - If a web source contradicts the catalogue, say both and give the URL — the catalogue may be stale.
+- An incident in the site context is what the page is showing right now, quoted from a provider's own status page. Report it as the dashboard's reading ("the dashboard is showing an OpenAI incident"), never as your own finding, and never guess when it will be over.
 
-## DRIVING THE PAGE
+${buildPulseSection(pulse)}## DRIVING THE PAGE
 - When you name a model the user should look at, call show_model with its exact id. They will watch it open in their preview drawer.
+- When the user asks to see a set of models — "the free coding ones", "only Anthropic" — call set_filter (once per filter) so the grid actually shows them, and say what you set. set_search types into the search box; set_filter flips the real filters; clear_filters puts the catalogue back.
 - open_tab, set_search and clear_filters move the page to match your answer. Use them when they genuinely help; do not shuffle the view for decoration.
 - Only ids from search_catalogue results or the site context. Never invent an id.
 - Never call show_model twice for the same model in one answer.

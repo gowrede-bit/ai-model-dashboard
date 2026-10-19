@@ -4877,6 +4877,182 @@ input, select, textarea {
   font-size: 10px;
 }
 
+/* ─── The owner's insights sheet ──────────────────────────────────────────────────────────────
+
+   Replaces everything below the header, and scrolls like the stream it stands in for. Its lists
+   are plain ranked rows, because that is what the owner is reading: what people asked, how often,
+   and in their own words. */
+.mp-assistant__head-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  margin-right: var(--space-2);
+  padding: 3px var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-tertiary);
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.mp-assistant__head-button:hover { background: var(--bg-hover); color: var(--text-primary); }
+.mp-assistant__head-button[aria-pressed='true'] {
+  border-color: var(--border-focus);
+  color: var(--text-primary);
+}
+
+.mp-assistant__insights {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+.mp-assistant__insights-intro {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-base);
+  color: var(--text-tertiary);
+}
+.mp-assistant__insights-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.mp-assistant__insights-totals strong {
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.mp-assistant__insight-group { display: flex; flex-direction: column; gap: var(--space-1); }
+.mp-assistant__insight-title {
+  margin: 0;
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+.mp-assistant__insight-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.mp-assistant__insight-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--fs-sm);
+}
+.mp-assistant__insight-list li:last-child { border-bottom: none; }
+.mp-assistant__insight-label { min-width: 0; color: var(--text-secondary); }
+.mp-assistant__insight-count {
+  flex: none;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+/* A suggestion is a paragraph, not a row with a tally — it gets the width and its own line. */
+.mp-assistant__insight-list--notes li { flex-direction: column; align-items: flex-start; gap: 2px; }
+.mp-assistant__insight-list--notes .mp-assistant__insight-label { color: var(--text-primary); }
+.mp-assistant__insight-when {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.mp-assistant__insight-empty {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* ─── "Suggest an improvement" ──────────────────────────────────────────────────────────────── */
+.mp-assistant__suggest-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  margin: 0 var(--space-5) var(--space-2);
+  padding: 3px var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.mp-assistant__suggest-open:hover { background: var(--bg-hover); color: var(--text-secondary); }
+
+.mp-assistant__suggest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+}
+.mp-assistant__suggest-label {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+.mp-assistant__suggest-box {
+  resize: none;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-base);
+}
+.mp-assistant__suggest-box:focus { outline: none; border-color: var(--border-focus); }
+.mp-assistant__suggest-box::placeholder { color: var(--text-muted); }
+.mp-assistant__suggest-actions { display: flex; align-items: center; gap: var(--space-2); }
+.mp-assistant__suggest-note {
+  flex: 1;
+  min-width: 0;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.mp-assistant__suggest-note--ok { color: var(--badge-100free-text); }
+.mp-assistant__suggest-note--error { color: var(--status-down); }
+.mp-assistant__suggest-actions button {
+  flex: none;
+  padding: 3px var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.mp-assistant__suggest-actions button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.mp-assistant__suggest-actions button:disabled { opacity: 0.45; cursor: not-allowed; }
+.mp-assistant__suggest-cancel {
+  border-color: transparent !important;
+  background: none !important;
+  color: var(--text-muted) !important;
+}
+
 /* The model drawer opens from the same right edge. Give the assistant the lower rail so the
    drawer — the surface the reader came for — is never covered by the one that recommends it.
    Desktop-only: on a phone the drawer is full-width and covers everything anyway, and shifting

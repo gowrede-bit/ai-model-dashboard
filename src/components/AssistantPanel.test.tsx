@@ -35,6 +35,15 @@ const healthMock = vi.fn(async () => ({
   provider: 'groq',
   model: 'qwen/qwen3.8-27b'
 }));
+/**
+ * Insights are `null` by default — the visitor's case. A test that wants the owner's view overrides
+ * it, which is exactly the distinction the panel acts on: a payload means the button exists.
+ */
+const insightsMock = vi.fn(async () => null as unknown);
+const feedbackMock = vi.fn(async (_text: string, _contact?: string) => ({
+  ok: true,
+  message: 'Thank you — it is on the owner’s list.'
+}));
 
 vi.mock('../services/assistantClient', () => ({
   // Thin delegators over the mocks. Typed as the real signatures rather than rest-argument
@@ -43,6 +52,8 @@ vi.mock('../services/assistantClient', () => ({
     askMock(body, options),
   fetchAssistantStats: () => statsMock(),
   fetchAssistantHealth: () => healthMock(),
+  fetchAssistantInsights: () => insightsMock(),
+  submitAssistantFeedback: (text: string, contact?: string) => feedbackMock(text, contact),
   logAssistantEvent: async () => undefined,
   SEARCH_LOG_DEBOUNCE_MS: 1200
 }));
@@ -97,6 +108,10 @@ beforeEach(() => {
   statsMock.mockClear();
   healthMock.mockClear();
   healthMock.mockResolvedValue({ ok: true, configured: true, provider: 'groq', model: 'm' });
+  insightsMock.mockReset();
+  insightsMock.mockResolvedValue(null);
+  feedbackMock.mockReset();
+  feedbackMock.mockResolvedValue({ ok: true, message: 'Thank you — it is on the owner’s list.' });
 });
 
 afterEach(() => {
@@ -298,5 +313,83 @@ describe('AssistantPanel', () => {
     expect(askMock.mock.calls[0][0]).toMatchObject({
       message: 'What am I looking at, and is Claude Sonnet 5.5 right for me?'
     });
+  });
+
+  it('offers no insights button to a reader the server refuses', async () => {
+    // The ordinary case: a visitor, or a deployment with no owner named. The button is absent
+    // rather than present-and-refusing, because a locked door with a sign on it is worse.
+    mount(<AssistantPanel open onClose={() => {}} siteContext={{}} onAction={() => {}} />);
+    await run(() => {}, 30);
+    expect($$('.mp-assistant__head-button')).toBeNull();
+    expect(text('Insights')).toBe(false);
+  });
+
+  it('shows the owner what visitors asked, searched and suggested', async () => {
+    insightsMock.mockResolvedValue({
+      ok: true,
+      days: 14,
+      totals: { asks: 12, searches: 30 },
+      daily: [],
+      topTopics: [{ topic: 'pricing & cost', count: 5 }],
+      topModels: [{ modelId: 'qwen-2.5-coder-32b', count: 4 }],
+      topSearches: [{ query: 'cheap reasoning', count: 3 }],
+      opens: [{ modelId: 'qwen-2.5-coder-32b', count: 2 }],
+      recentSearches: [{ at: '2026-10-19T09:00:00.000Z', query: 'free coding' }],
+      recentQuestions: [
+        { at: '2026-10-19T09:01:00.000Z', question: 'best free coding model?', topic: 'free tier', models: '[]', actions: '[]' }
+      ],
+      feedback: [
+        { at: '2026-10-18T10:00:00.000Z', text: 'Add a dark mode toggle.', contact: 'nightowl@example.com' }
+      ]
+    });
+
+    mount(<AssistantPanel open onClose={() => {}} siteContext={{}} onAction={() => {}} />);
+    await run(() => {}, 30);
+
+    const button = $$('.mp-assistant__head-button') as HTMLButtonElement;
+    expect(button).not.toBeNull();
+
+    await run(() => button.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+
+    // The questions, the phrases and the notes — in their own words, which is the whole reason
+    // this view is owner-only.
+    expect(text('cheap reasoning')).toBe(true);
+    expect(text('best free coding model?')).toBe(true);
+    expect(text('Add a dark mode toggle.')).toBe(true);
+    expect(text('nightowl@example.com')).toBe(true);
+    expect(text('12')).toBe(true);
+
+    // The composer is gone while the sheet is up: this is a reading view, not a chat.
+    expect($$('.mp-assistant__composer')).toBeNull();
+
+    // Back returns to the conversation.
+    await run(() => ($$('.mp-assistant__head-button') as HTMLButtonElement).dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    expect($$('.mp-assistant__composer')).not.toBeNull();
+  });
+
+  it('sends a suggestion to the site owner, and keeps the text when it fails', async () => {
+    mount(<AssistantPanel open onClose={() => {}} siteContext={{}} onAction={() => {}} />);
+    await run(() => {}, 30);
+
+    await run(() => ($$('.mp-assistant__suggest-open') as HTMLButtonElement).dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await run(() => setValue('.mp-assistant__suggest-box', 'Please add a dark mode toggle.'));
+
+    const sendButton = [...container!.querySelectorAll('.mp-assistant__suggest-actions button')][0] as HTMLButtonElement;
+    await run(() => sendButton.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+
+    expect(feedbackMock).toHaveBeenCalledTimes(1);
+    expect(feedbackMock.mock.calls[0][0]).toBe('Please add a dark mode toggle.');
+    expect(text('Thank you')).toBe(true);
+    // Sent: the box is cleared, so the same note cannot be posted twice by a second click.
+    expect((($$('.mp-assistant__suggest-box') as HTMLTextAreaElement).value)).toBe('');
+
+    // A failure is shown in place, and the text survives it — losing a typed paragraph to a
+    // dropped connection would be the worst version of this feature.
+    feedbackMock.mockResolvedValue({ ok: false, message: 'Could not reach the server — your note was not sent.' });
+    await run(() => setValue('.mp-assistant__suggest-box', 'The second attempt.'));
+    await run(() => sendButton.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+
+    expect(text('your note was not sent')).toBe(true);
+    expect((($$('.mp-assistant__suggest-box') as HTMLTextAreaElement).value)).toBe('The second attempt.');
   });
 });
