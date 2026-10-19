@@ -3236,6 +3236,30 @@ input, select, textarea {
 @container mp-catalog (min-width: 3960px) {
   .mp-catalog-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
 }
+
+/* ─── Two columns while the dock is open ─────────────────────────────────────
+   The bands above are cut for a canvas with nothing docked over it. With the dock reserving its
+   320-400px, a 1920px window still hands the canvas 1224px — three columns of 397px — and a
+   2560px window four. That is the wrong read in this state: the dock is a second reading surface,
+   the cards beside it are being scanned rather than compared across a whole wall of screen, and
+   two tracks hold the eye while half the width is answering.
+
+   Stated against a second container name on the canvas rather than against the viewport width,
+   for the reason the bands above give — the window says nothing about the space the cards have —
+   and because a `@container` rule may only match descendants of its own container:
+   `.mp-shell:has(.mp-assistant)` is the canvas's ancestor, not its descendant, so it cannot be
+   written inside the query. The shell's own state adds the name; the query then sizes from the
+   canvas as usual.
+
+   The floor is 560px rather than the 600px above: docked, two 272px cards are worth more than one
+   560px card, and the card footer's four buttons ellipsize before they wrap. Under 560px the
+   canvas keeps the single column the `max-width: 599px` band already gives it. */
+.mp-shell:has(.mp-assistant) .mp-catalog-canvas {
+  container-name: mp-catalog mp-catalog--docked;
+}
+@container mp-catalog--docked (min-width: 560px) {
+  .mp-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 /* 930–1319px keeps the base three columns — the laptop band, and the one the old pinned
    `repeat(3, …)` was written for. */
 
@@ -3279,6 +3303,11 @@ input, select, textarea {
    where container queries do work, a viewport rule and a container rule would both match
    and the later one in source order would silently win. */
 @supports not (container-type: inline-size) {
+  /* The docked two-column cap, restated for the same reason as the viewport bands below. Placed
+     first inside this block so the 640px band still wins on a phone, where the dock is a sheet. */
+  .mp-shell:has(.mp-assistant) .mp-catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   @media (max-width: 1200px) {
     .mp-catalog-grid,
     .mp-shell:has(.mp-drawer) .mp-catalog-grid {
@@ -4387,7 +4416,7 @@ input, select, textarea {
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(400px, 100vw);
+  width: min(var(--assistant-width), 100vw);
   display: flex;
   flex-direction: column;
   background: var(--bg-surface-2);
@@ -4395,6 +4424,37 @@ input, select, textarea {
   box-shadow: -24px 0 48px rgba(5, 8, 14, 0.45);
   z-index: 60;
   font-variant-numeric: tabular-nums;
+}
+
+/* What the page gives up for the dock.
+
+   The panel is `position: fixed`, so by default it paints over the top of whatever the main column
+   has put under its right edge — and on the catalogue that is the rightmost column of cards. Those
+   cards are then not merely scrolled past but unreachable: the dock covers the full viewport
+   height, so no amount of scrolling brings them out from under it. The drawer never has this
+   problem because it is a real grid child (`grid-area: drawer`), which is why the shell can hand
+   it a `--drawer-width` track.
+
+   The dock cannot take a track of its own — it is fixed-position, and the shell's four shapes
+   (rail/no-rail × drawer/no-drawer) each name their grid areas by hand — so it reserves the same
+   width out of the main column's padding instead. From the reader's side the two are the same
+   thing: the content box ends where the dock begins, at every width, and with the drawer open the
+   reservations compose (`[rail] [content] [dock] [drawer]`) instead of overlapping. A fixed box
+   standing on space nobody else may use is a column; it only stops being one when nothing is
+   reserved for it. That is why this rule has no `:not(:has(.mp-drawer))` and no upper width
+   bound — every state the dock can be in reserves its width, so no card is ever half-covered.
+
+   The one exception is a screen too small to hold both, where the dock is not a sidebar at all but
+   the full-screen sheet (the rule at the end of this section): there is nothing to reserve because
+   the whole page is behind it, and closing it returns the page intact rather than half-covered.
+   The same shape the drawer takes below 960px. */
+.mp-shell:has(.mp-assistant) .mp-shell__main {
+  padding-right: calc(var(--assistant-width) + var(--gutter));
+}
+@media (max-width: 640px) {
+  .mp-shell:has(.mp-assistant) .mp-shell__main {
+    padding-right: var(--gutter);
+  }
 }
 
 .mp-assistant__head {
@@ -4824,7 +4884,15 @@ input, select, textarea {
 .mp-shell:has(.mp-drawer) .mp-assistant {
   right: var(--drawer-width);
 }
-@media (max-width: 520px) {
+/* Under 640px the dock is the whole screen rather than a sidebar. The shell reserves no width for
+   it down here (see "What the page gives up for the dock"), so a 320px panel beside a card column
+   would be the worst of both shapes: too narrow to read an answer in, too wide to leave the page
+   usable. A sheet is what the drawer does below 960px, and what the dock already did below 520px
+   before this rule reached up to 640px.
+
+   `right: 0` is not decoration: `--drawer-width` is `100%` below 960px, so the drawer's offset
+   above would push a full-width sheet entirely off-screen. */
+@media (max-width: 640px) {
   .mp-assistant { width: 100vw; }
   .mp-shell:has(.mp-drawer) .mp-assistant { right: 0; }
 }

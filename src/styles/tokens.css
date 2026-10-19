@@ -160,6 +160,16 @@
   --header-height: 56px;
   --sidebar-width: 248px;
   --drawer-width:  500px;
+  /* The assistant dock. Read twice — once as the panel's own width, once as the width the shell
+     reserves for it while it is open (`.mp-shell__main`'s padding, in index.css) — so the two can
+     never disagree about how much of the page the dock is covering.
+
+     Fluid on the way down, unlike the drawer's flat 500px. The dock reserves its width out of the
+     catalogue column, so a flat 400px on a 1000px window leaves the cards 265px — narrower than
+     the four-button footer they have to fit (~317px at its narrowest today). 34vw holds the card
+     column near its usual width from about 940px up; 320px is the floor, and under 640px the dock
+     stops being a sidebar and becomes the full-screen sheet (index.css). */
+  --assistant-width: clamp(320px, 34vw, 400px);
 
   /* ─── Fluid page gutter ─────────────────────────────────────────────────
      The page's side padding, continuous rather than stepped. A fixed 24px is too generous
