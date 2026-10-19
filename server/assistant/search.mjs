@@ -12,10 +12,11 @@
  *   1. Tavily    — a search API built for this, when `TAVILY_API_KEY` is set
  *   2. Brave     — an independent index, when `BRAVE_API_KEY` is set
  *   3. Google CSE — a curated engine, when `GOOGLE_CSE_ID` is set and a Google key is available:
- *      the one in `.env`, else the machine vault's. Since 20 January 2026 a new engine cannot
- *      search the entire web — Google requires a site list of up to fifty domains — so this
- *      instrument is expected to miss anything outside its list; the empty fall-through in
- *      `webSearch` is what keeps that a degradation rather than a dead end
+ *      the one in `.env`, else the machine vault's. Only for pre-2026 customers: the JSON API is
+ *      closed to new ones — measured 2026-10-19 as 403 "This project does not have the access to
+ *      Custom Search JSON API" with a working engine and key — and new engines cover up to fifty
+ *      chosen domains rather than the web. Kept because for a customer it is a good instrument,
+ *      and the empty fall-through in `webSearch` keeps a dead stage costing one request
  *   4. DuckDuckGo HTML — keyless, always available, last resort
  *
  * The chain is reported in `/assistant-api/health` so the UI can say which instrument is live.
