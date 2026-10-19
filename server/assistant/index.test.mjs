@@ -47,11 +47,22 @@ function services(env = {}) {
 function stubSearchFetch() {
   const calls = [];
   vi.stubGlobal('fetch', async (url) => {
-    calls.push(String(url));
+    const target = String(url);
+    calls.push(target);
+    if (target.includes('html.duckduckgo.com')) {
+      return {
+        ok: true,
+        text: async () =>
+          '<html><body><a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Fgemma">Gemma 4</a><a class="result__snippet" href="x">Keyless result.</a></body></html>'
+      };
+    }
     return {
       ok: true,
       text: async () => '<html></html>',
-      json: async () => ({ items: [], web: { results: [] } })
+      json: async () => ({
+        items: [{ title: 'Gemma 4', link: 'https://ai.google.dev/gemma', snippet: 'Model page.' }],
+        web: { results: [] }
+      })
     };
   });
   return calls;

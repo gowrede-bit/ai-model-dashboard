@@ -98,6 +98,40 @@ describe('webSearch (keyless DuckDuckGo path)', () => {
   });
 });
 
+describe('webSearch (an empty answer is not an answer)', () => {
+  const googleEnv = { GOOGLE_API_KEY: 'test-key', GOOGLE_CSE_ID: 'test-engine' };
+
+  it('falls through to the next instrument when one answers with nothing', async () => {
+    // Google's engine is curated to chosen domains and answers 200 with no items outside them;
+    // DuckDuckGo below it is the whole-web catch-all, so the empty page must not end the search.
+    globalThis.fetch = vi.fn(async (url) => {
+      if (String(url).includes('customsearch')) {
+        return { ok: true, status: 200, json: async () => ({ items: [] }) };
+      }
+      return { ok: true, status: 200, text: async () => DDG_FIXTURE };
+    });
+
+    const outcome = await webSearch('who won the match last night', { env: googleEnv });
+    expect(outcome.provider).toBe('duckduckgo');
+    expect(outcome.results).toHaveLength(2);
+  });
+
+  it('reports every instrument as empty when none of them find anything', async () => {
+    globalThis.fetch = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ items: [] }),
+      text: async () => '<html><body><p>nothing here</p></body></html>'
+    }));
+
+    const outcome = await webSearch('qzxv-no-such-thing', { env: googleEnv, log: () => {} });
+    expect(outcome.provider).toBeNull();
+    expect(outcome.results).toEqual([]);
+    expect(outcome.failures.join('; ')).toContain('google_cse: no results');
+    expect(outcome.failures.join('; ')).toContain('duckduckgo: no results');
+  });
+});
+
 describe('fetchUrlPage', () => {
   it('refuses a URL on private space before any request is made', async () => {
     const fetchSpy = vi.fn();

@@ -11,8 +11,11 @@
  *
  *   1. Tavily    — a search API built for this, when `TAVILY_API_KEY` is set
  *   2. Brave     — an independent index, when `BRAVE_API_KEY` is set
- *   3. Google CSE — when `GOOGLE_CSE_ID` is set and a Google key is available: the one in `.env`,
- *      else the machine vault's, which is where the app itself stores what the user typed
+ *   3. Google CSE — a curated engine, when `GOOGLE_CSE_ID` is set and a Google key is available:
+ *      the one in `.env`, else the machine vault's. Since 20 January 2026 a new engine cannot
+ *      search the entire web — Google requires a site list of up to fifty domains — so this
+ *      instrument is expected to miss anything outside its list; the empty fall-through in
+ *      `webSearch` is what keeps that a degradation rather than a dead end
  *   4. DuckDuckGo HTML — keyless, always available, last resort
  *
  * The chain is reported in `/assistant-api/health` so the UI can say which instrument is live.
@@ -249,10 +252,13 @@ export function rankResults(results) {
 }
 
 /**
- * Run a web search through the first configured provider that answers.
+ * Run a web search through the first configured provider that answers *with something*.
  *
  * A provider that fails is skipped, not fatal: the chain exists precisely so a dead key degrades
- * instead of breaking. Total failure (no key and DDG down) is an honest "could not search".
+ * instead of breaking. An empty answer falls through the same way — Google's engine is curated to
+ * chosen domains and DuckDuckGo is the whole-web catch-all below it, so a page of zero results
+ * means "this instrument has nothing", not "there is nothing". Total failure (no key and DDG
+ * down) is an honest "could not search".
  */
 export async function webSearch(query, { env = process.env, log = console.log } = {}) {
   const chain = [];
@@ -267,7 +273,10 @@ export async function webSearch(query, { env = process.env, log = console.log } 
   for (const provider of chain) {
     try {
       const results = await provider.run();
-      return { provider: provider.name, results: rankResults(results) };
+      if (results.length > 0) {
+        return { provider: provider.name, results: rankResults(results) };
+      }
+      failures.push(`${provider.name}: no results`);
     } catch (err) {
       failures.push(`${provider.name}: ${err?.message ?? err}`);
     }
