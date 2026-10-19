@@ -28,11 +28,22 @@ export function loadDotEnv(rootDir) {
     const key = trimmed.slice(0, separator).trim();
     if (key === '') continue;
 
-    let value = trimmed.slice(separator + 1).trim();
-    const quoted =
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"));
-    if (quoted && value.length >= 2) value = value.slice(1, -1);
+    const raw = trimmed.slice(separator + 1).trim();
+    // A value may be quoted, and a quoted value may be followed by a comment. The quote is what
+    // keeps a `#` that is part of the value — some keys contain one.
+    let value;
+    if (raw.startsWith('"') || raw.startsWith("'")) {
+      const end = raw.indexOf(raw[0], 1);
+      value = end === -1 ? raw.slice(1) : raw.slice(1, end);
+    } else {
+      // An unquoted `#` starts a comment. This matters more than it looks: the placeholder in
+      // `.env.example` is `GOOGLE_API_KEY=` followed by a comment, and reading that comment as the
+      // value made an *empty* setting look like a credential — the search chain reported Google
+      // as its instrument, spent a request on a key that could never work, and fell back to
+      // DuckDuckGo while `/assistant-api/health` said otherwise.
+      const comment = raw.indexOf('#');
+      value = comment === -1 ? raw : raw.slice(0, comment).trim();
+    }
 
     if (process.env[key] === undefined) process.env[key] = value;
   }

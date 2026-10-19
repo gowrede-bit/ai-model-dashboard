@@ -174,10 +174,28 @@ export function createAssistantServices({
     }
   };
 
+  /**
+   * The key the web search may reach Google with, resolved like every other credential.
+   *
+   * Search read the environment directly until now, which on a machine that keeps its keys in the
+   * vault — where the app itself writes them — made `GOOGLE_CSE_ID` a dead end: this repo's `.env`
+   * is a template of empty placeholders, so the key was never there to find. `resolveKey` applies
+   * the rule the chat providers already follow — what the caller configured, else the vault, else
+   * `.env` — so switching on Custom Search is one value to fill in, not two.
+   *
+   * A Google key the console still has restricted behaves exactly as a pasted one would: the
+   * search fails over to the next instrument, and the log says which one failed and why.
+   */
+  const searchEnv = { ...env };
+  if (!String(searchEnv.GOOGLE_API_KEY ?? '').trim()) {
+    const { key } = resolveKey('google', null);
+    if (key) searchEnv.GOOGLE_API_KEY = key;
+  }
+
   const web = {
-    search: (query) => webSearch(query, { env, log }),
+    search: (query) => webSearch(query, { env: searchEnv, log }),
     fetchPage: (url) => fetchUrlPage(url),
-    describe: () => describeSearch(env)
+    describe: () => describeSearch(searchEnv)
   };
 
   const handleAssistantRequest = createAssistantRoutes({

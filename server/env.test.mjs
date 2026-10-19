@@ -1,0 +1,74 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { loadDotEnv } from './env.mjs';
+
+/**
+ * The `.env` reader, pinned on the line that mattered.
+ *
+ * `GOOGLE_API_KEY=` followed by a comment is a *placeholder*, and every file in this repo ships
+ * that shape. Reading the comment as the value made an empty setting look like a credential: the
+ * assistant's search chain reported Google as its instrument, sent a request with a key that could
+ * never work, and quietly degraded to DuckDuckGo while `/assistant-api/health` said Google was
+ * live. The names here are prefixed so a fixture can never collide with a real provider key.
+ */
+const NAMES = [
+  'MP_ENV_PLACEHOLDER',
+  'MP_ENV_QUOTED_HASH',
+  'MP_ENV_QUOTED_TAIL',
+  'MP_ENV_EQUALS',
+  'MP_ENV_PLAIN',
+  'MP_ENV_SHELL_WINS',
+  'MP_ENV_COMMENTED_LINE'
+];
+
+const dirs = [];
+
+function envFile(contents) {
+  const dir = mkdtempSync(join(tmpdir(), 'mp-env-'));
+  dirs.push(dir);
+  writeFileSync(join(dir, '.env'), contents);
+  return dir;
+}
+
+afterEach(() => {
+  for (const name of NAMES) delete process.env[name];
+  while (dirs.length) rmSync(dirs.pop(), { recursive: true, force: true });
+});
+
+describe('loadDotEnv', () => {
+  it('reads a placeholder with a trailing comment as empty, not as a key', () => {
+    loadDotEnv(envFile('MP_ENV_PLACEHOLDER=            # Google AI Studio; GEMINI_API_KEY also works\n'));
+
+    // The empty string specifically: `envKeyFor` treats it as no key at all, which is the truth.
+    expect(process.env.MP_ENV_PLACEHOLDER).toBe('');
+  });
+
+  it('keeps a # that is part of a quoted value', () => {
+    loadDotEnv(envFile('MP_ENV_QUOTED_HASH="#not-a-comment"\n'));
+    expect(process.env.MP_ENV_QUOTED_HASH).toBe('#not-a-comment');
+  });
+
+  it('takes the quoted part of a quoted value with a comment after it', () => {
+    loadDotEnv(envFile('MP_ENV_QUOTED_TAIL="abc" # the tail is a comment\n'));
+    expect(process.env.MP_ENV_QUOTED_TAIL).toBe('abc');
+  });
+
+  it('keeps everything after the first =, because keys contain them', () => {
+    loadDotEnv(envFile('MP_ENV_EQUALS=abc=def=\n'));
+    expect(process.env.MP_ENV_EQUALS).toBe('abc=def=');
+  });
+
+  it('skips blank lines and whole-line comments', () => {
+    loadDotEnv(envFile('\n# MP_ENV_COMMENTED_LINE=abc\nMP_ENV_PLAIN=value\n'));
+    expect(process.env.MP_ENV_COMMENTED_LINE).toBeUndefined();
+    expect(process.env.MP_ENV_PLAIN).toBe('value');
+  });
+
+  it('never overwrites a value the shell already exported', () => {
+    process.env.MP_ENV_SHELL_WINS = 'from-the-shell';
+    loadDotEnv(envFile('MP_ENV_SHELL_WINS=from-the-file\n'));
+    expect(process.env.MP_ENV_SHELL_WINS).toBe('from-the-shell');
+  });
+});

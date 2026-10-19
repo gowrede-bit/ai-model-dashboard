@@ -1,0 +1,102 @@
+import { DatabaseSync } from 'node:sqlite';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createAssistantServices } from './index.mjs';
+
+/**
+ * Which instrument the assistant searches with, and where its key came from.
+ *
+ * The claim pinned here: switching on Google Custom Search is one value in `.env`. Search used to
+ * read the environment directly, so a key the machine already had in the vault — where this app
+ * writes what the user types in any browser — never reached it, and setting the search-engine id
+ * on its own did nothing at all. `resolveKey` is the rule the chat providers already follow, and
+ * it applies to search now too.
+ *
+ * The instrument is asserted through a stubbed `fetch` rather than through `describe`, because
+ * which key was used is only visible in the request — and a `describe` that says "google_cse"
+ * while sending an empty key would be the same bug wearing a better label.
+ */
+const tempDirs = [];
+
+function tempDir() {
+  const dir = mkdtempSync(join(tmpdir(), 'mp-assistant-index-'));
+  tempDirs.push(dir);
+  return dir;
+}
+
+/** A vault holding `keys`, wired in the way the module supports: the directory is the override. */
+function vaultWith(keys) {
+  const dir = tempDir();
+  writeFileSync(join(dir, '.modelpulse-keys.json'), JSON.stringify(keys));
+  vi.stubEnv('MODELPULSE_VAULT_DIR', dir);
+}
+
+function services(env = {}) {
+  return createAssistantServices({
+    db: new DatabaseSync(':memory:'),
+    env,
+    pepper: 'test-pepper',
+    rootDir: tempDir(),
+    log: () => {}
+  });
+}
+
+/** Every instrument's success shape, so a stub can answer whichever one is reached. */
+function stubSearchFetch() {
+  const calls = [];
+  vi.stubGlobal('fetch', async (url) => {
+    calls.push(String(url));
+    return {
+      ok: true,
+      text: async () => '<html></html>',
+      json: async () => ({ items: [], web: { results: [] } })
+    };
+  });
+  return calls;
+}
+
+afterEach(() => {
+  while (tempDirs.length) rmSync(tempDirs.pop(), { recursive: true, force: true });
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe('the assistant search instrument', () => {
+  it('reaches Google with the machine vault’s key, so the search-engine id alone is enough', async () => {
+    vaultWith({ google: 'AIzaFromVault' });
+    const calls = stubSearchFetch();
+
+    const { web } = services({ GOOGLE_CSE_ID: 'cx-123' });
+    expect(web.describe()).toEqual({ provider: 'google_cse', keyless: false });
+
+    await web.search('gemma 4 pricing');
+    expect(calls[0]).toContain('https://www.googleapis.com/customsearch/v1');
+    expect(calls[0]).toContain('key=AIzaFromVault');
+    expect(calls[0]).toContain('cx=cx-123');
+  });
+
+  it('lets an explicitly configured key win over the vault’s', async () => {
+    vaultWith({ google: 'AIzaFromVault' });
+    const calls = stubSearchFetch();
+
+    const { web } = services({ GOOGLE_API_KEY: 'AIzaFromEnv', GOOGLE_CSE_ID: 'cx-123' });
+    await web.search('gemma 4 pricing');
+    expect(calls[0]).toContain('key=AIzaFromEnv');
+  });
+
+  it('falls back to the keyless instrument when there is no key anywhere', async () => {
+    vaultWith({});
+    const calls = stubSearchFetch();
+
+    const { web } = services({ GOOGLE_CSE_ID: 'cx-123' });
+    expect(web.describe()).toEqual({ provider: 'duckduckgo', keyless: true });
+
+    // An id with no key behind it is not a half-configured Google — it is no Google at all, and
+    // the search happens anyway rather than failing on a credential that is not there.
+    const outcome = await web.search('gemma 4 pricing');
+    expect(outcome.provider).toBe('duckduckgo');
+    expect(calls[0]).toContain('html.duckduckgo.com');
+  });
+});

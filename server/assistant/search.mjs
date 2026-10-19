@@ -11,7 +11,8 @@
  *
  *   1. Tavily    — a search API built for this, when `TAVILY_API_KEY` is set
  *   2. Brave     — an independent index, when `BRAVE_API_KEY` is set
- *   3. Google CSE — when `GOOGLE_API_KEY` + `GOOGLE_CSE_ID` are set
+ *   3. Google CSE — when `GOOGLE_CSE_ID` is set and a Google key is available: the one in `.env`,
+ *      else the machine vault's, which is where the app itself stores what the user typed
  *   4. DuckDuckGo HTML — keyless, always available, last resort
  *
  * The chain is reported in `/assistant-api/health` so the UI can say which instrument is live.
