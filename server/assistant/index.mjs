@@ -27,6 +27,34 @@ const DEFAULT_MODELS = {
 };
 
 /**
+ * How much room one request may take, in tokens, per provider.
+ *
+ * The Groq number is the one that matters, because Groq is the only rail on this machine that can
+ * actually pay. Measured 2026-10-19 against `qwen/qwen3.8-27b`: 8,000 tokens per minute across all
+ * requests, *and* a hard 7,000 input tokens for any single request — a larger body answers HTTP
+ * 413 "Request too large ... please reduce your message size" and stays rejected however long the
+ * reader waits.
+ *
+ * The per-minute figure is the stricter one in practice, because a single turn is up to three
+ * requests and every one re-sends the prompt plus the tool declarations (measured: ~1,624 tokens).
+ * A live three-round turn at 5,500 per request asked for 4,600 + 5,000 + 5,409 — more than the
+ * whole minute — and the third round was refused. At 2,800 the same turn sizes ~2,100 + 2,300 +
+ * 2,500 ≈ 6,900, which fits, so the budget is set for the *turn* rather than the request. The cost
+ * is history: there is only room for about one recent exchange, and `engine.mjs` drops the oldest
+ * turns first to find it.
+ *
+ * The other three meter far higher (and cannot currently pay), so their budgets exist only to stop
+ * a runaway history being sent to someone else's endpoint. `ASSISTANT_INPUT_BUDGET` overrides.
+ */
+const INPUT_BUDGET_TOKENS = {
+  groq: 2800,
+  openai: 60000,
+  anthropic: 60000,
+  openrouter: 60000
+};
+const DEFAULT_INPUT_BUDGET_TOKENS = 60000;
+
+/**
  * Preference order when nothing is forced by `ASSISTANT_PROVIDER`.
  *
  * Ordered by what was *measured* on this machine on 2026-10-18, not by reputation:
@@ -88,7 +116,17 @@ export function createAssistantServices({ db, env = process.env, pepper, rootDir
     const { key } = resolveKey(provider, null);
     if (key) {
       const model = String(env.ASSISTANT_MODEL ?? '').trim() || DEFAULT_MODELS[provider];
-      config = { provider, model, apiKey: key, baseUrl: BASE_URLS[provider] ?? null, configured: true };
+      config = {
+        provider,
+        model,
+        apiKey: key,
+        baseUrl: BASE_URLS[provider] ?? null,
+        configured: true,
+        inputBudgetTokens:
+          Number(env.ASSISTANT_INPUT_BUDGET) ||
+          INPUT_BUDGET_TOKENS[provider] ||
+          DEFAULT_INPUT_BUDGET_TOKENS
+      };
       break;
     }
   }

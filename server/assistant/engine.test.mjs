@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { normalizeHistory, runAssistantTurn } from './engine.mjs';
+import { normalizeHistory, fitMessagesToBudget, runAssistantTurn } from './engine.mjs';
 
 /**
  * The turn loop, driven by a stubbed `fetch`.
@@ -250,5 +250,80 @@ describe('runAssistantTurn', () => {
       role: 'user',
       content: 'Which free model is best for coding?'
     });
+  });
+
+  it('drops earlier turns before sending, so the provider never sees a body it refuses', async () => {
+    // Six turns of history against a 1,200-token budget: with the prompt and the tool
+    // declarations already over it, every earlier turn has to go. What must survive is the
+    // question — and the request must actually go out, not be refused as too large.
+    const history = Array.from({ length: 6 }, (_, index) => ({
+      role: index % 2 === 0 ? 'user' : 'assistant',
+      content: 'x'.repeat(300)
+    }));
+
+    stubFetchOnce([
+      { type: 'content_block_delta', delta: { type: 'text_delta', text: 'ok' } },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' } },
+      { type: 'message_stop' }
+    ]);
+
+    const log = vi.fn();
+    const outcome = await runAssistantTurn(
+      baseOptions({
+        history,
+        log,
+        config: {
+          provider: 'anthropic',
+          apiKey: 'test',
+          model: 'claude-test',
+          inputBudgetTokens: 1200
+        }
+      })
+    );
+
+    expect(outcome.text).toBe('ok');
+    const body = JSON.parse(globalThis.fetch.mock.calls[0][1].body);
+    expect(body.messages).toHaveLength(1);
+    expect(body.messages[0].content[0].text).toBe('Which free model is best for coding?');
+    expect(log.mock.calls.some(([line]) => String(line).includes('dropped'))).toBe(true);
+  });
+});
+
+describe('fitMessagesToBudget', () => {
+  it('drops the oldest turns first, and keeps the question with its tool exchange', () => {
+    const messages = [
+      { role: 'user', content: 'a'.repeat(400) },
+      { role: 'assistant', content: 'b'.repeat(400) },
+      { role: 'user', content: 'the question' },
+      { role: 'assistant', content: '', toolCalls: [{ id: 't1', name: 'fetch_url', args: {} }] },
+      { role: 'tool', toolCallId: 't1', name: 'fetch_url', content: 'p'.repeat(400) }
+    ];
+
+    const kept = fitMessagesToBudget({ messages, historyCount: 2, budgetChars: 900 });
+
+    expect(kept).toBe(0);
+    // A prefix drop only: an assistant message carrying toolCalls must stay with its results.
+    expect(messages.map((message) => message.role)).toEqual(['user', 'assistant', 'tool']);
+    expect(messages[0].content).toBe('the question');
+  });
+
+  it('leaves a body that already fits completely untouched', () => {
+    const messages = [{ role: 'user', content: 'hi' }];
+    expect(fitMessagesToBudget({ messages, historyCount: 0, budgetChars: 10_000 })).toBe(0);
+    expect(messages).toEqual([{ role: 'user', content: 'hi' }]);
+  });
+
+  it('counts the prompt and the tool declarations against the same budget', () => {
+    const messages = [
+      { role: 'tool', toolCallId: 't1', name: 'fetch_url', content: `HEAD${'y'.repeat(5000)}` }
+    ];
+
+    // The question is tiny; the body the provider measures is not. With no history to drop, the
+    // fetched page is what gets clipped — and its head is the part that survives.
+    fitMessagesToBudget({ messages, overheadChars: 4000, budgetChars: 6000 });
+
+    expect(messages[0].content.startsWith('HEAD')).toBe(true);
+    expect(messages[0].content).toMatch(/clipped to fit the provider's request limit/);
+    expect(messages[0].content.length).toBeLessThan(5000);
   });
 });

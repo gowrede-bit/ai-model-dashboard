@@ -78,6 +78,36 @@ function clientIp(req) {
 }
 
 /**
+ * The sentence a failed turn gets, chosen by what actually failed.
+ *
+ * Three failures the reader can tell apart, because the thing to *do* differs:
+ *
+ *  - **413 / "request too large"** — the provider's per-request input ceiling. Waiting cannot fix
+ *    it, so the reader is asked for a shorter question instead of being told to retry.
+ *  - **429** — a per-minute budget already spent. The provider names the window in `retry-after`
+ *    and `providers.mjs` retries inside it, so reaching this branch means the window was longer
+ *    than we hold a request open; when it named a number, that number is repeated rather than
+ *    guessed at.
+ *  - **everything else** — an unexpected error, said plainly.
+ *
+ * Exported because the wording is a contract, not a detail: it is the only thing the reader sees.
+ */
+export function explainTurnFailure(err) {
+  const status = Number(err?.status ?? 0);
+  const detail = String(err?.message ?? '');
+  if (status === 413 || /request too large|input tokens per minute|ITPM/i.test(detail)) {
+    return 'That question needed more context than this provider accepts in one request. Ask something shorter or more specific.';
+  }
+  if (status === 429 || /rate limit|429/i.test(detail)) {
+    const waitMs = Number(err?.retryAfterMs ?? 0);
+    return waitMs > 0
+      ? `The assistant’s model is rate-limited right now — the provider says to wait about ${Math.ceil(waitMs / 1000)}s.`
+      : 'The assistant’s model is rate-limited right now. Wait a few seconds and ask again.';
+  }
+  return 'The assistant hit an unexpected error while answering. Try again.';
+}
+
+/**
  * @param {{
  *   db: import('node:sqlite').DatabaseSync,
  *   env: Record<string, string|undefined>,
@@ -305,16 +335,7 @@ export function createAssistantRoutes({ db, env, pepper, config, catalog, web, l
           return true;
         }
         log('[assistant] turn failed:', err?.message ?? err);
-        // A provider rate limit is the one failure a reader can act on, so it is named as such
-        // rather than folded into "unexpected error" — and the retry window comes from the
-        // provider's own message, not from a guess.
-        const rateLimited = /rate limit|429/i.test(err?.message ?? '');
-        writeEvent(res, {
-          type: 'error',
-          message: rateLimited
-            ? 'The assistant’s model is rate-limited right now. Wait a few seconds and ask again.'
-            : 'The assistant hit an unexpected error while answering. Try again.'
-        });
+        writeEvent(res, { type: 'error', message: explainTurnFailure(err) });
         res.end();
         return true;
       }

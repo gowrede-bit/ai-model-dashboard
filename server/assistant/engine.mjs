@@ -59,6 +59,64 @@ export function normalizeHistory(history) {
     }));
 }
 
+/**
+ * The room a request may take, in characters.
+ *
+ * Measured on this machine, 2026-10-19: Groq's free tier for `qwen/qwen3.8-27b` caps *input* at
+ * 7,000 tokens for a single request — a larger body answers HTTP 413 `rate_limit_exceeded` and
+ * stays rejected however long the reader waits — and 8,000 tokens per minute across requests.
+ * Every round of the loop below re-sends the whole conversation, so an unbounded history is not a
+ * tidiness problem: it is a request the provider will never accept.
+ *
+ * `config.inputBudgetTokens` is set per provider in `index.mjs` (Groq's is the small one); this
+ * default matches the working rail, so a caller that forgets still sends a body the free tier
+ * will take. Erring small costs history; erring large costs the whole answer.
+ *
+ * Four characters to the token is the same estimate the dashboard flags as an estimate — good
+ * enough to decide *whether* to drop context, which is all it is used for.
+ */
+const DEFAULT_INPUT_BUDGET_TOKENS = 2800;
+const CHARS_PER_TOKEN = 4;
+/** Where a tool result is clipped to when there is no optional context left to drop. */
+const TOOL_RESULT_CLIP_CHARS = 1200;
+
+/**
+ * Drop what this turn does not need until the body fits the provider's ceiling.
+ *
+ * History goes first, oldest first: it is the only optional part, because the question is about
+ * the page in front of the reader rather than the conversation behind it. Dropping is prefix-only
+ * and never splits the tool exchange — an assistant message carrying `toolCalls` must stay with
+ * the results that answer it, or the provider rejects the body outright.
+ *
+ * If no history is left and the body is still too large, tool results are clipped instead, keeping
+ * the head of each: a fetched page's opening paragraphs are what usually answers the question, and
+ * 6,000 characters of page text is 1,500 tokens on its own.
+ *
+ * @param {{ messages: object[], overheadChars?: number, historyCount?: number, budgetChars: number }} input
+ * @returns {number} how many leading history messages survived
+ */
+export function fitMessagesToBudget({ messages, overheadChars = 0, historyCount = 0, budgetChars }) {
+  const size = () => overheadChars + JSON.stringify(messages).length;
+
+  let kept = Math.max(0, Math.min(historyCount, messages.length));
+  while (size() > budgetChars && kept > 0) {
+    messages.splice(0, 1);
+    kept -= 1;
+  }
+
+  let clip = TOOL_RESULT_CLIP_CHARS;
+  while (size() > budgetChars && clip >= 200) {
+    for (const message of messages) {
+      if (message.role === 'tool' && message.content.length > clip) {
+        message.content = `${message.content.slice(0, clip)}...[clipped to fit the provider's request limit]`;
+      }
+    }
+    clip = Math.floor(clip / 2);
+  }
+
+  return kept;
+}
+
 /** Human-readable progress, so the panel can show what the assistant is doing. */
 const STATUS_TEXT = {
   search_catalogue: 'Searching the catalogue…',
@@ -95,10 +153,16 @@ export async function runAssistantTurn({
   log = console.log
 }) {
   const system = buildSystemPrompt(siteContext);
+  const historyMessages = normalizeHistory(history);
   const messages = [
-    ...normalizeHistory(history),
+    ...historyMessages,
     { role: 'user', content: String(message ?? '').slice(0, 4000) }
   ];
+  /** How much of `messages` is optional history; `fitMessagesToBudget` keeps this honest. */
+  let historyCount = historyMessages.length;
+  const budgetChars =
+    Math.max(1000, Number(config.inputBudgetTokens) || DEFAULT_INPUT_BUDGET_TOKENS) * CHARS_PER_TOKEN;
+  const overheadChars = system.length + JSON.stringify(TOOL_SPECS).length;
 
   const actions = [];
   const sources = [];
@@ -186,8 +250,25 @@ export async function runAssistantTurn({
     return JSON.stringify({ ok: true, action: action.type });
   }
 
+  /** A rate-limited round waits out the provider's own window — say so, or the panel looks stuck. */
+  const reportRateLimitWait = (waitMs, attempt) =>
+    onEvent({
+      type: 'status',
+      text: `Rate-limited by the provider — waiting ${Math.max(1, Math.round(waitMs / 1000))}s before attempt ${attempt + 1}...`
+    });
+
   for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
     onEvent({ type: 'status', text: round === 0 ? STATUS_TEXT.default : STATUS_TEXT.default });
+
+    // Re-fit every round: the round that appends a 6,000-character page is the round that would
+    // otherwise be refused for being too large.
+    const kept = fitMessagesToBudget({ messages, overheadChars, historyCount, budgetChars });
+    if (kept !== historyCount) {
+      log(
+        `[assistant] dropped ${historyCount - kept} earlier turn(s) to fit the provider's request ceiling`
+      );
+      historyCount = kept;
+    }
 
     const stream =
       config.provider === 'anthropic'
@@ -197,7 +278,8 @@ export async function runAssistantTurn({
             system,
             messages,
             tools: toAnthropicTools(TOOL_SPECS),
-            signal
+            signal,
+            onWait: reportRateLimitWait
           })
         : openAiChat({
             // Every OpenAI-compatible provider carries its own base URL in the resolved config —
@@ -208,7 +290,8 @@ export async function runAssistantTurn({
             messages,
             system,
             tools: TOOL_SPECS,
-            signal
+            signal,
+            onWait: reportRateLimitWait
           });
 
   const toolCalls = [];

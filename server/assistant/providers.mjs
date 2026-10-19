@@ -63,25 +63,124 @@ function toolCall(id, name, args) {
   return { id, name, args: parsed };
 }
 
-/* ── OpenAI protocol (OpenRouter, OpenAI) ─────────────────────────────────────── */
+/* ── Rate limits ──────────────────────────────────────────────────────────────
 
-export async function* openAiChat({ baseUrl, apiKey, model, messages, tools, system, signal }) {
-  const response = await fetch(`${baseUrl}/chat/completions`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({
-      model,
-      stream: true,
-      stream_options: { include_usage: true },
-      messages: toOpenAiMessages(messages, system),
-      ...(tools.length > 0 ? { tools, tool_choice: 'auto' } : {})
-    }),
-    signal
+   A provider's free tier meters tokens per minute, and Groq's also caps a single request's size
+   outright. Measured on this machine, 2026-10-19, against `qwen/qwen3.8-27b`:
+
+     - `x-ratelimit-limit-tokens: 8000` — 8,000 tokens per minute across every request, and
+     - a hard ITPM of 7,000 input tokens: a request over it answers **HTTP 413**
+       `code: rate_limit_exceeded`, "please reduce your message size", with `retry-after: 13`.
+
+   Those two failures need opposite answers, so they are not folded together here. A request that
+   is too large will *never* fit by waiting — `engine.mjs` fits it to `inputBudgetTokens` instead.
+   A request that fits but lands in a minute already spent comes back **HTTP 429** with a
+   `retry-after`, and that is the one case where waiting is the whole fix.
+
+   So only 429 is retried, and the wait is the provider's own number rather than a backoff guess.
+   The retry happens before a single token is yielded, so a reader never watches half an answer
+   restart. */
+
+const RATE_LIMIT_ATTEMPTS = 4;
+/** A ceiling on one wait: a provider asking for an hour must not hold a request open. */
+const MAX_RETRY_WAIT_MS = 20_000;
+/**
+ * A ceiling on the whole stay. A per-minute window can need most of a minute to refill, and Groq
+ * sends a coarse `retry-after: 20` while its window is a fixed minute — measured 2026-10-19, two
+ * 20s waits still landed inside the same spent window. Three waits, then the error is the honest
+ * answer. A reader who closes the panel aborts the wait rather than leaving a timer behind.
+ */
+const MAX_TOTAL_RETRY_WAIT_MS = 60_000;
+
+/** The wait the provider itself named, in ms — `retry-after` as seconds or as an HTTP-date. */
+export function retryAfterMs(response) {
+  const raw = response?.headers?.get?.('retry-after');
+  if (!raw) return null;
+  const seconds = Number(raw);
+  if (Number.isFinite(seconds) && seconds >= 0) return Math.round(seconds * 1000);
+  const at = Date.parse(raw);
+  return Number.isFinite(at) ? Math.max(0, at - Date.now()) : null;
+}
+
+/** An abortable wait — the reader closing the panel must not leave a timer holding the loop. */
+function sleep(ms, signal) {
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new Error('The request was aborted while waiting out a rate limit.'));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener?.('abort', onAbort);
+      resolve();
+    }, ms);
+    if (signal?.aborted) onAbort();
+    else signal?.addEventListener?.('abort', onAbort, { once: true });
   });
+}
+
+/** One HTTP failure, carrying what the route layer needs to explain it rather than guess. */
+function providerError(label, response, detail) {
+  const error = new Error(
+    `${label} answered HTTP ${response.status}${detail ? `: ${detail.slice(0, 300)}` : ''}`
+  );
+  error.status = response.status;
+  const wait = retryAfterMs(response);
+  if (wait !== null) error.retryAfterMs = wait;
+  return error;
+}
+
+/**
+ * POST, and when the provider answers 429, wait the window it named and ask again.
+ * `onWait(ms, attempt)` lets the caller tell the reader why the answer is taking a moment, and
+ * `attempts`/`now` are seams for the tests rather than knobs for callers.
+ */
+async function fetchWithRetry(
+  url,
+  init,
+  { onWait, attempts = RATE_LIMIT_ATTEMPTS, maxTotalWaitMs = MAX_TOTAL_RETRY_WAIT_MS } = {}
+) {
+  let waited = 0;
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(url, init);
+    if (response.status !== 429 || attempt >= attempts) return response;
+    // The rejected body is never read, so release its connection rather than leaving it dangling.
+    try {
+      await response.body?.cancel?.();
+    } catch {
+      /* a socket not worth guarding */
+    }
+    const suggested = retryAfterMs(response) ?? 1000 * 2 ** (attempt - 1);
+    const wait = Math.min(suggested, MAX_RETRY_WAIT_MS, maxTotalWaitMs - waited);
+    if (wait <= 0) return response;
+    onWait?.(wait, attempt);
+    await sleep(wait, init?.signal);
+    waited += wait;
+  }
+}
+
+/* ── OpenAI protocol (OpenRouter, OpenAI, Groq) ─────────────────────────────── */
+
+export async function* openAiChat({ baseUrl, apiKey, model, messages, tools, system, signal, onWait }) {
+  const response = await fetchWithRetry(
+    `${baseUrl}/chat/completions`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model,
+        stream: true,
+        stream_options: { include_usage: true },
+        messages: toOpenAiMessages(messages, system),
+        ...(tools.length > 0 ? { tools, tool_choice: 'auto' } : {})
+      }),
+      signal
+    },
+    { onWait }
+  );
 
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
-    throw new Error(`${baseUrl} answered HTTP ${response.status}${detail ? `: ${detail.slice(0, 300)}` : ''}`);
+    throw providerError(baseUrl, response, detail);
   }
   if (!response.body) throw new Error('The provider returned no stream body.');
 
@@ -211,28 +310,32 @@ export function toAnthropicMessages(messages) {
   return out;
 }
 
-export async function* anthropicChat({ apiKey, model, system, messages, tools, signal }) {
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01'
+export async function* anthropicChat({ apiKey, model, system, messages, tools, signal, onWait }) {
+  const response = await fetchWithRetry(
+    'https://api.anthropic.com/v1/messages',
+    {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 4096,
+        stream: true,
+        system,
+        messages: toAnthropicMessages(messages),
+        ...(tools.length > 0 ? { tools } : {})
+      }),
+      signal
     },
-    body: JSON.stringify({
-      model,
-      max_tokens: 4096,
-      stream: true,
-      system,
-      messages: toAnthropicMessages(messages),
-      ...(tools.length > 0 ? { tools } : {})
-    }),
-    signal
-  });
+    { onWait }
+  );
 
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
-    throw new Error(`Anthropic answered HTTP ${response.status}${detail ? `: ${detail.slice(0, 300)}` : ''}`);
+    throw providerError('Anthropic', response, detail);
   }
   if (!response.body) throw new Error('The provider returned no stream body.');
 

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { createAssistantRoutes } from './routes.mjs';
+import { createAssistantRoutes, explainTurnFailure } from './routes.mjs';
 
 /**
  * The HTTP surface, against the real handler with a real SQLite file.
@@ -270,5 +270,37 @@ describe('the assistant HTTP surface', () => {
     const res = fakeRes();
     await handleAssistantRequest(fakeReq({ url: '/assistant-api/nope', method: 'GET' }), res);
     expect(res.statusCode).toBe(404);
+  });
+});
+
+describe('explainTurnFailure', () => {
+  it('asks for a shorter question when the body was too large to ever be accepted', () => {
+    // Groq's 413: `rate_limit_exceeded` by name, but waiting cannot shrink the request, so the
+    // advice must not be "try again".
+    const error = Object.assign(
+      new Error('https://api.groq.com/openai/v1 answered HTTP 413: {"error":{"code":"rate_limit_exceeded"}}'),
+      { status: 413, retryAfterMs: 13_000 }
+    );
+
+    const message = explainTurnFailure(error);
+    expect(message).toMatch(/more context than this provider accepts in one request/);
+    expect(message).not.toMatch(/wait/i);
+  });
+
+  it('repeats the window the provider named rather than guessing one', () => {
+    const error = Object.assign(new Error('answered HTTP 429'), {
+      status: 429,
+      retryAfterMs: 13_000
+    });
+    expect(explainTurnFailure(error)).toMatch(/about 13s/);
+  });
+
+  it('falls back to the plain wording when the provider named no window', () => {
+    const error = Object.assign(new Error('answered HTTP 429'), { status: 429 });
+    expect(explainTurnFailure(error)).toMatch(/Wait a few seconds and ask again/);
+  });
+
+  it('calls anything else unexpected instead of blaming a rate limit', () => {
+    expect(explainTurnFailure(new Error('socket hang up'))).toMatch(/unexpected error/);
   });
 });
