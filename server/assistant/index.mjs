@@ -175,22 +175,27 @@ export function createAssistantServices({
   };
 
   /**
-   * The key the web search may reach Google with, resolved like every other credential.
+   * The key the web search may reach Google with.
    *
-   * Search read the environment directly until now, which on a machine that keeps its keys in the
-   * vault — where the app itself writes them — made `GOOGLE_CSE_ID` a dead end: this repo's `.env`
-   * is a template of empty placeholders, so the key was never there to find. `resolveKey` applies
-   * the rule the chat providers already follow — what the caller configured, else the vault, else
-   * `.env` — so switching on Custom Search is one value to fill in, not two.
+   * Precedence: a key made for search, then an explicitly configured Google key, then the machine
+   * vault's (where the app itself writes what the user typed). The dedicated `GOOGLE_CSE_KEY` exists
+   * because Google will not put Custom Search API on the same key's restriction list as the Gemini
+   * API — the console answers "Cannot be combined with the currently selected API restrictions" —
+   * so the search key is a second credential, restricted to search alone, and must not be the one
+   * the measurement service reaches for.
    *
-   * A Google key the console still has restricted behaves exactly as a pasted one would: the
-   * search fails over to the next instrument, and the log says which one failed and why.
+   * Search read the environment directly until now, which also meant a key kept in the vault never
+   * reached it: this repo's `.env` is a template of empty placeholders. `resolveKey` rounds out the
+   * list with the rule the chat providers already follow. A Google key the console still has
+   * restricted behaves as any other would: the search fails over to the next instrument, and the
+   * log says which one failed and why.
    */
-  const searchEnv = { ...env };
-  if (!String(searchEnv.GOOGLE_API_KEY ?? '').trim()) {
-    const { key } = resolveKey('google', null);
-    if (key) searchEnv.GOOGLE_API_KEY = key;
-  }
+  const searchKey =
+    String(env.GOOGLE_CSE_KEY ?? '').trim() ||
+    String(env.GOOGLE_API_KEY ?? '').trim() ||
+    resolveKey('google', null).key ||
+    '';
+  const searchEnv = { ...env, GOOGLE_API_KEY: searchKey };
 
   const web = {
     search: (query) => webSearch(query, { env: searchEnv, log }),

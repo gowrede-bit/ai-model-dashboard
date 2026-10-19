@@ -86,6 +86,22 @@ describe('the assistant search instrument', () => {
     expect(calls[0]).toContain('key=AIzaFromEnv');
   });
 
+  it('prefers a key made for search, so the model key keeps its own restriction', async () => {
+    // Measured in this project's console: Google will not put Custom Search API on the same key's
+    // restriction list as the Gemini API. The search key is therefore a second credential, and it
+    // must win here without becoming the key the measurement service would reach for.
+    vaultWith({ google: 'AIzaFromVault' });
+    const calls = stubSearchFetch();
+
+    const { web } = services({
+      GOOGLE_CSE_KEY: 'AIzaSearchOnly',
+      GOOGLE_API_KEY: 'AIzaFromEnv',
+      GOOGLE_CSE_ID: 'cx-123'
+    });
+    await web.search('gemma 4 pricing');
+    expect(calls[0]).toContain('key=AIzaSearchOnly');
+  });
+
   it('falls back to the keyless instrument when there is no key anywhere', async () => {
     vaultWith({});
     const calls = stubSearchFetch();
