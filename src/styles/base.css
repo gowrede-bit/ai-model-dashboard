@@ -1,0 +1,422 @@
+@import './tokens.css';
+@import './animations.css';
+@import './fonts.css';
+
+/*
+ * The base layer: everything a document needs before its own styles arrive.
+ *
+ * ## Why this file exists
+ *
+ * `dashboard.css` is the dashboard's stylesheet, and it is 140 kB of it. The landing page, the
+ * legal pages and the directory pages are separate documents that do not use a single one of
+ * those rules — but they all imported it, because the button, the pill and the focus ring were
+ * defined in the same file as the catalogue grid.
+ *
+ * That cost the landing page 140 kB of render-blocking CSS it never used. Lighthouse measured
+ * the first paint at 4.4 seconds on a server that answers in under a millisecond.
+ *
+ * So the shared primitives live here, and `dashboard.css` imports this file. The split is by
+ * **use**, not by size: a rule is in the base layer if every document needs it, and in
+ * `dashboard.css` if only the dashboard does.
+ */
+
+/* ─── Reset ───────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* Every number in this UI is read as data — a price, a latency, a token count — and they sit
+     in columns: four metric rows per card, seven columns per grid row, five per offers row. With
+     proportional digits a `1` is narrower than a `4`, so the decimal points wander down the
+     column and two cards side by side cannot be compared by eye. Tabular figures fix the advance
+     width, which is the single change that makes a dense dashboard read as a measurement
+     instrument rather than a styled list. Applied globally rather than per-component because
+     "which numbers align" is not a per-component question. */
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'cv05' 1;
+}
+
+body {
+  /* `dvh`, not `vh`: on a phone `100vh` is the height with the browser's toolbars
+     *retracted*, so the page is taller than the visible area and the last row of content
+     sits under the toolbar until the user scrolls it away. `dvh` tracks the toolbar, so
+     the page is exactly as tall as what is actually on screen. The `vh` line stays first
+     as the fallback for browsers without dynamic viewport units. */
+  min-height: 100vh;
+  min-height: 100dvh;
+  /* No background here on purpose. The canvas colour lives on <html>, which lets the two
+     ambient layers below sit between it and the content: a negative z-index on a child of
+     <body> still paints above <html>'s background, but below every in-flow descendant.
+     Giving <body> its own background would paint over both layers and hide them. */
+  overflow-x: hidden;
+}
+
+/* ─── Ambient background ─────────────────────────────────────────────────
+   The aurora the glass samples, plus a hairline grid and a grain, fixed behind
+   everything. All layers are z-index -1 so they paint under every panel, and
+   pointer-events: none so they never intercept a click. Every data surface —
+   cards, grid rows, rail, header, drawer — is a translucent tint over this, so
+   what the glass refracts is these gradients and nothing else. They are
+   `--aurora` from tokens.css, shared with the boot frame. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  /* Crosshatch, fading out below the fold — a long scroll should not read as lined paper. */
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 120% 75% at 50% 0%, #000 15%, transparent 70%);
+  mask-image: radial-gradient(ellipse 120% 75% at 50% 0%, #000 15%, transparent 70%);
+}
+
+body::after {
+  /* The aurora, over a grain. The grain is load-bearing in a glass UI: large
+     soft gradients on 8-bit displays band into visible steps, and a 4% fractal
+     noise breaks the banding up so the colour reads as smooth light rather than
+     as stripes. Oversized by 4% on every side so the slow drift below can never
+     expose a hard edge of the layer. */
+  inset: -4%;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"),
+    var(--aurora);
+  /* 90s ease-in-out alternate is the "liquid" in liquid glass: the light behind
+     the panes moves so slowly it is felt rather than seen, and a reader who
+     notices at all reads it as the page breathing. Transform only — it rides
+     the compositor and never repaints the gradients. */
+  animation: mp-aurora-drift 90s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes mp-aurora-drift {
+  from { transform: translate3d(-1.6%, -1.2%, 0) scale(1); }
+  to   { transform: translate3d(1.4%, 1.6%, 0) scale(1.035); }
+}
+
+code, pre, kbd, samp {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* ─── Focus ring (consistent across the app) ─────────────────────────── */
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+  /* The luminous ring: a soft blue bloom around the hard 2px outline. The
+     outline alone is what the keyboard-navigation check looks for; the bloom
+     is what makes it feel like the interface noticed you. */
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.18), var(--glow-accent);
+}
+
+/* ─── Accessibility ──────────────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10000;
+  padding: var(--space-3) var(--space-4);
+  background: var(--accent-blue);
+  color: var(--text-inverse);
+  font-weight: 600;
+  border-radius: 0 0 var(--radius-md) 0;
+  text-decoration: none;
+}
+.skip-link:focus { left: 0; }
+
+/* ─── Selection ───────────────────────────────────────────────────────── */
+::selection {
+  background: var(--accent-blue-soft);
+  color: var(--text-primary);
+}
+
+/* ─── Scrollbars ────────────────────────────────────────────────────────
+   Thin, dark, and out of the way — the terminal look. Firefox gets the
+   standard `scrollbar-*` pair; WebKit/Blink get the pseudo-elements. The
+   thumb lights up on hover so a long scroll target is findable without a
+   visible scrollbar track shouting over the content. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+  background-clip: content-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ─── Reveal-on-scroll utility ────────────────────────────────────────────
+   The class is inert by design: it only *does* something inside the
+   `@supports` block below, where a scroll-driven animation timeline exists
+   to drive it. On every other engine the content is simply always visible —
+   a reveal that hides content when its driver is missing is a bug, not a
+   fallback. */
+.mp-reveal { /* inert marker — see the @supports block at the bottom of this file */ }
+
+/* Gradient text for display type (the hero headline, stat numerals). The
+   background is clipped to the glyphs; `color: transparent` is the other
+   half of the trick and is why this must never be applied to body copy —
+   a failed clip would make the text invisible. */
+.mp-gradient-text {
+  background: var(--text-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* The wash pans very slowly. `background-size: 200%` gives the pan room;
+     without it there is nothing to move. */
+  background-size: 200% 100%;
+  animation: mp-gradient-pan 9s ease-in-out infinite alternate;
+}
+
+/* The animated accent border: a gradient ring drawn with a masked
+   background, used on the hero's live-proof frame. Two layered backgrounds —
+   the gradient itself and the mask that punches out the middle — so the
+   element's own background still shows through the centre. */
+.mp-accent-frame {
+  position: relative;
+}
+.mp-accent-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--accent-gradient);
+  background-size: 200% 100%;
+  animation: mp-gradient-pan 7s ease-in-out infinite alternate;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+
+/* ─── Buttons ─────────────────────────────────────────────────────────── */
+.mp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px var(--space-3);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast), transform var(--motion-fast), box-shadow var(--motion-fast);
+  white-space: nowrap;
+  min-height: 30px;
+  /* The inner top highlight every glass surface gets — on a button it reads
+     as a physical key rather than a tinted rectangle. */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.mp-btn:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-strong);
+  /* One pixel of lift: the tactile "this is pressable" cue. Reversed on
+     :active, where the key travels down instead. */
+  transform: translateY(-1px);
+}
+.mp-btn:active:not(:disabled) { transform: translateY(0.5px); }
+.mp-btn:disabled, .mp-btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.mp-btn--primary {
+  /* The deep variant of the accent gradient, not the electric one. White text
+     on the electric blue measured 3.68:1 — under the 4.5:1 that a 12–14px
+     label needs — and the primary button is the most-clicked control on the
+     site. Every stop of `--accent-gradient-deep` measures ≥5:1 against white. */
+  background: var(--accent-gradient-deep);
+  background-size: 160% 100%;
+  border-color: rgba(124, 58, 237, 0.55);
+  color: white;
+  font-weight: 600;
+  box-shadow: var(--glow-accent), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: background var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast), transform var(--motion-fast), box-shadow var(--motion-fast), background-position var(--motion-slow);
+}
+.mp-btn--primary:hover {
+  /* The wash shifts toward the violet end and the glow widens — the button
+     reads as charging rather than merely changing colour. */
+  background-position: 100% 0;
+  border-color: rgba(139, 92, 246, 0.75);
+  box-shadow: var(--glow-accent-lg), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.mp-btn--primary:active:not(:disabled) {
+  background: var(--accent-blue-press);
+  border-color: var(--accent-blue-press);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* The sheen: a band of light crossing the button once on hover. It lives on
+   a ::after so it composites over the gradient without touching the label's
+   own stacking, and it is pointer-events:none so it can never eat a click. */
+.mp-btn--primary {
+  position: relative;
+  overflow: hidden;
+}
+.mp-btn--primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.28) 50%, transparent 58%);
+  background-size: 220% 100%;
+  background-position: -130% 0;
+  opacity: 0;
+  transition: opacity var(--motion-fast);
+  pointer-events: none;
+}
+.mp-btn--primary:hover::after {
+  opacity: 1;
+  animation: mp-sheen 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mp-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+.mp-btn--ghost:hover { background: var(--bg-hover); color: var(--text-primary); border-color: transparent; }
+
+.mp-btn--danger {
+  background: var(--status-down-bg);
+  border-color: var(--status-down-border);
+  color: var(--status-down);
+}
+.mp-btn--danger:hover { background: var(--status-down); color: white; border-color: var(--status-down); }
+
+.mp-btn--icon {
+  padding: 0;
+  width: 30px;
+  height: 30px;
+}
+
+.mp-btn--sm { padding: 3px 9px; font-size: var(--fs-xs); min-height: 26px; }
+
+/* The catalogue's "Filters" opener — a phone affordance. The catalogue's static filter rail
+   is a 248px sidebar and is `display: none` below 960px, so without this button a phone
+   has no way to reach any filter. It is hidden everywhere else by rule (the responsive
+   block re-shows it below 960px), so the control can never appear where its rail is. */
+.mp-toolbar__filters { display: none; }
+
+/* The phone's search opener and the way back out of it. Both are phone-only; on desktop
+   the field is permanently on screen, so neither control has a job. */
+.mp-actions__search,
+.mp-search__cancel { display: none; }
+
+/* The way out of the phone's filter sheet. Hidden everywhere else, including the static
+   desktop rail, so it can never appear where the rail is simply always open — the styling
+   that shows it below 960px lives with the rest of the phone rules. */
+.mp-rail__close { display: none; }
+
+/* Compact footer actions — used by .mp-model-card__footer. The four buttons need
+   to fit in one row even when the card is the narrowest allowed (~317px at 1280px
+   viewport, three columns). flex:1 spreads the available width, padding drops to
+   3px 8px and the gap shrinks to 6px so the row packs tight. */
+.mp-model-card__footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-divider);
+  flex-wrap: nowrap;
+}
+.mp-model-card__action {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 8px;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mp-model-card__action.mp-btn--primary {
+  /* Primary keeps a little extra breathing room — flex grows the same way, but the
+     background colour visually carries it. */
+  flex-grow: 1.2;
+}
+.mp-btn--lg { padding: 10px 18px; font-size: var(--fs-md); }
+
+/* ─── Reveal-on-scroll, for engines that can drive it ─────────────────────
+   Chrome/Edge 115+ can run an animation off the scroll position with no JS.
+   The class is inert everywhere else (see `.mp-reveal` above), so content is
+   never hidden by a reveal whose driver is missing. `entry 0% → entry 45%`
+   means: start fading in as the section's top crosses the viewport bottom,
+   finish by the time it is 45% of the way in. A section already in view at
+   load is past its entry range and therefore fully revealed. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mp-reveal {
+      animation: mp-reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}

@@ -1,0 +1,699 @@
+/* Provider profiles, best-of lists and the 404 page. These pages reuse the legal-page shell so
+   they share the site's paper, header and focus styles; only the data presentation is new. */
+
+.mp-directory__inner {
+  max-width: 1040px;
+}
+
+.mp-directory__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+}
+
+.mp-directory__actions .mp-btn {
+  text-decoration: none;
+}
+
+.mp-directory__facts {
+  margin: 0;
+  border-top: 1px solid var(--border-default);
+}
+
+.mp-directory__fact {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.mp-directory__fact dt {
+  color: var(--text-tertiary);
+  font-size: var(--fs-sm);
+}
+
+.mp-directory__fact dd {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.mp-directory__fact dd a {
+  color: var(--text-link);
+}
+
+.mp-directory__external {
+  display: inline-block;
+  margin-left: 4px;
+  vertical-align: -1px;
+}
+
+.mp-directory__date {
+  white-space: nowrap;
+}
+
+.mp-directory__note {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--text-tertiary);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.mp-directory__note svg {
+  vertical-align: -2px;
+}
+
+.mp-directory__section-note {
+  margin-top: calc(var(--space-2) * -1);
+  color: var(--text-tertiary);
+  font-size: var(--fs-sm);
+}
+
+.mp-directory__table-wrap {
+  margin: var(--space-4) 0 var(--space-2);
+  overflow-x: auto;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.mp-directory__table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+
+.mp-directory__table th,
+.mp-directory__table td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border-default);
+  vertical-align: top;
+}
+
+.mp-directory__table th {
+  color: var(--text-tertiary);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  background: var(--bg-canvas-alt);
+}
+
+/* A row header is a model's name, not a column label. Uppercasing it turns
+   "DeepSeek: DeepSeek Flash Latest" into a shout, and a name is not a heading. */
+.mp-directory__table tbody th {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-primary);
+}
+
+.mp-directory__table tr:last-child td {
+  border-bottom: 0;
+}
+
+.mp-directory__table a {
+  color: var(--text-link);
+  text-decoration: none;
+}
+
+.mp-directory__table a:hover {
+  text-decoration: underline;
+}
+
+.mp-directory__model {
+  display: block;
+  color: var(--text-primary) !important;
+  font-weight: 600;
+  /* A link in a table cell is a tap target, and an 18px-tall one is below the 24px floor.
+     The padding gives it a finger-sized hit area without changing how the row looks. */
+  padding: 3px 0;
+  min-height: 24px;
+  align-content: center;
+}
+
+.mp-directory__sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-tertiary);
+  font-size: var(--fs-xs);
+}
+
+.mp-directory__rank {
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+  width: 36px;
+}
+
+.mp-directory__lifecycle {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.mp-directory__lifecycle--active,
+.mp-directory__lifecycle--preview {
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+}
+
+.mp-directory__lifecycle--deprecated {
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fcd34d;
+}
+
+.mp-directory__lifecycle--retired,
+.mp-directory__lifecycle--unverified {
+  border-color: rgba(248, 113, 113, 0.3);
+  color: #fca5a5;
+}
+
+.mp-directory__method {
+  margin: var(--space-6) 0 var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--text-link);
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas-alt);
+}
+
+.mp-directory__method h2 {
+  margin-top: 0 !important;
+}
+
+.mp-directory__method p {
+  margin: 0 0 var(--space-2) !important;
+  font-size: var(--fs-sm) !important;
+  line-height: 1.6 !important;
+}
+
+.mp-directory__method p:last-child {
+  margin-bottom: 0 !important;
+}
+
+.mp-directory__empty {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-tertiary);
+  font-size: var(--fs-sm);
+}
+
+.mp-directory__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  color: var(--text-tertiary);
+  font-size: var(--fs-sm);
+}
+
+.mp-directory__nav > span {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: var(--fs-xs);
+}
+
+.mp-directory__nav > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.mp-directory__nav a {
+  color: var(--text-link);
+  text-decoration: none;
+}
+
+.mp-directory__nav a:hover {
+  text-decoration: underline;
+}
+
+.mp-directory__code {
+  padding: 1px 5px;
+  border: 1px solid var(--border-default);
+  border-radius: 5px;
+  background: var(--bg-canvas-alt);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+.mp-directory__links {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+}
+
+.mp-directory__links a {
+  color: var(--text-link);
+}
+
+/* The list of providers nobody has checked yet.
+   A chip list rather than a table, because every row would carry the same information —
+   and thirty-one identical rows push the sections that do carry information below the fold.
+
+   The chips are sized for a finger: Lighthouse's tap-target audit wants 24×24 CSS pixels with
+   space around each target, and a pill with 4px of vertical padding fell short at 18px tall.
+   The padding is what makes the difference, and the gap keeps two chips from touching. */
+.mp-directory__chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.mp-directory__chips li a {
+  display: inline-flex;
+  align-items: center;
+  /* 8px of vertical padding around a 16px line makes a 32px target. */
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-divider);
+  border-radius: 999px;
+  color: var(--text-link);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+.mp-directory__chips li a:hover {
+  text-decoration: underline;
+}
+
+/* The alternatives list on a provider page.
+   Each entry is a provider, the published reason it is worth considering, and the figures
+   behind that reason. The reason is the point — a bare list of other providers would be a
+   recommendation, and the catalogue holds no benchmark that would justify one. */
+.mp-directory__alternatives {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.mp-directory__alternatives li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--border-divider);
+  border-radius: var(--radius-md);
+  background: var(--surface-inset);
+}
+.mp-directory__alternatives a {
+  color: var(--text-link);
+  font-weight: 600;
+  font-size: var(--fs-md);
+}
+
+@media (max-width: 640px) {
+  .mp-directory__fact {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .mp-directory__method {
+    padding: var(--space-4);
+  }
+}
+
+/* ─── The watchlist ──────────────────────────────────────────────────────────
+   A list of the models an account follows, with the current price and lifecycle
+   state of each beside the name.
+
+   The price and the lifecycle state are the point of the table. A badge on a card
+   would say "you follow this" and nothing else, and the question a reader actually
+   has is "what am I following, and what has it cost me" — a model that was cheap
+   when they followed it and is expensive now is exactly what they want to notice. */
+
+.mp-watchlist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mp-watchlist__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.mp-watchlist__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mp-watchlist__lede {
+  margin: 4px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 68ch;
+}
+
+.mp-watchlist__note {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid var(--border-strong);
+  background: var(--surface-inset);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.mp-watchlist__error {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--status-down-border);
+  background: var(--status-down-bg);
+  color: var(--status-down);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+}
+
+.mp-watchlist__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-inset);
+  color: var(--text-secondary);
+  max-width: 68ch;
+}
+
+.mp-watchlist__empty h3 {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mp-watchlist__empty p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.mp-watchlist__table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border-divider);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+.mp-watchlist__table th,
+.mp-watchlist__table td {
+  text-align: left;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border-divider);
+  font-size: var(--fs-sm);
+}
+
+.mp-watchlist__table thead th {
+  font: 11px/1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  font-weight: 500;
+  background: var(--surface-inset);
+}
+
+.mp-watchlist__table tbody tr:last-child th,
+.mp-watchlist__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.mp-watchlist__table tbody th {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mp-watchlist__table tbody th a {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mp-watchlist__table tbody th a:hover {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+
+.mp-watchlist__muted {
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.mp-watchlist__muted-note {
+  font-family: var(--font-sans);
+  color: var(--text-tertiary);
+}
+
+/* ─── The audit report ───────────────────────────────────────────────────────
+   A findings page: one block per correction, with the before, the after and the
+   mechanism. The mechanism is the part that stops the same mistake happening
+   again, so it is given the same weight as the correction itself. */
+
+.mp-audit__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-5) 0 var(--space-4);
+}
+
+.mp-audit__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-divider);
+  border-radius: var(--radius-md);
+  background: var(--surface-inset);
+}
+
+.mp-audit__stat strong {
+  font: 600 22px/1.15 var(--font-mono);
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.mp-audit__stat span {
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-tertiary);
+}
+
+.mp-audit__finding {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-divider);
+}
+
+.mp-audit__finding:first-of-type {
+  margin-top: var(--space-4);
+  padding-top: 0;
+  border-top: 0;
+}
+
+.mp-audit__finding-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.mp-audit__pairs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.mp-audit__pair {
+  display: grid;
+  grid-template-columns: 118px 1fr;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+
+.mp-audit__pair dt {
+  font: 500 11px/1.5 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.mp-audit__pair dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.mp-audit__pair--after dd {
+  color: var(--text-primary);
+}
+
+.mp-audit__models {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+
+.mp-audit__models span {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mp-audit__models a {
+  color: var(--text-link);
+  text-decoration: none;
+}
+
+.mp-audit__models a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  /* A five-column table does not fit a phone. Dropping the reading date — which the page
+     states twice above the table — leaves the three columns the table exists for: what the
+     model was, what it is, and how far it moved. */
+  .mp-directory__table--moves {
+    min-width: 0;
+  }
+
+  .mp-directory__table--moves th:last-child,
+  .mp-directory__table--moves td:last-child {
+    display: none;
+  }
+
+  /* The audit's additions table keeps all three columns; it only needs to stop forcing a
+     680px width, because the "why" cell is prose and prose wraps. */
+  .mp-directory__table--tight {
+    min-width: 0;
+  }
+
+  .mp-directory__table--tight th,
+  .mp-directory__table--tight td,
+  .mp-directory__table--moves th,
+  .mp-directory__table--moves td {
+    padding: var(--space-2) var(--space-2);
+  }
+}
+
+@media (max-width: 560px) {
+  .mp-audit__pair {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+/* ─── The price index ────────────────────────────────────────────────────────
+   A diverging column chart: rises above the axis, falls below. The scale is
+   shared across every column, so the height of one is comparable with the
+   height of another — a chart with a per-column scale would be six pictures. */
+
+.mp-price__chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 var(--space-2);
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  border: 1px solid var(--border-divider);
+  border-radius: var(--radius-md);
+  background: var(--surface-inset);
+  overflow-x: auto;
+}
+
+.mp-price__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 52px;
+}
+
+.mp-price__above,
+.mp-price__below {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  height: 56px;
+}
+
+.mp-price__below {
+  justify-content: flex-start;
+}
+
+.mp-price__axis {
+  width: 100%;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+.mp-price__bar {
+  width: min(40px, 64%);
+  margin: 0 auto;
+  border-radius: 2px;
+}
+
+/* Red is a rise, green is a fall — from the buyer's side. The legend says so, because
+   a colour that means "good" on a dashboard means "more expensive" on a price page. */
+.mp-price__bar--up {
+  background: var(--status-down);
+}
+
+.mp-price__bar--down {
+  background: var(--status-operational);
+}
+
+.mp-price__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin-top: var(--space-2);
+  text-align: center;
+}
+
+.mp-price__label strong {
+  font: 500 11px/1.4 var(--font-mono);
+  color: var(--text-secondary);
+}
+
+.mp-price__label span {
+  font: 400 10px/1.4 var(--font-mono);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}

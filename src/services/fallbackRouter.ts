@@ -1,6 +1,7 @@
 import type { AIModel } from '../types/model';
 import { MODELS_DATA } from '../data/modelsData';
 import { servingProviderId, toUpstreamModelId } from './apiProber';
+import { isRecommendable } from './modelLifecycle';
 
 export interface FallbackRecommendation {
   originalModel: AIModel;
@@ -24,9 +25,11 @@ export function getFallbackChain(
   const original = models.find((m) => m.id === targetModelId);
   if (!original) return null;
 
-  // Filter operational models in the same or compatible category
+  // Filter to operational models with a current lifecycle. The old check accepted an unverified
+  // or deprecated row because its status field still said `operational`; lifecycle is the
+  // publisher fact that closes that hole.
   const operationalModels = models.filter(
-    (m) => m.id !== targetModelId && m.status === 'operational'
+    (m) => m.id !== targetModelId && m.status === 'operational' && isRecommendable(m)
   );
 
   // Score models based on compatibility

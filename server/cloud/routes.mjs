@@ -22,11 +22,16 @@
  *   GET    /auth-api/github/callback
  *   GET    /auth-api/state           every synced document for the caller
  *   PUT    /auth-api/state/:key      replace one document
+ *   GET    /auth-api/alerts          list current alert subscriptions
+ *   POST   /auth-api/alerts          subscribe to alerts for a model (or all)
+ *   DELETE /auth-api/alerts          unsubscribe from alerts
  *
  * Everything except `code`, `verify`, `signup`, `password`, `reset*`, `health` and `session`
  * requires `Authorization: Bearer <token>`.
  */
 import { AuthError, toUser } from './store.mjs';
+import { createOrder, verifyPaymentSignature, razorpayConfigured, razorpayKeys } from './razorpay.mjs';
+import { envFileDiffers } from '../env.mjs';
 
 const SERVICE_NAME = 'modelpulse-accounts';
 const SERVICE_VERSION = 1;
@@ -35,6 +40,14 @@ const MAX_BODY_BYTES = 256 * 1024;
 
 /** Only used for human-readable errors; the wire contract is the provider name in the path. */
 const PROVIDER_LABELS = { google: 'Google', github: 'GitHub', microsoft: 'Microsoft' };
+
+/**
+ * How many models a free account may follow.
+ *
+ * Pro lifts this through the `pro_alerts` entitlement. Three is enough to be useful (the models
+ * you actually ship on) and small enough that a working developer notices the ceiling.
+ */
+const FREE_WATCHLIST_LIMIT = 3;
 
 /** Endpoints that must be reachable without a session. */
 const PUBLIC_ROUTES = new Set([
@@ -45,7 +58,11 @@ const PUBLIC_ROUTES = new Set([
   'POST /auth-api/password',
   'POST /auth-api/reset',
   'POST /auth-api/reset/confirm',
-  'GET /auth-api/session'
+  'GET /auth-api/session',
+  // Pricing is public. A visitor must be able to read the price before being asked to create
+  // an account — and this route returns plan metadata plus whether checkout is configured,
+  // never anything about a user.
+  'GET /auth-api/plans'
   // `/auth-api/<provider>/{start,callback}` is matched separately — see `OAUTH_PATH`.
 ]);
 
@@ -143,7 +160,7 @@ function clientIp(req) {
  *   log?: (...args: any[]) => void
  * }} options
  */
-export function createAuthRoutes({ store, mailer, google, github, microsoft, env, isLoopback, log = console.log }) {
+export function createAuthRoutes({ store, mailer, google, github, microsoft, env, isLoopback, rootDir = null, log = console.log }) {
   const allowedOrigins = parseOrigins(env.AUTH_ALLOWED_ORIGINS);
   const codeLimitPerIp = createRateLimiter({ limit: 40, windowMs: 60 * 60 * 1000 });
 
@@ -552,6 +569,42 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         return true;
       }
 
+      // ── account export and deletion ─────────────────────────────────────────
+      //
+      // Both are the account holder's own, and both act on the account that the session
+      // belongs to. Neither takes an account id from the request: a caller who could name
+      // an account id could export or erase somebody else's.
+      if (route === 'GET /auth-api/export') {
+        const exported = store.exportAccount(resolved.user.id);
+        if (!exported) {
+          sendJson(res, 404, { ok: false, code: 'no_account', message: 'No such account.' });
+          return true;
+        }
+        sendJson(res, 200, { ok: true, export: exported });
+        return true;
+      }
+
+      if (route === 'POST /auth-api/delete') {
+        const body = await readJsonBody(req);
+        // The confirmation phrase is not a password, and it is not security theatre either.
+        // It exists so that a request sent by a browser extension, a stale tab or a
+        // mis-typed URL cannot erase an account by accident — the account is not something
+        // anybody can undo.
+        if (body?.confirm !== 'delete my account') {
+          sendJson(res, 400, {
+            ok: false,
+            code: 'confirmation_required',
+            message: 'Send {"confirm":"delete my account"} to erase this account.'
+          });
+          return true;
+        }
+        const result = store.deleteAccount(resolved.user.id);
+        // The session is deleted with everything else, so the caller is signed out by the
+        // erasure rather than by a separate request that could fail.
+        sendJson(res, 200, { ok: true, deleted: result.deleted, email: result.email ?? null });
+        return true;
+      }
+
       // ── synced state ────────────────────────────────────────────────────────
       if (route === 'GET /auth-api/state') {
         sendJson(res, 200, { ok: true, state: store.getAllState(resolved.user.id) });
@@ -563,6 +616,367 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         const body = await readJsonBody(req);
         const saved = store.putState(resolved.user.id, key, body?.value);
         sendJson(res, 200, { ok: true, key, updatedAt: saved.updatedAt });
+        return true;
+      }
+
+      // ── alert subscriptions ─────────────────────────────────────────────────
+      if (route === 'GET /auth-api/alerts') {
+        const subs = store.getAlertSubscriptions(resolved.user.id);
+        sendJson(res, 200, { ok: true, subscriptions: subs });
+        return true;
+      }
+
+      if (route === 'POST /auth-api/alerts') {
+        const body = await readJsonBody(req);
+        const modelId = body?.modelId ?? null;
+        const alertType = body?.alertType ?? 'all';
+
+        // The watchlist cap. `pro_alerts` existed as an entitlement that nothing read, while the
+        // plan advertised "priority email alerts" — a promise with no implementation behind it.
+        // It now means what the page can actually deliver: how many models you may follow.
+        // Re-following a model you already follow is not a new row, so it stays allowed at the cap.
+        if (!store.canUseProAlerts(resolved.user.id)) {
+          const following = store.getAlertSubscriptions(resolved.user.id);
+          const already = following.some(
+            (sub) => (sub.model_id ?? null) === modelId && (sub.alert_type ?? 'all') === alertType
+          );
+          if (!already && following.length >= FREE_WATCHLIST_LIMIT) {
+            sendJson(res, 403, {
+              ok: false,
+              code: 'alert_limit',
+              message: `A free account can follow ${FREE_WATCHLIST_LIMIT} models. Pro removes the limit.`
+            });
+            return true;
+          }
+        }
+
+        store.subscribeAlert(resolved.user.id, { modelId, alertType });
+        sendJson(res, 200, { ok: true });
+        return true;
+      }
+
+      if (route === 'DELETE /auth-api/alerts') {
+        const body = await readJsonBody(req);
+        store.unsubscribeAlert(resolved.user.id, {
+          modelId: body?.modelId ?? null,
+          alertType: body?.alertType ?? 'all'
+        });
+        sendJson(res, 200, { ok: true });
+        return true;
+      }
+
+      // ── subscription and billing ────────────────────────────────────────
+
+      /**
+       * Can this deployment take money right now?
+       *
+       * Sent with the plans so the page can say "not available here" *before* a visitor clicks,
+       * rather than after a click fails. It is also the honest answer to a question the pricing
+       * page would otherwise imply by showing a Subscribe button.
+       */
+      const billingStatus = () => ({
+        provider: 'razorpay',
+        configured: razorpayConfigured(),
+        currency: 'INR'
+      });
+
+      if (route === 'GET /auth-api/subscription') {
+        const sub = store.getUserSubscription(resolved.user.id);
+        const plans = store.getSubscriptionPlans();
+        const planMap = new Map(plans.map((p) => [p.id, p]));
+        sendJson(res, 200, {
+          ok: true,
+          subscription: sub,
+          currentPlan: sub ? planMap.get(sub.plan_id) ?? null : null,
+          allPlans: plans,
+          billing: billingStatus()
+        });
+        return true;
+      }
+
+      if (route === 'GET /auth-api/plans') {
+        sendJson(res, 200, { ok: true, plans: store.getSubscriptionPlans(), billing: billingStatus() });
+        return true;
+      }
+
+      if (route === 'POST /auth-api/subscription/checkout') {
+        const body = await readJsonBody(req);
+        const planId = body?.planId ?? 'pro';
+        const priceType = body?.priceType ?? 'monthly';
+
+        if (!razorpayConfigured()) {
+          // The visitor gets a plain sentence; the operator gets the variable names in the log.
+          // A pricing page that prints its own deployment configuration teaches a customer
+          // nothing and tells anyone reading over their shoulder how the server is wired.
+          log('[modelpulse] checkout refused: RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are not set in this server environment.');
+          sendJson(res, 501, {
+            ok: false,
+            code: 'billing_not_configured',
+            message:
+              'Card payments are not switched on for this deployment yet. Everything in the free plan still works, and nothing has been charged.'
+          });
+          return true;
+        }
+
+        try {
+          const plan = store.getSubscriptionPlans().find((p) => p.id === planId);
+          if (!plan) {
+            sendJson(res, 400, { ok: false, code: 'unknown_plan', message: 'No such plan.' });
+            return true;
+          }
+          const amount = priceType === 'yearly' ? plan.price_yearly_inr : plan.price_monthly_inr;
+          if (amount <= 0) {
+            sendJson(res, 400, { ok: false, code: 'free_plan', message: 'The free plan needs no checkout.' });
+            return true;
+          }
+
+          const amountPaise = amount * 100;
+          const receipt = 'order_' + resolved.user.id + '_' + Date.now();
+
+          const order = await createOrder({
+            amount: amountPaise,
+            currency: 'INR',
+            receipt,
+            notes: {
+              userId: resolved.user.id,
+              planId,
+              priceType,
+              planName: plan.name
+            }
+          });
+
+          sendJson(res, 200, {
+            ok: true,
+            orderId: order.id,
+            amount: order.amount,
+            currency: order.currency,
+            keyId: razorpayKeys().keyId
+          });
+          return true;
+        } catch (err) {
+          // 401 from Razorpay is not an outage, it is a credential problem — and the difference
+          // decides what the operator does next. Razorpay answers "Authentication failed" for a
+          // key ID and secret that are not a pair, which is what a regenerated key looks like
+          // when only one half was pasted back. Say that, because "order creation failed" sends
+          // someone looking at the network.
+          if (err?.status === 401) {
+            log(
+              '[modelpulse] Razorpay rejected the API key pair (401 Authentication failed). ' +
+                'RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env are not a matching pair — ' +
+                'regenerate them together at Dashboard → Account & Settings → API Keys, then restart.'
+            );
+          } else {
+            log('[modelpulse] Razorpay order creation failed:', err?.message ?? err);
+          }
+          sendJson(res, 500, {
+            ok: false,
+            code: 'checkout_failed',
+            message: 'Payment is temporarily unavailable, and nothing has been charged. Try again later.'
+          });
+          return true;
+        }
+      }
+      /**
+       * Does the configured key pair actually work?
+       *
+       * A read-only call to Razorpay (`GET /v1/orders?count=1`), because "checkout does not open"
+       * has two very different causes and they look identical from the page: the keys are wrong,
+       * or something else is. Razorpay answers 401 `Authentication failed` for a key ID and
+       * secret that are not a pair — which is what a regenerated key looks like when only one
+       * half was pasted back — and this route reports that answer instead of letting the reader
+       * press Subscribe until they give up.
+       *
+       * Nothing secret is returned: the boolean, the HTTP status, and a sentence. The last four
+       * characters of the key go to the log, so an operator can tell which key is loaded without
+       * the response becoming a place to read credentials from.
+       */
+      if (route === 'GET /auth-api/billing/check') {
+        if (!razorpayConfigured()) {
+          sendJson(res, 200, {
+            ok: true,
+            configured: false,
+            accepted: false,
+            status: 0,
+            detail: 'No payment credentials are set on this server, so checkout cannot be offered.'
+          });
+          return true;
+        }
+
+        const { keyId, keySecret } = razorpayKeys();
+        try {
+          const probe = await fetch('https://api.razorpay.com/v1/orders?count=1', {
+            headers: {
+              authorization: 'Basic ' + Buffer.from(keyId + ':' + keySecret).toString('base64')
+            }
+          });
+
+          if (probe.status === 401) {
+            // A process keeps the values it loaded at boot, so a freshly pasted key pair is
+            // invisible until a restart — and "the new keys are wrong too" is the wrong
+            // conclusion to hand someone at that moment. Compare against the file on disk and
+            // say which of the two situations they are in.
+            const fileHasNewerKeys = rootDir
+              ? envFileDiffers(rootDir, ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET'])
+              : false;
+
+            log(
+              `[modelpulse] billing check: Razorpay rejected the key pair ending ${keyId.slice(-4)} ` +
+                (fileHasNewerKeys
+                  ? '(401 Authentication failed). .env on disk holds different keys — the server needs a restart to load them.'
+                  : '(401 Authentication failed). Regenerate the key and secret together, then restart.')
+            );
+
+            sendJson(res, 200, {
+              ok: true,
+              configured: true,
+              accepted: false,
+              status: 401,
+              detail: fileHasNewerKeys
+                ? '.env already holds different keys than the ones this process loaded. Restart the server to pick them up, then test again.'
+                : 'Razorpay rejected the API keys this server is using. The owner needs to replace them before checkout can work.'
+            });
+            return true;
+          }
+
+          if (!probe.ok) {
+            log(`[modelpulse] billing check: Razorpay answered HTTP ${probe.status}`);
+            sendJson(res, 200, {
+              ok: true,
+              configured: true,
+              accepted: false,
+              status: probe.status,
+              detail: `Razorpay answered HTTP ${probe.status}. That is not a credential problem on its own — try again shortly.`
+            });
+            return true;
+          }
+
+          sendJson(res, 200, {
+            ok: true,
+            configured: true,
+            accepted: true,
+            status: probe.status,
+            detail: `Razorpay accepted the keys ending ${keyId.slice(-4)}. Checkout can open.`
+          });
+          return true;
+        } catch (err) {
+          log('[modelpulse] billing check failed:', err?.message ?? err);
+          sendJson(res, 200, {
+            ok: true,
+            configured: true,
+            accepted: false,
+            status: 0,
+            detail: 'Could not reach Razorpay from this server. That is a network problem, not a key problem.'
+          });
+          return true;
+        }
+      }
+
+      if (route === 'GET /auth-api/billing/portal') {
+        if (!razorpayConfigured()) {
+          log('[modelpulse] billing portal refused: Razorpay keys are not set in this server environment.');
+          sendJson(res, 501, {
+            ok: false,
+            code: 'billing_not_configured',
+            message: 'Subscription management is not available on this deployment yet.'
+          });
+          return true;
+        }
+        sendJson(res, 200, {
+          ok: true,
+          url: 'https://dashboard.razorpay.com/',
+          message: 'Manage subscriptions and payments at the Razorpay dashboard.'
+        });
+        return true;
+      }
+      if (route === 'POST /auth-api/billing/webhook') {
+        if (!razorpayConfigured()) {
+          sendJson(res, 501, {
+            ok: false,
+            code: 'webhook_not_configured',
+            message: 'Razorpay webhooks are not configured.'
+          });
+          return true;
+        }
+
+        const bodyChunks = [];
+        for await (const chunk of req) bodyChunks.push(chunk);
+        const payload = Buffer.concat(bodyChunks).toString('utf8');
+
+        try {
+          const data = JSON.parse(payload);
+          const entity = data.payload?.payment?.entity ?? data;
+          const razorpayPaymentId = entity.razorpay_payment_id;
+          const razorpayOrderId = entity.razorpay_order_id;
+          const razorpaySignature = entity.razorpay_signature;
+
+          if (!razorpayPaymentId || !razorpayOrderId || !razorpaySignature) {
+            sendJson(res, 400, { ok: false, code: 'missing_signature', message: 'Missing payment verification fields.' });
+            return true;
+          }
+
+          const valid = verifyPaymentSignature(razorpayOrderId, razorpayPaymentId, razorpaySignature);
+          if (!valid) {
+            sendJson(res, 400, { ok: false, code: 'invalid_signature', message: 'Payment signature verification failed.' });
+            return true;
+          }
+
+          const { keyId, keySecret } = razorpayKeys();
+          const orderRes = await fetch('https://api.razorpay.com/v1/orders/' + razorpayOrderId, {
+            headers: { 'authorization': 'Basic ' + Buffer.from(keyId + ':' + keySecret).toString('base64') }
+          });
+          if (!orderRes.ok) {
+            sendJson(res, 500, { ok: false, code: 'order_fetch_failed', message: 'Could not fetch Razorpay order.' });
+            return true;
+          }
+          const order = await orderRes.json();
+          const { userId, planId, priceType } = order.notes ?? {};
+
+          if (userId && planId) {
+            const plan = store.getSubscriptionPlans().find((p) => p.id === planId);
+            if (plan) {
+              const nowMs = Date.now();
+              const periodEnd =
+                priceType === 'yearly'
+                  ? nowMs + 365 * 24 * 60 * 60 * 1000
+                  : nowMs + 30 * 24 * 60 * 60 * 1000;
+              store.setUserSubscription({
+                userId,
+                planId,
+                status: 'active',
+                periodStart: new Date(nowMs).toISOString(),
+                periodEnd: new Date(periodEnd).toISOString()
+              });
+            }
+          }
+          sendJson(res, 200, { ok: true, received: true });
+          return true;
+        } catch (err) {
+          log('[modelpulse] Razorpay webhook failed:', err?.message ?? err);
+          sendJson(res, 400, { ok: false, code: 'webhook_failed', message: 'Invalid webhook payload.' });
+          return true;
+        }
+      }
+      // ── API keys ────────────────────────────────────────────────────────
+
+      if (route === 'GET /auth-api/api-keys') {
+        const keys = store.listApiKeys(resolved.user.id);
+        sendJson(res, 200, { ok: true, keys });
+        return true;
+      }
+
+      if (route === 'POST /auth-api/api-keys') {
+        const body = await readJsonBody(req);
+        const name = typeof body?.name === 'string' && body.name.trim() !== '' ? body.name.trim() : 'Untitled key';
+        const expiresAt = body?.expiresAt ?? null;
+        const created = store.createApiKey({ userId: resolved.user.id, name, expiresAt });
+        sendJson(res, 201, { ok: true, key: created });
+        return true;
+      }
+
+      if (req.method === 'DELETE' && path.startsWith('/auth-api/api-keys/')) {
+        const keyId = decodeURIComponent(path.slice('/auth-api/api-keys/'.length));
+        const ok = store.revokeApiKey({ userId: resolved.user.id, keyId });
+        sendJson(res, 200, { ok, revoked: ok });
         return true;
       }
 

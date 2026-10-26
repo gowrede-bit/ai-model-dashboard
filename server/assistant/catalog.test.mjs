@@ -90,6 +90,34 @@ describe('tokenize', () => {
   });
 });
 
+describe('searchCatalogue — lifecycle', () => {
+  const digest = {
+    entries: [
+      {
+        ...DIGEST.entries[1],
+        id: 'claude-3-5-sonnet',
+        name: 'Anthropic: Claude 3.5 Sonnet',
+        shortName: 'Claude 3.5 Sonnet',
+        status: 'deprecated',
+        lifecycle: 'retired',
+        successorId: 'claude-sonnet-5-5',
+        successorLabel: 'Claude Sonnet 5.5'
+      }
+    ]
+  };
+
+  it('does not offer a retired model as something to use', () => {
+    expect(searchCatalogue(digest, { query: 'claude' })).toEqual([]);
+  });
+
+  it('can answer a historical question when asked explicitly', () => {
+    const [entry] = searchCatalogue(digest, { query: 'claude', includeHistorical: true });
+    expect(entry.id).toBe('claude-3-5-sonnet');
+    expect(entry.lifecycle).toBe('retired');
+    expect(entry.successorLabel).toBe('Claude Sonnet 5.5');
+  });
+});
+
 describe('searchCatalogue', () => {
   it('finds a model by name, and ranks the curated entry first', () => {
     const results = searchCatalogue(DIGEST, { query: 'opus' });

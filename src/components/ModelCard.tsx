@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Zap,
   Copy,
@@ -17,17 +17,15 @@ import type { AIModel, ModelFamily, ProbeResult } from '../types/model';
 import { probeModelEndpoint, servingProviderName, servingProviderId } from '../services/apiProber';
 import { PROVIDERS } from '../data/providersData';
 import { recommendationBasis, recommendationBasisShort, hasProviderChoice } from '../services/offerRanking';
-import { LiveSparkline } from './LiveSparkline';
+import { recommendedOffer } from '../services/modelIdentity';
+import { isRecommendable, lifecycleLabel } from '../services/modelLifecycle';
 import { MetricValue } from './MetricValue';
 import {
-  latencyOf,
   throughputOf,
   ttftOf,
   rateLimitDetail,
   contextWindowLabel,
-  priceSummary,
-  rttValuesOf,
-  rttTimesOf
+  priceSummary
 } from '../services/metricSelectors';
 
 interface ModelCardProps {
@@ -41,20 +39,6 @@ interface ModelCardProps {
    */
   family: ModelFamily;
   /**
-   * How many catalogue listings share the recommended provider's gateway series.
-   *
-   * The gateway probe targets the provider's endpoint, so every listing on a provider shares one
-   * latency series. Surfacing the count keeps the repetition from reading as invented data.
-   */
-  sharedSeriesCount: number;
-  /**
-   * The axis maximum shared by every card's gateway chart.
-   *
-   * A per-card axis would scale each chart to its own peak, so the same reading would sit at a
-   * different height on every card and a slow gateway could draw below a fast one.
-   */
-  domainMax?: number;
-  /**
    * Position in the current sort, or `null` when the grid is not showing a ranked subset.
    *
    * Rendered as a small ordinal on the card's header row. It is `null` rather than absent so the
@@ -65,14 +49,12 @@ interface ModelCardProps {
   onInspect: (familyKey: string) => void;
   onCopyConfig: (model: AIModel) => void;
   onFallbackClick: (modelId: string) => void;
-  /** Reports a manual probe so it can be merged into model state and the sparkline updated. */
+  /** Reports a manual probe so it can be merged into model state. */
   onProbeResult: (modelId: string, result: ProbeResult) => void;
 }
 
 export const ModelCard: React.FC<ModelCardProps> = ({
   family,
-  sharedSeriesCount,
-  domainMax,
   rank = null,
   onInspect,
   onCopyConfig,
@@ -89,13 +71,19 @@ export const ModelCard: React.FC<ModelCardProps> = ({
    * That is the one the reader would actually call, so showing a different provider's numbers
    * beside the recommendation would be misleading. The drawer is where the offers are compared.
    */
-  const offer = family.ranking.recommended ?? family.referenceOffer;
+  const offer = recommendedOffer(family);
+  const lifecycle = family.lifecycle;
+  const retired = lifecycle === 'retired';
+  const deprecated = lifecycle === 'deprecated';
+  const unverified = lifecycle === 'unverified';
+  const hasCurrentProvider = family.offers.some(isRecommendable);
   const provider = PROVIDERS.find((p) => p.id === servingProviderId(offer));
   const officialSourceUrl = provider?.officialPricingUrl || provider?.website || provider?.dashboardUrl || 'https://openrouter.ai';
   const officialStatusUrl = provider?.statusPageUrl || provider?.website || 'https://openrouter.ai/activity';
 
   const providerCount = family.offers.length;
   const hasChoice = hasProviderChoice(family);
+  const successor = offer.successorLabel ?? offer.successorId ?? null;
   const bestPrice = priceSummary(
     family.ranking.scores.find((score) => score.model.id === offer.id)?.pricePerMillion ?? null
   );
@@ -106,8 +94,8 @@ export const ModelCard: React.FC<ModelCardProps> = ({
     try {
       const result = await probeModelEndpoint(offer);
       setProbeResult(result);
-      // Fold the reading into model state too, so it survives closing the card and feeds the
-      // sparkline rather than living only in this component.
+      // Fold the reading into model state too, so it survives closing the card rather than
+      // living only in this component.
       onProbeResult(offer.id, result);
     } catch {
       // probeModelEndpoint resolves with a failure result rather than throwing, so this is
@@ -137,8 +125,31 @@ export const ModelCard: React.FC<ModelCardProps> = ({
     }
   };
 
+  /**
+   * The title button, so the card can hand the focus to it.
+   *
+   * The drawer is a focus trap, and a trap gives the focus back to whatever was focused when
+   * it opened. When the drawer is opened by clicking the card's *body*, nothing was focused —
+   * a card is a `<div>`, and a `<div>` does not take focus — so the trap had nothing to give
+   * back to and the focus landed on `<body>`, which sends a keyboard user back to the top of
+   * a 400-row catalogue.
+   *
+   * So the card moves the focus to its own title before the drawer opens. The title is a real
+   * button, so the focus has somewhere real to go, and the drawer returns the reader to the
+   * exact card they were looking at.
+   */
+  const titleRef = useRef<HTMLButtonElement>(null);
+
+  const openDetails = (event?: { stopPropagation: () => void }) => {
+    event?.stopPropagation();
+    onInspect(family.key);
+    titleRef.current?.focus({ preventScroll: true });
+  };
+
   const statusKind =
-    family.status === 'down' ? 'down'
+    retired || deprecated ? 'deprecated'
+    : unverified ? 'unknown'
+    : family.status === 'down' ? 'down'
     : family.status === 'rate_limited' ? 'rate'
     : family.status === 'degraded' ? 'degraded'
     // A retired model is a catalogue fact, not a probe result. Without this branch it fell
@@ -150,11 +161,17 @@ export const ModelCard: React.FC<ModelCardProps> = ({
   return (
     <div
       className="mp-card mp-card--hover mp-model-card"
-      onClick={() => onInspect(family.key)}
+      onClick={openDetails}
       style={{
         cursor: 'pointer',
         position: 'relative',
-        borderLeft: `3px solid ${family.status === 'down' ? 'var(--status-down)' : offer.providerBadgeColor}`,
+        borderLeft: `3px solid ${
+          retired || deprecated
+            ? 'var(--status-deprecated)'
+            : family.status === 'down'
+              ? 'var(--status-down)'
+              : offer.providerBadgeColor
+        }`,
         display: 'flex',
         flexDirection: 'column',
         gap: 'var(--space-2)'
@@ -193,6 +210,16 @@ export const ModelCard: React.FC<ModelCardProps> = ({
           {providerCount} {providerCount === 1 ? 'provider' : 'providers'}
         </span>
 
+        {lifecycle !== 'active' && (
+          <span
+            className={`mp-pill ${retired || deprecated ? 'mp-pill--deprecated' : 'mp-pill--unverified'}`}
+            title={offer.lifecycleNote ?? offer.statusMessage}
+          >
+            <ShieldAlert size={11} />
+            {lifecycleLabel(lifecycle)}
+          </span>
+        )}
+
         <span className={`mp-pill ${getFreeBadgeClass()}`}>
           <Sparkles size={11} />
           {offer.freeTierType}
@@ -201,8 +228,28 @@ export const ModelCard: React.FC<ModelCardProps> = ({
 
       {/* Title */}
       <div>
-        <h3 style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>
-          {family.name}
+        <h3 className="mp-model-card__heading">
+          {/*
+            The title is a button, and that is the whole point of it.
+
+            The card body is clickable for a mouse — the whole tile opens the drawer, because
+            that is the fastest thing to aim at on a grid. But a `<div onClick>` is not a
+            control: it cannot be focused, it is not announced, and a keyboard user could not
+            open the drawer at all. The data grid beside it already uses real `<button>` rows;
+            this one did not.
+
+            So the name is a button. It is the same action, and now it is reachable. The event
+            is stopped so the card's own handler does not run a second time for the same click.
+          */}
+          <button
+            ref={titleRef}
+            type="button"
+            className="mp-model-card__title"
+            onClick={openDetails}
+            aria-label={`View ${family.name} and compare its ${family.offers.length} providers`}
+          >
+            {family.name}
+          </button>
         </h3>
         {/* Category · size · OpenCode-ready. Kept to one line: `Hybrid Reasoning & Multimodal`
             plus `Proprietary` plus `OpenCode Ready` overflows a 400px card, and letting it wrap
@@ -243,124 +290,115 @@ export const ModelCard: React.FC<ModelCardProps> = ({
         </div>
       </div>
 
+      {/* Lifecycle notice. A retired row must not read as a live choice with a green dot; a
+          deprecated row is still callable but needs its retirement date in view; an unverified row
+          needs the reader to know why it is not in the ranking. */}
+      {(retired || deprecated || unverified) && (
+        <div className={`mp-callout ${retired ? 'mp-callout--err' : 'mp-callout--warn'}`} style={{ padding: 'var(--space-3)' }}>
+          <span className="mp-callout__icon"><ShieldAlert size={14} /></span>
+          <div>
+            <strong>
+              {retired ? 'Retired — do not build on this' : deprecated ? 'Deprecated' : 'Unverified'}
+            </strong>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', marginTop: 4 }}>
+              {offer.statusMessage ?? offer.lifecycleNote}
+            </div>
+            {successor && (
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', marginTop: 4 }}>
+                Replacement: <strong>{successor}</strong>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Recommendation strip — the always-present suggestion.
           It names the provider, its combined published price and its measured round trip, and it
           says which of those the pick actually rests on. When nothing is comparable the strip says
           so rather than promoting an arbitrary provider; when only one provider exists it says
-          that instead, because "recommended" is a claim about a choice. */}
-      <div className={`mp-reco ${hasChoice ? '' : 'mp-reco--plain'}`} title={recommendationBasis(family)}>
-        <div className="mp-reco__head">
-          <span className="mp-reco__crown">
-            {family.ranking.undecided ? <Info size={11} /> : hasChoice ? <Crown size={11} /> : <Network size={11} />}
-          </span>
-          <span className="mp-reco__label">
-            {family.ranking.undecided
-              ? 'No comparison possible'
-              : hasChoice
-                ? 'Recommended provider'
-                : 'Sole provider'}
-          </span>
-        </div>
-
-        <div className="mp-reco__body">
-          <a
-            href={provider?.website || officialSourceUrl}
-            target="_blank"
-            rel="noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="mp-reco__provider mp-reco__provider--link"
-            title={`Open ${servingProviderName(offer)}`}
-          >
-            {servingProviderName(offer)}
-            <ExternalLink size={10} />
-          </a>
-          {!family.ranking.undecided && (
-            <span className="mp-reco__price">{bestPrice ?? 'price not published'}</span>
-          )}
-        </div>
-
-        {/* The short basis is worth a line when it explains a real comparison. With one provider
-            there is nothing to explain — "only one provider offers this model" is self-evident
-            from the chip in the header — and 354 cards repeating it cost a line each for no
-            information. The full sentence travels as the strip's tooltip either way. */}
-        {(hasChoice || family.ranking.undecided) && (
-          <div className="mp-reco__basis">{recommendationBasisShort(family)}</div>
-        )}
-      </div>
-
-      {/* Status + sparkline for the recommended provider's gateway. */}
-      <div className="mp-model-card__status">
-        <div className="mp-model-card__status-head">
-          <span className={`mp-status-dot mp-status-dot--${statusKind}`} aria-hidden="true" />
-          <div
-            className={`mp-pill mp-pill--${statusKind === 'unknown' ? '' : statusKind === 'rate' ? 'rate-limited' : statusKind === 'live' ? 'operational' : statusKind}`}
-            title={
-              offer.metrics.statusVerified && offer.metrics.lastHttpCode !== null
-                ? `${offer.metrics.probed ? 'Gateway RTT' : 'Gateway latency'} · HTTP ${offer.metrics.lastHttpCode} verified`
-                : undefined
-            }
-          >
-            {offer.metrics.probed ? family.status.replace('_', ' ') : 'Not probed'}
+          that instead, because "recommended" is a claim about a choice. Retired rows skip it
+          entirely: there is no provider to recommend. */}
+      {!retired && (
+        <div className={`mp-reco ${hasChoice ? '' : 'mp-reco--plain'}`} title={recommendationBasis(family)}>
+          <div className="mp-reco__head">
+            <span className="mp-reco__crown">
+              {family.ranking.undecided ? <Info size={11} /> : hasChoice ? <Crown size={11} /> : <Network size={11} />}
+            </span>
+            <span className="mp-reco__label">
+              {!hasCurrentProvider
+                ? unverified ? 'Unverified listing' : 'No current provider'
+                : family.ranking.undecided
+                  ? 'No comparison possible'
+                  : hasChoice
+                    ? 'Recommended provider'
+                    : 'Sole provider'}
+            </span>
           </div>
-          <span className="mp-model-card__status-mono">
-            {/* The "Gateway RTT" / "Gateway latency" prefix stays here on purpose:
-                ModelCard.test.tsx and App.test.tsx both pin this substring, and
-                dropping it silently turns a measured fact into an unlabelled
-                number — the same provenance bug this app exists to prevent. */}
-            <span className="mp-model-card__status-label">
-              {offer.metrics.probed ? 'Gateway RTT' : 'Gateway latency'}
-            </span>
-            <MetricValue
-              metric={latencyOf(offer)}
-              unit="ms"
-              unavailableHint="No round trip measured — the last probe did not complete, so there is no latency to report"
-            />
-          </span>
-          <a
-            href={officialStatusUrl}
-            target="_blank"
-            rel="noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="mp-model-card__status-link"
-            title="View official live status feed"
-          >
-            Status <ExternalLink size={9} />
-          </a>
-        </div>
 
-        <div
-          className="mp-model-card__status-spark"
-          title={
-            sharedSeriesCount > 1
-              ? `${offer.providerName}'s gateway round-trip time. The telemetry sweep probes one endpoint per provider, so all ${sharedSeriesCount} catalogue listings probed under ${offer.providerName} share this exact series — it is not a per-model measurement. Every card shares one y-axis, so the line's height is comparable across the grid.`
-              : `${offer.providerName}'s gateway round-trip time, measured by this machine. Every card shares one y-axis, so the line's height is comparable across the grid.`
-          }
-        >
-          <LiveSparkline
-            data={rttValuesOf(offer)}
-            times={rttTimesOf(offer)}
-            status={family.status}
-            width={280}
-            height={30}
-            responsive
-            domainMax={domainMax}
-            label="Provider gateway round trip"
-            unit="ms"
-            emptyLabel="awaiting probe"
-          />
-          {/* The chip sits beside the chart it qualifies, which costs no extra row. It was a
-              full-width line of prose under the chart — ~20px per card, on every card, to
-              communicate one number. */}
-          {offer.metrics.probed && sharedSeriesCount > 1 && (
-            <span
-              className="mp-model-card__status-shared"
-              title={`This is ${offer.providerName}'s gateway series, not a measurement of ${family.shortName}. All ${sharedSeriesCount} catalogue listings probed under this provider share it, so their charts are identical by construction.`}
+          <div className="mp-reco__body">
+            <a
+              href={provider?.website || officialSourceUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="mp-reco__provider mp-reco__provider--link"
+              title={`Open ${servingProviderName(offer)}`}
             >
-              ×{sharedSeriesCount}
-            </span>
+              {servingProviderName(offer)}
+              <ExternalLink size={10} />
+            </a>
+            {hasCurrentProvider && !family.ranking.undecided && (
+              <span className="mp-reco__price">{bestPrice ?? 'price not published'}</span>
+            )}
+          </div>
+
+          {/* The provider header owns one gateway fact: is this provider's endpoint answering?
+              The round trip itself is provider-level telemetry and lives in the deck's gateway
+              strip, the filtered provider header and the model drawer — not here. Repeating the
+              same 37 ms on every Anthropic card was the reported "all models have the same
+              numbers" problem; labelling it more carefully would not have removed the repetition. */}
+          <div className="mp-model-card__status-head mp-reco__gateway">
+            <span className={`mp-status-dot mp-status-dot--${statusKind}`} aria-hidden="true" />
+            <div
+              className={`mp-pill mp-pill--${statusKind === 'unknown' ? '' : statusKind === 'rate' ? 'rate-limited' : statusKind === 'live' ? 'operational' : statusKind}`}
+              title={
+                offer.metrics.statusVerified && offer.metrics.lastHttpCode !== null
+                  ? `Provider gateway status · HTTP ${offer.metrics.lastHttpCode} verified`
+                  : undefined
+              }
+            >
+              {retired
+                ? 'Retired'
+                : deprecated
+                  ? 'Deprecated'
+                  : unverified
+                    ? 'Unverified'
+                    : offer.metrics.probed
+                      ? family.status.replace('_', ' ')
+                      : 'Not probed'}
+            </div>
+            <span className="mp-model-card__status-label">provider gateway</span>
+            <a
+              href={officialStatusUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="mp-model-card__status-link"
+              title="View official live status feed"
+            >
+              Status <ExternalLink size={9} />
+            </a>
+          </div>
+
+          {/* The short basis is worth a line when it explains a real comparison. With one provider
+              there is nothing to explain — "only one provider offers this model" is self-evident
+              from the chip in the header — and 354 cards repeating it cost a line each for no
+              information. The full sentence travels as the strip's tooltip either way. */}
+          {(hasChoice || family.ranking.undecided) && (
+            <div className="mp-reco__basis">{recommendationBasisShort(family)}</div>
           )}
         </div>
-      </div>
+      )}
 
       {/* Outage notice */}
       {family.status === 'down' && (
@@ -468,10 +506,10 @@ export const ModelCard: React.FC<ModelCardProps> = ({
         <button
           type="button"
           onClick={handlePing}
-          disabled={isProbing}
+          disabled={retired || isProbing}
           className="mp-btn mp-btn--sm mp-model-card__action"
           aria-label={`Probe ${family.name} on ${servingProviderName(offer)}`}
-          title={`Run live client network probe against ${servingProviderName(offer)}`}
+          title={retired ? 'This model is retired — probing the old endpoint would measure a route the publisher no longer promises' : `Run live client network probe against ${servingProviderName(offer)}`}
         >
           <Zap size={12} />
           {isProbing ? 'Pinging…' : 'Ping'}
@@ -492,9 +530,10 @@ export const ModelCard: React.FC<ModelCardProps> = ({
         <button
           type="button"
           onClick={handleCopy}
+          disabled={retired}
           className="mp-btn mp-btn--sm mp-model-card__action"
           aria-label={`Copy drop-in configuration for ${family.name} via ${servingProviderName(offer)}`}
-          title={`Copy drop-in configuration for the recommended provider`}
+          title={retired ? 'This model is retired — copying a config would produce a request that fails' : `Copy drop-in configuration for the recommended provider`}
         >
           {copied ? <Check size={12} /> : <Copy size={12} />}
           {copied ? 'Copied' : 'Config'}
@@ -502,7 +541,7 @@ export const ModelCard: React.FC<ModelCardProps> = ({
 
         <button
           type="button"
-          onClick={() => onInspect(family.key)}
+          onClick={openDetails}
           className="mp-btn mp-btn--primary mp-btn--sm mp-model-card__action"
           aria-label={`Inspect ${family.name} and compare its ${providerCount} providers`}
           title="Compare providers"

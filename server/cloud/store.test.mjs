@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { DatabaseSync } from 'node:sqlite';
+import { createHash } from 'node:crypto';
 
 import {
   AuthStore,
@@ -356,5 +357,242 @@ describe('synced state', () => {
     expect(() => store.putState(user.id, 'measurements', { blob: 'x'.repeat(600 * 1024) })).toThrow(
       /too much data/i
     );
+  });
+});
+
+describe('subscription plans', () => {
+  it('seeds free and pro plans on first boot', () => {
+    const { store } = makeStore(clock);
+    const plans = store.getSubscriptionPlans();
+    expect(plans.length).toBe(2);
+
+    const free = plans.find((p) => p.id === 'free');
+    expect(free).toBeDefined();
+    expect(free.price_monthly_inr).toBe(0);
+    expect(free.data_api_access).toBe(0);
+    expect(free.export_access).toBe(0);
+    expect(free.history_days).toBe(30);
+
+    const pro = plans.find((p) => p.id === 'pro');
+    expect(pro).toBeDefined();
+    expect(pro.price_monthly_inr).toBe(299);
+    expect(pro.data_api_access).toBe(1);
+    expect(pro.export_access).toBe(1);
+    expect(pro.history_days).toBe(365);
+  });
+
+  it('reprices a deployment still holding the old Pro price', () => {
+    // The seed only runs on an empty table, so an existing deployment kept whatever it was seeded
+    // with. The billing page reads this row, which is the point of storing the price — so a
+    // reprice has to reach the row, not just the seed.
+    const { db, store } = makeStore(clock);
+    db.prepare('UPDATE subscription_plans SET price_monthly_inr = 799, price_yearly_inr = 7990 WHERE id = ?').run('pro');
+
+    new AuthStore(db, { pepper: PEPPER, now: () => clock.now });
+
+    const pro = store.getSubscriptionPlans().find((p) => p.id === 'pro');
+    expect(pro.price_monthly_inr).toBe(299);
+    expect(pro.price_yearly_inr).toBe(2990);
+  });
+
+  it('stops selling a priority alert it never implemented', () => {
+    // The old description promised "priority email alerts"; there is one digest and it goes to
+    // everyone. The entitlement that does exist is the watchlist cap, so the sentence says that.
+    const { db, store } = makeStore(clock);
+    db.prepare(
+      "UPDATE subscription_plans SET description = 'Everything in Free, plus programmatic data access, CSV/JSON exports, one year of status history, and priority email alerts.' WHERE id = 'pro'"
+    ).run();
+
+    new AuthStore(db, { pepper: PEPPER, now: () => clock.now });
+
+    const pro = store.getSubscriptionPlans().find((p) => p.id === 'pro');
+    expect(pro.description).not.toMatch(/priority/i);
+    expect(pro.description).toContain('unlimited watched models');
+  });
+
+  it('leaves a price that was set deliberately alone', () => {
+    // ₹499 is not the value that was seeded, so it is somebody's decision, not a stale row.
+    const { db, store } = makeStore(clock);
+    db.prepare('UPDATE subscription_plans SET price_monthly_inr = 499, price_yearly_inr = 4990 WHERE id = ?').run('pro');
+
+    new AuthStore(db, { pepper: PEPPER, now: () => clock.now });
+
+    const pro = store.getSubscriptionPlans().find((p) => p.id === 'pro');
+    expect(pro.price_monthly_inr).toBe(499);
+  });
+
+  it('does not re-seed plans on a second boot', () => {    const { db, store } = makeStore(clock);
+    const first = store.getSubscriptionPlans().length;
+    // Simulate a second boot by constructing a new store over the same database.
+    const store2 = new AuthStore(db, { pepper: PEPPER, now: () => clock.now });
+    const second = store2.getSubscriptionPlans().length;
+    expect(second).toBe(first);
+  });
+});
+
+describe('user subscriptions', () => {
+  it('every user starts on the free plan', () => {
+    const { store } = makeStore(clock);
+    const user = store.createUser({ email: 'ada@example.com', password: 'correct horse' });
+    const sub = store.getUserSubscription(user.id);
+    expect(sub).not.toBeNull();
+    expect(sub.plan_id).toBe('free');
+    expect(sub.status).toBe('active');
+  });
+
+  it('upgrading moves a user to pro with entitlements', () => {
+    const { store } = makeStore(clock);
+    const user = store.createUser({ email: 'ada@example.com', password: 'correct horse' });
+
+    const now = clock.now;
+    const periodEnd = new Date(now + 30 * 24 * 60 * 60 * 1000).toISOString();
+    store.setUserSubscription({
+      userId: user.id,
+      planId: 'pro',
+      status: 'active',
+      periodStart: new Date(now).toISOString(),
+      periodEnd
+    });
+
+    const sub = store.getUserSubscription(user.id);
+    expect(sub.plan_id).toBe('pro');
+    expect(sub.status).toBe('active');
+
+    const plan = store.getUserPlan(user.id);
+    expect(plan.data_api_access).toBe(1);
+    expect(plan.export_access).toBe(1);
+    expect(plan.history_days).toBe(365);
+  });
+
+  it('cancel at period end sets the flag', () => {
+    const { store } = makeStore(clock);
+    const user = store.createUser({ email: 'ada@example.com', password: 'correct horse' });
+    store.setUserSubscription({
+      userId: user.id,
+      planId: 'pro',
+      status: 'active',
+      periodStart: new Date(clock.now).toISOString(),
+      periodEnd: new Date(clock.now + 30 * 24 * 60 * 60 * 1000).toISOString()
+    });
+
+    store.cancelSubscriptionAtPeriodEnd(user.id);
+    const sub = store.getUserSubscription(user.id);
+    expect(sub.cancel_at_period_end).toBe(1);
+  });
+});
+
+describe('api keys', () => {
+  it('creates a key and returns the plaintext exactly once', () => {
+    const { store } = makeStore(clock);
+    const user = store.createUser({ email: 'ada@example.com', password: 'correct horse' });
+
+    const created = store.createApiKey({ userId: user.id, name: 'My script' });
+    expect(created.key).toMatch(/^mp_[A-Za-z0-9_-]+$/);
+    expect(created.keyPrefix).toBe(created.key.slice(0, 8));
+    expect(created.name).toBe('My script');
+    expect(created.createdAt).toBeDefined();
+
+    // The hash is stored, not the plaintext.
+    const row = store.db.prepare('SELECT key_hash FROM api_keys WHERE id = ?').get(created.id);
+    expect(row.key_hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(row.key_hash).not.toBe(created.key);
+  });
+
+  it('lists keys without secrets', () => {
+    const { store } = makeStore(clock);
+    const user = store.createUser({ email: 'ada@example.com', password: 'correct horse' });
+    store.createApiKey({ userId: user.id, name: 'Key one' });
+    store.createApiKey({ userId: user.id, name: 'Key two' });
+
+    const keys = store.listApiKeys(user.id);
+    expect(keys).toHaveLength(2);
+    for (const key of keys) {
+      expect(key.key_hash).toBeUndefined();
+      expect(key.keyPrefix).toBeDefined();
+      expect(key.revoked_at).toBeNull();
+    }
+  });
+
+  it('revoking a key removes it from the list', () => {
+    const { store } = makeStore(clock);
+    const user = store.createUser({ email: 'ada@example.com', password: 'correct horse' });
+    const created = store.createApiKey({ userId: user.id, name: 'To revoke' });
+
+    const ok = store.revokeApiKey({ userId: user.id, keyId: created.id });
+    expect(ok).toBe(true);
+
+    const keys = store.listApiKeys(user.id);
+    expect(keys.find((k) => k.id === created.id)).toBeUndefined();
+  });
+
+  it('revoking another user’s key fails', () => {
+    const { store } = makeStore(clock);
+    const ada = store.createUser({ email: 'ada@example.com', password: 'correct horse' });
+    const bob = store.createUser({ email: 'bob@example.com', password: 'correct horse' });
+    const created = store.createApiKey({ userId: ada.id, name: 'Ada key' });
+
+    const ok = store.revokeApiKey({ userId: bob.id, keyId: created.id });
+    expect(ok).toBe(false);
+
+    const keys = store.listApiKeys(ada.id);
+    expect(keys.find((k) => k.id === created.id)).toBeDefined();
+  });
+});
+
+describe('api key resolution', () => {
+  it('resolves a valid key to its user', () => {
+    const { store } = makeStore(clock);
+    const user = store.createUser({ email: 'ada@example.com', password: 'correct horse' });
+    const { key } = store.createApiKey({ userId: user.id, name: 'Test' });
+
+    const keyHash = createHash('sha256').update(key).digest('hex');
+    const resolved = store.resolveApiKey(keyHash);
+    expect(resolved).not.toBeNull();
+    expect(resolved.userId).toBe(user.id);
+    expect(resolved.user.email).toBe('ada@example.com');
+  });
+
+  it('rejects a revoked key', () => {
+    const { store } = makeStore(clock);
+    const user = store.createUser({ email: 'ada@example.com', password: 'correct horse' });
+    const { key } = store.createApiKey({ userId: user.id, name: 'Revoked' });
+    store.revokeApiKey({ userId: user.id, keyId: store.db.prepare('SELECT id FROM api_keys').get().id });
+
+    const keyHash = createHash('sha256').update(key).digest('key_hash');
+    const resolved = store.resolveApiKey(keyHash);
+    expect(resolved).toBeNull();
+  });
+
+  it('rejects an unknown key', () => {
+    const { store } = makeStore(clock);
+    expect(store.resolveApiKey('not-a-real-hash')).toBeNull();
+  });
+});
+
+describe('feature gating', () => {
+  it('free users cannot access the data API', () => {
+    const { store } = makeStore(clock);
+    const user = store.createUser({ email: 'ada@example.com', password: 'correct horse' });
+    expect(store.canAccessDataApi(user.id)).toBe(false);
+    expect(store.canExportData(user.id)).toBe(false);
+    expect(store.getHistoryDays(user.id)).toBe(30);
+    expect(store.canUseProAlerts(user.id)).toBe(false);
+  });
+
+  it('pro users get data API, export, and 365-day history', () => {
+    const { store } = makeStore(clock);
+    const user = store.createUser({ email: 'ada@example.com', password: 'correct horse' });
+    store.setUserSubscription({
+      userId: user.id,
+      planId: 'pro',
+      status: 'active',
+      periodStart: new Date(clock.now).toISOString(),
+      periodEnd: new Date(clock.now + 30 * 24 * 60 * 60 * 1000).toISOString()
+    });
+
+    expect(store.canAccessDataApi(user.id)).toBe(true);
+    expect(store.canExportData(user.id)).toBe(true);
+    expect(store.getHistoryDays(user.id)).toBe(365);
+    expect(store.canUseProAlerts(user.id)).toBe(true);
   });
 });

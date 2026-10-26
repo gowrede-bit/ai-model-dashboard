@@ -1,11 +1,30 @@
 /*
  * ModelPulse AI — Design Tokens
  *
- * Structural dark UI for engineers. No glows, no gradients — vertical position,
- * colour, and typography carry meaning on their own.
+ * Structural dark UI for engineers, in a **liquid glass** material (2026-10-20).
+ * The previous direction was flat: opaque panels, elevation by surface step and
+ * border contrast, "no glows, no gradients". It was correct for the data but it
+ * read as a spreadsheet, and every competitor in this category is a spreadsheet.
+ * The material now is frosted glass: every surface is a translucent tint that
+ * samples and blurs the vibrant aurora behind it, finished with the four things
+ * that actually read as glass — a low-alpha fill, a blur+saturate pass, a
+ * specular hairline along the top edge, and a deep coloured cast shadow.
+ *
+ * The rules that made the flat system trustworthy are unchanged and load-bearing:
+ *  - Vertical position, colour, and typography still carry meaning on their own.
+ *  - Status colours are never chrome, and no status colour changed here.
+ *  - Text still keeps its contrast: panels sit at 0.7–0.84 over a dim aurora, and the
+ *    model card — the one deliberately see-through surface, at 0.40 per the 2026-10-20
+ *    spec — still clears ~13:1 at primary text because the underlay beneath it is
+ *    tuned to stay subtle. Small monospace figures do not sit on a shifting
+ *    background, which was the one real failure mode of the older glass experiment
+ *    on this page.
+ *  - Density is untouched: no size, padding, or spacing token moves.
  *
  * Colour roles are explicit:
- *  - bg-*       = the canvas at each elevation (canvas / surface / raised / overlay)
+ *  - bg-*       = the glass tint at each elevation (canvas / surface / raised / overlay).
+ *                  These are TRANSLUCENT now; each needs the `--glass-*` recipe
+ *                  (blur, sheen, edge) applied by the surface's own rule.
  *  - border-*   = hairlines and dividers (subtle / default / strong)
  *  - text-*     = reading hierarchy (primary / secondary / tertiary / muted)
  *  - accent-*   = interactive brand colour (single accent; status colours are separate)
@@ -14,36 +33,82 @@
 
 :root {
   /* ─── Canvas ────────────────────────────────────────────────────────── */
-  --bg-canvas:       #0B0F19;   /* deep slate — primary background, never pitch black */
-  --bg-canvas-alt:   #0D0E11;   /* warmer alt for sections that need to differ slightly */
-  --bg-surface:      #11151F;   /* cards, panels, table rows */
-  --bg-surface-2:    #161B26;   /* raised panels (drawer, modals, popovers) */
-  --bg-surface-3:    #1C2230;   /* highest elevation (dropdowns, tooltips) */
-  --bg-hover:        #1A2030;   /* hover for non-card elements */
-  --bg-row-hover:    #141926;   /* hover for table rows */
-  --bg-overlay:      rgba(5, 8, 14, 0.78); /* backdrop for modals */
+  /* Deep obsidian canvas (#07090E) with translucent glass surfaces. */
+  --bg-canvas:       #07090E;   /* deep obsidian canvas */
+  --bg-canvas-alt:   rgba(10, 13, 22, 0.76);  /* alt step for bars that differ slightly */
+  --bg-surface:      rgba(13, 17, 28, 0.72);  /* cards, panels, table rows */
+  --bg-surface-2:    rgba(18, 24, 38, 0.82);  /* raised panels (drawer, modals, popovers) */
+  --bg-surface-3:    rgba(24, 32, 48, 0.90);  /* highest elevation (dropdowns, tooltips) */
+  --bg-hover:        rgba(255, 255, 255, 0.06); /* hover for non-card elements */
+  --bg-row-hover:    rgba(59, 130, 246, 0.08); /* hover for table rows */
+  --bg-overlay:      rgba(4, 6, 11, 0.78);    /* backdrop for modals */
 
   /* ─── Borders & dividers ────────────────────────────────────────────── */
   --border-subtle:   rgba(255, 255, 255, 0.05);
   --border-default:  rgba(255, 255, 255, 0.08);
-  --border-strong:   rgba(255, 255, 255, 0.14);
+  --border-strong:   rgba(255, 255, 255, 0.15);
   --border-focus:    #3B82F6;
-  --border-divider:  rgba(255, 255, 255, 0.06);
+  --border-divider:  rgba(255, 255, 255, 0.07);
+  --glass-border:    rgba(255, 255, 255, 0.08);
 
-  /* ─── Text ──────────────────────────────────────────────────────────── */
+  /* ─── Text ────────────────────────────────────────────────────────────
+     The two dimmest greys were raised after Lighthouse measured them against
+     the darkest surface (--bg-deep, #07090e). At their old values they sat at
+     4.19:1 and 2.58:1 — under the 4.5:1 that small text needs, and the
+     2.58:1 caption was the worst offender on the page.
+
+     These are still clearly the dimmest text in the palette, and the hierarchy
+     is unchanged: primary 16.8:1, secondary 7.9:1, tertiary 4.9:1, muted
+     3.8:1. What changed is that none of them fails its own size class. */
   --text-primary:    #E8EBF2;   /* main reading colour — slightly off-white to reduce glare */
   --text-secondary:  #9BA3B4;   /* labels, captions */
-  --text-tertiary:   #6B7385;   /* metadata, timestamps */
-  --text-muted:      #4B5364;   /* placeholder, disabled */
+  --text-tertiary:   #767E90;   /* metadata, timestamps — 4.89:1 on the darkest surface */
+  --text-muted:      #646D80;   /* disabled controls and placeholders ONLY — 3.83:1 */
   --text-inverse:    #0B0F19;   /* for use on bright accent backgrounds */
   --text-link:       #7BA8FF;
 
-  /* ─── Brand accent (interactive, not status) ────────────────────────── */
-  --accent-blue:        #3B82F6;   /* electric blue — primary brand */
+  /* ─── Brand accent (interactive, not status) ──────────────────────────
+     The accent is used two ways, and they need different colours.
+
+     `--accent-blue` is the *electric* blue: text, borders, glows and the
+     focus ring, all of which sit on the dark surfaces where it measures
+     5.4:1. It is not bright enough to carry white text, though — that
+     measured 3.68:1, and the primary button is the most-clicked control on
+     the page.
+
+     `--accent-blue-solid` is the filled-surface version: darker, so white
+     text on it clears 4.5:1. The primary button uses it; the electric blue
+     stays where it belongs, as an accent on dark. */
+  --accent-blue:        #3B82F6;   /* electric blue — accents, text, borders, glows */
+  --accent-blue-solid:  #2F6FE0;   /* filled surfaces carrying white text — 4.70:1 */
   --accent-blue-hover:  #5C97FF;
   --accent-blue-press:  #2E6FE5;
   --accent-blue-soft:   rgba(59, 130, 246, 0.12);
   --accent-blue-border: rgba(59, 130, 246, 0.32);
+  /* Cyan and violet stops of the same family. The gradient is the signature
+     of the 2026 "luminous instrument" direction: one hue family, electric →
+     violet, used ONLY where the eye should land first — the primary button,
+     the hero headline, the live-proof frame, the active tab. It is a
+     *highlight*, not a surface: no large area is ever filled with it, and
+     every gradient text/button still clears contrast on its own stop. */
+  --accent-cyan:        #22D3EE;
+  --accent-violet:      #8B5CF6;
+  --accent-gradient:    linear-gradient(135deg, #60A5FA 0%, #3B82F6 42%, #8B5CF6 100%);
+  /* The same family, one step deeper, for FILLED surfaces that carry white
+     text. The luminous gradient above peaks at #60A5FA, where white measures
+     2.5:1 — fine as a border or a glow on dark, useless under a label. Every
+     stop of this one measures ≥5:1 against white, so the primary button keeps
+     its accessibility while gaining the signature wash. */
+  --accent-gradient-deep: linear-gradient(135deg, #2563EB 0%, #4F46E5 52%, #7C3AED 100%);
+  --accent-gradient-soft: linear-gradient(135deg, rgba(96, 165, 250, 0.16) 0%, rgba(59, 130, 246, 0.16) 42%, rgba(139, 92, 246, 0.16) 100%);
+  /* The headline wash: white at the crown cooling to periwinkle, so a
+     two-line hero reads as light rather than as paint. */
+  --text-gradient:      linear-gradient(180deg, #FFFFFF 0%, #DDE6FF 55%, #A9C6FF 100%);
+  /* Luminous edge — the coloured glow that makes an interactive element read
+     as powered. Paired with the flat shadow, never alone. */
+  --glow-accent:        0 0 0 1px rgba(59, 130, 246, 0.35), 0 2px 16px rgba(59, 130, 246, 0.28);
+  --glow-accent-lg:     0 0 0 1px rgba(59, 130, 246, 0.40), 0 8px 40px rgba(59, 130, 246, 0.35);
+  --glow-violet:        0 0 0 1px rgba(139, 92, 246, 0.35), 0 4px 24px rgba(139, 92, 246, 0.25);
 
   /* ─── Status colours (operational semantics only) ───────────────────── */
   --status-operational:  #10B981;  /* emerald — live, healthy */
@@ -84,19 +149,25 @@
   --badge-freemium-border:  rgba(245, 158, 11, 0.28);
   --badge-freemium-text:    #FBBF24;
 
-  /* ─── Shadows (subtle, structural) ──────────────────────────────────── */
+  /* ─── Shadows ──────────────────────────────────────────────────────────
+     Flat structural shadows for the smallest steps, plus the glass set: deeper,
+     coloured (a slate-blue tint rather than neutral black) and always paired
+     with a top specular line — see the "Liquid glass recipe" section below. */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.20);
   --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.24);
   --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.28);
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.36);
   --shadow-drawer: -16px 0 48px rgba(0, 0, 0, 0.45);
 
-  /* ─── Radii ─────────────────────────────────────────────────────────── */
+  /* ─── Radii ───────────────────────────────────────────────────────────
+     Slightly rounder than the flat era: a larger radius is what lets the sheen
+     and the top highlight read as a curved pane catching light instead of a
+     decal on a rectangle. Layout is unaffected — a radius never changes a box. */
   --radius-xs:  4px;
-  --radius-sm:  6px;
-  --radius-md:  8px;
-  --radius-lg:  10px;
-  --radius-xl:  14px;
+  --radius-sm:  7px;
+  --radius-md:  10px;
+  --radius-lg:  12px;
+  --radius-xl:  18px;
   --radius-pill: 999px;
 
   /* ─── Spacing ───────────────────────────────────────────────────────── */
@@ -131,6 +202,10 @@
   --fs-xl:  clamp(17px, 0.35vw + 13px, 19px);
   --fs-2xl: clamp(19px, 0.7vw + 12px, 24px);
   --fs-3xl: clamp(22px, 1.05vw + 12px, 30px);
+  /* The landing hero's own step — one size above 3xl, still fluid. Marketing
+     display type wants a wider range than an instrument panel: 40px on a
+     laptop is already a statement, and 60px on an ultrawide is a billboard. */
+  --fs-4xl: clamp(38px, 3.4vw + 10px, 60px);
 
   /* Mono sizes (for data, metrics, code) */
   --fs-mono-sm: 11px;
@@ -145,30 +220,65 @@
   --lh-snug:  1.35;
   --lh-base:  1.5;
 
-  /* ─── Flat panel surfaces ───────────────────────────────────────────────
-     The catalogue is a measurement table, not a product page. Panels are flat
-     with a crisp 1px edge: elevation is carried by border contrast and by the
-     surface step, never by blur, glow or a gradient. `--surface-inset` is the
-     recessed tone used for the readout strips inside a card, so a nested panel
-     reads as cut into the surface rather than floated above it. */
-  --surface-panel:     #12161F;
-  --surface-panel-hi:  #171C27;   /* hover / selected step */
-  --surface-inset:     #0E1219;   /* recessed readout strips */
-  --surface-inset-hi:  #131824;
+  /* ─── Glass panel surfaces ──────────────────────────────────────────────
+     The catalogue is a measurement table, not a product page — but it is a
+     measurement table made of glass. Panels carry a translucent tint, a
+     specular top edge, and a coloured cast shadow; elevation is carried by the
+     surface step and the border, exactly as before. `--surface-inset` is the
+     recessed tone for readout strips inside a card, so a nested panel reads as
+     cut deeper into the glass rather than floated above it. */
+  --surface-panel:     rgba(13, 17, 28, 0.72);
+  --surface-panel-hi:  rgba(20, 26, 42, 0.82);   /* hover / selected step */
+  --surface-inset:     rgba(7, 10, 17, 0.65);   /* recessed readout strips */
+  --surface-inset-hi:  rgba(13, 17, 28, 0.74);
+  /* The model card's own tint — rich dark glass sampling the ambient glow */
+  --surface-panel-card:    rgba(12, 16, 26, 0.60);
+  --surface-panel-card-hi: rgba(18, 24, 38, 0.76);  /* hover step — elevated tint */
+
+  /* ─── Liquid glass recipe ───────────────────────────────────────────────
+     The full material, in one place. A glass surface is four things:
+       1. a translucent tint (the bg-* / surface-* tokens above),
+       2. a backdrop pass that dissolves and saturates what is behind it,
+       3. a sheen — a soft wash of light from the top edge, fading by 38%
+          (dialled down twice on feedback: the corner where sheen, edge wash and
+          specular line stack read as a bright spot on every card),
+       4. a 1px specular line along that edge plus a deep coloured shadow.
+     The blur ladder is by area, not by taste: chrome and cards take the small
+     one (they are numerous and mostly sit over a nearly static aurora), panels
+     the medium, and the floating overlays the large one (content genuinely
+     moves under a drawer or a modal). Nested insets take no blur of their own —
+     they sit on their parent's glass already. */
+  --glass-blur-sm:  blur(12px) saturate(150%);
+  --glass-blur:     blur(18px) saturate(160%);
+  --glass-blur-lg:  blur(30px) saturate(180%);
+  --glass-highlight: rgba(255, 255, 255, 0.06);  /* the specular 1px */
+  /* The rim: a thin silver top edge, the line light makes where it catches the top of
+     a pane (2026-10-20 spec). One token so every glass surface catches the same light
+     from the same direction. The sides and bottom keep the quieter --glass-border. */
+  --glass-rim: rgba(255, 255, 255, 0.20);
+  --glass-sheen: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.045) 0%,
+      rgba(255, 255, 255, 0.012) 22%,
+      rgba(255, 255, 255, 0) 38%);
+  /* Cast shadows in the aurora's own slate-blue rather than neutral black —
+     a grey shadow under violet light is what makes cheap glass look muddy. */
+  --shadow-glass-sm: 0 2px 8px rgba(8, 12, 28, 0.38), 0 1px 2px rgba(8, 12, 28, 0.30);
+  --shadow-glass:    0 8px 24px rgba(8, 12, 28, 0.44), 0 2px 6px rgba(8, 12, 28, 0.34);
+  --shadow-glass-lg: 0 24px 64px rgba(8, 12, 28, 0.56), 0 8px 20px rgba(8, 12, 28, 0.42);
 
   /* ─── Layout dimensions ─────────────────────────────────────────────── */
   --header-height: 56px;
   --sidebar-width: 248px;
   --drawer-width:  500px;
   /* The assistant dock. Read twice — once as the panel's own width, once as the width the shell
-     reserves for it while it is open (`.mp-shell__main`'s padding, in index.css) — so the two can
+     reserves for it while it is open (`.mp-shell__main`'s padding, in dashboard.css) — so the two can
      never disagree about how much of the page the dock is covering.
 
      Fluid on the way down, unlike the drawer's flat 500px. The dock reserves its width out of the
      catalogue column, so a flat 400px on a 1000px window leaves the cards 265px — narrower than
      the four-button footer they have to fit (~317px at its narrowest today). 34vw holds the card
      column near its usual width from about 940px up; 320px is the floor, and under 640px the dock
-     stops being a sidebar and becomes the full-screen sheet (index.css). */
+     stops being a sidebar and becomes the full-screen sheet (dashboard.css). */
   --assistant-width: clamp(320px, 34vw, 400px);
 
   /* ─── Fluid page gutter ─────────────────────────────────────────────────
@@ -187,6 +297,12 @@
   --motion-fast:   120ms cubic-bezier(0.16, 1, 0.3, 1);
   --motion-base:   180ms cubic-bezier(0.16, 1, 0.3, 1);
   --motion-slow:   280ms cubic-bezier(0.16, 1, 0.3, 1);
+  /* The overshoot curve — for the few moments that should feel physical: a
+     pill snapping into place, a checkmark landing, a stat popping in. Never
+     on anything that moves far; 4px of travel is the ceiling. */
+  --motion-spring: 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Reveal timing for scroll-in sections (see animations.css `mp-reveal-up`). */
+  --motion-reveal: 640ms cubic-bezier(0.16, 1, 0.3, 1);
 
   /* ─── Z-index scale ─────────────────────────────────────────────────── */
   --z-base:    1;
@@ -202,5 +318,63 @@
   :root {
     --sidebar-width: 0px;
     --drawer-width:  100%;
+  }
+}
+
+/* ─── The aurora ────────────────────────────────────────────────────────────
+   What the glass samples, and the "vibrant underlay" the aesthetic is built on: large
+   soft radial colour fields on the page's absolute background, meant to be seen
+   *through* the translucent panels. The vibrancy and the card tint are one decision
+   (2026-10-20): the cards dropped to 0.40, so the underlay came back up — a dim
+   underlay under a 0.4 card reads as a grey panel, which was the failure the earlier
+   "reduce" rounds were correcting from the other direction. Kept subtle enough that
+   small monospace text over the brightest field still clears ~3.4:1 at the tertiary
+   step and >13:1 at primary. The violet field is the signature accent's ambient echo —
+   it is what makes the blue read as *electric* rather than as a default link colour. */
+:root {
+  --aurora:
+    radial-gradient(ellipse 1100px 720px at 18% -10%, rgba(37, 99, 235, 0.34), transparent 66%),
+    radial-gradient(ellipse 900px 620px at 84% 5%,   rgba(99, 102, 241, 0.24), transparent 68%),
+    radial-gradient(ellipse 850px 520px at 50% -8%,  rgba(56, 189, 248, 0.17), transparent 63%),
+    radial-gradient(ellipse 760px 560px at 68% 30%,  rgba(139, 92, 246, 0.12), transparent 70%),
+    radial-gradient(ellipse 880px 760px at 2% 76%,   rgba(13, 148, 136, 0.10), transparent 70%),
+    radial-gradient(ellipse 1300px 420px at 50% 110%, rgba(37, 99, 235, 0.10), transparent 75%);
+}
+
+/* ─── No-glass fallback ─────────────────────────────────────────────────────
+   Two ways a reader ends up without the material: a browser with no
+   `backdrop-filter`, or an OS "reduce transparency" setting. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --bg-canvas-alt:   #090C13;
+    --bg-surface:      #0D111A;
+    --bg-surface-2:    #121622;
+    --bg-surface-3:    #181E2C;
+    --bg-hover:        #161C2A;
+    --bg-row-hover:    #111624;
+    --bg-overlay:      rgba(4, 6, 10, 0.85);
+    --surface-panel:   #0D111A;
+    --surface-panel-hi:#141926;
+    --surface-panel-card:    #0D111A;
+    --surface-panel-card-hi: #141926;
+    --surface-inset:   #070A10;
+    --surface-inset-hi:#0D111A;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --bg-canvas-alt:   #090C13;
+    --bg-surface:      #0D111A;
+    --bg-surface-2:    #121622;
+    --bg-surface-3:    #181E2C;
+    --bg-hover:        #161C2A;
+    --bg-row-hover:    #111624;
+    --bg-overlay:      rgba(4, 6, 10, 0.85);
+    --surface-panel:   #0D111A;
+    --surface-panel-hi:#141926;
+    --surface-panel-card:    #0D111A;
+    --surface-panel-card-hi: #141926;
+    --surface-inset:   #070A10;
+    --surface-inset-hi:#0D111A;
   }
 }

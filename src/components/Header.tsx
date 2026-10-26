@@ -1,19 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  Layers,
-  Flame,
-  Radio,
-  Calculator,
-  History,
-  RefreshCw,
-  Search,
-  Key,
-  Gauge,
-  Sparkles,
-  X
-} from 'lucide-react';
+import { RefreshCw, Search, Key, Gauge, Sparkles, X } from 'lucide-react';
 import type { AIModel, ProviderId } from '../types/model';
 import { BrandMark } from './BrandMark';
+import { TabGlyph } from './TabGlyph';
 import { AccountMenu } from './AccountMenu';
 import type { AccountMenuProps } from './AccountMenu';
 import { servingProviderId } from '../services/apiProber';
@@ -62,6 +51,8 @@ interface HeaderProps {
    * "every 20s" that the app was not actually achieving.
    */
   sweepCadenceMs: number | null;
+  /** Whether registry discovery has settled, so the gateway total is final. */
+  catalogueReady: boolean;
   /**
    * The account control's whole state, passed as one object.
    *
@@ -96,6 +87,7 @@ export const Header: React.FC<HeaderProps> = ({
   keys: configuredKeys,
   localService,
   sweepCadenceMs,
+  catalogueReady,
   account
 }) => {
   const [timeUtc, setTimeUtc] = useState<string>('');
@@ -134,9 +126,15 @@ export const Header: React.FC<HeaderProps> = ({
   // Outage count — surfaces in the Fallbacks segment as a badge.
   const downModels = models.filter((m) => m.status === 'down' || m.status === 'degraded').length;
 
-  // Every provider gateway is swept, one at a time, so report the real count rather than a
-  // hard-coded number that drifts away from the data.
-  const probedProviderCount = new Set(models.map((m) => m.providerId)).size;
+  // Every provider gateway is swept, one at a time. "Answered" means this sweep has a completed
+  // round trip for that gateway — not merely that the catalogue lists it, and not "operational",
+  // which is a separate claim the status feed owns.
+  const gatewayCount = new Set(models.map(servingProviderId)).size;
+  const answeredGatewayCount = new Set(
+    models
+      .filter((model) => model.metrics.probed && model.metrics.latencyMs !== null)
+      .map(servingProviderId)
+  ).size;
 
   // The cadence actually achieved, once a sweep has completed. Shown to one decimal because the
   // whole reason to measure it is that it is not a round number — the sweep is the sum of ~18
@@ -201,17 +199,20 @@ export const Header: React.FC<HeaderProps> = ({
    * past a 1280px viewport. A tab bar is a row of nouns, not a row of descriptions.
    */
   const tabs: Array<{ key: TabKey; label: string; full: string; icon: React.ReactNode; badge?: number }> = [
-    { key: 'catalog',    label: 'Catalog',    full: 'Model Catalog',           icon: <Layers size={14} /> },
-    { key: 'fallbacks',  label: 'Fallbacks',  full: 'Fallback Router',         icon: <Flame size={14} />, badge: downModels },
-    { key: 'playground', label: 'Playground', full: 'Multi-Model Playground',  icon: <Radio size={14} /> },
-    { key: 'quota',      label: 'Quota',      full: 'Free Quota calculator',   icon: <Calculator size={14} /> },
-    { key: 'changelog',  label: 'Changelog',  full: 'Catalogue changelog',     icon: <History size={14} /> }
+    { key: 'catalog',    label: 'Catalog',    full: 'Model Catalog',           icon: <TabGlyph name="catalog" size={14} /> },
+    { key: 'fallbacks',  label: 'Fallbacks',  full: 'Fallback Router',         icon: <TabGlyph name="fallbacks" size={14} />, badge: downModels },
+    { key: 'playground', label: 'Playground', full: 'Multi-Model Playground',  icon: <TabGlyph name="playground" size={14} /> },
+    { key: 'quota',      label: 'Quota',      full: 'Free Quota calculator',   icon: <TabGlyph name="quota" size={14} /> },
+    { key: 'compare',    label: 'Compare',    full: 'Side-by-side model comparison', icon: <TabGlyph name="compare" size={14} /> },
+    { key: 'watchlist',  label: 'Watchlist',  full: 'Models you are following',      icon: <TabGlyph name="watchlist" size={14} /> },
+    { key: 'fastest',    label: 'Fastest',    full: 'Fastest models, ranked by measured output speed', icon: <TabGlyph name="fastest" size={14} /> },
+    { key: 'changelog',  label: 'Changelog',  full: 'Catalogue changelog',     icon: <TabGlyph name="changelog" size={14} /> }
   ];
 
   return (
     <header className={`mp-header${searchOpen ? ' mp-header--searching' : ''}`}>
       {/* Brand mark */}
-      <a href="#main-content" className="mp-header__brand" aria-label="ModelPulse AI home">
+      <a href="/" className="mp-header__brand" aria-label="ModelPulse AI home">
         {/* The class is load-bearing beyond styling: the boot screen measures this element to fly
             the splash's mark into it. See BootScreen. */}
         <BrandMark size={30} className="mp-header__brand-mark" />
@@ -223,7 +224,24 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="mp-header__divider" aria-hidden="true" />
 
       {/* Segment control (tabs) */}
-      <nav className="mp-segments" aria-label="Sections">
+      <nav
+        className="mp-segments"
+        aria-label="Sections"
+        style={
+          {
+            '--tab-index': Math.max(0, tabs.findIndex((t) => t.key === activeTab)),
+            // The bar's layout divides by this. Published from here so the phone bar and its
+            // travelling pill cannot silently drift from the number of tabs again — a tab added
+            // to `tabs` above is reachable by URL the moment it compiles, and the bar must
+            // divide by the real count, not by the five it was drawn for.
+            '--tab-count': tabs.length
+          } as React.CSSProperties
+        }
+      >
+        {/* The selection pill. It is one element that slides between tabs rather than a
+            background on each tab, because a background cannot travel — Apple's bar moves the
+            highlight, it does not swap it. Hidden on the desktop segments, which stay flat. */}
+        <span className="mp-segments__indicator" aria-hidden="true" />
         {tabs.map((tab) => (
           <button
             key={tab.key}
@@ -259,11 +277,14 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="mp-search">
         <div className="mp-search__field">
           <Search size={14} className="mp-search__icon" aria-hidden="true" />
+          {/* Short enough to survive the field's 120px floor without ellipsising —
+              "Search models, providers…" clipped to "Search models, prov…" at every
+              desktop width the bar gives it. */}
           <input
             ref={searchInputRef}
             type="search"
             className="mp-search__input"
-            placeholder="Search models, providers…"
+            placeholder="Search models…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -301,22 +322,46 @@ export const Header: React.FC<HeaderProps> = ({
         className={`mp-live${isStreaming ? '' : ' mp-live--paused'}`}
         onClick={onToggleStreaming}
         title={
-          isStreaming
-            ? `All ${probedProviderCount} provider gateways are probed one at a time${
-                sweepCadenceLabel ? `, about every ${sweepCadenceLabel}` : ''
-              }`
-            : 'Live probing is paused'
+          !catalogueReady
+            ? 'Loading the live catalogue before probing provider gateways'
+            : isStreaming
+              ? `${answeredGatewayCount} of ${gatewayCount} provider gateways have answered this sweep. All are probed one at a time${
+                  sweepCadenceLabel ? `, about every ${sweepCadenceLabel}` : ''
+                }`
+              : 'Live probing is paused'
         }
         aria-pressed={isStreaming}
-        aria-label={isStreaming ? 'Live probing is on — click to pause' : 'Live probing is paused — click to resume'}
+        aria-label={
+          !catalogueReady
+            ? 'Catalogue syncing'
+            : isStreaming
+              ? `${answeredGatewayCount} of ${gatewayCount} gateways answered — live probing is on, click to pause`
+              : 'Live probing is paused — click to resume'
+        }
       >
         <span
-          className={`mp-status-dot mp-status-dot--pulse ${isStreaming ? 'mp-status-dot--live' : 'mp-status-dot--unknown'}`}
+          className={`mp-status-dot mp-status-dot--pulse ${
+            catalogueReady && isStreaming ? 'mp-status-dot--live' : 'mp-status-dot--unknown'
+          }`}
           aria-hidden="true"
         />
-        {/* Wrapped so a 280px screen can drop the word and keep the dot — see the ≤340px
-            rule. A bare text node cannot be hidden. */}
-        <span className="mp-live__label">{isStreaming ? 'LIVE' : 'PAUSED'}</span>
+        <span className="mp-live__label">
+          {!catalogueReady ? (
+            <>
+              <span className="mp-live__full">Syncing catalogue</span>
+              <span className="mp-live__short">SYNC</span>
+            </>
+          ) : isStreaming ? (
+            <>
+              <span className="mp-live__full">
+                {answeredGatewayCount}/{gatewayCount}
+              </span>
+              <span className="mp-live__short">LIVE</span>
+            </>
+          ) : (
+            'PAUSED'
+          )}
+        </span>
       </button>
       {/* Right-side actions */}
       <div className="mp-actions">
@@ -405,13 +450,13 @@ export const Header: React.FC<HeaderProps> = ({
             where one control is styled differently reads as an accident, not an invitation. */}
         <button
           type="button"
-          className="mp-btn mp-btn--sm"
+          className="mp-btn mp-btn--sm mp-btn--ask"
           onClick={onOpenAssistant}
           aria-label="Ask the catalogue"
           title="Ask the catalogue — it can see what you're viewing, search the web, and open the model it recommends"
         >
           <Sparkles size={13} />
-          <span>Ask</span>
+          <span>Ask AI</span>
         </button>
 
         {/* API keys manager */}
@@ -422,7 +467,7 @@ export const Header: React.FC<HeaderProps> = ({
           aria-label="API keys and configuration"
         >
           <Key size={13} />
-          <span>API Keys</span>
+          <span>API Vault</span>
         </button>
 
         {/* Account — last, because it is the least frequent action in the bar and the only one

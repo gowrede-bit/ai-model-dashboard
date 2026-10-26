@@ -1,8 +1,14 @@
 import { describe, it, expect } from 'vitest';
 
-import { canonicalModelKey, groupModelsIntoFamilies, normaliseModelKey } from './modelIdentity';
+import {
+  canonicalModelKey,
+  groupModelsIntoFamilies,
+  normaliseModelKey,
+  recommendedOffer
+} from './modelIdentity';
 import { MODELS_DATA } from '../data/modelsData';
-import { makeModel, makeRegistryModel } from '../test/makeModel';
+import { isRecommendable } from './modelLifecycle';
+import { makeFamily, makeModel, makeRegistryModel } from '../test/makeModel';
 
 /**
  * Grouping is a claim about identity, so these tests are mostly about what must **not** merge.
@@ -146,8 +152,60 @@ describe('groupModelsIntoFamilies — against the real catalogue', () => {
   });
 
   it('lists offers best-first so the card and the table agree', () => {
+    // The invariant only exists when there is something to recommend. A family whose every
+    // offer is retired or deprecated has no recommendation, and the card must say so rather
+    // than dress the cheapest dead listing as the pick.
+    for (const family of groupModelsIntoFamilies(MODELS_DATA)) {
+      if (!family.ranking.recommended) {
+        expect(family.offers.every((offer) => !isRecommendable(offer))).toBe(true);
+        continue;
+      }
+      expect(family.offers[0].id).toBe(family.ranking.recommended.id);
+    }
+  });
+
+  it('recommends nothing for a family with no live offer', () => {
+    // Llama 3.3 70B is the worked example: Groq ended its free and developer tiers in
+    // August, Together removes it from serverless on 2026-10-22, and NVIDIA never hosted it.
+    // Every offer is therefore historical, and the family must report no recommendation.
     const family = familyOf('llama-3.3-70b-nim');
-    expect(family.offers[0].id).toBe(family.ranking.recommended?.id);
+    expect(family.ranking.recommended).toBeNull();
+    expect(family.offers.every((offer) => !isRecommendable(offer))).toBe(true);
+  });
+});
+
+describe('recommendedOffer', () => {
+  it('prefers a live offer over a cheaper retired listing', () => {
+    const family = makeFamily(
+      makeModel({
+        id: 'retired-cheap',
+        familyId: 'same-model',
+        lifecycle: 'retired',
+        status: 'deprecated',
+        pricing: {
+          freeTier: true,
+          freeTierDescription: 'Retired',
+          inputPerMillion: 0,
+          outputPerMillion: 0,
+          priceSource: 'publisher'
+        }
+      }),
+      makeModel({
+        id: 'active-paid',
+        familyId: 'same-model',
+        lifecycle: 'active',
+        pricing: {
+          freeTier: false,
+          freeTierDescription: 'Paid',
+          inputPerMillion: 2,
+          outputPerMillion: 4,
+          priceSource: 'publisher'
+        }
+      })
+    );
+
+    expect(family.offers.map((offer) => offer.id)).toEqual(['active-paid', 'retired-cheap']);
+    expect(recommendedOffer(family).id).toBe('active-paid');
   });
 });
 

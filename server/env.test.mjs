@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { loadDotEnv } from './env.mjs';
+import { envFileDiffers, loadDotEnv } from './env.mjs';
 
 /**
  * The `.env` reader, pinned on the line that mattered.
@@ -70,5 +70,40 @@ describe('loadDotEnv', () => {
     process.env.MP_ENV_SHELL_WINS = 'from-the-shell';
     loadDotEnv(envFile('MP_ENV_SHELL_WINS=from-the-file\n'));
     expect(process.env.MP_ENV_SHELL_WINS).toBe('from-the-shell');
+  });
+});
+
+describe('envFileDiffers', () => {
+  it('says nothing changed when the file matches the process', () => {
+    process.env.MP_ENV_PLAIN = 'value';
+    expect(envFileDiffers(envFile('MP_ENV_PLAIN=value\n'), ['MP_ENV_PLAIN'])).toBe(false);
+  });
+
+  it('notices a value that was edited but never loaded', () => {
+    // The exact trap: a server keeps what it read at boot, so a freshly pasted credential is
+    // invisible until a restart. Reporting "wrong key" here sends someone to the provider's
+    // dashboard when the answer is "restart the process".
+    process.env.MP_ENV_PLAIN = 'the-old-one';
+    expect(envFileDiffers(envFile('MP_ENV_PLAIN=the-new-one\n'), ['MP_ENV_PLAIN'])).toBe(true);
+  });
+
+  it('treats a key the file does not mention as unchanged', () => {
+    // Set by the shell or the service manager, not by this file. Calling that stale would be noise.
+    process.env.MP_ENV_PLAIN = 'from-the-shell';
+    expect(envFileDiffers(envFile('MP_ENV_EQUALS=abc\n'), ['MP_ENV_PLAIN'])).toBe(false);
+  });
+
+  it('finds a difference in the second of two keys', () => {
+    process.env.MP_ENV_PLAIN = 'same';
+    process.env.MP_ENV_EQUALS = 'old';
+    expect(
+      envFileDiffers(envFile('MP_ENV_PLAIN=same\nMP_ENV_EQUALS=new\n'), ['MP_ENV_PLAIN', 'MP_ENV_EQUALS'])
+    ).toBe(true);
+  });
+
+  it('answers false when there is no .env at all', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'mp-env-empty-'));
+    dirs.push(dir);
+    expect(envFileDiffers(dir, ['MP_ENV_PLAIN'])).toBe(false);
   });
 });

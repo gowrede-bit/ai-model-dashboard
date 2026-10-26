@@ -21,14 +21,46 @@ import { fileURLToPath } from 'node:url';
 
 import { handleApiRequest } from './api.mjs';
 import { createCloudServices } from './cloud/index.mjs';
+import { createDataApiRoutes } from './dataApi.mjs';
 import { loadDotEnv } from './env.mjs';
+import { canonicalPathname, hostIsLocal } from './httpUtils.mjs';
+import { buildSecurityHeaders } from './securityHeaders.mjs';
+import { querySelectsAView } from './crawlerPolicy.mjs';
+import { createErrorStore } from './errorLog.mjs';
+import { createErrorRoutes } from './errorRoutes.mjs';
 import { providersWithVaultKeys } from './keyVault.mjs';
+import { handleProxyRequest } from './proxy/routes.mjs';
+import { renderStatusPage } from './statusPage.mjs';
+import { renderStatusFeed } from './statusFeed.mjs';
 import { providersWithEnvKeys } from './providerKeys.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const DIST_DIR = join(ROOT, 'dist');
+
+/**
+ * Read `.env` here, at module scope, and not inside `main()`.
+ *
+ * It used to happen in `main()`, which is later than it looks: `HOST` and `PORT` are read three
+ * lines below, so `PORT=5180` in `.env` was silently ignored and the server bound 4173 anyway.
+ * Module scope is the earliest point this file controls — the imported modules have already been
+ * evaluated by then, which is why anything they need from the environment must be read where it
+ * is used rather than captured at import (see `cloud/razorpay.mjs`).
+ */
+loadDotEnv(ROOT);
+
 const HOST = (process.env.HOST ?? '127.0.0.1').trim() || '127.0.0.1';
 const PORT = Number(process.env.PORT ?? 4173);
+
+/**
+ * The paths that are the app shell rather than a generated document.
+ *
+ * `/app` was the only one for a long time, so `/billing` — which `resolveSiteRoute` in
+ * `src/services/routeResolution.ts` treats as the app, and which the dashboard links to — fell
+ * through to the 404 document on the deployed server while working fine under Vite's dev
+ * fallback. Measured 2026-10-24: `GET /billing` answered 404 with the "Page not found" title on a
+ * production build. Both are listed here so the router and the server agree.
+ */
+const SPA_PATHS = new Set(['/app', '/billing']);
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -60,13 +92,138 @@ function resolveStaticPath(urlPath) {
   return join(DIST_DIR, safe);
 }
 
-async function sendFile(res, filePath) {
+/**
+ * The cache lifetime for a file, by what it is.
+ *
+ * Two rules, and the distinction between them is the whole point:
+ *
+ * 1. **Hashed assets are immutable.** A file under `assets/` has a content hash in its name,
+ *    so a changed file has a changed name and the old URL can never serve new content. It is
+ *    therefore safe to tell the browser to keep it for a year. Without this header, every
+ *    visit re-downloaded 700 kB — Lighthouse measured a 749 KiB saving on the landing page
+ *    alone, and that was with a warm connection.
+ *
+ * 2. **Documents are never cached.** An HTML document is the one thing whose content changes
+ *    without its URL changing, so it gets `no-cache`: the browser may store it, but it must
+ *    revalidate before using it. A `sitemap.xml` or a `robots.txt` is the same case.
+ *
+ * The middle case is a file that is neither: a logo, a font, an icon. Those are content-
+ * addressed too in this build, but they are served from a stable path, so they get a short
+ * lifetime and a revalidation rather than a year.
+ */
+function cacheControlFor(filePath) {
+  const relative = filePath.slice(DIST_DIR.length).replace(/\\/g, '/');
+  if (relative.startsWith('/assets/')) {
+    return 'public, max-age=31536000, immutable';
+  }
+  if (relative.endsWith('.html') || relative.endsWith('.xml') || relative.endsWith('.txt')) {
+    return 'no-cache';
+  }
+  return 'public, max-age=3600, must-revalidate';
+}
+
+async function sendFile(res, filePath, status = 200) {
+  // The `Link` header the llms.txt convention recommends: it tells an agent that this
+  // document is described by `/llms.txt`, and where to find the short version.
+  //
+  // It is on the documents rather than on every response, because it is about a document
+  // and a stylesheet has no document to describe. There are no markdown editions of these
+  // pages, so there is no `rel="alternate"` to advertise — and saying otherwise would point
+  // an agent at a URL that does not exist.
+  if (filePath.endsWith('.html')) {
+    res.setHeader('link', '</llms.txt>; rel="describedby"');
+  }
   const body = await readFile(filePath);
-  res.writeHead(200, {
+  res.writeHead(status, {
     'content-type': MIME_TYPES[extname(filePath).toLowerCase()] ?? 'application/octet-stream',
-    'content-length': body.length
+    'content-length': body.length,
+    'cache-control': cacheControlFor(filePath)
   });
   res.end(body);
+}
+
+/**
+ * The script hashes for the CSP, read once from the build.
+ *
+ * `dist/csp.json` is written by the prerenderer and holds the hash of **every** inline
+ * script in the built document. It is read at startup rather than per request because a file
+ * read on every request would be a needless cost, and because a missing file must not take
+ * the server down — it only means the policy falls back to allowing inline scripts.
+ *
+ * ## Why all of them, and not just the first
+ *
+ * The list used to be read as `scriptHashes[0]`, which allowed exactly one inline script and
+ * silently blocked every other one. With one inline script in the document — the
+ * returning-visitor guard — that is invisible. The moment a second inline script appeared,
+ * it would be blocked by a policy that looked correct, and the only symptom would be that
+ * the second script quietly did nothing.
+ *
+ * That is the failure mode this whole project exists to avoid: a wrong result presented
+ * exactly like a right one. So every hash in the list is allowed, and the list is hashed
+ * into the policy rather than truncated to its first element.
+ *
+ * The fallback is logged rather than silent. A security header that quietly weakens itself
+ * is the kind of thing nobody notices until it matters.
+ */
+let scriptHashes = [];
+try {
+  const csp = JSON.parse(await readFile(join(DIST_DIR, 'csp.json'), 'utf8'));
+  const hashes = Array.isArray(csp?.scriptHashes) ? csp.scriptHashes : [];
+  scriptHashes = hashes.filter((hash) => typeof hash === 'string' && hash.length > 0);
+  if (scriptHashes.length === 0) {
+    console.warn(
+      '[modelpulse] dist/csp.json carries no script hash — the CSP will allow inline scripts.'
+    );
+  }
+} catch {
+  console.warn(
+    '[modelpulse] dist/csp.json is missing (run `npm run build`) — the CSP will allow inline scripts.'
+  );
+}
+
+/**
+ * The site's own origin, for the canonical link on a generated page.
+ *
+ * The host the request arrived on, with the scheme the proxy says it used. The `Host` header
+ * is the only authority the server has — and it is what the canonical tag has to match, or
+ * the page tells a crawler it lives somewhere it does not.
+ */
+function siteOrigin(req) {
+  const proto = requestIsSecure(req) ? 'https' : 'http';
+  const host = req.headers.host;
+  if (typeof host !== 'string' || host === '') return proto + '://localhost';
+  return `${proto}://${host}`;
+}
+
+/**
+ * Whether this request arrived over TLS.
+ *
+ * The server itself speaks plain HTTP and is normally behind a reverse proxy that terminates
+ * TLS, so the `x-forwarded-proto` header is the only signal that a request was secure. It is
+ * read from the header the proxy sets, and only the exact value `https` counts.
+ */
+function requestIsSecure(req) {
+  const forwarded = req.headers['x-forwarded-proto'];
+  const value = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+  return typeof value === 'string' && value.trim().toLowerCase() === 'https';
+}
+
+/**
+ * Send the security headers on a response.
+ *
+ * Applied to every response the server writes, not only the documents. A header that only
+ * appears on HTML is a header that a `<script src>` response never carries, and the browser
+ * applies the policy of the *document*, not of the resource — so the policy is set on the
+ * document, and these are the headers that protect the transport around it.
+ */
+function applySecurityHeaders(req, res) {
+  const headers = buildSecurityHeaders({
+    https: requestIsSecure(req),
+    scriptHashes
+  });
+  for (const [name, value] of Object.entries(headers)) {
+    res.setHeader(name, value);
+  }
 }
 
 async function serveStatic(req, res) {
@@ -78,22 +235,51 @@ async function serveStatic(req, res) {
       await sendFile(res, requested);
       return;
     }
+    // A prerendered page is a directory (`dist/models/<id>/`, `dist/privacy/`) whose
+    // `index.html` is the document. A standard static host serves it at the directory
+    // URL, and the build's crawlerable pages only matter if this one does too — falling
+    // through to the SPA shell would hand every crawler an empty <div id="root">.
+    if (info.isDirectory()) {
+      try {
+        await sendFile(res, join(requested, 'index.html'));
+        return;
+      } catch {
+        // No index in this directory — fall through to the 404 document below.
+      }
+    }
   } catch {
-    // Fall through to the SPA entry point below.
+    // Not a file or directory — fall through to the 404 document below.
   }
 
-  // Single-page app: any unmatched path renders the app shell.
+  // `/app` and `/billing` are the only documents that need the SPA entry point. Every other
+  // public path is a generated directory (`/models/x`, `/providers/x`, `/best/x`, a legal page) or
+  // a real file. Unknown paths get the generated 404 document *and* a 404 status, rather than the
+  // app shell with a 200 — the old fallback made every typo look indexable.
+  const pathname = (req.url ?? '/').split('?')[0].replace(/\/+$/, '') || '/';
+  if (SPA_PATHS.has(pathname)) {
+    try {
+      await sendFile(res, join(DIST_DIR, 'index.html'));
+      return;
+    } catch {
+      res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end('dist/index.html is missing — run `npm run build` first.');
+      return;
+    }
+  }
+
   try {
-    await sendFile(res, join(DIST_DIR, 'index.html'));
+    res.setHeader('x-robots-tag', 'noindex, follow');
+    await sendFile(res, join(DIST_DIR, '404.html'), 404);
+    return;
   } catch {
-    res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
-    res.end('dist/index.html is missing — run `npm run build` first.');
+    // An older build may not have the generated 404 document. Keep the status honest and the
+    // response readable rather than serving the landing page as if the path existed.
+    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end('404 — page not found. Run `npm run build` to generate the styled 404 page.');
   }
 }
 
 async function main() {
-  loadDotEnv(ROOT);
-
   try {
     await stat(join(DIST_DIR, 'index.html'));
   } catch {
@@ -104,8 +290,131 @@ async function main() {
 
   const cloud = await createCloudServices({ rootDir: ROOT, env: process.env });
 
+  // The data API: programmatic access to price and status history with API keys.
+  const handleDataApiRequest = createDataApiRoutes({ store: cloud.store, log: (message) => console.error(message) });
+
+  // The error log. Self-hosted on purpose: the privacy page promises that nothing about the
+  // reader leaves their machine, and handing JavaScript errors to a third-party service would
+  // break that promise on exactly the pages that are already failing.
+  const errorStore = createErrorStore({ rootDir: ROOT, log: (message) => console.error(message) });
+  const errorRoutes = createErrorRoutes({ store: errorStore, log: (message) => console.error(message) });
+
   const server = createServer(async (req, res) => {
+    // An opt-in request log.
+    //
+    // It exists because of a bug that only one browser showed: Safari never fetched the
+    // assets at all, and the only way to see that was to watch the server's door. Chrome
+    // rendered the same build perfectly, so the symptom — a page stuck on its boot frame —
+    // had no explanation from the browser side either.
+    //
+    // `REQUEST_LOG=1` turns it on. It is off by default because a log line per request is
+    // noise in a terminal that is also showing the app's startup output.
+    if (process.env.REQUEST_LOG === '1') console.log('[req]', req.method, req.url);
+
     try {
+      // The security headers go on before anything else, so a redirect, an error or a
+      // document all carry them. A header applied only on the happy path is a header that
+      // is missing exactly when something has already gone wrong.
+      applySecurityHeaders(req, res);
+
+      // One URL per page. The prerenderer writes directory indexes, and a crawler treats
+      // `/models/x` and `/models/x/` as different URLs; the canonical form is the one without
+      // the slash. Only GET/HEAD, so a malformed write cannot be silently redirected.
+      if (req.method === 'GET' || req.method === 'HEAD') {
+        const url = new URL(req.url ?? '/', 'http://localhost');
+        // The app moved from `/?tab=…` to `/app?tab=…`. Old bookmarks and copied view URLs keep
+        // working, and the landing page never has to render an app view and then undo it. Only the
+        // three view keys redirect: a campaign URL such as `/?utm_source=…` is a landing address.
+        const legacyRootView =
+          url.pathname === '/' &&
+          !url.searchParams.has('intro') &&
+          ['tab', 'model', 'compare'].some((key) => url.searchParams.has(key));
+        if (legacyRootView) {
+          res.writeHead(301, { location: `/app${url.search}` });
+          res.end();
+          return;
+        }
+        const canonical = canonicalPathname(url.pathname);
+        if (canonical) {
+          res.writeHead(301, { location: `${canonical}${url.search}` });
+          res.end();
+          return;
+        }
+        // Query strings that select a **view** are not the canonical document, so they must not
+        // be indexed separately — a crawler that finds one from a copied address or an external
+        // link would otherwise index a duplicate of the page it came from.
+        //
+        // The landing's own control parameters (`?intro=1`, `?hold=1`) are the exception: they
+        // adjust the landing rather than select a different document, so the landing with one of
+        // them is still the landing, and it stays indexable. Getting this wrong would take the
+        // root page out of the index for the sake of a parameter nobody searches for.
+        if (
+          url.search &&
+          !/^\/(?:api|auth-api|assistant-api|error-api|proxy|v1)\//.test(url.pathname) &&
+          querySelectsAView(url.searchParams)
+        ) {
+          res.setHeader('x-robots-tag', 'noindex, follow');
+        }
+        // `/app` is the dashboard and `/billing` is a signed-in page, not documents to rank. The
+        // landing page at `/` owns the root's canonical; without this header a crawler that
+        // reaches the app directly sees a second copy of the product with the landing's metadata.
+        if (SPA_PATHS.has(url.pathname.replace(/\/+$/, ''))) {
+          res.setHeader('x-robots-tag', 'noindex, follow');
+        }
+
+        // The status page. It is generated here rather than served as a file, because its
+        // content is a measurement that changes every six hours — a prerendered copy would
+        // be as stale as the last deploy, which is the opposite of what a status page is for.
+        if (url.pathname === '/status' || url.pathname === '/status/') {
+          const index = cloud.statusIndex;
+          if (!index) {
+            res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' });
+            res.end('The status index has not been built. Run `npm run build:status-index`.');
+            return;
+          }
+          const html = renderStatusPage({
+            snapshots: cloud.snapshots,
+            index,
+            origin: siteOrigin(req)
+          });
+          res.writeHead(200, {
+            'content-type': 'text/html; charset=utf-8',
+            'content-length': Buffer.byteLength(html),
+            'cache-control': 'no-cache'
+          });
+          res.end(html);
+          return;
+        }
+
+        // The status feed. Same history, different shape: one item per state change rather
+        // than one bar per day. Generated here for the same reason the page is — a
+        // prerendered copy would be a feed of the last deploy.
+        if (url.pathname === '/status/rss.xml' || url.pathname === '/status/feed.xml') {
+          const index = cloud.statusIndex;
+          if (!index) {
+            res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' });
+            res.end('The status index has not been built. Run `npm run build:status-index`.');
+            return;
+          }
+          const xml = renderStatusFeed({
+            snapshots: cloud.snapshots,
+            index,
+            origin: siteOrigin(req)
+          });
+          res.writeHead(200, {
+            'content-type': 'application/rss+xml; charset=utf-8',
+            'content-length': Buffer.byteLength(xml),
+            'cache-control': 'no-cache'
+          });
+          res.end(xml);
+          return;
+        }
+      }
+
+      // Data API: programmatic access with API keys, same origin as the account service.
+      const handledDataApi = await handleDataApiRequest(req, res);
+      if (handledDataApi) return;
+
       // Accounts first: they are the one surface that must answer on a published hostname, and
       // `/auth-api/*` carries its own origin policy rather than inheriting the local-only guard.
       const handledAuth = await cloud.handleAuthRequest(req, res);
@@ -115,15 +424,72 @@ async function main() {
       const handledAssistant = await cloud.handleAssistantRequest(req, res);
       if (handledAssistant) return;
 
+      // Error reports. Their own prefix, because the measurement API under `/api/*` is
+      // loopback-only and must stay that way — it spends the machine's API credit.
+      const handledError = await errorRoutes.handleErrorRequest(req, res);
+      if (handledError) return;
+
+      // The fallback proxy: OpenAI-compatible in, Anthropic/Gemini/local out, with the
+      // same loopback-only guards as the measurement API — it spends the machine's keys.
+      const handledProxy = await handleProxyRequest(req, res);
+      if (handledProxy) return;
+
       const handled = await handleApiRequest(req, res);
       if (handled) return;
+
+      /**
+       * The fault-injection hook.
+       *
+       * The error path is the one nobody exercises: the document is generated, the server has
+       * to return it with a 500 status, and an API caller has to get JSON rather than a page.
+       * A regression in any of those is invisible until the day something breaks — which is
+       * the worst possible time to find out that the error page is a blank screen.
+       *
+       * So the fault is injectable, and it is **off unless it is asked for**. The switch is
+       * loopback-only, like every other route that can spend something or reveal something:
+       * a public deployment cannot be told to start failing on demand.
+       */
+      if (hostIsLocal(req)) {
+        const pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
+        if (pathname === '/__fail') {
+          throw new Error('injected failure for the 500 path check');
+        }
+      }
+
       await serveStatic(req, res);
     } catch (err) {
       console.error('[modelpulse] Unhandled request error:', err);
-      if (!res.headersSent) {
-        res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
+
+      // An API caller wants JSON; a browser wants the page. The distinction is the
+      // `Accept` header, and guessing wrong would show a reader a wall of JSON.
+      const wantsJson =
+        (req.headers.accept ?? '').includes('application/json') &&
+        !(req.headers.accept ?? '').includes('text/html');
+
+      if (wantsJson) {
+        if (!res.headersSent) {
+          res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
+        }
+        res.end(JSON.stringify({ ok: false, reason: 'Internal server error.' }));
+        return;
       }
-      res.end(JSON.stringify({ ok: false, reason: 'Internal server error.' }));
+
+      // The generated 500 document, with a real 500 status. A page that says "something
+      // broke" and is served with a 200 would be a lie about the state of the server, and a
+      // monitor would never see the failure.
+      if (!res.headersSent) {
+        try {
+          await sendFile(res, join(DIST_DIR, '500.html'), 500);
+          return;
+        } catch {
+          // An older build may not have the generated document. Keep the status honest and
+          // the response readable rather than serving the landing page as if it worked.
+          res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
+          res.end('500 — internal server error.');
+          return;
+        }
+      }
+      res.end();
     }
   });
 

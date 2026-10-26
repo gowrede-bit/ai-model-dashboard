@@ -1,4 +1,6 @@
 import type { ModelFamily } from '../types/model';
+import { parseCompareIds } from './compareSelection';
+import { readPathView } from './pageSlugs';
 
 /**
  * URL deep-linking: turning the current view into a link, and a link back into a view.
@@ -10,14 +12,14 @@ import type { ModelFamily } from '../types/model';
  */
 
 /** The tabs, as they appear in `?tab=`. */
-export const TAB_KEYS = ['catalog', 'fallbacks', 'playground', 'quota', 'changelog'] as const;
+export const TAB_KEYS = ['catalog', 'fallbacks', 'playground', 'quota', 'compare', 'fastest', 'changelog', 'watchlist'] as const;
 export type TabKey = (typeof TAB_KEYS)[number];
 
 /**
  * The tab a URL without `?tab=` means.
  *
  * Kept as a named constant because it is also the value *omitted* when writing a URL — a plain
- * visit should stay at a clean `/` rather than redirecting to `/?tab=catalog`.
+ * visit to `/app` should stay at `/app` rather than redirecting to `/app?tab=catalog`.
  */
 export const DEFAULT_TAB: TabKey = 'catalog';
 
@@ -26,6 +28,13 @@ export interface DeepLinkView {
   tab: TabKey | null;
   /** The model the link points at, or null. */
   model: string | null;
+  /**
+   * The models a `?compare=` link compares, in the order given.
+   *
+   * Empty when the link names none. Parsed here rather than in `App` so the URL's shape — the
+   * comma list, the cap, the dedupe — is tested once, in the module that owns link grammar.
+   */
+  compare: string[];
 }
 
 export function isTabKey(value: string | null): value is TabKey {
@@ -43,22 +52,59 @@ export function currentSearch(): string {
   return typeof window === 'undefined' ? '' : window.location.search;
 }
 
+export function currentPathname(): string {
+  return typeof window === 'undefined' ? '' : window.location.pathname;
+}
+
 /**
  * Parse the view out of a URL search string.
  *
  * Takes the search string rather than reading `window.location` so it stays pure. Anything
  * unrecognised is ignored rather than rejected: a stale link, a hand-edited one, or a typo should
  * land on the default view, not on an error.
+ *
+ * One exception to "unrecognised is ignored", and it is deliberate: a `?compare=` with no `?tab=`
+ * lands on the compare tab. `compare` is the only parameter whose presence names its own view —
+ * `?model=` deliberately does not, because it is equally at home on the catalogue and on the
+ * fallback router — and a shared comparison that opened on the grid would make the reader hunt
+ * for the tab the link was about.
  */
 export function readViewFromUrl(search: string): DeepLinkView {
   const params = new URLSearchParams(search);
   const tab = params.get('tab');
   const model = params.get('model')?.trim();
+  const compare = parseCompareIds(params.get('compare'));
 
   return {
-    tab: isTabKey(tab) ? tab : null,
-    model: model ? model : null
+    tab: isTabKey(tab) ? tab : compare.length > 0 ? 'compare' : null,
+    model: model ? model : null,
+    compare
   };
+}
+
+/**
+ * Read the full location — search string and pathname — into a view.
+ *
+ * Path-based pages (`/models/<id>/`, `/compare/<a>-vs-<b>/`) take precedence over search params:
+ * a prerendered page is the authoritative source, and the query string on it is decorative.
+ * This is what `App` calls on mount; `readViewFromUrl` stays pure for tests that only care about
+ * query strings.
+ */
+export function readViewFromLocation(
+  search: string,
+  pathname: string,
+  knownIds: ReadonlySet<string>
+): DeepLinkView {
+  const pathView = readPathView(pathname, knownIds);
+  if (pathView) {
+    if (pathView.kind === 'model') {
+      return { tab: 'catalog', model: pathView.id, compare: [] };
+    }
+    if (pathView.kind === 'compare') {
+      return { tab: 'compare', model: null, compare: pathView.ids };
+    }
+  }
+  return readViewFromUrl(search);
 }
 
 /**
@@ -79,12 +125,27 @@ export function resolveDeepLinkFamily(value: string, families: ModelFamily[]): M
 /**
  * The query string for a view, without the leading `?`.
  *
- * `tab` is omitted when it is the default, so a plain visit stays at `/`. `model` is omitted
+ * `tab` is omitted when it is the default, so a plain visit stays at `/app`. `model` is omitted
  * entirely when it is null — a link that names nothing should not carry an empty parameter.
+ *
+ * `compare` is written only for the compare tab. A selection that outlived the tab it was made
+ * on would be a stale fact in the URL: the reader switched away from the comparison, so the URL
+ * says so. It is also omitted when empty, and it is always re-parsed through `parseCompareIds`
+ * before writing, so the URL can never carry more models than the table can show.
  */
-export function buildViewQuery({ tab, model }: { tab: TabKey; model: string | null }): string {
+export function buildViewQuery({
+  tab,
+  model,
+  compare
+}: {
+  tab: TabKey;
+  model: string | null;
+  compare?: string[] | null;
+}): string {
   const params = new URLSearchParams();
   if (tab !== DEFAULT_TAB) params.set('tab', tab);
   if (model) params.set('model', model);
+  const compareIds = parseCompareIds((compare ?? []).join(','));
+  if (tab === 'compare' && compareIds.length > 0) params.set('compare', compareIds.join(','));
   return params.toString();
 }

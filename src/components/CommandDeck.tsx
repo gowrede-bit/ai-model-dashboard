@@ -1,7 +1,12 @@
 import React, { useMemo } from 'react';
+import { ArrowRight } from 'lucide-react';
 import type { AIModel, ProviderId } from '../types/model';
 import { PROVIDERS } from '../data/providersData';
+import { servingProviderId, servingProviderName } from '../services/apiProber';
 import { latencyOf } from '../services/metricSelectors';
+import { catalogueFreshness, freshnessSummary } from '../services/catalogueFreshness';
+import { STALE_AFTER_DAYS } from '../services/modelLifecycle';
+import { MODELS_DATA as CURATED_MODELS } from '../data/modelsData';
 import type { LocalServiceInfo } from '../services/localMeasureService';
 
 interface CommandDeckProps {
@@ -18,6 +23,17 @@ interface CommandDeckProps {
   sweepCadenceMs: number | null;
   isStreaming: boolean;
   localService: LocalServiceInfo;
+  /**
+   * Whether registry discovery has settled.
+   *
+   * The curated catalogue is usable before this turns true, but its *totals* are not final: the
+   * registry and provider discovery append rows asynchronously. Showing the intermediate total
+   * and then replacing it a second later is what made the deck look like it had miscounted, so
+   * the two total tiles hold an em dash until there is one answer to show.
+   */
+  catalogueReady: boolean;
+  /** Opens the clearly labelled sample measurement. */
+  onOpenSample: () => void;
 }
 
 /**
@@ -87,7 +103,9 @@ export const CommandDeck: React.FC<CommandDeckProps> = ({
   measurementCount,
   sweepCadenceMs,
   isStreaming,
-  localService
+  localService,
+  catalogueReady,
+  onOpenSample
 }) => {
   /**
    * One row per provider gateway, in the order the catalogue lists them.
@@ -105,9 +123,14 @@ export const CommandDeck: React.FC<CommandDeckProps> = ({
   const gateways = useMemo<GatewayRow[]>(() => {
     const byProvider = new Map<ProviderId, AIModel[]>();
     for (const model of models) {
-      const bucket = byProvider.get(model.providerId);
+      // `providerId` is the publisher, not necessarily the endpoint that served the request.
+      // A registry listing can name Anthropic while being served through OpenRouter; grouping
+      // on the publisher put Anthropic's reading under an OpenRouter card. The gateway is the
+      // unit the sweep measures, so it is the unit this strip draws.
+      const gatewayId = servingProviderId(model);
+      const bucket = byProvider.get(gatewayId);
       if (bucket) bucket.push(model);
-      else byProvider.set(model.providerId, [model]);
+      else byProvider.set(gatewayId, [model]);
     }
 
     const rows: GatewayRow[] = [];
@@ -117,7 +140,7 @@ export const CommandDeck: React.FC<CommandDeckProps> = ({
       const provider = PROVIDERS.find((p) => p.id === providerId);
       rows.push({
         providerId,
-        label: shortProviderName(provider?.name ?? representative.providerName ?? providerId),
+        label: shortProviderName(provider?.name ?? servingProviderName(representative)),
         status: representative.status,
         rttMs: latencyOf(representative).value
       });
@@ -143,6 +166,25 @@ export const CommandDeck: React.FC<CommandDeckProps> = ({
 
   const cadenceLabel = sweepCadenceMs === null ? null : `${(sweepCadenceMs / 1000).toFixed(1)}s`;
 
+  /**
+   * The freshness count, over the **curated** catalogue only.
+   *
+   * `models` here is the live catalogue, which also carries the registry listings the app
+   * discovers at runtime. Those are observed fresh by definition — they were just read from a
+   * provider's own model list — so counting them would turn a check-date question into a
+   * "how many did we just download" question. The check dates belong to the hand-curated rows,
+   * so those are what gets counted.
+   */
+  const freshness = useMemo(() => catalogueFreshness(CURATED_MODELS), []);
+  const freshnessText = freshnessSummary(freshness);
+  const freshnessTitle =
+    freshness.newestChecked === null
+      ? 'No curated row carries a check date yet.'
+      : `Newest catalogue check: ${freshness.newestChecked}. ` +
+        `Oldest: ${freshness.oldestChecked}. ` +
+        `${freshness.staleChecked} checked more than ${STALE_AFTER_DAYS} days ago, ` +
+        `${freshness.unchecked} never checked.`;
+
   return (
     <section className="mp-deck" aria-label="Live system status">
       <div className="mp-deck__top">
@@ -157,21 +199,39 @@ export const CommandDeck: React.FC<CommandDeckProps> = ({
               aria-hidden="true"
             />
             <span>
-              {isStreaming
-                ? `Live · ${answeredCount} of ${providerCount} gateways answered`
-                : 'Paused · showing the last sweep'}
+              {!catalogueReady
+                ? 'Syncing catalogue · probes start next'
+                : isStreaming
+                  ? `Live · ${answeredCount} of ${providerCount} gateways answered`
+                  : 'Paused · showing the last sweep'}
             </span>
           </div>
 
           <h1 className="mp-deck__headline">
-            Every number here is measured, or explicitly unknown.
+            Measure real latency and cost across AI providers.
           </h1>
 
           <p className="mp-deck__sub">
-            {providerCount} provider gateways probed one at a time from{' '}
-            {localService.available ? 'this machine' : 'your browser'}, because probing them in
-            parallel measures the queue instead of the network.
+            Probe provider gateways one at a time from{' '}
+            {localService.available ? 'this machine' : 'your browser'}, measure TTFT and
+            throughput with your own key, and get a fallback config when one fails. Every number
+            is measured, or explicitly unknown.
           </p>
+
+          {/* The empty first screen used to read as "nothing works yet": zero calls and a wall of
+              em dashes. This gives a first-time reader the shape of a completed result without
+              pretending an invented number is live. It is removed as soon as they hold a real
+              measurement of their own. */}
+          {measurementCount === 0 && (
+            <button type="button" className="mp-deck__sample" onClick={onOpenSample}>
+              <span className="mp-pill mp-pill--sample">Sample</span>
+              <span className="mp-deck__sample-copy">
+                <strong>See a complete measurement</strong>
+                <span>Illustrative numbers, clearly labelled — no key needed.</span>
+              </span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {/* Label above value: the label names the row, the figure is the payload. `dt` before
@@ -179,11 +239,25 @@ export const CommandDeck: React.FC<CommandDeckProps> = ({
         <dl className="mp-deck__tiles">
           <div className="mp-deck__tile">
             <dt className="mp-deck__tile-label">Models</dt>
-            <dd className="mp-deck__tile-value">{modelCount}</dd>
+            <dd
+              className="mp-deck__tile-value"
+              title={
+                catalogueReady
+                  ? 'Current models. Retired rows stay in the catalogue but are hidden until you reveal them.'
+                  : 'Catalogue syncing — the total will settle once discovery finishes'
+              }
+            >
+              {catalogueReady ? modelCount : <span className="mp-deck__tile-none">—</span>}
+            </dd>
           </div>
           <div className="mp-deck__tile">
             <dt className="mp-deck__tile-label">Gateways</dt>
-            <dd className="mp-deck__tile-value">{providerCount}</dd>
+            <dd
+              className="mp-deck__tile-value"
+              title={catalogueReady ? undefined : 'Catalogue syncing — the gateway total will settle once discovery finishes'}
+            >
+              {catalogueReady ? providerCount : <span className="mp-deck__tile-none">—</span>}
+            </dd>
           </div>
           <div className="mp-deck__tile">
             <dt className="mp-deck__tile-label">Real calls</dt>
@@ -196,6 +270,17 @@ export const CommandDeck: React.FC<CommandDeckProps> = ({
             </dd>
           </div>
         </dl>
+
+        {/* The catalogue's own freshness, counted.
+            Each row carries its own check date and the drawer shows it, but a reader on the
+            first screen cannot tell whether the rows in front of them are the checked ones.
+            The count answers that, and it says which kind of gap it is — an unverified row is
+            "we do not know", an aged one is "we looked in March", and a retired one is a fact
+            rather than a gap. */}
+        <p className="mp-deck__freshness" title={freshnessTitle}>
+          <span className="mp-deck__freshness-label">Catalogue freshness</span>
+          <span className="mp-deck__freshness-value">{freshnessText}</span>
+        </p>
       </div>
 
       <div className="mp-deck__strip">

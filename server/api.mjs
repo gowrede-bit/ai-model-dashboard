@@ -28,6 +28,12 @@
  * network.
  */
 import { probeGateways } from './gatewayProbe.mjs';
+import {
+  hostIsLocal,
+  originIsLocal,
+  readJsonBody,
+  sendJson
+} from './httpUtils.mjs';
 import { measureModel } from './inferenceMeasure.mjs';
 import {
   providersWithVaultKeys,
@@ -40,82 +46,6 @@ import { providersWithEnvKeys, resolveKey } from './providerKeys.mjs';
 
 const SERVICE_NAME = 'modelpulse-local-measurement';
 const SERVICE_VERSION = 1;
-
-/** Generous enough for a full sweep payload, small enough that a mistake cannot exhaust memory. */
-const MAX_BODY_BYTES = 512 * 1024;
-
-function sendJson(res, status, payload) {
-  const body = JSON.stringify(payload);
-  res.writeHead(status, {
-    'content-type': 'application/json; charset=utf-8',
-    'cache-control': 'no-store',
-    'content-length': Buffer.byteLength(body)
-  });
-  res.end(body);
-}
-
-/** A same-origin or absent Origin is fine; anything else is a page we did not invite. */
-function originIsLocal(req) {
-  const origin = req.headers.origin;
-  if (!origin) return true;
-
-  try {
-    const { hostname } = new URL(origin);
-    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '::1';
-  } catch {
-    return false;
-  }
-}
-
-/** The loopback names a request may be addressed to. */
-const LOOPBACK_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1']);
-
-/**
- * Was this request *addressed to* this machine?
- *
- * `originIsLocal` answers a different question — "did a local page send this" — and it cannot
- * answer this one, because **a same-origin GET carries no `Origin` header at all**. So on a
- * published deployment, `curl https://the-site/api/keys` was indistinguishable from a request by
- * the local app, and every `/api` route answered it. That was measured, not assumed: a production
- * server handed back the whole vault to a request carrying `Host: my-modelpulse.example.com`.
- *
- * `Host` is the part that cannot be omitted. A request to a deployed hostname is addressed to that
- * hostname, whatever a proxy forwards, and a browser cannot forge it. Requiring loopback here is
- * what keeps this service a *machine* feature: published, every route refuses, `detectLocalService`
- * reports the service absent, and the app falls back to browser-only storage — so each visitor uses
- * their own keys in their own browser and nobody ever sees anybody else's.
- *
- * Deliberately checked on **every** route, not just the key ones. The measurement routes spend API
- * credit and the vault hands out credentials; a service that is safe only in the routes someone
- * remembered to guard is not safe.
- */
-function hostIsLocal(req) {
-  const host = req.headers.host;
-  if (typeof host !== 'string' || host === '') return false;
-
-  try {
-    // Bracket-stripped, because `new URL` reports IPv6 hosts as `[::1]`.
-    const hostname = new URL(`http://${host}`).hostname.replace(/^\[|\]$/g, '');
-    return LOOPBACK_HOSTNAMES.has(hostname);
-  } catch {
-    return false;
-  }
-}
-
-async function readJsonBody(req) {
-  const chunks = [];
-  let size = 0;
-
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > MAX_BODY_BYTES) throw new Error('Request body too large.');
-    chunks.push(chunk);
-  }
-
-  if (chunks.length === 0) return {};
-  const text = Buffer.concat(chunks).toString('utf8');
-  return text.trim() === '' ? {} : JSON.parse(text);
-}
 
 /**
  * Handle an `/api/*` request.

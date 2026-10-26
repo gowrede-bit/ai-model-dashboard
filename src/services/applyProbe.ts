@@ -1,5 +1,6 @@
 import type { AIModel, InferenceSample, ProviderId, RttSample } from '../types/model';
 import type { ProviderProbe } from './providerStatusService';
+import { isDeprecated, isRetired } from './modelLifecycle';
 
 /** How many real inference samples to keep per model. */
 export const INFERENCE_SAMPLE_LIMIT = 30;
@@ -49,7 +50,7 @@ export function appendRttSample(history: RttSample[], sample: RttSample): RttSam
  * `deprecated` is a lifecycle verdict from the publisher. Only the publisher can lift it.
  */
 export function mayAdoptProviderStatus(model: AIModel): boolean {
-  return model.status !== 'deprecated';
+  return !isRetired(model) && !isDeprecated(model);
 }
 
 /**
@@ -70,7 +71,12 @@ export function applyProviderProbes(
   at: number
 ): AIModel[] {
   return models.map((model) => {
-    const probed = probeMap[model.providerId];
+    // A registry listing's `providerId` names the publisher, while `gatewayId` names the
+    // endpoint that actually served the request. The probe measured the gateway, so attaching
+    // its reading under the publisher put Anthropic's round trip on an OpenRouter listing and
+    // made the card's provider header disagree with its own number. Key on the serving gateway.
+    const gatewayId = model.gatewayId ?? model.providerId;
+    const probed = probeMap[gatewayId];
     if (!probed) return model;
 
     // Real samples are preserved; a failed probe simply contributes nothing. The current

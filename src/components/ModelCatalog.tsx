@@ -11,7 +11,7 @@ import {
   Crown,
   ChevronDown
 } from 'lucide-react';
-import type { ModelFamily, ProbeResult } from '../types/model';
+import type { AIModel, ModelFamily, ProbeResult } from '../types/model';
 import { PROVIDERS } from '../data/providersData';
 import { ModelCard } from './ModelCard';
 import { MetricValue } from './MetricValue';
@@ -22,15 +22,13 @@ import {
   contextWindowLabel,
   contextSortValue,
   priceSummary,
-  rttValuesOf,
   KNOWN_FREE_TIERS
 } from '../services/metricSelectors';
 import { servingProviderId, servingProviderName } from '../services/apiProber';
 import { recommendedOffer } from '../services/modelIdentity';
-import { sharedDomainMax } from '../services/sparklineScale';
+import { LIFECYCLE_RANK } from '../services/modelLifecycle';
 import {
   CatalogDerivedContext,
-  computeGatewaySeriesSize,
   computeCatalogCounts,
   familyHasIssues,
   useCatalogFilters,
@@ -75,9 +73,9 @@ interface ModelCatalogProps {
    * Progress of the first telemetry sweep, or `null` when none is running.
    *
    * Deliberately *additive*: it renders a progress strip above the grid and never replaces the
-   * grid. The catalogue is real static data that is available immediately, and the measured
-   * fields already have an explicit empty state ("awaiting probe"), so hiding the cards behind
-   * skeletons would take away true information to signal a wait.
+   * grid. The catalogue is real static data that is available immediately, and the gateway
+   * status already says "Not probed" until a sweep answers, so hiding the cards behind skeletons
+   * would take away true information to signal a wait.
    */
   firstSweepProgress?: { done: number; total: number } | null;
   /**
@@ -114,6 +112,26 @@ function recommendedPrice(family: ModelFamily): number | null {
 }
 
 /**
+ * Ascending comparison where "unknown" sorts last.
+ *
+ * The old code wrote `(value ?? Infinity) - (other ?? Infinity)`. When both values were missing,
+ * `Infinity - Infinity` is `NaN`; the comparator then reported "equal" and the grid silently kept
+ * catalogue order. That is why Claude 3.5 Sonnet and 3.5 Haiku — both retired, both unprobed —
+ * opened at #1 and #2 on the default sort. Returning an explicit direction fixes it.
+ */
+function compareNullableAsc(a: number | null, b: number | null): number {
+  if (a === null && b === null) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return a - b;
+}
+
+/** Lifecycle first, so a retired row can never outrank a live one when "Show retired" is on. */
+function compareLifecycle(a: ModelFamily, b: ModelFamily): number {
+  return LIFECYCLE_RANK[a.lifecycle] - LIFECYCLE_RANK[b.lifecycle];
+}
+
+/**
  * Top-level wrapper.
  *
  * Reads the filter state from `CatalogFiltersContext`, which is owned by
@@ -139,34 +157,20 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
     selectedFreeTier,
     selectedCategory,
     selectedStatus,
+    showRetired,
     sortBy
   } = f;
 
   // ─── Derived (recomputed when the catalogue changes) ──────────────────
-  const counts = useMemo(() => computeCatalogCounts(families), [families]);
+  const counts = useMemo(
+    () => computeCatalogCounts(families, showRetired),
+    [families, showRetired]
+  );
 
-  /** Every listing, flattened — the gateway series is per provider, so it is counted per listing. */
+  /** Every listing, flattened, for the catalogue-wide listing count. */
   const allOffers = useMemo(() => families.flatMap((family) => family.offers), [families]);
-  const gatewaySeriesSize = useMemo(() => computeGatewaySeriesSize(allOffers), [allOffers]);
 
-  /**
-   * The one y-axis every card's gateway chart is drawn against.
-   *
-   * Computed over the whole catalogue rather than the filtered view, so the axis does not shift
-   * under the reader when a filter changes. Series are deduplicated by **probed provider** first —
-   * the key `applyProviderProbes` writes under — so every listing sharing a series contributes one
-   * entry rather than weighting its provider by how many entries it happens to have.
-   */
-  const cardDomainMax = useMemo(() => {
-    const perProvider = new Map<string, number[]>();
-    for (const offer of allOffers) {
-      const history = rttValuesOf(offer);
-      if (history.length > 0) perProvider.set(offer.providerId, history);
-    }
-    return sharedDomainMax([...perProvider.values()]);
-  }, [allOffers]);
-
-  const derivedCtx = { counts, gatewaySeriesSize, cardDomainMax };
+  const derivedCtx = { counts };
 
   /**
    * The order the grid is holding, and the filter/sort inputs it was sorted under.
@@ -186,11 +190,16 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
     selectedFreeTier,
     selectedCategory,
     selectedStatus,
+    showRetired,
     sortBy
   ].join('|');
 
   const filteredFamilies = useMemo(() => {
     const filtered = families.filter((family) => {
+      // Retired rows are history. They remain reachable through "Show retired" and through a
+      // direct model page, but they do not sit in the default catalogue pretending to be choices.
+      if (!showRetired && family.lifecycle === 'retired') return false;
+
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchesName =
@@ -232,7 +241,10 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
 
       if (selectedCategory !== 'all' && family.category !== selectedCategory) return false;
 
-      if (selectedStatus === 'operational' && familyHasIssues(family)) return false;
+      if (selectedStatus === 'operational') {
+        if (familyHasIssues(family)) return false;
+        if (family.lifecycle !== 'active' && family.lifecycle !== 'preview') return false;
+      }
       if (selectedStatus === 'issues' && !familyHasIssues(family)) return false;
 
       return true;
@@ -242,22 +254,28 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
       const offerA = recommendedOffer(a);
       const offerB = recommendedOffer(b);
 
+      // Lifecycle is the first sort key for every mode. A reader who turns on "Show retired" wants
+      // to see the history at the bottom, not interleaved with live choices because a dead model's
+      // last list price happened to be low.
+      const lifecycleDelta = compareLifecycle(a, b);
+
       if (sortBy === 'speed') {
-        return (throughputOf(offerB).value ?? -1) - (throughputOf(offerA).value ?? -1);
+        return lifecycleDelta || (throughputOf(offerB).value ?? -1) - (throughputOf(offerA).value ?? -1);
       }
       if (sortBy === 'latency') {
-        return (latencyOf(offerA).value ?? Infinity) - (latencyOf(offerB).value ?? Infinity);
+        return lifecycleDelta || compareNullableAsc(latencyOf(offerA).value, latencyOf(offerB).value);
       }
-      if (sortBy === 'context') return contextSortValue(b) - contextSortValue(a);
+      if (sortBy === 'context') return lifecycleDelta || contextSortValue(b) - contextSortValue(a);
       if (sortBy === 'price') {
         // Unpublished prices sort last, never first: a provider that states no price is not the
         // cheapest one.
-        return (recommendedPrice(a) ?? Infinity) - (recommendedPrice(b) ?? Infinity);
+        return lifecycleDelta || compareNullableAsc(recommendedPrice(a), recommendedPrice(b));
       }
       // Default: down models surfaced first, then measured RTT ascending, unprobed last.
+      if (lifecycleDelta !== 0) return lifecycleDelta;
       if (a.status === 'down' && b.status !== 'down') return -1;
       if (b.status === 'down' && a.status !== 'down') return 1;
-      return (latencyOf(offerA).value ?? Infinity) - (latencyOf(offerB).value ?? Infinity);
+      return compareNullableAsc(latencyOf(offerA).value, latencyOf(offerB).value);
     });
 
     // Frozen, and the reader has not asked for anything new: keep the order they were already
@@ -283,6 +301,7 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
     selectedFreeTier,
     selectedCategory,
     selectedStatus,
+    showRetired,
     sortBy,
     sortFrozen,
     held,
@@ -318,8 +337,6 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
         filteredFamilies={filteredFamilies}
         totalFamilies={families.length}
         totalListings={allOffers.length}
-        gatewaySeriesSize={gatewaySeriesSize}
-        cardDomainMax={cardDomainMax}
         firstSweepProgress={firstSweepProgress}
         onOpenFilters={onOpenFilters}
         onInspectModel={onInspectModel}
@@ -352,7 +369,7 @@ const FiltersRail: React.FC = () => {
             onClick={() => f.setSelectedProvider('all')}
           >
             <span className="mp-filter__label">All providers</span>
-            <span className="mp-filter__count">{d.counts.totalFamilies}</span>
+            <span className="mp-filter__count">{d.counts.byCategory.all ?? 0}</span>
           </button>
           {PROVIDERS.map((p) => {
             const count = d.counts.byProvider[p.id] ?? 0;
@@ -481,7 +498,7 @@ const FiltersRail: React.FC = () => {
           >
             <span className="mp-status-dot mp-status-dot--live" aria-hidden="true" />
             <span className="mp-filter__label">All statuses</span>
-            <span className="mp-filter__count">{d.counts.operational + d.counts.issues}</span>
+            <span className="mp-filter__count">{d.counts.byCategory.all ?? 0}</span>
           </button>
           <button
             type="button"
@@ -504,6 +521,28 @@ const FiltersRail: React.FC = () => {
             <span className="mp-status-dot mp-status-dot--down" aria-hidden="true" />
             <span className="mp-filter__label">Outages / degraded</span>
             <span className="mp-filter__count">{d.counts.issues}</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Lifecycle */}
+      <section className="mp-rail__section">
+        <div className="mp-rail__heading">
+          <span>Lifecycle</span>
+          <span className="mp-rail__heading-meta">
+            {d.counts.deprecated} deprecated · {d.counts.unverified} unverified
+          </span>
+        </div>
+        <div className="mp-filters">
+          <button
+            type="button"
+            className="mp-filter"
+            aria-pressed={f.showRetired}
+            onClick={() => f.setShowRetired(!f.showRetired)}
+            title="Include models the publisher no longer serves"
+          >
+            <span className="mp-filter__label">Show retired</span>
+            <span className="mp-filter__count">{d.counts.retired}</span>
           </button>
         </div>
       </section>
@@ -561,8 +600,6 @@ interface MainStageProps {
   filteredFamilies: ModelFamily[];
   totalFamilies: number;
   totalListings: number;
-  gatewaySeriesSize: Record<string, number>;
-  cardDomainMax: number;
   firstSweepProgress: { done: number; total: number } | null;
   onOpenFilters?: () => void;
   onInspectModel: (familyKey: string) => void;
@@ -575,8 +612,6 @@ const MainStage: React.FC<MainStageProps> = ({
   filteredFamilies,
   totalFamilies,
   totalListings,
-  gatewaySeriesSize,
-  cardDomainMax,
   firstSweepProgress,
   onOpenFilters,
   onInspectModel,
@@ -586,6 +621,25 @@ const MainStage: React.FC<MainStageProps> = ({
 }) => {
   const f = useCatalogFilters();
   const activeProvider = f.selectedProvider !== 'all' ? PROVIDERS.find((p) => p.id === f.selectedProvider) : null;
+
+  /**
+   * The measured listing that speaks for the filtered provider's gateway.
+   *
+   * A provider filter is the one view where a real provider header exists, so the gateway RTT is
+   * shown once here rather than repeated on every model card under it. Prefer a listing with a
+   * completed round trip; fall back to any listing so an unprobed provider can say so explicitly.
+   */
+  const providerGateway = useMemo<AIModel | null>(() => {
+    if (!activeProvider) return null;
+    const offers = filteredFamilies
+      .flatMap((family) => family.offers)
+      .filter((offer) => servingProviderId(offer) === activeProvider.id);
+    return (
+      offers.find((offer) => offer.metrics.probed && offer.metrics.latencyMs !== null) ??
+      offers[0] ??
+      null
+    );
+  }, [activeProvider, filteredFamilies]);
 
   /**
    * Whether the reader has asked for the whole catalogue.
@@ -685,7 +739,9 @@ const MainStage: React.FC<MainStageProps> = ({
       </div>
 
       {/* Provider hub banner */}
-      {activeProvider && <ProviderHubBanner provider={activeProvider} />}
+      {activeProvider && (
+        <ProviderHubBanner provider={activeProvider} gateway={providerGateway} />
+      )}
 
       {/* First-sweep progress.
           Additive, never a replacement: the cards below are real static data and stay on
@@ -707,13 +763,10 @@ const MainStage: React.FC<MainStageProps> = ({
         <div className="mp-catalog-canvas">
           <div className="mp-catalog-grid">
             {visibleFamilies.map((family, index) => {
-              const offer = recommendedOffer(family);
               return (
                 <ModelCard
                   key={family.key}
                   family={family}
-                  sharedSeriesCount={gatewaySeriesSize[offer.providerId] ?? 1}
-                  domainMax={cardDomainMax}
                   /* Rank is only meaningful while the grid is scoped to the top N — it is the
                      position in the current sort, and the point of scoping is that the positions
                      1..24 are the ones worth reading. Expanded, it would number 456 rows and mean
@@ -729,11 +782,7 @@ const MainStage: React.FC<MainStageProps> = ({
           </div>
         </div>
       ) : (
-        <DataGrid
-          families={visibleFamilies}
-          gatewaySeriesSize={gatewaySeriesSize}
-          onInspectModel={onInspectModel}
-        />
+        <DataGrid families={visibleFamilies} onInspectModel={onInspectModel} />
       )}
 
       {/*
@@ -786,8 +835,9 @@ const EmptyState: React.FC<{ onReset: () => void }> = ({ onReset }) => (
 /**
  * Progress strip for the first telemetry sweep.
  *
- * A sequential sweep of ~18 gateways takes 5–13s with nothing on screen to explain the pause,
- * so the empty sparklines read as broken rather than unmeasured. This says which wait it is.
+ * A sequential sweep of ~24 gateways takes 5–13s with nothing on screen to explain the pause,
+ * so an empty gateway strip and unprobed provider status read as broken rather than unmeasured.
+ * This says which wait it is.
  *
  * The count is gateways that have actually answered, not ones queued, and the strip disappears
  * the moment the sweep ends — a failed probe still counts as an answered gateway, because the
@@ -817,19 +867,51 @@ const FirstSweepStrip: React.FC<{ done: number; total: number }> = ({ done, tota
 };
 
 // ─── Provider hub banner ────────────────────────────────────────────────
-const ProviderHubBanner: React.FC<{ provider: typeof PROVIDERS[number] }> = ({ provider }) => (
+const ProviderHubBanner: React.FC<{
+  provider: typeof PROVIDERS[number];
+  gateway: AIModel | null;
+}> = ({ provider, gateway }) => {
+  const gatewayMeasured =
+    gateway?.metrics.probed === true && gateway.metrics.latencyMs !== null;
+  const gatewayStatus = gatewayMeasured && gateway ? gateway.status : null;
+  const gatewayStatusClass =
+    gatewayStatus === 'operational'
+      ? 'operational'
+      : gatewayStatus === 'degraded'
+        ? 'degraded'
+        : gatewayStatus === 'rate_limited'
+          ? 'rate-limited'
+          : gatewayStatus === 'down'
+            ? 'down'
+            : '';
+  const gatewayDotClass =
+    gatewayStatus === 'operational'
+      ? 'live'
+      : gatewayStatus === 'rate_limited'
+        ? 'rate'
+        : gatewayStatus === 'down' || gatewayStatus === 'degraded'
+          ? gatewayStatus
+          : 'unknown';
+
+  return (
   <div className="mp-card" style={{ borderLeft: `3px solid ${provider.color}`, marginBottom: 'var(--space-4)' }}>
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-3)', marginBottom: 'var(--space-2)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
         <span style={{ fontSize: 28 }}>{provider.logo}</span>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
             <h3 style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--text-primary)' }}>
               {provider.name}
             </h3>
-            <span className={`mp-pill mp-pill--${provider.overallStatus === 'operational' ? 'operational' : 'down'}`}>
-              <span className={`mp-status-dot mp-status-dot--${provider.overallStatus === 'operational' ? 'live' : 'down'}`} aria-hidden="true" />
-              {provider.overallStatus}
+            <span className={`mp-pill mp-pill--${gatewayStatusClass}`}>
+              <span className={`mp-status-dot mp-status-dot--${gatewayDotClass}`} aria-hidden="true" />
+              {gatewayMeasured && gateway ? gateway.status.replace('_', ' ') : 'Gateway not probed'}
+            </span>
+            {/* One provider header, one gateway reading. This is the only place the filtered
+                provider's RTT appears; the cards below no longer repeat it. */}
+            <span className="mp-pill" title="Round trip to this provider's gateway, measured from this machine">
+              Gateway RTT{' '}
+              <MetricValue metric={gateway ? latencyOf(gateway) : { value: null, source: 'unavailable' }} unit="ms" />
             </span>
           </div>
           <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', marginTop: 2 }}>
@@ -894,12 +976,12 @@ const ProviderHubBanner: React.FC<{ provider: typeof PROVIDERS[number] }> = ({ p
       </span>
     </div>
   </div>
-);
+  );
+};
 
 // ─── Data grid (table view) ────────────────────────────────────────────
 interface DataGridProps {
   families: ModelFamily[];
-  gatewaySeriesSize: Record<string, number>;
   onInspectModel: (familyKey: string) => void;
 }
 
@@ -909,26 +991,26 @@ interface DataGridProps {
  * The columns lead with the recommended provider, because that is the answer to "where should I
  * send this request" — the per-provider detail is one click away in the drawer.
  */
-const DataGrid: React.FC<DataGridProps> = ({ families, gatewaySeriesSize, onInspectModel }) => {
-  const cols = '1.9fr 1fr 1.5fr 1.1fr 1fr 0.8fr 1.1fr';
+const DataGrid: React.FC<DataGridProps> = ({ families, onInspectModel }) => {
+  const cols = '1.9fr 1.5fr 1.5fr 1.1fr 0.8fr 1.1fr';
   return (
     <div className="mp-grid" style={{ ['--mp-grid-cols' as string]: cols }}>
       <div className="mp-grid__header" style={{ gridTemplateColumns: cols }}>
         <div>Model</div>
-        <div>Status</div>
+        <div title="The recommended provider's gateway status. Round-trip time is provider-level and shown once in the gateway strip above.">
+          Provider status
+        </div>
         <div>Recommended provider</div>
         {/* Deliberately not "Best price". The ranking balances price against measured round trip,
             so the recommended provider is not always the cheapest one — the column shows *its*
             price, which is what pairs with the column to its left. */}
         <div className="mp-grid__cell--num" title="Combined published input + output cost of the recommended provider">Price / 1M</div>
-        <div className="mp-grid__cell--num">Gateway RTT</div>
         <div className="mp-grid__cell--num">Context</div>
         <div>Limits</div>
       </div>
 
       {families.map((family) => {
         const offer = recommendedOffer(family);
-        const sharedSeriesCount = gatewaySeriesSize[offer.providerId] ?? 1;
         const statusKind =
           family.status === 'deprecated' ? 'deprecated'
           : family.status === 'down' ? 'down'
@@ -995,18 +1077,6 @@ const DataGrid: React.FC<DataGridProps> = ({ families, gatewaySeriesSize, onInsp
               <span className="mp-grid__num">
                 {priceSummary(recommendedPrice(family)) ?? 'Not published'}
               </span>
-            </div>
-
-            <div className="mp-grid__cell mp-grid__cell--num">
-              <MetricValue metric={latencyOf(offer)} unit="ms" />
-              {sharedSeriesCount > 1 && (
-                <span
-                  className="mp-grid__shared"
-                  title={`Shared by all ${sharedSeriesCount} catalogue listings probed under ${offer.providerName} — the probe targets the provider gateway, not this model`}
-                >
-                  ×{sharedSeriesCount}
-                </span>
-              )}
             </div>
 
             <div className="mp-grid__cell mp-grid__cell--num">

@@ -1,0 +1,363 @@
+/**
+ * The provider status page.
+ *
+ * ## What it shows, and what it does not
+ *
+ * It shows a bar per day per provider, drawn from rows this server wrote by measuring the
+ * gateway. It does **not** show ninety days of bars on its first day, and it does not draw
+ * a bar for a day that was not measured.
+ *
+ * That distinction is the whole point of the page. A status page that shows a smooth
+ * ninety-day history on the morning it launched is showing a picture, and a reader who
+ * trusts it is trusting a picture.
+ *
+ * So the page says, plainly, how long it has been recording, and shows only the days it
+ * has. When the history is one day old, the page shows one day.
+ *
+ * ## Where the reading comes from
+ *
+ * The server probes each provider's API host **from the machine this site runs on**, every
+ * six hours, one host at a time. That is stated on the page, because "OpenAI is operational"
+ * means different things depending on where you are standing.
+ *
+ * The hosts are not all the same kind of URL — some list models, some are the publisher's
+ * own health endpoint — so the page says "API host" rather than "model list". A page that
+ * describes its own method inaccurately is worse than one that does not describe it.
+ */
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** How many days the page shows. */
+export const HISTORY_DAYS = 90;
+
+/**
+ * The state a day is drawn as.
+ *
+ * Four states, and the fourth is the important one: `unknown` is a day the gateway did not
+ * answer, which is not the same as a day it was down.
+ */
+const STATE_LABEL = {
+  operational: 'Operational',
+  degraded: 'Degraded',
+  down: 'Down',
+  unknown: 'No answer'
+};
+
+/** The escape helper. Every string that reaches the page goes through it. */
+function esc(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * The state of a provider, and its history.
+ *
+ * A day is judged by the **worst** state recorded during it, not by the last reading of the
+ * day. Otherwise a provider that was down for two hours in the morning and healthy again
+ * by evening counts as a good day, and the outage disappears from the page.
+ */
+function summarise(days) {
+  const counted = days.length;
+  if (counted === 0) {
+    return {
+      state: 'unknown',
+      uptime: null,
+      counted,
+      measured: 0,
+      label: 'Not measured yet'
+    };
+  }
+
+  // A day it did not answer is not counted against the provider — the gateway being
+  // unreachable from this machine is a fact about the reading, not about the provider.
+  // So a day with no answer at all leaves the denominator instead of lowering the average.
+  const measuredDays = days.filter((day) => stateOf(day) !== 'unknown');
+  const measured = measuredDays.length;
+  const good = measuredDays.filter((day) => stateOf(day) === 'operational').length;
+
+  const worst = measuredDays.some((day) => stateOf(day) === 'down')
+    ? 'down'
+    : measuredDays.some((day) => stateOf(day) === 'degraded')
+      ? 'degraded'
+      : measuredDays.length > 0
+        ? 'operational'
+        : 'unknown';
+
+  return {
+    state: worst,
+    uptime: measured === 0 ? null : Math.round((good / measured) * 1000) / 10,
+    counted,
+    measured,
+    label: STATE_LABEL[worst]
+  };
+}
+
+/** The worst state recorded during a day, falling back to its last reading. */
+function stateOf(day) {
+  return day.worstStatus ?? day.status;
+}
+
+/**
+ * The ninety-day bar.
+ *
+ * One cell per day, oldest on the left. A day that was not measured is drawn as a gap rather
+ * than as a colour, so a reader can see the difference between "it was down" and "nobody
+ * looked".
+ */
+function bar(days) {
+  const cells = days
+    .map((day) => {
+      const state = stateOf(day);
+      const worst = state !== day.status ? ' (worst that day)' : '';
+      const latency =
+        typeof (day.worstLatencyMs ?? day.latencyMs) === 'number'
+          ? ` · ${day.worstLatencyMs ?? day.latencyMs}ms`
+          : '';
+      return `<i class="st-day st-day--${esc(state)}" title="${esc(day.day)}: ${esc(
+        STATE_LABEL[state] ?? state
+      )}${worst}${latency}"></i>`;
+    })
+    .join('');
+  return `<span class="st-bar" role="img" aria-label="${esc(days.length)} recorded days">${cells}</span>`;
+}
+
+/**
+ * The rows, grouped by state — the ones that are down first.
+ *
+ * A reader comes to this page because something is wrong, so the thing that is wrong is at
+ * the top. A page that sorts alphabetically is a page that makes the reader read.
+ */
+function buildRows(entries) {
+  const order = { down: 0, degraded: 1, unknown: 2, operational: 3 };
+  return [...entries].sort((a, b) => {
+    const byState = (order[a.summary.state] ?? 9) - (order[b.summary.state] ?? 9);
+    if (byState !== 0) return byState;
+    return a.name.localeCompare(b.name);
+  });
+}
+
+/**
+ * Render the status page.
+ *
+ * @param {object} options
+ * @param {ReturnType<import('./cloud/statusSnapshots.mjs').createSnapshotStore>} options.snapshots
+ * @param {{ providers: Array<object>, runtimes: Array<object> }} options.index
+ * @param {string} options.origin
+ */
+export function renderStatusPage({ snapshots, index, origin }) {
+  const history = snapshots.history({ days: HISTORY_DAYS });
+  const since = snapshots.recordingSince();
+
+  const entries = [];
+  for (const provider of index.providers ?? []) {
+    const days = history.get(provider.id) ?? [];
+    entries.push({
+      id: provider.id,
+      name: provider.name,
+      statusPageUrl: provider.statusPageUrl,
+      days,
+      summary: summarise(days)
+    });
+  }
+  const runtimes = [];
+  for (const runtime of index.runtimes ?? []) {
+    const days = history.get(runtime.id) ?? [];
+    runtimes.push({
+      id: runtime.id,
+      name: runtime.name,
+      days,
+      summary: summarise(days)
+    });
+  }
+
+  const ordered = buildRows(entries);
+  const counts = ordered.reduce((acc, entry) => {
+    acc[entry.summary.state] = (acc[entry.summary.state] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  const down = counts.down ?? 0;
+  const degraded = counts.degraded ?? 0;
+  const operational = counts.operational ?? 0;
+
+  const headline = down
+    ? `${down} provider${down === 1 ? '' : 's'} not answering`
+    : degraded
+      ? `${degraded} provider${degraded === 1 ? '' : 's'} degraded`
+      : operational
+        ? `All ${operational} providers answered`
+        : 'Nothing has been measured yet';
+
+  const rowHtml = (entry) => `
+        <tr class="st-row st-row--${esc(entry.summary.state)}">
+          <th scope="row" class="st-name">
+            ${entry.statusPageUrl
+              ? `<a href="${esc(entry.statusPageUrl)}" rel="noreferrer noopener" target="_blank">${esc(entry.name)}</a>`
+              : esc(entry.name)}
+            ${entry.statusPageUrl ? '<span class="st-ext" aria-hidden="true">↗</span>' : ''}
+          </th>
+          <td class="st-state"><span class="st-pill st-pill--${esc(entry.summary.state)}">${esc(entry.summary.label)}</span></td>
+          <td class="st-uptime">${
+            entry.summary.uptime === null
+              ? '<span class="st-none">—</span>'
+              : `${entry.summary.uptime}% <span class="st-days">(${entry.summary.measured} of ${
+                  entry.summary.counted
+                } day${entry.summary.counted === 1 ? '' : 's'} measured)</span>`
+          }</td>
+          <td class="st-history">${bar(entry.days)}</td>
+        </tr>`;
+
+  const runtimeHtml = runtimes.length
+    ? `
+      <section class="st-section">
+        <h2 class="st-h2">Runtimes on your own machine</h2>
+        <p class="st-note">These are not providers. They are software that runs on the reader's own
+        computer, so their state is a fact about that computer rather than about a company —
+        and the reading below was taken from the machine this site runs on, not from yours.</p>
+        <table class="st-table">
+          <thead><tr><th scope="col">Runtime</th><th scope="col">State</th><th scope="col">Last answer</th><th scope="col">History</th></tr></thead>
+          <tbody>${runtimes.map(rowHtml).join('')}</tbody>
+        </table>
+      </section>`
+    : '';
+
+  const daysRecorded = since
+    ? Math.max(1, Math.round((Date.now() - Date.parse(`${since}T00:00:00Z`)) / DAY_MS) + 1)
+    : 0;
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Provider status — ModelPulse AI</title>
+  <meta name="description" content="What each model provider's gateway was doing, measured from this site's own server every six hours. ${operational} of ${ordered.length} answered on the last recorded day." />
+  <link rel="canonical" href="${esc(origin)}/status" />
+  <link rel="alternate" type="application/rss+xml" title="Provider status changes" href="${esc(origin)}/status/rss.xml" />
+  <meta property="og:title" content="Provider status — ModelPulse AI" />
+  <meta property="og:url" content="${esc(origin)}/status" />
+  <meta property="og:type" content="website" />
+  <style>
+    :root { color-scheme: dark; --bg: #07090e; --panel: #0d111a; --line: rgba(255,255,255,.09);
+      --text: #e8ebf2; --dim: #9ba3b4; --faint: #767e90; --ok: #10b981; --warn: #f59e0b; --bad: #ef4444; --none: #4b5364; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 15px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .st-wrap { max-width: 1040px; margin: 0 auto; padding: 40px 22px 72px; }
+    .st-eyebrow { color: var(--faint); font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .16em; text-transform: uppercase; }
+    h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 10px 0 8px; letter-spacing: -.02em; }
+    .st-lede { color: var(--dim); max-width: 62ch; margin: 0 0 22px; }
+    .st-headline { display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--panel); font-weight: 600; }
+    .st-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--none); }
+    .st-dot--ok { background: var(--ok); } .st-dot--warn { background: var(--warn); } .st-dot--bad { background: var(--bad); }
+    .st-section { margin-top: 38px; }
+    .st-h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; letter-spacing: .01em; }
+    .st-note { color: var(--faint); font-size: 13px; max-width: 68ch; margin: 0 0 14px; }
+    .st-table { width: 100%; border-collapse: collapse; background: var(--panel);
+      border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .st-table th, .st-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+    .st-table thead th { font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--faint); font-weight: 500; }
+    .st-table tbody tr:last-child th, .st-table tbody tr:last-child td { border-bottom: 0; }
+    .st-name { font-weight: 600; } .st-name a { color: var(--text); text-decoration: none; }
+    .st-name a:hover { text-decoration: underline; } .st-ext { color: var(--faint); font-size: 11px; margin-left: 4px; }
+    .st-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 11px/1.6 ui-monospace, monospace;
+      letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--line); }
+    .st-pill--operational { color: var(--ok); border-color: rgba(16,185,129,.35); background: rgba(16,185,129,.1); }
+    .st-pill--degraded { color: var(--warn); border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.1); }
+    .st-pill--down { color: var(--bad); border-color: rgba(239,68,68,.4); background: rgba(239,68,68,.12); }
+    .st-pill--unknown { color: var(--none); }
+    .st-uptime { color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .st-days { color: var(--faint); font-size: 12px; }
+    .st-none { color: var(--faint); }
+    .st-bar { display: flex; gap: 2px; align-items: center; min-height: 22px; }
+    .st-day { width: 7px; height: 18px; border-radius: 2px; display: inline-block; background: var(--none); }
+    .st-day--operational { background: var(--ok); }
+    .st-day--degraded { background: var(--warn); }
+    .st-day--down { background: var(--bad); }
+    .st-day--unknown { background: #263041; }
+    .st-claims { margin: 0; padding-left: 18px; color: var(--dim); font-size: 13px; max-width: 78ch; }
+    .st-claims li { margin: 0 0 8px; }
+    .st-claims strong { color: var(--text); font-weight: 600; }
+    .st-claims a { color: #7fb2ff; }
+    .st-meta { margin-top: 26px; color: var(--faint); font-size: 13px; max-width: 72ch;
+      border-top: 1px solid var(--line); padding-top: 16px; }
+    .st-meta a { color: #7fb2ff; }
+    .st-method { margin-top: 10px; color: var(--faint); font-size: 13px; max-width: 72ch; }
+    .st-method code { color: var(--dim); }
+    @media (max-width: 720px) {
+      .st-table thead { display: none; }
+      .st-table, .st-table tbody, .st-table tr, .st-table th, .st-table td { display: block; width: 100%; }
+      .st-table tr { border-bottom: 1px solid var(--line); padding: 10px 0; }
+      .st-table th, .st-table td { border: 0; padding: 3px 14px; }
+      .st-history { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="st-wrap">
+    <p class="st-eyebrow">Provider status</p>
+    <h1>${esc(headline)}</h1>
+    <p class="st-lede">Measured from the machine this site runs on, by asking each provider's
+      API host whether it answers and timing the reply. One host at a time, every six hours.</p>
+    <p class="st-headline"><span class="st-dot ${
+      down ? 'st-dot--bad' : degraded ? 'st-dot--warn' : operational ? 'st-dot--ok' : ''
+    }"></span>${esc(headline)}</p>
+    <p class="st-note">There is a feed at <a href="/status/rss.xml">/status/rss.xml</a>. It
+      publishes an item when a provider's measured state changes — not one per reading, and
+      not one per day.</p>
+
+    ${
+      since
+        ? `<p class="st-note">Recording since <strong>${esc(since)}</strong> — ${daysRecorded} day${
+            daysRecorded === 1 ? '' : 's'
+          } so far. A day with no bar was not measured, which is different from a day the provider was down.</p>`
+        : `<p class="st-note">Nothing has been recorded yet. The first reading is taken a few seconds after the server starts, and the history begins there — it is not backfilled, because a backfilled history would be a drawing rather than a record.</p>`
+    }
+
+    <section class="st-section">
+      <h2 class="st-h2">Providers</h2>
+      <table class="st-table">
+        <thead><tr><th scope="col">Provider</th><th scope="col">State</th><th scope="col">Days answered</th><th scope="col">History</th></tr></thead>
+        <tbody>${ordered.map(rowHtml).join('')}</tbody>
+      </table>
+    </section>
+
+    ${runtimeHtml}
+
+    <section class="st-section">
+      <h2 class="st-h2">What this does not claim</h2>
+      <ul class="st-claims">
+        <li><strong>This is not a publisher's own status page.</strong> It is one machine's
+          view of a provider's API host, taken every six hours. A provider can be down for
+          the readers of a region and perfectly reachable from here, and the reverse is true
+          too. Where a provider publishes its own status page, it is linked from its name.</li>
+        <li><strong>A day with no bar was not measured.</strong> It is not a day the provider
+          was down, and it is not counted against the provider. The history begins on the
+          day this site started recording and is not backfilled.</li>
+        <li><strong>A bar is the worst state recorded that day.</strong> The server probes
+          every six hours, so a provider that was unreachable at 09:00 and healthy again by
+          evening still shows a bar for that day. It is the worst moment, not the last
+          reading — otherwise a morning outage would be erased by the evening's healthy
+          probe.</li>
+        <li><strong>"No answer" is not "down".</strong> A gateway that did not reply within
+          the window is recorded as not having replied. Only a gateway that answered with a
+          server error is recorded as down. A day with no answer at all leaves the uptime
+          average rather than lowering it.</li>
+        <li><strong>Nothing here is a quality claim.</strong> A provider that answered
+          quickly is not a better provider; it is a reachable one. The
+          <a href="/deprecations">deprecation radar</a> and the
+          <a href="/free-tiers">free-tier index</a> are the other two things worth knowing
+          about a provider changing.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
+`;
+}

@@ -28,6 +28,21 @@ export const MEASUREMENT_PROMPT =
 const MEASUREMENT_TIMEOUT_MS = 30_000;
 
 /**
+ * The narrowest decode window that can support a tokens-per-second figure.
+ *
+ * A rate is tokens divided by the time they took. If the window is shorter than a few frames of
+ * streaming, it is not measuring generation — it is measuring how fast the provider flushed its
+ * buffer. The real case that set this number: a free OpenRouter model reported 64 output tokens
+ * against an 83ms window, which reads as 771 t/s. 200ms is comfortably above a buffered flush and
+ * far below any genuine completion long enough to time.
+ *
+ * Below it the sample is still kept — `ttftMs`, `totalMs` and the token count are all real — and
+ * only `tokensPerSec` abstains. Mirrored in `server/inferenceMeasure.mjs` for the local service
+ * path; a test fails if the two drift apart.
+ */
+export const MIN_DECODE_WINDOW_MS = 200;
+
+/**
  * Providers verified to send **no** `Access-Control-Allow-Origin`, on either the preflight or the
  * response.
  *
@@ -182,10 +197,23 @@ function buildSample(
   // completion they are a large fraction of the total, which understates the rate.
   const decodeWindowMs = Math.max(0, Math.round(acc.lastTokenAt - acc.firstTokenAt));
 
-  // A zero-width window means the provider delivered the whole completion in one burst. There is
-  // no rate to report, and dividing by a guard of 1ms would invent an enormous one that flattens
-  // every real point on the chart.
-  const tokensPerSec = decodeWindowMs > 0 ? Math.round(outputTokens / (decodeWindowMs / 1000)) : null;
+  // A rate needs a window wide enough to contain the tokens it divides.
+  //
+  // Two ways this goes wrong, and both produce a number that looks measured:
+  //  - a zero-width window (one burst) — dividing by a 1ms guard invents an enormous rate;
+  //  - a *short* window from a buffered stream. Measured on a real free-tier call: 64 output
+  //    tokens against an 83ms window is 771 t/s, because the provider delivered the whole
+  //    completion in a couple of frames, so `lastTokenAt - firstTokenAt` covers only the tail
+  //    while `outputTokens` is the provider's usage total. No model writes 771 t/s.
+  //
+  // Below the floor the honest answer is no reading, not a fast-looking one: time-to-first-token
+  // is still real and is still recorded, so the call is not wasted — only the speed abstains.
+  // Keep in step with `server/inferenceMeasure.mjs`; `measurementThresholds.test.ts` fails if the
+  // two disagree.
+  const tokensPerSec =
+    decodeWindowMs >= MIN_DECODE_WINDOW_MS
+      ? Math.round(outputTokens / (decodeWindowMs / 1000))
+      : null;
 
   // Cost is only claimed when both the token count and the published price are real.
   const outputPrice = model.pricing.outputPerMillion;

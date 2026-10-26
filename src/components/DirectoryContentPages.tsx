@@ -1,0 +1,980 @@
+import { Fragment, useEffect } from 'react';
+import { ArrowRight, ExternalLink as ExternalLinkIcon, ShieldCheck } from 'lucide-react';
+import { BrandMark } from './BrandMark';
+import { APP_PATH } from '../services/siteRoutes';
+import { modelPagePath } from '../services/pageSlugs';
+import { providerPagePath } from '../data/directoryPages';
+import { MODELS_DATA } from '../data/modelsData';
+import {
+  deprecationRadar,
+  freeTierIndex,
+  providerAlternatives
+} from '../data/directoryContent';
+import { catalogueFreshness, freshnessSummary } from '../services/catalogueFreshness';
+import {
+  API_AUTH,
+  API_ENDPOINTS,
+  API_KEY_NOTE,
+  API_LIMITS,
+  API_NOT_PLANNED,
+  apiPlanReviewSentence
+} from '../data/apiPlan';
+import { AUDIT_REPORT } from '../data/auditReport';
+import { PRICE_INDEX_DATA } from '../data/priceIndexData';
+import { lifecycleOf } from '../services/modelLifecycle';
+import { contextWindowLabel, priceLabel } from '../services/metricSelectors';
+import './DirectoryPage.css';
+
+/**
+ * The deprecation radar and the free-tier index.
+ *
+ * These two pages exist because the catalogue grew a lifecycle dimension that the provider and
+ * best-list pages could not carry. A reader whose model disappeared needs two facts — when it
+ * goes, and what to use instead — and a reader looking for something free needs the terms in
+ * the provider's own words, not a badge that says "free tier" and leaves out the credit card.
+ *
+ * The prerender script writes the same rows in the same order as static documents, so a
+ * crawler and a browser see the same table. See `src/data/directoryContent.ts` for the
+ * derivation and the rules the rows obey.
+ */
+
+function useStaticBootRemoval() {
+  useEffect(() => {
+    document.getElementById('mp-boot-static')?.remove();
+  }, []);
+}
+
+function useDocumentTitle(title: string) {
+  useEffect(() => {
+    const previous = document.title;
+    document.title = title;
+    return () => {
+      document.title = previous;
+    };
+  }, [title]);
+}
+
+function PageHeader() {
+  return (
+    <header className="mp-legal__bar">
+      <a href="/" className="mp-legal__brand" aria-label="ModelPulse AI home">
+        <BrandMark size={24} className="mp-legal__brand-mark" />
+        <span className="mp-legal__brand-name">
+          <strong>ModelPulse</strong>
+          <span>·ai</span>
+        </span>
+      </a>
+      <a href={APP_PATH} className="mp-btn mp-btn--sm">
+        Back to the dashboard
+      </a>
+    </header>
+  );
+}
+
+/** The date a row's event happens, in the words that fit a table cell. */
+function eventDateLabel(date: string | null, upcoming: boolean | null): string {
+  if (date === null) return 'No date published';
+  if (upcoming === null) return date;
+  return upcoming ? `${date} — still callable until then` : `${date} — already gone`;
+}
+
+/**
+ * The deprecation radar.
+ *
+ * The table is ordered by the date the change happens, so the rows a reader has to act on are
+ * at the top. A row the publisher announced without a schedule sorts last, because there is no
+ * date to act on — and it is shown, not dropped, because "deprecated, no date" is itself
+ * something a reader needs to know.
+ */
+export function DeprecationRadarPage() {
+  useStaticBootRemoval();
+  useDocumentTitle('AI model deprecation radar — what is retiring and when | ModelPulse AI');
+
+  const entries = deprecationRadar(MODELS_DATA);
+  const neverOffered = entries.filter((entry) => entry.neverOffered);
+  const announced = entries.filter((entry) => !entry.neverOffered);
+  const upcoming = announced.filter((entry) => entry.upcoming === true);
+  const past = announced.filter((entry) => entry.upcoming === false);
+  const undated = announced.filter((entry) => entry.upcoming === null);
+  const freshness = catalogueFreshness(MODELS_DATA);
+
+  return (
+    <div className="mp-legal mp-directory">
+      <PageHeader />
+      <main className="mp-legal__inner mp-directory__inner">
+        <article className="mp-legal__paper">
+          <p className="mp-legal__eyebrow">Deprecation radar</p>
+          <h1 className="mp-legal__title">What is retiring, when, and what replaces it.</h1>
+          <p className="mp-legal__lead">
+            Every deprecated and retired row in the catalogue, with the date the change happens
+            and the model the publisher names in its place. Each date comes from the provider’s
+            own deprecation notice — this is a record of what publishers have announced, not a
+            prediction.
+          </p>
+          <p className="mp-legal__updated">
+            {upcoming.length} still callable · {past.length} already removed · {undated.length}{' '}
+            announced without a date · {neverOffered.length} never offered by the publisher ·{' '}
+            {freshnessSummary(freshness)}
+          </p>
+
+          <div className="mp-directory__actions">
+            <a href={APP_PATH} className="mp-btn mp-btn--primary mp-btn--sm">
+              Open the live dashboard
+              <ArrowRight size={13} aria-hidden="true" />
+            </a>
+            <a href="/free-tiers" className="mp-btn mp-btn--sm">
+              Free-tier index
+            </a>
+          </div>
+
+          {upcoming.length > 0 && (
+            <section className="mp-legal__section">
+              <h2>Still callable — and dated</h2>
+              <p className="mp-directory__section-note">
+                These models still answer requests. The date is the one the publisher has
+                announced, so the work is a migration plan rather than an outage.
+              </p>
+              <DeprecationTable entries={upcoming} />
+            </section>
+          )}
+
+          {past.length > 0 && (
+            <section className="mp-legal__section">
+              <h2>Already removed</h2>
+              <p className="mp-directory__section-note">
+                The publisher stopped serving these. They stay in the catalogue so an old
+                integration can find out what happened to the model it was using.
+              </p>
+              <DeprecationTable entries={past} />
+            </section>
+          )}
+
+          {undated.length > 0 && (
+            <section className="mp-legal__section">
+              <h2>Announced without a date</h2>
+              <p className="mp-directory__section-note">
+                The publisher has said these are going but has published no removal date. A
+                missing date is shown as missing — it is not estimated, and it is not the same
+                as “no schedule”.
+              </p>
+              <DeprecationTable entries={undated} />
+            </section>
+          )}
+
+          {neverOffered.length > 0 && (
+            <section className="mp-legal__section">
+              <h2>Never offered by the publisher</h2>
+              <p className="mp-directory__section-note">
+                These are not deprecations. The publisher never served these ids, so there is
+                no announcement, no removal date and no migration — the catalogue row was wrong
+                about what the provider offers, and it is kept visible so an old integration
+                can find out why the endpoint never existed.
+              </p>
+              <DeprecationTable entries={neverOffered} />
+            </section>
+          )}
+
+          <section className="mp-legal__section">
+            <h2>What this radar does not claim</h2>
+            <p>
+              It does not predict. A row appears here because a publisher published a
+              deprecation notice, and the wording in the last column is that publisher’s own.
+              Nothing on this page is a quality ranking, and the successor is the model the
+              publisher names — not a judgement about which model is better.
+            </p>
+            <p className="mp-directory__note">
+              <ShieldCheck size={13} aria-hidden="true" /> Measured or explicitly unknown —
+              never estimated.
+            </p>
+          </section>
+        </article>
+      </main>
+    </div>
+  );
+}
+
+function DeprecationTable({
+  entries
+}: {
+  entries: ReturnType<typeof deprecationRadar>;
+}) {
+  return (
+    <div className="mp-directory__table-wrap">
+      <table className="mp-directory__table">
+        <thead>
+          <tr>
+            <th scope="col">Model</th>
+            <th scope="col">Provider</th>
+            <th scope="col">State</th>
+            <th scope="col">Date</th>
+            <th scope="col">Migrate to</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((entry) => (
+            <tr key={entry.model.id}>
+              <td>
+                <a href={modelPagePath(entry.model.id)} className="mp-directory__model">
+                  {entry.model.shortName}
+                </a>
+                <span className="mp-directory__sub">{entry.model.categoryLabel}</span>
+              </td>
+              <td>
+                <a href={providerPagePath(entry.model.providerId)}>{entry.model.providerName}</a>
+              </td>
+              <td>
+                <span
+                  className={`mp-directory__lifecycle mp-directory__lifecycle--${entry.state}`}
+                >
+                  {entry.neverOffered
+                    ? 'Never offered'
+                    : entry.state === 'deprecated'
+                      ? 'Deprecated'
+                      : 'Retired'}
+                </span>
+              </td>
+              <td>
+                {entry.neverOffered
+                  ? 'No date — the publisher never served it'
+                  : eventDateLabel(entry.date, entry.upcoming)}
+                {entry.note ? (
+                  <span className="mp-directory__sub">{entry.note}</span>
+                ) : null}
+              </td>
+              <td>
+                {entry.successor ? (
+                  <a href={modelPagePath(entry.successor.id)}>{entry.successor.shortName}</a>
+                ) : entry.successorLabel ? (
+                  entry.successorLabel
+                ) : (
+                  <span className="mp-directory__absent">Not published</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * The free-tier index.
+ *
+ * Every provider appears, including the ones with no free tier, because a reader scanning for
+ * free access needs to see the negative answer too. The terms are the provider's own sentence,
+ * rewritten on 2026-10-21 against each provider's own pages — which is why the card column
+ * says "Not recorded" rather than "No" when no provider states it.
+ */
+export function FreeTierIndexPage() {
+  useStaticBootRemoval();
+  useDocumentTitle('AI API free tier index — real terms, published by each provider | ModelPulse AI');
+
+  const entries = freeTierIndex(MODELS_DATA);
+  const withFreeTier = entries.filter((entry) => entry.hasFreeTier);
+  const withoutFreeTier = entries.filter((entry) => entry.status === 'none');
+  const unknown = entries.filter((entry) => entry.status === 'unknown');
+
+  return (
+    <div className="mp-legal mp-directory">
+      <PageHeader />
+      <main className="mp-legal__inner mp-directory__inner">
+        <article className="mp-legal__paper">
+          <p className="mp-legal__eyebrow">Free-tier index</p>
+          <h1 className="mp-legal__title">What is actually free, in each provider’s own words.</h1>
+          <p className="mp-legal__lead">
+            Every provider’s published free-tier terms, checked against its own documentation
+            on 2026-10-21. “Free” is several different things — a daily quota, a one-time
+            credit, a permanently free model — and the card requirement is often the part that
+            decides whether it is useful to you.
+          </p>
+          <p className="mp-legal__updated">
+            {withFreeTier.length} of {entries.length} providers publish a free tier ·{' '}
+            {withoutFreeTier.length} publish none · {unknown.length} not yet checked · terms
+            read from each provider’s own pages
+          </p>
+
+          <div className="mp-directory__actions">
+            <a href={APP_PATH} className="mp-btn mp-btn--primary mp-btn--sm">
+              Open the live dashboard
+              <ArrowRight size={13} aria-hidden="true" />
+            </a>
+            <a href="/deprecations" className="mp-btn mp-btn--sm">
+              Deprecation radar
+            </a>
+          </div>
+
+          <section className="mp-legal__section">
+            <h2>Providers with a published free tier</h2>
+            <p className="mp-directory__section-note">
+              The terms below are quoted from the provider. Where it publishes no figure, the
+              summary says so rather than implying a limit nobody published.
+            </p>
+            <FreeTierTable entries={withFreeTier} />
+          </section>
+
+          <section className="mp-legal__section">
+            <h2>Providers with no published free tier</h2>
+            <p className="mp-directory__section-note">
+              Listed so the answer to “is this one free?” is on the page. A provider here
+              charges for API access; some publish a trial or a subscription that includes
+              credits.
+            </p>
+            <FreeTierTable entries={withoutFreeTier} />
+          </section>
+
+          {unknown.length > 0 && (
+            <section className="mp-legal__section">
+              <h2>Not checked yet</h2>
+              <p className="mp-directory__section-note">
+                Nobody has read a free-tier page for these providers, so this site does not know
+                either way. That is different from the section above, where the provider
+                publishes that there is no free access — and it is why they are not counted in
+                the “publishes none” figure.
+              </p>
+              {/* A list, not a table. Every row here would say the same thing, so the
+                  table's columns carry no information — and thirty-one identical rows push
+                  the sections that do carry information below the fold. */}
+              <ul className="mp-directory__chips">
+                {unknown.map((entry) => (
+                  <li key={entry.provider.id}>
+                    <a href={providerPagePath(entry.provider.id)}>{entry.provider.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section className="mp-legal__section">
+            <h2>What this index does not claim</h2>
+            <p>
+              It does not rank providers, and it does not guess a limit that was not published.
+              A free trial is not a free tier, and a credit that expires is not the same thing
+              as a model you can call at $0 — the type column says which is which. The live
+              dashboard is where you can measure what a provider actually does with your key.
+            </p>
+            <p className="mp-directory__note">
+              <ShieldCheck size={13} aria-hidden="true" /> Measured or explicitly unknown —
+              never estimated.
+            </p>
+          </section>
+        </article>
+      </main>
+    </div>
+  );
+}
+
+function FreeTierTable({ entries }: { entries: ReturnType<typeof freeTierIndex> }) {
+  return (
+    <div className="mp-directory__table-wrap">
+      <table className="mp-directory__table">
+        <thead>
+          <tr>
+            <th scope="col">Provider</th>
+            <th scope="col">Published terms</th>
+            <th scope="col">Card</th>
+            <th scope="col">Live models</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((entry) => (
+            <tr key={entry.provider.id}>
+              <td>
+                <a href={providerPagePath(entry.provider.id)} className="mp-directory__model">
+                  {entry.provider.name}
+                </a>
+                {entry.provider.officialPricingUrl ? (
+                  <a
+                    className="mp-directory__sub"
+                    href={entry.provider.officialPricingUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    official pricing
+                    <ExternalLinkIcon size={10} aria-hidden="true" className="mp-directory__external" />
+                  </a>
+                ) : null}
+              </td>
+              <td>
+                {entry.summary}
+                {entry.sourcesReadAt ? (
+                  <span className="mp-directory__sub">read {entry.sourcesReadAt}</span>
+                ) : null}
+              </td>
+              <td>
+                {entry.creditCardRequired === true
+                  ? 'Required'
+                  : entry.creditCardRequired === false
+                    ? 'Not required'
+                    : 'Not recorded'}
+              </td>
+              <td>
+                {entry.currentCount > 0 ? (
+                  <>
+                    {entry.currentCount}
+                    <span className="mp-directory__sub">
+                      {entry.models
+                        .filter((model) => {
+                          const state = lifecycleOf(model);
+                          return state === 'active' || state === 'preview';
+                        })
+                        .slice(0, 3)
+                        .map((model) => model.shortName)
+                        .join(' · ')}
+                    </span>
+                  </>
+                ) : (
+                  <span className="mp-directory__absent">None tracked</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * The alternatives block for a provider page.
+ *
+ * A provider profile that only says what that provider sells leaves the reader's actual
+ * question unanswered: "what else could I use?" The alternatives are other providers serving
+ * the same category, and the reason is always a **published** dimension — a price, a context
+ * window, a free tier, or the same weights on a different gateway. Never a quality claim,
+ * because the catalogue holds no benchmark that would support one.
+ */
+export function ProviderAlternatives({ providerId }: { providerId: string }) {
+  const alternatives = providerAlternatives(providerId, MODELS_DATA);
+  if (alternatives.length === 0) return null;
+
+  return (
+    <section className="mp-legal__section">
+      <h2>Alternatives</h2>
+      <p className="mp-directory__section-note">
+        Other providers serving the same work. The reason names a published figure — a price, a
+        context window, a free tier, or the same model on a different gateway. This is not a
+        quality ranking: the catalogue records no benchmark that would justify one.
+      </p>
+      <ul className="mp-directory__alternatives">
+        {alternatives.map((alternative) => (
+          <li key={alternative.provider.id}>
+            <a href={providerPagePath(alternative.provider.id)}>{alternative.provider.name}</a>
+            <span className="mp-directory__sub">{alternative.reason}</span>
+            <span className="mp-directory__sub">
+              {alternative.models
+                .slice(0, 3)
+                .map((model) => `${model.shortName} · ${priceLabel(model)} · ${contextWindowLabel(model, 'exact')}`)
+                .join(' · ')}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * The data API.
+ *
+ * A reader who wants to build something against this catalogue needs three things: the
+ * endpoint list, the limits, and an honest statement of how deep the data goes. All three are
+ * here, and the page says plainly that it replaced a plan which said the API did not exist.
+ */
+export function ApiPlanPage() {
+  useStaticBootRemoval();
+  useDocumentTitle('Public data API — endpoints, limits, what it returns | ModelPulse AI');
+
+  return (
+    <div className="mp-legal mp-directory">
+      <PageHeader />
+      <main className="mp-legal__inner mp-directory__inner">
+        <article className="mp-legal__paper">
+          <p className="mp-legal__eyebrow">Public data API</p>
+          <h1 className="mp-legal__title">The data API is live. This is exactly what it returns.</h1>
+          <p className="mp-legal__lead">
+            Three endpoints serve the same dated data the pages show: the price index and its
+            movements, the per-provider status history, and CSV or JSON exports of the
+            catalogue. They are part of the Pro plan, they are authenticated with a key this
+            site issues, and every response says which day it covers.
+          </p>
+
+          <div className="mp-directory__actions">
+            <a className="pr-cta" href="/billing">
+              Pricing and access
+            </a>
+            <a className="pr-cta" href="/methodology">
+              How a measurement is taken
+            </a>
+            <a className="pr-cta" href="/data-sources">
+              Data sources
+            </a>
+            <a className="pr-cta" href="/llms.txt">
+              llms.txt
+            </a>
+          </div>
+
+          <h2 className="mp-legal__h2">Endpoints</h2>
+          <ul className="mp-legal__list">
+            {API_ENDPOINTS.map((endpoint) => (
+              <li key={endpoint.signature}>
+                <strong>
+                  <code>{endpoint.signature}</code>
+                </strong>
+                <p>{endpoint.params}</p>
+                <p>{endpoint.returns}</p>
+                {endpoint.caveat ? <p className="pr-note">{endpoint.caveat}</p> : null}
+              </li>
+            ))}
+          </ul>
+
+          <h2 className="mp-legal__h2">Authentication and limits</h2>
+          <p>{API_AUTH}</p>
+          <ul className="mp-legal__list">
+            {API_LIMITS.map((limit) => (
+              <li key={limit.thing}>
+                <strong>{limit.thing}</strong>
+                <p>{limit.value}</p>
+              </li>
+            ))}
+          </ul>
+
+          <h2 className="mp-legal__h2">What this page used to say</h2>
+          <p>{API_KEY_NOTE}</p>
+
+          <h2 className="mp-legal__h2">What will not be built, and why</h2>
+          <ul className="mp-legal__list">
+            {API_NOT_PLANNED.map((item) => (
+              <li key={item.what}>
+                <strong>{item.what}</strong>
+                <p>{item.why}</p>
+              </li>
+            ))}
+          </ul>
+
+          <p className="mp-legal__updated">{apiPlanReviewSentence()}</p>
+        </article>
+      </main>
+    </div>
+  );
+}
+
+/**
+ * A price, written so the figure in the "now" column is the figure the registry published.
+ *
+ * Two decimals would turn $0.0348 into $0.03 — a 15% error on a page whose entire subject is
+ * the size of a change. So a value keeps up to four decimals, trailing zeros are trimmed, and
+ * a whole number still reads as money ($2.00, not $2). A free model is $0, not $0.0000.
+ */
+function usd(value: number | null): string {
+  if (value === null) return '—';
+  if (value === 0) return '$0';
+  const trimmed = value.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+  const decimals = (trimmed.split('.')[1] ?? '').length;
+  return `$${decimals < 2 ? value.toFixed(2) : trimmed}`;
+}
+
+/** A percentage, with the sign that makes a fall readable. */
+function pct(value: number | null): string {
+  if (value === null) return 'was free';
+  const rounded = Math.round(value);
+  return `${rounded > 0 ? '+' : ''}${rounded.toLocaleString('en-US')}%`;
+}
+
+/**
+ * The October 2026 audit.
+ *
+ * The page exists to make a claim checkable rather than to apologise. Every finding says what
+ * the site said, what the publisher says, and how the wrong value got there — and the third
+ * part is the one that stops the same mistake being made again.
+ */
+export function AuditReportPage() {
+  useStaticBootRemoval();
+  useDocumentTitle('The October 2026 publisher audit — 20 of 50 AI model rows changed | ModelPulse AI');
+
+  return (
+    <div className="mp-legal mp-directory">
+      <PageHeader />
+      <main className="mp-legal__inner mp-directory__inner">
+        <article className="mp-legal__paper">
+          <p className="mp-legal__eyebrow">Publisher audit · {AUDIT_REPORT.date}</p>
+          <h1 className="mp-legal__title">
+            We read all {AUDIT_REPORT.rows} rows against the publishers’ own pages.{' '}
+            {AUDIT_REPORT.corrected} of them changed.
+          </h1>
+          <p className="mp-legal__lead">
+            This is the pass that produced it: what the site said, what the publisher says,
+            and how the wrong value got into a catalogue that was trying to be careful. It is
+            published because the site’s claim is not that its data is correct — it is that
+            every figure is dated and linked, so a reader can check it. A page like this is
+            the proof of that claim, not a hole in it.
+          </p>
+
+          <div className="mp-audit__stats">
+            <div className="mp-audit__stat">
+              <strong>{AUDIT_REPORT.corrected}</strong>
+              <span>of {AUDIT_REPORT.rows} model rows changed</span>
+            </div>
+            <div className="mp-audit__stat">
+              <strong>{AUDIT_REPORT.added}</strong>
+              <span>rows added — each a publisher’s named replacement</span>
+            </div>
+            <div className="mp-audit__stat">
+              <strong>{AUDIT_REPORT.freeTierSummaries}</strong>
+              <span>provider free-tier summaries rewritten</span>
+            </div>
+            <div className="mp-audit__stat">
+              <strong>0</strong>
+              <span>figures left undated</span>
+            </div>
+          </div>
+
+          <div className="mp-directory__actions">
+            <a href="/deprecations" className="mp-btn mp-btn--primary mp-btn--sm">
+              See the current deprecation radar
+              <ArrowRight size={13} aria-hidden="true" />
+            </a>
+            <a href="/data-sources" className="mp-btn mp-btn--sm">
+              Where the data comes from
+            </a>
+          </div>
+
+          <section className="mp-legal__section">
+            <h2>What changed, and why</h2>
+            <p className="mp-directory__section-note">
+              Each finding names the rows it affects. A row that is not linked is a provider
+              summary rather than a model.
+            </p>
+
+            {AUDIT_REPORT.findings.map((finding) => (
+              <div key={finding.id} className="mp-audit__finding" id={finding.id}>
+                <h3 className="mp-audit__finding-title">{finding.heading}</h3>
+                <dl className="mp-audit__pairs">
+                  <div className="mp-audit__pair">
+                    <dt>Before</dt>
+                    <dd>{finding.before}</dd>
+                  </div>
+                  <div className="mp-audit__pair mp-audit__pair--after">
+                    <dt>Now</dt>
+                    <dd>{finding.after}</dd>
+                  </div>
+                  <div className="mp-audit__pair">
+                    <dt>Why it happened</dt>
+                    <dd>{finding.why}</dd>
+                  </div>
+                </dl>
+                {finding.models.length > 0 && (
+                  <p className="mp-audit__models">
+                    <span>Rows:</span>{' '}
+                    {finding.models.map((modelId, index) => (
+                      <Fragment key={modelId}>
+                        {index > 0 && ', '}
+                        <a href={modelPagePath(modelId)}>{modelId}</a>
+                      </Fragment>
+                    ))}
+                  </p>
+                )}
+              </div>
+            ))}
+          </section>
+
+          <section className="mp-legal__section">
+            <h2>The rows that were added</h2>
+            <p className="mp-directory__section-note">
+              Each one is the replacement a publisher names on its own deprecation table. Without
+              them, every deprecation notice on the site would have pointed at a model the reader
+              could not look up.
+            </p>
+            <div className="mp-directory__table-wrap">
+              <table className="mp-directory__table mp-directory__table--tight">
+                <thead>
+                  <tr>
+                    <th scope="col">Model</th>
+                    <th scope="col">Price per 1M</th>
+                    <th scope="col">Why it is in the catalogue</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {AUDIT_REPORT.additions.map((addition) => (
+                    <tr key={addition.id}>
+                      <th scope="row">
+                        <a href={modelPagePath(addition.id)}>{addition.name}</a>
+                      </th>
+                      <td className="mp-directory__date">{addition.price}</td>
+                      <td>{addition.why}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="mp-legal__section">
+            <h2>What this does not claim</h2>
+            <ul className="mp-legal__list">
+              <li>
+                It does not claim the catalogue is now correct. It claims these{' '}
+                {AUDIT_REPORT.corrected} rows were read against the publisher’s own page on{' '}
+                {AUDIT_REPORT.date}, and that a reader can repeat the reading.
+              </li>
+              <li>
+                It does not claim the publishers were wrong. It claims what their pages said on
+                that date — a different statement, and the one the links support.
+              </li>
+              <li>
+                It does not claim any figure is permanent. Prices, context windows and free
+                tiers move, which is why every figure on this site carries the date it was read.
+              </li>
+            </ul>
+          </section>
+
+          <section className="mp-legal__section">
+            <h2>What this pass did not do</h2>
+            <ul className="mp-legal__list">
+              {AUDIT_REPORT.limits.map((limit) => (
+                <li key={limit}>{limit}</li>
+              ))}
+            </ul>
+            <p className="mp-legal__updated">
+              Read {AUDIT_REPORT.date} against each publisher’s own documentation. The next
+              pass will be dated the same way.
+            </p>
+          </section>
+        </article>
+      </main>
+    </div>
+  );
+}
+
+/**
+ * The price index.
+ *
+ * A level and a set of recorded movements — not a line drawn through history. The absence of
+ * the line is deliberate and explained on the page: the snapshot records changes, not full
+ * daily copies, so a historical median would be a reconstruction with an unknowable basket.
+ */
+export function PriceIndexPage() {
+  useStaticBootRemoval();
+  useDocumentTitle('AI token price index — what moved, by how much | ModelPulse AI');
+
+  const index = PRICE_INDEX_DATA;
+  const peak = Math.max(1, ...index.days.map((day) => Math.max(day.up, day.down)));
+
+  return (
+    <div className="mp-legal mp-directory">
+      <PageHeader />
+      <main className="mp-legal__inner mp-directory__inner">
+        <article className="mp-legal__paper">
+          <p className="mp-legal__eyebrow">Price index · recorded weekly</p>
+          <h1 className="mp-legal__title">
+            {index.modelsChanged} models changed their input price in {index.spanDays} days. The
+            typical listing costs {usd(index.medianInput)}.
+          </h1>
+          <p className="mp-legal__lead">
+            Between the first reading on {index.firstRunAt.slice(0, 10)} and the last on{' '}
+            {index.generatedAt.slice(0, 10)}, the registry recorded {index.changes} input-price
+            changes across {index.modelsChanged} of the {index.priced} models that carry a
+            positive price — {index.up} rises and {index.down} falls. At the last reading the
+            median listing was {usd(index.medianInput)} per million tokens. The movements were
+            at the edges: the largest was{' '}
+            {pct(index.largestPercentRise?.percent ?? null)}.
+          </p>
+
+          <div className="mp-audit__stats">
+            <div className="mp-audit__stat">
+              <strong>{usd(index.medianInput)}</strong>
+              <span>median input price at the last reading</span>
+            </div>
+            <div className="mp-audit__stat">
+              <strong>{index.changes}</strong>
+              <span>input-price changes over {index.spanDays} days</span>
+            </div>
+            <div className="mp-audit__stat">
+              <strong>
+                {index.up}↑ {index.down}↓
+              </strong>
+              <span>rises and falls</span>
+            </div>
+            <div className="mp-audit__stat">
+              <strong>{index.priced}</strong>
+              <span>models with a positive price, of {index.tracked} listed</span>
+            </div>
+          </div>
+
+          <section className="mp-legal__section">
+            <h2>Days on which a price moved</h2>
+            <p className="mp-directory__section-note">
+              Every bar is a recorded change, not an estimate. Red is a rise and green is a
+              fall — from the buyer’s side, which is the side this page is on. Only the{' '}
+              {index.days.length} days that saw a change are shown; a day with no column either
+              moved nothing or was not read, and the snapshot does not record which.
+            </p>
+
+            <div
+              className="mp-price__chart"
+              role="img"
+              aria-label={`Input-price changes per reading: ${index.days
+                .map((day) => `${day.day}, ${day.up} rises and ${day.down} falls`)
+                .join('; ')}`}
+            >
+              {index.days.map((day) => (
+                <div key={day.day} className="mp-price__col">
+                  <div className="mp-price__above">
+                    <div
+                      className="mp-price__bar mp-price__bar--up"
+                      style={{ height: `${Math.round((day.up / peak) * 54)}px` }}
+                    />
+                  </div>
+                  <div className="mp-price__axis" />
+                  <div className="mp-price__below">
+                    <div
+                      className="mp-price__bar mp-price__bar--down"
+                      style={{ height: `${Math.round((day.down / peak) * 54)}px` }}
+                    />
+                  </div>
+                  <div className="mp-price__label">
+                    <strong>{day.day.slice(5)}</strong>
+                    <span>
+                      {day.up}↑ {day.down}↓
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="mp-legal__section">
+            <h2>The largest rises</h2>
+            <div className="mp-directory__table-wrap">
+              <table className="mp-directory__table mp-directory__table--moves">
+                <thead>
+                  <tr>
+                    <th scope="col">Model</th>
+                    <th scope="col">Was</th>
+                    <th scope="col">Now</th>
+                    <th scope="col">Change</th>
+                    <th scope="col">Read</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {index.rises.map((move) => (
+                    <tr key={`${move.id}-${move.day}-up`}>
+                      <th scope="row">{move.name}</th>
+                      <td className="mp-directory__date">{usd(move.from)}</td>
+                      <td className="mp-directory__date">{usd(move.to)}</td>
+                      <td className="mp-directory__date">{pct(move.percent)}</td>
+                      <td className="mp-directory__date">{move.day}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="mp-legal__section">
+            <h2>The largest falls</h2>
+            <div className="mp-directory__table-wrap">
+              <table className="mp-directory__table mp-directory__table--moves">
+                <thead>
+                  <tr>
+                    <th scope="col">Model</th>
+                    <th scope="col">Was</th>
+                    <th scope="col">Now</th>
+                    <th scope="col">Change</th>
+                    <th scope="col">Read</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {index.falls.map((move) => (
+                    <tr key={`${move.id}-${move.day}-down`}>
+                      <th scope="row">{move.name}</th>
+                      <td className="mp-directory__date">{usd(move.from)}</td>
+                      <td className="mp-directory__date">{usd(move.to)}</td>
+                      <td className="mp-directory__date">{pct(move.percent)}</td>
+                      <td className="mp-directory__date">{move.day}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="mp-legal__section">
+            <h2>Why there is no line on this page</h2>
+            <p>
+              A price index usually draws a line through history. This one cannot, honestly. The
+              registry snapshot stores one reading per model and then records only the values that
+              moved — it never keeps a full copy of the catalogue per day. A historical median
+              would have to be reconstructed backwards from today’s prices, and the reconstruction
+              cannot know which models were listed on the earlier day: a model added last week
+              would appear in the first reading’s basket at its price today.
+            </p>
+            <p>
+              That is an inference dressed as a measurement, so it is not here. What is here is
+              what the file actually contains: a level with the count it was taken over, and{' '}
+              {index.changes} dated movements. Each one says the script read this price on this
+              day and that price on that day. None of them is derived.
+            </p>
+          </section>
+
+          <section className="mp-legal__section">
+            <h2>What this does not claim</h2>
+            <ul className="mp-legal__list">
+              <li>
+                It does not claim this is the market price of AI tokens. It is one gateway’s
+                listing price, for the models that gateway lists.
+              </li>
+              <li>
+                It does not claim the direction prices are moving. The snapshot records
+                individual movements, not a market index; a median at one reading is a level,
+                not a trend, and this page does not draw one from the other.
+              </li>
+              <li>
+                It does not claim a price is a cost. What a model costs depends on how much you
+                send, how much it returns and how often you cache — none of which this page
+                knows about your workload.
+              </li>
+            </ul>
+          </section>
+
+          <section className="mp-legal__section">
+            <h2>What the numbers mean</h2>
+            <ul className="mp-legal__list">
+              <li>
+                The source is OpenRouter’s public model listing, read by a maintainer script. Every
+                price here is <strong>the gateway’s listed price</strong>, not the publisher’s own
+                rate for the same weights. The two differ for any model the gateway re-hosts.
+              </li>
+              <li>
+                The median is taken over {index.priced} models with a positive input price.{' '}
+                {index.free} are listed at exactly zero and are counted separately: a $0 listing is
+                a different offer, not a cheap price, and folding it in would drag the median
+                toward zero without any model becoming cheaper.
+              </li>
+              <li>
+                The median is used instead of an average because one model moving from $0.002 to
+                $0.09 is a four-figure percentage change and almost nothing in dollars. An average
+                would answer “what happened to the expensive models” and call it the market.
+              </li>
+              <li>
+                History begins at the first reading on {index.firstRunAt.slice(0, 10)} and cannot
+                be backfilled. Nothing before that date was recorded, so nothing before it is
+                shown.
+              </li>
+              <li>
+                A model that leaves the listing leaves the count. The basket is whatever the
+                registry lists at the last reading, and the page says so rather than implying a
+                fixed basket.
+              </li>
+            </ul>
+            <p className="mp-legal__updated">
+              Last reading {index.generatedAt.slice(0, 10)} · {index.tracked} models listed ·{' '}
+              {index.medianOutput === null ? '' : `median output ${usd(index.medianOutput)} · `}
+              source and licence on the <a href="/data-sources">data-sources page</a>
+            </p>
+          </section>
+        </article>
+      </main>
+    </div>
+  );
+}

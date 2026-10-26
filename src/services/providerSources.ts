@@ -8,7 +8,7 @@ import { servingProviderId } from './apiProber';
  *
  * The claim "GPT-4o costs $2.50 in / $10 out per 1M" is not a fact about the GPT-4o entry — it is
  * a fact about OpenAI's pricing page, which every OpenAI model shares. Typing the same URL onto
- * 29 entries creates 29 places for it to drift, and a drift here is silent: one entry keeps
+ * 45 entries creates 45 places for it to drift, and a drift here is silent: one entry keeps
  * pointing at a page that moved while the rest are correct, and nothing fails.
  *
  * So the URL lives once, on the `Provider`, and this pass copies it onto every model that

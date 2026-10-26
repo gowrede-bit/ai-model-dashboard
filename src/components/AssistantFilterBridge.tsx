@@ -43,10 +43,26 @@ export const AssistantFilterBridge: React.FC<{ onApi: (api: AssistantFilterApi) 
     latest.current = onApi;
   }, [onApi]);
 
-  // Report the live filter state upward after every render. The values are primitives, so the
-  // snapshot is only new when a filter actually moved — a parent that re-renders for an unrelated
-  // reason does not fire this again.
   const { selectedProvider, selectedFreeTier, selectedCategory, selectedStatus, sortBy } = filters;
+
+  /**
+   * The filter setters read through a ref.
+   *
+   * `CatalogFiltersProvider` builds a **new context object on every render** — it is not
+   * memoised — so `clearAllFilters` and any wrapper around the setters is a fresh function each
+   * time. Depending on those in the effect below re-fires it on every render of the provider,
+   * and since the parent stores the API in state, that is a loop: React's "Maximum update depth
+   * exceeded", ~15 times a page load, and while it thrashes, state updates get dropped — Escape
+   * with the assistant open did nothing because the close was one of the dropped updates.
+   *
+   * So the effect depends on the five filter *values* only, and the functions are read from the
+   * ref, which is refreshed after every render. The identity question disappears; only a real
+   * filter change can fire the report.
+   */
+  const liveFilters = useRef(filters);
+  useEffect(() => {
+    liveFilters.current = filters;
+  });
 
   /**
    * Apply one filter value the assistant named.
@@ -57,38 +73,41 @@ export const AssistantFilterBridge: React.FC<{ onApi: (api: AssistantFilterApi) 
    * the rail's own values by `sanitizeAssistantAction` before this is reached; if one still slips
    * through, the hook simply holds a value no chip matches and the grid shows what it shows.
    */
-  function setFilter(field: string, value: string) {
+  const setFilter = (field: string, value: string) => {
+    const f = liveFilters.current;
     switch (field) {
       case 'provider': {
         const wanted = value.trim().toLowerCase();
         const provider = PROVIDERS.find(
           (entry) => entry.id.toLowerCase() === wanted || entry.name.toLowerCase() === wanted
         );
-        if (provider) filters.setSelectedProvider(provider.id);
+        if (provider) f.setSelectedProvider(provider.id);
         break;
       }
       case 'category':
-        filters.setSelectedCategory(value);
+        f.setSelectedCategory(value);
         break;
       case 'freeTier':
-        filters.setSelectedFreeTier(value);
+        f.setSelectedFreeTier(value);
         break;
       case 'status':
-        filters.setSelectedStatus(value);
+        f.setSelectedStatus(value);
         break;
       case 'sort':
-        filters.setSortBy(value as SortKey);
+        f.setSortBy(value as SortKey);
         break;
     }
-  }
+  };
 
+  // Report the live filter state upward. Fires when a filter value actually moves — and only then.
   useEffect(() => {
+    const f = liveFilters.current;
     latest.current({
-      clearAllFilters: filters.clearAllFilters,
+      clearAllFilters: f.clearAllFilters,
       setFilter,
       snapshot: { selectedProvider, selectedFreeTier, selectedCategory, selectedStatus, sortBy }
     });
-  });
+  }, [selectedProvider, selectedFreeTier, selectedCategory, selectedStatus, sortBy]);
 
   return null;
 };

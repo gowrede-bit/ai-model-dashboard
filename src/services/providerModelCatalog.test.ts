@@ -1,8 +1,11 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { discoverStaticModels, discoverProviderModels } from './providerModelCatalog';
+import { discoverStaticModels, discoverProviderModels, toDiscoveredModel } from './providerModelCatalog';
 import { clearModelListCache } from './modelIdResolver';
 import { groupModelsIntoFamilies } from './modelIdentity';
+import { priceLabel } from './metricSelectors';
 import { makeModel } from '../test/makeModel';
+import { PROVIDER_PRICE_SNAPSHOT } from '../data/providerPriceSnapshot';
+import { REFERENCE_PRICE_SNAPSHOT } from '../data/referencePriceSnapshot';
 
 const listResponse = (ids: string[]) =>
   new Response(JSON.stringify({ data: ids.map((id) => ({ id })) }), {
@@ -191,5 +194,130 @@ describe('discoverProviderModels', () => {
     // Groq contributed nothing, so no Groq card exists — a failed list adds no sample.
     expect(models.some((m) => m.providerId === 'groq')).toBe(false);
     expect(models.some((m) => m.providerId === 'deepseek')).toBe(true);
+  });
+});
+
+describe('toDiscoveredModel pricing', () => {
+  // The recorded provider prices come from the generated snapshot, so the assertions are read
+  // off it rather than hardcoded — the live prices move daily and a test pinned to today's
+  // number would fail tomorrow for the right reason and the wrong cause.
+  const pricedEntries = Object.values(PROVIDER_PRICE_SNAPSHOT.prices).filter(
+    (entry) => entry.input !== null || entry.output !== null
+  );
+
+  it('fills the published price when the snapshot has one, with its source and read date', () => {
+    const entry = pricedEntries.find((e) => e.source === 'deepinfra');
+    expect(entry).toBeDefined();
+
+    const model = toDiscoveredModel('deepinfra', entry!.modelId, '#64748b');
+
+    expect(model?.pricing.inputPerMillion).toBe(entry!.input);
+    expect(model?.pricing.outputPerMillion).toBe(entry!.output);
+    expect(model?.pricing.priceSource).toBe('publisher');
+    expect(model?.pricing.source?.url).toBe('https://api.deepinfra.com/v1/openai/models');
+    expect(model?.pricing.source?.readAt).toBe(entry!.at);
+    expect(model?.description).toContain(`published on ${entry!.at}`);
+  });
+
+  it('marks the Hugging Face router price as a gateway listing', () => {
+    const entry = pricedEntries.find((e) => e.source === 'huggingface');
+    expect(entry).toBeDefined();
+
+    const model = toDiscoveredModel('huggingface', entry!.modelId, '#64748b');
+
+    expect(model?.pricing.priceSource).toBe('gateway');
+    // `priceLabel` renders that as "gateway listing", which is the qualifier the contract
+    // requires for an aggregator figure.
+    expect(priceLabel(model!)).toContain('gateway listing');
+  });
+
+  it('leaves the price unstated for a provider with no recorded source', () => {
+    // A model no catalogue lists by this exact id — and nothing may be carried over from
+    // another provider's figure for the same weights.
+    const model = toDiscoveredModel('groq', 'a-model-nobody-publishes', '#64748b');
+
+    expect(model?.pricing.inputPerMillion).toBeUndefined();
+    expect(model?.pricing.outputPerMillion).toBeUndefined();
+    expect(model?.pricing.source).toBeUndefined();
+    expect(model?.description).toContain('no description, context window or price');
+  });
+
+  it('leaves the price unstated when the snapshot records a listing with no price', () => {
+    const unpriced = Object.values(PROVIDER_PRICE_SNAPSHOT.prices).find(
+      (entry) => entry.input === null && entry.output === null
+    );
+    expect(unpriced).toBeDefined();
+
+    const model = toDiscoveredModel(unpriced!.source, unpriced!.modelId, '#64748b');
+
+    expect(model?.pricing.inputPerMillion).toBeUndefined();
+    expect(model?.pricing.priceSource).toBe('publisher');
+  });
+});
+
+describe('toDiscoveredModel reference pricing', () => {
+  // The reference snapshot is generated from Jarvis's ledger, so the assertions read off it
+  // rather than hardcoding figures that move with the catalogue.
+  const referenceEntries = Object.entries(REFERENCE_PRICE_SNAPSHOT.entries).filter(
+    ([, entry]) => entry.input !== null || entry.output !== null
+  );
+
+  it('fills the LiteLLM transcription for a provider that publishes no machine-readable price', () => {
+    const [key, entry] = referenceEntries.find(([k]) => k.startsWith('openai:')) ?? referenceEntries[0];
+    expect(key).toBeDefined();
+    const [providerId, modelId] = key.split(/:(.+)/);
+
+    const model = toDiscoveredModel(providerId as Parameters<typeof toDiscoveredModel>[0], modelId, '#64748b');
+
+    expect(model?.pricing.inputPerMillion).toBe(entry.input);
+    expect(model?.pricing.outputPerMillion).toBe(entry.output);
+    expect(model?.pricing.priceSource).toBe('reference');
+    expect(model?.pricing.source?.authority).toBe('secondary');
+    expect(model?.pricing.source?.url).toContain('litellm');
+    expect(model?.pricing.source?.readAt).toBe(entry.observedOn);
+    // The qualifier is the contract: a transcription is never allowed to read as the vendor's
+    // own publication.
+    expect(priceLabel(model!)).toContain('litellm listing');
+    expect(model?.description).toContain('LiteLLM');
+  });
+
+  it('lets the provider’s own published price win over the transcription', () => {
+    // DeepInfra publishes prices on its own endpoint; a reference figure must never shadow it.
+    const direct = Object.values(PROVIDER_PRICE_SNAPSHOT.prices).find(
+      (p) => p.source === 'deepinfra' && p.input !== null
+    );
+    expect(direct).toBeDefined();
+
+    const model = toDiscoveredModel('deepinfra', direct!.modelId, '#64748b');
+
+    expect(model?.pricing.priceSource).toBe('publisher');
+    expect(model?.pricing.inputPerMillion).toBe(direct!.input);
+    expect(priceLabel(model!)).not.toContain('litellm');
+  });
+
+  it('leaves the price unstated when neither store has the model', () => {
+    const model = toDiscoveredModel('openai', 'a-model-nobody-publishes', '#64748b');
+
+    expect(model?.pricing.inputPerMillion).toBeUndefined();
+    expect(model?.pricing.outputPerMillion).toBeUndefined();
+    expect(model?.pricing.source).toBeUndefined();
+    expect(priceLabel(model!)).toBe('Not published');
+  });
+});
+
+describe('toDiscoveredModel reference pricing — the second catalogue', () => {
+  it('labels a models.dev figure as models.dev, never as litellm', () => {
+    const found = Object.entries(REFERENCE_PRICE_SNAPSHOT.entries).find(([, e]) => e.source === 'modelsdev');
+    expect(found).toBeDefined();
+    const [key] = found!;
+    const [providerId, modelId] = key.split(/:(.+)/);
+
+    const model = toDiscoveredModel(providerId as Parameters<typeof toDiscoveredModel>[0], modelId, '#64748b');
+
+    expect(model?.pricing.priceSource).toBe('reference');
+    expect(model?.pricing.source?.url).toContain('models.dev');
+    expect(priceLabel(model!)).toContain('models.dev listing');
+    expect(priceLabel(model!)).not.toContain('litellm');
+    expect(model?.description).toContain('models.dev');
   });
 });

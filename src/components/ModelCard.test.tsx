@@ -6,15 +6,11 @@ import { makeModel, makeProbedModel, makeFamily, makeFamilyOf, makeRttSamples } 
 import type { AIModel, ModelFamily } from '../types/model';
 
 /**
- * The gateway series is per **provider**, not per model.
+ * Gateway status belongs to the provider header; the round trip belongs to the provider too.
  *
- * The probe targets the provider's own endpoint, so every model on a provider shares one latency
- * series and one sparkline. In a catalogue where dozens of cards are OpenRouter models, that meant
- * dozens of identical charts — which was reported, reasonably, as "all models give the same graph,
- * so it is fake". The reading is real; the failure was that nothing said it was shared.
- *
- * These tests pin the disclosure in place. If the count ever stops being rendered, the catalogue
- * goes back to looking fabricated.
+ * The card used to repeat the same latency number and chart on every listing because a gateway
+ * probe targets the provider endpoint. These tests pin the split: the provider header may say
+ * whether the gateway answered, but the measured round trip is not a per-model readout.
  */
 
 const noop = () => {};
@@ -26,12 +22,11 @@ const noop = () => {};
  */
 const visibleText = (html: string): string => html.replaceAll('<!-- -->', '');
 
-function render(model: ReturnType<typeof makeProbedModel>, sharedSeriesCount: number): string {
+function render(model: ReturnType<typeof makeProbedModel>): string {
   return visibleText(
     renderToString(
       <ModelCard
         family={makeFamilyOf(model)}
-        sharedSeriesCount={sharedSeriesCount}
         onInspect={noop}
         onCopyConfig={noop}
         onFallbackClick={noop}
@@ -41,33 +36,21 @@ function render(model: ReturnType<typeof makeProbedModel>, sharedSeriesCount: nu
   );
 }
 
-describe('ModelCard — gateway series disclosure', () => {
-  it('states how many listings share the series when more than one does', () => {
-    const html = render(makeProbedModel(), 76);
-    // The count is a compact chip; the sentence lives in its tooltip, because the same fact
-    // repeated on every card was costing a full row each.
-    expect(html).toContain('>×76<');
-    // And the explanation is still attached, so the number is not just a bare glyph.
-    expect(html).toContain('share it, so their charts are identical by construction');
+describe('ModelCard — provider gateway ownership', () => {
+  it('shows provider status without repeating the gateway round trip', () => {
+    const html = render(makeProbedModel());
+    // One provider means "Sole provider"; the header still owns the gateway status.
+    expect(html).toContain('Sole provider');
+    expect(html).toContain('provider gateway');
+    expect(html).not.toContain('Gateway RTT');
+    expect(html).not.toContain('Provider gateway round trip');
+    expect(html).not.toContain('mp-model-card__status-spark');
   });
 
-  it('says nothing when the provider has only one listing in the catalogue', () => {
-    // "×1" is noise, and would imply a sharing that does not exist.
-    const html = render(makeProbedModel(), 1);
-    expect(html).not.toContain('mp-model-card__status-shared');
-  });
-
-  it('does not claim a shared series before anything has been probed', () => {
-    // The card shows "Gateway latency: —" until a probe lands; a sharing note there would describe
-    // a series that does not exist yet.
-    const html = render(makeModel(), 76);
-    expect(html).not.toContain('mp-model-card__status-shared');
-  });
-
-  it('labels the reading as the gateway, never as the model', () => {
-    const html = render(makeProbedModel(), 8);
-    expect(html).toContain('Gateway RTT');
-    expect(html).toContain("gateway round-trip time");
+  it('says a gateway has not been probed rather than implying a reading', () => {
+    const html = render(makeModel());
+    expect(html).toContain('Not probed');
+    expect(html).not.toContain('Gateway latency');
   });
 });
 
@@ -110,7 +93,6 @@ describe('ModelCard — providers and the recommendation', () => {
       renderToString(
         <ModelCard
           family={family}
-          sharedSeriesCount={1}
           onInspect={noop}
           onCopyConfig={noop}
           onFallbackClick={noop}
@@ -187,6 +169,27 @@ describe('ModelCard — providers and the recommendation', () => {
     expect(renderFamily(makeFamilyOf(makeProbedModel()))).toContain('1 provider');
   });
 
+  it('stops offering actions on a retired model', () => {
+    const html = renderFamily(
+      makeFamilyOf(
+        makeModel({
+          id: 'retired-model',
+          lifecycle: 'retired',
+          status: 'deprecated',
+          statusMessage: 'Retired by the publisher.',
+          successorLabel: 'Replacement Model'
+        })
+      )
+    );
+
+    expect(html).toContain('Retired — do not build on this');
+    expect(html).toContain('Replacement Model');
+    // The recommendation strip is a call to action; a retired row has no current provider to
+    // recommend, so it is omitted rather than rendered disabled and misleading.
+    expect(html).not.toContain('Recommended provider');
+    expect(html).not.toContain('Sole provider');
+  });
+
   it('draws a retired model as retired, probed or not', () => {
     // `deprecated` has always been a member of `HealthStatus`, but every status pill and dot in
     // the app was written as a ternary chain with no branch for it, so it fell through to the
@@ -204,5 +207,34 @@ describe('ModelCard — providers and the recommendation', () => {
       expect(html, `probed=${probed} must not read operational`).not.toContain('mp-pill--operational');
       expect(html, `probed=${probed} must not read live`).not.toContain('mp-status-dot--live');
     }
+  });
+});
+
+/**
+ * The card has to be reachable by a keyboard.
+ *
+ * The card body is clickable for a mouse — the whole tile opens the drawer, because that is
+ * the fastest thing to aim at on a grid. But a `<div onClick>` is not a control: it cannot
+ * be focused, it is not announced, and a keyboard user could not open the drawer at all.
+ *
+ * The data grid beside it already used real `<button>` rows. This card did not, and nothing
+ * in the markup said so — only a browser could tell.
+ */
+describe('ModelCard — keyboard access', () => {
+  it('offers the model name as a real button, not just a clickable card', () => {
+    const html = render(makeProbedModel());
+
+    // The name must be inside a `<button>`, so it is focusable and announced.
+    expect(html).toMatch(/<button[^>]*class="mp-model-card__title"/);
+    expect(html).toContain('aria-label="View ');
+  });
+
+  it('does not leave the card body as the only way in', () => {
+    const html = render(makeProbedModel());
+
+    // The body is still clickable — that is a convenience for a mouse, not the only path.
+    expect(html).toContain('mp-model-card');
+    // But the title carries the action for anyone who is not using a mouse.
+    expect(html).toContain('mp-model-card__title');
   });
 });

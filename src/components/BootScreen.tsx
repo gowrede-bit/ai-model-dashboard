@@ -210,11 +210,11 @@ export function BootScreen({ visible, lines, onSkip }: BootScreenProps) {
 
         <div ref={copyRef} className="mp-boot__copy">
           <h1 className="mp-boot__headline">
-            Real-time AI model status &amp; <em>fallback router</em>
+            Your models. Your keys. <em>Real numbers.</em>
           </h1>
           <p className="mp-boot__sub">
-            Live multi-provider latency, free-tier terms and gateway health — measured from your
-            machine, never estimated.
+            Measure real latency, throughput and cost across providers — then get a drop-in
+            fallback config when one fails.
           </p>
         </div>
 

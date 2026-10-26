@@ -9,6 +9,7 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 import type { AIModel } from '../types/model';
+import { DEFAULT_FALLBACK_TARGET_ID } from '../data/uiDefaults';
 import { getFallbackChain, generateDropinConfig } from '../services/fallbackRouter';
 import type { ConfigFormat } from '../services/fallbackRouter';
 import { MetricValue } from './MetricValue';
@@ -40,7 +41,7 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
   onSelectModel,
   onInspectModel
 }) => {
-  const targetId = selectedModelId || 'claude-3-5-sonnet';
+  const targetId = selectedModelId || DEFAULT_FALLBACK_TARGET_ID;
   const fallbackInfo = getFallbackChain(targetId, models);
   const [selectedReplacementId, setSelectedReplacementId] = useState<string>('');
   const [activeFormat, setActiveFormat] = useState<ConfigFormat>('openai');

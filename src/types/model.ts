@@ -19,6 +19,16 @@ import type { ResearchSource } from './research';
  *
  * Absent means **nobody recorded a source** — which is not the same as "no source exists". The
  * UI must render that absence as an absence, never as confirmation.
+ *
+ * ## A gateway listing is `'registry'`, not a fourth authority
+ *
+ * A price read from an aggregator's model list (OpenRouter's `/api/v1/models`) is recorded with
+ * `authority: 'registry'` and `Pricing.priceSource: 'gateway'`. The two fields answer different
+ * questions: `authority` is *how much this source can prove* — three tiers, enforced by
+ * `scripts/check-research.mjs`, which rejects anything else — while `priceSource` is *whose price
+ * it is*. Adding a fourth authority for gateways would break the tier rule that stops a secondary
+ * report from counting as confirmation; the publisher/gateway distinction already lives in the
+ * field built for it, and `priceLabel` is where it reaches the reader.
  */
 export type SourceRef = ResearchSource;
 
@@ -57,6 +67,22 @@ export type FreeTierType =
   | 'Not published';
 
 export type HealthStatus = 'operational' | 'degraded' | 'down' | 'rate_limited' | 'deprecated';
+
+/**
+ * Lifecycle is a publisher fact, not a health observation.
+ *
+ * `HealthStatus` answers "what is happening to the gateway right now"; this answers "does the
+ * publisher still serve this model at all". They were one field, which let a retired model be
+ * ranked as if it were callable and let a retired model's `deprecated` status be counted as an
+ * outage. The two questions now travel separately.
+ *
+ * `unverified` is deliberately a lifecycle value rather than a health one: a catalogue entry
+ * whose facts were never checked is not "operational", and it is not retired either.
+ */
+export type ModelLifecycle = 'active' | 'preview' | 'deprecated' | 'retired' | 'unverified';
+
+/** Who can call the model, when the publisher restricts it beyond the public API. */
+export type ModelAvailability = 'public' | 'enterprise' | 'local';
 
 export type ProviderId = 
   | 'anthropic'
@@ -140,13 +166,18 @@ export interface RateLimits {
  *
  * `publisher` — the model's own provider, as recorded in this catalogue's curated entries.
  * `gateway`   — the listing price on an aggregator we discovered the model through.
+ * `reference` — a third-party catalogue's transcription of the vendor's published price
+ *               (LiteLLM, read out of Jarvis's price ledger). A transcription, not the
+ *               vendor's own endpoint and not our observation — real, cited, and dated, but
+ *               one step removed from the source.
  *
  * These are not interchangeable. An aggregator sets its own margin and can price a model
- * differently from its publisher, so a gateway figure is not the vendor's own rate. Both used
- * to render through `priceLabel` with identical wording, which let a gateway listing read as
- * the publisher's published price.
+ * differently from its publisher, so a gateway figure is not the vendor's own rate; and a
+ * third-party transcription can lag or mistype a vendor's figure, so a reference figure is
+ * not the vendor's own publication. Each renders through `priceLabel` with wording that says
+ * which it is, so none of the three can read as another.
  */
-export type PriceSource = 'publisher' | 'gateway';
+export type PriceSource = 'publisher' | 'gateway' | 'reference';
 
 export interface Pricing {
   freeTier: boolean;
@@ -169,6 +200,15 @@ export interface Pricing {
    * record a publisher's rate from a page that also lists a gateway's.
    */
   source?: SourceRef;
+  /**
+   * A published condition that changes the price, in words.
+   *
+   * Some publishers do not publish one rate. DeepSeek bills off-peak and peak hours at
+   * different rates; Anthropic's Haiku 5.5 doubles above 100k input tokens. A single number
+   * cannot express that, and picking one silently would be the estimate this project exists to
+   * avoid — so the condition is written out and shown next to the rate.
+   */
+  condition?: string;
 }
 
 /**
@@ -272,6 +312,46 @@ export interface EndpointMetric {
   inferenceSamples?: InferenceSample[];
 }
 
+/**
+ * The benchmarks this catalogue can record a score for.
+ *
+ * A closed union rather than free text, because a benchmark without a definition cannot be
+ * displayed or compared: `BENCHMARKS` (in `data/benchmarksData.ts`) is the authority for what
+ * each id means, and the two are type-bound so an id cannot appear in a score without a
+ * definition, or a definition without being referenceable.
+ */
+export type BenchmarkId =
+  | 'swe-bench-verified'
+  | 'gpqa-diamond'
+  | 'terminal-bench'
+  | 'hle'
+  | 'aime-2026';
+
+/**
+ * One published score for one model.
+ *
+ * `score` is a percentage as the benchmark's own leaderboard reports it. `source` is required
+ * for the same reason every `SourceRef` is: a benchmark score typed from memory, a blog post or
+ * a screenshot is a rumour, and the 2026-10-20 pass found the four comparison sites quoting
+ * SWE-bench Verified figures that disagreed with each other by more than ten points. The
+ * citation must point at the benchmark publisher's own leaderboard (`authority` 'vendor' for
+ * the benchmark's own site, 'secondary' only ever as a lead — see `research.ts`).
+ */
+export interface BenchmarkScore {
+  /** Percentage points, e.g. 77.2 means 77.2%. Must be finite and within [0, 100]. */
+  score: number;
+  source: SourceRef;
+}
+
+/**
+ * Benchmark scores, keyed by benchmark id.
+ *
+ * Partial because a model that has scored on one benchmark and not another is the normal case,
+ * and absent means **no score was recorded** — which the UI renders as an absence, never as a
+ * zero. A zero is a score; an absence is not.
+ */
+export type BenchmarkScores = Partial<Record<BenchmarkId, BenchmarkScore>>;
+
 export interface AIModel {
   id: string;
   name: string;
@@ -314,6 +394,44 @@ export interface AIModel {
   freeTierType: FreeTierType;
   status: HealthStatus;
   statusMessage?: string;
+  /**
+   * Publisher lifecycle. Absent means "derive from `status`" for registry models; curated entries
+   * are given an explicit value by `applyModelLifecycle`.
+   */
+  lifecycle?: ModelLifecycle;
+  /** Public, enterprise-only or local. Absent means public. */
+  availability?: ModelAvailability;
+  /** ISO date the publisher announced the deprecation, when known. */
+  deprecatedAt?: string;
+  /** ISO date the publisher stopped serving the model, when known. */
+  retiredAt?: string;
+  /**
+   * True when the publisher never offered this model at all.
+   *
+   * A different fact from a retirement. A retirement says "we served this and we stopped";
+   * this says "we never served it, so there is no announcement and no migration — the
+   * catalogue row was simply wrong about what the provider offers".
+   */
+  neverOffered?: boolean;
+  /**
+   * ISO date the publisher has said the model **will** stop being served.
+   *
+   * Distinct from `retiredAt`, which is a past fact: a model can be deprecated today and
+   * scheduled for removal in six months, and the reader needs both dates. OpenAI's GPT-4o
+   * series was deprecated on 2026-10-14 with removal announced for 2027-01-14 — a date that
+   * had not arrived when the catalogue was checked, so it cannot be recorded as `retiredAt`.
+   */
+  retiresAt?: string;
+  /**
+   * The model a reader should migrate to. Must resolve to a model whose lifecycle is not
+   * `retired`; `successorLabel` covers publishers whose replacement is not in this catalogue.
+   */
+  successorId?: string;
+  successorLabel?: string;
+  /** Last date this entry was checked against a publisher or registry source. */
+  lastVerified?: string;
+  /** A short explanation of the lifecycle state, shown beside the badge. */
+  lifecycleNote?: string;
   metrics: EndpointMetric;
   pricing: Pricing;
   rateLimits: RateLimits;
@@ -383,6 +501,20 @@ export interface AIModel {
    * count rather than treating it as a pass — the same rule `UNVERIFIED` follows.
    */
   provenance?: Partial<Record<ProvenancedField, SourceRef>>;
+
+  /**
+   * Published benchmark scores for this model, when a citation was recorded.
+   *
+   * Model-level rather than offer-level by the same logic as `description`: a benchmark evaluates
+   * the weights, and a gateway that happens not to quote a score does not change what the model
+   * scored. A `ModelFamily` therefore reads the field from its `referenceOffer`.
+   *
+   * Deliberately empty on every curated entry as of 2026-10-20. The scores published by the
+   * comparison sites contradict each other by more than ten points on SWE-bench Verified, so the
+   * honest state is "none recorded" until each figure is read from the benchmark publisher's own
+   * leaderboard with a date. Filling this is research work (`catalogueResearch.ts`), not coding.
+   */
+  benchmarks?: BenchmarkScores;
 }
 
 export interface Provider {
@@ -425,6 +557,22 @@ export interface Provider {
   description: string;
   overallStatus: HealthStatus;
   freeTierSummary: string;
+  /**
+   * What the provider's own pages say about free access.
+   *
+   * Three states, because two of them are genuinely different facts and collapsing them is
+   * how a catalogue ends up claiming a provider has no free tier when nobody looked:
+   *
+   *   - `published` — the provider publishes free access. `freeTierSummary` carries its terms.
+   *   - `none`      — the provider publishes that there is no free access, or publishes terms
+   *                   that make free use impossible (a minimum purchase, a paid-only tier).
+   *   - `unknown`   — nobody read a free-tier page for this provider. This is **not** a claim
+   *                   that it has no free tier; it is a claim that we do not know.
+   *
+   * A separate field rather than a keyword scan of `freeTierSummary`, because the summary is
+   * prose written for a reader and its wording is not a data format.
+   */
+  freeTierStatus?: 'published' | 'none' | 'unknown';
   /**
    * Whether signing up requires a payment method.
    *
@@ -612,8 +760,13 @@ export interface ModelFamily {
    */
   groupedByInference: boolean;
   ranking: OfferRanking;
-  /** Headline status: the recommended offer's, or the best available when undecided. */
+  /** Headline health: the recommended offer's, or the best available when undecided. */
   status: HealthStatus;
+  /**
+   * Best lifecycle among the offers. A family with one live provider and one retired listing is
+   * active; a family whose every provider has retired is retired.
+   */
+  lifecycle: ModelLifecycle;
 }
 
 export interface PlayGroundMessage {

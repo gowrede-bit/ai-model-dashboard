@@ -1,60 +1,17 @@
+import { PROVIDER_PING_TARGETS as SHARED_PING_TARGETS } from '../../shared/providerPingTargets.mjs';
 import type { Incident, ProviderId, HealthStatus } from '../types/model';
 import { PROVIDERS } from '../data/providersData';
 
 // Real official API endpoints and health check targets for each AI provider
-export const PROVIDER_PING_TARGETS: Record<ProviderId, string> = {
-  openai: 'https://status.openai.com/api/v2/status.json',
-  anthropic: 'https://status.claude.com/api/v2/status.json',
-  google: 'https://generativelanguage.googleapis.com',
-  groq: 'https://api.groq.com/openai/v1/models',
-  deepseek: 'https://api.deepseek.com',
-  openrouter: 'https://openrouter.ai/api/v1/models',
-  mistral: 'https://api.mistral.ai/v1/models',
-  together: 'https://api.together.xyz/v1/models',
-  perplexity: 'https://api.perplexity.ai',
-  nvidia_nim: 'https://integrate.api.nvidia.com/v1/models',
-  minimax: 'https://api.minimaxi.com/v1/models',
-  xai: 'https://api.x.ai/v1/models',
-  qwen: 'https://dashscope.aliyuncs.com/compatible-mode/v1/models',
-  microsoft: 'https://models.inference.ai.azure.com',
-  cohere: 'https://api.cohere.com/v1/models',
-  amazon: 'https://bedrock-runtime.us-east-1.amazonaws.com',
-  zhipu: 'https://open.bigmodel.cn/api/paas/v4/models',
-  moonshot: 'https://api.moonshot.cn/v1/models',
-  yi: 'https://api.lingyiwanwu.com/v1/models',
-  ollama: 'http://localhost:11434/api/tags',
-  deepinfra: 'https://api.deepinfra.com/v1/openai/models',
-  huggingface: 'https://router.huggingface.co/v1/models',
-  novita: 'https://api.novita.ai/v3/openai/models',
-  jina: 'https://api.jina.ai/v1/models',
-  modelscope: 'https://api-inference.modelscope.cn/v1/models',
-  featherless: 'https://api.featherless.ai/v1/models',
-  deepgram: 'https://api.deepgram.com/v1/models',
-  sambanova: 'https://api.sambanova.ai/v1/models',
-  lmstudio: 'http://127.0.0.1:1234/v1/models',
-  fireworks: 'https://api.fireworks.ai/inference/v1/models',
-  cerebras: 'https://api.cerebras.ai/v1/models',
-  siliconflow: 'https://api.siliconflow.cn/v1/models',
-  z_ai: 'https://api.z.ai/api/paas/v4/models',
-  volcengine_ark: 'https://ark.cn-beijing.volces.com/api/v3/models',
-  tencent_hunyuan: 'https://api.hunyuan.cloud.tencent.com/v1/models',
-  baidu_qianfan: 'https://qianfan.baidubce.com/v2/models',
-  stability: 'https://api.stability.ai/v1/models',
-  stepfun: 'https://api.stepfun.com/v1/models',
-  parasail: 'https://api.parasail.io/v1/models',
-  replicate: 'https://api.replicate.com/v1/models',
-  hyperbolic: 'https://api.hyperbolic.xyz/v1/models',
-  baichuan: 'https://api.baichuan-ai.com/v1/models',
-  nebius: 'https://api.tokenfactory.nebius.com/v1/models',
-  cloudflare: 'https://api.cloudflare.com/client/v4/',
-  ibm: 'https://us-south.ml.cloud.ibm.com/ml/v1/foundation_model_specs',
-  oracle_oci: 'https://inference.generativeai.us-chicago-1.oci.oraclecloud.com',
-  google_vertex: 'https://us-central1-aiplatform.googleapis.com/v1/publishers/google/models',
-  voyage: 'https://api.voyageai.com/v1/embeddings',
-  elevenlabs: 'https://api.elevenlabs.io/v1/models',
-  assemblyai: 'https://api.assemblyai.com/v2/models',
-  blackforestlabs: 'https://api.bfl.ai/v1/models',
-};
+/**
+ * The gateway each provider is probed at.
+ *
+ * The table lives in `shared/providerPingTargets.mjs` because the **server** needs it too —
+ * it measures the same gateways on a schedule to write the history behind `/status`. One
+ * file, so the page cannot report on providers the dashboard never checked.
+ */
+export const PROVIDER_PING_TARGETS: Record<ProviderId, string> =
+  SHARED_PING_TARGETS as Record<ProviderId, string>;
 
 export interface ProviderProbe {
   /**

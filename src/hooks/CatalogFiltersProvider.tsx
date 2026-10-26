@@ -22,7 +22,13 @@ interface CatalogFiltersProviderProps {
   initialFilters?: Partial<
     Pick<
       CatalogFilters,
-      'selectedProvider' | 'selectedFreeTier' | 'selectedCategory' | 'selectedStatus' | 'sortBy' | 'viewMode'
+      | 'selectedProvider'
+      | 'selectedFreeTier'
+      | 'selectedCategory'
+      | 'selectedStatus'
+      | 'showRetired'
+      | 'sortBy'
+      | 'viewMode'
     >
   >;
   children: ReactNode;
@@ -52,6 +58,7 @@ export const CatalogFiltersProvider: React.FC<CatalogFiltersProviderProps> = ({
   const [selectedFreeTier, setSelectedFreeTier] = useState<string>(initialFilters?.selectedFreeTier ?? 'all');
   const [selectedCategory, setSelectedCategory] = useState<string>(initialFilters?.selectedCategory ?? 'all');
   const [selectedStatus, setSelectedStatus] = useState<string>(initialFilters?.selectedStatus ?? 'all');
+  const [showRetired, setShowRetired] = useState<boolean>(initialFilters?.showRetired ?? false);
   const [sortBy, setSortBy] = useState<SortKey>(initialFilters?.sortBy ?? 'recommended');
   const [viewMode, setViewMode] = useState<ViewMode>(initialFilters?.viewMode ?? 'grid');
 
@@ -60,6 +67,7 @@ export const CatalogFiltersProvider: React.FC<CatalogFiltersProviderProps> = ({
     selectedFreeTier !== 'all' ||
     selectedCategory !== 'all' ||
     selectedStatus !== 'all' ||
+    showRetired ||
     searchQuery.trim() !== '';
 
   const clearAllFilters = () => {
@@ -67,6 +75,7 @@ export const CatalogFiltersProvider: React.FC<CatalogFiltersProviderProps> = ({
     setSelectedFreeTier('all');
     setSelectedCategory('all');
     setSelectedStatus('all');
+    setShowRetired(false);
   };
 
   const value: CatalogFilters = {
@@ -78,6 +87,8 @@ export const CatalogFiltersProvider: React.FC<CatalogFiltersProviderProps> = ({
     setSelectedCategory,
     selectedStatus,
     setSelectedStatus,
+    showRetired,
+    setShowRetired,
     sortBy,
     setSortBy,
     viewMode,

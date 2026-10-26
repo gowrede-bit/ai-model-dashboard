@@ -16,10 +16,12 @@
  */
 import { DatabaseSync, backup } from 'node:sqlite';
 import { randomBytes } from 'node:crypto';
-import { mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, stat, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { AuthStore } from './store.mjs';
+import { createSnapshotStore } from './statusSnapshots.mjs';
+import { startStatusRecorder } from './statusRecorder.mjs';
 import { createMailer } from './mailer.mjs';
 import { createGoogleProvider } from './google.mjs';
 import { createGitHubProvider } from './github.mjs';
@@ -66,6 +68,25 @@ export function requestIsLoopback(req) {
   );
 }
 
+/**
+ * Read the status index, if it has been built.
+ *
+ * It is written by `scripts/build-status-index.mjs` from the catalogue, so the server keeps no
+ * provider table of its own. A missing index is not fatal — the history simply is not
+ * recorded — but it is logged, because a status page that silently stops updating is worse
+ * than one that says it is not updating.
+ */
+async function readStatusIndex(rootDir) {
+  const path = join(rootDir, 'server', 'data', 'status-index.json');
+  try {
+    const parsed = JSON.parse(await readFile(path, 'utf8'));
+    if (!Array.isArray(parsed?.providers)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export async function createCloudServices({ rootDir, env = process.env, log = console.log }) {
   const dataDir = join(rootDir, 'server', 'data');
   const backupDir = join(dataDir, 'backups');
@@ -85,6 +106,38 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
   const store = new AuthStore(db, { pepper });
   store.pruneExpired();
 
+  // The provider status history. One row per provider per day, written by a background
+  // probe of the same gateways the browser measures for the dashboard's live sweep.
+  //
+  // The browser's measurement is the one the dashboard shows, but it only exists while
+  // somebody is looking. A status page needs the opposite — a record of the days nobody was
+  // watching — so the server keeps one.
+  const snapshots = createSnapshotStore(db);
+
+  // The providers that are tracked are the ones the **status index** lists — the same list
+  // the page is drawn from. Probing a wider set would record providers the page never
+  // mentions, which is how a status page ends up with a history that does not match the
+  // page above it.
+  //
+  // The index is written by `scripts/build-status-index.mjs` from the catalogue, so it is a
+  // projection rather than a second table. A missing index means the history cannot be
+  // recorded, and that is said out loud rather than papered over.
+  const statusIndex = await readStatusIndex(rootDir);
+  const recorder = statusIndex
+    ? startStatusRecorder({
+        snapshots,
+        targets: Object.fromEntries(
+          statusIndex.providers.map((provider) => [provider.id, provider.url])
+        ),
+        log
+      })
+    : null;
+  if (!recorder) {
+    log(
+      '[modelpulse] the status index is missing (run `npm run build:status-index`) — the provider history will not be recorded.'
+    );
+  }
+
   const mailer = await createMailer({ env, rootDir, log });
   // The pepper doubles as the state-signing key: it is already secret, already on disk, and
   // already required for the service to run.
@@ -99,6 +152,9 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
     microsoft,
     env,
     isLoopback: requestIsLoopback,
+    // So the billing check can tell "the keys are wrong" from "the keys on disk are newer than
+    // the ones this process loaded" — the difference between editing .env and restarting.
+    rootDir,
     log
   });
 
@@ -118,16 +174,57 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
     log
   });
 
-  async function runBackup() {
+  /**
+   * Take a backup, unless one was taken recently enough.
+   *
+   * ## Why the "unless"
+   *
+   * The backup used to run at boot and then every six hours, which meant a server that
+   * restarted often took a backup on every restart. That is not merely untidy: the
+   * retention keeps **14** backups, so fourteen restarts inside an hour would push out every
+   * backup from the previous three days and leave the site with an hour of history and
+   * nothing older.
+   *
+   * So a backup is taken only if the newest one is older than the interval. The newest
+   * backup's own timestamp is the record — there is no second file to keep in step, and
+   * nothing to get out of step when the process is killed between the two.
+   *
+   * A backup can still be forced: `runBackup({ force: true })` skips the check, which is
+   * what the restore test does.
+   */
+  async function runBackup({ force = false } = {}) {
+    const files = await readdir(backupDir).catch(() => []);
+    const backups = files
+      .filter((name) => name.startsWith('modelpulse-') && name.endsWith('.db'))
+      .sort();
+
+    if (!force && backups.length > 0) {
+      const newest = backups[backups.length - 1];
+      const age = Date.now() - (await stat(join(backupDir, newest)).catch(() => ({ mtimeMs: 0 }))).mtimeMs;
+      if (age < BACKUP_INTERVAL_MS) {
+        return null;
+      }
+    }
+
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
     const target = join(backupDir, `modelpulse-${stamp}.db`);
     try {
       await backup(db, target);
-      const files = (await readdir(backupDir))
+
+      // The retention. The stale journals go too: SQLite leaves one behind when a backup is
+      // interrupted, and it is never cleaned up by anything else. A directory of backup
+      // files with old journals in it is a directory nobody trusts.
+      const after = await readdir(backupDir).catch(() => []);
+      const kept = after
         .filter((name) => name.startsWith('modelpulse-') && name.endsWith('.db'))
         .sort();
-      for (const stale of files.slice(0, Math.max(0, files.length - BACKUP_KEEP))) {
+      for (const stale of kept.slice(0, Math.max(0, kept.length - BACKUP_KEEP))) {
         await unlink(join(backupDir, stale)).catch(() => {});
+      }
+      for (const name of after) {
+        if (!name.startsWith('modelpulse-')) continue;
+        if (!name.endsWith('-journal') && !name.endsWith('-wal') && !name.endsWith('-shm')) continue;
+        await unlink(join(backupDir, name)).catch(() => {});
       }
       return target;
     } catch (err) {
@@ -144,6 +241,9 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
 
   return {
     store,
+    snapshots,
+    recorder,
+    statusIndex,
     mailer,
     google,
     github,
@@ -156,6 +256,7 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
     runBackup,
     close() {
       clearInterval(timer);
+      recorder?.stop();
       try {
         db.close();
       } catch {

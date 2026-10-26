@@ -67,7 +67,7 @@ export interface CatalogueLedger {
 // author, while "this price was 0.22 on 2026-10-07" is a reading, and the reading may itself be
 // wrong or belong to a different vendor.
 //
-// Only *changes* are appended. Recording all 29 models every day would produce a file that grows
+// Only *changes* are appended. Recording all 45 models every day would produce a file that grows
 // without telling anyone anything, and the interesting fact is when a value moved, not that it
 // stayed still.
 

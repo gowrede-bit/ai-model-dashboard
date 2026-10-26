@@ -64,7 +64,11 @@ export function makeModel(overrides: Partial<AIModel> = {}, metrics: Partial<End
     tags: ['test'],
     openCodeCompatible: true,
     requiresCreditCard: false,
-    ...overrides
+    ...overrides,
+    // Legacy fixtures set `status: 'deprecated'` without knowing about lifecycle. Keep that
+    // shorthand honest rather than letting an implicit default call the row active.
+    lifecycle:
+      overrides.lifecycle ?? (overrides.status === 'deprecated' ? 'deprecated' : 'active')
   };
 }
 

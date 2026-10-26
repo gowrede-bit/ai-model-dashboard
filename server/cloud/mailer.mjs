@@ -137,6 +137,24 @@ export async function createMailer({ env, rootDir, log = console.log }) {
           // The terminal already has it; a full disk should not fail the sign-in.
         }
         return { delivered: true, transport: 'console', subject: copy.subject };
+      },
+      /**
+       * The console transport.
+       *
+       * `html` is deliberately not used: with no SMTP configured, the outbox file is read by
+       * a developer looking for a sign-in code, and the plain-text body carries it in a form
+       * that is easy to find. The styled HTML body is what the real SMTP transport sends.
+       */
+      async sendMail({ to, subject, text, html: _html }) {
+        const line = `[${new Date().toISOString()}] mail to ${to}: ${subject}`;
+        log(`\n  ┌─ mail (no SMTP configured) ──────────────────────────────`);
+        log(`  │  to      ${to}`);
+        log(`  │  subject ${subject}`);
+        log(`  └──────────────────────────────────────────────────────────\n`);
+        try {
+          await appendFile(outbox, `${line}\n\n${text}\n---\n`, 'utf8');
+        } catch {}
+        return { delivered: true, transport: 'console', subject };
       }
     };
   }
@@ -171,6 +189,10 @@ export async function createMailer({ env, rootDir, log = console.log }) {
         html: htmlBody({ code, minutes, lead: copy.lead, siteName })
       });
       return { delivered: true, transport: 'smtp', subject: copy.subject };
+    },
+    async sendMail({ to, subject, text, html }) {
+      await transport.sendMail({ from: `${siteName} <${from}>`, to, subject, text, html });
+      return { delivered: true, transport: 'smtp', subject };
     }
   };
 }

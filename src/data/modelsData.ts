@@ -1,4 +1,7 @@
 import type { AIModel } from '../types/model';
+// The assistant-index build imports these seed modules with Node's type stripping, which needs
+// the explicit extension; Vite accepts it because `allowImportingTsExtensions` is on.
+import { applyLifecycles } from './modelLifecycle.ts';
 
 /**
  * The two Anthropic pages the Claude entries cite, declared once.
@@ -24,7 +27,7 @@ const ANTHROPIC_RATE_LIMITS = {
   readAt: '2026-10-17'
 };
 
-export const MODELS_DATA: AIModel[] = [
+const CURATED_MODELS: AIModel[] = [
   // ==================== ANTHROPIC ====================
   //
   // The two Claude 3.5 entries are kept, not deleted, and marked `deprecated` because Anthropic
@@ -87,7 +90,7 @@ export const MODELS_DATA: AIModel[] = [
       tpm: 160000
     },
     bestFor: ['Full repo coding', 'Agentic tool use', 'Complex debugging', 'System architecture'],
-    recommendedFallbacks: ['nemo-3-ultra', 'gemini-2.5-flash', 'groq-llama-3.3-70b'],
+    recommendedFallbacks: ['gemini-2.5-flash', 'together-muse-glimmer-30b'],
     endpointUrl: 'https://api.anthropic.com/v1/messages',
     // Anthropic wants its own alias, not our short name — sending "claude-3-5-sonnet" is rejected.
     upstreamModelId: 'claude-3-5-sonnet-latest',
@@ -134,7 +137,7 @@ export const MODELS_DATA: AIModel[] = [
       tpm: 200000
     },
     bestFor: ['Fast inline completions', 'Sub-second chat', 'High volume pipelines'],
-    recommendedFallbacks: ['gemini-2.5-flash', 'groq-llama-3.3-70b'],
+    recommendedFallbacks: ['gemini-2.5-flash', 'together-muse-glimmer-30b'],
     endpointUrl: 'https://api.anthropic.com/v1/messages',
     upstreamModelId: 'claude-3-5-haiku-latest',
     apiFormat: 'anthropic',
@@ -702,7 +705,8 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#D97706',
     category: 'coding',
     categoryLabel: 'Frontier Coding & Agents',
-    description: '200K-context Opus generation of late 2025, still active at $5 / $25 per 1M. The API serves it under the dated id claude-opus-4-5-20251101.',
+    description:
+      '200K-context Opus generation of late 2025, still active at $5 / $25 per 1M. The API serves it under the dated id claude-opus-4-5-20251101, and Anthropic publishes a retirement floor of 2026-11-24.',
     contextWindow: 200000,
     parameterSize: 'Proprietary',
     freeTierType: 'Freemium / Paid',
@@ -757,7 +761,8 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#D97706',
     category: 'chat',
     categoryLabel: 'Ultra-Fast Lightweight',
-    description: '200K-context Haiku generation of October 2025 at $1 / $5 per 1M. Still active, but Anthropic may retire it from 2026-10-15.',
+    description:
+      '200K-context Haiku generation of October 2025 at $1 / $5 per 1M. Still active, and Anthropic publishes a retirement floor of 2026-10-15 — not a scheduled retirement date.',
     contextWindow: 200000,
     parameterSize: 'Proprietary',
     freeTierType: 'Freemium / Paid',
@@ -861,12 +866,13 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#10A37F',
     category: 'coding',
     categoryLabel: 'Multimodal Flagship',
-    description: 'OpenAI flagship model with native audio, vision, and text processing. High coding performance and structured output reliability.',
+    description: 'OpenAI flagship model with native audio, vision, and text processing. Deprecated on 2026-10-14 and removed from the API on 2027-01-14; OpenAI names gpt-6-luna as the replacement.',
     contextWindow: 128000,
+    maxOutputTokens: 16384,
     parameterSize: 'Proprietary',
     freeTierType: 'Freemium / Paid',
     status: 'operational',
-    statusMessage: 'Operational · Global CDN active',
+    statusMessage: 'Deprecated by OpenAI on 2026-10-14 — removed from the API on 2027-01-14. Replacement: gpt-6-luna.',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -879,21 +885,26 @@ export const MODELS_DATA: AIModel[] = [
     },
     pricing: {
       freeTier: false,
-      freeTierDescription: 'Free tier on web chat. API is paid ($2.50 / $10.00 per 1M tokens).',
+      freeTierDescription: 'Free tier on web chat. The API is paid ($2.50 / $10.00 per 1M tokens). OpenAI publishes no signup-credit amount for the API.',
       inputPerMillion: 2.50,
       outputPerMillion: 10.00,
-      creditsOnSignup: '$5 Free Trial Credit',
-      priceSource: 'publisher'
+      priceSource: 'publisher',
+      source: {
+        url: 'https://developers.openai.com/api/docs/pricing',
+        authority: 'vendor',
+        title: 'OpenAI API pricing — gpt-4o',
+        readAt: '2026-10-21'
+      }
     },
     rateLimits: {
       rpm: 500,
       tpm: 300000
     },
     bestFor: ['General coding', 'Multimodal vision QA', 'Enterprise tools'],
-    recommendedFallbacks: ['gemini-2.5-flash', 'llama-3.3-70b-nim', 'groq-llama-3.3-70b'],
+    recommendedFallbacks: ['gemini-2.5-flash', 'deepseek-v4-pro'],
     endpointUrl: 'https://api.openai.com/v1/chat/completions',
     apiFormat: 'openai',
-    tags: ['OpenAI', 'GPT-4o', 'Multimodal', '128k'],
+    tags: ['OpenAI', 'GPT-4o', 'Multimodal', '128k', 'Deprecated'],
     openCodeCompatible: true,
     requiresCreditCard: false
   },
@@ -906,12 +917,13 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#10A37F',
     category: 'chat',
     categoryLabel: 'Cost-Efficient Omni',
-    description: 'Ultra-cheap, high speed model outperforming GPT-3.5 Turbo across all benchmarks with 128k context.',
+    description: 'Ultra-cheap, high speed model with 128k context. Deprecated on 2026-10-14 and removed from the API on 2027-01-14; OpenAI names gpt-6-luna as the replacement.',
     contextWindow: 128000,
+    maxOutputTokens: 16384,
     parameterSize: 'Proprietary',
     freeTierType: 'Freemium / Paid',
     status: 'operational',
-    statusMessage: 'Operational · High throughput',
+    statusMessage: 'Deprecated by OpenAI on 2026-10-14 — removed from the API on 2027-01-14. Replacement: gpt-6-luna.',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -924,20 +936,26 @@ export const MODELS_DATA: AIModel[] = [
     },
     pricing: {
       freeTier: false,
-      freeTierDescription: 'Ultra-low cost ($0.15 / $0.60 per 1M tokens).',
+      freeTierDescription: 'Ultra-low cost ($0.15 / $0.60 per 1M tokens). OpenAI publishes no signup-credit amount for the API.',
       inputPerMillion: 0.15,
       outputPerMillion: 0.60,
-      priceSource: 'publisher'
+      priceSource: 'publisher',
+      source: {
+        url: 'https://developers.openai.com/api/docs/pricing',
+        authority: 'vendor',
+        title: 'OpenAI API pricing — gpt-4o-mini',
+        readAt: '2026-10-21'
+      }
     },
     rateLimits: {
       rpm: 1000,
       tpm: 2000000
     },
     bestFor: ['Lightweight classification', 'Chatbots', 'Summarization'],
-    recommendedFallbacks: ['gemini-2.5-flash', 'groq-llama-3.3-70b'],
+    recommendedFallbacks: ['gemini-2.5-flash', 'deepseek-v4-pro'],
     endpointUrl: 'https://api.openai.com/v1/chat/completions',
     apiFormat: 'openai',
-    tags: ['OpenAI', 'Mini', 'Cheap'],
+    tags: ['OpenAI', 'Mini', 'Cheap', 'Deprecated'],
     openCodeCompatible: true,
     requiresCreditCard: false
   },
@@ -978,7 +996,7 @@ export const MODELS_DATA: AIModel[] = [
       tpm: 100000
     },
     bestFor: ['PhD-level science', 'Competitive programming', 'Complex algorithm design'],
-    recommendedFallbacks: ['groq-deepseek-r1-70b', 'nemo-3-ultra', 'gemini-2.5-flash'],
+    recommendedFallbacks: ['deepseek-v4-pro', 'gemini-2.5-flash'],
     endpointUrl: 'https://api.openai.com/v1/chat/completions',
     apiFormat: 'openai',
     tags: ['OpenAI', 'o1', 'Reasoning'],
@@ -1026,7 +1044,7 @@ export const MODELS_DATA: AIModel[] = [
       tpm: 120000
     },
     bestFor: ['Mathematical reasoning', 'Complex architecture design', 'Synthetic data generation', 'Enterprise coding'],
-    recommendedFallbacks: ['groq-deepseek-r1-70b', 'gemini-2.5-flash'],
+    recommendedFallbacks: ['deepseek-v4-pro', 'gemini-2.5-flash'],
     endpointUrl: 'https://integrate.api.nvidia.com/v1/chat/completions',
     apiFormat: 'openai',
     tags: ['NVIDIA NIM', 'Reasoning', 'H100 Powered', 'Free Credits'],
@@ -1075,7 +1093,7 @@ export const MODELS_DATA: AIModel[] = [
       tpm: 100000
     },
     bestFor: ['Fullstack coding', 'Agents & Tool calling', 'Code analysis', 'Fast responses'],
-    recommendedFallbacks: ['groq-llama-3.3-70b', 'together-llama-3.3-70b'],
+    recommendedFallbacks: ['together-muse-glimmer-30b'],
     endpointUrl: 'https://integrate.api.nvidia.com/v1/chat/completions',
     apiFormat: 'openai',
     tags: ['NVIDIA NIM', 'Llama 3.3', 'TensorRT', 'Recommended Drop-in'],
@@ -1120,7 +1138,7 @@ export const MODELS_DATA: AIModel[] = [
       tpm: 40000
     },
     bestFor: ['Complex math proof', 'Algorithmic code generation', 'Deep chain-of-thought'],
-    recommendedFallbacks: ['groq-deepseek-r1-70b', 'gemini-2.5-flash'],
+    recommendedFallbacks: ['deepseek-v4-pro', 'gemini-2.5-flash'],
     endpointUrl: 'https://integrate.api.nvidia.com/v1/chat/completions',
     apiFormat: 'openai',
     tags: ['NVIDIA NIM', 'DeepSeek-R1', 'Reasoning', 'Frontier'],
@@ -1165,7 +1183,7 @@ export const MODELS_DATA: AIModel[] = [
       tpm: 60000
     },
     bestFor: ['Model distillation', 'Synthetic benchmark creation', 'Complex domain research'],
-    recommendedFallbacks: ['claude-3-5-sonnet', 'nemo-3-ultra'],
+    recommendedFallbacks: ['claude-sonnet-5-5', 'gemini-2.5-flash'],
     endpointUrl: 'https://integrate.api.nvidia.com/v1/chat/completions',
     apiFormat: 'openai',
     tags: ['NVIDIA NIM', '405B', 'Meta'],
@@ -1183,7 +1201,8 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#3B82F6',
     category: 'coding',
     categoryLabel: 'Hybrid Reasoning & Multimodal',
-    description: 'Google’s first hybrid reasoning model: thinking budgets can be turned off for speed or on for depth, over a 1M-token context window with multimodal input. It replaces Gemini 2.0 Flash, which Google shut down on 2026-06-01.',
+    description:
+      'Google’s first hybrid reasoning model: thinking budgets can be turned off for speed or on for depth, over a 1M-token context window with multimodal input. Google limits access to the 2.5 models to accounts that have used them before, and points new projects at Gemini 3.5 Flash-Lite or 3.8 Flash.',
     contextWindow: 1048576,
     parameterSize: 'Proprietary',
     freeTierType: 'Free Daily Quota',
@@ -1215,7 +1234,7 @@ export const MODELS_DATA: AIModel[] = [
       notes: 'Not published as a fixed table — Google directs you to AI Studio for active limits'
     },
     bestFor: ['Fast coding assistance', 'Multimodal image/diagram parsing', 'Agent workflows', 'Hybrid reasoning'],
-    recommendedFallbacks: ['groq-llama-3.3-70b', 'nemo-3-ultra'],
+    recommendedFallbacks: ['claude-haiku-5-5', 'together-muse-glimmer-30b'],
     endpointUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
     apiFormat: 'openai',
     tags: ['Google', '1M Context', 'Hybrid Reasoning', 'Multimodal'],
@@ -1244,12 +1263,14 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#F97316',
     category: 'coding',
     categoryLabel: 'Lightning Fast Coding',
-    description: 'Llama 3.3 70B served on Groq LPU hardware. Groq removed this model from its free and developer tiers on 2026-08-16; it remains available to Enterprise contracts only.',
+    description: 'Llama 3.3 70B served on Groq LPU hardware. Groq ended free and developer-tier access on 2026-08-16; enterprise contracts are unaffected, and Groq publishes no per-token price for it.',
     contextWindow: 131072,
+    maxOutputTokens: 32768,
     parameterSize: '70B',
     freeTierType: 'Freemium / Paid',
     status: 'deprecated',
-    statusMessage: 'Removed from Groq free and developer tiers on 2026-08-16 — Enterprise contracts only.',
+    statusMessage:
+      'Removed from Groq free and developer tiers on 2026-08-16 — Enterprise contracts only. Groq names openai/gpt-oss-120b and qwen/qwen3.6-27b as the replacements.',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -1262,17 +1283,22 @@ export const MODELS_DATA: AIModel[] = [
     },
     pricing: {
       freeTier: false,
-      freeTierDescription: 'No free tier — removed from Groq free and developer tiers on 2026-08-16.',
-      inputPerMillion: 0.59,
-      outputPerMillion: 0.79,
-      priceSource: 'publisher'
+      freeTierDescription:
+        'No free tier — Groq ended free and developer-tier access on 2026-08-16. Groq publishes no per-token rate for this model; it lists the price as “Contact Sales”.',
+      priceSource: 'publisher',
+      source: {
+        url: 'https://console.groq.com/docs/models',
+        authority: 'vendor',
+        title: 'Groq — Supported models (llama-3.3-70b-versatile)',
+        readAt: '2026-10-21'
+      }
     },
     // Groq publishes no rate limit for this model: it left the free and developer tiers on
     // 2026-08-16. The 14,400 RPD figure that used to sit here belongs to the
     // llama-prompt-guard-2 classifiers, not to any chat model.
     rateLimits: {},
     bestFor: ['Real-time code autocomplete', 'Instant answers', 'Interactive chat', 'Streaming CLI'],
-    recommendedFallbacks: ['llama-3.3-70b-nim', 'gemini-2.5-flash'],
+    recommendedFallbacks: ['together-muse-glimmer-30b', 'gemini-2.5-flash'],
     endpointUrl: 'https://api.groq.com/openai/v1/chat/completions',
     apiFormat: 'openai',
     tags: ['Groq LPU', 'Deprecated', 'Enterprise Only'],
@@ -1320,7 +1346,7 @@ export const MODELS_DATA: AIModel[] = [
     // No current limit to publish: the model was shut down on 2025-10-02.
     rateLimits: {},
     bestFor: ['Fast code reasoning', 'Bug root-cause analysis', 'Logic puzzles', 'Architectural breakdown'],
-    recommendedFallbacks: ['nemo-3-ultra', 'gemini-2.5-flash'],
+    recommendedFallbacks: ['gemini-2.5-flash'],
     endpointUrl: 'https://api.groq.com/openai/v1/chat/completions',
     apiFormat: 'openai',
     tags: ['Groq', 'DeepSeek-R1', 'CoT Reasoning', 'Instant Stream'],
@@ -1338,12 +1364,14 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#6366F1',
     category: 'coding',
     categoryLabel: 'Open Source Coding King',
-    description: 'The world’s highest benchmarked open coding model. Outperforms GPT-4o on HumanEval, MultiPL-E, and agentic benchmarks.',
+    description:
+      'Qwen’s 2.5-series coding model, published with a 128K context window. Alibaba states that models in the Qwen2.5 series are no longer available for calling.',
     contextWindow: 131072,
     parameterSize: '32B',
-    freeTierType: '100% Free',
+    freeTierType: 'Not published',
     status: 'operational',
-    statusMessage: 'Operational · High coding precision',
+    statusMessage:
+      'Deprecated by Alibaba — the Qwen2.5 series is no longer available for calling on Model Studio, and its pricing can no longer be queried.',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -1355,11 +1383,16 @@ export const MODELS_DATA: AIModel[] = [
       statusVerified: false
     },
     pricing: {
-      freeTier: true,
-      freeTierDescription: 'Free tier on OpenRouter & 1M free tokens on Alibaba DashScope.',
-      inputPerMillion: 0.20,
-      outputPerMillion: 0.60,
-      priceSource: 'publisher'
+      freeTier: false,
+      freeTierDescription:
+        'Alibaba publishes no price for this model — deprecated models’ pricing can no longer be queried on Model Studio.',
+      priceSource: 'publisher',
+      source: {
+        url: 'https://www.alibabacloud.com/help/en/model-studio/model-pricing',
+        authority: 'vendor',
+        title: 'Alibaba Model Studio — model inference pricing',
+        readAt: '2026-10-21'
+      }
     },
     rateLimits: {
       rpm: 30,
@@ -1367,10 +1400,10 @@ export const MODELS_DATA: AIModel[] = [
       tpm: 60000
     },
     bestFor: ['Autonomous agents', 'Python & Rust development', 'AST refactoring'],
-    recommendedFallbacks: ['llama-3.3-70b-nim', 'groq-llama-3.3-70b'],
+    recommendedFallbacks: ['deepseek-v4-pro', 'gemini-2.5-flash'],
     endpointUrl: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',
     apiFormat: 'openai',
-    tags: ['Qwen', 'Coder', 'Open Weight King', '128k'],
+    tags: ['Qwen', 'Coder', 'Open Weight', '128k', 'Deprecated'],
     openCodeCompatible: true,
     requiresCreditCard: false
   },
@@ -1383,12 +1416,14 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#6366F1',
     category: 'reasoning',
     categoryLabel: 'Open Reasoning Model',
-    description: 'Qwen’s dedicated reasoning engine competing with OpenAI o1. Explores deep tree search reasoning steps before replying.',
+    description:
+      'Qwen’s dedicated reasoning engine. It is not listed in Alibaba Model Studio’s current model list or pricing table.',
     contextWindow: 32768,
     parameterSize: '32B',
-    freeTierType: 'Free Trial Credits',
+    freeTierType: 'Not published',
     status: 'operational',
-    statusMessage: 'Operational · Chain-of-thought enabled',
+    statusMessage:
+      'Not listed in Alibaba Model Studio’s current model list or pricing table (checked 2026-10-21). No deprecation notice for qwq-32b has been published.',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -1400,18 +1435,22 @@ export const MODELS_DATA: AIModel[] = [
       statusVerified: false
     },
     pricing: {
-      freeTier: true,
-      freeTierDescription: 'Free credits on DashScope & HuggingFace inference.',
-      inputPerMillion: 0.30,
-      outputPerMillion: 0.90,
-      priceSource: 'publisher'
+      freeTier: false,
+      freeTierDescription: 'Alibaba publishes no price for qwq-32b — it has no row in the current pricing table.',
+      priceSource: 'publisher',
+      source: {
+        url: 'https://www.alibabacloud.com/help/en/model-studio/text-generation-model',
+        authority: 'vendor',
+        title: 'Alibaba Model Studio — text generation models',
+        readAt: '2026-10-21'
+      }
     },
     rateLimits: {
       rpm: 20,
       tpm: 50000
     },
     bestFor: ['Mathematical Olympiad problems', 'Logic deduction', 'Complex algorithms'],
-    recommendedFallbacks: ['groq-deepseek-r1-70b', 'nemo-3-ultra'],
+    recommendedFallbacks: ['deepseek-v4-pro', 'gemini-2.5-flash'],
     endpointUrl: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',
     apiFormat: 'openai',
     tags: ['Qwen', 'QwQ', 'Reasoning'],
@@ -1429,12 +1468,12 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#EF4444',
     category: 'coding',
     categoryLabel: 'Specialized Code & FIM',
-    description: 'Mistral’s premier 22B coding model supporting 80+ programming languages with fill-in-the-middle (FIM) and 256k context.',
-    contextWindow: 256000,
+    description: 'Mistral’s 22B coding model supporting 80+ programming languages with fill-in-the-middle (FIM) and a 128k context. Retired on 2025-11-30; requests to its identifiers now fail with a 404.',
+    contextWindow: 128000,
     parameterSize: '22B',
-    freeTierType: 'Free Daily Quota',
+    freeTierType: 'Not published',
     status: 'operational',
-    statusMessage: 'Operational · Dedicated code router',
+    statusMessage: 'Retired by Mistral on 2025-11-30. Replacement: Codestral 25.08.',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -1446,11 +1485,18 @@ export const MODELS_DATA: AIModel[] = [
       statusVerified: false
     },
     pricing: {
-      freeTier: true,
-      freeTierDescription: 'Free API key on codestral.mistral.ai for developers with daily rate limits.',
+      freeTier: false,
+      freeTierDescription:
+        'The free codestral.mistral.ai endpoint was an eight-week beta offer at launch and is no longer documented by Mistral. The published rate is $0.30 in / $0.90 out per 1M.',
       inputPerMillion: 0.30,
       outputPerMillion: 0.90,
-      priceSource: 'publisher'
+      priceSource: 'publisher',
+      source: {
+        url: 'https://docs.mistral.ai/models/codestral-25-01',
+        authority: 'vendor',
+        title: 'Mistral — Codestral 25.01',
+        readAt: '2026-10-21'
+      }
     },
     rateLimits: {
       rpm: 30,
@@ -1458,28 +1504,29 @@ export const MODELS_DATA: AIModel[] = [
       tpm: 60000
     },
     bestFor: ['Fill-in-the-middle (FIM)', 'Inline IDE completion', 'Polyglot coding (80+ langs)'],
-    recommendedFallbacks: ['qwen-2.5-coder-32b', 'groq-llama-3.3-70b'],
-    endpointUrl: 'https://codestral.mistral.ai/v1/chat/completions',
+    recommendedFallbacks: ['deepseek-flash', 'deepseek-v4-pro'],
+    endpointUrl: 'https://api.mistral.ai/v1/chat/completions',
     apiFormat: 'openai',
-    tags: ['Mistral', 'Codestral', 'FIM', '256k'],
+    tags: ['Mistral', 'Codestral', 'FIM', '128k', 'Retired'],
     openCodeCompatible: true,
     requiresCreditCard: false
   },
   {
     id: 'mistral-large-2',
-    name: 'Mistral: Mistral Large 2 (123B)',
-    shortName: 'Mistral Large 2',
+    name: 'Mistral: Mistral Large 2.1 (123B)',
+    shortName: 'Mistral Large 2.1',
     providerId: 'mistral',
     providerName: 'Mistral AI',
     providerBadgeColor: '#EF4444',
     category: 'reasoning',
     categoryLabel: 'Frontier Multilingual',
-    description: 'Flagship 123B parameter model with top-tier reasoning, multilingual proficiency in 10+ languages, and 128k context.',
+    description: '123B parameter model with multilingual proficiency in 10+ languages and a 128k context. Mistral marks it deprecated and names Mistral Medium 3.5 as the replacement.',
     contextWindow: 128000,
     parameterSize: '123B Dense',
     freeTierType: 'Freemium / Paid',
     status: 'operational',
-    statusMessage: 'Operational · Enterprise cluster',
+    statusMessage:
+      'Deprecated by Mistral on 2026-02-27 — Mistral also lists a 2026-05-31 retirement date. Replacement: Mistral Medium 3.5.',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -1495,17 +1542,23 @@ export const MODELS_DATA: AIModel[] = [
       freeTierDescription: 'Paid API ($2.00 / $6.00 per 1M tokens).',
       inputPerMillion: 2.00,
       outputPerMillion: 6.00,
-      priceSource: 'publisher'
+      priceSource: 'publisher',
+      source: {
+        url: 'https://docs.mistral.ai/models/mistral-large-2-1-24-11',
+        authority: 'vendor',
+        title: 'Mistral — Mistral Large 2.1',
+        readAt: '2026-10-21'
+      }
     },
     rateLimits: {
       rpm: 60,
       tpm: 120000
     },
     bestFor: ['Complex business logic', 'Multilingual translation', 'System analysis'],
-    recommendedFallbacks: ['claude-3-5-sonnet', 'nemo-3-ultra'],
+    recommendedFallbacks: ['claude-sonnet-5-5', 'gemini-2.5-flash'],
     endpointUrl: 'https://api.mistral.ai/v1/chat/completions',
     apiFormat: 'openai',
-    tags: ['Mistral', 'Large 2', '123B'],
+    tags: ['Mistral', 'Large 2.1', '123B', 'Deprecated'],
     openCodeCompatible: true,
     requiresCreditCard: false
   },
@@ -1550,7 +1603,7 @@ export const MODELS_DATA: AIModel[] = [
       tpm: 120000
     },
     bestFor: ['High volume coding', 'Architecture review', 'TypeScript & Python dev'],
-    recommendedFallbacks: ['groq-llama-3.3-70b', 'nemo-3-ultra', 'gemini-2.5-flash'],
+    recommendedFallbacks: ['together-muse-glimmer-30b', 'gemini-2.5-flash'],
     endpointUrl: 'https://api.deepseek.com/v1/chat/completions',
     apiFormat: 'openai',
     tags: ['DeepSeek', 'V3', '5M Free Tokens', 'Ultra Cheap'],
@@ -1594,12 +1647,168 @@ export const MODELS_DATA: AIModel[] = [
       tpm: 60000
     },
     bestFor: ['Deep mathematical reasoning', 'Formal logic verification', 'Hard algorithms'],
-    recommendedFallbacks: ['groq-deepseek-r1-70b', 'nemo-3-ultra'],
+    recommendedFallbacks: ['deepseek-v4-pro', 'gemini-2.5-flash'],
     endpointUrl: 'https://api.deepseek.com/v1/chat/completions',
     apiFormat: 'openai',
     tags: ['DeepSeek', 'R1', 'Reasoning'],
     openCodeCompatible: true,
     requiresCreditCard: false
+  },
+
+  // ==================== DEEPSEEK CURRENT LINE ====================
+  //
+  // The two V3/R1 rows above are kept as retired history. These are the models DeepSeek actually
+  // serves now, added so the retired rows have a migration target inside the catalogue instead of
+  // a dead-end link.
+  //
+  // The prices are DeepSeek's own, read from its Models & Pricing page on 2026-10-21 — not the
+  // OpenRouter gateway listing this file used to carry. That distinction matters: an aggregator
+  // sets its own rate, and quoting it as the vendor's price is exactly the conflation
+  // `priceSource` exists to prevent.
+  //
+  // DeepSeek bills two rates. The figures below are the off-peak rates, which apply to all hours
+  // outside 01:00–04:00 and 06:00–10:00 UTC on weekdays; the peak rates are exactly double, and
+  // `pricing.condition` says so rather than leaving a reader to assume one rate applies always.
+  {
+    id: 'deepseek-flash',
+    name: 'DeepSeek: DeepSeek Flash',
+    shortName: 'DeepSeek Flash',
+    providerId: 'deepseek',
+    providerName: 'DeepSeek Direct',
+    providerBadgeColor: '#06B6D4',
+    category: 'coding',
+    categoryLabel: 'Fast Coding & Chat',
+    description:
+      'DeepSeek’s current low-cost model, replacing the retired V3 API. DeepSeek serves it as DeepSeek-V4.1-Flash-1017; the legacy names deepseek-v4-flash and deepseek-v4-flash-vision-exp are accepted but their models are retired and billed at this rate.',
+    contextWindow: 1048576,
+    maxOutputTokens: 384000,
+    freeTierType: 'Not published',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'No free tier is published for the DeepSeek API — the platform bills against a topped-up balance.',
+      inputPerMillion: 0.15,
+      outputPerMillion: 0.6,
+      priceSource: 'publisher',
+      condition:
+        'Off-peak rate, per DeepSeek’s Models & Pricing page. Peak hours (01:00–04:00 and 06:00–10:00 UTC, Monday to Friday) bill $0.30 in / $1.20 out per 1M. A cache hit is $0.003 off-peak, $0.006 at peak.',
+      source: {
+        url: 'https://api-docs.deepseek.com/quick_start/pricing',
+        authority: 'vendor',
+        title: 'DeepSeek — Models & Pricing',
+        readAt: '2026-10-21'
+      }
+    },
+    rateLimits: {
+      notes: 'DeepSeek documents account-level concurrency, not RPM/TPM: 2,500 concurrent requests for deepseek-flash.',
+      source: {
+        url: 'https://api-docs.deepseek.com/quick_start/rate_limit',
+        authority: 'vendor',
+        title: 'DeepSeek — Rate Limit & Isolation',
+        readAt: '2026-10-11'
+      }
+    },
+    bestFor: ['High-volume coding', 'Low-cost chat', 'Replacing DeepSeek V3'],
+    recommendedFallbacks: [],
+    endpointUrl: 'https://api.deepseek.com/v1/chat/completions',
+    upstreamModelId: 'deepseek-flash',
+    apiFormat: 'openai',
+    tags: ['DeepSeek', 'Flash', 'Current', 'Publisher price'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    provenance: {
+      contextWindow: {
+        url: 'https://api-docs.deepseek.com/quick_start/pricing',
+        authority: 'vendor',
+        title: 'DeepSeek — Models & Pricing (context length 1M)',
+        readAt: '2026-10-21'
+      }
+    }
+  },
+  {
+    id: 'deepseek-v4-pro',
+    name: 'DeepSeek: DeepSeek V4 Pro',
+    shortName: 'DeepSeek V4 Pro',
+    providerId: 'deepseek',
+    providerName: 'DeepSeek Direct',
+    providerBadgeColor: '#06B6D4',
+    category: 'reasoning',
+    categoryLabel: 'Reasoning & Coding',
+    description:
+      'DeepSeek’s current flagship reasoning model, replacing the retired R1 API. DeepSeek serves it as DeepSeek-V4-Pro-0813, with a 1M context and a 384K maximum output.',
+    contextWindow: 1048576,
+    maxOutputTokens: 384000,
+    parameterSize: '1.6T MoE (49B active)',
+    freeTierType: 'Not published',
+    status: 'operational',
+    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription: 'No free tier is published for the DeepSeek API — the platform bills against a topped-up balance.',
+      inputPerMillion: 0.66,
+      outputPerMillion: 1.98,
+      priceSource: 'publisher',
+      condition:
+        'Off-peak rate, per DeepSeek’s Models & Pricing page. Peak hours (01:00–04:00 and 06:00–10:00 UTC, Monday to Friday) bill $1.32 in / $3.96 out per 1M. A cache hit is $0.022 off-peak, $0.044 at peak.',
+      source: {
+        url: 'https://api-docs.deepseek.com/quick_start/pricing',
+        authority: 'vendor',
+        title: 'DeepSeek — Models & Pricing',
+        readAt: '2026-10-21'
+      }
+    },
+    rateLimits: {
+      notes: 'DeepSeek documents account-level concurrency, not RPM/TPM: 500 concurrent requests for deepseek-v4-pro.',
+      source: {
+        url: 'https://api-docs.deepseek.com/quick_start/rate_limit',
+        authority: 'vendor',
+        title: 'DeepSeek — Rate Limit & Isolation',
+        readAt: '2026-10-11'
+      }
+    },
+    bestFor: ['Deep reasoning', 'Agentic coding', 'Replacing DeepSeek R1'],
+    recommendedFallbacks: [],
+    endpointUrl: 'https://api.deepseek.com/v1/chat/completions',
+    upstreamModelId: 'deepseek-v4-pro',
+    apiFormat: 'openai',
+    tags: ['DeepSeek', 'V4 Pro', 'Reasoning', 'Publisher price'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    provenance: {
+      contextWindow: {
+        url: 'https://api-docs.deepseek.com/quick_start/pricing',
+        authority: 'vendor',
+        title: 'DeepSeek — Models & Pricing (context length 1M)',
+        readAt: '2026-10-21'
+      },
+      parameterSize: {
+        url: 'https://openrouter.ai/api/v1/models',
+        authority: 'registry',
+        title: 'OpenRouter registry — deepseek-v4-pro',
+        readAt: '2026-10-17'
+      }
+    }
   },
 
   // ==================== XAI (GROK) ====================
@@ -1612,12 +1821,14 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#A855F7',
     category: 'reasoning',
     categoryLabel: 'Frontier Multimodal & Real-time',
-    description: 'xAI’s flagship frontier model with real-time knowledge synthesis, deep reasoning, and high coding capabilities.',
+    description:
+      'xAI’s earlier flagship model. It is not listed on xAI’s current model, pricing or rate-limit pages, and xAI publishes no shutdown date for it — its one published Grok retirement notice, 2026-05-15, does not name grok-2.',
     contextWindow: 131072,
     parameterSize: 'Proprietary',
-    freeTierType: 'Free Trial Credits',
+    freeTierType: 'Not published',
     status: 'operational',
-    statusMessage: 'Operational · Low latency',
+    statusMessage:
+      'Not listed in xAI’s current model, pricing or rate-limit pages (checked 2026-10-21). xAI publishes no shutdown date for grok-2. The current lineup is Grok 4.x.',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -1629,11 +1840,9 @@ export const MODELS_DATA: AIModel[] = [
       statusVerified: false
     },
     pricing: {
-      freeTier: true,
-      freeTierDescription: '$25 monthly free credit during developer API public beta.',
-      creditsOnSignup: '$25 / month free credits',
-      inputPerMillion: 2.00,
-      outputPerMillion: 10.00,
+      freeTier: false,
+      freeTierDescription:
+        'xAI publishes no free credit for the API — its quickstart says to load the account with credits. No per-token rate is published for grok-2 either.',
       priceSource: 'publisher'
     },
     rateLimits: {
@@ -1641,10 +1850,10 @@ export const MODELS_DATA: AIModel[] = [
       tpm: 150000
     },
     bestFor: ['Real-time news & event reasoning', 'Coding', 'Unbiased answers'],
-    recommendedFallbacks: ['claude-3-5-sonnet', 'gemini-2.5-flash'],
+    recommendedFallbacks: ['claude-sonnet-5-5', 'gemini-2.5-flash'],
     endpointUrl: 'https://api.x.ai/v1/chat/completions',
     apiFormat: 'openai',
-    tags: ['xAI', 'Grok-2', '$25 Free Credits', 'Real-time'],
+    tags: ['xAI', 'Grok-2', 'Real-time'],
     openCodeCompatible: true,
     requiresCreditCard: false
   },
@@ -1659,12 +1868,15 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#38BDF8',
     category: 'chat',
     categoryLabel: 'Infinite Free Fast Chat',
-    description: 'Tsinghua / Zhipu AI’s ultra-fast model offered on a free tier. 128k context window and high bilingual proficiency.',
+    description:
+      'Zhipu AI’s ultra-fast model, published free. 128k context, 16k maximum output, and high bilingual proficiency.',
     contextWindow: 128000,
+    maxOutputTokens: 16384,
     parameterSize: '30B MoE',
     freeTierType: '100% Free',
     status: 'operational',
-    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    statusMessage:
+      'Published and free: Zhipu lists GLM-4-Flash-250414 at 128K context with a free input and output price.',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -1677,18 +1889,30 @@ export const MODELS_DATA: AIModel[] = [
     },
     pricing: {
       freeTier: true,
-      freeTierDescription: '100% Free Forever via direct API. Zero balance required.',
+      freeTierDescription:
+        'Free on input and output, per Zhipu’s published pricing table. Cache storage is free for a limited time; cache hits are not supported.',
       inputPerMillion: 0,
       outputPerMillion: 0,
-      priceSource: 'publisher'
+      priceSource: 'publisher',
+      source: {
+        url: 'https://docs.bigmodel.cn/cn/guide/start/pricing.md',
+        authority: 'vendor',
+        title: 'Zhipu — 模型定价 (Model pricing)',
+        readAt: '2026-10-21'
+      }
     },
     rateLimits: {
-      rpm: 60,
-      rpd: 100000,
-      tpm: 120000
+      notes:
+        'Zhipu publishes concurrency limits by model and user tier, visible in the console — it publishes no fixed RPM or TPM figures.',
+      source: {
+        url: 'https://docs.bigmodel.cn/cn/api/rate-limit.md',
+        authority: 'vendor',
+        title: 'Zhipu — Rate limit',
+        readAt: '2026-10-21'
+      }
     },
     bestFor: ['Free continuous pipelines', 'Chatbots', 'Bilingual English/Chinese QA'],
-    recommendedFallbacks: ['gemini-2.5-flash', 'groq-llama-3.3-70b'],
+    recommendedFallbacks: ['gemini-2.5-flash', 'deepseek-v4-pro'],
     endpointUrl: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
     apiFormat: 'openai',
     tags: ['Zhipu', 'GLM-4', '100% Free Forever', 'Fast'],
@@ -1706,8 +1930,10 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#0284C7',
     category: 'reasoning',
     categoryLabel: 'Small Language Model King',
-    description: 'Microsoft’s 14B parameter reasoning model trained on synthetic textbook data. Beats GPT-4-0613 on math and logic benchmarks.',
+    description:
+      'Microsoft’s 14B parameter reasoning model trained on synthetic textbook data. Listed in the Microsoft Foundry catalogue as Phi-4 version 8, with a 16,384-token input limit.',
     contextWindow: 16384,
+    maxOutputTokens: 16384,
     parameterSize: '14B Dense',
     freeTierType: '100% Free',
     status: 'operational',
@@ -1724,10 +1950,19 @@ export const MODELS_DATA: AIModel[] = [
     },
     pricing: {
       freeTier: true,
-      freeTierDescription: '100% Free on Ollama & Azure Free Tier.',
+      freeTierDescription:
+        'Free to run locally on Ollama as phi4:14b. On Microsoft Foundry it is metered at $0.125 in / $0.50 out per 1M — Azure publishes no free meter for it.',
       inputPerMillion: 0,
       outputPerMillion: 0,
-      priceSource: 'publisher'
+      priceSource: 'publisher',
+      condition:
+        'The $0 rate is the local Ollama run, which Microsoft publishes at 16K context. The metered Microsoft Foundry rate for the same weights is $0.125 in / $0.50 out per 1M.',
+      source: {
+        url: 'https://ollama.com/library/phi4',
+        authority: 'vendor',
+        title: 'Ollama library — phi4 (16K context, free local run)',
+        readAt: '2026-10-21'
+      }
     },
     // Was `rpm: 999999` — a sentinel standing in for "unlimited". It rendered as a published
     // figure, so the reader saw a rate limit that no source states. Ollama is local software: the
@@ -1736,8 +1971,9 @@ export const MODELS_DATA: AIModel[] = [
       notes: 'Runs locally — the only limit is your own hardware.'
     },
     bestFor: ['Edge devices', 'Math & logic queries', 'Local private execution'],
-    recommendedFallbacks: ['qwen-2.5-coder-32b', 'groq-deepseek-r1-70b'],
+    recommendedFallbacks: ['deepseek-flash', 'deepseek-v4-pro'],
     endpointUrl: 'http://localhost:11434/v1/chat/completions',
+    upstreamModelId: 'phi4:14b',
     apiFormat: 'openai',
     tags: ['Microsoft', 'Phi-4', 'Reasoning', 'Local / Free'],
     openCodeCompatible: true,
@@ -1754,12 +1990,14 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#22D3EE',
     category: 'search',
     categoryLabel: 'Online Web Search & Citations',
-    description: 'Powered by Llama 3.1 405B with real-time Google/Bing web search, live citations, and fact verification.',
+    description:
+      'Search-grounded model with live citations. Perplexity removed llama-3.1-sonar-huge-128k-online from the API on 2025-02-22, and Sonar Chat Completions support ended on 2026-09-27; the Agent API presets replace it.',
     contextWindow: 127072,
     parameterSize: '405B + Search Index',
     freeTierType: 'Freemium / Paid',
     status: 'operational',
-    statusMessage: 'Operational · Live Web Grounding active',
+    statusMessage:
+      'Removed from Perplexity’s API on 2025-02-22; Sonar Chat Completions support ended 2026-09-27. Replacement: the Agent API presets.',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -1772,10 +2010,15 @@ export const MODELS_DATA: AIModel[] = [
     },
     pricing: {
       freeTier: false,
-      freeTierDescription: 'Paid search API ($5.00 / $5.00 per 1M tokens + $5/1k searches).',
-      inputPerMillion: 5.00,
-      outputPerMillion: 5.00,
-      priceSource: 'publisher'
+      freeTierDescription:
+        'Perplexity publishes no price for sonar-huge. The Search API is priced at $5.00 per 1,000 requests ($1.00 with Fast Search).',
+      priceSource: 'publisher',
+      source: {
+        url: 'https://docs.perplexity.ai/docs/agent-api/models',
+        authority: 'vendor',
+        title: 'Perplexity — Agent API models',
+        readAt: '2026-10-21'
+      }
     },
     rateLimits: {
       rpm: 50,
@@ -1785,7 +2028,7 @@ export const MODELS_DATA: AIModel[] = [
     recommendedFallbacks: ['gemini-2.5-flash'],
     endpointUrl: 'https://api.perplexity.ai/chat/completions',
     apiFormat: 'openai',
-    tags: ['Perplexity', 'Sonar', 'Web Search', 'Live Citations'],
+    tags: ['Perplexity', 'Sonar', 'Web Search', 'Live Citations', 'Deprecated'],
     openCodeCompatible: true,
     requiresCreditCard: false
   },
@@ -1800,8 +2043,10 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#F59E0B',
     category: 'reasoning',
     categoryLabel: 'Enterprise Multimodal',
-    description: 'Amazon’s most capable multimodal model for complex reasoning, document processing, and enterprise code.',
+    description:
+      'Amazon’s most capable multimodal model for complex reasoning, document processing, and enterprise code. AWS publishes it as Active with a 300K context window and a 10K maximum output.',
     contextWindow: 300000,
+    maxOutputTokens: 10000,
     parameterSize: 'Proprietary',
     freeTierType: 'Freemium / Paid',
     status: 'operational',
@@ -1818,18 +2063,28 @@ export const MODELS_DATA: AIModel[] = [
     },
     pricing: {
       freeTier: false,
-      freeTierDescription: 'AWS Free Tier credits applicable.',
+      freeTierDescription:
+        'Metered on Amazon Bedrock. AWS publishes no free tier or credit grant for Bedrock inference, and the rate varies by region.',
       inputPerMillion: 0.80,
       outputPerMillion: 3.20,
-      priceSource: 'publisher'
+      priceSource: 'publisher',
+      condition:
+        'us-east-1 Standard tier. Priority is +75% and Flex or Batch are −50%. Other regions differ — eu-central-1 lists $1.28 in per 1M.',
+      source: {
+        url: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-pro.html',
+        authority: 'vendor',
+        title: 'Amazon Bedrock — Nova Pro model card',
+        readAt: '2026-10-21'
+      }
     },
     rateLimits: {
       rpm: 60,
       tpm: 120000
     },
     bestFor: ['Enterprise AWS workflows', 'Document processing', 'Multimodal analysis'],
-    recommendedFallbacks: ['gemini-2.5-flash', 'claude-3-5-sonnet'],
+    recommendedFallbacks: ['gemini-2.5-flash', 'claude-sonnet-5-5'],
     endpointUrl: 'https://bedrock-runtime.us-east-1.amazonaws.com',
+    upstreamModelId: 'amazon.nova-pro-v1:0',
     apiFormat: 'custom',
     tags: ['Amazon', 'Nova Pro', 'AWS', '300k Context'],
     openCodeCompatible: false,
@@ -1864,18 +2119,25 @@ export const MODELS_DATA: AIModel[] = [
     },
     pricing: {
       freeTier: true,
-      freeTierDescription: 'Free Trial API key for testing with 5 RPM and 1,000 calls/month.',
-      inputPerMillion: 2.50,
-      outputPerMillion: 10.00,
-      priceSource: 'publisher'
+      freeTierDescription:
+        'Free Trial API key with 1,000 calls per month. The alias resolves to command-r-plus-04-2024, which Cohere prices at $3.00 / $15.00 per 1M; the live command-r-plus-08-2024 is $2.50 / $10.00.',
+      inputPerMillion: 3.00,
+      outputPerMillion: 15.00,
+      priceSource: 'publisher',
+      source: {
+        url: 'https://cohere.com/pricing',
+        authority: 'vendor',
+        title: 'Cohere — pricing (legacy Command R+ models)',
+        readAt: '2026-10-21'
+      }
     },
     rateLimits: {
-      rpm: 5,
+      rpm: 20,
       rpd: 1000,
-      tpm: 20000
+      notes: 'Trial keys are limited to 20 requests per minute on Command R+ and 1,000 API calls a month.'
     },
     bestFor: ['Retrieval Augmented Generation (RAG)', 'Citations', 'Multi-step tool calling'],
-    recommendedFallbacks: ['gemini-2.5-flash', 'llama-3.3-70b-nim'],
+    recommendedFallbacks: ['gemini-2.5-flash', 'deepseek-v4-pro'],
     endpointUrl: 'https://api.cohere.com/v2/chat',
     apiFormat: 'custom',
     tags: ['Cohere', 'Command R+', 'RAG', 'Enterprise'],
@@ -1893,12 +2155,11 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#EC4899',
     category: 'reasoning',
     categoryLabel: 'Reasoning & Multilingual',
-    description: 'High-capability foundational model by MiniMax. Features powerful Chinese-English bilingual understanding, structured logic, and character roleplay.',
-    // The OpenRouter registry publishes 1,048,576 for minimax/minimax-m3. The old 245,000
-    // under-reported it by roughly 4x.
-    contextWindow: 1048576,
+    description:
+      'High-capability foundational model by MiniMax with a 1M context, powerful Chinese-English bilingual understanding, structured logic, and character roleplay.',
+    contextWindow: 1000000,
     parameterSize: '230B-MoE',
-    freeTierType: 'Free Daily Quota',
+    freeTierType: 'Freemium / Paid',
     status: 'operational',
     statusMessage: 'Operational · Fast international CDN endpoints',
     metrics: {
@@ -1912,12 +2173,20 @@ export const MODELS_DATA: AIModel[] = [
       statusVerified: false
     },
     pricing: {
-      freeTier: true,
-      freeTierDescription: 'Free developer tier upon signup with daily promotional tokens & low entry barrier.',
-      creditsOnSignup: 'Free developer test credits ($5 equivalent)',
-      inputPerMillion: 0.20,
-      outputPerMillion: 0.60,
-      priceSource: 'publisher'
+      freeTier: false,
+      freeTierDescription:
+        'MiniMax publishes no free credit or free language-model tier — the platform bills against purchased credits or an M Plan subscription.',
+      inputPerMillion: 0.30,
+      outputPerMillion: 1.20,
+      priceSource: 'publisher',
+      condition:
+        'Standard tier for requests of 512k input tokens or fewer, which MiniMax lists as a permanent 50% reduction from $0.60 / $2.40. Above 512k input tokens the rate is $0.60 in / $2.40 out per 1M. Priority processing is 1.5×.',
+      source: {
+        url: 'https://platform.minimax.io/docs/pricing',
+        authority: 'vendor',
+        title: 'MiniMax — API pricing',
+        readAt: '2026-10-21'
+      }
     },
     rateLimits: {
       rpm: 20,
@@ -1925,7 +2194,7 @@ export const MODELS_DATA: AIModel[] = [
       tpm: 60000
     },
     bestFor: ['Large context summarization', 'Multilingual translation', 'Character dialogue', 'Creative writing'],
-    recommendedFallbacks: ['gemini-2.5-flash', 'groq-llama-3.3-70b'],
+    recommendedFallbacks: ['gemini-2.5-flash', 'deepseek-v4-pro'],
     // The old `api.minimax.chat/v1/text/chatcompletion_v2` path is not OpenAI-compatible: it
     // answers a rejected key with HTTP 200 and an error object in the body, and does not allow
     // browser calls. The international endpoint below is OpenAI-shaped and sends CORS headers.
@@ -1945,12 +2214,14 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#EC4899',
     category: 'reasoning',
     categoryLabel: 'Ultra Long Context',
-    description: 'Frontier 1 Million+ context window model designed for digesting massive codebases, entire books, and deep multi-document reasoning.',
+    description:
+      'Long-context model designed for digesting massive codebases, entire books, and deep multi-document reasoning. It is absent from MiniMax’s current language-model list and pricing tables.',
     contextWindow: 1000000,
     parameterSize: '456B-MoE',
-    freeTierType: 'Free Trial Credits',
+    freeTierType: 'Not published',
     status: 'operational',
-    statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
+    statusMessage:
+      'Absent from MiniMax’s current model list and pricing tables (checked 2026-10-21). No retirement notice has been published.',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -1962,11 +2233,15 @@ export const MODELS_DATA: AIModel[] = [
       statusVerified: false
     },
     pricing: {
-      freeTier: true,
-      freeTierDescription: 'Promotional free quota for developer testing.',
-      inputPerMillion: 0.50,
-      outputPerMillion: 1.50,
-      priceSource: 'publisher'
+      freeTier: false,
+      freeTierDescription: 'MiniMax publishes no price for Text-01 — it is absent from both pricing tables.',
+      priceSource: 'publisher',
+      source: {
+        url: 'https://platform.minimax.io/docs/guides/models-intro',
+        authority: 'vendor',
+        title: 'MiniMax — language models (current list)',
+        readAt: '2026-10-21'
+      }
     },
     rateLimits: {
       rpm: 10,
@@ -1999,6 +2274,294 @@ export const MODELS_DATA: AIModel[] = [
   // OpenRouter's registry is the right source instead: it loads the current free models
   // automatically with real pricing and capability flags, and it cannot go stale.
 
+  // ==================== CURRENT REPLACEMENTS ====================
+  //
+  // A deprecation notice is only half a fact. The other half is where the reader should go, and
+  // "the publisher names this model" is a checkable claim — every row below is the replacement a
+  // publisher names on its own deprecation or model-list page, read on 2026-10-21.
+  //
+  // They are here because the catalogue has to be able to answer "what do I use instead?" with a
+  // link rather than a sentence. Each row's price, context window and free tier come from the
+  // same publisher page that names it, so a reader who follows the successor link sees the same
+  // figures this site quotes.
+  {
+    id: 'gpt-6-luna',
+    name: 'OpenAI: GPT-6 Luna',
+    shortName: 'GPT-6 Luna',
+    providerId: 'openai',
+    providerName: 'OpenAI',
+    providerBadgeColor: '#10A37F',
+    category: 'chat',
+    categoryLabel: 'Cost-Efficient Frontier',
+    description:
+      'OpenAI’s most efficient model for focused, high-volume tasks, and the replacement OpenAI names for the deprecated GPT-4o and GPT-4o mini. 1.05M context, 128K maximum output.',
+    contextWindow: 1050000,
+    maxOutputTokens: 128000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Operational · Current OpenAI efficient model',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription:
+        'Paid API ($0.10 / $0.50 per 1M tokens). OpenAI publishes no signup-credit amount for the API.',
+      inputPerMillion: 0.10,
+      outputPerMillion: 0.50,
+      priceSource: 'publisher',
+      condition:
+        'Standard tier. Prompts over 272K input tokens are priced at 2× the input rate and 1.5× the output rate. Batch and Flex are 50% of Standard; Fast mode is 2×.',
+      source: {
+        url: 'https://developers.openai.com/api/docs/models/gpt-6-luna',
+        authority: 'vendor',
+        title: 'OpenAI — GPT-6 Luna',
+        readAt: '2026-10-21'
+      }
+    },
+    rateLimits: {
+      rpm: 5000,
+      tpm: 2000000,
+      notes: 'Build tier. OpenAI publishes per-tier RPM and TPM for gpt-6-luna: Build 5,000 / 2,000,000; Launch 10,000 / 10,000,000; Grow 30,000 / 180,000,000.'
+    },
+    bestFor: ['High-volume classification', 'Chatbots', 'Cost-sensitive reasoning'],
+    recommendedFallbacks: ['gemini-2.5-flash', 'deepseek-v4-pro'],
+    endpointUrl: 'https://api.openai.com/v1/chat/completions',
+    upstreamModelId: 'gpt-6-luna',
+    apiFormat: 'openai',
+    tags: ['OpenAI', 'GPT-6', 'Efficient', '1.05M Context'],
+    openCodeCompatible: true,
+    requiresCreditCard: false
+  },
+  {
+    id: 'gemini-3.8-flash',
+    name: 'Google Gemini 3.8 Flash',
+    shortName: 'Gemini 3.8 Flash',
+    providerId: 'google',
+    providerName: 'Google AI Studio',
+    providerBadgeColor: '#3B82F6',
+    category: 'coding',
+    categoryLabel: 'Long-Horizon Agents & Coding',
+    description:
+      'Google’s most intelligent Flash model, engineered for long-horizon software engineering and autonomous agents. 1.05M input tokens, 65,536 output, free on the free tier.',
+    contextWindow: 1048576,
+    maxOutputTokens: 65536,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Free Daily Quota',
+    status: 'operational',
+    statusMessage: 'Operational · Current Google Flash flagship',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: true,
+      freeTierDescription:
+        'Free of charge on the free tier for both input and output. Google publishes no fixed RPM/TPM/RPD table — AI Studio shows your project’s active limits.',
+      inputPerMillion: 0.75,
+      outputPerMillion: 3.75,
+      priceSource: 'publisher',
+      condition:
+        'Standard tier through 2026-12-31; the rate rises to $1.50 / $7.50 from 2027-01-01. Batch and Flex are 50% of Standard; Priority is 2×.',
+      source: {
+        url: 'https://ai.google.dev/gemini-api/docs/pricing',
+        authority: 'vendor',
+        title: 'Google — Gemini Developer API pricing',
+        readAt: '2026-10-21'
+      }
+    },
+    rateLimits: {
+      notes:
+        'Not published as a fixed table — Google directs you to AI Studio for the active limits on your project.'
+    },
+    bestFor: ['Long-horizon coding', 'Multimodal agents', 'Document processing'],
+    recommendedFallbacks: ['gpt-6-luna', 'deepseek-v4-pro'],
+    endpointUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    upstreamModelId: 'gemini-3.8-flash',
+    apiFormat: 'openai',
+    tags: ['Google', 'Flash', '1M Context', 'Free Tier'],
+    openCodeCompatible: true,
+    requiresCreditCard: false,
+    releaseDate: '2026-09-02'
+  },
+  {
+    id: 'grok-4.7',
+    name: 'xAI: Grok 4.7',
+    shortName: 'Grok 4.7',
+    providerId: 'xai',
+    providerName: 'xAI (Grok)',
+    providerBadgeColor: '#A855F7',
+    category: 'reasoning',
+    categoryLabel: 'Frontier Coding & Knowledge Work',
+    description:
+      'xAI’s current flagship for coding, agentic tasks and knowledge work, with a 500K context window and text and image inputs. xAI names it the model to use for everything else.',
+    contextWindow: 500000,
+    parameterSize: 'Proprietary',
+    freeTierType: 'Freemium / Paid',
+    status: 'operational',
+    statusMessage: 'Operational · Current xAI flagship',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: false,
+      freeTierDescription:
+        'Paid API. xAI publishes no free credit — its quickstart says to load the account with credits.',
+      inputPerMillion: 2.00,
+      outputPerMillion: 6.00,
+      priceSource: 'publisher',
+      condition:
+        'For prompts under 200K tokens. At 200K or more the rate is $4.00 in / $12.00 out per 1M. A cache hit is $0.50 in / $1.00 out.',
+      source: {
+        url: 'https://docs.x.ai/developers/pricing',
+        authority: 'vendor',
+        title: 'xAI — API pricing',
+        readAt: '2026-10-21'
+      }
+    },
+    rateLimits: {
+      rpm: 60,
+      tpm: 150000
+    },
+    bestFor: ['Agentic coding', 'Real-time knowledge work', 'Multimodal reasoning'],
+    recommendedFallbacks: ['gpt-6-luna', 'gemini-3.8-flash'],
+    endpointUrl: 'https://api.x.ai/v1/chat/completions',
+    upstreamModelId: 'grok-4.7',
+    apiFormat: 'openai',
+    tags: ['xAI', 'Grok 4.7', '500k Context', 'Frontier'],
+    openCodeCompatible: true,
+    requiresCreditCard: false
+  },
+  {
+    id: 'groq-gpt-oss-120b',
+    name: 'Groq: GPT-OSS 120B',
+    shortName: 'GPT-OSS 120B (Groq)',
+    providerId: 'groq',
+    providerName: 'GroqCloud',
+    providerBadgeColor: '#F97316',
+    category: 'coding',
+    categoryLabel: 'Fast Open-Weight Coding',
+    description:
+      'OpenAI’s flagship open-weight model on Groq LPU hardware at roughly 500 tokens per second. Groq names it the replacement for the Llama 3.3 70B it retired from its free and developer tiers.',
+    contextWindow: 131072,
+    maxOutputTokens: 65536,
+    parameterSize: '120B',
+    freeTierType: 'Free Daily Quota',
+    status: 'operational',
+    statusMessage: 'Operational · Groq featured model',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: true,
+      freeTierDescription:
+        'On Groq’s free plan: 30 requests per minute, 1,000 requests per day, 8,000 tokens per minute and 200,000 tokens per day.',
+      inputPerMillion: 0.15,
+      outputPerMillion: 0.60,
+      priceSource: 'publisher',
+      source: {
+        url: 'https://console.groq.com/docs/models',
+        authority: 'vendor',
+        title: 'Groq — Supported models (openai/gpt-oss-120b)',
+        readAt: '2026-10-21'
+      }
+    },
+    rateLimits: {
+      rpm: 1000,
+      tpm: 250000,
+      notes: 'Developer plan: 1,000 RPM and 250K TPM. Groq also publishes a separate free-plan limit set.'
+    },
+    bestFor: ['Fast tool calling', 'Streaming code completion', 'Browser and code execution'],
+    recommendedFallbacks: ['gpt-6-luna', 'gemini-3.8-flash'],
+    endpointUrl: 'https://api.groq.com/openai/v1/chat/completions',
+    upstreamModelId: 'openai/gpt-oss-120b',
+    apiFormat: 'openai',
+    tags: ['Groq', 'GPT-OSS', 'Open Weight', 'Free Tier'],
+    openCodeCompatible: true,
+    requiresCreditCard: false
+  },
+  {
+    id: 'together-muse-glimmer-30b',
+    name: 'Together: Meta Muse Glimmer 30B',
+    shortName: 'Muse Glimmer 30B (Together)',
+    providerId: 'together',
+    providerName: 'Together AI',
+    providerBadgeColor: '#8B5CF6',
+    category: 'coding',
+    categoryLabel: 'High Speed Cloud',
+    description:
+      'Meta’s Muse Glimmer 30B on Together serverless inference, with a 131K context. Together names it the replacement for the Llama 3.3 70B Turbo it removes on 2026-10-22.',
+    contextWindow: 131072,
+    parameterSize: '30B',
+    freeTierType: 'Free Trial Credits',
+    status: 'operational',
+    statusMessage: 'Operational · Together’s named Llama 3.3 replacement',
+    metrics: {
+      latencyMs: null,
+      ttftMs: null,
+      tokensPerSec: null,
+      lastChecked: 'Not probed',
+      rttHistory: [],
+      probed: false,
+      lastHttpCode: null,
+      statusVerified: false
+    },
+    pricing: {
+      freeTier: true,
+      freeTierDescription: '$5 Free credit for developer testing on api.together.ai.',
+      creditsOnSignup: '$5 Free Credit',
+      inputPerMillion: 0.35,
+      outputPerMillion: 1.50,
+      priceSource: 'publisher',
+      source: {
+        url: 'https://docs.together.ai/docs/serverless/models',
+        authority: 'vendor',
+        title: 'Together AI — Serverless models (meta-models/Muse-Glimmer-30B)',
+        readAt: '2026-10-21'
+      }
+    },
+    rateLimits: {
+      rpm: 60,
+      tpm: 150000
+    },
+    bestFor: ['Fast tool calling', 'Batch tasks', 'Streaming chat'],
+    recommendedFallbacks: ['gpt-6-luna', 'gemini-3.8-flash'],
+    endpointUrl: 'https://api.together.xyz/v1/chat/completions',
+    upstreamModelId: 'meta-models/Muse-Glimmer-30B',
+    apiFormat: 'openai',
+    tags: ['Together', 'Muse Glimmer', 'Open Weight', '131k'],
+    openCodeCompatible: true,
+    requiresCreditCard: false
+  },
+
   // ==================== TOGETHER AI ====================
   {
     id: 'together-llama-3.3-70b',
@@ -2014,12 +2577,14 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#8B5CF6',
     category: 'coding',
     categoryLabel: 'High Speed Cloud',
-    description: 'Together AI’s hardware-accelerated turbo inference for Llama 3.3 with 128k context.',
-    contextWindow: 128000,
+    description:
+      'Together AI’s hardware-accelerated turbo inference for Llama 3.3, with a 131k context. Together removed it from serverless inference on 2026-10-22 and names meta-models/Muse-Glimmer-30B as the replacement.',
+    contextWindow: 131072,
     parameterSize: '70B',
     freeTierType: 'Free Trial Credits',
     status: 'operational',
-    statusMessage: 'Operational · Dedicated throughput',
+    statusMessage:
+      'Removed from Together serverless inference on 2026-10-22. Replacement: meta-models/Muse-Glimmer-30B. Still available as a dedicated endpoint.',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -2034,19 +2599,25 @@ export const MODELS_DATA: AIModel[] = [
       freeTier: true,
       freeTierDescription: '$5 Free credit for developer testing on api.together.ai.',
       creditsOnSignup: '$5 Free Credit',
-      inputPerMillion: 0.88,
-      outputPerMillion: 0.88,
-      priceSource: 'publisher'
+      inputPerMillion: 1.04,
+      outputPerMillion: 1.04,
+      priceSource: 'publisher',
+      source: {
+        url: 'https://docs.together.ai/docs/serverless/models',
+        authority: 'vendor',
+        title: 'Together AI — Serverless models (Llama 3.3 70B Instruct Turbo)',
+        readAt: '2026-10-21'
+      }
     },
     rateLimits: {
       rpm: 60,
       tpm: 150000
     },
     bestFor: ['Fast tool calling', 'Batch tasks', 'Streaming chat'],
-    recommendedFallbacks: ['groq-llama-3.3-70b', 'llama-3.3-70b-nim'],
+    recommendedFallbacks: ['gemini-2.5-flash', 'deepseek-v4-pro'],
     endpointUrl: 'https://api.together.xyz/v1/chat/completions',
     apiFormat: 'openai',
-    tags: ['Together', 'Turbo', 'Llama 3.3'],
+    tags: ['Together', 'Turbo', 'Llama 3.3', 'Serverless removal'],
     openCodeCompatible: true,
     requiresCreditCard: false
   },
@@ -2061,7 +2632,8 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#10B981',
     category: 'coding',
     categoryLabel: 'Local Offline Coding',
-    description: 'Runs directly on your Mac or GPU via Ollama. 100% private, zero internet required, zero downtime, infinite requests.',
+    description:
+      'Runs directly on your Mac or GPU via Ollama. Published in the Ollama library as qwen2.5-coder:7b with a 32K context window. 100% private, zero internet required, zero downtime, infinite requests.',
     contextWindow: 32000,
     parameterSize: '7B Quantized (Q4_K_M)',
     freeTierType: '100% Free',
@@ -2092,7 +2664,7 @@ export const MODELS_DATA: AIModel[] = [
       notes: 'No rate limits. Bound only by your local CPU/GPU.'
     },
     bestFor: ['Offline airplane coding', 'Sensitive private enterprise repos', 'Infinite local scripting'],
-    recommendedFallbacks: ['groq-llama-3.3-70b', 'qwen-2.5-coder-32b'],
+    recommendedFallbacks: ['together-muse-glimmer-30b', 'deepseek-flash'],
     endpointUrl: 'http://localhost:11434/v1/chat/completions',
     apiFormat: 'openai',
     tags: ['Local', 'Ollama', 'Private', 'Offline', '100% Free Forever'],
@@ -2108,8 +2680,9 @@ export const MODELS_DATA: AIModel[] = [
     providerBadgeColor: '#10B981',
     category: 'reasoning',
     categoryLabel: 'Local Offline Reasoning',
-    description: 'DeepSeek-R1 Distill 8B running locally on Mac Metal / CUDA. Instant private reasoning without sending code over the wire.',
-    contextWindow: 32000,
+    description:
+      'DeepSeek-R1 Distill 8B running locally on Mac Metal / CUDA. Published in the Ollama library as deepseek-r1:8b with a 128K context window. Instant private reasoning without sending code over the wire.',
+    contextWindow: 131072,
     parameterSize: '8B Q4_K_M',
     freeTierType: '100% Free',
     status: 'operational',
@@ -2126,17 +2699,23 @@ export const MODELS_DATA: AIModel[] = [
     },
     pricing: {
       freeTier: true,
-      freeTierDescription: '100% Free Forever (Local hardware).',
+      freeTierDescription: '100% Free Forever (Local hardware) — Ollama lists local runs on its Free $0 plan.',
       inputPerMillion: 0,
       outputPerMillion: 0,
-      priceSource: 'publisher'
+      priceSource: 'publisher',
+      source: {
+        url: 'https://ollama.com/library/deepseek-r1',
+        authority: 'vendor',
+        title: 'Ollama library — deepseek-r1:8b (128K context)',
+        readAt: '2026-10-21'
+      }
     },
     // Same sentinel as the other two local entries; see the note above.
     rateLimits: {
       notes: 'Runs locally — the only limit is your own hardware.'
     },
     bestFor: ['Local mathematical thinking', 'Offline debugging', 'Privacy'],
-    recommendedFallbacks: ['groq-deepseek-r1-70b'],
+    recommendedFallbacks: ['deepseek-v4-pro'],
     endpointUrl: 'http://localhost:11434/v1/chat/completions',
     apiFormat: 'openai',
     tags: ['Local', 'DeepSeek-R1', 'Private'],
@@ -2144,3 +2723,9 @@ export const MODELS_DATA: AIModel[] = [
     requiresCreditCard: false
   }
 ];
+
+/**
+ * The catalogue as the rest of the app sees it: every curated row has a lifecycle, and retired
+ * or deprecated rows carry `status: 'deprecated'` so no status pill can call them operational.
+ */
+export const MODELS_DATA: AIModel[] = applyLifecycles(CURATED_MODELS);

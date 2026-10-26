@@ -391,6 +391,63 @@ export async function updateProfile(displayName: string): Promise<AuthUser> {
   return payload.user as AuthUser;
 }
 
+/**
+ * The account export.
+ *
+ * The shape the server sends, mirrored so the caller gets a typed object rather than an
+ * `unknown`. The `notIncluded` list is part of it deliberately: the export says what it
+ * left out and why, so a reader is not left wondering where the password went.
+ */
+export interface AccountExport {
+  exportedAt: string;
+  format: string;
+  account: {
+    id: string;
+    email: string;
+    displayName: string | null;
+    createdAt: string;
+    lastLoginAt: string | null;
+    hasPassword: boolean;
+  };
+  sessions: Array<{
+    createdAt: string;
+    expiresAt: string;
+    lastSeenAt: string;
+    userAgent: string | null;
+  }>;
+  alertSubscriptions: Array<{ modelId: string | null; alertType: string; createdAt: string }>;
+  syncedReadings: Record<string, { value: unknown; updatedAt: string }>;
+  notIncluded: string[];
+}
+
+/** Fetch everything the site holds about the signed-in account. */
+export async function exportAccount(): Promise<AccountExport> {
+  const token = readToken();
+  if (!token) throw new AuthRequestError('unauthenticated', 'Sign in to export your account.', 401);
+  const payload = await apiFetch<Record<string, unknown>>('/auth-api/export', { token });
+  return payload.export as AccountExport;
+}
+
+/**
+ * Erase the signed-in account and everything belonging to it.
+ *
+ * There is no undo, so the caller is expected to have confirmed with the person first. The
+ * server asks for the same phrase, and refuses without it.
+ */
+export async function deleteAccount(): Promise<{ deleted: boolean; email: string | null }> {
+  const token = readToken();
+  if (!token) throw new AuthRequestError('unauthenticated', 'Sign in to delete your account.', 401);
+  const payload = await apiFetch<Record<string, unknown>>('/auth-api/delete', {
+    method: 'POST',
+    body: { confirm: 'delete my account' },
+    token
+  });
+  // The account is gone, so the session token is worthless. Clearing it locally means the
+  // browser is signed out even if the network drops on the way back.
+  writeToken(null);
+  return { deleted: Boolean(payload.deleted), email: (payload.email as string | null) ?? null };
+}
+
 export type SyncedState = Record<string, { value: unknown; updatedAt: string }>;
 
 export async function fetchState(): Promise<SyncedState> {
@@ -406,6 +463,45 @@ export async function putState(key: string, value: unknown): Promise<void> {
   await apiFetch(`/auth-api/state/${encodeURIComponent(key)}`, {
     method: 'PUT',
     body: { value },
+    token
+  });
+}
+
+export interface AlertSubscription {
+  modelId: string | null;
+  alertType: string;
+  createdAt: string;
+}
+
+export async function fetchAlertSubscriptions(): Promise<AlertSubscription[]> {
+  const token = readToken();
+  if (!token) return [];
+  const payload = await apiFetch<Record<string, unknown>>('/auth-api/alerts', { token });
+  const raw = payload.subscriptions as Array<Record<string, unknown>> | undefined;
+  if (!Array.isArray(raw)) return [];
+  return raw.map((r) => ({
+    modelId: (r.model_id as string | null) ?? null,
+    alertType: String(r.alert_type ?? 'all'),
+    createdAt: String(r.created_at ?? '')
+  }));
+}
+
+export async function subscribeAlert(modelId: string | null): Promise<void> {
+  const token = readToken();
+  if (!token) throw new AuthRequestError('unauthenticated', 'Sign in to subscribe.', 401);
+  await apiFetch('/auth-api/alerts', {
+    method: 'POST',
+    body: { modelId, alertType: 'all' },
+    token
+  });
+}
+
+export async function unsubscribeAlert(modelId: string | null): Promise<void> {
+  const token = readToken();
+  if (!token) throw new AuthRequestError('unauthenticated', 'Sign in to unsubscribe.', 401);
+  await apiFetch('/auth-api/alerts', {
+    method: 'DELETE',
+    body: { modelId, alertType: 'all' },
     token
   });
 }

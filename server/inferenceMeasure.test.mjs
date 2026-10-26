@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  MIN_DECODE_WINDOW_MS,
   deriveUpstreamId,
   measureModel,
   normaliseModelId,
@@ -39,20 +40,29 @@ const MODEL = {
  * The gap is not decoration. Enqueuing every frame in a single tick would put every content token
  * at the same instant, collapsing the decode window to zero — a stream no provider actually
  * produces, and one that would make the throughput assertions meaningless.
+ *
+ * `gapMs` is a parameter because the gap is now also the thing under test: below
+ * `MIN_DECODE_WINDOW_MS` the measurement must abstain from a rate. The default 4ms is a buffered
+ * flush; a test that wants a real rate passes a gap wide enough to clear the floor.
  */
-function sseResponse(frames, status = 200, extraHeaders = {}) {
+function sseResponse(frames, status = 200, extraHeaders = {}, gapMs = 4) {
   const encoder = new TextEncoder();
   let index = 0;
-  const body = new ReadableStream({
-    async pull(controller) {
-      if (index >= frames.length) {
-        controller.close();
-        return;
+  // Consumer-driven, like the browser test helper: no pre-buffering that could collapse the gap
+  // between frames when the test worker is busy.
+  const body = new ReadableStream(
+    {
+      async pull(controller) {
+        if (index >= frames.length) {
+          controller.close();
+          return;
+        }
+        controller.enqueue(encoder.encode(frames[index++]));
+        await new Promise((resolve) => setTimeout(resolve, gapMs));
       }
-      controller.enqueue(encoder.encode(frames[index++]));
-      await new Promise((resolve) => setTimeout(resolve, 4));
-    }
-  });
+    },
+    { highWaterMark: 0 }
+  );
   return new Response(body, {
     status,
     headers: { 'content-type': 'text/event-stream', ...extraHeaders }
@@ -128,7 +138,9 @@ describe('resolveUpstreamId', () => {
 
 describe('measureModel', () => {
   it('records TTFT and decode speed from a real stream', async () => {
-    globalThis.fetch = vi.fn(async () => sseResponse(OPENAI_FRAMES));
+    // Wide enough between frames to clear `MIN_DECODE_WINDOW_MS` — this test is about a streamed
+    // completion, and the abstention case has its own test below.
+    globalThis.fetch = vi.fn(async () => sseResponse(OPENAI_FRAMES, 200, {}, 250));
 
     const outcome = await measureModel({ model: MODEL, apiKey: 'test-key' });
 
@@ -153,7 +165,9 @@ describe('measureModel', () => {
   });
 
   it('derives the rate from the decode window, not from the whole request', async () => {
-    globalThis.fetch = vi.fn(async () => sseResponse(OPENAI_FRAMES));
+    // A gap wide enough that the three content frames span more than the floor — a genuinely
+    // streamed completion rather than a buffered flush.
+    globalThis.fetch = vi.fn(async () => sseResponse(OPENAI_FRAMES, 200, {}, 120));
 
     const outcome = await measureModel({ model: MODEL, apiKey: 'test-key' });
 
@@ -161,7 +175,7 @@ describe('measureModel', () => {
     const sample = outcome.sample;
 
     // Asserted as an identity rather than a fixed number, so it does not depend on machine speed.
-    expect(sample.decodeWindowMs).toBeGreaterThan(0);
+    expect(sample.decodeWindowMs).toBeGreaterThanOrEqual(MIN_DECODE_WINDOW_MS);
     expect(sample.tokensPerSec).toBe(
       Math.round(sample.outputTokens / (sample.decodeWindowMs / 1000))
     );
@@ -169,6 +183,30 @@ describe('measureModel', () => {
     // The request total is strictly larger: it also spans the closing frame and the teardown,
     // which is exactly why it is not the denominator.
     expect(sample.totalMs).toBeGreaterThanOrEqual(sample.ttftMs + sample.decodeWindowMs);
+  });
+
+  it('abstains from a rate when the window is too short to hold the tokens it divides', async () => {
+    // The real case this guards: a free OpenRouter model reported 64 output tokens against an
+    // 83ms window, which reads as 771 t/s. The stream was buffered, so the window covers only the
+    // tail while the token count is the provider's usage total. A number like that looks measured
+    // and would sit at the top of the speed ranking.
+    globalThis.fetch = vi.fn(async () => sseResponse(OPENAI_FRAMES));
+
+    const outcome = await measureModel({ model: MODEL, apiKey: 'test-key' });
+
+    expect(outcome.ok).toBe(true);
+    const sample = outcome.sample;
+
+    // A window exists — this is not the one-burst case — it is simply too narrow.
+    expect(sample.decodeWindowMs).toBeGreaterThan(0);
+    expect(sample.decodeWindowMs).toBeLessThan(MIN_DECODE_WINDOW_MS);
+    expect(sample.tokensPerSec).toBeNull();
+
+    // Everything that WAS observed is still recorded, so the call is not wasted: the drawer's
+    // time-to-first-token series still gets its reading.
+    expect(sample.ttftMs).toBeGreaterThanOrEqual(0);
+    expect(sample.outputTokens).toBe(5);
+    expect(sample.totalMs).toBeGreaterThan(0);
   });
 
   it('reports no rate at all when the whole completion arrives in one burst', async () => {

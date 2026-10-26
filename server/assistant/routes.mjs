@@ -271,7 +271,7 @@ export function createAssistantRoutes({
 
     // ── health ──────────────────────────────────────────────────────────────
     if (path === '/assistant-api/health' && req.method === 'GET') {
-      // Refresh first: "512 entries" is only true if the digest was actually read.
+      // Refresh first: the entry count is only true if the digest was actually read.
       await catalog.refresh();
       sendJson(res, 200, {
         ok: true,

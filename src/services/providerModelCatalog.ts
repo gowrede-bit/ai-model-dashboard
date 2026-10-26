@@ -4,6 +4,8 @@ import { STATIC_PROVIDER_MODEL_IDS } from '../data/providerModelIds';
 import { PROVIDER_MODELS_URLS, fetchProviderModelIds, normaliseModelId } from './modelIdResolver';
 import { toUpstreamModelId, servingProviderId } from './apiProber';
 import type { UserApiKeys } from './apiProber';
+import { providerPriceFor, providerPriceSourceState } from './providerPrices';
+import { referencePriceFor, referencePriceSourceState } from './referencePrices';
 
 /**
  * Discovery of the models a provider publishes but our catalogue does not list.
@@ -13,10 +15,19 @@ import type { UserApiKeys } from './apiProber';
  * browser can call them with the user's own key, so the full list is discoverable at runtime
  * rather than transcribed by hand (and then left to drift).
  *
- * What these endpoints do **not** publish is pricing, free-tier terms or a context window — for
- * most providers they return an id and an owner and nothing else. Those fields are therefore left
- * genuinely empty and rendered as "—" or "Not published". Filling them with plausible values is
- * exactly the failure mode this project exists to avoid.
+ * What most of these endpoints do **not** publish is pricing, free-tier terms or a context
+ * window — for most providers they return an id and an owner and nothing else. Those fields are
+ * therefore left genuinely empty and rendered as "—" or "Not published". Filling them with
+ * plausible values is exactly the failure mode this project exists to avoid.
+ *
+ * The exception, recorded rather than assumed: three of the discovered providers — DeepInfra,
+ * Novita and the Hugging Face router — *do* publish prices on these same endpoints.
+ * `scripts/snapshot-provider-prices.mjs` records them daily into
+ * `src/data/providerPriceSnapshot.ts`, and `toDiscoveredModel` below fills a listing's price
+ * from that snapshot when it has one. Everything else still renders "Not published" — except
+ * where LiteLLM's catalogue (read out of Jarvis's price ledger by
+ * `scripts/import-reference-prices.mjs`) transcribes the vendor's published price, which fills
+ * the rest as an explicitly-labelled third-party figure.
  */
 
 /** Chat-completions endpoint per provider. Matches the URLs already used by the catalogue. */
@@ -184,7 +195,13 @@ function emptyMetrics(): AIModel['metrics'] {
   };
 }
 
-function toDiscoveredModel(
+/**
+ * Map one provider listing to a catalogue model.
+ *
+ * Exported for the pricing-wiring tests: the mapping is where a recorded provider price either
+ * reaches the card or honestly does not, and that boundary is worth pinning down directly.
+ */
+export function toDiscoveredModel(
   providerId: ProviderId,
   upstreamId: string,
   badgeColor: string
@@ -192,6 +209,29 @@ function toDiscoveredModel(
   const provider = PROVIDERS.find((p) => p.id === providerId);
   const endpointUrl = PROVIDER_CHAT_URL[providerId];
   if (!provider || !endpointUrl) return null;
+
+  // The published price, when this provider's endpoint records one. Three of the discovered
+  // providers publish prices on the very endpoint their model list is read from — DeepInfra,
+  // Novita and the Hugging Face router — and `scripts/snapshot-provider-prices.mjs` records
+  // them daily. A model with no recorded price keeps "Not published"; nothing is inferred from
+  // another provider's figure for the same weights.
+  const price = providerPriceFor(providerId, upstreamId);
+  const priceSourceState = price ? providerPriceSourceState(price.source) : null;
+
+  // The reference fallback: a third-party catalogue's transcription of the vendor's published
+  // price, for the providers that publish nothing machine-readable at all (OpenAI, Anthropic,
+  // Google, Groq…). Only consulted when the provider's own endpoint recorded nothing, and
+  // always rendered as a transcription — `priceSource: 'reference'`, "(litellm listing)" /
+  // "(models.dev listing)" — with the day it was read. Exact id match only; a model no
+  // catalogue lists stays unpublished.
+  const reference = price ? null : referencePriceFor(providerId, upstreamId);
+  const referenceSource = reference ? referencePriceSourceState(reference.source) : null;
+
+  const description = price
+    ? `Listed by ${provider.name}'s own /models endpoint. That endpoint publishes no description or context window for this model, so those are left unstated rather than filled in. The price is the one ${provider.name} published on ${price.at}.`
+    : reference
+      ? `Listed by ${provider.name}'s own /models endpoint. That endpoint publishes no description or context window for this model, so those are left unstated rather than filled in. ${provider.name} publishes no machine-readable price; the figure shown is ${reference.source === 'litellm' ? 'LiteLLM' : 'models.dev'}'s transcription of its published price, read ${reference.observedOn}.`
+      : `Listed by ${provider.name}'s own /models endpoint. That endpoint publishes no description, context window or price for this model, so those are left unstated rather than filled in.`;
 
   return {
     id: internalId(providerId, upstreamId),
@@ -202,20 +242,51 @@ function toDiscoveredModel(
     providerBadgeColor: badgeColor,
     category: PROVIDER_DISCOVERY_CATEGORY[providerId]?.category ?? 'chat',
     categoryLabel: PROVIDER_DISCOVERY_CATEGORY[providerId]?.label ?? 'Listed by the provider',
-    description: `Listed by ${provider.name}'s own /models endpoint. That endpoint publishes no description, context window or price for this model, so those are left unstated rather than filled in.`,
+    description,
     // contextWindow is deliberately omitted — the provider does not publish one.
     freeTierType: 'Not published',
     status: 'operational',
     statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
     metrics: emptyMetrics(),
-    pricing: {
-      freeTier: false,
-      freeTierDescription: 'Not published by the provider',
-      // The provider's own endpoint is the source of record here, and it publishes no price.
-      // `priceLabel` short-circuits to "Not published" before consulting this, so the value
-      // only matters for the case where a price is later added from the same source.
-      priceSource: 'publisher'
-    },
+    pricing: price
+      ? {
+          freeTier: false,
+          freeTierDescription: 'Not published by the provider',
+          ...(price.input !== null ? { inputPerMillion: price.input } : {}),
+          ...(price.output !== null ? { outputPerMillion: price.output } : {}),
+          // The HF router is a gateway: its figure is the underlying provider's published
+          // rate, and `priceLabel` renders that as "gateway listing". DeepInfra and Novita
+          // publish their own rate, which is the publisher figure for the rail you pay.
+          priceSource: price.source === 'huggingface' ? 'gateway' : 'publisher',
+          source: {
+            url: priceSourceState?.url ?? provider.officialPricingUrl ?? provider.website,
+            authority: 'vendor',
+            title: `${priceSourceState?.label ?? provider.name} — published price, read ${price.at}`,
+            readAt: price.at
+          }
+        }
+      : reference
+        ? {
+            freeTier: false,
+            freeTierDescription: 'Not published by the provider',
+            ...(reference.input !== null ? { inputPerMillion: reference.input } : {}),
+            ...(reference.output !== null ? { outputPerMillion: reference.output } : {}),
+            priceSource: 'reference',
+            source: {
+              url: referenceSource?.sourceUrl ?? 'https://github.com/sst/models.dev',
+              authority: 'secondary',
+              title: `${reference.source === 'litellm' ? 'LiteLLM' : 'models.dev'} catalogue — transcription of ${provider.name}'s published price, read ${reference.observedOn}`,
+              readAt: reference.observedOn
+            }
+          }
+        : {
+            freeTier: false,
+            freeTierDescription: 'Not published by the provider',
+            // No recorded price for this listing. The provider's own endpoint is the source of
+            // record here, and it published none — `priceLabel` renders "Not published" before
+            // this value is ever consulted.
+            priceSource: 'publisher'
+          },
     rateLimits: {},
     bestFor: [],
     recommendedFallbacks: [],

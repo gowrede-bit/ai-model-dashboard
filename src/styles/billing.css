@@ -1,0 +1,549 @@
+/* ─── Billing page — tech-focused, dark glass ─────────────────────────── */
+
+.mp-billing-page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--gutter) var(--space-10);
+}
+
+.mp-billing__skeleton {
+  height: 140px;
+  border-radius: var(--radius-card);
+  background: linear-gradient(90deg, var(--bg-panel), var(--bg-canvas) 50%, var(--bg-panel));
+  background-size: 200% 100%;
+  animation: mp-billing-shimmer 1.5s infinite;
+}
+
+@keyframes mp-billing-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.mp-billing__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.mp-billing__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mp-billing__brand-mark {
+  width: 28px;
+  height: 28px;
+}
+
+.mp-billing__brand-name {
+  font-weight: 700;
+  font-size: var(--fs-lg);
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.mp-billing__brand-name span {
+  color: var(--accent-blue);
+}
+
+.mp-billing__brand-sub {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+.mp-billing__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.mp-billing__back-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.mp-billing__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.mp-billing__section {
+  /* keeps sections from collapsing oddly */
+}
+
+/* Section head */
+.mp-billing__section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.mp-billing__section-title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.mp-billing__section-sub {
+  font-size: var(--fs-sm);
+  color: var(--text-tertiary);
+  margin: 4px 0 0 0;
+}
+
+.mp-billing__section-head .mp-badge {
+  font-size: var(--fs-xs);
+}
+
+/* Plan row (current plan hero) */
+.mp-billing__plan-row {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.mp-card--plan {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mp-card--plan.mp-card--selected {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 1px var(--accent-blue);
+}
+
+.mp-card__body {
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mp-plan__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mp-plan__name {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.mp-plan__badge {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  color: var(--text-primary);
+}
+
+.mp-badge--pro {
+  background: rgba(16, 163, 71, 0.12);
+  color: var(--status-up);
+  border: 1px solid rgba(16, 163, 71, 0.25);
+}
+
+.mp-badge--current {
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--accent-blue);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+}
+
+.mp-plan__desc {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.mp-plan__price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.mp-plan__amount {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-plan__amount--free {
+  color: var(--status-up);
+}
+
+.mp-plan__period {
+  font-size: var(--fs-sm);
+  color: var(--text-tertiary);
+}
+
+.mp-plan__features {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mp-plan__feature {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.mp-plan__feature-mark {
+  color: var(--status-up);
+  font-size: var(--fs-xs);
+  margin-top: 1px;
+}
+
+.mp-divider {
+  height: 1px;
+  background: var(--border);
+  margin: var(--space-3) 0;
+}
+
+.mp-plan__note {
+  font-size: var(--fs-sm);
+  color: var(--text-tertiary);
+  margin: 0;
+}
+
+.mp-plan__cta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mp-plan__cta-label {
+  font-size: var(--fs-sm);
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+/**
+ * The "does checkout actually work" probe.
+ *
+ * Sits under the upgrade buttons, where the reader is already standing, because a wrong key pair
+ * and a broken checkout look identical from the page: both end with nothing opening.
+ */
+.mp-plan__check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.mp-plan__check-result {
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  flex: 1 1 220px;
+}
+
+.mp-plan__check-result.is-ok {
+  color: var(--status-up);
+}
+
+.mp-plan__check-result.is-bad {
+  color: var(--status-down);
+}
+
+/* Plans grid */
+.mp-billing__plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+
+/**
+ * "Payments are not switched on for this deployment yet."
+ *
+ * Said once, above the plans. Amber rather than red: nothing is broken for the reader and the
+ * free plan works, so an error treatment would overstate it — and the red banner this replaces
+ * was the page telling a visitor about the operator's environment variables.
+ */
+.mp-billing__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--status-rate-limited-border);
+  background: var(--status-rate-limited-bg);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
+.mp-billing__notice-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--status-rate-limited);
+}
+
+/**
+ * A primary CTA that cannot be pressed must not look pressable.
+ *
+ * The generic `.mp-btn:disabled` dims it to half opacity, but half of a vivid gradient still
+ * reads as "click me" — and `.mp-btn--primary:hover` has no `:not(:disabled)` guard, so hovering
+ * a dead button lit it up further. On this page that is the difference between "checkout is
+ * switched off" and "checkout is broken", which is exactly the confusion this page exists to
+ * remove.
+ */
+.mp-billing-page .mp-btn--primary:disabled {
+  background: var(--bg-hover);
+  border-color: var(--border-default);
+  color: var(--text-muted);
+  box-shadow: none;
+  opacity: 1;
+}
+
+.mp-billing-page .mp-btn--primary:disabled::after {
+  content: none;
+}
+
+/* API keys section */
+.mp-billing__api-note,
+.mp-billing__api-locked {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  font-size: var(--fs-sm);
+}
+
+.mp-billing__api-note {
+  background: rgba(16, 163, 71, 0.08);
+  border: 1px solid rgba(16, 163, 71, 0.2);
+  color: var(--text-secondary);
+}
+
+.mp-billing__api-locked {
+  background: rgba(239, 68, 68, 0.06);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+  color: var(--text-secondary);
+}
+
+.mp-billing__api-icon,
+.mp-billing__api-lock-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.mp-billing__api-icon {
+  color: var(--status-up);
+}
+
+.mp-billing__api-lock-icon {
+  color: var(--status-down);
+}
+
+.mp-billing__api-note code,
+.mp-billing__api-locked code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--accent-blue);
+  background: rgba(99, 102, 241, 0.08);
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+}
+
+/* Badges */
+.mp-badge {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+}
+
+/* Callouts */
+.mp-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  font-size: var(--fs-sm);
+  margin-top: var(--space-4);
+}
+
+.mp-callout--error {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: var(--text-secondary);
+}
+
+.mp-callout--success {
+  background: rgba(16, 163, 71, 0.08);
+  border: 1px solid rgba(16, 163, 71, 0.2);
+  color: var(--text-secondary);
+}
+
+.mp-callout__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.mp-callout__icon--warn {
+  color: var(--status-warn);
+}
+
+.mp-callout--error .mp-callout__icon {
+  color: var(--status-down);
+}
+
+.mp-callout--success .mp-callout__icon {
+  color: var(--status-up);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .mp-billing-page {
+    padding: var(--space-4) var(--space-3) var(--space-8);
+  }
+
+  .mp-billing__plan-row {
+    flex-direction: column;
+  }
+
+  .mp-billing__plans-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mp-billing__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+}
+
+/* Account menu plan badge */
+.mp-account__plan {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  margin: var(--space-2) 0;
+  border-radius: var(--radius-card);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  font-size: var(--fs-xs);
+}
+
+.mp-account__plan-badge {
+  font-weight: 700;
+  font-size: var(--fs-xs);
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+}
+
+.mp-account__plan-name {
+  color: var(--text-secondary);
+}
+
+/* API keys — the panel behind the Pro entitlement. */
+.mp-api-keys {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.mp-api-keys__create {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mp-api-keys__create .mp-input {
+  flex: 1 1 220px;
+}
+
+/* The one moment the full key exists. Deliberately loud. */
+.mp-api-keys__secret {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-default);
+}
+
+.mp-api-keys__secret code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+  word-break: break-all;
+  flex: 1 1 240px;
+}
+
+.mp-api-keys__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mp-api-key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.mp-api-key__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.mp-api-key__name {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.mp-api-key__prefix {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--accent-blue);
+  background: rgba(99, 102, 241, 0.08);
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.mp-api-key__meta {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}

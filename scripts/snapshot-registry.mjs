@@ -12,7 +12,7 @@
  *
  * That is the difference between this and the catalogue verifier. The verifier is *confirming
  * claims the site makes*, so it can only check the handful of curated models that match a
- * registry entry confidently — which is why 24 of 29 were skipped. This script makes no claims.
+ * registry entry confidently — which is why most of the original 29 were skipped. This script makes no claims.
  * It records what a source said, for every model the source lists. Its coverage is the
  * registry's, not the catalogue's.
  *

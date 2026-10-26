@@ -300,7 +300,29 @@ export function priceLabel(model: AIModel): string {
         ? `${input} in per 1M · output not published`
         : `input not published · ${output} out per 1M`;
 
-  return model.pricing.priceSource === 'gateway' ? `${body} (gateway listing)` : body;
+  // The qualifier is the whole point: a gateway listing, a third-party transcription and a
+  // publisher's own rate are three different facts, and rendering them with identical wording
+  // is how one of them gets read as another. A reference figure names its catalogue, read off
+  // the source ref — so a second transcription cannot inherit the first one's label.
+  if (model.pricing.priceSource === 'gateway') return `${body} (gateway listing)`;
+  if (model.pricing.priceSource === 'reference') {
+    return `${body} (${referenceCatalogueName(model.pricing.source?.url)} listing)`;
+  }
+  return body;
+}
+
+/**
+ * The catalogue a reference figure was transcribed from, read off its source URL.
+ *
+ * Two catalogues are recorded — LiteLLM and models.dev — and the label must name the one the
+ * figure actually came from, so a models.dev figure can never wear LiteLLM's label (or the
+ * reverse). An unrecognised URL renders as "third-party catalogue" rather than guessing.
+ */
+function referenceCatalogueName(sourceUrl: string | undefined): string {
+  if (!sourceUrl) return 'third-party catalogue';
+  if (sourceUrl.includes('litellm')) return 'litellm';
+  if (sourceUrl.includes('models.dev')) return 'models.dev';
+  return 'third-party catalogue';
 }
 
 /**

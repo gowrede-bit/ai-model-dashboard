@@ -7,7 +7,7 @@ import {
   RTT_MANUAL_HISTORY_LIMIT
 } from './applyProbe';
 import type { ProviderProbe } from './providerStatusService';
-import { makeModel, makeRttSamples } from '../test/makeModel';
+import { makeModel, makeRegistryModel, makeRttSamples } from '../test/makeModel';
 import type { InferenceSample, RttSample } from '../types/model';
 
 const sample = (over: Partial<InferenceSample> = {}): InferenceSample => ({
@@ -56,7 +56,14 @@ describe('applyProviderProbes', () => {
     // A provider probe measures reachability of the gateway, not the lifecycle of one model.
     // Anthropic retiring claude-3-5-sonnet left api.anthropic.com up, so a 200 was overwriting
     // `deprecated` with `operational` and the card claimed a dead model was callable.
-    const models = [makeModel({ id: 'claude-3-5-sonnet', providerId: 'anthropic', status: 'deprecated' })];
+    const models = [
+      makeModel({
+        id: 'claude-3-5-sonnet',
+        providerId: 'anthropic',
+        status: 'deprecated',
+        lifecycle: 'retired'
+      })
+    ];
 
     const [updated] = applyProviderProbes(models, { anthropic: probe({ latencyMs: 595 }) }, AT);
 
@@ -106,6 +113,27 @@ describe('applyProviderProbes', () => {
     expect(updated.metrics.rttHistory).toHaveLength(RTT_SWEEP_HISTORY_LIMIT);
     expect(updated.metrics.rttHistory[0].value).toBe(2);
     expect(updated.metrics.rttHistory.at(-1)?.value).toBe(999);
+  });
+
+  it('attributes a reading to the serving gateway, not the model publisher', () => {
+    // A registry listing can say `providerId: 'openai'` while every request goes through
+    // OpenRouter. Keying on the publisher attached OpenRouter's reading to OpenAI listings and
+    // left the OpenRouter card blank — or, worse here, showed OpenAI's round trip on a card
+    // whose provider header named OpenRouter.
+    const direct = makeModel({ id: 'direct', providerId: 'openai' });
+    const throughGateway = makeRegistryModel({ id: 'via-openrouter' });
+
+    const updated = applyProviderProbes(
+      [direct, throughGateway],
+      {
+        openai: probe({ latencyMs: 90 }),
+        openrouter: probe({ latencyMs: 410 })
+      },
+      AT
+    );
+
+    expect(updated[0].metrics.latencyMs).toBe(90);
+    expect(updated[1].metrics.latencyMs).toBe(410);
   });
 
   it('leaves models of other providers untouched', () => {

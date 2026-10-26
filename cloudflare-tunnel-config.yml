@@ -1,0 +1,23 @@
+# Cloudflare Tunnel Config for ModelPulse AI
+# Run: cloudflared tunnel --config cloudflare-tunnel-config.yml run
+# First create tunnel: cloudflared tunnel create modelpulse
+# Then route: cloudflared tunnel route dns modelpulse aimodeldashboard.com
+
+tunnel: <YOUR_TUNNEL_ID>
+credentials-file: /path/to/your/tunnel-credentials.json
+
+ingress:
+  - hostname: aimodeldashboard.com
+    service: http://localhost:4173
+    originRequest:
+      connectTimeout: 30s
+      tlsTimeout: 30s
+      tcpKeepAlive: 30s
+      disableHTTP2: false
+      keepAliveConnections: 100
+      header:
+        X-Forwarded-Proto: https
+        X-Forwarded-Host: aimodeldashboard.com
+        X-Forwarded-Port: "443"
+
+  - service: http_status:404

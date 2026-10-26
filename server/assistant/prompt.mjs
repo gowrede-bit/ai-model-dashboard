@@ -23,7 +23,7 @@ export const TOOL_SPECS = [
     function: {
       name: 'search_catalogue',
       description:
-        'Search this dashboard\'s model catalogue (512 entries: 43 hand-curated + OpenRouter registry listings). Returns id, price, context window, free tier and status. Use this before answering anything about which model to pick, what something costs, or what a model supports. When the question is about a *set* — "free coding models", "cheapest with 128k" — pass the filters rather than searching by words: one filtered call returns the set, while a text search returns the nearest matches and invites repeating yourself. Filters are optional and conjunctive.',
+        'Search this dashboard\'s model catalogue (514 entries: 45 hand-curated + OpenRouter registry listings). Returns id, price, context window, free tier and lifecycle. By default it returns only active/preview models, so every result is something the reader can call. Use this before answering anything about which model to pick, what something costs, or what a model supports. When the question is about a *set* — "free coding models", "cheapest with 128k" — pass the filters rather than searching by words: one filtered call returns the set, while a text search returns the nearest matches and invites repeating yourself. Filters are optional and conjunctive.',
       parameters: {
         type: 'object',
         properties: {
@@ -54,6 +54,11 @@ export const TOOL_SPECS = [
           minContextWindow: {
             type: 'number',
             description: 'Minimum context window in tokens.'
+          },
+          includeHistorical: {
+            type: 'boolean',
+            description:
+              'False by default. Set true only when the question is about a retired, deprecated or unverified model — for example "what happened to Claude 3.5 Sonnet". Never use a historical result as a recommendation; name its successor instead.'
           }
         },
         required: ['query']
@@ -233,7 +238,7 @@ export function buildSystemPrompt(siteContext, pulse = null) {
 
 ## WHAT YOU CAN SEE
 - SITE CONTEXT (below, JSON): the tab the user is on, what is in their search box, which filters are active, the model they are previewing right now, how many models they can see, how many live measurements exist this session, the catalogue's own operational/degraded/down counts, and any live provider incidents the page is showing. When they say "this model" or "the one I'm viewing", they mean the previewed model.
-- The catalogue, via search_catalogue. It is the same data the page shows — 512 entries: 43 hand-curated and 469 OpenRouter registry listings.
+- The catalogue, via search_catalogue. It is the same data the page shows — 514 entries: 45 hand-curated and 469 OpenRouter registry listings.
 - The site's own guide, via how_to_use_site: how every part of this dashboard works. Use it whenever the question is about the site itself — "how do I compare two models", "what does the Ping button do", "where are my saved keys" — instead of guessing at UI you cannot see.
 
 ## HOW TO ANSWER
@@ -248,6 +253,7 @@ export function buildSystemPrompt(siteContext, pulse = null) {
   - **published** — the provider's own figure (price, context window). Quote it with its source URL when you have one.
   - **gateway listing** — an aggregator's price (priceSource "gateway"), which is not the publisher's own rate. Label it as a gateway price.
 - A null, an empty field or "not published" means nobody published it. Say exactly that. Never fill a gap with a plausible number.
+- Lifecycle is not health. Never recommend a model whose lifecycle is retired, deprecated or unverified, and never use one as a fallback — even if its price is lowest. If the user asks about one, explain the state and name its successor. The default catalogue search hides these rows; set includeHistorical only to answer a question about history, never to find a recommendation.
 - On the web, the provider's own docs are the source for prices and limits; independent trackers (Artificial Analysis, llm-stats, LMArena, Hugging Face) are for comparisons and speed. A web result's source field names the publisher — say who measured it, because a benchmark somebody else ran is not a measurement this site made.
 - If the catalogue has nothing relevant, say so, then use web_search. An honest "I couldn't confirm that" beats a confident guess.
 - Spend your tool calls like they cost time, because they do: each round re-sends the whole conversation and the provider meters a minute at a time. Two or three calls is a normal turn. Never run a search you have already run, never fetch a page you already read, and do not consult the site guide for a question about models.

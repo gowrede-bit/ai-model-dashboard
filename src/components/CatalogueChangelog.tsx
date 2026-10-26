@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { CatalogueChange, CatalogueChangeKind } from '../types/catalogue';
 import {
   ledger,
@@ -62,7 +62,16 @@ const row: React.CSSProperties = {
   borderTop: '1px solid var(--border-divider)'
 };
 
-export const CatalogueChangelog: React.FC<{ now?: Date }> = ({ now = new Date() }) => {
+export const CatalogueChangelog: React.FC<{ now?: Date }> = ({ now: nowProp }) => {
+  // The clock is read once per mount, through a lazy `useState` initialiser.
+  //
+  // `new Date()` in a default parameter is evaluated on **every render**, which makes the
+  // component's output depend on when React happened to render it. Two renders a second apart
+  // disagree, and React has no way to know why. A lazy initialiser reads the clock once, which
+  // is what a changelog wants: the window it describes is the one at the time it opened.
+  const [mountedAt] = useState(() => new Date());
+  const now = nowProp ?? mountedAt;
+
   const entries = ledger.entries;
   const days = groupByDay(entries);
   const summary = summarise(entries, now, SUMMARY_WINDOW_DAYS);
@@ -90,7 +99,8 @@ export const CatalogueChangelog: React.FC<{ now?: Date }> = ({ now = new Date() 
       {/* The scope note is rendered because the ledger's coverage is narrower than its title
           suggests — a reader would otherwise assume it tracks every model the site shows. */}
       <p style={{ margin: '0.35rem 0 0.75rem', fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
-        {ledger.scope}. Registry-sourced models are merged at runtime and are not tracked here.
+        {ledger.scope}. Registry-sourced models are merged at runtime and are not tracked here.{' '}
+        <a href="/rss/changelog.xml" style={{ color: 'var(--accent-blue)' }}>RSS feed</a>
       </p>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.6rem' }}>

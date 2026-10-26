@@ -209,7 +209,10 @@ export async function runAssistantTurn({
           // Six, not eight: every row costs tokens on every round of the loop, and Groq's free
           // tier meters input tokens per minute (7k, measured 2026-10-18). Six is enough to
           // recommend from; eight is enough to get rate-limited mid-answer.
-          limit: 6
+          limit: 6,
+          // Retired/deprecated/unverified rows are history, not candidates. A question about
+          // what happened must opt in explicitly.
+          includeHistorical: args.includeHistorical === true
         });
         return JSON.stringify({ matchCount: matches.length, matches });
       }

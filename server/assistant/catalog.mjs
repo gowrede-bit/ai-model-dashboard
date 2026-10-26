@@ -40,6 +40,8 @@ function haystack(entry) {
     entry.category,
     entry.categoryLabel,
     entry.description,
+    entry.lifecycle,
+    entry.successorLabel,
     (entry.bestFor ?? []).join(' '),
     (entry.tags ?? []).join(' ')
   ]
@@ -78,6 +80,23 @@ function scoreEntry(entry, tokens, hay) {
   return score;
 }
 
+/**
+ * Lifecycle for a digest entry.
+ *
+ * Older digests predate the field, so `status: 'deprecated'` is the honest fallback. Treating a
+ * missing lifecycle as active would resurrect every retired row the moment the digest was stale.
+ */
+export function entryLifecycle(entry) {
+  if (entry?.lifecycle) return entry.lifecycle;
+  return entry?.status === 'deprecated' ? 'deprecated' : 'active';
+}
+
+/** Whether the assistant should offer this entry as something to use. */
+export function isRecommendableEntry(entry) {
+  const lifecycle = entryLifecycle(entry);
+  return lifecycle === 'active' || lifecycle === 'preview';
+}
+
 /** The filters the model can narrow a search with, as declared in the tool schema. */
 const FILTER_TESTS = {
   category: (entry, value) => entry.category === value,
@@ -104,8 +123,16 @@ const FILTER_TESTS = {
  * tokens (Groq's free tier enforces 7k input tokens a minute, measured 2026-10-18). Fields the
  * model does not need to see are dropped; `origin` stays, because "this is a registry listing"
  * is a provenance fact, not noise.
+ *
+ * Historical rows are excluded unless the caller asks for them. The assistant's job is to
+ * recommend something the reader can call, and a search that returns Claude 3.5 Sonnet first
+ * because it is cheap is exactly the failure the catalogue's lifecycle work exists to stop. The
+ * tool can still answer "what happened to X" by setting `includeHistorical`.
  */
-export function searchCatalogue(digest, { query = '', filters = {}, limit = 8 } = {}) {
+export function searchCatalogue(
+  digest,
+  { query = '', filters = {}, limit = 8, includeHistorical = false } = {}
+) {
   if (!digest || !Array.isArray(digest.entries)) return [];
 
   const tokens = tokenize(query);
@@ -116,6 +143,7 @@ export function searchCatalogue(digest, { query = '', filters = {}, limit = 8 } 
 
   const scored = [];
   for (const entry of digest.entries) {
+    if (!includeHistorical && !isRecommendableEntry(entry)) continue;
     if (!predicate(entry)) continue;
     const score = tokens.length === 0 ? 1 : scoreEntry(entry, tokens, haystack(entry));
     if (score <= 0) continue;
@@ -133,6 +161,12 @@ export function searchCatalogue(digest, { query = '', filters = {}, limit = 8 } 
     freeTier: entry.freeTier,
     freeTierType: entry.freeTierType,
     status: entry.status,
+    lifecycle: entryLifecycle(entry),
+    // Only useful on a historical row, and worth the tokens there: the reader's next question
+    // after "why did my model break" is "what should I use instead".
+    successorId: entry.successorId ?? null,
+    successorLabel: entry.successorLabel ?? null,
+    retiredAt: entry.retiredAt ?? null,
     inputPerMillion: entry.inputPerMillion,
     outputPerMillion: entry.outputPerMillion,
     priceSource: entry.priceSource,

@@ -2,6 +2,7 @@ import type { AIModel, HealthStatus, ModelFamily, ProviderId } from '../types/mo
 import { toUpstreamModelId, servingProviderId } from './apiProber';
 import { documentationScore } from './metricSelectors';
 import { rankOffers } from './offerRanking';
+import { bestLifecycle, isRecommendable } from './modelLifecycle';
 
 /**
  * Model identity: deciding when two catalogue listings are the same model.
@@ -272,7 +273,8 @@ export function groupModelsIntoFamilies(models: AIModel[]): ModelFamily[] {
       // no second listing to be wrong about.
       groupedByInference: offers.length > 1 && offers.some((offer) => !offer.familyId),
       ranking,
-      status: ranking.recommended?.status ?? bestStatus(offers)
+      status: ranking.recommended?.status ?? bestStatus(offers),
+      lifecycle: bestLifecycle(offers)
     });
   }
 
@@ -291,7 +293,14 @@ export function groupModelsIntoFamilies(models: AIModel[]): ModelFamily[] {
  * second export from a component module breaks React Fast Refresh.
  */
 export function recommendedOffer(family: ModelFamily): AIModel {
-  return family.ranking.recommended ?? family.referenceOffer;
+  // `ranking.recommended` is already lifecycle-filtered. The second clause covers a family whose
+  // active offer carries no price or measurement and therefore could not be scored: it is still a
+  // better headline than a retired provider that happens to be the reference row.
+  return (
+    family.ranking.recommended ??
+    family.offers.find(isRecommendable) ??
+    family.referenceOffer
+  );
 }
 
 /** Families that offer the model through the given provider. */

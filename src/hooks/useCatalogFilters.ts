@@ -6,8 +6,9 @@
  * rail updates the grid (and vice-versa) without coordination.
  */
 import { createContext, useContext } from 'react';
-import type { AIModel, ModelFamily } from '../types/model';
+import type { ModelFamily } from '../types/model';
 import { servingProviderId } from '../services/apiProber';
+import { familyLifecycle, isHealthIssue } from '../services/modelLifecycle';
 
 /**
  * `price` sorts by the recommended provider's combined published cost. It is the newest key, and
@@ -26,6 +27,12 @@ export interface CatalogFilters {
   setSelectedCategory: (v: string) => void;
   selectedStatus: string;
   setSelectedStatus: (v: string) => void;
+  /**
+   * Retired rows are history, not candidates, so they are hidden by default. The toggle lives
+   * here rather than in one catalogue surface because the rail and the grid must agree on it.
+   */
+  showRetired: boolean;
+  setShowRetired: (v: boolean) => void;
   sortBy: SortKey;
   setSortBy: (v: SortKey) => void;
   viewMode: ViewMode;
@@ -40,6 +47,10 @@ export interface CatalogCounts {
   byCategory: Record<string, number>;
   operational: number;
   issues: number;
+  /** Lifecycle counts. `retired` is always the full set, including rows hidden by default. */
+  retired: number;
+  deprecated: number;
+  unverified: number;
   /** Models with an *observed* status (probed or feed-reported). */
   operationalObserved: number;
   observedTotal: number;
@@ -50,8 +61,6 @@ export interface CatalogCounts {
 
 export interface CatalogDerived {
   counts: CatalogCounts;
-  gatewaySeriesSize: Record<string, number>;
-  cardDomainMax: number;
 }
 
 export const CatalogFiltersContext = createContext<CatalogFilters | null>(null);
@@ -72,33 +81,19 @@ export function useCatalogDerived(): CatalogDerived {
 /** Pure helpers kept here so tests and components share one implementation. */
 
 /**
- * How many catalogue listings share each **probed gateway series**.
- *
- * Keyed on `providerId`, not `servingProviderId`, because that is the key the telemetry sweep
- * writes under: `applyProviderProbes` looks up `probeMap[model.providerId]`. Counting by anything
- * else would produce a number that disagrees with the charts it is meant to explain.
- *
- * Counts listings rather than models because that is what shares a series — every listing whose
- * `providerId` matches gets the same readings.
- */
-export function computeGatewaySeriesSize(models: AIModel[]): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const model of models) {
-    counts[model.providerId] = (counts[model.providerId] ?? 0) + 1;
-  }
-  return counts;
-}
-
-/**
  * Whether a model should be surfaced as having problems.
  *
- * True when **any** provider offering it is not operational. Using the recommended provider alone
+ * Only a health fault counts. `deprecated` is a publisher lifecycle fact, not an outage; treating
+ * it as one is what put retired models under "Outages / degraded" and made the page's operational
+ * percentage fall for a reason the reader could not see.
+ *
+ * True when **any** provider offering it has a health fault. Using the recommended provider alone
  * would hide a model whose best option is healthy but whose alternatives are down — and the
  * alternatives are exactly what the family view just made visible, so filtering them out of the
  * "outages" list would be a step backwards.
  */
 export function familyHasIssues(family: ModelFamily): boolean {
-  return family.offers.some((offer) => offer.status !== 'operational');
+  return family.offers.some((offer) => isHealthIssue(offer.status));
 }
 
 /** Whether a model has an *observed* status: a completed probe or a status-feed report. */
@@ -113,18 +108,33 @@ export function familyStatusObserved(family: ModelFamily): boolean {
  * provider counts are the exception in meaning if not in form: they answer "how many models can I
  * reach through this provider", which is the question the provider filter asks.
  */
-export function computeCatalogCounts(families: ModelFamily[]): CatalogCounts {
+export function computeCatalogCounts(families: ModelFamily[], includeRetired = false): CatalogCounts {
   const byProvider: Record<string, number> = {};
-  const byFreeTier: Record<string, number> = { all: families.length };
-  const byCategory: Record<string, number> = { all: families.length };
+  const byFreeTier: Record<string, number> = { all: 0 };
+  const byCategory: Record<string, number> = { all: 0 };
   let operational = 0;
   let issues = 0;
+  let retired = 0;
+  let deprecated = 0;
+  let unverified = 0;
   let operationalObserved = 0;
   let observedTotal = 0;
   let totalListings = 0;
 
   for (const family of families) {
     totalListings += family.offers.length;
+    const lifecycle = familyLifecycle(family);
+
+    if (lifecycle === 'retired') retired += 1;
+    if (lifecycle === 'deprecated') deprecated += 1;
+    if (lifecycle === 'unverified') unverified += 1;
+
+    // Facet counts describe the rows the reader can currently see. Counting a hidden retired row
+    // under a provider would send them to an empty grid and make the count look wrong.
+    if (lifecycle === 'retired' && !includeRetired) continue;
+
+    byFreeTier.all = (byFreeTier.all ?? 0) + 1;
+    byCategory.all = (byCategory.all ?? 0) + 1;
 
     // A model counts once per provider that offers it, so the provider filter's totals add up to
     // more than the model count — which is correct, and why the rail labels them separately.
@@ -140,14 +150,18 @@ export function computeCatalogCounts(families: ModelFamily[]): CatalogCounts {
 
     byCategory[family.category] = (byCategory[family.category] ?? 0) + 1;
 
+    // "Operational" is a claim about a current model with no observed fault. Unverified rows are
+    // neither operational nor faulty; they get their own count and badge.
     if (familyHasIssues(family)) issues += 1;
-    else operational += 1;
+    else if (lifecycle === 'active' || lifecycle === 'preview') operational += 1;
 
     if (familyStatusObserved(family)) {
       observedTotal += 1;
       // The recommended provider's status is the family's headline, so it is what "operational"
       // means here — consistent with the badge the card shows.
-      if (family.status === 'operational') operationalObserved += 1;
+      if (family.status === 'operational' && (lifecycle === 'active' || lifecycle === 'preview')) {
+        operationalObserved += 1;
+      }
     }
   }
 
@@ -157,6 +171,9 @@ export function computeCatalogCounts(families: ModelFamily[]): CatalogCounts {
     byCategory,
     operational,
     issues,
+    retired,
+    deprecated,
+    unverified,
     operationalObserved,
     observedTotal,
     totalFamilies: families.length,

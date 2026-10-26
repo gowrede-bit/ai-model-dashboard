@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import { rankOffers, pricePerMillion, measuredRtt } from './offerRanking';
+import { isRecommendable } from './modelLifecycle';
 import { makeModel, makeRttSamples } from '../test/makeModel';
 
 /**
@@ -159,6 +160,83 @@ describe('rankOffers — when nothing can be compared', () => {
     const ranking = rankOffers([]);
     expect(ranking.undecided).toBe(true);
     expect(ranking.scores).toEqual([]);
+  });
+});
+
+describe('rankOffers — lifecycle', () => {
+  const listed = (
+    id: string,
+    lifecycle: 'active' | 'preview' | 'unverified' | 'deprecated' | 'retired',
+    input: number,
+    rtt?: number
+  ) =>
+    makeModel(
+      {
+        id,
+        shortName: id,
+        lifecycle,
+        status:
+          lifecycle === 'retired' || lifecycle === 'deprecated' ? 'deprecated' : 'operational',
+        pricing: {
+          freeTier: false,
+          freeTierDescription: 'test',
+          inputPerMillion: input,
+          outputPerMillion: input,
+          priceSource: 'publisher'
+        }
+      },
+      rtt === undefined ? {} : { latencyMs: rtt, probed: true, rttHistory: makeRttSamples([rtt]) }
+    );
+
+  it('never recommends or badges a dead or unchecked offer', () => {
+    // The retired offer is the cheapest and fastest. It must still lose to a live one: the cost
+    // of a request that fails is not its list price.
+    const ranking = rankOffers([
+      listed('retired', 'retired', 0, 10),
+      listed('unverified', 'unverified', 0.5, 20),
+      listed('deprecated', 'deprecated', 1, 30),
+      listed('active', 'active', 10, 900),
+      listed('active-backup', 'active', 20, 1000)
+    ]);
+
+    expect(ranking.recommended?.id).toBe('active');
+    expect(ranking.cheapest?.id).toBe('active');
+    expect(ranking.fastest?.id).toBe('active');
+    expect(ranking.pricedCount).toBe(2);
+    expect(ranking.measuredCount).toBe(2);
+    // Ineligible rows keep their published figures but carry no index or score, so the drawer can
+    // show them without implying they competed.
+    for (const entry of ranking.scores.filter((score) => !isRecommendable(score.model))) {
+      expect(entry.priceIndex).toBeNull();
+      expect(entry.rttIndex).toBeNull();
+      expect(entry.score).toBeNull();
+    }
+  });
+
+  it('orders live offers before caveated history', () => {
+    const ranking = rankOffers([
+      listed('retired', 'retired', 1, 100),
+      listed('unverified', 'unverified', 2, 200),
+      listed('deprecated', 'deprecated', 3, 300),
+      listed('active', 'active', 4, 400),
+      listed('active-unmeasured', 'active', 5)
+    ]);
+
+    expect(ranking.scores.map((entry) => entry.model.id)).toEqual([
+      'active',
+      'active-unmeasured',
+      'unverified',
+      'deprecated',
+      'retired'
+    ]);
+  });
+
+  it('does not let a dead price stretch the live normalisation range', () => {
+    const ranking = rankOffers([listed('active-cheap', 'active', 10), listed('retired-free', 'retired', 0)]);
+    const active = ranking.scores.find((entry) => entry.model.id === 'active-cheap');
+    expect(active?.priceIndex).toBe(0);
+    // Only one eligible offer published a price, so it cannot be called "cheapest of" anything.
+    expect(ranking.cheapest).toBeNull();
   });
 });
 

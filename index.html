@@ -8,30 +8,29 @@
          larger than the mark so the shape is not cropped by the tab's own rounding. -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230B0F19'/><rect x='3.5' y='3.5' width='25' height='25' rx='6' fill='%233B82F6' fill-opacity='0.16' stroke='%233B82F6' stroke-opacity='0.42'/><g transform='translate(7 7) scale(0.75)' fill='none' stroke='%235C97FF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M2 11.5h3.4l2.2-6.5 2.2 6.5H13'/><path d='M13 11.5l4 6.5H22' stroke-opacity='0.4'/></g></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ModelPulse AI — AI Model & Provider Status, Free Tier Tracker & Fallback Router</title>
-    <meta name="description" content="Real-time multi-provider AI model status dashboard, free vs paid tier tracker, live endpoint health monitor, and instant fallback router for NVIDIA NIM, OpenCode Zen, Groq, MiniMax, and OpenRouter." />
+    <title>ModelPulse AI — Your models. Your keys. Real numbers.</title>
+    <meta name="description" content="Measure real latency, throughput and cost across AI providers with your own keys. See where every number came from, and get a drop-in fallback config before an outage costs you." />
 
     <!-- ─── Social preview ────────────────────────────────────────────────────────
          Open Graph (Slack, Discord, LinkedIn, Facebook, iMessage) and Twitter/X Card.
 
-         `og:image` / `twitter:image` point at /og-image.png — a 1200x630 placeholder card that
-         ships in public/. Replace that one file with your own 1200x630 image and nothing below
-         needs to change. If you host it on a CDN instead, update both paths to the absolute URL.
+         `og:image` / `twitter:image` point at /og-image.png — a 1200x630 card exported at 2x
+         (2400x1260) from the same positioning as the landing page. Replace that one file when
+         the wording changes; nothing below needs to change. If you host it on a CDN instead,
+         update both paths to the absolute URL.
 
-         Two tags are deliberately left commented rather than guessed, because a wrong value is
-         worse than an absent one — crawlers cache the preview and keep serving it:
-           og:url        must be the canonical public URL of the deployed app.
+         Two tags are deliberately not hard-coded here:
+           og:url        injected at build time from SITE_ORIGIN, so it cannot drift from the canonical.
            twitter:site  must be the @handle that should be credited. -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="ModelPulse AI — Real-time AI Model Status &amp; Fallback Router" />
-    <meta property="og:description" content="Live multi-provider AI model status, latency benchmarks, free tier tracking, and instant fallback configurations." />
+    <meta property="og:title" content="ModelPulse AI — Your models. Your keys. Real numbers." />
+    <meta property="og:description" content="Measure real latency, throughput and cost across AI providers with your own keys, then get a drop-in fallback config before an outage costs you." />
     <meta property="og:image" content="/og-image.png" />
     <meta property="og:site_name" content="ModelPulse AI" />
-    <!-- <meta property="og:url" content="https://your-domain.example/" /> -->
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ModelPulse AI — Real-time AI Model Status &amp; Fallback Router" />
-    <meta name="twitter:description" content="Live multi-provider AI model status, latency benchmarks, free tier tracking, and instant fallback configurations." />
+    <meta name="twitter:title" content="ModelPulse AI — Your models. Your keys. Real numbers." />
+    <meta name="twitter:description" content="Measure real latency, throughput and cost across AI providers with your own keys, then get a drop-in fallback config before an outage costs you." />
     <meta name="twitter:image" content="/og-image.png" />
     <!-- <meta name="twitter:site" content="@your_handle" /> -->
 
@@ -52,14 +51,54 @@
     <script defer data-domain="your-domain.example"
             src="https://plausible.io/js/script.js"></script> -->
 
-    <!-- The app's two families, declared once. A <link> is preferred over a CSS @import because
-         @import serialises the request behind the stylesheet; this way the font fetch starts
-         immediately. tokens.css maps these to --font-sans / --font-mono. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- The app's two families, self-hosted.
+         They used to come from fonts.googleapis.com, and that was the last third-party request
+         on the critical path: Lighthouse measured the stylesheet at 1,515ms on a throttled
+         connection — longer than every asset this site serves combined — and the page could
+         not paint until it arrived. The fonts are now static files next to the CSS, fetched
+         at build time by scripts/fetch-web-fonts.mjs.
+
+         That also makes the privacy page's claim literally true. A font request to
+         fonts.gstatic.com reveals the reader's IP, browser and current page to a company the
+         site has no relationship with. "No third-party request on page view" is now a fact
+         about the network, not a promise.
+
+         The @font-face rules are in the page's own stylesheet rather than in a second file.
+         A separate font stylesheet was a **second** render-blocking request, and worse, the
+         font files it referenced could not start downloading until it had arrived — so the
+         document waited on the stylesheet, which waited on the fonts. Putting the rules in the
+         main stylesheet removes the middle step: the browser finds the font URLs while
+         parsing the first stylesheet and starts fetching them immediately.
+
+         The two weights the first screen uses are preloaded, so the text paints in the real
+         typeface rather than flashing a fallback. The rest load when they are needed. -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-400.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-600.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/jetbrains-mono-400.woff2" crossorigin>
   </head>
   <body>
+    <!-- ─── Returning visitors ───────────────────────────────────────────────────
+         The landing is shown once. This runs before the boot frame below is parsed so a returning
+         visitor does not see the landing's startup frame and then the dashboard's; the bundle
+         repeats the check for development and for hosts that strip inline scripts.
+
+         `?intro=1` forces the landing again. Keep the storage key in sync with
+         `src/services/landingVisit.ts`. A CSP added later must allow this script by hash or
+         nonce, or the check moves into a tiny external file. -->
+    <script>
+      try {
+        if (
+          localStorage.getItem('modelpulse_landing_visited') === '1' &&
+          location.pathname === '/' &&
+          !new URLSearchParams(location.search).has('intro')
+        ) {
+          location.replace('/app' + location.search + location.hash);
+        }
+      } catch (_) {
+        /* Storage unavailable: treat this as a first visit and show the landing. */
+      }
+    </script>
+
     <!-- ─── Static boot frame ────────────────────────────────────────────────────
          Paints before any JavaScript runs, so the page is never blank: `<div id="root">` is empty
          until React mounts, and mounting takes long enough to see a flash of empty canvas.
@@ -69,9 +108,10 @@
          resolves. Because both occupy the same boxes, the handover is invisible and reads as the
          log simply starting to fill in.
 
-         The composition is also, deliberately, `public/og-image.png`: a shared link's preview and
-         this first frame are one image, so following the link is continuous. Regenerate that PNG
-         from this markup if you change the frame.
+         The composition carries the same claim as the landing and the social card, but the static
+         social image is generated from the landing's positioning rather than this boot frame —
+         they must agree on the headline, not on the startup log. Regenerate `public/og-image.png`
+         when the positioning changes.
 
          Styles are inline and minimal on purpose — an external stylesheet would not be loaded by
          the time this needs to paint. -->
@@ -88,9 +128,18 @@
           width: 100%; max-width: 980px;
           display: flex; flex-direction: column; gap: clamp(12px, 0.8vw + 8px, 16px);
           padding: clamp(14px, 1vw + 12px, 24px);
-          background: rgba(18,22,31,0.66);
-          border: 1px solid rgba(255,255,255,0.08);
-          border-radius: 14px;
+          /* Liquid glass, the same recipe the live frame (`.mp-boot__frame`) and every panel
+             in the app wear: translucent tint, blur+saturate of the aurora behind, a sheen
+             from the top edge, a specular 1px line, a coloured cast shadow. The two frames
+             must be interchangeable — this one paints, then the live one replaces it in
+             place — so the material is stated identically here. */
+          background-color: rgba(18, 23, 33, 0.62);
+          background-image: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.025) 26%, rgba(255,255,255,0) 46%);
+          -webkit-backdrop-filter: blur(18px) saturate(160%);
+          backdrop-filter: blur(18px) saturate(160%);
+          border: 1px solid rgba(255, 255, 255, 0.11);
+          border-radius: 18px;
+          box-shadow: 0 8px 24px rgba(8, 12, 28, 0.44), 0 2px 6px rgba(8, 12, 28, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.10);
         }
         #mp-boot-static .bar {
           display: flex; align-items: center; gap: 12px;
@@ -123,7 +172,7 @@
         }
         @keyframes mpbt { from { stroke-dashoffset: 1240; } to { stroke-dashoffset: 0; } }
         /* The headline and the sub are fluid, and on the same curve as `.mp-boot__headline`
-           in index.css. This frame is replaced in place by the live boot screen, so if the
+           in dashboard.css. This frame is replaced in place by the live boot screen, so if the
            two are stepped differently the handover is visible as the headline reflowing. */
         #mp-boot-static h1 { font-size: clamp(30px, 3.4vw + 14px, 54px); line-height: 1.06; font-weight: 800; letter-spacing: -0.038em; }
         #mp-boot-static h1 em { font-style: normal; color: #7ba8ff; }
@@ -131,8 +180,8 @@
           margin-top: 8px; font-size: clamp(14px, 0.45vw + 11px, 17px); line-height: 1.5; color: #9ba3b4; max-width: 660px;
         }
         #mp-boot-static .log {
-          background: #0e1219; border: 1px solid rgba(255,255,255,0.08);
-          border-radius: 8px; overflow: hidden;
+          background: rgba(10, 13, 21, 0.55); border: 1px solid rgba(255,255,255,0.08);
+          border-radius: 10px; overflow: hidden;
         }
         #mp-boot-static .lines { padding: 8px 14px; }
         #mp-boot-static .line {
@@ -193,10 +242,10 @@
           </svg>
         </div>
 
-        <h1>Real-time AI model status &amp; <em>fallback router</em></h1>
+        <h1>Your models. Your keys. <em>Real numbers.</em></h1>
         <p class="sub">
-          Live multi-provider latency, free-tier terms and gateway health — measured from your
-          machine, never estimated.
+          Measure real latency, throughput and cost across providers — then get a drop-in
+          fallback config when one fails.
         </p>
 
         <div class="log">

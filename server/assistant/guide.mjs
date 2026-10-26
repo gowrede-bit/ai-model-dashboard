@@ -20,7 +20,7 @@ export const GUIDE = {
   overview: {
     title: 'What this site is',
     summary: 'the catalogue, the live measurements, and where every figure comes from',
-    body: 'ModelPulse AI is a catalogue of AI models — 512 entries — with live measurements. For each model it lists price, context window, free tier, provider health, and, where this site has probed it, real latency and throughput. Every figure is labelled by where it came from: published by the provider, listed by a gateway, or measured here. The five tabs are Catalog, Fallbacks, Playground, Quota and Changelog.'
+    body: 'ModelPulse AI is a catalogue of AI models — 514 entries — with live measurements. For each model it lists price, context window, free tier, provider health, and, where this site has probed it, real latency and throughput. Every figure is labelled by where it came from: published by the provider, listed by a gateway, or measured here. The five tabs are Catalog, Fallbacks, Playground, Quota and Changelog.'
   },
   catalog: {
     title: 'The Catalog tab',
@@ -85,7 +85,7 @@ export const GUIDE = {
   links: {
     title: 'Sharing a view',
     summary: 'the URL carries the tab and the open model',
-    body: 'The address bar is shareable: the URL carries the tab you are on and the model you have open, as in ?tab=catalog&model=…, so copying it gives someone exactly the view you are looking at.',
+    body: 'The address bar is shareable: the URL carries the tab you are on and the model you have open, as in /app?tab=catalog&model=…, so copying it gives someone exactly the view you are looking at.',
     related: ['catalog']
   },
   assistant: {

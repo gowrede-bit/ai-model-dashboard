@@ -19,14 +19,17 @@ import {
   Scale,
   Info
 } from 'lucide-react';
+import { AlertSubscribeButton } from './AlertSubscribeButton';
 import type { AIModel, KeyRateLimit, ModelFamily, ProbeResult } from '../types/model';
 import { PROVIDERS } from '../data/providersData';
+import { providerPagePath } from '../data/directoryPages';
 import { probeModelEndpoint, getUserApiKeys, servingProviderId, servingProviderName, toUpstreamModelId } from '../services/apiProber';
 import { generateDropinConfig } from '../services/fallbackRouter';
 import type { ConfigFormat } from '../services/fallbackRouter';
 import { LiveSparkline } from './LiveSparkline';
 import { MinMaxBarChart } from './MinMaxBarChart';
 import { MetricValue } from './MetricValue';
+import { BenchmarkQuality } from './BenchmarkQuality';
 import { SourceLink } from './SourceLink';
 import {
   latencyOf,
@@ -49,6 +52,13 @@ import { bucketByMinute, bucketMsForSpan } from '../services/bucketByMinute';
 import { formatResetAt } from '../services/keyRateLimit';
 import { recommendedOffer } from '../services/modelIdentity';
 import { recommendationBasis, hasProviderChoice } from '../services/offerRanking';
+import {
+  daysSince,
+  isRecommendable,
+  isStale,
+  lifecycleLabel,
+  lifecycleOf
+} from '../services/modelLifecycle';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import type { MeasurementOutcome } from '../services/inferenceProbe';
 
@@ -148,11 +158,24 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   // row on close. Must run before the early return so hook order stays stable.
   const dialogRef = useFocusTrap<HTMLDivElement>(family !== null);
 
+  // The clock is read once per mount, through a lazy `useState` initialiser.
+  //
+  // `new Date()` during render is an impure read: it makes the component's output depend on
+  // *when* React happened to render it, so two renders a second apart disagree and React has
+  // no way to know why. The value is a countdown, so a reading that is a few seconds stale is
+  // the same reading. Declared before the early return, for the same reason as the trap above.
+  const [mountedAt] = useState(() => new Date());
+
   if (!family) return null;
 
   const offer = family.offers.find((candidate) => candidate.id === selectedOfferId) ?? recommendedOffer(family);
   const recommended = family.ranking.recommended;
   const isViewingRecommendation = recommended === null || recommended.id === offer.id;
+  const familyLifecycleValue = family.lifecycle;
+  const offerLifecycle = lifecycleOf(offer);
+  const retiredOffer = offerLifecycle === 'retired';
+  const hasCurrentProvider = family.offers.some(isRecommendable);
+  const successor = offer.successorLabel ?? offer.successorId ?? null;
 
   const provider = PROVIDERS.find((p) => p.id === servingProviderId(offer));
   const providerCount = family.offers.length;
@@ -162,15 +185,17 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   /**
    * How many catalogue listings share this provider's probed gateway series.
    *
-   * Keyed on `providerId` because that is what `applyProviderProbes` writes under — see
-   * `computeGatewaySeriesSize`. The telemetry sweep probes one endpoint per provider, so these
-   * listings' charts are identical by construction, not by accident and not because the data is
-   * invented. Saying the number out loud is the difference between a shared measurement and what
-   * looks like a bug.
+   * Keyed on the **serving gateway**, which is what `applyProviderProbes` writes under. A registry
+   * listing's `providerId` names the publisher, so keying on it would count an OpenRouter listing
+   * as sharing Anthropic's direct endpoint. The telemetry sweep probes one endpoint per gateway,
+   * so these listings' charts are identical by construction, not by accident and not because the
+   * data is invented. Saying the number out loud is the difference between a shared measurement
+   * and what looks like a bug.
    */
+  const offerGateway = servingProviderId(offer);
   const siblingsOnGateway = families
     .flatMap((entry) => entry.offers)
-    .filter((candidate) => candidate.providerId === offer.providerId).length;
+    .filter((candidate) => servingProviderId(candidate) === offerGateway).length;
 
   /**
    * The gateway series described by its distribution, not by its newest point.
@@ -239,8 +264,8 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   // without adding a fact. Crucially this is never defaulted to a full bar — a provider that
   // sends no headers has told us nothing, and "nothing" must not look like "unlimited".
   const rateLimit = latestSample?.rateLimit ?? null;
-  const rateLimitReset = rateLimit ? formatResetAt(rateLimit.resetAt, new Date()) : null;
-  const measureReset = measureRateLimit ? formatResetAt(measureRateLimit.resetAt, new Date()) : null;
+  const rateLimitReset = rateLimit ? formatResetAt(rateLimit.resetAt, mountedAt) : null;
+  const measureReset = measureRateLimit ? formatResetAt(measureRateLimit.resetAt, mountedAt) : null;
 
   /**
    * Whether a card is needed, and whether the model is genuinely free.
@@ -297,7 +322,10 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
     throughput: {
       label: 'Decode speed',
       unit: ' t/s',
-      emptyLabel: samples.length > 0 ? 'no decode window observed' : 'no measurements yet',
+      // A sample exists but its decode window was too narrow to time (a buffered stream). That is
+      // not "no measurements" — the TTFT tab has a reading from the same call — so it says which
+      // of the two it is.
+      emptyLabel: samples.length > 0 ? 'stream arrived buffered — too short to time' : 'no measurements yet',
       data: throughputSamples.map((s) => Math.round(s.tokensPerSec)),
       times: throughputTimes,
       bucketMs: throughputBucketMs,
@@ -310,7 +338,7 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
       readout: latestSample
         ? latestSample.tokensPerSec !== null
           ? `latest ${Math.round(latestSample.tokensPerSec)} t/s over ${latestSample.decodeWindowMs ?? 0}ms`
-          : 'no decode window observed'
+          : 'too short to time'
         : 'no real calls yet',
       caption:
         'Output tokens \u00f7 the decode window — last content token minus first content token — ' +
@@ -365,6 +393,7 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   const activeSpanMs = seriesSpanMs(activeSeries.times);
 
   const handleMeasure = async () => {
+    if (retiredOffer) return;
     const outcome = await onMeasureModel(offer);
     if (outcome.kind === 'measured') {
       setMeasureMessage(null);
@@ -380,12 +409,14 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   const codeSnippet = generateDropinConfig(offer, activeCodeTab);
 
   const handleCopy = () => {
+    if (retiredOffer) return;
     navigator.clipboard.writeText(codeSnippet);
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);
   };
 
   const handlePing = async () => {
+    if (retiredOffer) return;
     setIsProbing(true);
     try {
       const result = await probeModelEndpoint(offer);
@@ -410,6 +441,20 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
 
   const visibleProbeResult = probeResult?.offerId === offer.id ? probeResult.result : null;
 
+  /**
+   * Fallbacks that are still callable.
+   *
+   * The curated lists used to point at retired or enterprise-only models, which made the most
+   * prominent "move here" suggestion on a dead model another dead model. Lifecycle filtering is
+   * the last line of defence; `validateSeedData` also refuses to let such a reference into the
+   * catalogue in the first place.
+   */
+  const recommendedFallbacks = offer.recommendedFallbacks
+    .map((fallbackId) =>
+      families.flatMap((entry) => entry.offers).find((candidate) => candidate.id === fallbackId)
+    )
+    .filter((candidate): candidate is AIModel => candidate !== undefined && isRecommendable(candidate));
+
   return (
     <aside
       className="mp-drawer"
@@ -427,14 +472,43 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
               <Network size={11} />
               {providerCount} {providerCount === 1 ? 'provider' : 'providers'}
             </span>
-            <span className={`mp-pill mp-pill--${family.status === 'deprecated' ? 'deprecated' : family.status === 'rate_limited' ? 'rate-limited' : family.status === 'down' ? 'down' : family.status === 'degraded' ? 'degraded' : 'operational'}`}>
-              <span className={`mp-status-dot mp-status-dot--${family.status === 'deprecated' ? 'deprecated' : family.status === 'rate_limited' ? 'rate' : family.status === 'down' ? 'down' : family.status === 'degraded' ? 'degraded' : 'live'}`} aria-hidden="true" />
-              {family.status.replace('_', ' ')}
+            <span className={`mp-pill ${
+              familyLifecycleValue === 'retired' || familyLifecycleValue === 'deprecated'
+                ? 'mp-pill--deprecated'
+                : familyLifecycleValue === 'unverified'
+                  ? 'mp-pill--unverified'
+                  : family.status === 'deprecated'
+                    ? 'mp-pill--deprecated'
+                    : family.status === 'rate_limited'
+                      ? 'mp-pill--rate-limited'
+                      : family.status === 'down'
+                        ? 'mp-pill--down'
+                        : family.status === 'degraded'
+                          ? 'mp-pill--degraded'
+                          : 'mp-pill--operational'
+            }`}>
+              <span className={`mp-status-dot ${
+                familyLifecycleValue === 'retired' || familyLifecycleValue === 'deprecated' || family.status === 'deprecated'
+                  ? 'mp-status-dot--deprecated'
+                  : familyLifecycleValue === 'unverified'
+                    ? 'mp-status-dot--unknown'
+                    : family.status === 'rate_limited'
+                      ? 'mp-status-dot--rate'
+                      : family.status === 'down'
+                        ? 'mp-status-dot--down'
+                        : family.status === 'degraded'
+                          ? 'mp-status-dot--degraded'
+                          : 'mp-status-dot--live'
+              }`} aria-hidden="true" />
+              {familyLifecycleValue === 'active'
+                ? family.status.replace('_', ' ')
+                : lifecycleLabel(familyLifecycleValue)}
             </span>
             <span className="mp-pill mp-pill--free-100">
               <Sparkles size={11} />
               {offer.freeTierType}
             </span>
+            <AlertSubscribeButton modelId={offer.id} />
           </div>
           <h2 id="model-detail-title" className="mp-hero__title">
             {family.name}
@@ -484,6 +558,52 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
 
       {/* Drawer body */}
       <div className="mp-drawer__body">
+        {/* Lifecycle banner — separate from the outage banner on purpose. A retirement is a
+            catalogue fact, not a fault, and the reader should never see it described as one. */}
+        {(offerLifecycle === 'retired' || offerLifecycle === 'deprecated' || offerLifecycle === 'unverified') && (
+          <div className={`mp-callout ${offerLifecycle === 'retired' ? 'mp-callout--err' : 'mp-callout--warn'}`}>
+            <span className="mp-callout__icon"><ShieldAlert size={16} /></span>
+            <div>
+              <strong>
+                {offerLifecycle === 'retired'
+                  ? 'Retired by the publisher'
+                  : offerLifecycle === 'deprecated'
+                    ? 'Deprecated by the publisher'
+                    : 'Unverified catalogue entry'}
+              </strong>
+              <div style={{ marginTop: 6, fontFamily: 'var(--font-mono)', fontSize: 'var(--fs-xs)' }}>
+                {offer.statusMessage ?? offer.lifecycleNote}
+              </div>
+              {successor && (
+                <div style={{ marginTop: 6, fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)' }}>
+                  Replacement: <strong>{successor}</strong>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Freshness is a provenance fact, like a price source. Showing the date is the only way
+            a reader can tell a figure read last week from one copied two years ago. */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            marginBottom: 'var(--space-3)',
+            fontSize: 'var(--fs-xs)',
+            color: isStale(offer) ? 'var(--status-degraded)' : 'var(--text-tertiary)'
+          }}
+        >
+          <Info size={12} aria-hidden="true" />
+          <span>
+            {offer.lastVerified
+              ? `Catalogue facts last checked ${offer.lastVerified}` +
+                (isStale(offer) ? ` — ${daysSince(offer.lastVerified)} days ago` : '')
+              : 'This entry has not been checked against a current source.'}
+          </span>
+        </div>
+
         {/* Outage banner */}
         {family.status === 'down' && (
           <div className="mp-callout mp-callout--err">
@@ -504,6 +624,12 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
             The reason this drawer exists. Every provider offering the model, its published
             price, its measured gateway round trip, its limits and its status in one table,
             with the recommendation marked. */}
+
+        {/* Published benchmark scores: a figure with a citation, or an explicit absence.
+            Model-level rather than offer-level, so it reads from the reference offer the same
+            way the family's other specification fields do. */}
+        <BenchmarkQuality model={family.referenceOffer} />
+
         <section className="mp-section">
           <div className="mp-section__heading">
             <Network size={12} aria-hidden="true" />
@@ -522,16 +648,18 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                 {family.ranking.undecided ? <Info size={11} /> : hasChoice ? <Crown size={11} /> : <Network size={11} />}
               </span>
               <span className="mp-reco__label">
-                {family.ranking.undecided
-                  ? 'No provider could be ranked'
-                  : hasChoice
-                    ? 'Recommended provider'
-                    : 'Sole provider'}
+                {!hasCurrentProvider
+                  ? 'No current provider'
+                  : family.ranking.undecided
+                    ? 'No provider could be ranked'
+                    : hasChoice
+                      ? 'Recommended provider'
+                      : 'Sole provider'}
               </span>
             </div>
             <div className="mp-reco__body">
               <span className="mp-reco__provider">{servingProviderName(recommendedOffer(family))}</span>
-              {!family.ranking.undecided && (
+              {hasCurrentProvider && !family.ranking.undecided && (
                 <span className="mp-reco__price">
                   {priceLabel(recommendedOffer(family))}
                   <SourceLink source={recommendedOffer(family).pricing.source} label="price" />
@@ -555,8 +683,10 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                 {family.ranking.scores.map((score) => {
                   const candidate = score.model;
                   const isActive = candidate.id === offer.id;
+                  const candidateLifecycle = lifecycleOf(candidate);
                   const statusKind =
-                    candidate.status === 'operational' ? 'operational'
+                    candidateLifecycle === 'unverified' ? 'unverified'
+                    : candidate.status === 'operational' ? 'operational'
                     : candidate.status === 'rate_limited' ? 'rate-limited'
                     : candidate.status === 'degraded' ? 'degraded'
                     : candidate.status === 'deprecated' ? 'deprecated'
@@ -619,8 +749,22 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                           </span>
                           <SourceLink source={candidate.rateLimits.source} label="limits" />
                           <span className={`mp-pill mp-pill--sm mp-pill--${statusKind}`}>
-                            <span className={`mp-status-dot mp-status-dot--${candidate.status === 'deprecated' ? 'deprecated' : candidate.status === 'rate_limited' ? 'rate' : candidate.status === 'operational' ? 'live' : candidate.status === 'degraded' ? 'degraded' : 'down'}`} aria-hidden="true" />
-                            {candidate.status.replace('_', ' ')}
+                            <span className={`mp-status-dot mp-status-dot--${
+                              candidateLifecycle === 'retired' || candidateLifecycle === 'deprecated'
+                                ? 'deprecated'
+                                : candidateLifecycle === 'unverified'
+                                  ? 'unknown'
+                                  : candidate.status === 'rate_limited'
+                                    ? 'rate'
+                                    : candidate.status === 'operational'
+                                      ? 'live'
+                                      : candidate.status === 'degraded'
+                                        ? 'degraded'
+                                        : 'down'
+                            }`} aria-hidden="true" />
+                            {candidateLifecycle === 'active'
+                              ? candidate.status.replace('_', ' ')
+                              : lifecycleLabel(candidateLifecycle)}
                           </span>
                         </div>
 
@@ -897,10 +1041,12 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
           <button
             type="button"
             onClick={handleMeasure}
-            disabled={isMeasuring}
+            disabled={isMeasuring || retiredOffer}
             className="mp-btn mp-btn--primary"
             style={{ width: '100%' }}
-            title={`Run a real streaming inference call with your ${servingProviderLabel} key and record time-to-first-token and decode speed`}
+            title={retiredOffer
+              ? 'This model is retired — a real call would fail, so no measurement is offered'
+              : `Run a real streaming inference call with your ${servingProviderLabel} key and record time-to-first-token and decode speed`}
           >
             <Gauge size={14} />
             {isMeasuring ? 'Measuring…' : `Measure this model on ${servingProviderLabel}`}
@@ -995,9 +1141,10 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
             <button
               type="button"
               onClick={handlePing}
-              disabled={isProbing}
+              disabled={isProbing || retiredOffer}
               className="mp-btn mp-btn--sm"
               style={{ marginLeft: 'auto' }}
+              title={retiredOffer ? 'This model is retired — the old endpoint is no longer a supported route' : undefined}
             >
               {isProbing ? 'Sending…' : 'Send live ping'}
             </button>
@@ -1061,25 +1208,23 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
           <button
             type="button"
             onClick={handleCopy}
+            disabled={retiredOffer}
             className={`mp-btn mp-btn--sm ${copiedCode ? 'mp-btn--ghost' : ''}`}
             style={{ marginTop: 'var(--space-2)' }}
+            title={retiredOffer ? 'This model is retired — this configuration would produce a failing request' : undefined}
           >
             {copiedCode ? <><Check size={12} /> Copied</> : <><Copy size={12} /> Copy configuration</>}
           </button>
         </section>
 
         {/* Recommended fallbacks — other *models* to move to, not other providers of this one. */}
-        {offer.recommendedFallbacks.length > 0 && (
+        {recommendedFallbacks.length > 0 && (
           <section className="mp-section">
             <div className="mp-section__heading">
               <span>Recommended fallbacks</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-              {offer.recommendedFallbacks.map((fbId) => {
-                const fallback = families
-                  .flatMap((entry) => entry.offers)
-                  .find((candidate) => candidate.id === fbId);
-                if (!fallback) return null;
+              {recommendedFallbacks.map((fallback) => {
                 return (
                   <button
                     key={fallback.id}
@@ -1131,6 +1276,10 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
               </span>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+              <a href={providerPagePath(provider.id)} className="mp-btn mp-btn--sm">
+                Provider profile
+                <ArrowRight size={11} />
+              </a>
               {provider.statusPageUrl && (
                 <a href={provider.statusPageUrl} target="_blank" rel="noreferrer" className="mp-btn mp-btn--sm">
                   Status <ExternalLink size={11} />

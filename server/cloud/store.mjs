@@ -208,7 +208,184 @@ export function createSchema(db) {
       updated_at TEXT NOT NULL,
       PRIMARY KEY (owner_id, key)
     );
+
+    CREATE TABLE IF NOT EXISTS alert_subscriptions (
+      id         TEXT PRIMARY KEY,
+      user_id    TEXT NOT NULL,
+      model_id   TEXT,               -- NULL = subscribe to all models (global)
+      alert_type TEXT NOT NULL DEFAULT 'all',
+      created_at TEXT NOT NULL,
+      UNIQUE(user_id, model_id, alert_type)
+    );
+    CREATE INDEX IF NOT EXISTS idx_alerts_user ON alert_subscriptions (user_id);
+    CREATE INDEX IF NOT EXISTS idx_alerts_model ON alert_subscriptions (model_id);
+
+    CREATE TABLE IF NOT EXISTS alert_digests (
+      id              TEXT PRIMARY KEY,
+      sent_at         TEXT NOT NULL,
+      recipient_count INTEGER NOT NULL DEFAULT 0,
+      entry_count     INTEGER NOT NULL DEFAULT 0
+    );
+
+    -- ── SaaS subscriptions ──────────────────────────────────────────────
+    -- Plan definitions: free and paid tiers with their entitlements.
+    CREATE TABLE IF NOT EXISTS subscription_plans (
+      id                TEXT PRIMARY KEY,           -- 'free' | 'pro'
+      name              TEXT NOT NULL,
+      description       TEXT NOT NULL,
+      price_monthly_inr INTEGER NOT NULL DEFAULT 0,
+      price_yearly_inr  INTEGER NOT NULL DEFAULT 0,
+      currency          TEXT NOT NULL DEFAULT 'INR',
+      features          TEXT NOT NULL,              -- JSON array of feature flags
+      history_days      INTEGER NOT NULL DEFAULT 30,
+      data_api_access   INTEGER NOT NULL DEFAULT 0,
+      export_access     INTEGER NOT NULL DEFAULT 0,
+      pro_alerts        INTEGER NOT NULL DEFAULT 0,
+      created_at        TEXT NOT NULL
+    );
+
+    -- A user's current subscription. One row per user; plan changes update in place.
+    CREATE TABLE IF NOT EXISTS user_subscriptions (
+      id                 TEXT PRIMARY KEY,
+      user_id            TEXT NOT NULL UNIQUE,
+      plan_id            TEXT NOT NULL DEFAULT 'free',
+      status             TEXT NOT NULL DEFAULT 'active', -- active | past_due | canceled | unpaid
+      stripe_customer_id TEXT,
+      stripe_subscription_id TEXT UNIQUE,
+      current_period_start TEXT NOT NULL,
+      current_period_end   TEXT NOT NULL,
+      cancel_at_period_end INTEGER NOT NULL DEFAULT 0,
+      created_at         TEXT NOT NULL,
+      updated_at         TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id),
+      FOREIGN KEY (plan_id) REFERENCES subscription_plans(id)
+    );
+
+    -- API keys for programmatic data access. One user can have many keys.
+    CREATE TABLE IF NOT EXISTS api_keys (
+      id          TEXT PRIMARY KEY,
+      user_id     TEXT NOT NULL,
+      name        TEXT NOT NULL,                  -- caller-chosen label
+      key_prefix  TEXT NOT NULL,                  -- first 8 chars, for display only
+      key_hash    TEXT NOT NULL UNIQUE,           -- sha256 of the full key
+      last_used_at TEXT,
+      expires_at   TEXT,                          -- nullable = never
+      created_at   TEXT NOT NULL,
+      revoked_at    TEXT,                          -- nullable = active
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id);
+    CREATE INDEX IF NOT EXISTS idx_api_keys_hash ON api_keys(key_hash);
+    CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON user_subscriptions(user_id);
   `);
+
+  // Seed the default plans if they are not already present. A deployment that has never
+  // run this gets free and pro; a redeployment does not overwrite existing plans or
+  // touch user subscriptions.
+  const existingPlans = db.prepare('SELECT id FROM subscription_plans').all();
+  if (existingPlans.length === 0) {
+    const now = new Date().toISOString();
+    const plans = [
+      {
+        id: 'free',
+        name: 'Free',
+        description: 'Read the catalogue, the status page and the price index. Email alerts for models you follow.',
+        price_monthly_inr: 0,
+        price_yearly_inr: 0,
+        currency: 'INR',
+        features: JSON.stringify(['email_alerts', 'status_page', 'price_index']),
+        history_days: 30,
+        data_api_access: 0,
+        export_access: 0,
+        pro_alerts: 0,
+        created_at: now
+      },
+      {
+        id: 'pro',
+        name: 'Pro',
+        description: 'Everything in Free, plus the data API, CSV/JSON exports, unlimited watched models, and up to a year of history as it accrues.',
+        price_monthly_inr: 299,
+        price_yearly_inr: 2990,
+        currency: 'INR',
+        features: JSON.stringify(['email_alerts', 'status_page', 'price_index', 'data_api', 'data_export', 'pro_alerts', 'history_365']),
+        history_days: 365,
+        data_api_access: 1,
+        export_access: 1,
+        pro_alerts: 1,
+        created_at: now
+      }
+    ];
+    for (const plan of plans) {
+      db.prepare(
+        `INSERT INTO subscription_plans
+           (id, name, description, price_monthly_inr, price_yearly_inr, currency, features,
+            history_days, data_api_access, export_access, pro_alerts, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ).run(
+        plan.id, plan.name, plan.description, plan.price_monthly_inr, plan.price_yearly_inr,
+        plan.currency, plan.features, plan.history_days, plan.data_api_access, plan.export_access,
+        plan.pro_alerts, plan.created_at
+      );
+    }
+
+    // Every existing user starts on the free plan. New users get it automatically on signup.
+    const users = db.prepare('SELECT id FROM users').all();
+    for (const user of users) {
+      const already = db.prepare('SELECT id FROM user_subscriptions WHERE user_id = ?').get(user.id);
+      if (!already) {
+        const subId = newId();
+        const nowMs = Date.now();
+        db.prepare(
+          `INSERT INTO user_subscriptions
+             (id, user_id, plan_id, status, current_period_start, current_period_end, created_at, updated_at)
+           VALUES (?, ?, 'free', 'active', ?, ?, ?, ?)`
+        ).run(subId, user.id, new Date(nowMs).toISOString(), new Date(nowMs + 365 * 24 * 60 * 60 * 1000).toISOString(), new Date(nowMs).toISOString(), new Date(nowMs).toISOString());
+      }
+    }
+  }
+
+  // Repricing the Pro plan.
+  //
+  // The seed above only runs on an empty table, so a deployment that already had the old figure
+  // would keep it — and the billing page reads the price from this table, which is exactly why it
+  // is in the table. ₹799/₹7,990 → ₹299/₹2,990 on 2026-10-25.
+  //
+  // The WHERE clause matches the *old* values, not the id alone: this must reprice what was
+  // seeded, and never overwrite a price somebody set deliberately later.
+  db.prepare(
+    `UPDATE subscription_plans
+        SET price_monthly_inr = 299, price_yearly_inr = 2990
+      WHERE id = 'pro' AND price_monthly_inr = 799 AND price_yearly_inr = 7990`
+  ).run();
+
+  // The Pro description promised "priority email alerts", which nothing implemented — there is one
+  // digest and it goes to everyone. What Pro actually lifts is the watchlist cap, so the sentence
+  // says that instead. Matched on the old text, so an edited description is left alone.
+  db.prepare(
+    `UPDATE subscription_plans
+        SET description = 'Everything in Free, plus the data API, CSV/JSON exports, unlimited watched models, and up to a year of history as it accrues.'
+      WHERE id = 'pro'
+        AND description = 'Everything in Free, plus programmatic data access, CSV/JSON exports, one year of status history, and priority email alerts.'`
+  ).run();
+
+  // The status half of a digest.
+  //
+  // A catalogue change is an event with a timestamp, so `sent_at` is enough to say what has
+  // already gone out. A provider outage is an event with a **day** — the status history is
+  // one row per provider per day — so the digest needs to remember which day it last
+  // reported, or it would send the same outage every morning.
+  const digestColumns = db
+    .prepare('PRAGMA table_info(alert_digests)')
+    .all()
+    .map((c) => c.name);
+  for (const [column, definition] of [
+    ['status_day', 'TEXT'],
+    ['outage_count', 'INTEGER NOT NULL DEFAULT 0']
+  ]) {
+    if (!digestColumns.includes(column)) {
+      db.exec(`ALTER TABLE alert_digests ADD COLUMN ${column} ${definition}`);
+    }
+  }
 }
 
 /** A row's public shape. `password_hash` never leaves the store. */
@@ -275,6 +452,16 @@ export class AuthStore {
         'INSERT INTO users (id, email, password_hash, display_name, created_at, last_login_at) VALUES (?, ?, ?, ?, ?, ?)'
       )
       .run(id, normalized, scryptHash(password), displayName, now, now);
+
+    // Every new account starts on the free plan.
+    const subId = newId();
+    this.db
+      .prepare(
+        `INSERT INTO user_subscriptions
+           (id, user_id, plan_id, status, current_period_start, current_period_end, created_at, updated_at)
+         VALUES (?, ?, 'free', 'active', ?, ?, ?, ?)`
+      )
+      .run(subId, id, now, new Date(Date.parse(now) + 365 * 24 * 60 * 60 * 1000).toISOString(), now, now);
 
     return this.findUserById(id);
   }
@@ -610,6 +797,388 @@ export class AuthStore {
 
   deleteState(userId) {
     return this.db.prepare('DELETE FROM user_kv WHERE owner_id = ?').run(userId).changes;
+  }
+
+  // ── account export and deletion ───────────────────────────────────────────
+
+  /**
+   * Everything the site holds about an account, as one object.
+   *
+   * ## What is left out, and why
+   *
+   * Three things are deliberately absent, and each omission is a decision rather than an
+   * oversight:
+   *
+   * - **The password hash.** It is a credential, not information about the account. Handing
+   *   it back would make the export a way to log in.
+   * - **The session token hashes.** They *are* the session. An export that included them
+   *   would let whoever received the file sign in as the account owner.
+   * - **The one-time codes.** They are transient, they expire in minutes, and they are
+   *   authentication artefacts rather than account data. What is left is a note saying so.
+   *
+   * Everything else is included: the profile, the session history as metadata, the alert
+   * subscriptions, and the synced readings.
+   */
+  exportAccount(userId) {
+    // `toUser` maps the row's snake_case columns onto the shape the API uses. Reading the
+    // raw row here would export `display_name` under a `displayName` key that is silently
+    // absent, and `created_at` as `createdAt: undefined` — an export that looks empty in
+    // the places that matter.
+    const user = toUser(this.findUserById(userId));
+    if (!user) return null;
+
+    const sessions = this.db
+      .prepare(
+        `SELECT created_at, expires_at, last_seen_at, user_agent
+         FROM sessions WHERE user_id = ? ORDER BY created_at ASC`
+      )
+      .all(userId);
+
+    const alerts = this.getAlertSubscriptions(userId);
+
+    return {
+      exportedAt: this.iso(),
+      format: 'modelpulse-account-export/1',
+      account: {
+        id: user.id,
+        email: user.email,
+        displayName: user.displayName ?? null,
+        createdAt: user.createdAt,
+        lastLoginAt: user.lastLoginAt ?? null,
+        hasPassword: user.hasPassword
+      },
+      sessions: sessions.map((row) => ({
+        createdAt: row.created_at,
+        expiresAt: row.expires_at,
+        lastSeenAt: row.last_seen_at,
+        userAgent: row.user_agent ?? null
+      })),
+      alertSubscriptions: alerts.map((row) => ({
+        modelId: row.model_id ?? null,
+        alertType: row.alert_type,
+        createdAt: row.created_at
+      })),
+      syncedReadings: this.getAllState(userId),
+      notIncluded: [
+        'The password hash — it is a credential, not account data.',
+        'Session tokens — they are the session, so including them would let the recipient sign in.',
+        'One-time sign-in codes — they expire in minutes and are authentication artefacts rather than account data.'
+      ]
+    };
+  }
+
+  /**
+   * Erase an account and everything that belongs to it.
+   *
+   * ## Why it is one transaction
+   *
+   * The rows live in seven tables. A delete that removed the user first and then failed
+   * halfway would leave the account's sessions, readings and alert subscriptions behind with
+   * no owner to delete them. A transaction makes it all-or-nothing: either the account is
+   * gone, or it is untouched.
+   *
+   * ## Why the one-time codes and signup tickets go too
+   *
+   * They are keyed by email, not by user id, so a user who signed in and also requested a
+   * reset would leave a code behind. A delete that left it would mean the address is still
+   * half-present in the database after the account was erased.
+   */
+  deleteAccount(userId, { email = null } = {}) {
+    const user = this.findUserById(userId);
+    if (!user) return { deleted: false, reason: 'no such account' };
+    const address = email ?? user.email;
+
+    this.db.exec('BEGIN');
+    try {
+      this.db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId);
+      this.db.prepare('DELETE FROM user_kv WHERE owner_id = ?').run(userId);
+      this.db.prepare('DELETE FROM alert_subscriptions WHERE user_id = ?').run(userId);
+      this.db.prepare('DELETE FROM user_subscriptions WHERE user_id = ?').run(userId);
+      this.db.prepare('DELETE FROM api_keys WHERE user_id = ?').run(userId);
+      this.db.prepare('DELETE FROM otp_codes WHERE email = ?').run(address);
+      this.db.prepare('DELETE FROM signup_tickets WHERE email = ?').run(address);
+      this.db.prepare('DELETE FROM users WHERE id = ?').run(userId);
+      this.db.exec('COMMIT');
+      return { deleted: true, email: address };
+    } catch (err) {
+      this.db.exec('ROLLBACK');
+      throw err;
+    }
+  }
+
+  // ── alert subscriptions ───────────────────────────────────────────────────
+
+  subscribeAlert(userId, { modelId, alertType = 'all' }) {
+    const id = newId();
+    this.db
+      .prepare(
+        `INSERT INTO alert_subscriptions (id, user_id, model_id, alert_type, created_at)
+         VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT (user_id, model_id, alert_type) DO NOTHING`
+      )
+      .run(id, userId, modelId ?? null, alertType, this.iso());
+    return { ok: true };
+  }
+
+  unsubscribeAlert(userId, { modelId, alertType = 'all' }) {
+    this.db
+      .prepare(
+        `DELETE FROM alert_subscriptions WHERE user_id = ? AND model_id IS ? AND alert_type = ?`
+      )
+      .run(userId, modelId ?? null, alertType);
+    return { ok: true };
+  }
+
+  getAlertSubscriptions(userId) {
+    return this.db
+      .prepare('SELECT model_id, alert_type, created_at FROM alert_subscriptions WHERE user_id = ?')
+      .all(userId);
+  }
+
+  getSubscribersForModel(modelId) {
+    return this.db
+      .prepare(
+        `SELECT user_id FROM alert_subscriptions
+         WHERE model_id = ? OR model_id IS NULL`
+      )
+      .all(modelId)
+      .map((r) => r.user_id);
+  }
+
+  recordDigest({ recipientCount = 0, entryCount = 0, statusDay = null, outageCount = 0 }) {
+    const id = newId();
+    this.db
+      .prepare(
+        `INSERT INTO alert_digests (id, sent_at, recipient_count, entry_count, status_day, outage_count)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      )
+      .run(id, this.iso(), recipientCount, entryCount, statusDay, outageCount);
+    return { id };
+  }
+
+  lastDigestSentAt() {
+    const row = this.db.prepare('SELECT sent_at FROM alert_digests ORDER BY sent_at DESC LIMIT 1').get();
+    return row ? row.sent_at : null;
+  }
+
+  /**
+   * The last day of provider status this digest reported.
+   *
+   * Null when no status has been reported yet, which means every recorded day is new.
+   */
+  lastStatusDigestDay() {
+    const row = this.db
+      .prepare('SELECT MAX(status_day) AS day FROM alert_digests WHERE status_day IS NOT NULL')
+      .get();
+    return row?.day ?? null;
+  }
+
+  // ── SaaS subscriptions ──────────────────────────────────────────────────
+
+  /** All subscription plans, free and paid, with their entitlements. */
+  getSubscriptionPlans() {
+    return this.db
+      .prepare(
+        `SELECT id, name, description, price_monthly_inr, price_yearly_inr, currency,
+                features, history_days, data_api_access, export_access, pro_alerts, created_at
+         FROM subscription_plans
+         ORDER BY price_monthly_inr ASC`
+      )
+      .all();
+  }
+
+  /**
+   * The calling user's current subscription, joined with its plan.
+   * Returns null when there is no subscription row (should not happen after seeding).
+   */
+  getUserSubscription(userId) {
+    return this.db
+      .prepare(
+        `SELECT us.id, us.user_id, us.plan_id, us.status, us.stripe_customer_id,
+                us.stripe_subscription_id, us.current_period_start, us.current_period_end,
+                us.cancel_at_period_end, us.created_at, us.updated_at,
+                sp.name AS plan_name, sp.description AS plan_description,
+                sp.price_monthly_inr, sp.price_yearly_inr, sp.currency, sp.features,
+                sp.history_days, sp.data_api_access, sp.export_access, sp.pro_alerts
+         FROM user_subscriptions us
+         JOIN subscription_plans sp ON us.plan_id = sp.id
+         WHERE us.user_id = ?`
+      )
+      .get(userId);
+  }
+
+  /**
+   * Create or update a user's subscription. Called by Stripe webhooks and by the
+   * checkout flow. `periodStart` and `periodEnd` are ISO strings.
+   */
+  setUserSubscription({
+    userId,
+    planId = 'free',
+    status = 'active',
+    stripeCustomerId = null,
+    stripeSubscriptionId = null,
+    periodStart,
+    periodEnd,
+    cancelAtPeriodEnd = 0
+  }) {
+    const existing = this.db
+      .prepare('SELECT id FROM user_subscriptions WHERE user_id = ?')
+      .get(userId);
+    const now = this.iso();
+
+    if (existing) {
+      this.db
+        .prepare(
+          `UPDATE user_subscriptions
+             SET plan_id = ?, status = ?, stripe_customer_id = COALESCE(?, stripe_customer_id),
+                 stripe_subscription_id = COALESCE(?, stripe_subscription_id),
+                 current_period_start = ?, current_period_end = ?,
+                 cancel_at_period_end = ?, updated_at = ?
+           WHERE user_id = ?`
+        )
+        .run(
+          planId, status, stripeCustomerId, stripeSubscriptionId,
+          periodStart, periodEnd, cancelAtPeriodEnd, now, userId
+        );
+    } else {
+      const id = newId();
+      this.db
+        .prepare(
+          `INSERT INTO user_subscriptions
+             (id, user_id, plan_id, status, stripe_customer_id, stripe_subscription_id,
+              current_period_start, current_period_end, cancel_at_period_end, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .run(
+          id, userId, planId, status, stripeCustomerId, stripeSubscriptionId,
+          periodStart, periodEnd, cancelAtPeriodEnd, now, now
+        );
+    }
+    return this.getUserSubscription(userId);
+  }
+
+  /** Cancel a subscription at the end of the current period. */
+  cancelSubscriptionAtPeriodEnd(userId) {
+    this.db
+      .prepare(`UPDATE user_subscriptions SET cancel_at_period_end = 1, updated_at = ? WHERE user_id = ?`)
+      .run(this.iso(), userId);
+    return this.getUserSubscription(userId);
+  }
+
+  // ── API keys ────────────────────────────────────────────────────────────
+
+  /**
+   * Create a new API key for a user. Returns the plaintext key exactly once — it is never
+   * stored again, so the caller must copy it now.
+   */
+  createApiKey({ userId, name, expiresAt = null }) {
+    const id = newId();
+    const fullKey = `mp_${randomBytes(24).toString('base64url')}`;
+    const keyPrefix = fullKey.slice(0, 8);
+    const keyHash = hashToken(fullKey);
+    const now = this.iso();
+
+    this.db
+      .prepare(
+        `INSERT INTO api_keys
+           (id, user_id, name, key_prefix, key_hash, expires_at, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(id, userId, name, keyPrefix, keyHash, expiresAt, now);
+
+    return {
+      id,
+      key: fullKey,        // shown once, never stored again
+      keyPrefix,
+      name,
+      createdAt: now,
+      expiresAt
+    };
+  }
+
+  /** List a user's API keys, without the secret hashes. Revoked keys are hidden. */
+  listApiKeys(userId) {
+    return this.db
+      .prepare(
+        `SELECT id, name, key_prefix AS keyPrefix, last_used_at, expires_at, created_at, revoked_at
+         FROM api_keys
+         WHERE user_id = ? AND revoked_at IS NULL
+         ORDER BY created_at DESC`
+      )
+      .all(userId);
+  }
+
+  /** Revoke (soft-delete) an API key. */
+  revokeApiKey({ userId, keyId }) {
+    const result = this.db
+      .prepare(`UPDATE api_keys SET revoked_at = ? WHERE id = ? AND user_id = ?`)
+      .run(this.iso(), keyId, userId);
+    return result.changes > 0;
+  }
+
+  /**
+   * Resolve an API key hash to its user. Returns null when the key is missing, revoked,
+   * or expired. Touches `last_used_at` on success.
+   */
+  resolveApiKey(keyHash) {
+    const row = this.db
+      .prepare(
+        `SELECT ak.id, ak.user_id, ak.revoked_at, ak.expires_at, u.id AS resolved_user_id
+         FROM api_keys ak
+         JOIN users u ON ak.user_id = u.id
+         WHERE ak.key_hash = ?`
+      )
+      .get(keyHash);
+
+    if (!row) return null;
+    if (row.revoked_at !== null) return null;
+    if (row.expires_at !== null && Date.parse(row.expires_at) <= this.now()) return null;
+
+    this.db
+      .prepare(`UPDATE api_keys SET last_used_at = ? WHERE id = ?`)
+      .run(this.iso(), row.id);
+
+    return { userId: row.user_id, user: this.findUserById(row.user_id) };
+  }
+
+  // ── feature gating ──────────────────────────────────────────────────────
+
+  /**
+   * The plan a user is on, or the free plan when nothing is found.
+   */
+  getUserPlan(userId) {
+    const sub = this.getUserSubscription(userId);
+    if (!sub) {
+      const free = this.db
+        .prepare("SELECT * FROM subscription_plans WHERE id = 'free'")
+        .get();
+      return { ...free, subscription: null };
+    }
+    return { ...sub, subscription: sub };
+  }
+
+  /** Can this user call the data API endpoints? */
+  canAccessDataApi(userId) {
+    const plan = this.getUserPlan(userId);
+    return Boolean(plan.data_api_access);
+  }
+
+  /** Can this user request CSV/JSON exports? */
+  canExportData(userId) {
+    const plan = this.getUserPlan(userId);
+    return Boolean(plan.export_access);
+  }
+
+  /** How many days of status history this user may see. */
+  getHistoryDays(userId) {
+    const plan = this.getUserPlan(userId);
+    return plan.history_days ?? 30;
+  }
+
+  /** Can this user receive priority (pro) alerts? */
+  canUseProAlerts(userId) {
+    const plan = this.getUserPlan(userId);
+    return Boolean(plan.pro_alerts);
   }
 }
 

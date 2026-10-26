@@ -77,10 +77,13 @@ export function useFocusTrap<T extends HTMLElement>(isActive: boolean) {
     // dialog with no controls is still announced and still holds focus.
     const initial = focusable()[0];
     if (initial) {
-      initial.focus();
+      // `preventScroll` matters for dialogs mounted after a long catalogue: without it the
+      // browser scrolls the document to the dialog's DOM position before the fixed backdrop
+      // paints, so opening a modal from the first screen jumps the page thousands of pixels.
+      initial.focus({ preventScroll: true });
     } else {
       container.setAttribute('tabindex', '-1');
-      container.focus();
+      container.focus({ preventScroll: true });
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {

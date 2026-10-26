@@ -1,103 +1,8 @@
-@import './styles/tokens.css';
-@import './styles/animations.css';
+@import './base.css';
+
 
 /* Webfonts are declared as a <link> in index.html, not here. A CSS @import would serialise the
    font request behind this stylesheet; tokens.css maps the families to --font-sans / --font-mono. */
-
-/* ─── Reset ───────────────────────────────────────────────────────────── */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html {
-  color-scheme: dark;
-  font-family: var(--font-sans);
-  font-size: var(--fs-base);
-  line-height: var(--lh-base);
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  /* Every number in this UI is read as data — a price, a latency, a token count — and they sit
-     in columns: four metric rows per card, seven columns per grid row, five per offers row. With
-     proportional digits a `1` is narrower than a `4`, so the decimal points wander down the
-     column and two cards side by side cannot be compared by eye. Tabular figures fix the advance
-     width, which is the single change that makes a dense dashboard read as a measurement
-     instrument rather than a styled list. Applied globally rather than per-component because
-     "which numbers align" is not a per-component question. */
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1, 'cv05' 1;
-}
-
-body {
-  /* `dvh`, not `vh`: on a phone `100vh` is the height with the browser's toolbars
-     *retracted*, so the page is taller than the visible area and the last row of content
-     sits under the toolbar until the user scrolls it away. `dvh` tracks the toolbar, so
-     the page is exactly as tall as what is actually on screen. The `vh` line stays first
-     as the fallback for browsers without dynamic viewport units. */
-  min-height: 100vh;
-  min-height: 100dvh;
-  /* No background here on purpose. The canvas colour lives on <html>, which lets the two
-     ambient layers below sit between it and the content: a negative z-index on a child of
-     <body> still paints above <html>'s background, but below every in-flow descendant.
-     Giving <body> its own background would paint over both layers and hide them. */
-  overflow-x: hidden;
-}
-
-/* ─── Ambient background ─────────────────────────────────────────────────
-   A hairline grid plus three soft glows, fixed behind everything. Both layers are
-   z-index -1 so they paint under every panel, and pointer-events: none so they never
-   intercept a click. Every data surface — cards, grid rows, rail, header, drawer — keeps
-   its own opaque background, so this only shows in the canvas between them. It adds
-   depth without touching text contrast, which matters in a dense data view. */
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-body::before {
-  /* Crosshatch, fading out below the fold — a long scroll should not read as lined paper. */
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse 120% 75% at 50% 0%, #000 15%, transparent 70%);
-  mask-image: radial-gradient(ellipse 120% 75% at 50% 0%, #000 15%, transparent 70%);
-}
-
-body::after {
-  /* Depth only. The alphas were raised when the cards were translucent glass and needed
-     something with colour behind them to refract; the panels are flat and opaque now, so the
-     glows are back to being a faint horizon in the gutters between panels. Kept at all because
-     a pure #0B0F19 field behind a dense table reads as dead space, and this gives the page a
-     top-to-bottom light direction without ever sitting behind text. */
-  background-image:
-    radial-gradient(ellipse 620px 520px at 50% -8%,  rgba(30, 64, 175, 0.20), transparent 70%),
-    radial-gradient(ellipse 480px 480px at 100% 28%, rgba(124, 58, 237, 0.12), transparent 70%),
-    radial-gradient(ellipse 520px 520px at 0% 62%,   rgba(14, 116, 144, 0.10), transparent 70%);
-}
-
-code, pre, kbd, samp {
-  font-family: var(--font-mono);
-  font-size: var(--fs-mono);
-}
-
-button {
-  font-family: inherit;
-  font-size: inherit;
-}
-
-input, select, textarea {
-  font-family: inherit;
-  font-size: inherit;
-}
 
 /* ─── Scrollbars (terminal-style, unobtrusive) ───────────────────────── */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -109,47 +14,6 @@ input, select, textarea {
 }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.16); }
 ::-webkit-scrollbar-corner { background: transparent; }
-
-/* ─── Focus ring (consistent across the app) ─────────────────────────── */
-:focus { outline: none; }
-:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
-/* ─── Accessibility ──────────────────────────────────────────────────── */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  z-index: 10000;
-  padding: var(--space-3) var(--space-4);
-  background: var(--accent-blue);
-  color: var(--text-inverse);
-  font-weight: 600;
-  border-radius: 0 0 var(--radius-md) 0;
-  text-decoration: none;
-}
-.skip-link:focus { left: 0; }
-
-/* ─── Selection ───────────────────────────────────────────────────────── */
-::selection {
-  background: var(--accent-blue-soft);
-  color: var(--text-primary);
-}
 
 /* ─── App shell (3-column on desktop) ────────────────────────────────── */
 .mp-shell {
@@ -228,14 +92,17 @@ input, select, textarea {
   height: var(--header-height);
   padding: 0 var(--gutter);
   min-width: 0;
-  /* Translucent + blur on desktop — the bar is sticky and content scrolls under it. The
-     phone rules below drop both, because the tab bar becomes a `position: fixed` child of
-     this header and a filter makes an element the containing block for its fixed
-     descendants, which would pin that bar to the header's own bottom edge. */
-  background: rgba(13, 14, 17, 0.85);
-  -webkit-backdrop-filter: saturate(140%) blur(10px);
-  backdrop-filter: saturate(140%) blur(10px);
+  /* Translucent + blur on desktop — the bar is sticky and content scrolls under it, so this
+     is the one place in the app where the glass is genuinely sampling moving content and the
+     blur is doing real work. The phone rules below drop both, because the tab bar becomes a
+     `position: fixed` child of this header and a filter makes an element the containing block
+     for its fixed descendants, which would pin that bar to the header's own bottom edge. */
+  background-color: rgba(7, 9, 14, 0.78);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
   border-bottom: 1px solid var(--border-default);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
@@ -285,8 +152,19 @@ input, select, textarea {
   justify-content: center;
   flex-shrink: 0;
   border-radius: 24%;
-  background: rgba(59, 130, 246, 0.14);
-  border: 1px solid rgba(59, 130, 246, 0.32);
+  /* The liquid-glass return of the tinted tile: the accent as a *material* rather than a fill —
+     a blue→violet wash from the top edge (the sheen every other glass surface has), one
+     specular line, and a soft coloured glow. The tile is 30px, so the gradient is a light
+     direction, not a decoration — which is the distinction the flat version was protecting. */
+  background-color: rgba(59, 130, 246, 0.14);
+  background-image: linear-gradient(180deg,
+    rgba(147, 197, 253, 0.20) 0%,
+    rgba(59, 130, 246, 0.05) 55%,
+    rgba(124, 58, 237, 0.12) 100%);
+  border: 1px solid rgba(96, 165, 250, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 1px 5px rgba(37, 99, 235, 0.22);
   color: var(--accent-blue);
 }
 
@@ -296,14 +174,28 @@ input, select, textarea {
   height: 30px;
 }
 
-.mp-header__brand-name { color: var(--text-primary); }
+.mp-header__brand-name {
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: baseline;
+}
 .mp-header__brand-name strong {
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  font-size: var(--fs-md);
+  background: linear-gradient(135deg, #FFFFFF 40%, #A5C8FF 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 .mp-header__brand-name span {
-  color: var(--text-tertiary);
-  margin-left: 2px;
+  color: #5C97FF;
+  font-weight: 600;
+  font-size: var(--fs-xs);
+  margin-left: 3px;
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
 }
 
 .mp-header__divider {
@@ -313,51 +205,56 @@ input, select, textarea {
   flex-shrink: 0;
 }
 
-/* Tabs in header — segment control.
-   `min-width: 0` is what lets this shrink. It is an `inline-flex` child of a flex row and it
-   used to have no shrink rule at all, so at 1280px the tab bar held its full 707px, the search
-   box collapsed to 58px instead, and the document grew 95px wider than the viewport — a
-   horizontal scrollbar on a standard laptop. */
+/* Tabs in header — floating pill segment control. */
 .mp-segments {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 2px;
-  background: var(--bg-surface);
+  gap: 3px;
+  padding: 3px 4px;
+  background-color: rgba(13, 17, 28, 0.75);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-pill);
   min-width: 0;
   flex-shrink: 1;
 }
-/* A fixed height rather than `min-height: 28px`. The item is the only thing in the bar whose
-   height came from padding + line-height + a floor, which is how the segment control ended up
-   at 36px while every control beside it was 26–29px. 24px inside a 2px-padded, 1px-bordered
-   container is exactly the bar's 30px control height. */
+
 .mp-segments__item {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px;
   min-width: 0;
-  height: 24px;
-  padding: 0 var(--space-3);
+  height: 28px;
+  padding: 0 10px;
   font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-secondary);
   background: transparent;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   cursor: pointer;
-  transition: color var(--motion-fast), background var(--motion-fast);
+  transition: all 180ms ease;
   white-space: nowrap;
 }
 .mp-segments__item:hover {
-  color: var(--text-primary);
-  background: var(--bg-hover);
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.06);
 }
 .mp-segments__item[aria-current="page"] {
-  background: var(--accent-blue-soft);
-  color: var(--accent-blue-hover);
-  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.18);
+  /* The active segment wears the deep accent gradient and a glow — the one
+     place in the chrome where the signature wash appears, so the current
+     tab is findable at a glance without a status colour. */
+  background: var(--accent-gradient-deep);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow:
+    0 2px 10px rgba(59, 130, 246, 0.35),
+    inset 0 0 0 1px rgba(139, 92, 246, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-pill);
 }
 /* The label is the part that gives when the bar runs out of room; the icon and the badge never
    do. Truncation is CSS-only, so the button's accessible name is still the full label. */
@@ -392,24 +289,20 @@ input, select, textarea {
 }
 
 /* Search bar in header.
-   `flex: 1 1 260px` with a 420px ceiling, not the fixed `0 1 280px` it used to be. The search
-   was the only flexible-width thing on the bar and it was told never to grow, while `.mp-actions`
-   was pinned right with `margin-left: auto` — so every pixel of slack the bar had piled up
-   *between* the search box and the buttons. Measured: 94px of dead space at 1024, 279px at 1200,
-   213px at 1440. Growing the search into that slack removes the void, and the 420px ceiling stops
-   it becoming a 900px field on an ultrawide.
-
-   The `margin-left: auto` lives here now rather than on `.mp-actions`, so the bar's one gap sits
-   between the *sections* and the *tools* instead of inside the tool cluster. That is the
-   conventional toolbar reading — navigation on the left, search and actions grouped right — and
-   it is the difference between a gap that looks deliberate and one that looks like a mistake. */
+   It **takes all the slack in the bar** — no ceiling, no `margin-left: auto`. Both of those
+   were tried and both leave a void: the ceiling parked the field at 420px and the auto margin
+   pushed it right, so every pixel of spare width piled up as a hole between the sections and
+   the field (measured 121px at 1280, 359px at 1920). A bar with a hole in it looks like two
+   toolbars that were never joined. Growing the field removes the hole at every width, and the
+   field is the one element on the bar that is better when it is wider.
+   Below 960px the field is hidden behind the tools' search button (see `.mp-header--searching`),
+   so none of this applies on a phone. */
 .mp-search {
   display: flex;
   align-items: center;
   flex: 1 1 260px;
   min-width: 148px;
-  max-width: 420px;
-  margin-left: auto;
+  margin-left: var(--space-2);
 }
 /* The positioning context for the icon and the clear button. It is a separate box from
    `.mp-search` so that Cancel — a sibling — cannot sit under the absolutely positioned
@@ -423,25 +316,34 @@ input, select, textarea {
 }
 .mp-search__icon {
   position: absolute;
-  left: 10px;
+  left: 13px;
   color: var(--text-tertiary);
   pointer-events: none;
   transition: color var(--motion-fast);
 }
 .mp-search__input {
   width: 100%;
-  height: 30px;
-  padding: 0 var(--space-6) 0 32px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  /* The row's height token, so the field is the same height as the keys beside it instead of
+     sitting 10px shorter and making the bar look assembled from three different toolbars. */
+  height: var(--key, 40px);
+  /* The same field at every width: a pill, 16px text, the glyph inset 36px. It was a 13px
+     rounded rect on desktop and a 16px pill below 960 — two different search bars for one
+     control. The pill is the one that matches the floating tab bar's radius language. */
+  padding: 0 var(--space-6) 0 36px;
+  background-color: var(--bg-surface);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass-sm), inset 0 1px 0 var(--glass-highlight);
+  border-radius: var(--radius-pill);
   color: var(--text-primary);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-md);
   transition: border-color var(--motion-fast), background var(--motion-fast);
 }
 .mp-search__input::placeholder { color: var(--text-tertiary); }
 .mp-search__input:hover { border-color: var(--border-strong); }
-.mp-search__input:focus { border-color: var(--accent-blue); background: var(--bg-surface-2); }
+.mp-search__input:focus { border-color: var(--accent-blue); background-color: var(--bg-surface-2); }
 .mp-search__input:focus + .mp-search__clear ~ .mp-search__icon,
 .mp-search:focus-within .mp-search__icon { color: var(--accent-blue); }
 .mp-search__clear {
@@ -468,6 +370,86 @@ input, select, textarea {
   align-items: center;
   gap: var(--space-2);
 }
+
+/* ─── The action cluster: separate square keys ───────────────────────────────
+   Every control in the cluster is its own bordered rounded square — icon-only, a near-white
+   glyph on a raised surface, one hairline of its own. Not a grouped pill: the reference is a
+   row of keys, and four objects with their own edges read as an instrument panel, where one
+   long outline around five glyphs reads as a phone app. The border is what gives each control
+   weight; the near-white glyph is what makes it legible at a glance.
+
+   Size lives in `--key` on the header itself, so the phone ladder shrinks the whole row —
+   keys and the LIVE chip together — by changing one number instead of restating six
+   properties per breakpoint. */
+.mp-header {
+  --key: 40px;
+  --key-gap: var(--space-2);
+}
+.mp-header .mp-actions { gap: var(--key-gap); }
+
+/* The selection pill is a phone-bar affordance — the desktop segments mark the active tab with
+   their own fill and must not grow a sliding bubble. */
+.mp-segments__indicator { display: none; }
+
+/* ─── Tab switch: the cross-fade ─────────────────────────────────────────────
+   Apple's tab change is a fade with a few pixels of travel, not an instant swap. The panel is
+   keyed on the tab id (see App), so a switch mounts a fresh node and this plays on mount. */
+@keyframes mp-tab-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.mp-tab-panel { animation: mp-tab-in 260ms cubic-bezier(0.32, 0.72, 0, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-tab-panel { animation: none; }
+  .mp-header .mp-segments__indicator,
+  .mp-header .mp-segments__item svg { transition: none; }
+  /* The aurora holds still: the glass keeps its material, only the light stops moving. */
+  body::after { animation: none; }
+}
+/* The status chip sits on the same baseline as the keys, so the row has one height. */
+.mp-header .mp-live { height: var(--key); }
+.mp-header .mp-actions .mp-btn--sm,
+.mp-header .mp-actions .mp-account__trigger {
+  width: var(--key);
+  min-width: var(--key);
+  height: var(--key);
+  min-height: var(--key);
+  padding: 0;
+  justify-content: center;
+  gap: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background-color: var(--bg-surface);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
+  box-shadow: var(--shadow-glass-sm), inset 0 1px 0 var(--glass-highlight);
+  color: var(--text-primary);
+  transition: background var(--motion-fast), border-color var(--motion-fast);
+}
+.mp-header .mp-actions .mp-btn--sm:hover,
+.mp-header .mp-actions .mp-account__trigger:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.mp-header .mp-actions .mp-btn--sm:active,
+.mp-header .mp-actions .mp-account__trigger:active { background-color: var(--bg-surface-3); }
+.mp-header .mp-actions .mp-btn--sm:focus-visible,
+.mp-header .mp-actions .mp-account__trigger:focus-visible { outline-offset: 2px; }
+/* The glyph scales with the key rather than staying 20px: at the phone's 34px key a 20px
+   glyph fills 59% of the box and reads chunky, where the reference (24px in 56px) sits at
+   43%. Half the key keeps one ratio from the desktop bar down to a 280px screen. */
+.mp-header .mp-actions .mp-btn--sm svg,
+.mp-header .mp-actions .mp-account__trigger svg {
+  width: calc(var(--key) * 0.5);
+  height: calc(var(--key) * 0.5);
+}
+/* Icon-only at every width: the square is 40px and a label cannot live in it. The name is
+   still on the button as `aria-label`/`title`, which is where a tooltip reads it from. */
+.mp-header .mp-actions .mp-btn--sm > span:not(.sr-only) { display: none; }
+.mp-header .mp-actions .mp-account__name { display: none; }
 
 /* The UTC clock. `tabular-nums` and `nowrap` because it was the one element on the bar that
    wrapped to two lines when space ran short — "13:53:59" on one line and "UTC" on the next.
@@ -511,38 +493,115 @@ input, select, textarea {
   .mp-header .mp-btn > span { display: none; }
 }
 
-/* Live status pill — the bar's 30px control height, so it lines up with the buttons beside it. */
+/* At 1440px and up the eight labels stay whole. They need ~73px more than the default item
+   metrics leave once the live chip and the actions are in the row, so reclaim it from the
+   cheapest places: the header's gaps, the tabs' own horizontal padding, and the search field's
+   growth. This is deliberately scoped to the desktop bar; below this the labels are already
+   replaced by glyphs and the phone bar has its own metrics. */
+@media (min-width: 1440px) {
+  .mp-header { gap: var(--space-2); }
+  .mp-header .mp-segments__item { padding: 0 8px; gap: 4px; }
+  /* Stop the search from growing into the pixels the tab labels need. It remains a real
+     desktop field; the slack above 1440 belongs to navigation, not to empty input width. */
+  .mp-search { flex: 0 1 220px; max-width: 220px; }
+  /* …and when the row is still tight, the field yields *before* the labels do: its floor is
+     120px — enough for "Search models…" plus the glyph — so the squeeze lands on empty input
+     width rather than on navigation. Measured at 1440px: the labels needed ~45px more than the
+     bar was getting, all of which came from here. */
+  .mp-search { min-width: 120px; }
+  /* The bar keeps its labels above 1440 — it shrinks only below that width, where the labels
+     are replaced by glyphs anyway (see the 1439px rule). Without this the bar and the field
+     shrank in proportion and every label ellipsised by 4–7px. */
+  .mp-header .mp-segments { flex-shrink: 0; }
+}
+
+/* The readings pill ("12 readings") restates the deck's REAL CALLS tile. When the bar is
+   tight it is the first thing to go — the same rule the UTC clock follows below 1500px, and
+   for the same reason: a count that is also on the main stage does not belong in the row
+   that navigation lives in. It returns at 1600px, where there is room for all of it. */
+@media (max-width: 1599px) {
+  .mp-header .mp-pill { display: none; }
+}
+
+/* Seven tabs cannot fit with labels below ~1440px.
+
+   The bar keeps `min-width: 0` so it can shrink, which means past this point every label is
+   ellipsised to a single character — measured at 1280px: seven 38px buttons with a 1px label
+   each. A sliver of text is worse than no text, so the labels go and the glyphs stay. The
+   accessible name is unaffected: `aria-label` carries the full section name on every item and
+   `title` shows it on hover, so nothing becomes unreachable, only unlabelled on screen.
+
+   The threshold is measured, not chosen: with the tightened metrics above, seven labels need
+   ~648px of bar, and the header gives the bar that at 1440px. Below it the label slivers would
+   be unreadable, so the bar switches to glyphs instead. */
+@media (max-width: 1439px) {
+  .mp-header .mp-segments__label { display: none; }
+  .mp-header .mp-segments__item { padding: 0 9px; }
+}
+
+/* Live status pill — glowing status indicator. */
 .mp-live {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   height: 30px;
   padding: 0 12px;
-  background: var(--status-operational-bg);
-  border: 1px solid var(--status-operational-border);
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.12);
   border-radius: var(--radius-pill);
-  color: var(--status-operational);
+  color: #34D399;
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   font-family: var(--font-mono);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   cursor: pointer;
-  transition: background var(--motion-fast);
+  transition: all 180ms ease;
+  white-space: nowrap;
 }
-.mp-live:hover { background: rgba(16, 185, 129, 0.16); }
+.mp-live:hover {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.45);
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.22);
+}
 .mp-live--paused {
   background: var(--status-neutral-bg);
   border-color: var(--status-neutral-border);
+  box-shadow: none;
   color: var(--text-tertiary);
 }
-.mp-live--paused:hover { background: rgba(107, 115, 133, 0.16); }
+.mp-live--paused:hover {
+  background: rgba(107, 115, 133, 0.20);
+}
+.mp-live__short { display: none; }
+@media (max-width: 1400px) {
+  .mp-live__full { display: none; }
+  .mp-live__short { display: inline; }
+}
+
+.mp-btn--ask {
+  background: rgba(59, 130, 246, 0.14) !important;
+  border-color: rgba(59, 130, 246, 0.35) !important;
+  color: #7FB2FF !important;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.14);
+  font-weight: 600;
+}
+.mp-btn--ask:hover {
+  background: rgba(59, 130, 246, 0.26) !important;
+  border-color: rgba(59, 130, 246, 0.55) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.28);
+}
 
 /* ─── Side rail (filters) ─────────────────────────────────────────────── */
 .mp-rail {
-  /* Transparent, matching the shell: an opaque rail would cut a hard vertical seam where
-     the left-hand glow meets it. The filter text sits on the same canvas either way. */
-  background: transparent;
-  border-right: 1px solid var(--border-default);
+  /* A glass pane, not a wall: one third-alpha tint over the left-hand glow with the sheen
+     every surface has. Opaque would cut a hard vertical seam where the glow meets the
+     column; fully transparent left the column defined only by its edge rule. The tint
+     threads both — the rail reads as part of the same light the rest of the page sits in. */
+  background-color: rgba(13, 17, 27, 0.38);
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 40%);
+  border-right: 1px solid var(--glass-border);
   padding: var(--space-5) 0;
   overflow-y: auto;
   position: sticky;
@@ -598,8 +657,13 @@ input, select, textarea {
   color: var(--text-primary);
 }
 .mp-filter[aria-pressed="true"] {
-  background: var(--accent-blue-soft);
+  /* Selected filters read as *lit from within*: a gradient wash fading right,
+     a 2px accent bar on the left edge, and the label at full brightness. The
+     bar is the position cue (it survives any background), the wash is the
+     hover-adjacent affordance. */
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.20) 0%, rgba(59, 130, 246, 0.05) 100%);
   color: var(--accent-blue-hover);
+  box-shadow: inset 2px 0 0 var(--accent-blue);
 }
 .mp-filter__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mp-filter__count {
@@ -664,7 +728,11 @@ input, select, textarea {
 .mp-status-dot--pulse::after {
   content: "";
   position: absolute;
-  inset: -2px;
+  /* inset 0 and scale 1.7, not inset -2px / scale 2.2: the ring used to grow ~9px past its
+     own 8px box, and that transformed overflow counted against the document's scrollWidth —
+     at a 280px viewport it added 8px of phantom horizontal overflow on top of the real
+     layout. The effect reads the same at 1.7 and the halo stops 1.5px short of the dot. */
+  inset: 0;
   border-radius: 50%;
   border: 1px solid currentColor;
   opacity: 0.7;
@@ -673,7 +741,7 @@ input, select, textarea {
 }
 @keyframes mp-pulse {
   0%   { transform: scale(0.6); opacity: 0.7; }
-  100% { transform: scale(2.2); opacity: 0;   }
+  100% { transform: scale(1.7); opacity: 0;   }
 }
 
 /* ─── Pills (badges, tags) ────────────────────────────────────────────── */
@@ -723,114 +791,37 @@ input, select, textarea {
   border-color: var(--status-deprecated-border);
   color: var(--status-deprecated);
 }
+/* Unverified is an epistemic state, not a fault and not a retirement. Neutral grey with a dashed
+   edge deliberately reads as "we have not checked this", not "the provider says it is fine". */
+.mp-pill--unverified,
+.mp-pill--unknown {
+  background: var(--status-neutral-bg);
+  border-color: var(--status-neutral-border);
+  color: var(--text-secondary);
+}
+.mp-pill--unverified {
+  border-style: dashed;
+}
+
+/* A sample is not a status and not a fault. The dashed edge and the fixed label make it read as
+   a clearly quarantined preview, which is the one thing an illustrative number must communicate
+   before its value is read. */
+.mp-pill--sample {
+  background: var(--accent-blue-soft);
+  border-color: var(--accent-blue-border);
+  border-style: dashed;
+  color: var(--text-link);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 
 /* Free tier variants */
 .mp-pill--free-100    { background: var(--badge-100free-bg);   border-color: var(--badge-100free-border);   color: var(--badge-100free-text); }
 .mp-pill--free-quota  { background: var(--badge-quota-bg);      border-color: var(--badge-quota-border);     color: var(--badge-quota-text); }
 .mp-pill--free-credits{ background: var(--badge-credits-bg);    border-color: var(--badge-credits-border);   color: var(--badge-credits-text); }
 .mp-pill--freemium    { background: var(--badge-freemium-bg);   border-color: var(--badge-freemium-border);  color: var(--badge-freemium-text); }
-
-/* ─── Buttons ─────────────────────────────────────────────────────────── */
-.mp-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px var(--space-3);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  color: var(--text-primary);
-  cursor: pointer;
-  text-decoration: none;
-  transition: background var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast), transform var(--motion-fast);
-  white-space: nowrap;
-  min-height: 30px;
-}
-.mp-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
-.mp-btn:active:not(:disabled) { transform: translateY(0.5px); }
-.mp-btn:disabled, .mp-btn[aria-disabled="true"] {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.mp-btn--primary {
-  background: var(--accent-blue);
-  border-color: var(--accent-blue);
-  color: white;
-  font-weight: 600;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.10) inset;
-}
-.mp-btn--primary:hover { background: var(--accent-blue-hover); border-color: var(--accent-blue-hover); }
-.mp-btn--primary:active:not(:disabled) { background: var(--accent-blue-press); border-color: var(--accent-blue-press); }
-
-.mp-btn--ghost {
-  background: transparent;
-  border-color: transparent;
-  color: var(--text-secondary);
-}
-.mp-btn--ghost:hover { background: var(--bg-hover); color: var(--text-primary); border-color: transparent; }
-
-.mp-btn--danger {
-  background: var(--status-down-bg);
-  border-color: var(--status-down-border);
-  color: var(--status-down);
-}
-.mp-btn--danger:hover { background: var(--status-down); color: white; border-color: var(--status-down); }
-
-.mp-btn--icon {
-  padding: 0;
-  width: 30px;
-  height: 30px;
-}
-
-.mp-btn--sm { padding: 3px 9px; font-size: var(--fs-xs); min-height: 26px; }
-
-/* The catalogue's "Filters" opener — a phone affordance. The catalogue's static filter rail
-   is a 248px sidebar and is `display: none` below 960px, so without this button a phone
-   has no way to reach any filter. It is hidden everywhere else by rule (the responsive
-   block re-shows it below 960px), so the control can never appear where its rail is. */
-.mp-toolbar__filters { display: none; }
-
-/* The phone's search opener and the way back out of it. Both are phone-only; on desktop
-   the field is permanently on screen, so neither control has a job. */
-.mp-actions__search,
-.mp-search__cancel { display: none; }
-
-/* The way out of the phone's filter sheet. Hidden everywhere else, including the static
-   desktop rail, so it can never appear where the rail is simply always open — the styling
-   that shows it below 960px lives with the rest of the phone rules. */
-.mp-rail__close { display: none; }
-
-/* Compact footer actions — used by .mp-model-card__footer. The four buttons need
-   to fit in one row even when the card is the narrowest allowed (~317px at 1280px
-   viewport, three columns). flex:1 spreads the available width, padding drops to
-   3px 8px and the gap shrinks to 6px so the row packs tight. */
-.mp-model-card__footer {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--border-divider);
-  flex-wrap: nowrap;
-}
-.mp-model-card__action {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 4px 8px;
-  gap: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mp-model-card__action.mp-btn--primary {
-  /* Primary keeps a little extra breathing room — flex grows the same way, but the
-     background colour visually carries it. */
-  flex-grow: 1.2;
-}
-.mp-btn--lg { padding: 10px 18px; font-size: var(--fs-md); }
 
 /* ─── Tile grids ──────────────────────────────────────────────────────────
    Auto-fitting columns, expressed as classes rather than inline styles.
@@ -858,7 +849,7 @@ input, select, textarea {
 
 /* ─── Card ────────────────────────────────────────────────────────────── */
 .mp-card {
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: var(--space-4);
@@ -866,48 +857,64 @@ input, select, textarea {
 }
 .mp-card--hover:hover {
   border-color: var(--border-strong);
-  background: var(--bg-surface-2);
+  /* Color, not the shorthand: the sheen is painted by background-image (see the glass finish
+     at the end of this file), and a `background` shorthand here would reset it on hover. */
+  background-color: var(--bg-surface-2);
 }
 .mp-card--hover:active {
   border-color: var(--accent-blue-border);
 }
 
-/* ─── Model card — flat instrument panel ─────────────────────────────────
+/* ─── Model card — glass instrument panel ───────────────────────────────
    Scoped to .mp-model-card, NOT .mp-card. The plain .mp-card class is shared by the
    playground, detail modal, fallback generator, incident banner and quota calculator —
    restyling it would drag this treatment into every one of them.
 
-   This replaces a translucent "glass" treatment (diagonal sheen + backdrop blur + a
-   blue→violet→mint gradient ring painted via a mask composite). It was well built and it was
-   the wrong instrument: on a page whose job is comparing measured numbers, a gradient outline
-   around each of 455 panels competes with the data, and a blurred surface makes small
-   monospace text sit on a slightly shifting background. Flat surface, one crisp 1px edge, and
-   the provider colour carried by the left bar alone — which is the only colour here that means
-   something. Elevation is now border contrast plus the surface step, per the tokens file.
+   History, because this card has been both things: it first had a translucent "glass"
+   treatment (diagonal sheen + backdrop blur + a blue→violet→mint gradient ring painted via a
+   mask composite), which was removed as the wrong instrument — a gradient outline around
+   each of 455 panels competes with the data, and a blurred surface makes small monospace
+   text sit on a shifting background. Then the whole app went flat. As of 2026-10-20 the
+   material is liquid glass again, and the failure modes of that first attempt are exactly
+   what the new tokens are built to avoid: the tint is 0.70 alpha (high enough that figures
+   sit on a stable dark ground), the gradient lives *behind every panel* rather than as a
+   ring *around each one*, and density is untouched. The provider colour is carried by the
+   left bar alone — still the only colour here that means something.
 
    The 3px left border is left alone: it carries provider colour, or crimson on an outage. */
 .mp-model-card {
   position: relative;
-  background: var(--surface-panel);
+  background-color: var(--surface-panel-card);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-  gap: var(--space-2);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  gap: var(--space-3);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
 }
 
-/* One step lighter on hover — no colour shift, no border glow. The pointer is already over
-   the card; the row does not need to announce itself. */
+/* One step lighter on hover — the pointer is already over the card, so the
+   hover is a *lift*, not an announcement: 2px up, a real blue bloom instead
+   of the old 8% whisper, and the top rim catches the light. The data inside
+   does not change colour; only the panel around it responds. Color only,
+   never the shorthand: the sheen is a background-image (glass finish, end of
+   file) and a shorthand would reset it. */
 .mp-card--hover.mp-model-card:hover,
 .mp-card--hover.mp-model-card:active {
-  background: var(--surface-panel-hi);
-  border-color: var(--border-strong);
+  background-color: var(--surface-panel-card-hi);
+  border-color: var(--accent-blue-border);
+  border-top-color: var(--glass-rim);
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(59, 130, 246, 0.12),
+    0 8px 32px -8px rgba(59, 130, 246, 0.35);
 }
 
 /* Card sizing — the catalogue grid sets the column tracks, and a card on its own has a sweet
-   spot: wide enough that the metric grid and the four-button footer both fit on one line, not
-   so wide that a single sparkline is stretched across empty space. 400px holds two metric
-   columns comfortably; the cap is 440px so a card can fill the widest track the column ladder
-   ever produces (~430px) instead of leaving a strip of empty canvas beside it. */
+   spot: wide enough that the metric grid and the four-button footer both fit on one line. 400px
+   holds two metric columns comfortably; the cap is 440px so a card can fill the widest track the
+   column ladder ever produces (~430px) instead of leaving a strip of empty canvas beside it. */
 .mp-model-card {
   min-width: 0;
   max-width: 440px;
@@ -957,7 +964,6 @@ input, select, textarea {
 
 /* Inset readout strips stay flat and recessed — one step *below* the card surface, so a nested
    panel reads as cut into the card rather than floated on top of it. */
-.mp-model-card__status,
 .mp-model-card__tile {
   background: var(--surface-inset);
   border: 1px solid var(--border-subtle);
@@ -1029,19 +1035,10 @@ input, select, textarea {
   color: var(--warn);
 }
 
-/* ─── Readout strip (status + gateway chart) ─────────────────────────────
-   Holds the status dot, status pill, the measured gateway reading, the shared-series chip and
-   the chart. Previously the shared-series disclosure had a full row of its own under the chart
-   — ~20px per card, repeated on every card, to say "×42" — so it is now a chip on the header
-   row and the sentence lives in its tooltip. */
-.mp-model-card__status {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2);
-  border-radius: var(--radius-sm);
-  position: relative;
-}
+/* ─── Provider status header ─────────────────────────────────────────────
+   The status dot and pill describe the provider's gateway. The round-trip reading itself is
+   provider-level telemetry and now lives in the deck's gateway strip, the filtered provider
+   header and the model drawer rather than being repeated on every card. */
 .mp-model-card__status-head {
   display: flex;
   align-items: center;
@@ -1064,24 +1061,6 @@ input, select, textarea {
   text-transform: capitalize;
   flex-shrink: 0;
 }
-.mp-model-card__status-mono {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 3px;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  /* The measured reading must never be the thing that gets clipped: at a 1280px
-     viewport the three-column card leaves ~90px here while "Gateway RTT" plus a
-     4-digit ms value needs ~108px at 11px. Dropping to 10.5px closes the gap
-     without dropping the label, which two test files pin as a substring. */
-  flex-shrink: 0;
-}
 .mp-model-card__status-label {
   color: var(--text-tertiary);
   font-weight: 500;
@@ -1089,17 +1068,6 @@ input, select, textarea {
   letter-spacing: 0.01em;
   text-transform: lowercase;
   flex-shrink: 0;
-}
-.mp-model-card__status-http {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  padding: 1px 5px;
-  background: rgba(16, 185, 129, 0.10);
-  color: var(--status-operational);
-  border: 1px solid rgba(16, 185, 129, 0.30);
-  border-radius: var(--radius-xs);
 }
 .mp-model-card__status-link {
   margin-left: auto;
@@ -1114,48 +1082,6 @@ input, select, textarea {
   transition: color var(--motion-fast);
 }
 .mp-model-card__status-link:hover { color: var(--accent-blue-hover); }
-
-.mp-model-card__status-spark {
-  /* Chart on the left, shared-series chip on the right. The chart flexes, the chip keeps its
-     width — so a long `×578` cannot squash the line. */
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.mp-model-card__status-spark > :first-child {
-  flex: 1;
-  min-width: 0;
-}
-.mp-model-card__status-spark svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
-}
-
-/* Shared-series chip.
-   The gateway probe targets one endpoint per provider, so every listing under that provider
-   shares one chart. That is a real and necessary disclosure, but it is the same fact on every
-   card, so it is a compact `×N` chip with the sentence in the tooltip rather than a line of
-   prose repeated 455 times. */
-.mp-model-card__status-shared {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  flex-shrink: 0;
-  padding: 1px 5px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-xs);
-  font-family: var(--font-mono);
-  font-size: var(--fs-mono-xs);
-  font-weight: 600;
-  color: var(--text-tertiary);
-  cursor: help;
-  letter-spacing: 0;
-  line-height: 1.5;
-}
 
 /* ─── Metric (label + value, mono) ────────────────────────────────────── */
 .mp-metric {
@@ -1184,8 +1110,8 @@ input, select, textarea {
 
 /* ─── Data grid (main stage) ──────────────────────────────────────────── */
 .mp-grid {
-  background: var(--surface-panel);
-  border: 1px solid var(--border-default);
+  background-color: var(--surface-panel);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   /* No `overflow: hidden`. It was there to clip the first and last rows to the rounded corners,
      but it also creates a scroll container, and a `position: sticky` descendant sticks to its
@@ -1205,7 +1131,13 @@ input, select, textarea {
      alignment a column rather than a coincidence. */
   column-gap: var(--space-3);
   padding: 7px var(--space-3);
-  background: var(--bg-canvas-alt);
+  /* Frosted, because this bar actually earns it: it is sticky and rows scroll up underneath it,
+     so the blur is dissolving real moving content, not decoration. The sheen and the specular
+     line come from the glass finish rule at the end of the file. */
+  background-color: var(--bg-canvas-alt);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
   border-bottom: 1px solid var(--border-default);
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   font-size: var(--fs-mono-xs);
@@ -1345,19 +1277,6 @@ input, select, textarea {
    distinction the metric selectors make everywhere else. */
 .mp-grid__limits--none { color: var(--text-muted); }
 
-/* Sparkline cell */
-.mp-grid__sparkline {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.mp-grid__sparkline-svg {
-  width: 100px;
-  height: 22px;
-  display: block;
-  overflow: visible;
-}
-
 /* ─── Empty / loading / error states ──────────────────────────────────── */
 .mp-state {
   display: flex;
@@ -1474,8 +1393,8 @@ input, select, textarea {
 /* ─── Drawer (right-side detail) ──────────────────────────────────────── */
 .mp-drawer {
   grid-area: drawer;
-  background: var(--bg-surface-2);
-  border-left: 1px solid var(--border-default);
+  background-color: var(--bg-surface-2);
+  border-left: 1px solid var(--glass-border);
   height: calc(100vh - var(--header-height));
   position: sticky;
   top: var(--header-height);
@@ -1492,7 +1411,12 @@ input, select, textarea {
 .mp-drawer__header {
   position: sticky;
   top: 0;
-  background: var(--bg-surface-2);
+  /* Frosted because the drawer's own sections scroll up under this bar — the blur is
+     dissolving the offers table and the spec tiles, not decor. */
+  background-color: var(--bg-surface-2);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   padding: var(--space-5) var(--space-5) var(--space-4);
   border-bottom: 1px solid var(--border-default);
   display: flex;
@@ -1769,8 +1693,10 @@ input, select, textarea {
 /* Code block */
 .mp-code {
   position: relative;
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-default);
+  /* A pane cut deeper into the glass: the recessed inset tone, translucent so the drawer's
+     own glass reads through it, with the terminal glow kept on top. */
+  background-color: var(--surface-inset);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
@@ -1925,6 +1851,19 @@ input, select, textarea {
   color: var(--text-link);
   text-decoration: underline;
 }
+/* The legal row: the eight trust pages, separated by middots, so the footer reads as a
+   policy strip rather than a wall of links. Full width is fine — the meta rows above it
+   stay on their own line because `.mp-footer` wraps between flex items. */
+.mp-footer__legal {
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+.mp-footer__legal .mp-footer__link:not(:last-child)::after {
+  content: "·";
+  margin-left: var(--space-3);
+  color: var(--text-tertiary);
+}
 
 /* ─── Trust banner (API key modal) ────────────────────────────────────────
    Emerald, with a lock, at the top of the modal — the one thing a reader should not have to go
@@ -2015,12 +1954,45 @@ input, select, textarea {
   content: "";
   position: absolute;
   inset: 0;
-  background-image:
-    radial-gradient(ellipse 700px 520px at 46% -10%, rgba(30, 64, 175, 0.26), transparent 70%),
-    radial-gradient(ellipse 520px 480px at 100% 32%, rgba(124, 58, 237, 0.14), transparent 70%),
-    radial-gradient(ellipse 520px 460px at 0% 72%,   rgba(14, 116, 144, 0.12), transparent 70%);
+  /* The same aurora token the app canvas paints — the frame must dissolve into the app's
+     own light, not a near-miss of it. */
+  background-image: var(--aurora);
   pointer-events: none;
 }
+/* The loading state for a deferred panel.
+   It reserves the panel's space so the page does not jump when the panel arrives, and it
+   says what is happening rather than spinning silently — a spinner would look like the panel
+   was measuring something, when the wait is a download. */
+.mp-panel-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 220px;
+  padding: var(--space-6) var(--space-4);
+  border: 1px solid var(--border-divider);
+  border-radius: var(--radius-md);
+  background: var(--surface-inset);
+  color: var(--text-tertiary);
+  font-size: var(--fs-sm);
+}
+.mp-panel-fallback__spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--border-default);
+  border-top-color: var(--accent-blue);
+  animation: mp-panel-spin 0.8s linear infinite;
+}
+@keyframes mp-panel-spin {
+  to { transform: rotate(360deg); }
+}
+/* The animation is the one thing here that has to stop for a reader who asked for less
+   motion — a spinning ring is exactly the kind of repeated movement that setting exists for. */
+@media (prefers-reduced-motion: reduce) {
+  .mp-panel-fallback__spinner { animation: none; }
+}
+
 .mp-boot__frame {
   position: relative;
   width: 100%;
@@ -2311,6 +2283,8 @@ input, select, textarea {
   position: fixed;
   inset: 0;
   background: var(--bg-overlay);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2322,8 +2296,10 @@ input, select, textarea {
 .mp-modal {
   background: var(--bg-surface-2);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
   width: 100%;
   max-width: 760px;
   max-height: 90vh;
@@ -2342,6 +2318,166 @@ input, select, textarea {
 .mp-modal__title { font-size: var(--fs-lg); font-weight: 600; }
 .mp-modal__body { padding: var(--space-5); overflow-y: auto; flex: 1; }
 .mp-modal__footer { padding: var(--space-3) var(--space-5); border-top: 1px solid var(--border-default); }
+
+/* ─── Sample measurement ──────────────────────────────────────────────── */
+.mp-sample { max-width: 720px; }
+.mp-sample__title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.mp-sample__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+/* The modal body is a fixed-height scroll container. Flex children default to shrinking, and the
+   metric grid has `overflow: hidden` for its hairline borders — at 390px it collapsed to a 2px
+   strip and the six metrics were clipped out of the dialog entirely. The body scrolls; its
+   children must keep their measured height. */
+.mp-sample__body > * {
+  flex-shrink: 0;
+}
+.mp-sample__intro {
+  margin: 0;
+  max-width: 66ch;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.mp-sample__model {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.mp-sample__model-name {
+  display: block;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.mp-sample__provider {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+.mp-sample__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  background: var(--border-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.mp-sample__metric {
+  padding: var(--space-3);
+  background: var(--surface-inset);
+}
+.mp-sample__metric dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+.mp-sample__metric dd {
+  margin: 3px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.mp-sample__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.mp-sample__block {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.mp-sample__block-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.mp-sample__chain {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mp-sample__chain li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.mp-sample__chain-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 1px solid var(--accent-blue-border);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-link);
+}
+.mp-sample__block-note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-tertiary);
+}
+.mp-sample__record {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.mp-sample__fine {
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+.mp-sample__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .mp-sample__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mp-sample__split { grid-template-columns: minmax(0, 1fr); }
+  .mp-sample__model { align-items: flex-start; flex-direction: column; }
+  .mp-sample__footer { justify-content: stretch; }
+  .mp-sample__footer .mp-btn { flex: 1; }
+}
 
 @keyframes mp-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mp-scale-up { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
@@ -2498,7 +2634,7 @@ input, select, textarea {
   display: block;
   width: 100%;
   padding: 7px var(--space-3);
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   color: var(--text-primary);
@@ -2509,7 +2645,7 @@ input, select, textarea {
 .mp-select:focus,
 .mp-textarea:focus {
   border-color: var(--accent-blue);
-  background: var(--bg-surface-2);
+  background-color: var(--bg-surface-2);
 }
 
 .mp-textarea {
@@ -2775,10 +2911,13 @@ input, select, textarea {
        element the containing block for its fixed descendants, which would pin the bar to
        the header's own bottom edge instead of the viewport's. A blur-less translucent bar
        also lets scrolled content ghost through it, which reads as a rendering fault;
-       opaque over this dark canvas is what the blur was approximating. */
+       opaque over this dark canvas is what the blur was approximating. The sheen and the
+       specular shadow from the desktop rule go with it — `background` resets the image,
+       and the shadow is stated off so the bar does not float a shadow nothing casts. */
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: var(--bg-canvas);
+    box-shadow: none;
   }
   .mp-header__divider { display: none; }
 
@@ -2803,10 +2942,15 @@ input, select, textarea {
   .mp-segments::-webkit-scrollbar { display: none; }
   .mp-segments__item { flex: 0 0 auto; }
 
-  /* ─── The phone tab bar — an App Store-style floating pill ──────────────────
-     A bar that floats above the content rather than sitting on the screen edge: icon over
-     label, every tab an equal share, the active one filled with a pill of the accent tint,
-     the whole thing lifted with a shadow and inset from the left/right edges. */
+  /* ─── The phone tab bar — Apple's liquid glass ───────────────────────────────
+     A translucent capsule that floats over the content and *samples* it: a low-alpha fill,
+     a blur + saturate pass over whatever scrolls beneath, a bright hairline along the top
+     edge, and a soft cast shadow. Those four things together are what read as glass — an
+     opaque panel at the same radius reads as a painted bar, which is what this replaced.
+
+     `backdrop-filter` is safe here: it makes THIS element the containing block for its own
+     fixed descendants, and the bar has none. The header above must never carry one (see its
+     note), which is why the material lives on the bar rather than on the bar's parent. */
   .mp-header .mp-segments {
     position: fixed;
     left: 50%;
@@ -2815,35 +2959,111 @@ input, select, textarea {
     display: flex;
     align-items: stretch;
     justify-content: stretch;
-    gap: 2px;
-    width: min(560px, calc(100% - var(--space-4)));
-    padding: 6px;
-    border: 1px solid var(--border-default);
+    /* No gap between tabs: Apple's items are equal adjacent slots and the pill's own inset is
+       what separates the selection from its neighbours. A gap also meant the pill had to be
+       nudged by the gap on every step, which is one more number to keep in sync. */
+    gap: 0;
+    /* Inset from the edges — the bar reads as floating when you can see the page on both
+       sides of it. 16px each side, tightening on narrow screens where the five labels need
+       the width more than the gap. */
+    width: min(560px, calc(100% - var(--space-8)));
+    padding: 5px;
+    /* No rim. Apple's bar has no stroke — its edge is the material's own brightness change
+       plus the top highlight. A 1px white outline is the glassmorphism tell, and it is what
+       made this read as a web panel rather than as a pane of glass. */
+    border: none;
     border-radius: var(--radius-pill);
-    background: var(--bg-surface-2);
-    box-shadow: var(--shadow-lg);
+    /* Maximum transparency: almost no fill, and the work done in the *backdrop* filter instead
+       — 50px blur to dissolve what is behind, `brightness(0.82)` to pull it down far enough for
+       white labels to stay legible. That is the trade Apple's material makes: dim what you are
+       looking through rather than paint over it. At 0.08 alpha the fill is nearly gone, so the
+       rim and the cast shadow are what still describe the bar's shape. */
+    background-color: rgba(18, 22, 32, 0.08);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01));
+    -webkit-backdrop-filter: blur(64px) saturate(220%) brightness(0.9);
+    backdrop-filter: blur(64px) saturate(220%) brightness(0.9);
+    box-shadow:
+      0 18px 44px rgba(0, 0, 0, 0.55),
+      0 3px 10px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04);
     overflow: visible;
+    /* The indicator is absolutely positioned inside the bar. */
+    position: fixed;
     z-index: var(--z-sticky);
+  }
+  /* One pill that travels between tabs. A background on each item cannot move; this can, and
+     the travel is what makes the switch read as a change of place rather than a change of
+     colour. Width = one slot of the inner track, and each step is the pill's own width, so it
+     lands exactly on the tab it belongs to at any bar width and any tab count.
+
+     `--tab-count` is published by Header (`tabs.length`) rather than written here, because the
+     bar was drawn for five tabs and a sixth ("Compare") then quietly broke the arithmetic:
+     `/5` with six items left the pill a sixth short of its slot and put an empty capsule past
+     the last label. The fallback of 5 is only for a bar rendered without the variable — it
+     should not happen, and if it ever does the pill is one slot wide, matching the five-tab
+     layout this was originally designed against. */
+  .mp-header .mp-segments__indicator {
+    display: block;
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 5px;
+    width: calc((100% - 10px) / var(--tab-count, 5));
+    border-radius: var(--radius-pill);
+    /* Tinted, not neutral. A white wash over dark glass lands on grey, which reads as
+       "disabled"; the reference's pill reads as *raised*, and on a dark material the way to say
+       raised is the accent's own light — the same blue the label turns. */
+    background: rgba(120, 170, 255, 0.20);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 0 0 1px rgba(140, 187, 255, 0.14),
+      0 1px 3px rgba(0, 0, 0, 0.22);
+    transform: translateX(calc(var(--tab-index, 0) * 100%));
+    transition: transform 460ms cubic-bezier(0.32, 0.72, 0, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+  /* No blur available: a translucent fill with nothing sampling the content behind it shows
+     text bleeding through the bar, which reads as a rendering fault. Go opaque instead. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .mp-header .mp-segments {
+      background-color: var(--bg-surface-2);
+      background-image: none;
+    }
   }
   .mp-header .mp-segments__item {
     position: relative;
+    z-index: 1;
     flex: 1 1 0;
     min-width: 0;
-    height: 48px;
+    height: 52px;
     padding: 0 2px;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
     justify-content: center;
     border-radius: var(--radius-pill);
-    font-size: var(--fs-xs);
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    color: var(--text-tertiary);
+    /* SF Pro's proportions rather than the mono face: Apple's tab labels are 10px medium
+       sans, and a mono label at the same size reads as a code chip. */
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    /* Near-white, not a dimmed grey. In Apple's bar the unselected items are full-contrast
+       black on a light material — the *pill* and the blue tint are what mark the selection,
+       not a contrast drop. On this dark material that translates to near-white. The shadow is
+       the price of the near-zero fill: with almost nothing behind them, labels crossing a
+       bright card would otherwise lose their edge. */
+    color: rgba(240, 244, 250, 0.90);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   }
-  .mp-header .mp-segments__item svg { width: 20px; height: 20px; }
+  /* Solid silhouettes (see TabGlyph): no stroke to tune, only the size. 22px in a 50px tab is
+     the reference's proportion (its glyphs are ~a third of the bar); at 24 the icons crowded
+     the labels and the whole bar read as top-heavy. */
+  .mp-header .mp-segments__item svg { width: 24px; height: 24px; }
   /* The labels come back: the 1240px icon-only rule exists for the desktop bar and the
-     toolbar's view-mode control, not for this one — five anonymous glyphs are not
-     navigation. Higher specificity than `.mp-segments__item > span:not(.mp-segments__count)`,
+     toolbar's view-mode control, not for this one — anonymous glyphs are not navigation.
+     Higher specificity than `.mp-segments__item > span:not(.mp-segments__count)`,
      so it wins by rule, not by source order. */
   .mp-header .mp-segments__item > span:not(.mp-segments__count) {
     position: static;
@@ -2857,25 +3077,44 @@ input, select, textarea {
     max-width: 100%;
     text-overflow: ellipsis;
   }
-  /* The active tab is a filled pill, the way the reference bar marks it — not a top rule.
-     Status colours are never used for chrome, so the fill is the accent tint and the ring
-     is its border token, both from `tokens.css`. */
+  /* Selected: a neutral glass bubble with the glyph tinted — Apple's current tab bar, not a
+     solid accent block. The bubble is the same material as the bar, one step brighter, which
+     is what makes it look pressed into the glass rather than painted on it. */
+  /* Selected: the pill from the reference — a lighter glass capsule that nearly fills the
+     item, a soft shadow under it, and the glyph tinted. It has to be clearly visible as a
+     shape, because with full-contrast labels the colour alone is not enough to separate the
+     selected tab from its neighbours. */
   .mp-header .mp-segments__item[aria-current="page"] {
-    background: var(--accent-blue-soft);
-    color: var(--accent-blue-hover);
-    box-shadow: inset 0 0 0 1px var(--accent-blue-border);
+    /* No fill of its own: the travelling indicator is the fill. */
+    background: transparent;
+    box-shadow: none;
+    color: #7FB2FF;
   }
-  /* The down-count badge sits on the tab's top-right corner, overlapping it the way an app
-     icon's badge does — never on the label row, which at phone widths it would collide
-     with. */
+  /* The glyph lifts slightly when its tab becomes active — the same spring as the pill, so the
+     two read as one movement. */
+  .mp-header .mp-segments__item svg {
+    transition: transform 460ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  .mp-header .mp-segments__item[aria-current="page"] svg { transform: scale(1.07); }
+  /* The count badge, in Apple's language: a solid red capsule with white numerals, sitting on
+     the icon's top-right corner. NOTE this is the one place the app's own rule — status
+     colours are never chrome — is deliberately broken, because a copy of this bar without the
+     red badge is not a copy of this bar. */
   .mp-header .mp-segments__count {
     position: absolute;
-    top: 3px;
-    right: 4px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    font-size: 10px;
+    top: 5px;
+    left: 50%;
+    margin-left: 5px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: #fff;
+    background: #FF3B30;
+    border: none;
   }
 
   /* The bar becomes two rows on a phone: brand, live state and actions on the first —
@@ -2899,14 +3138,8 @@ input, select, textarea {
   .mp-header--searching .mp-header__brand,
   .mp-header--searching .mp-live,
   .mp-header--searching .mp-actions { display: none; }
-  /* 40px pill, the same radius language as the tab bar it sits above. */
-  .mp-header .mp-search__input {
-    height: 40px;
-    padding-left: 36px;
-    border-radius: var(--radius-pill);
-    font-size: var(--fs-md);
-  }
-  .mp-header .mp-search__icon { left: 13px; }
+  /* The field's own look (pill, 40px, 16px text) is set once in the base rule — the header
+     only decides whether it is in the row at all. */
   .mp-header .mp-search__clear { width: 30px; height: 30px; right: 6px; }
   /* Cancel sits outside the pill so the field keeps its full width for the query. */
   .mp-search__cancel {
@@ -2924,51 +3157,20 @@ input, select, textarea {
     cursor: pointer;
   }
 
-  /* The tools, as one capsule — and the LIVE chip beside it, not inside it.
-     With the labels gone on a phone, four separately bordered buttons read as four
-     unrelated controls that happen to sit in a row — five objects competing for attention
-     in a 56px strip. One hairline around the group, borderless icons inside it, and the
-     same 44px height as the LIVE chip gives the bar three objects instead of six, and one
-     baseline instead of three. Each icon keeps its own 36px target. */
+  /* The keys on a phone. The cluster keeps the same square language as the desktop bar (see
+     "The action cluster" above) — only `--key` shrinks, because six keys plus the brand and
+     the LIVE chip have to share one row. 36px is the widest that fits at 390. */
   .mp-live { margin-left: auto; }
-  .mp-actions {
-    margin-left: var(--space-2);
-    gap: 0;
-    padding: 3px;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-pill);
-    background: var(--bg-surface);
+  .mp-header {
+    --key: 36px;
+    --key-gap: 5px;
   }
-  .mp-actions .mp-btn--sm,
-  .mp-actions .mp-account__trigger {
-    width: 36px;
-    min-width: 36px;
-    min-height: 36px;
-    padding: 0;
-    justify-content: center;
-    gap: 0;
-    border: none;
-    background: transparent;
-    border-radius: var(--radius-pill);
-    color: var(--text-secondary);
-  }
-  .mp-actions .mp-btn--sm:hover,
-  .mp-actions .mp-account__trigger:hover {
-    background: var(--bg-hover);
-    color: var(--text-primary);
-    border-color: transparent;
-  }
-  .mp-actions .mp-account { margin: 0; }
-  /* 18px glyphs, not the 13px they carry in the labelled desktop bar: with the words gone,
-     the icon is the whole control, and 13px inside a 36px target reads as a smudge. */
-  .mp-actions .mp-btn--sm svg,
-  .mp-actions .mp-account__trigger svg { width: 18px; height: 18px; }
-  .mp-actions .mp-account__trigger:focus-visible,
-  .mp-actions .mp-btn--sm:focus-visible { outline-offset: -2px; }
+  .mp-actions { margin-left: var(--space-2); }
   .mp-actions__search { display: inline-flex; }
 
-  /* The live state, matched to the capsule: one 44px row, one hairline, a 6px dot. */
-  .mp-header .mp-live { height: 44px; padding: 0 13px; gap: 7px; }
+  /* The live state sits on the keys' baseline — its height comes from `--key` above, so the
+     row has one height at every width. Only the horizontal padding differs on a phone. */
+  .mp-header .mp-live { padding: 0 13px; gap: 7px; }
 
   /* Gutter, not a flat 16px: below 960px the window spans phone to tablet, and a fixed
      padding gives a 320px phone 16px of margin it cannot spare while giving an 820px
@@ -3024,9 +3226,14 @@ input, select, textarea {
     display: block;
     position: fixed;
     inset: 0;
-    background: var(--bg-surface-2);
+    /* A sheet of glass over the whole app: the aurora and the page behind dissolve into
+       it, which is what makes the sheet feel like a layer rather than a page swap. */
+    background-color: var(--bg-surface-2);
+    -webkit-backdrop-filter: var(--glass-blur-lg);
+    backdrop-filter: var(--glass-blur-lg);
     z-index: var(--z-drawer);
     border-right: none;
+    box-shadow: var(--shadow-glass-lg), inset 0 1px 0 var(--glass-highlight);
     padding: var(--space-5) var(--space-4) calc(var(--space-8) + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -3074,12 +3281,55 @@ input, select, textarea {
   .mp-toolbar__actions .mp-rail-select--auto { min-height: 38px; }
 }
 
+/* ─── The header fills itself (460–960px) ──────────────────────────────────────
+   Below 960px the search was hidden behind a key and the nav moved to the bottom, which left
+   the header as brand · [void] · live · tools. Measured, that void ran from 25px at 390 to
+   **475px at 960** — the widest hole anywhere on the site, and the one in the owner's
+   screenshot. Wherever the field can be ~100px wide it now lives in the row and absorbs every
+   spare pixel; below that it stays behind the key, because a 40px search box is worse than a
+   gap. */
+@media (min-width: 460px) and (max-width: 960px) {
+  .mp-header .mp-search {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: var(--space-2);
+  }
+  /* The key and the field are the same control; showing both would be two ways in. */
+  .mp-actions__search { display: none; }
+}
+
 @media (max-width: 560px) {
   /* Below this the wordmark is the next thing to give up so the actions stay reachable. The
      brand mark and the link's aria-label keep the identity and the accessible name. */
   .mp-header__brand-name { display: none; }
   .mp-toolbar__title { font-size: var(--fs-md); }
   .mp-quota-tiers { grid-template-columns: 1fr; }
+}
+
+/* ─── The header keys, stepping down with the width ────────────────────────────
+   Six keys have to share one row with the brand and the LIVE chip, so their size is set by
+   what is left over, not by taste. One variable moves the whole row: keys, their gaps and the
+   status chip's height all read `--key`. */
+@media (max-width: 400px) {
+  .mp-header { --key: 34px; --key-gap: 4px; }
+}
+
+/* Below this the LIVE chip drops its word — the dot plus aria-label still say "live", and
+   the chip is where the keys need the room from. */
+@media (max-width: 360px) {
+  .mp-live__label { display: none; }
+  .mp-header .mp-live { padding: 0 10px; }
+  /* 16px of side margin is worth less than a whole label at this width. */
+  .mp-header .mp-segments { width: min(560px, calc(100% - var(--space-6))); }
+}
+
+/* Six labels share the bar since "Compare" arrived, and "Changelog" is the widest of them.
+   One step of font size keeps every label whole at phone widths — the label is the
+   navigation, and a bar that ellipses "Changelog" because it came last in the array is
+   ranking tabs by luck. Desktop is untouched: the slot there is roomy. */
+@media (max-width: 430px) {
+  .mp-header .mp-segments__item { font-size: 9px; letter-spacing: 0; }
 }
 
 @media (max-width: 640px) {
@@ -3111,15 +3361,14 @@ input, select, textarea {
   .mp-toolbar__actions { gap: var(--space-2); }
   .mp-toolbar__actions .mp-rail-select--auto { flex: 1 1 100%; }
 
-  /* The pill bar at phone size. 10px labels and 18px glyphs, because the longest label
-     ("Playground") has to fit inside a fifth of a 320px screen. Measured: no label clips
-     down to 280px at this size. */
-  .mp-header .mp-segments__item { height: 46px; font-size: var(--fs-mono-xs); }
-  .mp-header .mp-segments__item svg { width: 18px; height: 18px; }
+  /* The tab bar's own sizes are NOT set here. They live with the bar (52px tab, 24px glyph,
+     10px label) and step down in the ≤400 / ≤340 / ≤300 blocks, which are keyed to the label
+     widths that actually force them. A second set of numbers at this breakpoint silently
+     overrode all of them — 46px tabs and 18px glyphs — and every measurement taken against
+     the reference was then measuring the wrong bar. */
 }
 
-/* ─── Very narrow phones (≤360px): the card readout ────────────────────────────
-   A 280–320px phone gives each half-width metric cell ~77px, and the longest published
+/* ─── Very narrow phones (≤360px): the card readout ────────────────────────────   A 280–320px phone gives each half-width metric cell ~77px, and the longest published
    context figure — "1,000k tokens" — needs 86px, so the number ellipsised: the one
    figure a reader opened the card for. The readout stacks instead; the value cell
    becomes the card's full width, every figure fits, and the rate-limit sub-line stops
@@ -3142,18 +3391,23 @@ input, select, textarea {
   .mp-model-card__footer { flex-wrap: wrap; }
   .mp-model-card__action { flex: 1 1 calc(50% - 3px); }
 
-  /* The header's one row, at its tightest: brand + LIVE + five tools must fit inside a
-     280px screen's 256px of content. 34px targets, a dot-only live chip and a 6px gap do
-     it; the words "LIVE"/"PAUSED" are the first thing a 280px bar can live without, and
-     the chip keeps its aria-label and tooltip. */
-  .mp-header { gap: 6px; }
-  /* The gap between the chip and the capsule is the header's own 6px at this width — the
-     capsule's extra 8px margin was the pixel that pushed it to a second row. */
+  /* The header's one row, at its tightest. Six keys at 34px plus four gaps need 224px, and a
+     340px screen has 211 after the brand and the LIVE chip — so the keys step to 30. */
+  .mp-header { gap: 6px; --key: 30px; --key-gap: 3px; }
+  /* The gap between the chip and the keys is the header's own 6px at this width. */
   .mp-actions { margin-left: 0; }
-  .mp-actions .mp-btn--sm,
-  .mp-actions .mp-account__trigger { width: 34px; min-width: 34px; min-height: 34px; }
-  .mp-header .mp-live { height: 42px; padding: 0 10px; }
-  .mp-live__label { display: none; }
+  /* Tab labels: five items across a 280px bar leaves each ~51px, and "Playground" needs 54 at
+     10px. 9px keeps every word whole; the glyphs stay 22px so the bar does not look shrunken. */
+  .mp-header .mp-segments__item { font-size: 9px; letter-spacing: 0; }
+}
+
+/* The narrowest bar in the app: a 280px screen (a folded Galaxy Fold cover display). Six
+   28px keys are the only way the row stays whole and unclipped. */
+@media (max-width: 300px) {
+  .mp-header { --key: 28px; --key-gap: 2px; }
+  .mp-header .mp-segments { width: calc(100% - var(--space-4)); }
+  /* 51px per tab, and "Playground" is 52 at 9px — the last half-pixel. */
+  .mp-header .mp-segments__item { font-size: 8.5px; }
 }
 
 /* ─── Catalogue card grid ─────────────────────────────────────────────────
@@ -3191,9 +3445,8 @@ input, select, textarea {
 /* ─── Column count, by the width the grid actually gets ──────────────────────
    The bands are chosen so a card lands between roughly 320px and 430px at every size —
    wide enough for the two-column metric grid and the four-button footer to sit on one
-   line, never so wide that a single sparkline is stretched across empty space. That is
-   the range a laptop produced before; these bands extend it in both directions instead
-   of stopping at 1200px.
+   line, without leaving empty canvas inside the card. That is the range a laptop produced
+   before; these bands extend it in both directions instead of stopping at 1200px.
 
    Measured container widths, which is what these numbers are cut against (viewport, minus
    the 248px rail, minus two gutters, minus `(n-1) × 16px` of gap, over `n`):
@@ -3269,18 +3522,17 @@ input, select, textarea {
    label text is hidden with the sr-only pattern rather than `display: none` so the buttons keep
    their accessible name, since the icons are decorative and carry none.
 
-   This now applies only to the toolbar's view-mode control: the app's own tab bar is a fixed
-   floating pill below the header (see "The tab bar" above), and its labels come back at every
-   width via a more specific rule — five anonymous glyphs are not navigation.
+   This applies to the desktop bar's own segments and to the toolbar's view-mode control; the
+   phone tab bar is a fixed floating pill below the header and restores its labels by rule.
 
-   Was 1260px; 1240px is where the labels stop fitting *cleanly*. The distinction matters: at
-   1200px the bar does still lay out with zero overflow, but only by squeezing the sections to
-   516px, and at that point a label ellipsises to "Playgro…" — a truncated word is worse than an
-   icon with a tooltip, which is the whole reason this breakpoint exists. Measured, the labels
-   need 535px (their width moves with the live down-count in the Fallbacks badge) plus a 260px
-   search, which is 1223px of bar before the brand, the actions and the padding are counted.
+   Was 1240px; **1360px** is where the labels stop fitting *cleanly* now that the action cluster
+   is five 40px keys (232px, up from ~173px of 26px buttons). At 1280 the bar still lays out with
+   zero overflow, but only by squeezing the sections until "Catalog" reads "Cata…" — and a
+   truncated word is worse than an icon with a tooltip, which is the whole reason this breakpoint
+   exists. Measured budget at 1360: labels 505 + search 296 + keys 232 + LIVE 68 + brand 140 +
+   padding and gaps ≈ 1313.
 */
-@media (max-width: 1240px) {
+@media (max-width: 1359px) {
   .mp-segments__item > span:not(.mp-segments__count) {
     position: absolute;
     width: 1px;
@@ -3320,6 +3572,193 @@ input, select, textarea {
       grid-template-columns: minmax(0, 1fr);
     }
   }
+}
+
+/* ─── Legal & trust pages ──────────────────────────────────────────────────
+   A policy page replaces the shell instead of mounting inside it — a policy is not
+   a tab, and hiding a live sweep behind one would pretend measurements are running
+   on a page that is not using them. So the page owns its own min-height and the
+   paper gives itself the translucent tint; it joins the grouped glass-finish rule
+   below for the blur, sheen and cast shadow, like every other panel. */
+.mp-legal {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.mp-legal__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--gutter);
+  border-bottom: 1px solid var(--border-default);
+  background-color: var(--bg-canvas-alt);
+}
+.mp-legal__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-decoration: none;
+  color: var(--text-primary);
+}
+.mp-legal__brand-name strong { font-weight: 700; letter-spacing: -0.02em; }
+.mp-legal__brand-name span { color: var(--text-tertiary); font-weight: 500; }
+.mp-legal__inner {
+  flex: 1;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--space-7) var(--gutter) var(--space-9);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.mp-legal__paper {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-7);
+}
+.mp-legal__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+}
+.mp-legal__title {
+  margin: 0;
+  font-size: var(--fs-3xl);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+.mp-legal__lead {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-snug);
+  color: var(--text-secondary);
+}
+.mp-legal__updated {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+.mp-legal__section { margin-top: var(--space-7); }
+.mp-legal__section h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-snug);
+  color: var(--text-primary);
+}
+.mp-legal__section p {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-md);
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+.mp-legal__list {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.mp-legal__list li::marker { color: var(--text-tertiary); }
+.mp-legal__list a { color: var(--text-link); }
+.mp-legal__note { color: var(--text-tertiary); font-size: var(--fs-sm); }
+.mp-legal__siblings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--fs-sm);
+  color: var(--text-tertiary);
+}
+.mp-legal__sibling { color: var(--text-tertiary); text-decoration: none; }
+.mp-legal__sibling:hover { color: var(--text-primary); text-decoration: underline; }
+@media (max-width: 640px) {
+  .mp-legal__paper { padding: var(--space-5); }
+  .mp-legal__section { margin-top: var(--space-6); }
+}
+
+/* ─── Liquid glass — the finish every surface shares ───────────────────────
+   The tint is a token (tokens.css); this is the other half of the material, applied once
+   here instead of restated in twenty rules: the blur+saturate backdrop pass, the sheen from
+   the top edge, the 1px specular line, and the coloured cast shadow. A selector's own rule
+   above gives it the translucent colour — these are the properties that make that colour
+   read as glass rather than as a washed-out panel.
+
+   `border-*-color` (three sides, not the shorthand) is deliberate: `.mp-sweep` and
+   `.mp-toast` paint a 3px accent left edge, and a `border-color` shorthand here would
+   repaint it as rim grey. The top side carries `--glass-rim` — the thin silver line the
+   light makes along the top of the pane (2026-10-20 spec). The no-backdrop-filter and
+   prefers-reduced-transparency fallbacks snap the *tokens* to opaque, so nothing in this
+   rule needs to know either happened. */
+.mp-legal__paper,
+.mp-card,
+.mp-model-card,
+.mp-grid,
+.mp-deck,
+.mp-state,
+.mp-offers,
+.mp-perf,
+.mp-code,
+.mp-pg-tile,
+.mp-key-field,
+.mp-sweep,
+.mp-ad,
+.mp-quota-reset,
+.mp-quota-tier,
+.mp-boot__frame,
+.mp-modal,
+.mp-auth,
+.mp-assistant,
+.mp-toast,
+.mp-account__menu {
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
+  border-top-color: var(--glass-rim);
+  border-right-color: var(--glass-border);
+  border-bottom-color: var(--glass-border);
+  box-shadow: var(--shadow-glass), inset 0 1px 0 var(--glass-highlight);
+}
+
+/* The floating overlays take the large blur: content genuinely moves under a modal or the
+   dock, and this is where the dissolve is doing real work. Small blur on a moving backdrop
+   reads as a smudge; a deep one reads as a pane. */
+.mp-modal,
+.mp-auth,
+.mp-assistant,
+.mp-account__menu,
+.mp-toast {
+  -webkit-backdrop-filter: var(--glass-blur-lg);
+  backdrop-filter: var(--glass-blur-lg);
+}
+/* The dock keeps its directional shadow — it hangs off the right edge, so its cast falls
+   left onto the catalogue, not underneath it. */
+.mp-assistant {
+  box-shadow: -28px 0 72px rgba(8, 12, 28, 0.58), inset 0 1px 0 var(--glass-highlight);
+}
+
+/* ─── The single card's own edge light ────────────────────────────────────────
+   The side character of the material, moved from the page to the pane (2026-10-20):
+   the aurora's side pools were pulled back after reading as one wash behind every
+   panel, and the light that catches a card's left and right edges now comes from the
+   card itself — at a whisper (halved again on request the same day: the first card
+   level still read as visible light). Two hairline washes over the sheen the finish
+   rule already painted. Deliberately after that rule: it sets `background-image` too,
+   and source order is what lets this stay the card's own stack. Hover keeps it,
+   because the hover rule changes color only. */
+.mp-model-card {
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0) 12%),
+    linear-gradient(270deg, rgba(255, 255, 255, 0.014) 0%, rgba(255, 255, 255, 0) 12%),
+    var(--glass-sheen);
 }
 
 /* ─── Print ───────────────────────────────────────────────────────────── */
@@ -3390,6 +3829,9 @@ input, select, textarea {
   gap: var(--space-2);
   flex-wrap: wrap;
 }
+/* The provider header owns the gateway reading now. It sits one hairline below the provider
+   name and price, so the subject of the number is unambiguous. */
+.mp-reco__gateway { margin-top: 2px; }
 .mp-reco__provider {
   font-size: var(--fs-sm);
   font-weight: 650;
@@ -3401,6 +3843,8 @@ input, select, textarea {
   gap: 4px;
   text-decoration: none;
   color: var(--text-primary);
+  /* 24px, for the same reason as the card's title. */
+  min-height: 24px;
 }
 .mp-reco__provider--link:hover { color: var(--text-link); }
 
@@ -3644,6 +4088,86 @@ input, select, textarea {
    and no accent — those are reserved for things with a provenance. What makes it read as a
    column instead of a label is the mono face, the tabular figures and a fixed minimum width, so
    `9` and `10` occupy the same box down the grid. */
+.mp-model-card__heading {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+/**
+ * The model's name, as the control that opens the detail drawer.
+ *
+ * It is a real `<button>` so that a keyboard user can reach it and a screen reader announces
+ * it — the card body is clickable for a mouse, but a clickable `<div>` is invisible to both.
+ *
+ * The button carries no chrome of its own: it is the heading, in the heading's type, so the
+ * grid still reads as a list of names rather than a list of buttons. The focus ring is the
+ * one thing that stays, because a focus indicator that matches the design is a focus
+ * indicator nobody can see.
+ */
+.mp-model-card__title {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  /* 24px, so the card's primary action is not a 21px sliver. The text does not move — the
+     line box grows around it, and the card has the room. */
+  min-height: 24px;
+}
+.mp-model-card__title:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mp-model-card__title:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/**
+ * Touch: the hit area grows, the design does not.
+ *
+ * A phone found that the model's name was a 21px-tall target and the provider link an 18px
+ * one. Both are below the 24px that WCAG 2.2 asks for and far below the 44px that Apple
+ * and Google recommend, and neither is a link anyone can reliably hit with a thumb.
+ *
+ * The fix is scoped to `(pointer: coarse)` — devices with a finger rather than a mouse.
+ * There is no hover on a phone and no cursor to aim with, so the hit area has to be the
+ * size of the thing it is; on a desktop the mouse does not need 24 pixels to find a word,
+ * and enlarging every target there would only make the grid worse.
+ */
+@media (pointer: coarse) {
+  .mp-model-card__title {
+    display: inline-block;
+    /* The model's name is the card's primary action, so on a phone it goes all the way to
+       44px — there is room in the card, and a mis-tap here costs a reader a drawer opening
+       and closing. */
+    min-height: 44px;
+    padding: 10px 0;
+  }
+
+  .mp-reco__provider--link {
+    min-height: 44px;
+    padding: 8px 0;
+  }
+
+  /* The segments switch the view. Also a primary action on a phone. */
+  .mp-segments__item {
+    height: 44px;
+    padding: 0 14px;
+  }
+
+  /* The live badge is the one that says the numbers are being measured now. */
+  .mp-live {
+    height: 44px;
+  }
+}
+
 .mp-model-card__rank {
   display: inline-flex;
   align-items: center;
@@ -3698,9 +4222,24 @@ input, select, textarea {
 .mp-deck {
   background: var(--surface-panel);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   margin-bottom: var(--space-5);
   overflow: hidden;
+  position: relative;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.mp-deck::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 15%;
+  width: 360px;
+  height: 120px;
+  background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.14), transparent 70%);
+  pointer-events: none;
+  filter: blur(40px);
 }
 
 .mp-deck__top {
@@ -3770,6 +4309,55 @@ input, select, textarea {
   color: var(--text-secondary);
   line-height: var(--lh-base);
   max-width: 62ch;
+}
+
+/* A first-run path into a complete-looking result. Recessed rather than raised: it is an
+   invitation beside the live readout, not a second call to action competing with the toolbar. */
+.mp-deck__sample {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 500px;
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  background: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--motion-fast),
+    border-color var(--motion-fast);
+}
+.mp-deck__sample:hover {
+  background: var(--surface-inset-hi);
+  border-color: var(--accent-blue-border);
+}
+.mp-deck__sample:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+.mp-deck__sample-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.mp-deck__sample-copy strong {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.mp-deck__sample-copy span {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+.mp-deck__sample > svg {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--text-link);
 }
 
 /* Counters. One instrument, not four chips.
@@ -3858,6 +4446,30 @@ input, select, textarea {
    the hardest thing on the panel to see. Tertiary is 3.95:1 and still reads as quieter than the
    figures beside it. */
 .mp-deck__tile-none { color: var(--text-tertiary); }
+
+/* The catalogue's own freshness, counted.
+   It sits under the counters rather than beside them because it is a sentence about the whole
+   catalogue, not a fifth figure — and a fifth tile would have to be read the same way as a
+   measurement. The label is the same uppercase mono the tile labels use, so it reads as part
+   of the same instrument, and the value is a plain sentence at tertiary weight so it never
+   competes with the numbers above it. */
+.mp-deck__freshness {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+.mp-deck__freshness-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+.mp-deck__freshness-value { color: var(--text-tertiary); }
 
 .mp-deck__strip {
   border-top: 1px solid var(--border-divider);
@@ -4011,7 +4623,7 @@ input, select, textarea {
   min-height: 30px;
   transition: background var(--motion-fast), border-color var(--motion-fast);
 }
-.mp-account__trigger:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+.mp-account__trigger:hover { background-color: var(--bg-hover); border-color: var(--border-strong); }
 .mp-account__trigger:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
@@ -4107,8 +4719,69 @@ input, select, textarea {
   padding-left: var(--space-2);
 }
 
-.mp-account__actions { display: flex; gap: var(--space-2); }
-.mp-account__actions .mp-btn { flex: 1; }
+.mp-account__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.mp-account__actions .mp-btn { flex: 0 1 auto; min-width: 0; }
+
+
+
+/* Subscription tier badge shown in the account menu. */
+.mp-account__plan {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  margin: var(--space-2) 0;
+  border-radius: var(--radius-card);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  font-size: var(--fs-xs);
+}
+
+.mp-account__plan-badge {
+  font-weight: 700;
+  font-size: var(--fs-xs);
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+}
+
+.mp-account__plan-name {
+  color: var(--text-secondary);
+}
+
+/* The danger row is separated from the everyday actions, because "delete my account" is not
+   an everyday action and it should not sit shoulder to shoulder with "sync now". */
+.mp-account__actions--danger {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+}
+.mp-account__actions--danger .mp-btn {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: var(--fs-xs);
+}
+.mp-account__actions--danger .mp-btn:hover { color: var(--status-down); }
+
+/* The confirmation. It is inside the menu, so it has to be readable at the menu's width. */
+.mp-account__confirm-text {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.mp-account__confirm-text strong { color: var(--text-primary); }
+
+/* A failure inside the menu — the export could not be fetched, the delete was refused. */
+.mp-account__problem {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--status-down-border);
+  background: var(--status-down-bg);
+  color: var(--status-down);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
 
 /* ─── Sign-in dialog ─────────────────────────────────────────────────────── */
 
@@ -4422,7 +5095,12 @@ input, select, textarea {
   background: var(--bg-surface-2);
   border-left: 1px solid var(--border-default);
   box-shadow: -24px 0 48px rgba(5, 8, 14, 0.45);
-  z-index: 60;
+  /* A drawer, so the drawer step of the scale — not the bare 60 it used to be. At 60 the site
+     header (--z-sticky, 100) painted *over* this panel, and the assistant's own header sits at
+     the top of the screen: the title and the only close button were hidden underneath the
+     header's account key. On a phone the panel is the whole screen, so that button was the
+     only way out. */
+  z-index: var(--z-drawer);
   font-variant-numeric: tabular-nums;
 }
 
@@ -5071,4 +5749,298 @@ input, select, textarea {
 @media (max-width: 640px) {
   .mp-assistant { width: 100vw; }
   .mp-shell:has(.mp-drawer) .mp-assistant { right: 0; }
+}
+
+/* ─── Compare tab ────────────────────────────────────────────────────────
+   A spec-sheet table, one column per model. Deliberately flat and hairline-ruled:
+   the table is the instrument, and a celebration of gradients around it would be
+   noise. The panel around it is a normal .mp-card, so it already joins the glass
+   finish with everything else. */
+
+.mp-compare__picker { margin-bottom: var(--space-4); }
+.mp-compare__picker-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.mp-compare__picker-row .mp-rail-select { width: auto; }
+.mp-compare__picker-hint {
+  margin-top: var(--space-3);
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+
+/* Selection chips — each one opens the drawer; the × removes the column. */
+.mp-compare__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mp-compare__chip {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-surface-2);
+}
+.mp-compare__chip-open {
+  border: none;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 4px var(--space-3);
+  cursor: pointer;
+}
+.mp-compare__chip-open:hover { color: var(--accent-blue); }
+.mp-compare__chip-remove {
+  border: none;
+  border-left: 1px solid var(--border-default);
+  background: none;
+  color: var(--text-muted);
+  padding: 0 var(--space-2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+.mp-compare__chip-remove:hover { color: var(--status-down); }
+
+/* The table. A scroll wrapper rather than a responsive grid: a comparison the
+   reader has to scroll sideways is fine, one that stacks into separate cards is
+   not a comparison any more. */
+.mp-compare__panel { padding: 0; overflow: hidden; }
+.mp-compare__scroll { overflow-x: auto; }
+.mp-compare__grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.mp-compare__grid th,
+.mp-compare__grid td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-divider);
+  vertical-align: top;
+}
+.mp-compare__grid tbody tr:last-child th,
+.mp-compare__grid tbody tr:last-child td { border-bottom: none; }
+
+.mp-compare__corner {
+  width: 168px;
+  min-width: 168px;
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+}
+.mp-compare__rowhead {
+  width: 168px;
+  min-width: 168px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: help;
+}
+.mp-compare__grouprow th {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-primary);
+  background: var(--bg-surface-2);
+  border-bottom: 1px solid var(--border-default);
+  padding: var(--space-2) var(--space-3);
+}
+.mp-compare__modelhead { min-width: 220px; vertical-align: bottom; }
+.mp-compare__modeltop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.mp-compare__modelname {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: var(--lh-tight, 1.25);
+}
+.mp-compare__remove {
+  flex: none;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  padding: 2px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.mp-compare__remove:hover { color: var(--status-down); background: var(--bg-hover); }
+.mp-compare__modelmeta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+}
+.mp-compare__modelcat { color: var(--text-tertiary); }
+.mp-compare__inspect {
+  margin-top: var(--space-2);
+  border: none;
+  background: none;
+  color: var(--accent-blue);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+}
+.mp-compare__inspect:hover { text-decoration: underline; }
+
+.mp-compare__cell { color: var(--text-primary); }
+.mp-compare__absent { color: var(--text-muted); cursor: help; }
+.mp-compare__status { display: inline-flex; align-items: center; gap: var(--space-2); }
+.mp-compare__score { display: inline-flex; align-items: baseline; gap: var(--space-2); }
+
+.mp-compare__footnote {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  line-height: 1.55;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border-divider);
+  margin: 0;
+}
+
+/* Phone: the row-label column narrows and the table scrolls sideways — stacking
+   the columns vertically would make the comparison unreadable at the exact
+   moment a phone reader needs it. */
+@media (max-width: 640px) {
+  .mp-compare__corner,
+  .mp-compare__rowhead { width: 116px; min-width: 116px; }
+  .mp-compare__modelhead { min-width: 180px; }
+}
+
+@media print {
+  .mp-compare__picker,
+  .mp-compare__modelhead .mp-compare__remove,
+  .mp-compare__inspect { display: none; }
+}
+
+/* ─── Fastest models — measured speed ranking ─────────────────────────────
+   A ranking table, not a leaderboard costume: rank, model, the reading, the
+   supporting readings, and how many real streams stand behind the row. The
+   list starts empty on a fresh machine by design — see FastestModels. */
+
+.mp-fast__panel { padding: 0; overflow: hidden; margin-top: var(--space-4); }
+.mp-fast__scroll { overflow-x: auto; }
+.mp-fast__grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.mp-fast__grid th,
+.mp-fast__grid td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-divider);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.mp-fast__grid th {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.mp-fast__grid tbody tr:last-child td { border-bottom: none; }
+.mp-fast__rank {
+  width: 40px;
+  color: var(--text-tertiary);
+  font-weight: 600;
+}
+.mp-fast__model { min-width: 200px; white-space: normal; }
+.mp-fast__open {
+  border: none;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.mp-fast__open:hover { color: var(--accent-blue); text-decoration: underline; }
+.mp-fast__provider { font-size: var(--fs-xs); margin-top: 1px; }
+.mp-fast__metric { color: var(--text-secondary); }
+.mp-fast__metric--lead { color: var(--text-primary); }
+.mp-fast__metric--lead strong { font-size: var(--fs-md); color: var(--badge-100free-text); }
+.mp-fast__samples {
+  width: 72px;
+  color: var(--text-tertiary);
+  text-align: right;
+  font-size: var(--fs-xs);
+}
+.mp-fast__footnote {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  line-height: 1.55;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border-divider);
+  margin: 0;
+  white-space: normal;
+}
+.mp-fast__empty .mp-state__icon { color: var(--accent-blue); background: var(--accent-blue-soft); }
+
+@media (max-width: 640px) {
+  .mp-fast__model { min-width: 150px; }
+}
+
+/* ─── Alert subscribe button ──────────────────────────────────────────────── */
+.mp-alert-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+.mp-alert-sub button {
+  color: var(--text-tertiary);
+}
+.mp-alert-sub button:hover {
+  color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+}
+.mp-alert-sub--on {
+  color: var(--badge-100free-text) !important;
+}
+.mp-alert-sub__label {
+  display: none;
+}
+@media (min-width: 640px) {
+  .mp-alert-sub__label {
+    display: inline;
+  }
+}
+
+/* The measure action inside the Fastest tab. It is the one control that turns an empty ranking
+   into a table, so it sits in the empty state itself rather than sending the reader to the
+   header — a tab that only points elsewhere reads as broken on first visit. */
+.mp-fast__empty-action {
+  margin-top: var(--space-4);
+}
+.mp-fast__measure {
+  gap: var(--space-2);
+}
+.mp-fast__empty-action .mp-fast__measure {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue-hover);
+}
+.mp-fast__empty-action .mp-fast__measure:hover:not(:disabled) {
+  background: var(--accent-blue-soft);
 }

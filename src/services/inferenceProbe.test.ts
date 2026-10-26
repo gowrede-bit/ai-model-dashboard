@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { measureModelWithKey, isMeasurableFormat, measurableTargets } from './inferenceProbe';
+import { measureModelWithKey, isMeasurableFormat, measurableTargets, MIN_DECODE_WINDOW_MS } from './inferenceProbe';
 import { API_KEYS_STORAGE_KEY } from './apiProber';
 import { clearModelListCache } from './modelIdResolver';
 import { makeModel, makeRegistryModel } from '../test/makeModel';
@@ -13,19 +13,26 @@ import type { AIModel } from '../types/model';
  * at the same instant, collapsing the decode window to zero — a stream no provider actually
  * produces, and one that would make the throughput assertions meaningless.
  */
-function sseResponse(chunks: string[], status = 200): Response {
+function sseResponse(chunks: string[], status = 200, gapMs = 4): Response {
   const encoder = new TextEncoder();
   let index = 0;
-  const body = new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      if (index >= chunks.length) {
-        controller.close();
-        return;
+  // `highWaterMark: 0` makes the producer wait for a reader before each frame. Without it the
+  // stream can run ahead and buffer every frame while the test worker is busy, so the reader sees
+  // them in one burst and the decode window collapses to zero. That was a real source of flaky
+  // throughput assertions under the full suite, not a production bug.
+  const body = new ReadableStream<Uint8Array>(
+    {
+      async pull(controller) {
+        if (index >= chunks.length) {
+          controller.close();
+          return;
+        }
+        controller.enqueue(encoder.encode(chunks[index++]));
+        await new Promise((resolve) => setTimeout(resolve, gapMs));
       }
-      controller.enqueue(encoder.encode(chunks[index++]));
-      await new Promise((resolve) => setTimeout(resolve, 4));
-    }
-  });
+    },
+    { highWaterMark: 0 }
+  );
   return new Response(body, { status, headers: { 'Content-Type': 'text/event-stream' } });
 }
 
@@ -224,13 +231,15 @@ describe('measureModelWithKey — OpenAI-compatible', () => {
 
   it('measures TTFT, tokens and decode speed from a real stream', async () => {
     withKey('groq');
+    // A gap wide enough to clear `MIN_DECODE_WINDOW_MS`: this test is about a streamed completion,
+    // and the abstention case has its own test below.
     vi.stubGlobal('fetch', vi.fn(async () =>
       sseResponse([
         openAiDelta('1 '),
         openAiDelta('2 '),
         `data: ${JSON.stringify({ choices: [{ delta: {} }], usage: { completion_tokens: 20 } })}\n\n`,
         'data: [DONE]\n\n'
-      ])
+      ], 200, 250)
     ));
 
     const outcome = await measureModelWithKey(model());
@@ -253,7 +262,7 @@ describe('measureModelWithKey — OpenAI-compatible', () => {
         openAiDelta('3 '),
         `data: ${JSON.stringify({ choices: [{ delta: {} }], usage: { completion_tokens: 12 } })}\n\n`,
         'data: [DONE]\n\n'
-      ])
+      ], 200, 120)
     ));
 
     const outcome = await measureModelWithKey(model());
@@ -265,7 +274,7 @@ describe('measureModelWithKey — OpenAI-compatible', () => {
     // The window is first content token to last content token, and the rate is the token count
     // over it. Asserted as an identity rather than a fixed number, so it does not depend on how
     // fast the machine happens to be.
-    expect(sample.decodeWindowMs).toBeGreaterThan(0);
+    expect(sample.decodeWindowMs).toBeGreaterThanOrEqual(MIN_DECODE_WINDOW_MS);
     expect(sample.tokensPerSec).toBe(
       Math.round(sample.outputTokens / ((sample.decodeWindowMs as number) / 1000))
     );
@@ -273,6 +282,34 @@ describe('measureModelWithKey — OpenAI-compatible', () => {
     // The request total is strictly larger: it also spans the closing frame and the teardown,
     // which is exactly why it is not the denominator.
     expect(sample.totalMs).toBeGreaterThanOrEqual(sample.ttftMs + (sample.decodeWindowMs as number));
+  });
+
+  it('abstains from a rate when the window is too short to hold the tokens it divides', async () => {
+    // The case that produced a 771 t/s reading in the wild: 64 output tokens against an 83ms
+    // window. The stream was buffered, so the window covers only the tail while the token count is
+    // the provider's usage total. Below the floor the honest answer is no rate — and the TTFT is
+    // still a real observation, so the sample is kept.
+    withKey('groq');
+    vi.stubGlobal('fetch', vi.fn(async () =>
+      sseResponse([
+        openAiDelta('1 '),
+        openAiDelta('2 '),
+        `data: ${JSON.stringify({ choices: [{ delta: {} }], usage: { completion_tokens: 20 } })}\n\n`,
+        'data: [DONE]\n\n'
+      ])
+    ));
+
+    const outcome = await measureModelWithKey(model());
+
+    expect(outcome.kind).toBe('measured');
+    if (outcome.kind !== 'measured') return;
+
+    // A window exists — this is not the one-burst case — it is simply too narrow.
+    expect(outcome.sample.decodeWindowMs).toBeGreaterThan(0);
+    expect(outcome.sample.decodeWindowMs).toBeLessThan(MIN_DECODE_WINDOW_MS);
+    expect(outcome.sample.tokensPerSec).toBeNull();
+    expect(outcome.sample.ttftMs).toBeGreaterThanOrEqual(0);
+    expect(outcome.sample.outputTokens).toBe(20);
   });
 
   it('reports no rate at all when the whole completion arrives in one burst', async () => {

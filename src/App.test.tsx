@@ -4,6 +4,7 @@ import { App } from './App';
 import { MODELS_DATA } from './data/modelsData';
 import { groupModelsIntoFamilies } from './services/modelIdentity';
 import { CATALOG_TOP_N } from './components/ModelCatalog';
+import { LIFECYCLE_RANK } from './services/modelLifecycle';
 
 
 /** React escapes these five characters in text and attribute output. */
@@ -45,6 +46,9 @@ describe('App render', () => {
    * here for the wrong reason.
    */
   const families = groupModelsIntoFamilies(MODELS_DATA);
+  // The grid hides retired rows until "Show retired" is on, so its opening scope is the current
+  // catalogue. The grouping assertions below still use the full family list.
+  const currentFamilies = families.filter((family) => family.lifecycle !== 'retired');
 
   it('renders the shell and every tab', () => {
     expect(html).toContain('ModelPulse AI');
@@ -72,8 +76,14 @@ describe('App render', () => {
    * the constant is imported rather than restated, so moving the scope moves the expectation with
    * it instead of failing here for the wrong reason.
    */
-  const topN = Math.min(CATALOG_TOP_N, families.length);
-  const topFamilies = families.slice(0, topN);
+  // The grid's first sort key is lifecycle, then health and RTT. No seed model is down and no
+  // gateway has been probed in server rendering, so lifecycle rank plus stable original order is
+  // the same opening subset the component produces.
+  const orderedFamilies = [...currentFamilies].sort(
+    (a, b) => LIFECYCLE_RANK[a.lifecycle] - LIFECYCLE_RANK[b.lifecycle]
+  );
+  const topN = Math.min(CATALOG_TOP_N, orderedFamilies.length);
+  const topFamilies = orderedFamilies.slice(0, topN);
 
   it('renders a card per model in the ranked subset, not one per provider listing', () => {
     // A model that silently fails to reach the page is invisible in a type check. Names are
@@ -89,8 +99,8 @@ describe('App render', () => {
   it('scopes the grid to a ranked subset but never hides how many models exist', () => {
     // Scoping the opening view is only honest if the reader can still see the real size of the
     // catalogue, so the expand control has to name the full count — not "more", not nothing.
-    if (families.length > CATALOG_TOP_N) {
-      expect(visible).toContain(`Show all ${families.length} models`);
+    if (currentFamilies.length > CATALOG_TOP_N) {
+      expect(visible).toContain(`Show all ${currentFamilies.length} models`);
       expect(visible).toContain(`Top ${CATALOG_TOP_N} of`);
     }
   });
@@ -103,23 +113,37 @@ describe('App render', () => {
     expect(html).not.toContain('Live API Data Verified');
   });
 
-  it('labels the hand-written example incident as not live', () => {
-    // Effects do not run under server rendering, so the seed incident is what is on screen.
-    expect(html).toContain('EXAMPLE INCIDENT');
+  it('does not render a hand-written example incident as if it were live', () => {
+    // Effects do not run under server rendering, so no live feed has answered. The seed incident
+    // must not fill that silence: an example belongs in the sample preview, not in the alert slot.
+    expect(html).not.toContain('EXAMPLE INCIDENT');
     expect(html).not.toContain('ACTIVE PROVIDER INCIDENT');
   });
 
-  it('renders a sparkline placeholder on every unprobed model card', () => {
-    // The catalogue ships with empty rttHistory, so each card must draw the explicit empty state
-    // rather than a fabricated line or nothing at all. One placeholder per **card**, which is one
-    // per model — not one per catalogue listing.
-    const placeholders = html.match(/awaiting probe/g) ?? [];
-    expect(placeholders.length).toBe(topFamilies.length);
-    expect(html).toContain('Provider gateway round trip: no samples yet');
+  it('states the product and offers a clearly labelled sample on the empty first screen', () => {
+    expect(visible).toContain('Measure real latency and cost across AI providers.');
+    expect(visible).toContain('See a complete measurement');
+    expect(visible).toContain('Illustrative numbers, clearly labelled');
   });
 
-  it('labels gateway RTT rather than claiming a per-model measurement', () => {
-    expect(html).toContain('Gateway latency');
+  it('hides retired rows by default and offers a way to reveal them', () => {
+    expect(visible).toContain('Show retired');
+    // The first screen is a list of things a reader can call. A retired model belongs behind the
+    // toggle and on its own history page, not at the top of the default sort.
+    expect(visible).not.toContain('Claude 3.5 Sonnet');
+    expect(visible).toContain('Unverified');
+  });
+
+  it('keeps gateway telemetry out of the per-model cards', () => {
+    // The sweep targets one endpoint per provider, so its round trip is a provider fact. Repeating
+    // it on every card made dozens of listings look like they shared a fabricated measurement;
+    // the provider header and gateway strip own it now.
+    expect(html).not.toContain('Provider gateway round trip');
+    expect(html).not.toContain('Gateway RTT');
+    expect(html).not.toContain('Gateway latency');
+    expect(html).not.toContain('awaiting probe');
+    // The provider status itself remains, so the card still says whether that gateway answered.
+    expect(visible).toContain('provider gateway');
   });
 
   it('renders an em dash, not a number, for metrics that were never measured', () => {

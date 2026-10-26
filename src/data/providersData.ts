@@ -30,9 +30,10 @@ export const PROVIDERS: Provider[] = [
     // the figures are only visible per-project in AI Studio. Cited so "Not published" is sourced.
     rateLimitsUrl: 'https://ai.google.dev/gemini-api/docs/rate-limits',
     sourcesReadAt: '2026-10-10',
-    description: 'Gemini 2.0 Flash, Flash Thinking, and Gemini 1.5 Pro. Industry-leading 1M–2M context window and free daily developer quotas.',
+    description: 'Google’s developer API for the Gemini family. It publishes long context windows and a free tier with free input and output tokens on selected models, and it limits access to the 2.5 models to accounts that have used them before. The catalogue tracks Gemini 3.8 Flash and Gemini 2.5 Flash.',
     overallStatus: 'operational',
-    freeTierSummary: '15 RPM, 1,000,000 TPM, and 1,500 Requests/Day 100% Free Forever (No credit card needed).',
+    freeTierSummary: 'Free tier with free input and output tokens on selected models — Google publishes "limited access to certain models" rather than a blanket free tier, and Gemini 4 Argon is not on it. Google publishes no fixed free-tier RPM, TPM or RPD figures: "You can view your active rate limits in Google AI Studio", and "specified rate limits are not guaranteed and actual capacity may vary". Free-tier content is used to improve Google’s products. Daily quotas reset at midnight Pacific.',
+    freeTierStatus: 'published',
     creditCardRequired: false,
     color: '#3B82F6',
     badgeBg: 'rgba(59, 130, 246, 0.14)'
@@ -48,9 +49,10 @@ export const PROVIDERS: Provider[] = [
     officialPricingUrl: 'https://groq.com/pricing',
     rateLimitsUrl: 'https://console.groq.com/docs/rate-limits',
     sourcesReadAt: '2026-10-10',
-    description: 'LPU Inference Engine serving open-weight models at low latency. Groq has since shut down both Llama 3.3 70B and the DeepSeek-R1 distills; the free plan now covers GPT-OSS and Qwen models.',
+    description: 'LPU inference provider serving open-weight models at low latency. Its free plan covers GPT-OSS 120B, GPT-OSS 20B and Qwen 3.8 27B; the catalogue’s Llama 3.3 and DeepSeek-R1 listings are historical.',
     overallStatus: 'operational',
-    freeTierSummary: 'Free plan on chat models: 30 RPM / 1,000 requests per day / 8,000 TPM. (The 14,400 RPD figure quoted here previously belongs to the llama-prompt-guard-2 classifiers, not to any chat model.)',
+    freeTierSummary: 'Free plan, no credit card required. openai/gpt-oss-120b, openai/gpt-oss-20b and qwen/qwen3.8-27b are limited to 30 RPM / 1,000 requests per day / 8,000 TPM / 200,000 tokens per day. Other free models carry their own limits: whisper-large-v3 and -turbo 20 RPM / 2,000 per day; llama-prompt-guard-2-22m and -86m 30 RPM / 14,400 per day / 15,000 TPM; orpheus-v1-english and orpheus-arabic-saudi 10 RPM / 100 per day; gpt-oss-safeguard-20b 3 RPM / 1,000 per day. A payment method is needed only to upgrade to the Developer plan. Promotional credits are occasional, not guaranteed.',
+    freeTierStatus: 'published',
     creditCardRequired: false,
     color: '#F97316',
     badgeBg: 'rgba(249, 115, 22, 0.14)'
@@ -65,9 +67,10 @@ export const PROVIDERS: Provider[] = [
     statusPageUrl: 'https://build.nvidia.com/explore/discover',
     officialPricingUrl: 'https://build.nvidia.com/nim',
     sourcesReadAt: '2026-10-10',
-    description: 'NVIDIA Inference Microservices running on H100 clusters for NeMo, Nemotron, Llama 3.3, and DeepSeek-R1.',
+    description: 'NVIDIA Inference Microservices for open-weight models, offered as containerized endpoints and through NVIDIA’s cloud. The catalogue’s Llama and DeepSeek NIM rows were not offered and are recorded as retired.',
     overallStatus: 'operational',
-    freeTierSummary: '1,000 Free Inference Credits upon sign-up on build.nvidia.com without credit card.',
+    freeTierSummary: '1,000 API credits on sign-up to the NVIDIA API catalog, within a 5,000-credit trial allowance. The additional 4,000 credits require a business email for a free 90-day NVIDIA AI Enterprise licence. NVIDIA publishes no credit-card statement.',
+    freeTierStatus: 'published',
     creditCardRequired: false,
     color: '#76B900',
     badgeBg: 'rgba(118, 185, 0, 0.14)'
@@ -85,7 +88,8 @@ export const PROVIDERS: Provider[] = [
     sourcesReadAt: '2026-10-10',
     description: 'Unified gateway routing to 200+ models with dedicated `:free` community tier endpoints.',
     overallStatus: 'operational',
-    freeTierSummary: 'Dedicated `:free` models (DeepSeek-R1, Llama 3.3, Qwen 2.5 Coder) at 20 RPM with zero balance.',
+    freeTierSummary: 'Dedicated `:free` model variants priced at $0 in and $0 out — 17 of them at the time of reading, including minimax/minimax-m3.1-flash, nvidia/nemotron-3-ultra-550b-a55b, google/gemma-4-31b-it and thinkingmachines/inkling. Limits are 20 requests per minute always, and 50 requests per day with under $10 of lifetime credit purchased or 1,000 per day at $10 or more. Free models work at a zero balance but not a negative one. OpenRouter publishes no signup-credit amount.',
+    freeTierStatus: 'published',
     creditCardRequired: false,
     color: '#8B5CF6',
     badgeBg: 'rgba(139, 92, 246, 0.14)'
@@ -103,10 +107,11 @@ export const PROVIDERS: Provider[] = [
     // Publishes per-tier RPM/TPM; the exact per-model figures sit behind sign-in.
     rateLimitsUrl: 'https://platform.openai.com/docs/guides/rate-limits',
     sourcesReadAt: '2026-10-10',
-    description: 'Industry benchmark models: GPT-4o, GPT-4o mini, o1 reasoning, and o3-mini. World-class tool calling and multimodal support.',
+    description: 'OpenAI’s API for the GPT family, including multimodal and tool-calling models. The catalogue records GPT-6 Luna, and the deprecated GPT-4o and GPT-4o mini with their 2027-01-14 removal date.',
     overallStatus: 'operational',
-    freeTierSummary: '$5 initial signup credits for new accounts. Free tier available on chatgpt.com.',
-    creditCardRequired: false,
+    freeTierSummary: 'No published signup-credit amount for the API — the $5 in OpenAI’s documentation is the minimum first credit purchase, default $10. The API is prepaid-credit based, and payment details are required before API use. The quickstart offers one free test API request. The free tier on chatgpt.com is a consumer product, not an API free tier.',
+    freeTierStatus: 'none',
+    creditCardRequired: true,
     color: '#10A37F',
     badgeBg: 'rgba(16, 163, 127, 0.14)'
   },
@@ -124,10 +129,11 @@ export const PROVIDERS: Provider[] = [
     officialPricingUrl: 'https://docs.claude.com/en/docs/about-claude/pricing',
     rateLimitsUrl: 'https://docs.claude.com/en/api/rate-limits',
     sourcesReadAt: '2026-10-17',
-    description: 'Creators of the Claude line: Fable 5.1 for hard reasoning, Opus 5.5 for agentic coding, Sonnet 5.5 for the speed/intelligence balance, Haiku 5.5 for high volume. All current models carry a 1M context window.',
+    description: 'Creators of the Claude line: Fable 5.1 for hard reasoning, Opus 5.5 for agentic coding, Sonnet 5.5 for the speed/intelligence balance, Haiku 5.5 for high volume. The current headline models carry 1M context windows; Haiku 4.5 remains the 200K exception.',
     overallStatus: 'operational',
-    freeTierSummary: '$5 free trial credit on initial developer registration. Paid pay-as-you-go thereafter.',
-    creditCardRequired: false,
+    freeTierSummary: 'Anthropic states that "new users receive a small amount of free credits to test the API" and publishes no dollar amount. API and playground usage is billed through prepaid usage credits bought with a major credit card. Paid Claude subscriptions carry API credits — Max $100–$200 a month, Team up to $500 a month pooled — but the Free, Pro and Enterprise plans are not eligible.',
+    freeTierStatus: 'none',
+    creditCardRequired: true,
     color: '#D97706',
     badgeBg: 'rgba(217, 119, 6, 0.14)'
   },
@@ -143,10 +149,11 @@ export const PROVIDERS: Provider[] = [
     // Publishes per-account *concurrency*, not RPM/TPM. Cited so the unit difference is checkable.
     rateLimitsUrl: 'https://api-docs.deepseek.com/quick_start/rate_limit',
     sourcesReadAt: '2026-10-10',
-    description: 'Creators of DeepSeek-V3 & DeepSeek-R1 frontier reasoning models. Ultra low-cost with free trial token grants.',
+    description: 'DeepSeek’s direct API for its own models. The catalogue records DeepSeek Flash and DeepSeek V4 Pro at the rates DeepSeek itself publishes, including its off-peak and peak hours.',
     overallStatus: 'operational',
-    freeTierSummary: '5 Million free tokens for all new developer accounts. Subject to server load.',
-    creditCardRequired: false,
+    freeTierSummary: 'No published signup token grant. Usage is metered per 1M tokens and billed against a recharged or gifted balance; a funded balance needs a payment method (PayPal, bank card, Alipay or WeChat Pay). Rate limits are published as concurrency limits — 2,500 for deepseek-flash and 500 for deepseek-v4-pro.',
+    freeTierStatus: 'none',
+    creditCardRequired: true,
     color: '#06B6D4',
     badgeBg: 'rgba(6, 182, 212, 0.14)'
   },
@@ -162,9 +169,10 @@ export const PROVIDERS: Provider[] = [
     // No rateLimitsUrl: docs.mistral.ai/deployment/laplateforme/{tier,limits} both 404 after the
     // docs restructure, and the help-centre article 404s too. Not guessed at.
     sourcesReadAt: '2026-10-10',
-    description: 'European AI champion: Codestral 25.01, Mistral Large 2, Pixtral 12B, and Ministral.',
+    description: 'European model provider with open-weight and commercial models across the Codestral, Mistral Large, Pixtral and Ministral families. The catalogue’s Codestral 25.01 row is retired and its Mistral Large 2.1 row is deprecated; Mistral names Codestral 25.08 and Mistral Medium 3.5 as the replacements.',
     overallStatus: 'operational',
-    freeTierSummary: 'Free Researcher / Experimentation tier on La Plateforme with free Codestral endpoint.',
+    freeTierSummary: 'Free mode is the default on La Plateforme: "API access is enabled by default with no credit card required. Usage and rate limits apply." It carries monthly usage with rate limits for evaluation and prototyping, then pay-as-you-go. Mistral publishes no numeric free-mode limits. There is no free Codestral endpoint — the codestral.mistral.ai host is absent from the documentation, and Codestral 25.08 is billed at $0.30 in / $0.90 out per 1M.',
+    freeTierStatus: 'published',
     creditCardRequired: false,
     color: '#EF4444',
     badgeBg: 'rgba(239, 68, 68, 0.14)'
@@ -180,9 +188,10 @@ export const PROVIDERS: Provider[] = [
     officialPricingUrl: 'https://www.alibabacloud.com/help/en/model-studio/getting-started/billing-description',
     rateLimitsUrl: 'https://www.alibabacloud.com/help/en/model-studio/rate-limit',
     sourcesReadAt: '2026-10-10',
-    description: 'Premier open-weight and commercial models: Qwen 2.5 Coder 32B, Qwen 2.5 72B, QwQ-32B Preview reasoning.',
+    description: 'Alibaba’s model platform for the Qwen family and third-party models, with an OpenAI-compatible endpoint. The catalogue’s Qwen 2.5 Coder row is deprecated — Alibaba states the Qwen2.5 series can no longer be called — and its QwQ 32B row is not in the current model list.',
     overallStatus: 'operational',
-    freeTierSummary: '1 Million free tokens upon sign-up on Alibaba Model Studio (DashScope). Free tier on OpenRouter.',
+    freeTierSummary: '1,000,000 free tokens per model — typically — on first activation of Alibaba Model Studio, valid for 90 days. Only models in the Singapore region with the International deployment scope are eligible, and the quota covers real-time inference only. Pay-as-you-go billing starts automatically once the quota is exhausted; the "Free Quota Only" toggle prevents that. Account information must be completed before activation.',
+    freeTierStatus: 'published',
     creditCardRequired: false,
     color: '#6366F1',
     badgeBg: 'rgba(99, 102, 241, 0.14)'
@@ -198,9 +207,10 @@ export const PROVIDERS: Provider[] = [
     // No rateLimitsUrl: the docs are JS-rendered and the rate-limit path redirects to the platform
     // intro. The model-overview page carries prices and context length, not limits.
     sourcesReadAt: '2026-10-10',
-    description: 'Zhipu AI (Tsinghua-linked) BigModel platform. GLM-4-Flash is offered on a free tier with strong bilingual English/Chinese performance.',
+    description: 'Zhipu AI’s BigModel platform for the GLM family, with bilingual Chinese/English models and six free models that carry no token charge. The catalogue tracks GLM-4-Flash.',
     overallStatus: 'operational',
-    freeTierSummary: 'GLM-4-Flash is free with no token charge. 60 RPM / 120,000 TPM on the free tier (No credit card needed).',
+    freeTierSummary: 'Free models with no token charge: GLM-4.7-Flash, GLM-4-Flash-250414, GLM-Z1-Flash, GLM-4.6V-Flash, GLM-4V-Flash and GLM-4.1V-Thinking-Flash. Zhipu publishes concurrency-based limits per user tier and model, visible in the console, and no fixed RPM or TPM figures. Zhipu publishes no credit-card statement.',
+    freeTierStatus: 'published',
     creditCardRequired: false,
     color: '#38BDF8',
     badgeBg: 'rgba(56, 189, 248, 0.14)'
@@ -216,10 +226,11 @@ export const PROVIDERS: Provider[] = [
     officialPricingUrl: 'https://platform.minimaxi.com/document/pricing',
     // No rateLimitsUrl: platform.minimaxi.com/document/rate-limit did not render a document body.
     sourcesReadAt: '2026-10-10',
-    description: 'Foundational frontier models: MiniMax M3 (Abab 6.5s), MiniMax Text-01 (1M Context), and Realtime Speech.',
+    description: 'MiniMax’s model platform, including the M-series and long-context text models. The catalogue tracks MiniMax M3, which MiniMax publishes at 1M context, and its Text-01 row, which is absent from the current model list.',
     overallStatus: 'operational',
-    freeTierSummary: 'Free developer test credits ($5 equivalent) and daily promotional tokens.',
-    creditCardRequired: false,
+    freeTierSummary: 'No published free signup credit or daily promotional tokens. Funding is prepaid — a top-up by online payment or bank transfer, or an M Plan subscription — and API keys are issued for pay-as-you-go and M Plan.',
+    freeTierStatus: 'none',
+    creditCardRequired: true,
     color: '#EC4899',
     badgeBg: 'rgba(236, 72, 153, 0.14)'
   },
@@ -234,10 +245,11 @@ export const PROVIDERS: Provider[] = [
     officialPricingUrl: 'https://docs.x.ai/developers/models',
     rateLimitsUrl: 'https://docs.x.ai/developers/rate-limits',
     sourcesReadAt: '2026-10-10',
-    description: 'Elon Musk’s xAI models: Grok-2 and Grok-2 Vision with real-time X platform knowledge and high reasoning.',
+    description: 'xAI’s API for the Grok family, with real-time X platform knowledge on some models. The catalogue tracks Grok 4.7, and its Grok-2 row, which xAI no longer lists and has published no shutdown date for.',
     overallStatus: 'operational',
-    freeTierSummary: '$25 monthly free credits during public API developer beta.',
-    creditCardRequired: false,
+    freeTierSummary: 'No published free credits. xAI’s quickstart says to sign up and "load it with credits to start using the API". Usage tiers are credit-purchase based: Tier 0 at $0, Tier 1 at $50, Tier 2 at $250, Tier 3 at $1,000 and Tier 4 at $5,000, qualified by total revenue received through prepaid credit purchases.',
+    freeTierStatus: 'none',
+    creditCardRequired: true,
     color: '#A855F7',
     badgeBg: 'rgba(168, 85, 247, 0.14)'
   },
@@ -252,10 +264,11 @@ export const PROVIDERS: Provider[] = [
     officialPricingUrl: 'https://azure.microsoft.com/pricing/details/cognitive-services',
     rateLimitsUrl: 'https://learn.microsoft.com/en-us/azure/ai-services/openai/quotas-limits',
     sourcesReadAt: '2026-10-10',
-    description: 'State-of-the-art small language models: Phi-4 (14B Reasoning), Phi-3.5 MoE, and WizardLM-2.',
+    description: 'Microsoft’s Azure AI model catalogue and OpenAI-compatible endpoints, including the Phi small-model family. The catalogue tracks Phi-4, listed in the Foundry catalogue as version 8.',
     overallStatus: 'operational',
-    freeTierSummary: 'Azure free tier ($200 credits for 30 days) and open-weight models on Ollama/HuggingFace.',
-    creditCardRequired: false,
+    freeTierSummary: 'An Azure free account carries "$200 Azure credit in your billing currency for the first 30 days" plus free service quotas for 12 months. A credit or debit card is required for identity verification, with a temporary one-dollar hold that is reversed.',
+    freeTierStatus: 'published',
+    creditCardRequired: true,
     color: '#0284C7',
     badgeBg: 'rgba(2, 132, 199, 0.14)'
   },
@@ -270,9 +283,10 @@ export const PROVIDERS: Provider[] = [
     officialPricingUrl: 'https://cohere.com/pricing',
     rateLimitsUrl: 'https://docs.cohere.com/docs/rate-limits',
     sourcesReadAt: '2026-10-10',
-    description: 'Enterprise RAG champions: Command R+, Command R, and Cohere Embed v3.',
+    description: 'Enterprise-focused model provider for RAG, generation and embeddings. The catalogue’s Command R+ row is deprecated; the dated command-r-plus-08-2024 alias remains recorded as live.',
     overallStatus: 'operational',
-    freeTierSummary: 'Free Trial key: 1,000 API calls per month. Trial Chat models (Command R, Command R+, Command R7B, Command A) allow 20 requests/min; the 5-per-minute limit applies to Audio Transcriptions, Embed (Images) and EmbedJob.',
+    freeTierSummary: 'A Trial API key is created automatically when the account is made, with no card step, and is limited to 1,000 API calls a month; calls made from a Trial key are free. Trial chat models at 20 requests per minute: Command A+, Command A Reasoning, Command A Translate, Command A Vision, Command A, Command R+, Command R, Command R7B and North Mini Code. Audio Transcriptions, Embed (Images) and EmbedJob are limited to 5 per minute.',
+    freeTierStatus: 'published',
     creditCardRequired: false,
     color: '#14B8A6',
     badgeBg: 'rgba(20, 184, 166, 0.14)'
@@ -290,9 +304,10 @@ export const PROVIDERS: Provider[] = [
     // per account and region. Cited because that is the only authoritative place to read them.
     rateLimitsUrl: 'https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html',
     sourcesReadAt: '2026-10-10',
-    description: 'Amazon’s brand-new foundational model family: Nova Pro, Nova Lite, and Nova Micro.',
+    description: 'Amazon’s managed model service and Nova model family, with region-scoped endpoints. The catalogue tracks Nova Pro, which AWS publishes as Active with a 300K context window.',
     overallStatus: 'operational',
-    freeTierSummary: 'AWS Free Tier credits and promotional inference sandbox.',
+    freeTierSummary: 'No Bedrock-specific free tier is published. The AWS Free Tier is credit-based — $100 in credits immediately and up to $100 more, up to $200 over six months — and its Free plan is limited to select services and is not eligible for promotional credits. Bedrock publishes per-token pricing and Standard, Flex, Priority and Reserved tiers only. A valid payment method is required for Bedrock Marketplace model subscriptions.',
+    freeTierStatus: 'none',
     creditCardRequired: true,
     color: '#F59E0B',
     badgeBg: 'rgba(245, 158, 11, 0.14)'
@@ -309,10 +324,11 @@ export const PROVIDERS: Provider[] = [
     // Publishes QPS per usage tier, not RPM/TPM — a different unit for the same idea.
     rateLimitsUrl: 'https://docs.perplexity.ai/docs/admin/rate-limits-usage-tiers',
     sourcesReadAt: '2026-10-10',
-    description: 'Online Search LLMs: Sonar Huge, Sonar Large, and Sonar Small with real-time web grounding and citations.',
+    description: 'Search-grounded LLM API with citations from live web results. The catalogue’s Sonar Huge row is deprecated — Perplexity removed it from the API on 2025-02-22 and ended Sonar Chat Completions support on 2026-09-27.',
     overallStatus: 'operational',
-    freeTierSummary: '$5 free credit for Perplexity Pro subscribers each month.',
-    creditCardRequired: false,
+    freeTierSummary: 'No published API free tier or signup credit. Usage tiers start at Tier 0 at $0 for new accounts with limited access, and a credit card is required for API projects though nothing is charged initially. The live Perplexity-hosted model is perplexity/sonar, priced at $0.25 in / $2.50 out per 1M with no per-1,000-request fee.',
+    freeTierStatus: 'none',
+    creditCardRequired: true,
     color: '#22D3EE',
     badgeBg: 'rgba(34, 211, 238, 0.14)'
   },
@@ -329,10 +345,11 @@ export const PROVIDERS: Provider[] = [
     // no numeric limit, offering provisioned throughput instead.
     rateLimitsUrl: 'https://docs.together.ai/docs/serverless/rate-limits',
     sourcesReadAt: '2026-10-10',
-    description: 'Cloud infrastructure hosting Llama 3.3 Turbo, DeepSeek-V3, Qwen 2.5, and Flux.1 Image models.',
+    description: 'Cloud inference provider for open-weight models. The catalogue tracks Llama 3.3 70B Turbo, which Together removes from serverless inference on 2026-10-22, and its named replacement, Muse Glimmer 30B.',
     overallStatus: 'operational',
-    freeTierSummary: '$5 free credit on registration (No credit card needed).',
-    creditCardRequired: false,
+    freeTierSummary: 'No free trial: "Together AI does not currently offer free trials. Access to the Together platform requires a minimum $15 credit purchase" — $5 for subsequent purchases — and the platform is fully prepaid, so a positive balance is required. Payment is by credit or debit card, or by ACH transfer.',
+    freeTierStatus: 'none',
+    creditCardRequired: true,
     color: '#8B5CF6',
     badgeBg: 'rgba(139, 92, 246, 0.14)'
   },
@@ -347,9 +364,10 @@ export const PROVIDERS: Provider[] = [
     officialPricingUrl: 'https://ollama.com',
     // No rateLimitsUrl by definition: the limit is the machine it runs on. Not a gap.
     sourcesReadAt: '2026-10-10',
-    description: 'Run models locally on your Mac / GPU (Qwen 2.5 Coder, Llama 3.3, DeepSeek-R1, Phi-4). 100% private, free, infinite quota.',
+    description: 'Local runtimes serving OpenAI-compatible endpoints on your own hardware. The catalogue tracks Qwen 2.5 Coder 7B and DeepSeek-R1 8B, both published in the Ollama library.',
     overallStatus: 'operational',
-    freeTierSummary: '100% Free Forever (Runs locally on hardware, zero internet required).',
+    freeTierSummary: 'Ollama publishes a Free $0 plan covering local runs, starter usage credits and no service fees. It states that running models on your own hardware carries no provider-side limit, and the cloud can be switched off entirely. Ollama’s hosted models are metered per 1M tokens against usage credits, and Ollama publishes no credit-card statement.',
+    freeTierStatus: 'published',
     creditCardRequired: false,
     color: '#10B981',
     badgeBg: 'rgba(16, 185, 129, 0.14)'
@@ -366,6 +384,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Serverless inference for open-weight models. Its model list answers without a key, which is why it is the cheapest provider in the survey to add.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#0EA5E9',
     badgeBg: 'rgba(14, 165, 233, 0.14)'
   },
@@ -381,6 +400,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Routes chat completions to partner inference providers behind one OpenAI-compatible endpoint. Its model list is keyless and carries per-provider latency, throughput and pricing.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#FBBF24',
     badgeBg: 'rgba(251, 191, 36, 0.14)'
   },
@@ -395,6 +415,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Multi-model inference and GPU cloud. Its model list answers without a key.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#A855F7',
     badgeBg: 'rgba(168, 85, 247, 0.14)'
   },
@@ -408,6 +429,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Embeddings, rerankers and OCR models. Serves no chat completions, so its listings are embedding models rather than chat models.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#22D3EE',
     badgeBg: 'rgba(34, 211, 238, 0.14)'
   },
@@ -420,6 +442,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Alibaba-backed open-model hub with an OpenAI-compatible inference endpoint. Its model list answers without a key.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#8B5CF6',
     badgeBg: 'rgba(139, 92, 246, 0.14)'
   },
@@ -432,6 +455,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Subscription host for a large open-weight catalogue. Its model list did not parse as the standard shape, so it is recorded as ping-only in practice.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#94A3B8',
     badgeBg: 'rgba(148, 163, 184, 0.14)'
   },
@@ -447,6 +471,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Speech-to-text and text-to-speech. Its model endpoint lists speech models and languages rather than chat models.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#13EF93',
     badgeBg: 'rgba(19, 239, 147, 0.14)'
   },
@@ -460,6 +485,7 @@ export const PROVIDERS: Provider[] = [
     description: 'RDU-accelerated inference for open-weight models. Its model list answers without a key but sends no CORS headers, so the browser cannot read it and the ids are baked instead.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#EE4B2B',
     badgeBg: 'rgba(238, 75, 43, 0.14)'
   },
@@ -474,6 +500,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Desktop runtime that serves an OpenAI-compatible endpoint on the local machine.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     creditCardRequired: false,
     color: '#64748B',
     badgeBg: 'rgba(100, 116, 139, 0.14)'
@@ -491,6 +518,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Serverless inference and fine-tuning for open-weight models.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#F97316',
     badgeBg: 'rgba(249, 115, 22, 0.14)'
   },
@@ -506,6 +534,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Wafer-scale inference. Answers its model-list endpoint with 403 rather than 401, which still completes a round trip.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#F59E0B',
     badgeBg: 'rgba(245, 158, 11, 0.14)'
   },
@@ -521,6 +550,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Chinese-hosted inference for open-weight text and image models.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#6366F1',
     badgeBg: 'rgba(99, 102, 241, 0.14)'
   },
@@ -536,6 +566,7 @@ export const PROVIDERS: Provider[] = [
     description: 'International brand serving the GLM family. Distinct from the Zhipu BigModel entry already in the catalogue.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#38BDF8',
     badgeBg: 'rgba(56, 189, 248, 0.14)'
   },
@@ -551,6 +582,7 @@ export const PROVIDERS: Provider[] = [
     description: 'ByteDance model platform serving the Doubao family and hosting third-party models.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#3B82F6',
     badgeBg: 'rgba(59, 130, 246, 0.14)'
   },
@@ -566,6 +598,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Tencent model platform serving the Hunyuan family.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#0EA5E9',
     badgeBg: 'rgba(14, 165, 233, 0.14)'
   },
@@ -581,6 +614,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Baidu model platform serving ERNIE. Answers its model-list endpoint with 403 rather than 401.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#2563EB',
     badgeBg: 'rgba(37, 99, 235, 0.14)'
   },
@@ -597,6 +631,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Image generation. Publishes no model-list endpoint, so it can be monitored by ping only.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#7C3AED',
     badgeBg: 'rgba(124, 58, 237, 0.14)'
   },
@@ -612,6 +647,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Step-series multimodal models.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#10B981',
     badgeBg: 'rgba(16, 185, 129, 0.14)'
   },
@@ -624,6 +660,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Distributed inference network for open-weight models.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#0D9488',
     badgeBg: 'rgba(13, 148, 136, 0.14)'
   },
@@ -640,6 +677,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Runs and hosts a community model catalogue spanning many modalities.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#E11D48',
     badgeBg: 'rgba(225, 29, 72, 0.14)'
   },
@@ -654,6 +692,7 @@ export const PROVIDERS: Provider[] = [
     description: 'GPU marketplace serving open-weight models.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#EF4444',
     badgeBg: 'rgba(239, 68, 68, 0.14)'
   },
@@ -669,6 +708,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Chinese model platform serving the Baichuan family.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#06B6D4',
     badgeBg: 'rgba(6, 182, 212, 0.14)'
   },
@@ -683,6 +723,7 @@ export const PROVIDERS: Provider[] = [
     description: 'OpenAI-compatible inference and fine-tuning. Not probed in the 2026-10-15 sweep, so its tier is classified from documentation rather than measured.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#8B5CF6',
     badgeBg: 'rgba(139, 92, 246, 0.14)'
   },
@@ -699,6 +740,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Serverless GPU inference on the Cloudflare edge. Its model search endpoint is account-scoped.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#F6821F',
     badgeBg: 'rgba(246, 130, 31, 0.14)'
   },
@@ -715,6 +757,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Enterprise platform serving Granite and third-party models. Endpoints are region-scoped.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#0F62FE',
     badgeBg: 'rgba(15, 98, 254, 0.14)'
   },
@@ -731,6 +774,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Enterprise platform with OpenAI-compatible endpoints. Endpoints are region-scoped.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#C74634',
     badgeBg: 'rgba(199, 70, 52, 0.14)'
   },
@@ -748,6 +792,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Enterprise model platform. Distinct from the Google AI Studio entry, which is the developer-facing Gemini API.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#4285F4',
     badgeBg: 'rgba(66, 133, 244, 0.14)'
   },
@@ -763,6 +808,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Embeddings and rerankers. Publishes no model-list endpoint, so it can be monitored by ping only.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#14B8A6',
     badgeBg: 'rgba(20, 184, 166, 0.14)'
   },
@@ -780,6 +826,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Text-to-speech and voice. Its documented list-models call is key-gated, so an anonymous probe returns 404.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#000000',
     badgeBg: 'rgba(0, 0, 0, 0.14)'
   },
@@ -796,6 +843,7 @@ export const PROVIDERS: Provider[] = [
     description: 'Speech-to-text and audio intelligence. Publishes no model-list endpoint.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#2545D3',
     badgeBg: 'rgba(37, 69, 211, 0.14)'
   },
@@ -811,6 +859,7 @@ export const PROVIDERS: Provider[] = [
     description: 'FLUX image models. Publishes no model-list endpoint, so it can be monitored by ping only.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
+    freeTierStatus: 'unknown',
     color: '#111827',
     badgeBg: 'rgba(17, 24, 39, 0.14)'
   },

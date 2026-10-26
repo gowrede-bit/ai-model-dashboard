@@ -6,9 +6,11 @@
  *       node --experimental-strip-types scripts/verify-catalogue.mjs --self-test   (offline)
  *
  * WHY THIS EXISTS
- * The catalogue is 29 hand-curated model entries across 18 providers. On 2026-10-06 a human
- * sweep found 14 of those 29 entries were DEAD — retired ids still advertised with live-looking
- * prices. Nothing caught it, because nothing checked. This script is the missing check.
+ * The catalogue is 45 hand-curated model entries across 18 providers. On 2026-10-06 a human
+ * sweep found 14 of the then-29 entries were DEAD — retired ids still advertised with
+ * live-looking prices. Nothing caught it, because nothing checked. This script is the missing
+ * check, and Day 2 added a lifecycle layer so a dead row cannot be recommended even before the
+ * verifier runs.
  *
  * THE RULE IT OBEYS
  * This project's premise is *observed vs unknown*, so this verifier mirrors the app's own
@@ -30,10 +32,10 @@
  * (ROADMAP.md §4.5), not a regex.
  *
  * TWO TIERS, AND WHY THEY ARE NOT THE SAME KIND OF CHECK
- * Tier 1 — the CLAIM audit above: 29 curated entries against independent sources. A claim was
+ * Tier 1 — the CLAIM audit above: 45 curated entries against independent sources. A claim was
  * written down by hand, so it can be wrong, and a second authority can settle it.
  *
- * Tier 2 — the REGISTRY audit: every listing the registry publishes (~458), checked for
+ * Tier 2 — the REGISTRY audit: every listing the registry publishes (~469), checked for
  * SELF-CONTRADICTION. This is not the same thing, and the difference matters:
  *
  *   - Nothing in the registry is a claim. It is a reading. There is no hand-typed assertion to
@@ -909,7 +911,7 @@ async function readObservations() {
 /**
  * Append the readings taken this run, but only where one has MOVED.
  *
- * Recording all 29 models every day would produce a file that grows forever while telling nobody
+ * Recording all 45 models every day would produce a file that grows forever while telling nobody
  * anything — the interesting fact is when a value changed, not that it stayed put. So each
  * (model, field) is compared against its last recorded value and written only on a difference.
  *

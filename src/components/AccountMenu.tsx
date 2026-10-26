@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LogOut, RefreshCw, UserRound } from 'lucide-react';
+import { CreditCard, Download, LogOut, RefreshCw, Trash2, UserRound } from 'lucide-react';
 
 import type { AuthStatus } from '../hooks/useAuth';
-import type { AuthUser } from '../services/authClient';
+import { deleteAccount, exportAccount, type AuthUser } from '../services/authClient';
 
 /**
  * The account control in the top bar.
@@ -23,15 +23,21 @@ export interface AccountMenuProps {
   onSignIn: () => void;
   onSignOut: () => void;
   onSyncNow: () => void;
+  /** Called after the account has been erased, so the app can drop its signed-in state. */
+  onAccountDeleted?: () => void;
+  /** The calling user's subscription tier, when signed in. */
+  planName?: string | null;
+  /** Whether the current plan is Pro. */
+  isPro?: boolean;
+  /** Open the billing page. */
+  onOpenBilling?: () => void;
 }
 
 function initialsFor(user: AuthUser): string {
   const source = (user.displayName ?? user.email ?? '').trim();
-  if (source === '') return '?';
-
   const parts = source.split(/[\s@._-]+/).filter(Boolean);
   if (parts.length === 0) return source.slice(0, 1).toUpperCase();
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  if (parts.length === 1) return source.slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
@@ -48,21 +54,57 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
   syncing,
   onSignIn,
   onSignOut,
-  onSyncNow
+  onSyncNow,
+  onAccountDeleted,
+  planName,
+  isPro,
+  onOpenBilling
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  /**
-   * Derived, not synchronised.
-   *
-   * A sign-out from another tab flips `status` while this popover is open, and an effect that
-   * closed it afterwards would render the menu one frame longer than the account exists. Reading
-   * `status` here means the popover simply cannot be open for a signed-out user.
-   */
+  const [busy, setBusy] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function runExport() {
+    setBusy(true);
+    setProblem(null);
+    try {
+      const exported = await exportAccount();
+      const blob = new Blob([JSON.stringify(exported, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `modelpulse-account-${exported.account.email.replace(/[^a-z0-9]+/gi, '-')}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (err) {
+      setProblem(err instanceof Error ? err.message : 'Could not export the account.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function runDelete() {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await deleteAccount();
+      setMenuOpen(false);
+      onAccountDeleted?.();
+    } catch (err) {
+      setProblem(err instanceof Error ? err.message : 'Could not delete the account.');
+      setConfirmingDelete(false);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const open = menuOpen && status === 'signed-in';
 
-  // Close on an outside click and on Escape — the two ways people dismiss a popover.
   useEffect(() => {
     if (!open) return;
 
@@ -72,7 +114,6 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMenuOpen(false);
     };
-
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
@@ -80,9 +121,6 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);
-
-  // A sign-out from anywhere else must not leave a stale popover open. Handled by deriving
-  // `open` above rather than by an effect — see the comment there.
 
   if (status === 'checking') {
     return (
@@ -148,36 +186,117 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
             </div>
           </dl>
 
-          <p className="mp-account__note">
-            API keys stay in this browser. Your account holds the readings they produced.
-          </p>
+          {planName && (
+            <div className="mp-account__plan">
+              <span className="mp-account__plan-badge">
+                {isPro ? 'Pro' : 'Free'}
+              </span>
+              <span className="mp-account__plan-name">{planName}</span>
+            </div>
+          )}
 
-          <div className="mp-account__actions">
-            <button
-              type="button"
-              className="mp-btn mp-btn--sm"
-              onClick={onSyncNow}
-              disabled={syncing}
-              role="menuitem"
-            >
-              <RefreshCw size={12} style={{ animation: syncing ? 'radar-sweep 1s linear infinite' : 'none' }} />
-              {syncing ? 'Syncing…' : 'Sync now'}
-            </button>
-            <button
-              type="button"
-              className="mp-btn mp-btn--sm"
-              onClick={() => {
-                setMenuOpen(false);
-                onSignOut();
-              }}
-              role="menuitem"
-            >
-              <LogOut size={12} />
-              Sign out
-            </button>
-          </div>
+          {problem && (
+            <p className="mp-account__problem" role="alert">
+              {problem}
+            </p>
+          )}
+
+          {confirmingDelete ? (
+            <div className="mp-account__confirm">
+              <p className="mp-account__confirm-text">
+                This erases the account<strong> and everything in it</strong>: the synced
+                readings, the alert subscriptions, and every session. It cannot be undone.
+              </p>
+              <div className="mp-account__actions">
+                <button
+                  type="button"
+                  className="mp-btn mp-btn--sm mp-btn--danger"
+                  onClick={() => void runDelete()}
+                  disabled={busy}
+                  role="menuitem"
+                >
+                  <Trash2 size={12} />
+                  {busy ? 'Deleting…' : 'Yes, delete it'}
+                </button>
+                <button
+                  type="button"
+                  className="mp-btn mp-btn--sm mp-btn--ghost"
+                  onClick={() => setConfirmingDelete(false)}
+                  disabled={busy}
+                  role="menuitem"
+                >
+                  Keep it
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="mp-account__actions">
+                {onOpenBilling && (
+                  <button
+                    type="button"
+                    className="mp-btn mp-btn--sm mp-btn--ghost"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onOpenBilling();
+                    }}
+                    role="menuitem"
+                  >
+                    <CreditCard size={12} />
+                    {isPro ? 'Manage billing' : 'Upgrade to Pro'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="mp-btn mp-btn--sm"
+                  onClick={onSyncNow}
+                  disabled={syncing}
+                  role="menuitem"
+                >
+                  <RefreshCw size={12} style={{ animation: syncing ? 'radar-sweep 1s linear infinite' : 'none' }} />
+                  {syncing ? 'Syncing…' : 'Sync now'}
+                </button>
+                <button
+                  type="button"
+                  className="mp-btn mp-btn--sm"
+                  onClick={() => void runExport()}
+                  disabled={busy}
+                  role="menuitem"
+                  title="Download everything this site holds about your account"
+                >
+                  <Download size={12} />
+                  {busy ? 'Working…' : 'Download my data'}
+                </button>
+                <button
+                  type="button"
+                  className="mp-btn mp-btn--sm"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onSignOut();
+                  }}
+                  role="menuitem"
+                >
+                  <LogOut size={12} />
+                  Sign out
+                </button>
+              </div>
+
+              <div className="mp-account__actions mp-account__actions--danger">
+                <button
+                  type="button"
+                  className="mp-btn mp-btn--sm mp-btn--ghost"
+                  onClick={() => setConfirmingDelete(true)}
+                  disabled={busy}
+                  role="menuitem"
+                >
+                  <Trash2 size={12} />
+                  Delete my account
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>
   );
-};
+}

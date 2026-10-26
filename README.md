@@ -1,7 +1,8 @@
 # ModelPulse AI
 
 A client-side dashboard for tracking AI model and provider health, free-tier quotas, and
-drop-in fallback routing.
+drop-in fallback routing. The landing page at `/` explains the product; the dashboard is at
+`/app`.
 
 There is no backend for the figures. Every metric is either read from the hand-written
 catalogue in `src/data/` or measured in the browser at runtime, and the UI is built to keep that
@@ -17,7 +18,25 @@ about the catalogue, researches the web when the catalogue is not enough, and ca
 recommends in the reader's preview drawer. It runs on the same provider keys as the measurement
 service and logs only aggregates — see [The site assistant](#the-site-assistant).
 
+There is also **provider-outage alerting** via paid subscription — Razorpay-backed billing with
+daily status-change digests sent to people who follow a provider's models — see
+[Paid subscriptions](#paid-subscriptions-razorpay).
+
 ## Running it
+
+```bash
+npm install
+npm run dev      # dev server with HMR, measurement service included
+npm run build    # tsc -b && vite build && prerender + verify:deploy-origin
+npm run preview  # serve the production build (no measurement service)
+npm run serve    # serve dist + the measurement service on one origin
+npm run serve:public   # same, but bound to the network — for a machine that IS the server
+npm start        # build, then serve
+npm run lint     # oxlint
+npm run verify:deploy-origin   # refuses a build whose origin is the placeholder, localhost or plain HTTP
+```
+
+Set `SITE_ORIGIN=https://aimodeldashboard.com` before building for production. A deploy gate refuses any build whose origin is the placeholder (`https://modelpulse.invalid`), localhost, plain HTTP, or that mixes hosts across sitemap/landing/llms.txt/robots.txt.
 
 ```bash
 npm install
@@ -37,14 +56,37 @@ browser and to storing keys in this browser alone. Everything still renders; it 
 
 ## What's in it
 
-Four tabs, all driven from state in `src/App.tsx`:
+`/` is a landing page built around one claim — your models, your keys, real numbers — with a
+live gateway probe, three routes into the product, and a plain-language explanation of how
+measurement works. It does not start the dashboard's sweep. A first visit gets a 12-second,
+pauseable, scroll-aware countdown and then animates into `/app`; a returning browser skips the
+landing entirely. `/?intro=1` forces the landing back; its countdown starts immediately like any
+first visit, and scrolling pauses it. For a Lighthouse run or screenshot that must not navigate
+mid-audit, add `hold=1` (`/?intro=1&hold=1`) to hold the countdown.
+
+`/app` is the dashboard. Its tabs are driven from state in `src/App.tsx`:
 
 | Tab | What it does |
 |---|---|
 | **Model Catalog** | Grid and table views over the catalogue. Filter by provider, free tier, capability and health; sort by recommended/health, measured throughput, gateway RTT or context window. |
-| **Outage & Fallback Router** | Ranks healthy replacements for a degraded model and generates drop-in configs in 6 formats (OpenAI, Cursor, Continue, Cline, Python, cURL). |
+| **Outage & Fallback Router** | Ranks healthy replacements for a degraded model and generates drop-in configs in 7 formats (OpenAI, Cursor, Continue, Cline, Python, cURL, LiteLLM). |
 | **Multi-Model Playground** | Runs one prompt across up to 4 models side-by-side and compares TTFT, throughput and cost. Real measurements need an API key for each provider; without one it streams a local sample and labels the result simulated. |
 | **Free Quota & Savings Calculator** | Rate-limit reset windows and a token-workload savings estimate. |
+| **Compare** | Side-by-side comparison of up to four models, with a shareable `/compare/<a>-vs-<b>` page. |
+| **Fastest** | The models with the best observed speed and health, measured from this machine. |
+| **Changelog** | Catalogue additions, removals and specification changes. |
+
+Two crawlable pages answer the questions that come up when a provider changes something:
+
+| Path | What it is |
+|---|---|
+| `/deprecations` | The **deprecation radar** — every deprecated and retired row, ordered by the date the change happens, with the model the publisher names in its place. Rows the publisher never served are in their own section, because that is not a deprecation and there is no migration to plan. |
+| `/free-tiers` | The **free-tier index** — every provider's published free-tier terms, the credit-card requirement, and the date the page was read. Providers nobody has checked are listed apart from providers that publish no free tier: "we do not know" and "they say there is none" are different answers. |
+
+Provider profiles carry an **Alternatives** block: other providers serving the same work, where
+the reason is always a published figure — a price, a context window, a free tier, or the same
+weights on a different gateway. Never a quality claim, because the catalogue holds no benchmark
+that would justify one.
 
 ## Architecture
 
@@ -66,12 +108,19 @@ src/
   hooks/useAuth           Binds the shared account snapshot to React
   hooks/useFocusTrap      Modal focus containment and restore
   styles/tokens.css       Design tokens
+  styles/base.css         What every document needs: reset, focus ring, a11y helpers, buttons
+  styles/dashboard.css    The dashboard's own 200 kB, imported by App.tsx only
+  styles/fonts.css        The self-hosted @font-face rules (generated)
 
 server/                   Local measurement service. Plain .mjs — no build step.
   api.mjs                 HTTP surface: /api/health, /api/keys, /api/telemetry, /api/measure
   gatewayProbe.mjs        Server-side gateway probing (no CORS, real status codes)
   inferenceMeasure.mjs    Server-side real streaming measurement + upstream id resolution
   providerKeys.mjs        Where keys come from: the request, then .env
+  securityHeaders.mjs     The CSP and the headers around it
+  crawlerPolicy.mjs       Who is a crawler, and what it is given instead of a redirect
+  errorLog.mjs            The self-hosted error log, and the scrub that keeps keys out of it
+  errorRoutes.mjs         /error-api/* — same-origin, rate limited, bounded payloads
   cloud/                  Optional account service — SQLite, no build step
     index.mjs             Boots the DB, the mailer and the routes; takes the backups
     store.mjs             Accounts, one-time codes, sessions, per-account state
@@ -81,7 +130,30 @@ server/                   Local measurement service. Plain .mjs — no build ste
   index.mjs               Standalone server: dist + /api + /auth-api on one origin
 ```
 
-State lives entirely in `App.tsx`. There is no router and no state library.
+Dashboard view state lives in `App.tsx`. Path routing for `/models/<id>`,
+`/compare/<a>-vs-<b>`, the legal pages, `/providers/<slug>` and `/best/<slug>` is shared by the
+prerenderer and the app through `pageSlugs`, `directoryPages` and `routeResolution`; the
+landing/dashboard split is in `siteRoutes` and `main.tsx`. Unknown paths resolve to a real 404
+document, not a silently opened catalogue. There is no state library.
+
+### What each document downloads
+
+The landing is the first thing a stranger sees, and it used to download the entire dashboard to
+show it. The split is now by route and by use:
+
+| Document | Loads |
+|---|---|
+| `/` (landing) | The base CSS (33 kB), the landing CSS, one 278 kB JS chunk |
+| `/app` (dashboard) | The base CSS, the dashboard's 113 kB CSS, the 178 kB dashboard chunk, and each panel's chunk when it is first opened |
+| `/providers/*`, `/best/*`, `/deprecations`, `/free-tiers` | The base CSS and one small page chunk |
+
+The content pages are prerendered into their HTML, so the React version only has to make them
+*interactive* — the text is already on screen while the chunk arrives. The dashboard has no
+such fallback, so it keeps the static boot frame until it can replace it.
+
+The CSS is split the same way: `styles/base.css` holds what every document needs, and
+`styles/dashboard.css` holds the catalogue grid, the rail and the drawer — rules only the
+dashboard uses.
 
 ## Metric provenance
 
@@ -527,6 +599,43 @@ so no route exists for putting a provider key in the database. Passwords are has
 codes are stored salted-hashed and single-use, and sessions are opaque 32-byte tokens of which only
 the SHA-256 hash is written to disk.
 
+## Paid subscriptions (Razorpay)
+
+Paid subscriptions unlock provider-outage alerting, programmatic data access, CSV/JSON exports,
+and one year of status history. The free tier remains fully functional; paying unlocks the data
+API and priority alerts.
+
+### Pricing
+
+| Plan | Price | What it adds |
+|---|---|---|
+| Free | ₹0 | Read the catalogue, status page and price index. Email alerts for models you follow. |
+| Pro | ₹299/month or ₹2,990/year | Everything in Free, plus programmatic data access, CSV/JSON exports, one year of status history, and priority email alerts. |
+
+### How it works
+
+Payments go through **Razorpay** (UPI, cards, net banking — invite-free in India). When a user
+subscribes, the server creates a Razorpay order, the reader completes payment in a checkout
+modal, and Razorpay's webhook confirms the payment and activates their subscription.
+
+1. Reader clicks **Upgrade to Pro** on `/billing`.
+2. The server creates a Razorpay order and returns the order ID, amount and key ID.
+3. The Razorpay checkout modal opens; the reader pays.
+4. Razorpay calls `/auth-api/billing/webhook`, which verifies the signature and updates
+   `user_subscriptions` to `pro`.
+5. The digest cron (six-hourly) sends provider-outage digests to subscribers.
+
+### Environment variables
+
+| Variable | Required | What it does |
+|---|---|---|
+| `RAZORPAY_KEY_ID` | Yes | Your Razorpay key ID (`rzp_test_...` or `rzp_live_...`) |
+| `RAZORPAY_KEY_SECRET` | Yes | Your Razorpay key secret |
+| `RAZORPAY_WEBHOOK_SECRET` | Recommended | Webhook signing secret from Razorpay Dashboard |
+
+Without `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`, checkout returns `501 billing_not_configured`
+and paid features stay disabled.
+
 ## The site assistant
 
 The **Ask** button in the header opens an assistant that answers questions about the catalogue,
@@ -568,7 +677,7 @@ distinct, requires "not published" when a field is null, and requires a URL for 
 The catalogue digest it searches is generated from the same `src/data` files the app ships:
 
 ```bash
-npm run build:assistant-index   # → server/data/assistant-catalogue.json (512 entries)
+npm run build:assistant-index   # → server/data/assistant-catalogue.json (514 entries)
 npm start                       # builds the app, then the digest, then serves
 ```
 
@@ -705,7 +814,7 @@ so a second laptop still needs the JSON (or its own `.env`).
 
 | Key | Provider | Free tier | Makes measurable |
 |---|---|---|---|
-| `groq` | [GroqCloud](https://console.groq.com/keys) | free plan for chat models | `groq-llama-3.3-70b`, `groq-deepseek-r1-70b` — **both deprecated by Groq** |
+| `groq` | [GroqCloud](https://console.groq.com/keys) | free plan for chat models | `groq-llama-3.3-70b` — **deprecated, Enterprise only**; `groq-deepseek-r1-70b` — **retired** |
 | `google` | [Google AI Studio](https://aistudio.google.com/app/apikey) | free, no card | `gemini-2.0-flash-free`, `gemini-2.0-flash-thinking`, `gemini-1.5-pro-free` |
 | `openrouter` | [OpenRouter](https://openrouter.ai/settings/keys) | free `:free` models | the live registry (up to 120 models) |
 | `nvidia_nim` | [NVIDIA NIM](https://build.nvidia.com/settings/api-keys) | 1,000 credits | `llama-3.3-70b-nim`, `llama-3.1-405b-nim`, `nemo-3-ultra`, `deepseek-r1-nim` |
@@ -783,14 +892,73 @@ Four sources are merged on load:
 
 | Source | Count | Where the data comes from |
 |---|---|---|
-| Curated entries | 29 | hand-written in `src/data/modelsData.ts` |
-| OpenRouter registry | ~458 | its public `/models` endpoint |
+| Curated entries | 50 | hand-written in `src/data/modelsData.ts`, lifecycle decisions in `src/data/modelLifecycle.ts` |
+| OpenRouter registry | ~469 | its public `/models` endpoint |
 | NVIDIA NIM | 82 | baked ids in `src/data/providerModelIds.ts` |
 | Provider discovery | varies | each keyed provider's own `/models` endpoint |
 
-**~570 models on a cold start**, up from 154. Only the curated 29 and NVIDIA's 82 are fixed
+**~600 models on a cold start**, up from 154. Only the curated 50 and NVIDIA's 82 are fixed
 numbers — the registry and discovery rows move as providers add and retire models, so the total
 drifts and should be read as the sum of the rows above rather than a constant.
+
+### Lifecycle is separate from health
+
+A model can be healthy and retired at the same time. The catalogue therefore carries a lifecycle
+(`active`, `preview`, `deprecated`, `retired`, `unverified`) beside the probe-derived status. Of
+the 50 curated entries, **27 are active, 11 retired, 9 deprecated and 3 unverified**.
+
+- Retired rows are hidden by default behind **Show retired**, and are still reachable at their
+  canonical `/models/<id>` page with a successor link.
+- Retired, deprecated and unverified rows are excluded from the recommended offer, cheapest and
+  fastest badges, fallback suggestions, incident fallbacks and UI defaults. A probe cannot revive
+  them: `applyProviderProbes` refuses to write an operational status onto a non-recommendable row.
+- Unverified rows stay visible with a dashed badge, because absence of evidence is not evidence of
+  retirement. Their static pages are `noindex,follow`; retired and deprecated pages stay
+  indexable because "what happened to X" is a real query.
+- A family with one live provider and one retired listing is still live; the ranking chooses the
+  live offer. The retired offer is visible in the drawer and labelled, but cannot be measured or
+  copied into a configuration.
+- Every non-unverified row carries `lastVerified`. The drawer and the static model page show that
+  date; after 90 days it is called out as stale. Unverified rows have no date by definition and the
+  UI says so rather than implying a check that never happened.
+- `retiresAt` is a **future** removal date the publisher announced, which is a different fact
+  from `retiredAt` (a removal that has already happened). OpenAI deprecated the GPT-4 series on
+  2026-10-14 with removal announced for 2027-01-14, so those rows are `deprecated` with a
+  `retiresAt` — still callable, and not to be started.
+- `neverOffered` marks a row the publisher never served at all. That is not a deprecation, and
+  the deprecation radar keeps the two apart in separate sections.
+
+### The catalogue is checked against publishers, not typed from memory
+
+`scripts/verify-catalogue.mjs` compares every curated row against independent sources and
+reports four verdicts: confirmed, differs, reference, unverified. It writes
+`.workbuddy-ai/verification/verify-<date>.md`.
+
+The **2026-10-21 publisher pass** read all 50 rows against each provider's own documentation
+and changed 20 of them. The corrections that mattered:
+
+- **DeepSeek Direct's prices were OpenRouter's.** They are now DeepSeek's own published
+  off-peak rates, with the peak-hours condition written out beside them. The `Pricing.condition`
+  field exists for exactly this: some publishers do not publish one rate.
+- **GPT-4o and GPT-4o mini were deprecated on 2026-10-14**, removed 2027-01-14, replaced by
+  `gpt-6-luna`.
+- **Together removes Llama 3.3 70B Turbo from serverless inference on 2026-10-22**, replaced by
+  `meta-models/Muse-Glimmer-30B`.
+- **grok-2 was not retired by xAI.** xAI publishes one Grok retirement notice, dated
+  2026-05-15, and it does not name grok-2. The row is now `unverified`: not in xAI's model
+  list, no published date, no claim that it was switched off.
+- **All 18 provider free-tier summaries were wrong or unsupported.** Every "$5 credit", "$25 a
+  month", "5 million free tokens" and "100% free forever" claim failed against the provider's own
+  pages. Together states it offers *no* free trial and requires a $15 minimum purchase.
+  `Provider.freeTierStatus` now carries `published` / `none` / `unknown`, so "nobody checked"
+  stays distinct from "the provider says there is none".
+- Five rows were **added**: the replacements each publisher names on its own deprecation table
+  — `gpt-6-luna`, `gemini-3.8-flash`, `grok-4.7`, `groq-gpt-oss-120b`,
+  `together-muse-glimmer-30b`.
+
+The rule the pass follows: a provider that publishes no figure is reported as *publishes no
+figure*, never as *has no free tier*. Those are different claims, and only the second one is an
+accusation.
 
 - **OpenRouter** is the registry merge. `MAX_LIVE_MODELS` was 120, which silently withheld roughly
   340 listings with no indication anything had been dropped. Measured: 500 cards cost ~110ms to
@@ -824,9 +992,313 @@ metrics: {
 }
 ```
 
-`validateSeedData()` runs on boot in dev and warns about dangling fallback ids, unknown
-provider references, duplicate ids, and incidents pointing at missing models. Watch the
-console — these failures are invisible to the type checker because every id is a `string`.
+`validateSeedData()` runs on boot in dev and warns about dangling fallback ids, unknown provider
+references, duplicate ids, incidents pointing at missing models, missing lifecycle decisions,
+malformed or missing last-checked dates, successors that are not recommendable, and UI defaults
+that point at a retired model. Watch the console — these failures are invisible to the type
+checker because every id is a `string`.
+
+## Static pages and launch
+
+`npm run build` writes one real HTML document per curated model, per generated comparison, per
+provider with curated rows, per ranked list and per legal page, plus a `404.html`, then runs
+`scripts/verify-seo.mjs` as a gate. The verifier fails the build on a missing canonical, a
+duplicate title, a second `<h1>`, a trailing slash or query string in the sitemap, an unverified
+page that is still indexable, or a relative social image.
+
+- **Canonical paths have no trailing slash.** `/models/<id>`, `/compare/<a>-vs-<b>` and
+  `/privacy`; the standalone server 301s the slash spelling to the canonical one. If the static
+  host serves directory indexes, configure it to resolve `/models/<id>` from
+  `dist/models/<id>/index.html` without adding a slash.
+- **Provider pages are generated only where there is a curated row.** `/providers/<slug>` shows
+  the provider's free-tier terms, pricing and status links, current models and historical
+  entries. It does not claim live uptime; the dashboard probes gateways in the browser.
+- **Best lists name their formula.** `/best/<slug>` pages rank only active or preview rows on a
+  single published dimension — input price, output price, context window or free-tier type. They
+  do not invent a quality score, and a missing figure is excluded rather than estimated.
+- **Unknown paths are a real 404.** The standalone server returns `dist/404.html` with a 404
+  status and `noindex,follow` for any path that is not a generated document or `/app`. Static
+  hosts should use the same `404.html` convention.
+- **A server error is a real 500.** The server's error path returns `dist/500.html` with a 500
+  status for a browser, and JSON for an API caller. The page says "something broke on our
+  side", which is a different failure from a missing page: a 404 means the address is wrong,
+  while a 500 means the site failed.
+- **`/deprecations` — the deprecation radar.** Every deprecated and retired row, ordered by
+  the date the change happens, with the model the publisher names in its place. Rows the
+  publisher announced without a schedule sort last and say so; rows the publisher **never
+  served** are in their own section, because that is not a deprecation and there is no
+  migration to plan.
+- **`/free-tiers` — the free-tier index.** Every provider's published free-tier terms, with
+  the credit-card requirement and the date the page was read. Providers nobody has checked are
+  listed separately from providers that publish no free tier, because "we do not know" and
+  "they say there is none" are different answers.
+- **Provider pages carry alternatives.** Other providers serving the same work, where the
+  reason is always a published figure — a price, a context window, a free tier, or the same
+  weights on a different gateway. Never a quality claim: the catalogue holds no benchmark
+  that would justify one.
+- **Indexing follows lifecycle.** Active, preview, deprecated and retired model pages are
+  indexable. Retired pages carry the retirement date and successor. Unverified pages are
+  `noindex,follow` and omitted from the sitemap. Comparison pages are generated only for
+  recommendable models.
+- **The landing owns `/`; the dashboard is a tool.** `/app` is `noindex,follow` and is
+  disallowed in `robots.txt`. Old `/?tab=…` addresses 301 to the equivalent `/app?tab=…`.
+- **Filters and query views are not content.** `robots.txt` disallows `/*?`; the canonical tag on
+  the landing points at `/`.
+
+Two environment variables control the launch:
+
+```bash
+SITE_ORIGIN=https://your-domain.example npm run build   # canonicals, sitemap, RSS
+SITE_NOINDEX=true npm run build                         # private launch: every page noindex
+```
+
+`SITE_NOINDEX=true` also writes `Disallow: /` to `robots.txt`. The public launch is the same build
+without that variable.
+
+**The default origin is `https://modelpulse.invalid`**, which RFC 2606 reserves: it can never be
+registered, never resolved, and never bought — by anyone, including us. It used to default to
+`https://modelpulse.ai`, which is a real domain belonging to somebody else, and a build that
+forgot to set `SITE_ORIGIN` would have put that stranger's host into every canonical, every
+sitemap entry and every `llms.txt` link while passing every test the site runs — because the
+tests compare the documents against the same wrong origin.
+
+`npm run verify:deploy-origin` is the gate that catches it. It reads the built sitemap, the
+landing page, `llms.txt` and `robots.txt`, and refuses a build whose origin is the placeholder,
+the local server, or plain HTTP — and refuses a build that mixes hosts across those files. It
+belongs in the deploy script, before the files are copied.
+
+```bash
+npm run build && npm run verify:deploy-origin   # "the build addresses https://… — one host throughout"
+```
+
+## Security headers
+
+`server/securityHeaders.mjs` sends a Content-Security-Policy plus `X-Content-Type-Options`,
+`Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY`, COOP and CORP on every
+response — including the 404 and the 500. HSTS is sent **only** over HTTPS, because pinning a
+plain-HTTP development origin would be actively harmful.
+
+Two decisions in the policy are worth knowing about.
+
+**The inline script is allowed by hash, not by `'unsafe-inline'`.** `index.html` carries one
+small inline script — the guard that sends a returning visitor to `/app` before the bundle
+loads. The build hashes its exact bytes and writes the result to `dist/csp.json`; the server
+reads that at startup. A hash of the wrong thing fails safe: the guard stops running and the
+reader sees the landing, which is a much smaller problem than a policy that lets any inline
+script run.
+
+**`connect-src` is generated, not typed.** The allowlist is derived by
+`scripts/generate-csp-origins.mjs` from the same tables the app fetches from — the provider
+ping targets, the model-list endpoints, the status feeds and the curated model endpoints — so
+a provider added to the catalogue is covered automatically.
+`server/securityHeaders.test.mjs` fails the build if the two ever disagree, and
+`npm run build` runs the generator in `--check` mode.
+
+The reason this is derived rather than written out is that a too-narrow `connect-src` does not
+fail loudly. It leaves one provider's row reading "no measurement" while every other row looks
+fine — a wrong measurement presented exactly like a right one, which is the failure this whole
+project exists to prevent.
+
+One trap worth recording: **a host-source is written bare.** `'https://api.openai.com'` is a
+CSP *keyword* position; the browser rejects it as an invalid source and ignores it, so that
+origin becomes unreachable with no visible symptom. Only keywords — `'self'`, `'none'`,
+`'unsafe-inline'` — take quotes.
+
+Two more traps, both found by running the site in Safari rather than in Chrome:
+
+**`upgrade-insecure-requests` is only sent over HTTPS.** The directive upgrades every
+`http://` subresource to `https://`. Chrome exempts loopback addresses from the upgrade;
+**Safari does not**. So on a plain-HTTP local server, Safari rewrote
+`http://127.0.0.1:4173/assets/index.js` to `https://127.0.0.1:4173/assets/index.js`, the
+fetch failed against the HTTP-only server, and the page sat on its boot frame forever —
+with no console error and nothing in the error log. Chrome rendered the same build
+perfectly, which is exactly why it survived. Over HTTPS the directive is right, so it is
+sent there and only there.
+
+**Every inline script is allowed, not just the first.** The build hashes each inline script
+in `dist/index.html` and writes the list to `dist/csp.json`; the server used to read
+`scriptHashes[0]`, which allowed exactly one inline script and silently blocked every other
+one. With one inline script — the returning-visitor guard — that is invisible. The moment a
+second one appeared, it would be blocked by a policy that still looked correct, and the only
+symptom would be that the second script quietly did nothing.
+
+### The status page and its history
+
+`/status` is generated by the **server**, not baked into the build, because its content is a
+measurement that changes every six hours — a prerendered copy would be as stale as the last
+deploy, which is the opposite of what a status page is for. The prerenderer writes a static
+copy too, for a host with no server behind it, and both come from the same store.
+
+The history is **recorded, not assembled**. The server probes each provider's API host — one
+host at a time, the same rule the live sweep follows — and writes one row per provider per
+day. A day measured eight times is still one bar, and the last measurement is the one worth
+showing.
+
+The rules the page obeys, which `server/statusPage.test.mjs` checks:
+
+- **A day with no bar was not measured.** It is not a day the provider was down, and it is
+  not counted against the provider.
+- **The page says when recording started**, and the history is not backfilled. A status page
+  that shows a smooth ninety-day history on the morning it launched is showing a picture.
+- **"No answer" is not "down."** A gateway that did not reply is recorded as not having
+  replied; only one that answered with a server error is recorded as down.
+- **The local runtimes are not providers.** Ollama and LM Studio are software on the
+  reader's own machine, so their state is a fact about that machine, and they get their own
+  section.
+
+The two things this found:
+
+- The catalogue probed `models.inference.ai.azure.com` for Microsoft, and **that hostname does
+  not resolve at all** — every reading for Azure was "the host could not be found" dressed up
+  as a degraded provider. It now probes `api.cognitive.microsoft.com`, which answers
+  `200 Service Operational`.
+- The ping-target table is now **one file** (`shared/providerPingTargets.mjs`), because the
+  browser measures the gateways live and the server measures them for the history, and two
+  lists would mean the page reported on providers the dashboard never checked.
+
+### The web fonts are self-hosted
+
+Inter and JetBrains Mono are served from `/fonts/`, fetched at build time by
+`scripts/fetch-web-fonts.mjs`. Both are SIL Open Font License, and both licence texts travel
+with the files in `public/fonts/`.
+
+Three things came out of it. The **paint** got faster — the Google Fonts stylesheet was the
+last third-party request on the critical path, and Lighthouse measured it at 1,515 ms, longer
+than every asset this site serves combined. The **privacy claim** became literally true: a font
+request to `fonts.gstatic.com` reveals the reader's IP, browser and current page to a company
+the site has no relationship with, so "no third-party request on page view" was a promise
+rather than a fact. And the **policy** got narrower — `style-src` and `font-src` no longer need
+a third-party origin.
+
+## The data this site produces
+
+Three surfaces carry data that no other site has, because it was measured here rather than
+copied from a publisher. Each is generated from a file in this repository, so none of them can
+drift from what was recorded.
+
+### The price index — `/price-index`
+
+`src/data/registrySnapshot.ts` is the OpenRouter model listing, read by a maintainer script,
+plus every field that has changed since. It is **392 KB**, so it never enters the browser
+bundle: `npm run build:price-index` projects the numbers the page needs into
+`src/data/priceIndexData.ts` (8 KB), computed by `src/services/priceIndex.ts` — the same
+function the tests exercise.
+
+The page is a **level and a movement ledger**, and deliberately not a line drawn through
+history:
+
+- **The level** — the median listed input price at the last reading, taken over the models
+  that carry a positive price. The count is on the page, so a reader can see how thin the
+  basket is. Zero-price listings are counted separately: a `$0` listing is a different offer,
+  not a cheap price, and folding it in would drag the median toward zero without any model
+  becoming cheaper.
+- **The movements** — every recorded change, with the date, the price before and the price
+  after. Each one is a fact: the script read this on the ninth and that on the eleventh.
+
+**Why there is no line.** The snapshot stores one reading per model and then records only the
+values that moved. It never keeps a full copy of the catalogue per day. A historical median
+would have to be reconstructed backwards from today’s prices, and the reconstruction cannot
+know which models were listed on the earlier day — a model added last week would appear in
+the first reading’s basket at its price today. That is an inference dressed as a measurement,
+so the page does not draw one.
+
+**Why the median and not the average.** One model moving from $0.002 to $0.09 is a four-figure
+percentage change and almost nothing in dollars. An average would answer “what happened to the
+expensive models” and call it the market.
+
+**What it is not.** These are one gateway’s listing prices, not the publishers’ rates for the
+same weights. The two differ for every model a gateway re-hosts, and the page says so on
+every view of it.
+
+### The publisher audit — `/audit`
+
+`RETIREMENT-AUDIT.md` was a working document. `src/data/auditReport.ts` is its published
+form: the October 2026 pass in which all 50 hand-curated rows were read against the
+publishers’ own documentation. Twenty rows changed, five were added, and all 18 provider
+free-tier summaries were rewritten.
+
+Each finding states three things: **what the site said**, **what the publisher says** (with
+the date it was read), and **how the wrong value got there** — the mechanism, not an excuse.
+That third part is the one that stops the same mistake being made again: “a gateway price was
+written under the publisher’s name”, “a launch-day free endpoint was never revisited”, “a
+consumer subscription’s credit was attributed to the API”.
+
+Publishing it is the proof of the site’s central claim rather than a hole in it. The claim was
+never “our data is correct”; it was “every figure is dated and linked, so you can check it”. A
+catalogue that has never been audited has the same number of errors as one that has — it just
+does not know where they are.
+
+### The status feed — `/status/rss.xml`
+
+Generated by the server from the same recorded history the status page draws, in a different
+shape: **one item per state change, not per reading**. A provider that answers every day for a
+month produces no items, because nothing happened. A feed that published every six-hourly
+reading would be a feed nobody could read, and subscribers would learn to ignore it exactly
+when it mattered.
+
+A move from or into `unknown` is not published. `unknown` is not a state a provider is in; it
+is the absence of a reading, so “no answer → operational” is not news — it is a machine waking
+up.
+
+Building the feed found a recorder fault. A probe that timed out was stored as `degraded`, so
+when this machine lost its connection, one day was recorded as fifty providers being degraded
+at once. A timeout now records `unknown`, and `npm run repair:status` finds the days recorded
+before the fix — a day where at least 90% of the providers share one non-operational state —
+and rewrites them to `unknown`. It is not a backfill: it marks a day the recorder could not
+measure as a day it could not measure.
+
+## The crawler policy
+
+The landing hands the reader to the dashboard after twelve seconds. That is right for a person
+and wrong for a crawler: a crawler that follows the redirect lands on `/app`, which is
+`noindex`, so it indexes nothing at all and the site looks empty to a search engine.
+
+So a crawler is **not** handed off. It stays on the landing, reads the same page a reader
+does, and the response headers point it at the canonical URL. This is not cloaking — both
+audiences get the same page, and the only difference is that nobody is redirected away from it.
+
+The check is a user-agent test, because the user-agent is the only signal every crawler sends
+and the only one it does not have to know to send. The list is deliberately narrow: a wide
+"contains bot" pattern catches real readers — the word appears in forum post titles and support
+tickets — and a false positive costs a person the dashboard.
+
+Two things have to agree, and both do:
+
+- the **response headers** no longer mark the landing's own `?intro=1` and `?hold=1` as
+  `noindex`, and `robots.txt` names the view parameters (`?tab=`, `?model=`, `?compare=`,
+  `?utm_`) instead of blocking every query string;
+- the **browser** does not start the countdown for a crawler.
+
+The list lives in two places — `server/crawlerPolicy.mjs` and `src/services/landingVisit.ts` —
+and a test fails if they disagree, because a crawler redirected by one and not the other would
+be indexed in one place and not the other.
+
+## Error monitoring
+
+Self-hosted, deliberately. The privacy page promises that nothing about the reader leaves
+their machine, and handing JavaScript errors to a third-party service would break that promise
+on exactly the pages that are already failing.
+
+`src/services/errorReporter.ts` catches `error` and `unhandledrejection` and POSTs a small
+record to `/error-api/report`. There is no third-party script, no cookie and no identifier,
+and a page that never errors produces exactly zero requests. `/error-api/*` is a separate
+prefix from `/api/*` on purpose: the measurement API is loopback-only because it spends the
+machine's API credit, while error reports are worthless locally and useful on the published
+host.
+
+**Secrets are masked in the browser, before the request is made.** The browser is the only
+place that knows the full error message, and a provider that rejects a key routinely echoes
+the key back in the body. The server scrubs again — defence in depth — but a secret that was
+never sent cannot leak from a log file. The query string is dropped too.
+
+Errors land in `server/data/errors.log`, rotated at 512 kB, and the owner reads them with:
+
+```bash
+tail -f server/data/errors.log
+```
+
+Check the whole path end to end with `npm run verify:errors` — it throws a real error in a
+real page and asserts the secret never reaches the file.
 
 ## Tests
 
@@ -835,12 +1307,270 @@ npm test         # single run
 npm run test:watch
 ```
 
-`vitest`, node environment — the suite covers pure logic and server-rendered output (773 tests
-across 50 files):
+### The checks that need a browser
+
+Some things cannot be judged by a unit test. A `React.lazy` panel that 404s leaves the reader
+staring at a loading state forever, and no assertion on the first render would notice. A
+Content-Security-Policy that is too strict does not fail loudly either — it leaves one
+provider's row reading "no measurement" while every other row looks fine. So these run a real
+Chrome against the built site:
+
+```bash
+npm run serve &                    # the built site on 127.0.0.1:4173
+
+npm run qa              # every route's status, every page's metadata, every link
+npm run verify:headers  # the CSP on every page, and what it broke
+npm run verify:panels   # each deferred panel loads and renders
+npm run verify:landing  # the countdown, the handoff, the returning visitor, ?hold=1
+npm run verify:errors   # an error reaches the log, with the secret masked
+npm run verify:error-page  # the 500 path: status, document, JSON for API callers
+npm run verify:crawler  # a crawler reads the landing; a reader is handed off
+npm run verify:keyboard  # tab order, focus ring, the drawer's focus trap
+npm run verify:lighthouse  # scores and metrics, against the recorded baseline
+npm run verify:cross-browser  # Safari fetched everything the page needs
+npm run verify:firefox  # Firefox renders it, and the handoff works
+npm run verify:mobile  # the real thing, on a phone over USB
+npm run verify:restore  # a backup, destroyed, and brought back
+npm run verify:privacy  # an account exported and deleted, through the real API
+npm run verify:status-feed  # the status feed: served, well formed, advertised
+npm run verify:deploy-origin  # the build points at a host we control, on one host throughout
+npm run verify:attribution  # every link the data-sources page publishes, in a real browser
+npm run restore        # restore the accounts database from a backup
+```
+
+### The files for machines
+
+`llms.txt` is at the site root, and it is **generated** rather than written: every link in
+it comes from the same tables the site is built from, so a provider page that stops existing
+stops being linked and a new one is linked without anyone remembering. A hand-written file
+would be wrong within a week.
+
+The documents carry the `Link: </llms.txt>; rel="describedby"` header the convention
+recommends. There is no `rel="alternate"` to a markdown edition, because there are no
+markdown editions — advertising one would point an agent at a URL that does not exist.
+
+The public API plan is at `/api`. It has dates, it says what each phase would let a caller
+do, and it says what will **never** be built and why — the second half being the part that
+saves every reader from asking. The part it will not build is the one that matters most:
+an endpoint that accepts an API key, because the site's whole position is that a key stays
+in the reader's browser.
+
+There are three machine-readable files, and the file for machines lists all of them:
+
+| File | Written by | What it is |
+|---|---|---|
+| `/sitemap.xml` | the build | Every URL, with the date it last changed |
+| `/rss/changelog.xml` | the build | Every catalogue change, as it happened |
+| `/status/rss.xml` | the server | One item per provider state change |
+
+### The attribution page, and checking it
+
+The data-sources page names every third-party source, what it provides, the licence it is
+used under, and what this site changed. Two of the licences have obligations attached:
+Epoch AI's benchmark data is **Creative Commons Attribution** and requires the source and
+the authors to be credited, and the Open Font License requires the font licences to travel
+with the files.
+
+`npm run verify:attribution` checks every link on that page **in a real browser**, and
+distinguishes three outcomes, because the difference matters:
+
+- **reachable** — the page answered.
+- **refuses bots** — the page exists but answered with a security challenge. Not a broken
+  link: a person clicking it gets through. A `curl` check would call it dead.
+- **dead** — a 404, or a hostname that does not resolve. That is a broken link, and it
+  fails.
+
+It found two real problems: the GPQA Diamond leaderboard citation pointed at a **404 for a
+different benchmark**, and the project repository link does not resolve because the
+repository is not public yet — so the page now says so rather than publishing a link that
+404s.
+
+### Account export and deletion
+
+Both are in the account menu, and both are the account holder's own.
+
+**`npm run verify:privacy`** proves them through the real HTTP surface: it signs up, exports,
+tries to delete without the confirmation phrase, deletes with it, and then checks that the
+same session token no longer works. A route that forgot the bearer token, or a delete that
+answered 200 without erasing anything, would pass every unit test and fail there.
+
+What the export deliberately leaves out, and says so in the file itself:
+
+- **the password hash** — a credential, not account data, and handing it back would make the
+  export a way to log in;
+- **the session token hashes** — they *are* the session, so including them would let the
+  recipient sign in as the account owner;
+- **the one-time codes** — transient, expiring in minutes, and authentication artefacts
+  rather than account data.
+
+The delete erases the account and everything belonging to it **in one transaction**, across
+seven tables. A delete that removed the user first and failed halfway would leave the
+account's sessions, readings and alert subscriptions behind with no owner to delete them.
+
+### Backups and the restore
+
+The accounts database is backed up at boot and every six hours into
+`server/data/backups/`, keeping the most recent 14. `npm run verify:restore` proves the
+round trip on every run, on a database that is thrown away afterwards:
+
+1. A database is created with rows of every kind — a user, a session, a one-time code, a
+   signup ticket, an alert subscription, a saved state entry.
+2. A backup is taken **by the server's own backup function**, not by calling SQLite
+   directly, so the production path is what is tested.
+3. The live database is **destroyed** — replaced with rubbish, not modified. A restore that
+   quietly did nothing would still pass a test that only modified rows, because the
+   originals would still be there.
+4. The backup is restored and every row is compared, one by one.
+5. A **corrupt** backup is refused, and so is a valid database that is not the accounts
+   database — an empty file passes SQLite's integrity check, and it would restore cleanly
+   and then fail every sign-in.
+
+`npm run restore` is the tool that does it for real. It verifies the backup **before**
+touching anything, moves the current database aside as `modelpulse.db.pre-restore-<stamp>`
+rather than deleting it, removes the old database's write-ahead log — which belongs to the
+database that wrote it, and which is the step that is easy to forget and that breaks a
+restore — and then verifies the result. `--list` shows the backups and `--dry-run` checks
+one without changing anything.
+
+One thing the test found: the backup used to run on **every boot**, so fourteen restarts
+inside an hour would have pushed out every backup from the previous three days. A backup is
+now taken only if the newest one is older than the interval.
+
+### The browser checks, and what each one is for
+
+| Check | Browser | What it can see that the others cannot |
+|---|---|---|
+| `verify:cross-browser` | Safari 27 | The one browser that does **not** exempt loopback from `upgrade-insecure-requests`. It found the bug Chrome could not. |
+| `verify:firefox` | Firefox 158 | A second engine entirely, and the only one that has to be launched through LaunchServices on this machine. |
+| `verify:mobile` | Chrome on an Android phone over USB | Real touch, real network, real viewport. Not an emulated one. |
+
+The Safari and Firefox checks each start their **own server on a port nothing has used**.
+The hashed assets are served `immutable` for a year, which is right for a reader and wrong
+for a check: a browser with a warm cache never asks for them again, so "the browser did not
+request the asset" would mean "the browser already had it" rather than "the browser could not
+load it". A different port is a different origin, and therefore a different cache key.
+
+The mobile check drives the browser on the phone over the DevTools Protocol, with
+`adb reverse` making the Mac's server reachable at `127.0.0.1:4173` on the phone and
+`adb forward` exposing the phone's DevTools socket. Two things about a phone are worth
+knowing, because both look like site bugs and are not:
+
+- **The landing's handoff timer pauses while the page is hidden.** That is deliberate — a
+  reader who switches apps should not be dragged to the dashboard when they come back — but
+  it means a check that leaves another app in the foreground reports a handoff that never
+  fires. The check brings the tab to the front with `Page.bringToFront`.
+- **Chrome throttles a background tab's renderer**, and a throttled renderer does not answer
+  `Runtime.evaluate` promptly. The check keeps one tab and blanks the rest, and re-attaches
+  after every navigation, because a navigation can swap the renderer process.
+- **A locked phone with the display off is not a broken site.** The landing's timer pauses
+  while the page is hidden, so a sleeping phone produces an empty page and a timer that
+  never fires. The check looks at the display's power state first and says so, rather than
+  reporting a site that is working perfectly as one that is not.
+
+### The tap-target rule
+
+The checks apply **WCAG 2.2 SC 2.5.8** as written, including its exception: a target under
+24×24 CSS pixels passes if the 24px circle around it touches nothing else. A blanket 24px
+rule would call a 15px "Status" link in a dense card footer a failure even though there is
+nothing near it, and a check that cries wolf is a check people stop reading. The rule lives
+in `scripts/lib/tap-target-audit.mjs` so all three browser checks apply the same one.
+
+### Firefox on macOS
+
+Firefox is installed by Homebrew (`brew install --cask firefox`) and driven by `geckodriver`
+(`brew install geckodriver`). Two macOS facts make it awkward, and both are worked around in
+`scripts/check-firefox.mjs`:
+
+- **App Management protects one app's data directory from another.** Creating a directory
+  called `Firefox` inside `~/Library/Application Support` is refused with "Operation not
+  permitted", while `FirefoxTest`, `Firefox.app` and `Chrome` are all allowed. Firefox
+  launched from a terminal inherits the terminal as its responsible process, so it cannot
+  create its own directory either — it shows a "Profile Missing" window instead. Launched
+  through LaunchServices it creates its profile perfectly.
+- **The sandbox cannot operate on a quarantined bundle.** The installed app carries a
+  quarantine flag, and Firefox's own sandbox helper fails on it with
+  `sandbox_extension_issue_file_to_process failed`. The check therefore drives a copy in
+  `~/Applications/Firefox.app` with the flag removed.
+
+### What the browser checks cover, and what they do not
+
+The browser checks use Chrome over the DevTools Protocol, because it can be driven
+programmatically without changing any settings. The **Safari** check works differently: it
+starts its own server with the request log on, points Safari at the page with AppleScript,
+and then checks **what the server was asked for**.
+
+That is not a compromise. A browser that cannot fetch the assets cannot render the app,
+whatever the page looks like, and the server's request log is the one place the evidence is
+unambiguous — no WebDriver permission, no "Allow Remote Automation" setting, no Apple Events
+bridge. It is also how the `upgrade-insecure-requests` bug was found at all: the symptom was
+a page stuck on its boot frame, and the only clue was that Safari had fetched the document
+and nothing else.
+
+Safari and a desktop session are needed for that one check. Without them it says so and
+exits cleanly rather than failing the build on a machine with no GUI.
+
+The Safari check uses a **port nothing has used before**, on every run. The hashed assets are
+served `immutable` for a year, which is right for a reader and wrong for a check: a browser
+with a warm cache never asks for them again, so "the browser did not request the asset"
+would mean "the browser already had it" rather than "the browser could not load it". A
+different port is a different origin, and a different origin is a different cache key — so
+the run measures what the code does rather than what the browser remembers.
+
+`npm run qa` is the one to run on every build. The other four answer questions that only a
+browser can answer, and they are the ones that found the two CSP bugs recorded above.
+
+`node scripts/screenshot-pages.mjs` writes the public pages to
+`.workbuddy-ai/reports/screens/` at desktop and phone widths, for the check that a script
+cannot do: whether the page **reads** well.
+
+### How the Lighthouse numbers should be read
+
+`npm run verify:lighthouse` runs four pages in two profiles and stores the result in
+`LIGHTHOUSE-BASELINE.json` at the repository root. The next run compares against it and
+reports what moved, so a change can be judged against a recorded number rather than a memory.
+The file is committed on purpose: a baseline nobody can see is a baseline nobody compares
+against, and a regression should show up in the diff next to the change that caused it.
+
+**The mobile profile is Lighthouse's simulation** — a slow-4G connection and a 4× CPU slowdown
+— and it is the pessimistic number, which is the right one for a reader on a phone. The desktop
+profile is closer to what a laptop actually gets, and the gap between them is the site's own
+weight: the part a fast connection hides.
+
+For scale, the same page loads with a **68 ms** first paint in an unthrottled browser, and
+the mobile profile puts the same page at 4.7 s. Both numbers are true; they answer different
+questions. The score is a weighted average of a dozen audits and moves for reasons that have
+nothing to do with whether the page feels fast — the metrics (FCP, LCP, TBT, CLS) are the
+measurements, and they are what regress.
+
+`vitest` with a node default and jsdom for component tests — the suite covers pure logic,
+server-rendered output and the content pages (1,239 tests across 96 files):
 
 - `metricSelectors.test.ts` — the provenance contract. Most importantly that a reachability
   probe promotes latency to `live` but leaves TTFT and throughput `unavailable`, and that a
   missing rate limit reads "Not published" rather than "Unlimited".
+- `directoryPages.test.ts` — provider slugs resolve to the same page the app links to, only
+  providers with curated rows get a profile, and every best-list filter and ordering excludes
+  retired rows and missing figures instead of filling them in.
+- `routeResolution.test.ts` — `/`, `/app`, legal pages, provider profiles, best lists, model and
+  comparison paths, and the unknown-path 404 decision.
+- `directoryContent.test.ts` — the deprecation radar, the free-tier index and the provider
+  alternatives: that the radar lists every deprecated and retired row and nothing else, that
+  its dates come from the lifecycle map rather than from prose, that a row the publisher
+  never served is kept apart from an announced deprecation, that the free-tier index
+  separates "publishes none" from "nobody checked", and that every alternative's reason is
+  drawn from a published figure rather than a quality claim.
+- `catalogueFreshness.test.ts` — the catalogue's own freshness count: that a row never checked
+  is counted apart from one that has aged out, that a malformed date is not counted as a
+  check, and that the summary uses the same words as the lifecycle badges.
+- `server/securityHeaders.test.mjs` — the CSP and the other headers: that inline scripts are
+  allowed by hash and never by `'unsafe-inline'` alongside it, that a host-source is written
+  **bare** (a quoted origin is a keyword position and the browser silently ignores it), and
+  that the `connect-src` allowlist still covers every provider the sweep probes.
+- `server/errorLog.test.mjs` — the error log: that a key-shaped secret in a message is masked
+  before it reaches the file, that the query string is dropped, that the stack keeps its
+  function names without the paths, and that a failed write still returns the record.
+- `server/errorRoutes.test.mjs` — the report endpoint's guards: a cross-origin report is
+  refused, a same-origin one is stored, and the rate limiter caps a burst.
 - `sparklineScale.test.ts` — the zero-anchored domain, including the regression guard that a
   low-variance series must not render at the same amplitude as a high-variance one, and the
   shared card axis: that it keeps a slower gateway drawn above a faster one (the per-series
@@ -975,22 +1705,24 @@ the keydown listener is actually attached and that focus is restored on close.
 
 - **Four of eighteen providers expose a machine-readable status feed** (see `STATUSPAGE_FEEDS`).
   The rest are reachability-probed, which cannot tell a healthy model from a healthy gateway.
-- **The 29 hand-written catalogue entries still carry unsourced facts** — pricing, rate limits,
-  context windows, free-tier terms. Only registry-sourced models read their facts from the API.
-  Sourcing the catalogue is a data job, not a code fix.
+- **The 50 hand-written catalogue entries still carry many unsourced facts** — pricing, rate
+  limits, context windows, free-tier terms. The 2026-10-21 publisher pass sourced the pricing,
+  context windows and free-tier terms of every row against each provider's own documentation, but
+  the per-model *rate limits* are still largely unverified: Anthropic and Groq publish them, and
+  most others publish nothing at all. Sourcing the rest is a data job, not a code fix.
 - **Google AI Studio has no usable feed.** Google's status API only reports GCP infrastructure
   incidents, and none of the current ones cover the Generative Language API — reporting them as
   model health would be misleading, so it is not integrated.
 - The gateway RTT series is measured against the provider gateway, so it cannot distinguish one
   model on a provider from another. Per-model performance only comes from a real inference call —
   see [Measuring with your own keys](#measuring-with-your-own-keys).
-- **Some catalogue ids name models the provider no longer serves.** DeepSeek's entries
-  (`deepseek-v3-direct`, `deepseek-r1-direct`) point at V3 and R1, both retired; DeepSeek now
-  publishes `deepseek-flash` and `deepseek-v4-pro`. `upstreamModelId` is deliberately *not* set to
-  paper over this: mapping a retired id onto a live model would measure one model and file the
-  result under another model's name, which is the exact error this project exists to prevent. The
-  resolver reports the provider's real candidate list instead. Refreshing the entries is a data
-  job, not a code fix.
+- **The retired DeepSeek rows are history, not aliases.** `deepseek-v3-direct` and
+  `deepseek-r1-direct` are marked retired; `deepseek-flash` and `deepseek-v4-pro` are the current
+  entries. `upstreamModelId` is deliberately *not* set to paper over the old ids: mapping a retired
+  id onto a live model would measure one model and file the result under another model's name,
+  which is the exact error this project exists to prevent. The resolver reports the provider's
+  real candidate list instead. Their prices are now DeepSeek's own published rates, not OpenRouter
+  gateway listings — the 2026-10-21 pass corrected that, along with the off-peak/peak split.
 - Cohere and Bedrock models cannot be measured at all: their request shapes are outside what this
   app speaks, and it says so instead of guessing.
 - A measured cost figure assumes the catalogue's published price applies to the account tier in

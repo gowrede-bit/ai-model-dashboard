@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ModelPulse — competitor feature scoreboard (Oct 20, 2026)</title>
+<style>
+  :root {
+    --bg: #14161c;
+    --surface: #1c1f27;
+    --surface2: #232733;
+    --line: rgba(255,255,255,.08);
+    --text: #e8e6e1;
+    --muted: #9b988e;
+    --faint: #6e6c66;
+    --teal: #5dcaa5;
+    --teal-bg: #0e4a3a;
+    --amber: #fac775;
+    --amber-bg: #5a3c0e;
+    --gray-bg: #2a2c31;
+    --gray-line: #4a4c52;
+    --gray-text: #8b8d93;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 14px/1.55 -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
+    padding: 32px 28px 40px; max-width: 980px; margin: 0 auto;
+  }
+  h1 { font-size: 17px; font-weight: 600; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .wrap { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-top: 22px; background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { padding: 9px 10px; text-align: left; vertical-align: middle; }
+  thead th {
+    font-size: 12px; font-weight: 500; color: var(--muted);
+    background: var(--surface2); border-bottom: 1px solid var(--line);
+  }
+  thead th.mp { color: var(--teal); }
+  th.feat, td.feat { width: 27%; }
+  th.c, td.c { width: 14.6%; text-align: center; }
+  tbody tr { border-bottom: 1px solid var(--line); }
+  tbody tr:last-child { border-bottom: 0; }
+  td.feat { font-size: 13px; color: var(--text); }
+  td.mpcell { background: rgba(93,202,165,.05); }
+  .band td {
+    background: var(--surface2); color: var(--muted);
+    font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase;
+    padding: 7px 10px;
+  }
+  .pill {
+    display: inline-block; min-width: 62px; padding: 3px 10px;
+    border-radius: 999px; font-size: 12px; text-align: center; border: 1px solid transparent;
+  }
+  .yes { background: var(--teal-bg); border-color: var(--teal); color: var(--teal); }
+  .part { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); }
+  .no { background: var(--gray-bg); border-color: var(--gray-line); color: var(--gray-text); }
+  .legend { display: flex; gap: 18px; align-items: center; margin-top: 14px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .note { color: var(--faint); font-size: 12px; margin-top: 6px; }
+  h2 { font-size: 14px; font-weight: 600; margin: 34px 0 12px; }
+  .rec { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; display: grid; grid-template-columns: 30px 1fr auto; gap: 14px; align-items: start;
+  }
+  .rank { font-size: 15px; font-weight: 600; color: var(--teal); }
+  .card h3 { font-size: 14px; font-weight: 600; }
+  .card p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .bar { height: 6px; border-radius: 3px; background: var(--surface2); margin-top: 10px; position: relative; overflow: hidden; }
+  .bar i { position: absolute; inset: 0 auto 0 0; background: var(--teal); border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>Feature scoreboard — ModelPulse vs the field</h1>
+<p class="sub">Status of each site checked live, Oct 20 2026. "Partial" = exists in a limited or adjacent form.</p>
+
+<div class="wrap">
+<table>
+  <thead>
+    <tr>
+      <th class="feat">Feature</th>
+      <th class="c mp">ModelPulse</th>
+      <th class="c">Artificial Analysis</th>
+      <th class="c">LMArena</th>
+      <th class="c">OpenRouter</th>
+      <th class="c">Vellum</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="band"><td colspan="6">Your moat — protect these</td></tr>
+    <tr>
+      <td class="feat">Source-provenance on every number</td>
+      <td class="c mpcell"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill part">partial</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+    </tr>
+    <tr>
+      <td class="feat">Live uptime probes + incidents</td>
+      <td class="c mpcell"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill part">partial</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill part">partial</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+    </tr>
+    <tr>
+      <td class="feat">Fallback router + config export</td>
+      <td class="c mpcell"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+    </tr>
+    <tr class="band"><td colspan="6">Table stakes you're missing</td></tr>
+    <tr>
+      <td class="feat">Benchmark scores (agentic / coding)</td>
+      <td class="c mpcell"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+    </tr>
+    <tr>
+      <td class="feat">Cost-per-intelligence chart</td>
+      <td class="c mpcell"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill part">partial</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+    </tr>
+    <tr>
+      <td class="feat">Output speed rankings (tok/s)</td>
+      <td class="c mpcell"><span class="pill part">partial</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+    </tr>
+    <tr>
+      <td class="feat">Side-by-side compare view</td>
+      <td class="c mpcell"><span class="pill part">partial</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill part">partial</span></td>
+      <td class="c"><span class="pill part">partial</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+    </tr>
+    <tr>
+      <td class="feat">Crawlable per-model pages</td>
+      <td class="c mpcell"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill part">partial</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+    </tr>
+    <tr class="band"><td colspan="6">Open gaps — nobody owns these yet</td></tr>
+    <tr>
+      <td class="feat">"X vs Y" SEO pages</td>
+      <td class="c mpcell"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill part">partial</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+    </tr>
+    <tr>
+      <td class="feat">Price-drop + release alerts</td>
+      <td class="c mpcell"><span class="pill part">partial</span></td>
+      <td class="c"><span class="pill part">partial</span></td>
+      <td class="c"><span class="pill part">partial</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+    </tr>
+    <tr>
+      <td class="feat">Public data API</td>
+      <td class="c mpcell"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+    </tr>
+    <tr>
+      <td class="feat">Deprecation / sunset timeline</td>
+      <td class="c mpcell"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+    </tr>
+    <tr>
+      <td class="feat">Modality matrix (image / audio / video)</td>
+      <td class="c mpcell"><span class="pill no">no</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill yes">yes</span></td>
+      <td class="c"><span class="pill no">no</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="legend">
+  <span><span class="pill yes">yes</span></span>
+  <span><span class="pill part">partial</span></span>
+  <span><span class="pill no">no</span></span>
+  <span class="note">Artificial Analysis = proprietary index only; LMArena = crowdsourced Elo; OpenRouter = market data + reuse of AA index.</span>
+</div>
+
+<h2>What to add — ranked by traffic impact per unit of effort</h2>
+<div class="rec">
+  <div class="card">
+    <div class="rank">1</div>
+    <div>
+      <h3>Benchmark scores with sources attached</h3>
+      <p>The #1 reason people open Artificial Analysis or Vellum. SWE-bench, GPQA Diamond, Terminal-Bench, HLE. Your provenance contract is the wedge: every score carries a SourceRef or is marked unverified — nobody else attributes theirs.</p>
+      <div class="bar"><i style="width:92%"></i></div>
+    </div>
+    <span class="tag">high impact · medium effort</span>
+  </div>
+  <div class="card">
+    <div class="rank">2</div>
+    <div>
+      <h3>Crawlable per-model pages + "X vs Y" pages</h3>
+      <p>You are a single-page app — search engines can't see a single model. Static-render /models/&lt;id&gt; and /compare/a-vs-b from the existing seed data. Everyone has per-model pages; almost nobody has good vs-pages, so you out-compete on long-tail queries ("claude vs gpt for coding").</p>
+      <div class="bar"><i style="width:88%"></i></div>
+    </div>
+    <span class="tag">high impact · medium effort</span>
+  </div>
+  <div class="card">
+    <div class="rank">3</div>
+    <div>
+      <h3>Price-drop + new-model alerts, RSS, weekly digest</h3>
+      <p>You already have accounts, SQLite and nodemailer — wire a "watch this model" row to the existing changelog generator and send the diff. This is the one thing all four competitors lack. It converts one-time visitors into returning users, which is what you actually need.</p>
+      <div class="bar"><i style="width:80%"></i></div>
+    </div>
+    <span class="tag">high impact · low effort</span>
+  </div>
+  <div class="card">
+    <div class="rank">4</div>
+    <div>
+      <h3>Speed + cost-per-intelligence charts from your own probes</h3>
+      <p>You already measure live latency per provider. Rank tokens/sec (derive from streamed samples) and plot quality-vs-price scatter — "measured, not estimated" is exactly your brand, and it beats AA's chart because yours updates from your own instrument.</p>
+      <div class="bar"><i style="width:74%"></i></div>
+    </div>
+    <span class="tag">high impact · medium effort</span>
+  </div>
+  <div class="card">
+    <div class="rank">5</div>
+    <div>
+      <h3>Side-by-side compare tab (2–4 models)</h3>
+      <p>Your family modal compares variants; users want gpt-x vs claude-y vs gemini-z on one screen — price, context, benchmarks, latency, status. Vellum gets daily traffic mostly for this. Cheap to build on existing card components.</p>
+      <div class="bar"><i style="width:66%"></i></div>
+    </div>
+    <span class="tag">medium impact · low effort</span>
+  </div>
+  <div class="card">
+    <div class="rank">6</div>
+    <div>
+      <h3>Deprecation / sunset timeline</h3>
+      <p>Nobody has it and it is genuinely painful to research. You already track lifecycle status and incidents — turn that into a dated timeline ("shuts off Nov 30, migrate to X"). Developers bookmark this instantly.</p>
+      <div class="bar"><i style="width:58%"></i></div>
+    </div>
+    <span class="tag">medium impact · medium effort</span>
+  </div>
+  <div class="card">
+    <div class="rank">7</div>
+    <div>
+      <h3>Read-only public data API + embeddable badge</h3>
+      <p>OpenRouter's JSON API is copied into countless dashboards and blog posts — free distribution. Serve /api/v1/models from your existing registry snapshot; every embed links back with your provenance badge.</p>
+      <div class="bar"><i style="width:50%"></i></div>
+    </div>
+    <span class="tag">long-term · medium effort</span>
+  </div>
+  <div class="card">
+    <div class="rank">8</div>
+    <div>
+      <h3>Modality matrix + open-weight / local section</h3>
+      <p>Every serious competitor covers image/audio/video and open weights (GGUF/MLX sizes, Ollama). Today you are text-only — a fast-growing share of searches never lands on your site. Extend the catalogue schema; provenance rules stay identical.</p>
+      <div class="bar"><i style="width:44%"></i></div>
+    </div>
+    <span class="tag">long-term · high effort</span>
+  </div>
+</div>
+
+<h2>The zero-feature-down checklist — 26 items</h2>
+<p class="sub" style="margin-bottom:14px">Every capability Artificial Analysis, LMArena, OpenRouter or Vellum has that you lack. Grouped by build type: 12 are extensions of code you already run, 8 are net-new surfaces, 6 are data-collection projects.</p>
+<div class="rec">
+  <div class="card">
+    <div class="rank">Q</div>
+    <div>
+      <h3>Quality &amp; benchmarks — 6</h3>
+      <p><b>1.</b> Benchmark scores with source attribution (SWE-bench Verified, GPQA Diamond, Terminal-Bench, HLE, BrowseComp) &nbsp;·&nbsp; <b>2.</b> One composite index score &nbsp;·&nbsp; <b>3.</b> Cost-per-intelligence scatter chart &nbsp;·&nbsp; <b>4.</b> Open-vs-proprietary trend over time &nbsp;·&nbsp; <b>5.</b> Usage / market-share ranking &nbsp;·&nbsp; <b>6.</b> Task-based recommender ("best under $X for coding")</p>
+    </div>
+    <span class="tag">6</span>
+  </div>
+  <div class="card">
+    <div class="rank">S</div>
+    <div>
+      <h3>Speed &amp; reliability — 4</h3>
+      <p><b>7.</b> Tok/s rankings per model and per provider &nbsp;·&nbsp; <b>8.</b> TTFT / first-token rankings &nbsp;·&nbsp; <b>9.</b> Provider throughput + latency history charts &nbsp;·&nbsp; <b>10.</b> Uptime history (rolling windows) beside your incident feed</p>
+    </div>
+    <span class="tag">4</span>
+  </div>
+  <div class="card">
+    <div class="rank">D</div>
+    <div>
+      <h3>Discovery — 3</h3>
+      <p><b>11.</b> Crawlable per-model pages &nbsp;·&nbsp; <b>12.</b> "X vs Y" pages &nbsp;·&nbsp; <b>13.</b> New-release banners + open-weights filter</p>
+    </div>
+    <span class="tag">3</span>
+  </div>
+  <div class="card">
+    <div class="rank">M</div>
+    <div>
+      <h3>Modality coverage — 3 verticals</h3>
+      <p><b>14.</b> Image models (generation + editing) &nbsp;·&nbsp; <b>15.</b> Video models (T2V, I2V, editing) &nbsp;·&nbsp; <b>16.</b> Audio models (TTS, STT, speech-to-speech)</p>
+    </div>
+    <span class="tag">3</span>
+  </div>
+  <div class="card">
+    <div class="rank">C</div>
+    <div>
+      <h3>Compare &amp; breadth — 3</h3>
+      <p><b>17.</b> Side-by-side compare (N models, up to 15) &nbsp;·&nbsp; <b>18.</b> Modality in/out matrix &nbsp;·&nbsp; <b>19.</b> Open-weight / local models with quant sizes (GGUF, MLX, Ollama)</p>
+    </div>
+    <span class="tag">3</span>
+  </div>
+  <div class="card">
+    <div class="rank">A</div>
+    <div>
+      <h3>Data &amp; distribution — 5</h3>
+      <p><b>20.</b> Public read-only data API &nbsp;·&nbsp; <b>21.</b> Embeddable data badge &nbsp;·&nbsp; <b>22.</b> Price history + weighted actual-paid price &nbsp;·&nbsp; <b>23.</b> Price-drop / new-model alerts + newsletter + RSS &nbsp;·&nbsp; <b>24.</b> Deprecation / sunset timeline</p>
+    </div>
+    <span class="tag">5</span>
+  </div>
+  <div class="card">
+    <div class="rank">E</div>
+    <div>
+      <h3>Engagement &amp; money — 2</h3>
+      <p><b>25.</b> Community voting / crowdsourced submissions &nbsp;·&nbsp; <b>26.</b> Affiliate-referral links + browser extension</p>
+    </div>
+    <span class="tag">2</span>
+  </div>
+</div>
+
+<div class="wrap" style="margin-top:22px; padding:16px 18px; background:var(--surface2)">
+  <p style="font-size:13px; color:var(--text); font-weight:600; margin-bottom:8px">Where the 26 land on effort</p>
+  <p style="font-size:13px; color:var(--muted)"><b style="color:var(--teal)">12 are extensions of code you already run</b> — tok/s and TTFT rankings fall out of existing probes, per-model and X-vs-Y pages render from existing seed data, alerts reuse accounts + nodemailer + the changelog generator, the API serves the registry snapshot you already build.</p>
+  <p style="font-size:13px; color:var(--muted); margin-top:6px"><b style="color:var(--amber)">8 are net-new surfaces</b> — composite index, cost-per-intelligence scatter, trends, market-share, recommender, price history, deprecation timeline, community voting.</p>
+  <p style="font-size:13px; color:var(--muted); margin-top:6px"><b style="color:var(--text)">6 are data-collection projects</b> — sourcing benchmark scores, the three modality verticals, open-weight coverage, affiliate/extension.</p>
+</div>
+
+<h2>Build order</h2>
+<div class="rec">
+  <div class="card">
+    <div class="rank">1</div>
+    <div><h3>Wave 1 — close the traffic gaps (6 items)</h3>
+    <p>Benchmarks with sources · tok/s rankings · side-by-side compare · per-model pages · X-vs-Y pages · alerts + RSS. These six are why someone leaves your site for a competitor today.</p></div>
+    <span class="tag">do first</span>
+  </div>
+  <div class="card">
+    <div class="rank">2</div>
+    <div><h3>Wave 2 — lock in returning users (7 items)</h3>
+    <p>TTFT rankings · throughput + latency history · uptime history · price history · cost-per-intelligence chart · new-release banners + open-weights filter · modality matrix.</p></div>
+    <span class="tag">retention</span>
+  </div>
+  <div class="card">
+    <div class="rank">3</div>
+    <div><h3>Wave 3 — distribution &amp; moat (6 items)</h3>
+    <p>Public API · embeddable badge · composite index · market-share ranking · deprecation timeline · community voting.</p></div>
+    <span class="tag">compounding</span>
+  </div>
+  <div class="card">
+    <div class="rank">4</div>
+    <div><h3>Wave 4 — coverage tail (7 items)</h3>
+    <p>Image · video · audio verticals · open-weight/local coverage · task recommender · open-vs-proprietary trends · affiliate + extension. Expensive per item, diminishing returns — do last.</p></div>
+    <span class="tag">breadth</span>
+  </div>
+</div>
+
+<p class="note" style="margin-top:18px">Honest caveat: "not down in a single feature" is a moving target — Artificial Analysis ships new verticals continuously. The durable win is provenance + measured data + speed of shipping, not a static feature count.</p>
+</body>
+</html>

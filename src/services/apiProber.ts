@@ -564,7 +564,7 @@ export async function probeModelEndpoint(
   // an HTTP status code simply is not available on this path. A resolved fetch means the
   // connection succeeded and the gateway answered with *something*; it says nothing about
   // whether the model is actually serving traffic.
-  const pingUrl = PROVIDER_PING_TARGETS[model.providerId] || model.endpointUrl;
+  const pingUrl = PROVIDER_PING_TARGETS[servingProviderId(model)] || model.endpointUrl;
   const startTime = performance.now();
 
   try {

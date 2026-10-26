@@ -5,19 +5,45 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run build:price-index && tsc -b && vite build && node scripts/prerender-pages.mjs && node scripts/verify-seo.mjs && node scripts/generate-csp-origins.mjs --check",
+    "verify:seo": "node scripts/verify-seo.mjs",
+    "verify:headers": "node scripts/check-security-headers.mjs",
+    "verify:landing": "node scripts/check-landing-handoff.mjs",
+    "verify:panels": "node scripts/check-deferred-panels.mjs",
+    "verify:errors": "node scripts/check-error-reporting.mjs",
+    "verify:error-page": "node scripts/check-500-path.mjs",
+    "verify:crawler": "node scripts/check-crawler-policy.mjs",
+    "verify:keyboard": "node scripts/check-keyboard-navigation.mjs",
+    "verify:cross-browser": "node scripts/check-cross-browser.mjs",
+    "verify:firefox": "node scripts/check-firefox.mjs",
+    "verify:mobile": "node scripts/check-mobile-chrome.mjs",
+    "verify:restore": "node scripts/check-backup-restore.mjs",
+    "verify:privacy": "node scripts/check-account-privacy.mjs",
+    "verify:attribution": "node scripts/check-attribution-links.mjs",
+    "verify:status-feed": "node scripts/check-status-feed.mjs",
+    "restore": "node scripts/restore-backup.mjs",
+    "verify:lighthouse": "node scripts/lighthouse-baseline.mjs",
+    "qa": "node scripts/qa-pass.mjs",
+    "fonts": "node scripts/fetch-web-fonts.mjs",
     "build:assistant-index": "node scripts/build-assistant-index.mjs",
+    "build:status-index": "node scripts/build-status-index.mjs",
+    "build:price-index": "node scripts/build-price-index.mjs",
+    "snapshot:provider-prices": "node scripts/snapshot-provider-prices.mjs",
+    "import:reference-prices": "node scripts/import-reference-prices.mjs",
+    "repair:status": "node scripts/repair-status-unknown.mjs",
     "lint": "oxlint",
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
     "serve": "node server/index.mjs",
     "serve:public": "HOST=0.0.0.0 PORT=4173 node server/index.mjs",
-    "start": "npm run build && npm run build:assistant-index && npm run serve"
+    "start": "npm run build && npm run build:assistant-index && npm run build:status-index && npm run serve",
+    "verify:deploy-origin": "node scripts/check-deploy-origin.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.34.0",
     "nodemailer": "^10.1.2",
+    "razorpay": "^2.9.8",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
@@ -31,5 +57,8 @@
     "typescript": "~6.0.2",
     "vite": "^8.2.2",
     "vitest": "^5.0.1"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

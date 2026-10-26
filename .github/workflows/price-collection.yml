@@ -1,0 +1,81 @@
+name: Price collection
+
+# Daily price capture, independent of any laptop.
+#
+# The same four steps the local automation runs, executed on GitHub's runner: OpenRouter's
+# registry, the three providers that publish prices on their own endpoints, both third-party
+# catalogues fetched from their public sources, and the price index rebuilt from the result.
+#
+# This exists because the collection must not depend on the owner's machine being awake. The
+# local path (scripts/import-reference-prices.mjs, reading Jarvis's ledger) still runs when the
+# machine is open and brings the catalogue *history* with it; this path needs no laptop at all
+# and fetches today's figures straight from the sources.
+#
+# Nothing here needs a secret: every source is keyless.
+
+on:
+  schedule:
+    # 03:30 UTC = 09:00 IST, the same slot the local automation uses.
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: price-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Collect OpenRouter registry
+        run: node scripts/snapshot-registry.mjs
+
+      - name: Collect provider endpoint prices
+        run: node scripts/snapshot-provider-prices.mjs
+
+      - name: Fetch reference catalogue prices
+        run: node scripts/fetch-reference-prices.mjs
+
+      - name: Rebuild the price index
+        run: node scripts/build-price-index.mjs
+
+      - name: Commit the day's readings
+        run: |
+          git config user.name "modelpulse-prices"
+          git config user.email "actions@users.noreply.github.com"
+          git add src/data/registrySnapshot.ts \
+                  src/data/providerPriceSnapshot.ts \
+                  src/data/referencePriceSnapshot.ts \
+                  src/data/priceIndexData.ts \
+                  src/data/priceIndexData.json
+          if git diff --cached --quiet; then
+            echo "No price movement today — nothing to record."
+            exit 0
+          fi
+          git commit -m "prices: daily collection $(date -u +%Y-%m-%d) [skip ci]"
+          git push
+
+      - name: Report what moved
+        if: always()
+        run: |
+          echo "### Price collection" >> "$GITHUB_STEP_SUMMARY"
+          node -e "
+            const r = require('./.workbuddy-ai/registry/provider-prices.json');
+            const ref = require('./.workbuddy-ai/registry/reference-prices.json');
+            console.log('- provider readings: ' + Object.keys(r.prices ?? {}).length);
+            console.log('- reference entries: ' + Object.keys(ref.entries ?? {}).length);
+            console.log('- sources read: ' + Object.keys(ref.sources ?? {}).join(', '));
+          " >> "$GITHUB_STEP_SUMMARY" || true

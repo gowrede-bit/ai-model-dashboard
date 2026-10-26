@@ -3,6 +3,13 @@
  *
  * Subtle, structural motion only — no glows, no blur. The new design system
  * carries meaning through colour, position and typography, not through motion.
+ *
+ * The 2026 "luminous instrument" pass adds a small, deliberate set of
+ * *entrance* and *highlight* motions on top of that rule. Everything here is
+ * transform/opacity only (compositor-friendly), everything is short, and every
+ * animation class has a `prefers-reduced-motion` off-switch at the bottom of
+ * this file. Motion that carries no meaning — bounces, spins, parallax — is
+ * still not welcome.
  */
 
 /* Status pulse — used on `mp-status-dot--pulse` */
@@ -34,8 +41,61 @@
   to   { opacity: 1; transform: scale(1); }
 }
 
+/* ─── The 2026 set ─────────────────────────────────────────────────────── */
+
+/* Scroll-reveal: a section rises 14px and fades in as it enters the viewport.
+   Driven by `animation-timeline: view()` where supported (Chrome 115+), with
+   the `.mp-reveal` class as the static fallback elsewhere — see base.css. */
+@keyframes mp-reveal-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* The sheen that crosses a primary button on hover. A 200%-wide light band
+   sweeps once; the button's background-size does the work, so the only
+   animated property is background-position. */
+@keyframes mp-sheen {
+  from { background-position: -120% 0; }
+  to   { background-position: 220% 0; }
+}
+
+/* The accent gradient slowly panning — used on the hero headline's wash and
+   the live-proof frame's border. 6s, alternate, so it never loops visibly. */
+@keyframes mp-gradient-pan {
+  from { background-position: 0% 50%; }
+  to   { background-position: 100% 50%; }
+}
+
+/* A soft glow breathing — for the live-status dot and the hero window's
+   ambient halo. Scale + opacity only, 3.2s, feels like a heartbeat. */
+@keyframes mp-glow-pulse {
+  0%,  100% { opacity: 0.55; transform: scale(1); }
+  50%        { opacity: 1;    transform: scale(1.06); }
+}
+
+/* Pop-in with the spring curve — a stat or a badge arriving. 4px of travel,
+   no more; anything larger reads as a bounce. */
+@keyframes mp-pop-in {
+  from { opacity: 0; transform: scale(0.92) translateY(4px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* The slow float of the hero's live-proof window — 7s, 6px, alternate. It
+   exists to say "this panel is live" without a single word of copy. */
+@keyframes mp-float {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-6px); }
+}
+
+/* A hairline drawing itself — the connector line between the landing's three
+   steps. ScaleX from the left, 900ms, fills forwards. */
+@keyframes mp-line-draw {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
 /* Class aliases for backwards compatibility — new code should use
-   `mp-status-dot--pulse` etc. defined in index.css. */
+   `mp-status-dot--pulse` etc. defined in dashboard.css. */
 .pulse-operational { animation: status-pulse 1.6s ease-out infinite; }
 .pulse-down        { animation: status-pulse 1.6s ease-out infinite; }
 .pulse-degraded    { animation: status-pulse 1.6s ease-out infinite; }
@@ -48,4 +108,20 @@
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite;
+}
+
+/* ─── Reduced motion ─────────────────────────────────────────────────────
+   One switch for the whole file. The reveal animation is the only one that
+   *hides* content when it runs, so it is the one that must be neutralised
+   first: without this, a reader with reduced-motion on would watch every
+   section of the landing page stuck at opacity 0 until its timeline tick. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
 }

@@ -13,8 +13,14 @@
  * sidesteps the whole class of problem.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
+import { register } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+// The app's modules use bundler-style extensionless relative imports (`./modelLifecycle`), which
+// `--experimental-strip-types` does not resolve. Register the same resolver the prerender script
+// uses, so this checker imports the real catalogue instead of failing on a module path.
+register('./lib/ts-resolve.mjs', import.meta.url);
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const AUTHORITATIVE = new Set(['vendor', 'registry']);

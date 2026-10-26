@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import { createServer } from 'node:http';
+import { createHmac } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -560,5 +561,256 @@ describe('CORS', () => {
     expect(res.status).toBe(204);
     expect(res.headers['access-control-allow-origin']).toBe('https://model-pulse.example');
     expect(res.headers['access-control-allow-headers']).toContain('authorization');
+  });
+});
+
+/**
+ * Billing, as the pricing page experiences it.
+ *
+ * The page used to discover an unconfigured deployment the hard way: a visitor pressed Subscribe,
+ * the server answered 501, and the sentence they were shown named `RAZORPAY_KEY_ID` and
+ * `RAZORPAY_KEY_SECRET`. Both halves of that are pinned here — the page is told in advance
+ * (`billing.configured`), and the refusal it can still reach is written for the reader, not the
+ * operator.
+ */
+describe('billing', () => {
+  const KEYS = ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET'];
+
+  afterEach(() => {
+    for (const name of KEYS) vi.stubEnv(name, '');
+    vi.unstubAllEnvs();
+  });
+
+  it('tells the page checkout cannot work here, before any button is drawn', async () => {
+    for (const name of KEYS) vi.stubEnv(name, '');
+    const session = await signUp('billing-off@example.com');
+
+    const { status, body } = await get('/auth-api/plans', {
+      authorization: `Bearer ${session.token}`
+    });
+
+    expect(status).toBe(200);
+    expect(body.billing).toEqual({ provider: 'razorpay', configured: false, currency: 'INR' });
+    // The plans themselves are still published: the free plan is usable, and its price is a fact.
+    expect(body.plans.map((p) => p.id)).toContain('free');
+  });
+
+  it('says checkout works the moment both keys are present', async () => {
+    vi.stubEnv('RAZORPAY_KEY_ID', 'rzp_test_00000000000000');
+    vi.stubEnv('RAZORPAY_KEY_SECRET', 'test-secret');
+    const session = await signUp('billing-on@example.com');
+
+    const { body } = await get('/auth-api/plans', { authorization: `Bearer ${session.token}` });
+    expect(body.billing.configured).toBe(true);
+  });
+
+  it('refuses a checkout in the visitor’s words, never the operator’s', async () => {
+    for (const name of KEYS) vi.stubEnv(name, '');
+    const session = await signUp('billing-refused@example.com');
+
+    const { status, body } = await post(
+      '/auth-api/subscription/checkout',
+      { planId: 'pro', priceType: 'monthly' },
+      { authorization: `Bearer ${session.token}` }
+    );
+
+    expect(status).toBe(501);
+    expect(body.code).toBe('billing_not_configured');
+    // No variable names, no file names, no instruction addressed to whoever deployed this.
+    expect(body.message).not.toMatch(/RAZORPAY|process\.env|\.env|KEY_SECRET/);
+    // And it says what is still true, so the page is not merely an apology.
+    expect(body.message).toContain('free plan');
+  });
+
+  /**
+   * The diagnostic behind the "Test payment connection" button.
+   *
+   * Razorpay is stubbed at the network edge only: every other request still goes to the real
+   * test server, so the route wiring is exercised for real.
+   */
+  async function withRazorpayAnswer(answer, run) {
+    const realFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (url, init) => {
+      if (String(url).includes('api.razorpay.com')) return answer;
+      return realFetch(url, init);
+    });
+    try {
+      return await run();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  }
+
+  it('reports a rejected key pair as rejected, and never echoes the secret', async () => {
+    vi.stubEnv('RAZORPAY_KEY_ID', 'rzp_test_00000000mbMR');
+    vi.stubEnv('RAZORPAY_KEY_SECRET', 'super-secret-value');
+    const session = await signUp('billing-check-bad@example.com');
+
+    const { body } = await withRazorpayAnswer(
+      {
+        ok: false,
+        status: 401,
+        text: async () => '{"error":{"code":"BAD_REQUEST_ERROR","description":"Authentication failed"}}'
+      },
+      () => get('/auth-api/billing/check', { authorization: `Bearer ${session.token}` })
+    );
+
+    expect(body.accepted).toBe(false);
+    expect(body.configured).toBe(true);
+    expect(body.status).toBe(401);
+    expect(body.detail).toMatch(/rejected/i);
+    expect(JSON.stringify(body)).not.toContain('super-secret-value');
+  });
+
+  it('reports an accepted key pair as accepted, with the last four characters only', async () => {
+    vi.stubEnv('RAZORPAY_KEY_ID', 'rzp_test_00000000mbMR');
+    vi.stubEnv('RAZORPAY_KEY_SECRET', 'super-secret-value');
+    const session = await signUp('billing-check-good@example.com');
+
+    const { body } = await withRazorpayAnswer(
+      { ok: true, status: 200, json: async () => ({ entity: 'collection', count: 1 }) },
+      () => get('/auth-api/billing/check', { authorization: `Bearer ${session.token}` })
+    );
+
+    expect(body.accepted).toBe(true);
+    expect(body.status).toBe(200);
+    expect(body.detail).toContain('mbMR');
+    expect(JSON.stringify(body)).not.toContain('super-secret-value');
+  });
+
+  /**
+   * The half that decides whether money buys anything.
+   *
+   * The browser hands back the three fields Razorpay's checkout returns; the server has to check
+   * the signature against the key secret, look the order up to learn who it was for, and only then
+   * activate Pro. None of that was covered before — the order creation was, and the activation was
+   * assumed. A payment that succeeds at Razorpay and leaves the account on Free is the worst
+   * failure this page can have, because it takes the customer's money and gives nothing back.
+   */
+  async function payFor(orderId, paymentId, secret, headers) {
+    const signature = createHmac('sha256', secret).update(`${orderId}|${paymentId}`).digest('hex');
+    return post(
+      '/auth-api/billing/webhook',
+      {
+        razorpay_payment_id: paymentId,
+        razorpay_order_id: orderId,
+        razorpay_signature: signature
+      },
+      headers
+    );
+  }
+
+  it('activates Pro once the payment signature checks out', async () => {
+    vi.stubEnv('RAZORPAY_KEY_ID', 'rzp_test_00000000mbMR');
+    vi.stubEnv('RAZORPAY_KEY_SECRET', 'super-secret-value');
+    const session = await signUp('billing-activate@example.com');
+    const auth = { authorization: `Bearer ${session.token}` };
+
+    const me = await get('/auth-api/session', auth);
+    const userId = me.body.user.id;
+    const orderId = 'order_activation_1';
+    const paymentId = 'pay_activation_1';
+
+    const paid = await withRazorpayAnswer(
+      {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: orderId,
+          notes: { userId, planId: 'pro', priceType: 'monthly' }
+        })
+      },
+      () => payFor(orderId, paymentId, 'super-secret-value', auth)
+    );
+
+    expect(paid.status).toBe(200);
+    expect(paid.body.ok).toBe(true);
+
+    const sub = await get('/auth-api/subscription', auth);
+    expect(sub.body.subscription?.plan_id).toBe('pro');
+    expect(sub.body.subscription?.status).toBe('active');
+  });
+
+  it('refuses a payment whose signature was made with a different secret', async () => {
+    vi.stubEnv('RAZORPAY_KEY_ID', 'rzp_test_00000000mbMR');
+    vi.stubEnv('RAZORPAY_KEY_SECRET', 'super-secret-value');
+    const session = await signUp('billing-forge@example.com');
+    const auth = { authorization: `Bearer ${session.token}` };
+
+    const me = await get('/auth-api/session', auth);
+    const orderId = 'order_forged_1';
+    const paymentId = 'pay_forged_1';
+
+    // The right shape, signed by someone who does not have the key secret.
+    const forged = await withRazorpayAnswer(
+      {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: orderId,
+          notes: { userId: me.body.user.id, planId: 'pro', priceType: 'monthly' }
+        })
+      },
+      () => payFor(orderId, paymentId, 'not-the-secret', auth)
+    );
+
+    expect(forged.status).toBe(400);
+    expect(forged.body.code).toBe('invalid_signature');
+
+    const sub = await get('/auth-api/subscription', auth);
+    expect(sub.body.subscription?.plan_id ?? 'free').toBe('free');
+  });
+});
+
+/**
+ * The watchlist cap.
+ *
+ * `pro_alerts` was an entitlement nothing read, while the plan advertised "priority email
+ * alerts" — a promise with no implementation behind it. It now means what the page can actually
+ * deliver: how many models an account may follow. Free gets three, Pro gets as many as it likes.
+ */
+describe('watchlist limits', () => {
+  async function follow(session, modelId) {
+    return post('/auth-api/alerts', { modelId }, { authorization: `Bearer ${session.token}` });
+  }
+
+  it('stops a free account at three models, and says why', async () => {
+    const session = await signUp('watchlist-free@example.com');
+
+    for (const modelId of ['model-a', 'model-b', 'model-c']) {
+      expect((await follow(session, modelId)).status).toBe(200);
+    }
+
+    const fourth = await follow(session, 'model-d');
+    expect(fourth.status).toBe(403);
+    expect(fourth.body.code).toBe('alert_limit');
+    expect(fourth.body.message).toContain('3 models');
+  });
+
+  it('lets a free account re-follow something it already follows', async () => {
+    // The row is unique on (user, model, type), so pressing follow twice is not a fourth model —
+    // refusing it would be a cap on clicks rather than on models.
+    const session = await signUp('watchlist-repeat@example.com');
+    for (const modelId of ['model-a', 'model-b', 'model-c']) await follow(session, modelId);
+
+    expect((await follow(session, 'model-a')).status).toBe(200);
+  });
+
+  it('lifts the cap for Pro', async () => {
+    const session = await signUp('watchlist-pro@example.com');
+    const auth = { authorization: `Bearer ${session.token}` };
+    const me = await get('/auth-api/session', auth);
+
+    store.setUserSubscription({
+      userId: me.body.user.id,
+      planId: 'pro',
+      status: 'active',
+      periodStart: new Date().toISOString(),
+      periodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+    });
+
+    for (const modelId of ['m1', 'm2', 'm3', 'm4', 'm5']) {
+      expect((await follow(session, modelId)).status).toBe(200);
+    }
   });
 });

@@ -10,6 +10,7 @@ import {
   Key
 } from 'lucide-react';
 import type { AIModel, PlaygroundExecution } from '../types/model';
+import { PLAYGROUND_DEFAULT_MODEL_IDS } from '../data/uiDefaults';
 import { runPlaygroundExecution, getUserApiKeys, servingProviderId } from '../services/apiProber';
 import { MetricValue } from './MetricValue';
 import { throughputOf, ttftOf } from '../services/metricSelectors';
@@ -40,12 +41,10 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
   onOpenModelDetail,
   onOpenApiKeys
 }) => {
-  // Default selected models: Qwen 2.5 Coder, NVIDIA NIM Llama 3.3, Groq DeepSeek-R1, Gemini 2.0 Flash
+  // Defaults must be callable today. The list is shared with the seed validator so a future UI
+  // edit cannot quietly reintroduce a retired model.
   const [selectedModelIds, setSelectedModelIds] = useState<string[]>([
-    'qwen-2.5-coder-32b',
-    'llama-3.3-70b-nim',
-    'groq-deepseek-r1-70b',
-    'gemini-2.0-flash-free'
+    ...PLAYGROUND_DEFAULT_MODEL_IDS
   ]);
 
   const [prompt, setPrompt] = useState<string>(PRESET_PROMPTS[0].text);
@@ -228,7 +227,7 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
         className="mp-pg-grid"
         /* `min(260px, 100%)` rather than a bare `260px`: the floor has to be able to
            collapse below 260px, or one comparison tile is wider than a phone viewport and
-           the whole grid is. See `.mp-tile-grid` in index.css. */
+           the whole grid is. See `.mp-tile-grid` in dashboard.css. */
         style={{ gridTemplateColumns: `repeat(${selectedModelIds.length}, minmax(min(260px, 100%), 1fr))` }}
       >
         {selectedModelIds.map((modelId) => {

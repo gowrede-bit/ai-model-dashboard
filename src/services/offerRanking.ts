@@ -1,5 +1,6 @@
 import type { AIModel, ModelFamily, OfferDimension, OfferRanking, OfferScore } from '../types/model';
 import { documentationScore } from './metricSelectors';
+import { isRecommendable, LIFECYCLE_RANK, lifecycleOf } from './modelLifecycle';
 
 /**
  * Ranking a model's provider offers, and choosing which one to suggest.
@@ -81,11 +82,24 @@ export function rankOffers(offers: AIModel[]): OfferRanking {
     };
   }
 
+  /**
+   * Only offers a reader can actually call are ranked.
+   *
+   * A retired listing must not become "cheapest" merely because its last published price is still
+   * sitting in the row. It also must not stretch the normalisation range for the live offers: a
+   * dead provider's 2024 price would make every current offer look expensive. So the ranges are
+   * computed from recommendable offers, and lifecycle-ineligible rows get no index and no score.
+   */
+  const eligible = offers.filter(isRecommendable);
   const prices = offers.map(pricePerMillion);
   const rtts = offers.map(measuredRtt);
 
-  const pricedValues = prices.filter((value): value is number => value !== null);
-  const measuredValues = rtts.filter((value): value is number => value !== null);
+  const pricedValues = eligible
+    .map(pricePerMillion)
+    .filter((value): value is number => value !== null);
+  const measuredValues = eligible
+    .map(measuredRtt)
+    .filter((value): value is number => value !== null);
 
   const priceMin = pricedValues.length > 0 ? Math.min(...pricedValues) : 0;
   const priceMax = pricedValues.length > 0 ? Math.max(...pricedValues) : 0;
@@ -95,6 +109,21 @@ export function rankOffers(offers: AIModel[]): OfferRanking {
   const scores: OfferScore[] = offers.map((model, index) => {
     const price = prices[index];
     const rtt = rtts[index];
+
+    if (!isRecommendable(model)) {
+      return {
+        model,
+        pricePerMillion: price,
+        rttMs: rtt,
+        priceIndex: null,
+        rttIndex: null,
+        score: null,
+        basis: [],
+        isRecommended: false,
+        isCheapest: false,
+        isFastest: false
+      };
+    }
 
     const priceIndex = price === null ? null : normalise(price, priceMin, priceMax);
     const rttIndex = rtt === null ? null : normalise(rtt, rttMin, rttMax);
@@ -152,14 +181,14 @@ export function rankOffers(offers: AIModel[]): OfferRanking {
   /**
    * Cheapest and fastest badges.
    *
-   * Only awarded when at least two offers carry the dimension, so the badge means "beat something"
-   * rather than "is the only one that said". With a single priced offer, calling it cheapest is a
-   * statement about the catalogue's coverage dressed up as a comparison.
+   * Only awarded when at least two eligible offers carry the dimension, so the badge means "beat
+   * something" rather than "is the only one that said". With a single priced offer, calling it
+   * cheapest is a statement about the catalogue's coverage dressed up as a comparison.
    */
   let cheapest: AIModel | null = null;
   if (pricedValues.length >= 2) {
     const winner = scores
-      .filter((entry) => entry.pricePerMillion !== null)
+      .filter((entry) => entry.pricePerMillion !== null && isRecommendable(entry.model))
       .sort((a, b) => (a.pricePerMillion as number) - (b.pricePerMillion as number))[0];
     winner.isCheapest = true;
     cheapest = winner.model;
@@ -168,7 +197,7 @@ export function rankOffers(offers: AIModel[]): OfferRanking {
   let fastest: AIModel | null = null;
   if (measuredValues.length >= 2) {
     const winner = scores
-      .filter((entry) => entry.rttMs !== null)
+      .filter((entry) => entry.rttMs !== null && isRecommendable(entry.model))
       .sort((a, b) => (a.rttMs as number) - (b.rttMs as number))[0];
     winner.isFastest = true;
     fastest = winner.model;
@@ -178,9 +207,9 @@ export function rankOffers(offers: AIModel[]): OfferRanking {
   if (pricedValues.length > 0) basis.push('price');
   if (measuredValues.length > 0) basis.push('rtt');
 
-  // Order for display: ranked offers best-first, then the unrankable ones in documentation order
-  // so the drawer still lists every provider. `documentationScore` is the tie-break that keeps
-  // this stable across renders.
+  // Order for display: rankable offers best-first, then the rest by lifecycle (active/unmeasured,
+  // then unverified, deprecated, retired) so a dead listing never sits above a live one. Within a
+  // lifecycle band, documentation order keeps the list stable across renders.
   const ordered = [
     ...scores.filter((entry) => entry.score !== null).sort((a, b) => {
       const delta = (a.score as number) - (b.score as number);
@@ -189,6 +218,8 @@ export function rankOffers(offers: AIModel[]): OfferRanking {
     ...scores
       .filter((entry) => entry.score === null)
       .sort((a, b) => {
+        const lifecycleDelta = LIFECYCLE_RANK[lifecycleOf(a.model)] - LIFECYCLE_RANK[lifecycleOf(b.model)];
+        if (lifecycleDelta !== 0) return lifecycleDelta;
         const delta = documentationScore(b.model) - documentationScore(a.model);
         return delta !== 0 ? delta : a.model.id.localeCompare(b.model.id);
       })
@@ -238,17 +269,25 @@ function verb(count: number, singular: string, pluralForm: string): string {
  */
 export function recommendationBasis(family: ModelFamily): string {
   const { ranking } = family;
-  const total = family.offers.length;
+  const current = family.offers.filter(isRecommendable);
+  const total = current.length;
+
+  if (total === 0) {
+    return (
+      'No current, verified provider is available to recommend: every listing is retired, ' +
+      'deprecated, or unverified.'
+    );
+  }
 
   if (ranking.undecided) {
     return (
-      'No provider here publishes a price or has a measured gateway, so none could be ranked. ' +
-      'The listing shown is the best documented, not a recommendation.'
+      'No current provider here publishes a price or has a measured gateway, so none could be ' +
+      'ranked. The listing shown is the best documented, not a recommendation.'
     );
   }
 
   if (total === 1) {
-    return 'Only one provider in the catalogue offers this model, so there is nothing to compare.';
+    return 'Only one current provider in the catalogue offers this model, so there is nothing to compare.';
   }
 
   // "N of M providers" — the noun agrees with M, the verb with N, which is why they are separate.
@@ -284,7 +323,7 @@ export function recommendationBasis(family: ModelFamily): string {
  * "Recommended", and no "Best" badge, because a badge that every card can win states nothing.
  */
 export function hasProviderChoice(family: ModelFamily): boolean {
-  return family.offers.length > 1 && !family.ranking.undecided;
+  return family.offers.filter(isRecommendable).length > 1 && !family.ranking.undecided;
 }
 
 /**
@@ -301,15 +340,17 @@ export function hasProviderChoice(family: ModelFamily): boolean {
  */
 export function recommendationBasisShort(family: ModelFamily): string {
   const { ranking } = family;
+  const total = family.offers.filter(isRecommendable).length;
 
+  if (total === 0) return 'No current provider';
   if (ranking.undecided) return 'Nothing comparable to rank on';
-  if (family.offers.length === 1) return 'Sole provider in the catalogue';
+  if (total === 1) return 'Sole current provider';
 
   const hasPrice = ranking.basis.includes('price');
   const hasRtt = ranking.basis.includes('rtt');
 
   if (hasPrice && hasRtt) {
-    return `Best of ${family.offers.length} on price + measured RTT`;
+    return `Best of ${total} on price + measured RTT`;
   }
   if (hasPrice) {
     return `Cheapest of ${ranking.pricedCount} publishing a price`;

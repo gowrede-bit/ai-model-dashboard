@@ -1,0 +1,1732 @@
+/* ─── Landing page ─────────────────────────────────────────────────────
+   The marketing surface at `/`. It shares the app's tokens and glass material,
+   but not its density: the dashboard is read in columns, a first screen is read
+   in one pass. Type gets room to breathe and the product window is the only
+   dense object on the page. */
+
+.mp-landing {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.mp-landing main {
+  flex: 1;
+}
+
+/* ── Top bar ──────────────────────────────────────────────────────────── */
+
+.mp-landing__nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(7, 9, 14, 0.74);
+  border-bottom: 1px solid var(--border-subtle);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+/* The signature hairline: a gradient rule under the bar, brightest at the
+   brand end. It is the only colour on the chrome, and it is what makes the
+   top of the page read as *lit* rather than as a grey strip. */
+.mp-landing__nav::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(96, 165, 250, 0.55) 0%,
+    rgba(59, 130, 246, 0.28) 22%,
+    rgba(139, 92, 246, 0.16) 55%,
+    transparent 85%
+  );
+  pointer-events: none;
+}
+
+.mp-landing__nav-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  max-width: 1240px;
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.mp-landing__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-primary);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.mp-landing__brand-name {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.mp-landing__brand-name > span {
+  margin-left: 1px;
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.mp-landing__nav-links {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-left: auto;
+}
+
+.mp-landing__nav-links a {
+  position: relative;
+  color: var(--text-secondary);
+  font-size: var(--fs-base);
+  text-decoration: none;
+  transition: color var(--motion-fast);
+  /* The nav links are 20px tall as plain text, which is under the 24px that WCAG 2.2 asks
+     for. They are standalone controls in a row with room to grow, not links inside a
+     sentence, so the exception does not apply to them. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+/* The underline grows from the left on hover — a 1px accent rule that scales
+   in, so the row of links feels wired rather than merely clickable. */
+.mp-landing__nav-links a::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: var(--accent-gradient);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--motion-base);
+}
+
+.mp-landing__nav-links a:hover {
+  color: var(--text-primary);
+}
+
+.mp-landing__nav-links a:hover::after {
+  transform: scaleX(1);
+}
+
+.mp-landing__nav-cta {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  flex-shrink: 0;
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────────── */
+
+.mp-landing__hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 60px);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(52px, 7vw, 92px) 28px clamp(44px, 6vw, 76px);
+}
+
+/* The hero's own light: a wide blue-to-violet wash sitting behind the copy
+   and the window, brightest at the top-right where the window floats. The
+   page-level aurora is deliberately restrained so the catalogue keeps its
+   contrast; the landing hero is the one surface allowed to be theatrical. */
+.mp-landing__hero::before {
+  content: "";
+  position: absolute;
+  top: -12%;
+  right: -6%;
+  width: min(880px, 78%);
+  height: 130%;
+  background:
+    radial-gradient(ellipse 46% 44% at 68% 30%, rgba(59, 130, 246, 0.20), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 30% 8%, rgba(139, 92, 246, 0.13), transparent 70%);
+  filter: blur(6px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.mp-landing__copy {
+  min-width: 0;
+  animation: mp-landing-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mp-landing__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.mp-landing__eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  box-shadow: 0 0 0 4px var(--accent-blue-soft), 0 0 12px rgba(59, 130, 246, 0.8);
+  animation: mp-glow-pulse 2.8s ease-in-out infinite;
+}
+
+.mp-landing__headline {
+  margin-top: var(--space-5);
+  color: var(--text-primary);
+  font-size: clamp(40px, 4.5vw, 64px);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.mp-landing__headline > span,
+.mp-landing__headline > em {
+  display: block;
+}
+
+/* The third line is the promise, so it gets the light: white cooling to
+   periwinkle, clipped to the glyphs, with a slow pan. The wash is large
+   enough that the gradient reads as light rather than as a colour band. */
+.mp-landing__headline > em {
+  font-style: normal;
+  background: linear-gradient(180deg, #FFFFFF 0%, #DDE6FF 55%, #8FB8FF 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mp-gradient-pan 9s ease-in-out infinite alternate;
+  /* A soft bloom under the text — the one place a glow sits under copy,
+     because this line is the product's whole claim. */
+  filter: drop-shadow(0 4px 24px rgba(59, 130, 246, 0.25));
+}
+
+.mp-landing__lede {
+  max-width: 54ch;
+  margin-top: var(--space-6);
+  color: var(--text-secondary);
+  font-size: clamp(15px, 0.35vw + 13px, 17px);
+  line-height: 1.62;
+}
+
+.mp-landing__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+.mp-landing__action {
+  min-height: 44px;
+  padding: 0 18px;
+  gap: 8px;
+  border-radius: var(--radius-lg);
+  font-size: var(--fs-md);
+}
+
+/* The hero's primary CTA is the most important control on the page, so it
+   carries the widest glow: the bloom reads as the button being powered. */
+.mp-landing__action.mp-btn--primary {
+  padding: 0 22px;
+  box-shadow: var(--glow-accent-lg), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.mp-landing__action.mp-btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 1px rgba(96, 165, 250, 0.45),
+    0 10px 48px rgba(59, 130, 246, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.mp-landing__text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+  text-decoration: none;
+  transition: color var(--motion-fast);
+}
+
+.mp-landing__text-link svg {
+  transition: transform var(--motion-base);
+}
+
+.mp-landing__text-link:hover {
+  color: var(--text-primary);
+}
+
+/* The arrow slides out of the label on hover — the "this goes somewhere"
+   cue that a text link cannot get from colour alone. */
+.mp-landing__text-link:hover svg {
+  transform: translateX(3px);
+}
+
+.mp-landing__fineprint {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: var(--space-5);
+  color: var(--text-tertiary);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.mp-landing__fineprint svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--status-operational);
+}
+
+/* ── Live product window ──────────────────────────────────────────────── */
+
+.mp-landing__visual {
+  min-width: 0;
+  /* The sticky header grew by the 34px countdown strip; anchor targets must clear both. */
+  scroll-margin-top: 116px;
+  animation: mp-landing-rise 600ms 80ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mp-landing__window {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  background: var(--surface-panel);
+  /* The cast glow is the window's own colour — a blue bloom spilling onto
+     the page beneath it. A grey shadow under a violet aurora is what makes
+     cheap glass look muddy; this is the antidote. */
+  box-shadow:
+    var(--shadow-glass-lg),
+    0 32px 90px -32px rgba(59, 130, 246, 0.45);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* The animated accent frame: a 1px gradient ring masked to the border box,
+     panning slowly blue → violet → blue. It says "this panel is the live
+     one" before a single number arrives. */
+.mp-landing__window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.7) 0%, rgba(59, 130, 246, 0.25) 45%, rgba(139, 92, 246, 0.6) 100%);
+  background-size: 200% 100%;
+  animation: mp-gradient-pan 7s ease-in-out infinite alternate;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.mp-landing__window::before {
+  content: "";
+  position: absolute;
+  top: -100px;
+  right: -70px;
+  width: 300px;
+  height: 220px;
+  background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.18), transparent 70%);
+  filter: blur(28px);
+  pointer-events: none;
+}
+
+.mp-landing__window-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--border-divider);
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.mp-landing__window-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.mp-landing__window-brand > span:last-child {
+  margin-left: -5px;
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+/* ── Status dot ───────────────────────────────────────────────────────────
+   The landing's own copy of the app's status dot. This used to be missing
+   entirely: the landing bundle never downloaded `dashboard.css`, so the
+   "Live probe" pill rendered with an invisible, unstyled span where its
+   dot should be. The dot is the only coloured thing in the window bar, so
+   its absence was quiet but total. Kept in sync with dashboard.css by hand —
+   the two files cannot share a rule without sharing a bundle. */
+.mp-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--status-neutral);
+  color: var(--status-neutral);
+  vertical-align: middle;
+  position: relative;
+}
+.mp-status-dot--live { background: var(--status-operational); color: var(--status-operational); }
+.mp-status-dot--rate { background: var(--status-rate-limited); color: var(--status-rate-limited); }
+.mp-status-dot--degraded { background: var(--status-degraded); color: var(--status-degraded); }
+.mp-status-dot--down { background: var(--status-down); color: var(--status-down); }
+.mp-status-dot--unknown { background: var(--status-neutral); color: var(--status-neutral); }
+.mp-status-dot--deprecated { background: var(--status-deprecated); color: var(--status-deprecated); }
+
+/* The pulse ring: an expanding halo on a 1px border, one per dot. The glow
+   under the dot itself is what makes it read as *live* rather than as a
+   coloured pin. */
+.mp-status-dot--pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: 0.7;
+  animation: mp-pulse 1.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes mp-pulse {
+  0%   { transform: scale(0.6); opacity: 0.7; }
+  100% { transform: scale(1.7); opacity: 0;   }
+}
+
+.mp-landing__window-live .mp-status-dot {
+  box-shadow: 0 0 8px var(--status-operational);
+}
+
+.mp-landing__window-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid var(--status-operational-border);
+  border-radius: var(--radius-pill);
+  background: var(--status-operational-bg);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mp-landing__window-body {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-5);
+}
+
+.mp-landing__probe-kicker {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.mp-landing__probe-title {
+  margin-top: 6px;
+  color: var(--text-primary);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.mp-landing__probe-sub {
+  max-width: 44ch;
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* ── Live gateway proof ───────────────────────────────────────────────── */
+
+.mp-proof {
+  margin-top: var(--space-4);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-inset);
+}
+
+.mp-proof__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+  padding: 9px var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.mp-proof__summary {
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-proof__list {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 5px var(--space-3);
+  list-style: none;
+}
+
+.mp-proof__row {
+  display: grid;
+  grid-template-columns: 6px minmax(58px, 86px) minmax(20px, 1fr) 62px;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 25px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  cursor: help;
+  transition: background-color 160ms ease;
+}
+
+.mp-proof__row--active {
+  background: rgba(59, 130, 246, 0.07);
+}
+
+.mp-proof__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-neutral);
+}
+
+.mp-proof__dot--active {
+  background: var(--accent-blue);
+  animation: mp-proof-dot-pulse 1.05s ease-in-out infinite;
+}
+
+.mp-proof__name {
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-proof__bar {
+  height: 3px;
+  border-radius: var(--radius-pill);
+}
+
+.mp-proof__bar--active {
+  background: linear-gradient(
+    90deg,
+    rgba(59, 130, 246, 0) 0%,
+    rgba(59, 130, 246, 0.55) 50%,
+    rgba(59, 130, 246, 0) 100%
+  );
+  background-size: 220% 100%;
+  animation: mp-proof-scan 900ms linear infinite;
+}
+
+.mp-proof__bar--measured {
+  background: var(--border-default);
+}
+
+.mp-proof__bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  /* A measured reading wears the accent gradient; an unmeasured one keeps
+     the grey track. The bar is the only chart on the page, and it should
+     read as signal, not as decoration. */
+  background: var(--accent-gradient);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.45);
+  transform-origin: left center;
+  animation: mp-proof-bar-in 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mp-proof__value {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 3px;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.mp-proof__unit {
+  color: var(--text-tertiary);
+  font-size: var(--fs-mono-xs);
+}
+
+.mp-proof__none {
+  color: var(--text-tertiary);
+}
+
+.mp-proof__queued {
+  color: var(--text-muted);
+  font-size: var(--fs-mono-xs);
+}
+
+.mp-proof__probing {
+  color: var(--text-link);
+  font-size: var(--fs-mono-xs);
+  animation: mp-proof-probing 1.1s ease-in-out infinite;
+}
+
+.mp-proof__foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 8px var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: var(--fs-mono-xs);
+  line-height: 1.45;
+}
+
+.mp-proof__foot time {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-proof__actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+@keyframes mp-proof-dot-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+    opacity: 0.72;
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes mp-proof-scan {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+@keyframes mp-proof-bar-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes mp-proof-probing {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.mp-proof__again {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  /* 24px, so the button is not a 20px sliver. */
+  min-height: 24px;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mp-proof__again:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+
+.mp-proof__again:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+/* ── Catalogue record inside the probe ────────────────────────────────── */
+
+.mp-landing__record {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.008));
+}
+
+.mp-landing__record-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.mp-landing__record-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.mp-landing__record-verified {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  white-space: nowrap;
+}
+
+.mp-landing__record-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px var(--space-2);
+  margin-top: 6px;
+}
+
+.mp-landing__record-title strong {
+  color: var(--text-primary);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.mp-landing__record-title span {
+  color: var(--text-tertiary);
+  font-size: var(--fs-sm);
+}
+
+.mp-landing__record-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.mp-landing__record-grid dt {
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.mp-landing__record-grid dd {
+  margin: 3px 0 0;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+
+.mp-landing__record-grid dd > span {
+  margin-left: 2px;
+  color: var(--text-tertiary);
+  font-size: var(--fs-mono-xs);
+}
+
+.mp-landing__record-note {
+  margin-top: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--fs-mono-xs);
+  line-height: 1.5;
+}
+
+.mp-landing__visual-caption {
+  margin-top: var(--space-3);
+  padding: 0 2px;
+  color: var(--text-tertiary);
+  font-size: var(--fs-mono-xs);
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ── Trust strip ──────────────────────────────────────────────────────── */
+
+.mp-landing__trust {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.mp-landing__trust ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  list-style: none;
+}
+
+/* Four glass tiles, not four paragraphs. The strip is the product's whole
+   credibility argument, and it was the flattest thing on the page: four
+   columns of tiny text with a blue icon each. Each claim now sits in its own
+   lit panel, with the icon in a tinted chip — the same material the rest of
+   the page is made of, at a smaller scale. */
+.mp-landing__trust li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel-card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  transition:
+    transform var(--motion-base),
+    border-color var(--motion-base),
+    box-shadow var(--motion-base);
+}
+
+.mp-landing__trust li:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-blue-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    var(--shadow-glass-sm),
+    0 12px 32px -16px rgba(59, 130, 246, 0.35);
+}
+
+.mp-landing__trust svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  padding: 7px;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border: 1px solid var(--accent-blue-border);
+  border-radius: var(--radius-sm);
+  background: var(--accent-gradient-soft);
+  color: var(--text-link);
+}
+
+.mp-landing__trust strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.mp-landing__trust small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-tertiary);
+  font-size: var(--fs-mono-xs);
+  line-height: 1.5;
+}
+
+/* ── How it works ─────────────────────────────────────────────────────── */
+
+.mp-landing__how {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(64px, 8vw, 108px) 28px clamp(52px, 6vw, 76px);
+  scroll-margin-top: 116px;
+}
+
+.mp-landing__section-head {
+  max-width: 680px;
+}
+
+.mp-landing__section-head h2,
+.mp-landing__closing h2 {
+  margin-top: var(--space-4);
+  color: var(--text-primary);
+  font-size: clamp(30px, 3.2vw, 44px);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.mp-landing__section-head > p:last-child {
+  max-width: 58ch;
+  margin-top: var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}
+
+.mp-landing__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-10);
+  list-style: none;
+}
+
+.mp-landing__steps li {
+  position: relative;
+  padding: var(--space-5);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel-card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  transition:
+    transform var(--motion-base),
+    border-color var(--motion-base),
+    box-shadow var(--motion-base);
+}
+
+.mp-landing__steps li:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-blue-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    var(--shadow-glass),
+    0 16px 40px -20px rgba(59, 130, 246, 0.4);
+}
+
+/* The step number is the card's gradient signature — mono, large, washed
+   blue-to-violet at low opacity so it reads as a watermark, not a label. */
+.mp-landing__step-number {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0.75;
+}
+
+.mp-landing__step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--accent-blue-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-gradient-soft);
+  color: var(--text-link);
+  box-shadow: 0 0 18px -6px rgba(59, 130, 246, 0.5);
+}
+
+.mp-landing__steps h3 {
+  margin-top: var(--space-5);
+  color: var(--text-primary);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.mp-landing__steps p {
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--fs-base);
+  line-height: 1.62;
+}
+
+.mp-landing__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-10);
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+  list-style: none;
+}
+
+.mp-landing__counts li {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.mp-landing__counts strong {
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 1.6vw + 14px, 30px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  /* The three headline numbers are the page's only pure data-viz moment:
+     mono, large, and washed with the accent gradient. They arrive with a
+     spring pop so the row feels counted rather than printed. */
+  background: var(--accent-gradient);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mp-pop-in var(--motion-spring) both;
+}
+.mp-landing__counts li:nth-child(2) strong { animation-delay: 90ms; }
+.mp-landing__counts li:nth-child(3) strong { animation-delay: 180ms; }
+
+.mp-landing__counts span {
+  max-width: 22ch;
+  color: var(--text-tertiary);
+  font-size: var(--fs-mono-xs);
+  line-height: 1.45;
+}
+
+/* ── Closing band ─────────────────────────────────────────────────────── */
+
+.mp-landing__closing {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  max-width: 1240px;
+  margin: 0 auto clamp(56px, 7vw, 90px);
+  padding: clamp(26px, 3vw, 38px);
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(ellipse 70% 140% at 10% 0%, rgba(59, 130, 246, 0.14), transparent 70%),
+    radial-gradient(ellipse 60% 120% at 90% 100%, rgba(139, 92, 246, 0.10), transparent 70%),
+    var(--surface-panel);
+  box-shadow:
+    var(--shadow-glass),
+    0 24px 80px -40px rgba(59, 130, 246, 0.5);
+}
+
+/* The animated gradient frame, same recipe as the hero window — the two
+   "live" surfaces on the page share one signature. */
+.mp-landing__closing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.65) 0%, rgba(139, 92, 246, 0.45) 100%);
+  background-size: 200% 100%;
+  animation: mp-gradient-pan 8s ease-in-out infinite alternate;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.mp-landing__closing .mp-landing__eyebrow {
+  color: var(--text-link);
+}
+
+.mp-landing__closing h2 {
+  margin-top: var(--space-3);
+  font-size: clamp(26px, 2.6vw, 36px);
+}
+
+.mp-landing__closing p:last-child {
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+}
+
+.mp-landing__closing > .mp-btn {
+  flex-shrink: 0;
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────── */
+
+.mp-landing__footer {
+  position: relative;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(7, 9, 14, 0.45);
+}
+
+/* The footer's hairline mirrors the nav's — the page is bracketed by the
+   same gradient rule, brightest where the brand is. */
+.mp-landing__footer::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(96, 165, 250, 0.4) 0%,
+    rgba(139, 92, 246, 0.2) 45%,
+    transparent 80%
+  );
+  pointer-events: none;
+}
+
+.mp-landing__footer-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--space-8) 28px var(--space-6);
+}
+
+.mp-landing__footer-brand p {
+  max-width: 34ch;
+  margin-top: var(--space-3);
+  color: var(--text-tertiary);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.mp-landing__footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(24px, 5vw, 72px);
+}
+
+.mp-landing__footer-nav > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mp-landing__footer-nav > div > span {
+  margin-bottom: 2px;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.mp-landing__footer-nav a {
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  /* 24px, so the link is not an 18px sliver. These are standalone links in a list, not
+     links inside a sentence, so the inline exception does not apply to them. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+.mp-landing__footer-nav a:hover {
+  color: var(--text-primary);
+}
+
+.mp-landing__footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--space-4) 28px var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+}
+
+/* ── First-visit handoff ─────────────────────────────────────────────── */
+
+/* The deadline strip under the nav. It is part of the sticky header on purpose: a reader who
+   scrolls into the proof should still be able to see the deadline and pause it. */
+.mp-landing__timer {
+  position: relative;
+  border-top: 1px solid var(--border-subtle);
+  background: linear-gradient(
+    90deg,
+    rgba(59, 130, 246, 0.085),
+    rgba(59, 130, 246, 0.025) 55%,
+    transparent
+  );
+}
+
+.mp-landing__timer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: 1240px;
+  min-height: 34px;
+  margin: 0 auto;
+  padding: 0 28px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+}
+
+.mp-landing__timer-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+
+.mp-landing__timer-status svg {
+  flex-shrink: 0;
+  color: var(--text-link);
+}
+
+.mp-landing__timer-prefix {
+  color: var(--text-tertiary);
+}
+
+.mp-landing__timer-copy strong {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-landing__timer-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 14px;
+}
+
+.mp-landing__timer-toggle,
+.mp-landing__timer-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  /* 24px, so the control is not a 19px sliver. The text stays where it was; the padding
+     is what grows, and the row has room for it. */
+  min-height: 24px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--motion-fast);
+}
+
+.mp-landing__timer-toggle:hover:not(:disabled),
+.mp-landing__timer-open:hover {
+  color: var(--text-primary);
+}
+
+.mp-landing__timer-toggle:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mp-landing__timer-toggle:focus-visible,
+.mp-landing__timer-open:focus-visible {
+  outline: 1px solid var(--accent-blue);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/**
+ * Touch: the hit area grows, the design does not.
+ *
+ * A phone measured these controls at 18–19px tall: the countdown's pause button, the
+ * "open now" link, the proof's own buttons, the footer's section links. All of them are
+ * below the 24px that WCAG 2.2 asks for, and none of them can be hit reliably with a
+ * thumb. They are all text, so they read as text — but a finger does not aim the way a
+ * mouse does.
+ *
+ * The fix is scoped to `(pointer: coarse)`, so it applies to devices with a finger and not
+ * to a desktop, where the mouse does not need 24 pixels to find a word and enlarging every
+ * target would only make the page worse.
+ */
+@media (pointer: coarse) {
+  .mp-landing__timer-toggle,
+  .mp-landing__timer-open {
+    min-height: 44px;
+    padding: 12px 0;
+  }
+
+  .mp-proof__again {
+    min-height: 44px;
+    padding: 10px 0;
+  }
+
+  .mp-landing__footer-nav a {
+    min-height: 44px;
+    padding: 10px 0;
+  }
+
+  .mp-landing__nav-cta {
+    min-height: 44px;
+  }
+}
+
+.mp-landing__timer-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  overflow: hidden;
+  background: var(--border-subtle);
+}
+
+.mp-landing__timer-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--accent-blue);
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.7);
+  transition: width 240ms linear;
+}
+
+/* The exit. The page itself recedes, then a fixed frame carries the brand into the app while the
+   document navigates. The app's own boot screen completes the transition on the next page. */
+.mp-landing--leaving > .skip-link {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mp-landing--leaving > .mp-landing__nav,
+.mp-landing--leaving > main,
+.mp-landing--leaving > .mp-landing__footer {
+  opacity: 0;
+  filter: blur(3px);
+  transform: scale(1.012);
+  transition:
+    opacity 220ms ease,
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 300ms ease;
+  pointer-events: none;
+}
+
+.mp-landing__handoff {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  overflow: hidden;
+  padding: var(--space-6);
+  background:
+    radial-gradient(ellipse 58% 46% at 50% 43%, rgba(59, 130, 246, 0.2), transparent 72%),
+    var(--bg-canvas);
+  color: var(--text-primary);
+  text-align: center;
+  animation: mp-landing-handoff-in 240ms ease-out both;
+}
+
+.mp-landing__handoff::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--aurora);
+  pointer-events: none;
+}
+
+.mp-landing__handoff-mark {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: mp-landing-handoff-mark 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mp-landing__handoff-mark::before,
+.mp-landing__handoff-mark::after {
+  content: "";
+  position: absolute;
+  inset: -13px;
+  border: 1px solid var(--accent-blue-border);
+  border-radius: 26%;
+  animation: mp-landing-handoff-ring 900ms ease-out both;
+}
+
+.mp-landing__handoff-mark::after {
+  animation-delay: 220ms;
+}
+
+.mp-landing__handoff-word {
+  position: relative;
+  z-index: 1;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.mp-landing__handoff-word span {
+  margin-left: 1px;
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.mp-landing__handoff-copy {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.mp-landing__handoff-track {
+  position: relative;
+  z-index: 1;
+  width: min(240px, 60vw);
+  height: 2px;
+  margin-top: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border-subtle);
+}
+
+.mp-landing__handoff-track > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent-blue);
+  transform-origin: left center;
+  animation: mp-landing-handoff-track 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes mp-landing-handoff-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes mp-landing-handoff-mark {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes mp-landing-handoff-ring {
+  from {
+    opacity: 0.5;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes mp-landing-handoff-track {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ── Motion ───────────────────────────────────────────────────────────── */
+
+@keyframes mp-landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────── */
+
+@media (max-width: 1080px) {
+  .mp-landing__hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-10);
+    align-items: start;
+  }
+
+  .mp-landing__visual {
+    max-width: 680px;
+  }
+
+  .mp-landing__headline {
+    font-size: clamp(40px, 6.2vw, 58px);
+  }
+}
+
+@media (max-width: 900px) {
+  .mp-landing__nav-links {
+    display: none;
+  }
+
+  .mp-landing__nav-cta {
+    margin-left: auto;
+  }
+
+  .mp-landing__trust ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mp-landing__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mp-landing__steps li:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .mp-landing__nav-inner {
+    min-height: 58px;
+    padding: 0 var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .mp-landing__timer-inner {
+    min-height: 38px;
+    padding: 0 var(--space-4);
+    gap: var(--space-2);
+  }
+
+  .mp-landing__timer-prefix {
+    display: none;
+  }
+
+  .mp-landing__hero {
+    gap: var(--space-6);
+    padding: var(--space-6) var(--space-4) var(--space-8);
+  }
+
+  .mp-landing__headline {
+    margin-top: var(--space-4);
+    font-size: clamp(36px, 10.5vw, 48px);
+  }
+
+  .mp-landing__lede {
+    max-width: 52ch;
+    margin-top: var(--space-4);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .mp-landing__actions {
+    align-items: stretch;
+    margin-top: var(--space-5);
+  }
+
+  .mp-landing__fineprint {
+    margin-top: var(--space-4);
+  }
+
+  .mp-landing__window-bar {
+    min-height: 40px;
+  }
+
+  .mp-landing__probe-kicker,
+  .mp-landing__probe-sub {
+    display: none;
+  }
+
+  .mp-landing__probe-title {
+    margin-top: 0;
+    font-size: var(--fs-lg);
+  }
+
+  .mp-proof {
+    margin-top: var(--space-3);
+  }
+
+  .mp-landing__actions .mp-landing__action {
+    flex: 1 1 190px;
+  }
+
+  .mp-landing__text-link {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+
+  .mp-landing__trust,
+  .mp-landing__how {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+
+  .mp-landing__steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mp-landing__steps li:last-child {
+    grid-column: auto;
+  }
+
+  .mp-landing__closing {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-left: var(--space-4);
+    margin-right: var(--space-4);
+    padding: var(--space-5);
+  }
+
+  .mp-landing__closing > .mp-landing__action {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .mp-landing__footer-inner {
+    flex-direction: column;
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .mp-landing__footer-bottom {
+    padding: var(--space-4) var(--space-4) var(--space-6);
+  }
+}
+
+@media (max-width: 560px) {
+  .mp-landing__nav-cta {
+    padding: 0 11px;
+  }
+
+  .mp-landing__timer-actions {
+    gap: 10px;
+  }
+
+  .mp-landing__trust ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .mp-landing__window-body {
+    padding: var(--space-4);
+  }
+
+  .mp-landing__window-bar {
+    padding: 0 var(--space-3);
+  }
+
+  .mp-proof__row {
+    grid-template-columns: 6px minmax(52px, 78px) minmax(16px, 1fr) 58px;
+  }
+
+  .mp-proof__foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .mp-landing__record-grid {
+    gap: var(--space-3);
+  }
+
+  .mp-landing__counts {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .mp-landing__counts span {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-landing__copy,
+  .mp-landing__visual {
+    animation: none;
+  }
+
+  .mp-proof__dot--active,
+  .mp-proof__bar--active,
+  .mp-proof__bar-fill,
+  .mp-proof__probing {
+    animation: none;
+  }
+
+  .mp-proof__row {
+    transition: none;
+  }
+
+  .mp-landing--leaving > .mp-landing__nav,
+  .mp-landing--leaving > main,
+  .mp-landing--leaving > .mp-landing__footer {
+    filter: none;
+    transform: none;
+    transition: opacity 120ms linear;
+  }
+
+  .mp-landing__handoff,
+  .mp-landing__handoff-mark,
+  .mp-landing__handoff-mark::before,
+  .mp-landing__handoff-mark::after,
+  .mp-landing__handoff-track > span {
+    animation: none;
+  }
+
+  .mp-landing__handoff-mark::before,
+  .mp-landing__handoff-mark::after {
+    display: none;
+  }
+}

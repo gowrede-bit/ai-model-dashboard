@@ -28,6 +28,15 @@ export const MEASUREMENT_PROMPT =
 const MEASUREMENT_TIMEOUT_MS = 30_000;
 
 /**
+ * The narrowest decode window that can support a tokens-per-second figure.
+ *
+ * Mirrors `MIN_DECODE_WINDOW_MS` in `src/services/inferenceProbe.ts` — the browser path and this
+ * one must abstain under the same condition, or the same model would report a speed when measured
+ * from Node and none when measured from the page. A test asserts the two values match.
+ */
+export const MIN_DECODE_WINDOW_MS = 200;
+
+/**
  * Our catalogue ids are internal labels, not provider model ids — `groq-llama-3.3-70b` is not a
  * Groq id and `deepseek-v3-direct` is not a DeepSeek one. Mirrors `toUpstreamModelId` in
  * `src/services/apiProber.ts`.
@@ -158,11 +167,15 @@ function buildSample(model, acc, startedAt, rateLimit) {
   // completion they are a large fraction of the total, which understates the rate.
   const decodeWindowMs = Math.max(0, Math.round(acc.lastTokenAt - acc.firstTokenAt));
 
-  // A zero-width window means the provider delivered the whole completion in one burst. There is
-  // no rate to report, and dividing by a guard of 1ms would invent an enormous one that flattens
-  // every real point on the chart.
+  // A rate needs a window wide enough to contain the tokens it divides. A zero-width window is
+  // one burst; a *short* window is a buffered stream — 64 tokens against 83ms reads as 771 t/s
+  // because only the tail of the stream is inside the window while the token count is the
+  // provider's total. Below the floor the speed abstains and the time-to-first-token stands.
+  // Mirrored in `src/services/inferenceProbe.ts`; a test fails if the two drift apart.
   const tokensPerSec =
-    decodeWindowMs > 0 ? Math.round(outputTokens / (decodeWindowMs / 1000)) : null;
+    decodeWindowMs >= MIN_DECODE_WINDOW_MS
+      ? Math.round(outputTokens / (decodeWindowMs / 1000))
+      : null;
 
   const outputPrice = model.outputPerMillion;
   const costUsd =

@@ -1,18 +1,25 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo, lazy } from 'react';
 import { X } from 'lucide-react';
+// The dashboard's stylesheet. It is imported here rather than in `main.tsx` so the landing
+// page and the content pages do not download a catalogue grid they never draw.
+import './styles/dashboard.css'
+import './styles/billing.css';
 import { MODELS_DATA } from './data/modelsData';
-import { INCIDENTS_DATA } from './data/incidentsData';
+import { DEFAULT_FALLBACK_TARGET_ID } from './data/uiDefaults';
 import type { AIModel, Incident, ProviderId, ProbeResult } from './types/model';
 import { Header } from './components/Header';
 import { IncidentBanner } from './components/IncidentBanner';
 import { ModelCatalog } from './components/ModelCatalog';
+import { FastestModels } from './components/FastestModels';
 import { CatalogFiltersProvider } from './hooks/CatalogFiltersProvider';
-import { ModelDetailModal } from './components/ModelDetailModal';
-import { FallbackGenerator } from './components/FallbackGenerator';
-import { LivePlayground } from './components/LivePlayground';
-import { QuotaCalculator } from './components/QuotaCalculator';
 import { ApiKeyManagerModal } from './components/ApiKeyManagerModal';
 import { AuthModal } from './components/AuthModal';
+import { BillingPage } from './components/BillingPage';
+import { SampleMeasurementModal } from './components/SampleMeasurementModal';
+import {
+  fetchSubscription
+} from './services/dataApiClient';
+import { DeferredPanel } from './components/PanelFallback';
 import { useAuth } from './hooks/useAuth';
 import { consumePendingAuthError } from './services/authStore';
 import { OAUTH_ERROR_COPY } from './services/authClient';
@@ -21,6 +28,44 @@ import {
   restoreMeasurementsFromAccount
 } from './services/userStateSync';
 import { generateDropinConfig } from './services/fallbackRouter';
+
+/**
+ * The panels that are loaded when they are first opened.
+ *
+ * ## Why these four and not the catalogue
+ *
+ * The catalogue is the first screen, so it stays in the main bundle: deferring it would make
+ * the thing every reader came for arrive last. These four are different — the playground, the
+ * quota calculator, the comparison table and the assistant are each opened deliberately, and
+ * none of them is on screen when the reader arrives. Loading them with the shell meant every
+ * visit paid for the playground, including the readers who never opened it.
+ *
+ * The assistant is the largest of the four and the least likely to be opened: it is a chat
+ * panel that a reader has to ask for by name.
+ */
+const ModelCompare = lazy(() =>
+  import('./components/ModelCompare').then((module) => ({ default: module.ModelCompare }))
+);
+const FallbackGenerator = lazy(() =>
+  import('./components/FallbackGenerator').then((module) => ({ default: module.FallbackGenerator }))
+);
+const LivePlayground = lazy(() =>
+  import('./components/LivePlayground').then((module) => ({ default: module.LivePlayground }))
+);
+const QuotaCalculator = lazy(() =>
+  import('./components/QuotaCalculator').then((module) => ({ default: module.QuotaCalculator }))
+);
+const WatchlistPanel = lazy(() =>
+  import('./components/WatchlistPanel').then((module) => ({ default: module.WatchlistPanel }))
+);
+const AssistantPanel = lazy(() =>
+  import('./components/AssistantPanel').then((module) => ({ default: module.AssistantPanel }))
+);
+// The detail drawer is opened by clicking a card, so it is deferred for the same reason: it is
+// never on screen until the reader asks for it.
+const ModelDetailModal = lazy(() =>
+  import('./components/ModelDetailModal').then((module) => ({ default: module.ModelDetailModal }))
+);
 import { groupModelsIntoFamilies } from './services/modelIdentity';
 import { enrichFromRegistry } from './services/registryEnrichment';
 import { attachProviderSources } from './services/providerSources';
@@ -35,20 +80,29 @@ import {
 import { BootScreen } from './components/BootScreen';
 import { CatalogueChangelog } from './components/CatalogueChangelog';
 import { CommandDeck } from './components/CommandDeck';
-import { AssistantPanel } from './components/AssistantPanel';
 import { AssistantFilterBridge, type AssistantFilterApi } from './components/AssistantFilterBridge';
 import { logAssistantEvent, SEARCH_LOG_DEBOUNCE_MS } from './services/assistantClient';
 import { buildSiteContext, type SiteContextFilters } from './services/siteContext';
 import { sanitizeAssistantAction } from './services/assistantActions';
 import {
-  readViewFromUrl,
+  readViewFromLocation,
   resolveDeepLinkFamily,
   buildViewQuery,
   currentSearch,
+  currentPathname,
   DEFAULT_TAB,
   isTabKey,
   type TabKey
 } from './services/deepLink';
+import { APP_PATH } from './services/siteRoutes';
+import {
+  LEGAL_PAGES,
+  LEGAL_PAGE_SLUGS,
+  legalPagePath,
+  readLegalPage,
+  type LegalPageSlug
+} from './data/legalPages';
+import { LegalPage } from './components/LegalPage';
 import { fetchLiveGlobalModels, getUserApiKeys, servingProviderId } from './services/apiProber';
 import {
   fetchRealProviderIncidents,
@@ -93,7 +147,10 @@ export function App() {
     const stored = loadStoredSamples();
     return Object.keys(stored).length > 0 ? applyStoredSamples(MODELS_DATA, stored) : MODELS_DATA;
   });
-  const [incidents, setIncidents] = useState<Incident[]>(INCIDENTS_DATA);
+  // Empty until a live feed answers. The hand-written seed incident used to render here on every
+  // first paint, directly under the product claim, which made an example read as an outage.
+  // Examples now live behind the sample measurement; the live banner only speaks for live feeds.
+  const [incidents, setIncidents] = useState<Incident[]>([]);
 
   /**
    * The view the URL asked for, read once during the first render.
@@ -103,9 +160,47 @@ export function App() {
    * and then jump, which for a shared link looks like the app ignored it and then corrected
    * itself.
    */
-  const [initialView] = useState(() => readViewFromUrl(currentSearch()));
+  const [initialView] = useState(() => {
+    const knownIds = new Set(MODELS_DATA.map((m) => m.id));
+    return readViewFromLocation(currentSearch(), currentPathname(), knownIds);
+  });
+  /**
+   * The legal or trust page this URL names, or null when it names the app.
+   *
+   * These pages live at top-level paths (`/privacy`, `/methodology`, …) rather than as
+   * query-string views, the same reason the model and compare pages do: a policy is a
+   * page that can be linked, cited and crawled. The prerender script writes them as
+   * static documents; this gate is what a browser that *does* run JavaScript sees
+   * instead, so the two renderers cannot drift. Back/forward re-reads the path, because
+   * a legal link is a navigation like any other.
+   */
+  const [legalSlug, setLegalSlug] = useState<LegalPageSlug | null>(() =>
+    readLegalPage(currentPathname())
+  );
+  const [isBilling, setIsBilling] = useState<boolean>(() =>
+    currentPathname().replace(/\/+$/, '') === '/billing'
+  );
+  useEffect(() => {
+    const onPopState = () => {
+      setLegalSlug(readLegalPage(currentPathname()));
+      setIsBilling(currentPathname().replace(/\/+$/, '') === '/billing');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   const [activeTab, setActiveTab] = useState<TabKey>(initialView.tab ?? DEFAULT_TAB);
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  /**
+   * The models the compare tab shows, as listing ids in column order.
+   *
+   * Seeded from `?compare=` so a shared link opens on the comparison it names — the URL is the
+   * second source of this state, not a mirror of it written after the fact. Held as ids rather
+   * than models because the catalogue is a living thing: the registry merges in after boot, so
+   * a selection has to survive the catalogue changing underneath it, and an id does that where a
+   * denormalised `AIModel` copy would quietly drift.
+   */
+  const [compareIds, setCompareIds] = useState<string[]>(initialView.compare);
 
   /**
    * Startup progress, as the boot screen draws it.
@@ -171,15 +266,28 @@ export function App() {
    * provider that offers it. Derived here, once, rather than inside `ModelCatalog`, because `App`
    * mounts that component twice and the drawer needs to resolve a family key back to a family.
    *
-   * The provider's own documentation is attached in the same step, rather than typed onto 29
+   * The provider's own documentation is attached in the same step, rather than typed onto 45
    * entries in `modelsData.ts` — see `attachProviderSources`. It is applied to this derived view
    * and **not** to `models` itself, because a source is a presentation fact: it must not be
    * written into the state that probes and persistence own, and deriving it on every load keeps
-   * one provider URL in one place instead of copied 29 times where it can silently drift.
+   * one provider URL in one place instead of copied 45 times where it can silently drift.
    */
   const families = useMemo(
     () => groupModelsIntoFamilies(attachProviderSources(models, PROVIDERS)),
     [models]
+  );
+
+  /**
+   * The same population the default catalogue shows.
+   *
+   * `families` also contains retired rows so direct model links can still resolve. Counting all
+   * of them in the deck while the grid's toolbar counted its visible rows produced two different
+   * totals on the same screen — 770 in the deck, 763 under the grid. The deck names the current
+   * catalogue, and retired history stays behind "Show retired".
+   */
+  const currentModelCount = useMemo(
+    () => families.filter((family) => family.lifecycle !== 'retired').length,
+    [families]
   );
 
   /**
@@ -191,7 +299,7 @@ export function App() {
   const [selectedFamilyKey, setSelectedFamilyKey] = useState<string | null>(null);
   const selectedFamily = families.find((family) => family.key === selectedFamilyKey) ?? null;
   const [selectedModelForFallbackId, setSelectedModelForFallbackId] = useState<string>(
-    initialView.model ?? 'claude-3-5-sonnet'
+    initialView.model ?? DEFAULT_FALLBACK_TARGET_ID
   );
 
   /**
@@ -236,6 +344,11 @@ export function App() {
     }
   }
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState<boolean>(false);
+  // `?sample=1` opens the preview directly, so it can be shared or used in a walkthrough without
+  // asking the reader to find the button first. It is read once, like every other URL view state.
+  const [isSampleOpen, setIsSampleOpen] = useState<boolean>(
+    () => new URLSearchParams(currentSearch()).get('sample') === '1'
+  );
   const [isRefreshingTelemetry, setIsRefreshingTelemetry] = useState<boolean>(false);
   const [isStreaming, setIsStreaming] = useState<boolean>(true);
   /**
@@ -278,6 +391,32 @@ export function App() {
    * `auth.status`; the header renders one button and the sync effects no-op until there is a user.
    */
   const auth = useAuth();
+
+  /**
+   * The calling user's subscription, fetched once when signed in.
+   * Displayed in the account menu so the reader can see their tier at a glance.
+   */
+  const [subscription, setSubscription] = useState<{ plan_name: string | null; plan_id: string | null; status: string | null } | null>(null);
+  const [subscriptionLoaded, setSubscriptionLoaded] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (auth.status === 'signed-in' && !subscriptionLoaded) {
+      void fetchSubscription()
+        .then((sub) => {
+          if (!cancelled) {
+            setSubscription(sub ?? null);
+            setSubscriptionLoaded(true);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setSubscriptionLoaded(true);
+        });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [auth.status, subscriptionLoaded]);
 
   /**
    * A Google round trip that failed comes back as `#auth_error=…`, consumed once at boot.
@@ -651,7 +790,10 @@ export function App() {
         if (Object.keys(providerStatuses).length > 0) {
           setModels((prev) =>
             prev.map((m) => {
-              const reported = providerStatuses[m.providerId];
+              // The feed speaks for the gateway that would serve the request. Looking up the
+              // publisher's status here would let Anthropic's feed mark an OpenRouter listing
+              // healthy even when OpenRouter itself is unreachable.
+              const reported = providerStatuses[servingProviderId(m)];
               if (!reported) return m;
               // The feed reports on the *provider*. It cannot speak for a model the publisher has
               // retired, so it may not overwrite that verdict — the same rule the probe follows.
@@ -697,13 +839,13 @@ export function App() {
   //
   // This replaced a round-robin that probed one provider per tick. With 18 providers on a 2.5s
   // tick that was a 45s sweep, so a single gateway needed ~90s to gather the two samples a
-  // sparkline needs to draw a line — every card sat on "awaiting probe" long enough to look
-  // broken. The fix at the time was to fire every gateway at once, which finished in under a
+  // useful series needs — every card sat on "Not probed" long enough to look broken. The fix at
+  // the time was to fire every gateway at once, which finished in under a
   // second but measured the wrong thing: concurrent requests contend for one outbound path, so
   // every gateway waits in the same queue and every gateway reports the same number. Measured
   // over 15 gateways, two in flight was already enough to collapse the spread from 3122ms to
   // 415ms — and to publish a gateway that genuinely takes 2.8s as 390ms. That is what made every
-  // provider's chart look identical.
+  // provider's reading look identical.
   //
   // Sequential probing costs ~12.25s per sweep and keeps the readings real. That duration is the
   // floor — it is the sum of 18 real round trips, and the only ways below it are fewer gateways
@@ -728,7 +870,7 @@ export function App() {
     const sweep = (async () => {
       // Recomputed each sweep so models merged from the live registry are included.
       const distinctProviders: ProviderId[] = Array.from(
-        new Set(modelsRef.current.map((m) => m.providerId))
+        new Set(modelsRef.current.map(servingProviderId))
       );
       if (distinctProviders.length === 0) return;
 
@@ -798,6 +940,11 @@ export function App() {
 
   useEffect(() => {
     if (!isStreaming) return;
+    // Wait for discovery before the first sweep. Starting at mount probed the curated 17
+    // gateways, then the registry appended seven more while the progress strip still said
+    // "6 of 17" and the deck said 24 — two totals on one screen, neither wrong at the moment it
+    // was computed. The list is settled before probing now, so the first sweep has one denominator.
+    if (!catalogueSynced) return;
 
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -842,7 +989,7 @@ export function App() {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [isStreaming, probeAllProviders]);
+  }, [isStreaming, probeAllProviders, catalogueSynced]);
 
   // Keyboard shortcut listener ('/' to search, 'Esc' to close modals)
   useEffect(() => {
@@ -871,7 +1018,8 @@ export function App() {
     if (typeof window === 'undefined') return;
 
     // Written only when it names something the reader is actually looking at: the open drawer on
-    // the catalogue, or the model the fallback router is pointed at.
+    // the catalogue, the model the fallback router is pointed at, or the comparison on the
+    // compare tab.
     const model =
       activeTab === 'catalog'
         ? selectedFamily?.referenceOffer.id ?? null
@@ -879,7 +1027,7 @@ export function App() {
           ? selectedModelForFallbackId
           : null;
 
-    const query = buildViewQuery({ tab: activeTab, model });
+    const query = buildViewQuery({ tab: activeTab, model, compare: compareIds });
     const next = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
     const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
 
@@ -887,7 +1035,7 @@ export function App() {
     // runs far more often than the URL actually changes and an unconditional call would be one
     // history write per probe reading.
     if (next !== current) window.history.replaceState(null, '', next);
-  }, [activeTab, selectedFamily, selectedModelForFallbackId]);
+  }, [activeTab, selectedFamily, selectedModelForFallbackId, compareIds]);
 
   // Probe refresh handler: refresh incidents, then run a full concurrent sweep.
   const handleRefreshTelemetry = async () => {
@@ -1060,6 +1208,27 @@ export function App() {
   };
 
   /**
+   * How many free models are measurable right now, for the Fastest tab's empty state.
+   *
+   * The same predicate `handleMeasureAll` runs and the same one `Header` puts on its button, so
+   * the number beside "Measure N free models" is the set that call would actually measure. It is
+   * derived rather than stored: a key added in another tab or a service key appearing mid-session
+   * changes it on the next render with no invalidation to remember.
+   */
+  const measurableFreeCount = useMemo(() => {
+    const serviceKeyProviders = [...localService.vaultKeyProviders, ...localService.envKeyProviders];
+    const keyedProviders = new Set<ProviderId>([
+      ...(Object.keys(userKeys) as ProviderId[]).filter((id) => (userKeys[id] ?? '').trim() !== ''),
+      ...serviceKeyProviders
+    ]);
+    return measurableTargets(models, {
+      keyedProviders,
+      serviceAvailable: localService.available,
+      freeOnly: true
+    }).length;
+  }, [models, userKeys, localService]);
+
+  /**
    * Measure one model with a real inference call, using the user's own key.
    *
    * Returns the outcome so the caller can report *why* nothing was measured — "no key",
@@ -1208,6 +1377,73 @@ export function App() {
   const firstSweepProgress =
     isStreaming && !hasCompletedFirstSweep && sweepProgress ? sweepProgress : null;
 
+  // A legal or trust page replaces the whole shell — see the `legalSlug` declaration.
+  // Placed after the last hook so hook order is untouched, and before the main return
+  // so the app does not mount a catalog sweep behind a policy page.
+  if (legalSlug) {
+    return <LegalPage slug={legalSlug} />;
+  }
+
+  // The billing page replaces the dashboard shell when the path is /billing.
+  if (isBilling) {
+    return (
+      <div className="mp-shell mp-shell--no-rail">
+        <Header
+          models={models}
+          activeTab={activeTab}
+          setActiveTab={changeTab}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          onOpenApiKeys={() => setIsApiKeyModalOpen(true)}
+          onOpenAssistant={() => setAssistantOpen(true)}
+          onRefreshTelemetry={handleRefreshTelemetry}
+          isRefreshing={isRefreshingTelemetry}
+          isStreaming={isStreaming}
+          onToggleStreaming={() => setIsStreaming((prev) => !prev)}
+          onMeasureAll={handleMeasureAll}
+          isMeasuringAll={isMeasuringAll}
+          measurementCount={measurementCount}
+          keys={userKeys}
+          localService={localService}
+          sweepCadenceMs={sweepCadenceMs}
+          catalogueReady={catalogueSynced}
+          account={{
+            status: auth.status,
+            user: auth.user,
+            syncedCount: signedInUserId ? syncedReadings : null,
+            syncing: isSyncing,
+            onSignIn: () => setIsAuthOpen(true),
+            onSignOut: () => {
+              void auth.signOut();
+              showToast('Signed out. Readings stay on this machine.');
+            },
+            onSyncNow: () => void syncFromAccount(true),
+            onAccountDeleted: () => {
+              void auth.signOut();
+              setSyncedReadings(null);
+              showToast('Account deleted. Everything in it has been erased.');
+            }
+          }}
+        />
+        <main id="main-content" className="mp-shell__main" tabIndex={-1}>
+          <BillingPage
+            onSignIn={() => setIsAuthOpen(true)}
+            onBack={() => {
+              // Navigate back to /app without a full reload
+              window.history.pushState(null, '', APP_PATH);
+              setIsBilling(false);
+            }}
+          />
+        </main>
+        <BootScreen
+          visible={booting}
+          lines={bootLines}
+          onSkip={() => setBootSkipped(true)}
+        />
+      </div>
+    );
+  }
+
   return (
     <>
     <div
@@ -1236,6 +1472,7 @@ export function App() {
         keys={userKeys}
         localService={localService}
         sweepCadenceMs={sweepCadenceMs}
+        catalogueReady={catalogueSynced}
         account={{
           status: auth.status,
           user: auth.user,
@@ -1244,11 +1481,30 @@ export function App() {
           onSignIn: () => setIsAuthOpen(true),
           onSignOut: () => {
             void auth.signOut();
+            setSubscription(null);
+            setSubscriptionLoaded(false);
             // Said out loud, because signing out does not delete anything — a reader who thinks
             // it does will hesitate to press it.
             showToast('Signed out. Readings stay on this machine.');
           },
-          onSyncNow: () => void syncFromAccount(true)
+          onSyncNow: () => void syncFromAccount(true),
+          onAccountDeleted: () => {
+            // The server erased the account, so the session is gone with it. Signing out
+            // locally is what clears the app's signed-in state; the readings themselves live
+            // in this browser and were never on the server, so they are left alone.
+            void auth.signOut();
+            setSubscription(null);
+            setSubscriptionLoaded(false);
+            setSyncedReadings(null);
+            showToast('Account deleted. Everything in it has been erased.');
+          },
+          planName: subscription?.plan_name ?? null,
+          isPro: subscription?.plan_id === 'pro' && subscription?.status === 'active',
+          onOpenBilling: () => {
+            // Navigate to /billing without a full reload
+            window.history.pushState(null, '', '/billing');
+            setIsBilling(true);
+          }
         }}
       />
 
@@ -1261,7 +1517,7 @@ export function App() {
         {/* Side rail — filters for the active tab. Only Catalog has filters today.
             On a phone the same markup is a full-screen sheet, opened by the toolbar's
             Filters button and closed by its own button or the Escape key — see the
-            `.mp-rail--mobile-open` rules in index.css. */}
+            `.mp-rail--mobile-open` rules in dashboard.css. */}
         <aside
           className={`mp-shell__rail${isFilterSheetOpen ? ' mp-rail--mobile-open' : ''}`}
           aria-label="Filters"
@@ -1312,11 +1568,13 @@ export function App() {
           {activeTab !== 'changelog' && (
             <CommandDeck
               models={models}
-              modelCount={families.length}
+              modelCount={currentModelCount}
               measurementCount={measurementCount}
               sweepCadenceMs={sweepCadenceMs}
               isStreaming={isStreaming}
               localService={localService}
+              catalogueReady={catalogueSynced}
+              onOpenSample={() => setIsSampleOpen(true)}
             />
           )}
 
@@ -1328,6 +1586,10 @@ export function App() {
             onOpenModelDetail={handleInspectModelById}
           />
 
+          {/* Keyed on the tab so every switch mounts a fresh panel and plays the entry
+              animation — Apple's tab change is a cross-fade, not an instant swap. The key is
+              what makes it run: without it React reuses the node and nothing plays. */}
+          <div className="mp-tab-panel" key={activeTab}>
           {activeTab === 'catalog' && (
             <ModelCatalog
               families={families}
@@ -1344,29 +1606,66 @@ export function App() {
           )}
 
           {activeTab === 'fallbacks' && (
-            <FallbackGenerator
-              models={models}
-              selectedModelId={selectedModelForFallbackId}
-              onSelectModel={setSelectedModelForFallbackId}
-              onInspectModel={handleInspectModelById}
-            />
+            <DeferredPanel label="the fallback generator">
+              <FallbackGenerator
+                models={models}
+                selectedModelId={selectedModelForFallbackId}
+                onSelectModel={setSelectedModelForFallbackId}
+                onInspectModel={handleInspectModelById}
+              />
+            </DeferredPanel>
           )}
 
           {activeTab === 'playground' && (
-            <LivePlayground
-              models={models}
-              onOpenModelDetail={handleInspectModelById}
-              onOpenApiKeys={() => setIsApiKeyModalOpen(true)}
-            />
+            <DeferredPanel label="the playground">
+              <LivePlayground
+                models={models}
+                onOpenModelDetail={handleInspectModelById}
+                onOpenApiKeys={() => setIsApiKeyModalOpen(true)}
+              />
+            </DeferredPanel>
           )}
 
           {activeTab === 'quota' && (
-            <QuotaCalculator models={models} />
+            <DeferredPanel label="the quota calculator">
+              <QuotaCalculator models={models} />
+            </DeferredPanel>
+          )}
+
+          {activeTab === 'watchlist' && (
+            <DeferredPanel label="your watchlist">
+              <WatchlistPanel
+                signedIn={Boolean(auth.user)}
+                onSignIn={() => setIsAuthOpen(true)}
+              />
+            </DeferredPanel>
+          )}
+
+          {activeTab === 'compare' && (
+            <DeferredPanel label="the comparison table">
+              <ModelCompare
+                models={models}
+                compareIds={compareIds}
+                onChange={setCompareIds}
+                onInspectModel={handleInspectModelById}
+              />
+            </DeferredPanel>
+          )}
+
+          {activeTab === 'fastest' && (
+            <FastestModels
+              models={models}
+              onInspectModel={handleInspectModelById}
+              onMeasureAll={handleMeasureAll}
+              isMeasuringAll={isMeasuringAll}
+              measurableCount={measurableFreeCount}
+            />
           )}
 
           {activeTab === 'changelog' && (
             <CatalogueChangelog />
           )}
+          </div>
 
           {/* App-level footer */}
           <footer className="mp-footer">
@@ -1377,7 +1676,7 @@ export function App() {
             </div>
             <div className="mp-footer__meta">
               <span>
-                Gateway RTT probed: {new Set(models.map((m) => m.providerId)).size} providers
+                Provider gateways monitored: {new Set(models.map(servingProviderId)).size}
               </span>
               <span>·</span>
               <span>
@@ -1396,6 +1695,15 @@ export function App() {
               <span>·</span>
               <span>Zero-Cost Free Tier Optimized</span>
             </div>
+            {/* The legal and trust pages. Same paths the prerender script writes as
+                static documents, so a crawler and a browser read the same policy. */}
+            <div className="mp-footer__meta mp-footer__legal">
+              {LEGAL_PAGE_SLUGS.map((slug) => (
+                <a key={slug} href={legalPagePath(slug)} className="mp-footer__link">
+                  {LEGAL_PAGES[slug].navLabel}
+                </a>
+              ))}
+            </div>
           </footer>
         </main>
 
@@ -1407,38 +1715,54 @@ export function App() {
             Together they are the only reason the assistant can say "provider: Groq, free tier
             only" and mean exactly what the reader sees. */}
         <AssistantFilterBridge onApi={setAssistantFilterApi} />
-        <AssistantPanel
-          open={assistantOpen}
-          onClose={() => {
-            setAssistantOpen(false);
-            // Clearing the prefill on close is what makes "ask about this model" repeatable: the
-            // panel adopts a prefill once per distinct string, and without this the second ask
-            // about the same model would arrive as an empty box.
-            setAssistantPrefill(null);
-          }}
-          siteContext={assistantSiteContext}
-          onAction={executeAssistantAction}
-          prefill={assistantPrefill}
-        />
+        <DeferredPanel label="the assistant">
+          <AssistantPanel
+            open={assistantOpen}
+            onClose={() => {
+              setAssistantOpen(false);
+              // Clearing the prefill on close is what makes "ask about this model" repeatable: the
+              // panel adopts a prefill once per distinct string, and without this the second ask
+              // about the same model would arrive as an empty box.
+              setAssistantPrefill(null);
+            }}
+            siteContext={assistantSiteContext}
+            onAction={executeAssistantAction}
+            prefill={assistantPrefill}
+          />
+        </DeferredPanel>
       </CatalogFiltersProvider>
 
       {/* Model Detail Drawer (right side, replaces the modal) */}
       {selectedFamily && (
-        <ModelDetailModal
-          key={selectedFamily.key}
-          family={selectedFamily}
-          families={families}
-          onClose={() => setSelectedFamilyKey(null)}
-          onSelectFallback={handleSelectFallback}
-          onProbeResult={handleProbeResult}
-          onMeasureModel={handleMeasureModel}
-          isMeasuring={measuringModelIds.some((id) =>
-            selectedFamily.offers.some((offer) => offer.id === id)
-          )}
-          localServiceAvailable={localService.available}
-          onAskAboutModel={handleAskAboutModel}
-        />
+        <DeferredPanel label="the model detail">
+          <ModelDetailModal
+            key={selectedFamily.key}
+            family={selectedFamily}
+            families={families}
+            onClose={() => setSelectedFamilyKey(null)}
+            onSelectFallback={handleSelectFallback}
+            onProbeResult={handleProbeResult}
+            onMeasureModel={handleMeasureModel}
+            isMeasuring={measuringModelIds.some((id) =>
+              selectedFamily.offers.some((offer) => offer.id === id)
+            )}
+            localServiceAvailable={localService.available}
+            onAskAboutModel={handleAskAboutModel}
+          />
+        </DeferredPanel>
       )}
+
+      {/* A sealed, clearly labelled preview for first-time readers. It never writes into
+          `models`, the measurement store or the catalogue. */}
+      <SampleMeasurementModal
+        isOpen={isSampleOpen}
+        models={models}
+        onClose={() => setIsSampleOpen(false)}
+        onOpenApiKeys={() => {
+          setIsSampleOpen(false);
+          setIsApiKeyModalOpen(true);
+        }}
+      />
 
       {/* API Key Settings Modal (kept as centered modal — task-oriented) */}
       <ApiKeyManagerModal

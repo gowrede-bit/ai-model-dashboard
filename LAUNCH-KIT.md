@@ -1,0 +1,359 @@
+# Launch kit — ModelPulse AI
+
+Everything needed to publish, announce and support the site, in one place. Written
+2026-10-21 against the build in this repository.
+
+**What this document is:** the drafts, the checklist and the runbook. **What it is not:** a
+strategy. The strategy is in `COMPETITIVE-ROADMAP.md`; this is what you execute on the day.
+
+---
+
+## 1. What is being launched
+
+ModelPulse AI is a personal AI-model observability tool. It measures real latency, throughput
+and cost against provider APIs **from the reader's own browser, with the reader's own key**,
+and it tells them what to do when a provider goes down.
+
+Three things make it different from a price directory:
+
+1. **The numbers are measured, not transcribed.** Every figure in the catalogue is either read
+   from a publisher's own page (with a date) or probed live from the reader's browser. A
+   figure nobody published is shown as "Not published", never as an estimate.
+2. **Nothing leaves the reader's machine.** Keys stay in the browser, measurements stay in local
+   storage, and there is no third-party script on the page.
+3. **It tells you what to do, not just what things cost.** The fallback router reads a
+   provider's status and produces a drop-in config for a healthy alternative.
+
+The wedge, in one line: *when your model provider breaks, ModelPulse tells you which one to
+switch to and hands you the config.*
+
+### The one-line pitch
+
+> ModelPulse measures your AI model providers from your own browser — real latency, real
+> cost, real key — and tells you which one to switch to when one goes down.
+
+---
+
+## 2. What to publish, and when
+
+### Phase 0 — private beta (before the public launch)
+
+- [ ] Deploy behind the real domain with `SITE_NOINDEX=true`, so nothing is indexed.
+- [ ] Invite 5–10 people. Watch one of them use it end to end before the next.
+- [ ] Fix whatever they hit. Write down what they asked for that is not built; do not build it
+      this week.
+
+### Phase 1 — public launch
+
+The build is published with `SITE_NOINDEX` **off**, and `SITE_ORIGIN` set to the real origin.
+
+```bash
+# The public build. SITE_ORIGIN is not optional — a canonical pointing at
+# modelpulse.ai on a site served from another host is a signal to ignore everything.
+SITE_ORIGIN=https://aimodeldashboard.com npm run build
+```
+
+Then, in order:
+
+1. Submit the sitemap in Search Console (see §6).
+2. Post to Show HN.
+3. Post to Product Hunt.
+4. Post to X and LinkedIn.
+5. Post to the two subreddits in §5 — **two days later**, so you can answer the first
+   thread's comments in the second.
+
+Staggering is not ceremony. A launch where every channel fires at once is a launch where
+every channel is unanswered, and unanswered threads are what a small site is judged on.
+
+---
+
+## 3. The launch posts
+
+Each one is written to be posted as-is. Adjust the bracketed parts and nothing else.
+
+### Show HN
+
+> **Title:** ModelPulse AI – I built a tool that measures your AI model providers and tells you which one to switch to when one breaks
+>
+> **Body:**
+>
+> I got tired of guessing which AI model provider was slow, and of the price pages that
+> disagree with each other. So I built [ModelPulse AI](https://aimodeldashboard.com).
+>
+> It works like this:
+>
+> - You add your own API key (for the provider you care about). It stays in your browser or on
+>   your own machine. It is never sent to us.
+> - It probes the provider's API and shows you the real round trip, time to first token and
+>   output speed — measured from your browser, not from a server in a different region.
+> - It reads the provider's own status feed and publishes their deprecation dates, so you find
+>   out that your model is being retired before the request starts failing.
+> - If a provider is down, it generates a drop-in config for a working alternative.
+>
+> The part I care about most is what it does *not* do. It does not have a leaderboard of
+> "best models" that nobody can check. It does not show a latency number it measured on a
+> server in Oregon and present as yours. Where a provider publishes no rate limit, the page
+> says "not published" rather than inventing one. Every price in the catalogue has a source
+> link and the date it was read.
+>
+> It is free, there is no account, and you do not have to give me anything to use it.
+>
+> The catalogue is here: [your-domain](https://aimodeldashboard.com). Try it with a key for
+> whichever provider you use most — it takes about a minute.
+>
+> Feedback welcome, especially: which provider should I add next, and did anything on the
+> page confuse you?
+
+### Product Hunt
+
+> **Tagline:** Real latency, real cost, real key — for your AI model providers
+>
+> **Description:**
+>
+> Most AI price pages are transcriptions someone copied once. ModelPulse measures the
+> providers **from your own browser, with your own key**, and tells you what to do when one
+> goes down.
+>
+> - Real round trips, time to first token and output speed, measured where you are.
+> - A deprecation radar: what is retiring, when, and which model the publisher says to use
+>   instead.
+> - A free-tier index with each provider's real terms — quotas, credits, and whether a card is
+>   needed.
+> - A fallback router that hands you a drop-in config for a healthy provider.
+> - Every fact sourced, with the date it was read. Missing means "not published", never
+>   estimated.
+>
+> Your key never leaves your machine. No account, no cookies, no third-party scripts.
+>
+> [your-domain](https://aimodeldashboard.com)
+
+### X / LinkedIn
+
+> Built ModelPulse AI: it measures your AI model providers from your own browser with your own
+> key, and tells you which one to switch to when one breaks.
+>
+> No leaderboard nobody can check. No latency number measured on someone else's server. Where
+> a provider publishes no rate limit, it says "not published".
+>
+> Free, no account, keys never leave your machine → https://aimodeldashboard.com
+>
+> (For the thread: the deprecation radar is the part I would like feedback on.)
+
+### Reddit r/LocalLLaMA
+
+> I built a tool that measures AI model providers from your own browser and tells you which one
+> to switch to when one breaks — https://aimodeldashboard.com
+>
+> The parts I would most like feedback on:
+>
+> 1. It publishes each provider's *real* free-tier terms (quota, card needed or not), read
+>    from their docs, with a date. Several of the numbers I had were wrong, which is why the
+>    page says "not published" where they publish nothing.
+> 2. The deprecation radar lists what is retiring, when, and what the publisher names as the
+>    replacement.
+> 3. It hands you a drop-in config for a working provider when one is down.
+>
+> Keys stay in the browser. Nothing is uploaded.
+
+### Reddit r/LocalLLM (or r/AI_Agents — pick the one you actually read)
+
+> Built a small tool for people running several model providers at once: it measures each one
+> from your own browser and gives you a drop-in config for a healthy alternative when one goes
+> down.
+>
+> It is deliberately boring about numbers: every price and limit has a source and a date, and
+> where a provider publishes no limit the page says so instead of estimating one.
+>
+> https://aimodeldashboard.com — feedback welcome, especially on which provider I should add next.
+
+---
+
+## 4. Screenshots and the demo
+
+The demo is the site itself — that is the point, and a mock-up would undercut it. Capture
+these five, in this order:
+
+1. **`/`** — the landing, with the live probe answering. The strip under the nav showing
+   "6 of 7 gateways answered" is the screenshot: it proves the numbers are real at the moment
+   the page was taken.
+2. **`/app`** — the catalogue, scrolled so a card's measured round trip is visible.
+3. **`/app` → the detail drawer** — open one model, show the price with its source link and
+   the "checked on" date.
+4. **`/deprecations`** — the radar. A reader who does not care about latency will still stop
+   at "your model is being retired on this date".
+5. **`/free-tiers`** — the index, showing the difference between "free forever" and "$5
+   credit" and "no free tier at all".
+
+**For the video version (60 seconds):**
+
+| Second | Show | Say |
+|---|---|---|
+| 0–5 | The landing, live probe answering | "This is measuring the providers' APIs right now, from this browser." |
+| 5–20 | Click into the catalogue; one card's round trip | "Real latency, from where you are, with your key." |
+| 20–35 | Open a model; show the source link | "Every number has a source and a date. Nothing is estimated." |
+| 35–50 | The deprecation radar | "And it tells you what's about to be taken away." |
+| 50–60 | The fallback config, copied | "When one goes down, here's what to switch to." |
+
+---
+
+## 5. The channels, and who to tell
+
+| Channel | Where | When | Owner |
+|---|---|---|---|
+| Show HN | news.ycombinator.com | Launch day, 09:00 local | You |
+| Product Hunt | producthunt.com | Launch day, 12:00 local | You |
+| X | @your-handle | Launch day, 15:00 local | You |
+| LinkedIn | your profile | Launch day, 16:00 local | You |
+| r/LocalLLaMA | reddit.com/r/LocalLLaMA | Day 2 | You |
+| r/LocalLLM or r/AI_Agents | your choice — pick the one you read | Day 3 | You |
+| Your own repo | GitHub release notes | Launch day | You |
+
+**Rule for all of them:** answer every comment, for at least a week. The traffic from a launch
+is worth little if the thread is dead. If you cannot answer a question, say "I don't know" —
+that is a better answer than a confident one, and it is what the site itself does.
+
+**A correction to the roadmap's suggestion:** it lists "two subreddits". Two subreddit posts
+from the same account on the same day read as a promotion, and one of them will remove it.
+Post to one, on day two, and only to a community you actually read.
+
+---
+
+## 6. After the launch: the technical checklist
+
+Everything in this list is a thing that can be done without a decision from anyone else.
+
+### Search Console and indexing
+
+```bash
+# The sitemap is written by the build. Check that it points at the real origin, not the
+# placeholder — a sitemap full of the wrong host in its URLs on a site served from another host
+# tells Google the wrong thing.
+grep -o '<loc>[^<]*' dist/sitemap.xml | head -5
+```
+
+- [ ] `SITE_ORIGIN` set to the real origin at build time (check `dist/sitemap.xml`).
+- [ ] `robots.txt` written for the public build (not the private one).
+- [ ] Sitemap submitted in Search Console.
+- [ ] `/app` carries `noindex` — it is a tool, not a page to rank. Check the response header.
+- [ ] The 404 and 500 documents are `noindex` and out of the sitemap.
+- [x] **Crawler policy for the 12-second handoff — decided and implemented.** A crawler is
+      **not** handed off. It stays on the landing, reads the same page a reader does, and the
+      response headers point it at the canonical URL.
+
+      The reason: a crawler that follows the redirect lands on `/app`, which is `noindex`, so it
+      indexes nothing at all. The site would look empty to a search engine — and the landing,
+      the one page that has to be in the index, would never get there.
+
+      This is not cloaking. Both audiences get the same page; the only difference is that a
+      crawler is not redirected away from it. The check is a user-agent test, because the
+      user-agent is the only signal every crawler sends and the only one it does not have to
+      know to send. The list is deliberately narrow — a wide "contains bot" pattern catches
+      real readers, and a false positive costs a person the dashboard.
+
+      Two things had to agree for this to work, and both do:
+      - the **response headers** no longer mark the landing's own `?intro=1` and `?hold=1` as
+        `noindex`, and `robots.txt` no longer blocks every query string (it names the view
+        parameters instead);
+      - the **browser** does not start the countdown for a crawler.
+
+      If you ever change the user-agent list, change it in both places —
+      `server/crawlerPolicy.mjs` and `src/services/landingVisit.ts`. A test fails if they
+      disagree, because a crawler redirected by one and not the other would be indexed in one
+      place and not the other.
+
+### Security and operations
+
+- [ ] `npm run lint && npm test && npm run build` green on the deploy machine.
+- [ ] The security headers are on the live responses:
+      `curl -sI https://aimodeldashboard.com/ | grep -i 'content-security-policy\|x-content-type'`
+- [ ] HSTS is present (it is only sent over HTTPS — check through the real origin).
+- [ ] **The reverse proxy sets `x-forwarded-proto: https`.** The server speaks plain HTTP and
+      is meant to sit behind a proxy that terminates TLS, so that header is the only signal it
+      has that a request was secure. Two things depend on it: HSTS, and the CSP's
+      `upgrade-insecure-requests` directive. Without it the site is served over HTTPS but the
+      server thinks it is not, and both are silently dropped — the page still works, so nothing
+      looks wrong. Check it with:
+      `curl -sI https://aimodeldashboard.com/ | grep -i strict-transport-security` (HSTS should be
+      there) and confirm the CSP contains `upgrade-insecure-requests`.
+- [ ] Error monitoring is working: throw an error, see it in `server/data/errors.log`.
+- [ ] Uptime monitoring is pointed at `https://aimodeldashboard.com/app` from outside your network.
+- [ ] A backup of `server/data/modelpulse.db` runs every 6 hours, and **a restore has been
+      tested** — a backup that has never been restored is a hope, not a backup.
+- [ ] `server/data/` is gitignored. Check that no `.env`, no `modelpulse-keys.json` and no
+      database file is in the deployed artifact:
+      `git ls-files server/data | grep . && echo "TRACKED — remove these"`
+
+### The accounts and email
+
+- [ ] OAuth redirect URIs point at the production domain, and the apps are verified.
+- [ ] SPF, DKIM and DMARC are set for the sending domain, and a test email arrives in the
+      inbox and not the spam folder.
+- [ ] Account export and delete work on the live deployment.
+
+### Backwards
+
+- [ ] A rollback plan: keep the previous build's `dist/` and the previous database, and know
+      which command restores each.
+- [ ] A named on-call window for launch day and the two days after.
+
+---
+
+## 7. What to do with the questions you will be asked
+
+These come up every time. The answers are the product's, and they are short.
+
+**"Is this just a price table?"**
+No. The price table is the part anyone can copy. The measurement, the deprecation radar and the
+fallback config are the parts that need a reader's own key and cannot be copied without being
+wrong.
+
+**"Where does the data come from?"**
+Two places, and the site says which is which on every figure. The catalogue is read from
+providers' own documentation, with a source link and the date it was read. The latency and
+throughput numbers are measured live from the reader's browser, against the provider's own
+API.
+
+**"Why does it say 'not published' so much?"**
+Because a number nobody published is not a specification. Most of the interesting fields —
+rate limits, output caps, free-tier quotas — are genuinely not published by most providers,
+and a directory that fills them in is making them up.
+
+**"What happens to my API key?"**
+It stays in your browser's local storage, or in the key vault on your own machine if you run
+the local service. It is never sent to us, and there is no account to create.
+
+**"Can I use this in production?"**
+It is a personal tool. It is built so you can run it yourself, and the measurements it takes
+are yours.
+
+**"How do you make money?"**
+Not yet, and not by selling your measurements — they are the reader's, and they never leave
+the reader's machine. When there is a way, it will be on this page.
+
+**"Is the deprecation radar automatic?"**
+The catalogue is checked against publishers' own deprecation pages on a schedule, and the
+radar shows what those pages say. It is a record of what publishers have announced, not a
+prediction.
+
+---
+
+## 8. The first week after launch
+
+| Day | Do |
+|---|---|
+| 1 | Answer every comment, everywhere. Log the questions you cannot answer. |
+| 2 | One subreddit post. Fix anything that confused a reader before the second post. |
+| 3 | The second subreddit post. |
+| 4 | Read the error log. Fix the top error. |
+| 5 | Re-run the catalogue verification. Fix any fact that moved. |
+| 6 | Publish the correction as a changelog entry. The changelog is a public record and a launch is the best time to start one. |
+| 7 | Write down what you learned while it was fresh. This is the input to the next version. |
+
+**The one thing not to do:** do not add a feature in the first week. Every hour spent building
+is an hour not spent answering the people who just arrived, and the launch is worth more as a
+conversation than as a release.
+
+---
+
+*Written 2026-10-21. Update it when the product changes — a launch kit that describes the
+old product is worse than none.*
