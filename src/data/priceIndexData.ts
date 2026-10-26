@@ -16,7 +16,7 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-10-26T13:19:50.669Z",
+  "generatedAt": "2026-10-26T13:26:22.346Z",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
   "tracked": 466,
   "priced": 439,
@@ -24,9 +24,9 @@ export const PRICE_INDEX_DATA: PriceIndex = {
   "unpriced": 7,
   "medianInput": 0.5,
   "medianOutput": 2,
-  "changes": 167,
-  "up": 89,
-  "down": 78,
+  "changes": 172,
+  "up": 91,
+  "down": 81,
   "modelsChanged": 67,
   "days": [
     {
@@ -61,8 +61,8 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     },
     {
       "day": "2026-10-26",
-      "up": 9,
-      "down": 12
+      "up": 11,
+      "down": 15
     }
   ],
   "rises": [
@@ -177,6 +177,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "delta": -0.385
     },
     {
+      "id": "deepseek/deepseek-v4-flash-0731",
+      "name": "DeepSeek V4 Flash 0731",
+      "day": "2026-10-26",
+      "from": 0.44,
+      "to": 0.04708,
+      "percent": -89.3,
+      "delta": -0.39292
+    },
+    {
       "id": "~deepseek/deepseek-flash-latest",
       "name": "DeepSeek Flash Latest",
       "day": "2026-10-10",
@@ -238,15 +247,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.04,
       "percent": -73.33333333333333,
       "delta": -0.10999999999999999
-    },
-    {
-      "id": "~unbiased/pareto-latest",
-      "name": "Pareto Latest",
-      "day": "2026-10-25",
-      "from": 2.5,
-      "to": 0.8,
-      "percent": -68,
-      "delta": -1.7
     }
   ],
   "largestAbsolute": {
