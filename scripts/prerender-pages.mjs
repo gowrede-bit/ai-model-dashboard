@@ -1238,13 +1238,9 @@ async function statusDocument() {
   }
 
   if (!index) {
-    return buildDocument({
-      title: 'Provider status — ModelPulse AI',
-      description:
-        'What each model provider\u2019s API host was doing, measured from this site\u2019s own server every six hours.',
-      path: '/status',
-      body: '<p>The provider status index has not been built. Run <code>npm run build:status-index</code>.</p>'
-    });
+    // `npm run build` generates this first. Its absence means the build chain is broken, and
+    // shipping a stub page that says so in production would be worse than failing here.
+    throw new Error('status index missing — run `npm run build:status-index` before prerendering');
   }
 
   // The database may not exist on a machine that has never run the server. The page still
@@ -1266,12 +1262,13 @@ async function statusDocument() {
       db.close();
     }
   } catch {
-    return buildDocument({
-      title: 'Provider status — ModelPulse AI',
-      description:
-        'What each model provider\u2019s API host was doing, measured from this site\u2019s own server every six hours.',
-      path: '/status',
-      body: '<p>No provider history has been recorded on this machine yet.</p>'
+    // A machine that has never run the server has no database. The page still renders in
+    // full — one row per provider from the index, with no measured days behind them — because
+    // a page that says "no history" is honest, and a stub paragraph is not a page.
+    return renderStatusPage({
+      snapshots: { history: () => new Map(), recordingSince: () => null },
+      index,
+      origin: SITE_ORIGIN
     });
   }
 }
