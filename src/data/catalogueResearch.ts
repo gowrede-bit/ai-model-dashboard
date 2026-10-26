@@ -36,6 +36,12 @@ import type { ResearchDossier } from '../types/research';
  * The DeepSeek/Perplexity shape a third time, but with the sharpest internal contradiction yet: the
  * provider block's own `rateLimitsUrl` comment says the page is "authoritative for the *negative*",
  * and the very next field publishes three specific figures as though they were the page's.
+ *
+ * Added 2026-10-26: the xAI provider entry, read from xAI's own rate-limit page — a fourth shape:
+ * the vendor DOES publish per-model figures, but in RPS and TPM, never RPM, and the model the
+ * catalogue hangs them on (Grok-2) is no longer in the table. Also on 2026-10-26: `catalogueSize`
+ * corrected 29 → 50, because the catalogue grew and a stale denominator flattered the coverage
+ * figure (4 of 29 = 14% reported; 4 of 50 = 8% actual). Coverage went DOWN, which is the point.
  */
 export const RESEARCH_DOSSIER: ResearchDossier = {
   scope:
@@ -54,9 +60,14 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
     + 'Added 2026-10-17: the Google AI Studio provider entry, read from Google\'s own rate-limit '
     + 'page — it publishes no per-model free-tier figures at all and defers to AI Studio, so the '
     + 'catalogue\'s "15 RPM / 1,000,000 TPM / 1,500 RPD" has no vendor source to check it against. '
-    + 'Model coverage has NOT moved — a provider finding is not a model finding.',
+    + 'Added 2026-10-26: the xAI provider entry, read from xAI\'s own rate-limit page — the vendor '
+    + 'publishes RPS and TPM per model and never RPM, and the Grok-2 row the catalogue attaches them '
+    + 'to is no longer listed upstream. '
+    + 'Model coverage has NOT moved — a provider finding is not a model finding. `catalogueSize` was '
+    + 'corrected 29 → 50 on 2026-10-26 (the catalogue grew); coverage is 4 of 50 = 8%, not the 14% '
+    + 'the old denominator produced. ',
   generatedAt: '2026-10-08T14:30:00.000Z',
-  catalogueSize: 29,
+  catalogueSize: 50,
   findings: [
     // ── The two dead Groq entries ───────────────────────────────────────────────────────────
     // These are the highest-value findings so far. Both are still advertised by the dashboard
@@ -465,6 +476,63 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
         + 'account could settle it in a minute. Provider-level free-tier fields have no maintainer '
         + 'action — the whitelist edits model blocks in modelsData.ts only — so this is recorded for '
         + 'review rather than auto-applied.'
+    },
+
+    // ── xAI — a fourth shape: the right dimension, the wrong unit, and a row the vendor dropped ──
+    // Read 2026-10-26 from docs.x.ai/developers/rate-limits, the URL the catalogue's own provider
+    // entry already cites as `rateLimitsUrl`. Unlike DeepSeek/Perplexity/Google, xAI DOES publish
+    // per-model figures — so this is not "the vendor publishes nothing". It is "the vendor publishes
+    // RPS and TPM, never RPM", plus a model row that no longer exists upstream.
+    {
+      subject: 'provider',
+      id: 'xai',
+      field: 'rateLimits',
+      catalogueValue:
+        'Per-model rateLimits on the curated Grok-2 row: rpm 60, tpm 150,000.',
+      researchedValue:
+        'xAI publishes no RPM figure on any page. Its rate-limit page states every limit as RPS and '
+        + 'TPM per model across five spend tiers, and gives the minute relationship only as prose: '
+        + '"Your per-second limit is derived from your per-minute request budget (RPM / 48, with a '
+        + 'minimum of 2)". Grok-2 does not appear in the table at all — the page lists grok-4.7, '
+        + 'grok-4.6, grok-4.5, grok-4.3, the two grok-4.20-0309 variants, grok-4.20-multi-agent-0309, '
+        + 'grok-build-0.1, six grok-imagine image/video models and the voice/audio endpoints. For the '
+        + 'models it does list, the Tier 0 allowance is far wider than 60 RPM: grok-4.7 is 150 RPS / '
+        + '50M TPM at $0 spend, rising to 500 RPS / 100M TPM at Tier 4. Limits are per TEAM, not per '
+        + 'API key ("Every xAI API team has per-model rate limits … These limits scale with your '
+        + 'team\'s tier"). Tiers are cumulative spend since 2026-01-01, never downgrade, and run '
+        + '$0 / $50 / $250 / $1,000 / $5,000 with Enterprise on request.',
+      verdict: 'contradicted',
+      sources: [
+        {
+          url: 'https://docs.x.ai/developers/rate-limits',
+          authority: 'vendor',
+          title: 'xAI — Rate Limits',
+          readAt: '2026-10-26',
+          quote: 'Every xAI API team has per-model rate limits … These limits scale with your team\'s '
+               + 'tier. … Your per-second limit is derived from your per-minute request budget '
+               + '(RPM / 48, with a minimum of 2): you cannot spend a full minute\'s requests in a '
+               + 'single second, which protects the API from sudden bursts. … grok-4.7 — RPS '
+               + '150/172/208/312/500, TPM 50M/53M/60M/74M/100M. … Tier 0 $0 (default), Tier 1 $50, '
+               + 'Tier 2 $250, Tier 3 $1,000, Tier 4 $5,000.'
+        }
+      ],
+      note:
+        'A fourth failure shape, and the mildest of the four. Groq, Cohere and OpenRouter quoted one '
+        + 'dimension of a multi-dimensional limit as the whole; DeepSeek, Perplexity and Google quoted '
+        + 'a dimension the vendor does not publish at all. xAI publishes the same two dimensions the '
+        + 'catalogue does — but in RPS, and the catalogue files it as RPM. Two things follow. First, '
+        + 'the unit is not merely mislabelled: 60 RPM is 1 RPS by xAI\'s own formula, while the '
+        + 'vendor\'s actual Tier 0 floor for a current model is 150 RPS, so a reader budgeting on the '
+        + 'catalogue figure is budgeting roughly 150x low on the rate dimension. Second, the row it '
+        + 'is attached to is retired upstream — the catalogue\'s own provider description already '
+        + 'says xAI "no longer lists" Grok-2 and has published no shutdown date, so a per-model limit '
+        + 'for it cannot be sourced from the current page at all, and the 150,000 TPM figure is '
+        + 'unfalsifiable rather than wrong. NOT contradicted, and worth saying because the other six '
+        + 'provider findings do contradict theirs: the `freeTierSummary` holds. The vendor does '
+        + 'publish no free credits, and the $0/$50/$250/$1,000/$5,000 ladder the summary quotes is '
+        + 'verbatim correct; the page adds only that the spend is cumulative since 2026-01-01 and that '
+        + 'tiers never downgrade. Provider-level rate-limit findings have no maintainer action — the '
+        + 'whitelist edits model blocks in modelsData.ts only — so this is recorded for review.'
     }
   ]
 };

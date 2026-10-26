@@ -211,8 +211,10 @@ describe('toDiscoveredModel pricing', () => {
 
     const model = toDiscoveredModel('deepinfra', entry!.modelId, '#64748b');
 
-    expect(model?.pricing.inputPerMillion).toBe(entry!.input);
-    expect(model?.pricing.outputPerMillion).toBe(entry!.output);
+    // The entry may publish one side only; the wiring omits an unpublished figure rather
+    // than writing null into it, so the assertion reads both cases from the snapshot.
+    expect(model?.pricing.inputPerMillion).toBe(entry!.input ?? undefined);
+    expect(model?.pricing.outputPerMillion).toBe(entry!.output ?? undefined);
     expect(model?.pricing.priceSource).toBe('publisher');
     expect(model?.pricing.source?.url).toBe('https://api.deepinfra.com/v1/openai/models');
     expect(model?.pricing.source?.readAt).toBe(entry!.at);
@@ -269,8 +271,8 @@ describe('toDiscoveredModel reference pricing', () => {
 
     const model = toDiscoveredModel(providerId as Parameters<typeof toDiscoveredModel>[0], modelId, '#64748b');
 
-    expect(model?.pricing.inputPerMillion).toBe(entry.input);
-    expect(model?.pricing.outputPerMillion).toBe(entry.output);
+    expect(model?.pricing.inputPerMillion).toBe(entry.input ?? undefined);
+    expect(model?.pricing.outputPerMillion).toBe(entry.output ?? undefined);
     expect(model?.pricing.priceSource).toBe('reference');
     expect(model?.pricing.source?.authority).toBe('secondary');
     expect(model?.pricing.source?.url).toContain('litellm');
