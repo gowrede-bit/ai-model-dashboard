@@ -1,0 +1,63 @@
+# ModelPulse price chain — Windows.
+#
+# The four collection steps, in order, then a commit. Runs unattended from Task Scheduler.
+#
+# Why this exists: the collection must not depend on a laptop being open. The GitHub Actions
+# workflow covers that in the cloud; this script is for an always-on Windows box that should
+# own the job instead (or as a backup when the workflow is paused).
+#
+# Every step is idempotent — a second run in the same day records zero new changes.
+#
+# Usage:  powershell -NoProfile -ExecutionPolicy Bypass -File scripts\price-chain.ps1
+# Log:    .workbuddy-ai\logs\price-chain.log
+
+$ErrorActionPreference = 'Continue'
+
+$Root = Split-Path -Parent $PSScriptRoot
+Set-Location $Root
+
+$LogDir = Join-Path $Root '.workbuddy-ai\logs'
+New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+$Log = Join-Path $LogDir 'price-chain.log'
+
+function Say([string]$Message) {
+    $line = "{0} {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Message
+    Add-Content -Path $Log -Value $line
+}
+
+Say '=== price chain start ==='
+
+$steps = @(
+    @{ Name = 'registry';         Script = 'scripts/snapshot-registry.mjs' },
+    @{ Name = 'provider prices';  Script = 'scripts/snapshot-provider-prices.mjs' },
+    @{ Name = 'reference prices'; Script = 'scripts/fetch-reference-prices.mjs' },
+    @{ Name = 'price index';      Script = 'scripts/build-price-index.mjs' }
+)
+
+foreach ($step in $steps) {
+    & node $step.Script *>> $Log
+    if ($LASTEXITCODE -ne 0) {
+        Say ("{0}: FAILED (exit {1})" -f $step.Name, $LASTEXITCODE)
+    } else {
+        Say ("{0}: ok" -f $step.Name)
+    }
+}
+
+# Commit only the data the collection writes. A day with no movement produces no commit, which
+# is the normal case — most days nothing moves.
+git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts *>> $Log
+git diff --cached --quiet
+if ($LASTEXITCODE -ne 0) {
+    $stamp = Get-Date -Format 'yyyy-MM-dd'
+    git commit -m "prices: daily collection $stamp [skip ci]" *>> $Log
+    git push *>> $Log
+    if ($LASTEXITCODE -ne 0) {
+        Say 'commit/push: FAILED — check the git credentials on this machine'
+    } else {
+        Say 'commit/push: ok'
+    }
+} else {
+    Say 'no price movement today — nothing to commit'
+}
+
+Say '=== price chain end ==='
