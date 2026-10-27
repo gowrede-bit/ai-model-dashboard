@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-10-26T13:26:22.346Z",
+  "generatedAt": "2026-10-27T09:17:18.670Z",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 466,
-  "priced": 439,
-  "free": 20,
+  "tracked": 463,
+  "priced": 437,
+  "free": 19,
   "unpriced": 7,
   "medianInput": 0.5,
-  "medianOutput": 2,
-  "changes": 172,
-  "up": 91,
-  "down": 81,
-  "modelsChanged": 67,
+  "medianOutput": 2.08,
+  "changes": 190,
+  "up": 101,
+  "down": 89,
+  "modelsChanged": 70,
   "days": [
     {
       "day": "2026-10-09",
@@ -63,6 +63,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-10-26",
       "up": 11,
       "down": 15
+    },
+    {
+      "day": "2026-10-27",
+      "up": 10,
+      "down": 8
     }
   ],
   "rises": [
@@ -112,6 +117,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "delta": 0.39556
     },
     {
+      "id": "deepseek/deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "day": "2026-10-27",
+      "from": 0.02,
+      "to": 0.14,
+      "percent": 600,
+      "delta": 0.12000000000000001
+    },
+    {
       "id": "z-ai/glm-5.3-flash",
       "name": "Z.ai: GLM 5.3 Flash",
       "day": "2026-10-17",
@@ -146,15 +160,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.07,
       "percent": 337.50000000000006,
       "delta": 0.054000000000000006
-    },
-    {
-      "id": "openai/gpt-oss-120b",
-      "name": "OpenAI: gpt-oss-120b",
-      "day": "2026-10-13",
-      "from": 0.037,
-      "to": 0.15,
-      "percent": 305.4054054054054,
-      "delta": 0.11299999999999999
     }
   ],
   "falls": [
@@ -267,5 +272,5 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 1557.1428571428573,
     "delta": 0.0327
   },
-  "spanDays": 18
+  "spanDays": 19
 };
