@@ -22,6 +22,12 @@ There is also **provider-outage alerting** via paid subscription — Razorpay-ba
 daily status-change digests sent to people who follow a provider's models — see
 [Paid subscriptions](#paid-subscriptions-razorpay).
 
+Every model card states a price or says it has none, and the card names where the figure came
+from: the provider's own endpoint, a third-party catalogue's transcription, or a gateway's
+listing. Those are not equally good evidence, so they do not look the same. A model no source
+prices reads **Not published** — never a guess, a range, or a sibling's price. See
+[Prices](#prices).
+
 ## Running it
 
 ```bash
@@ -34,20 +40,15 @@ npm run serve:public   # same, but bound to the network — for a machine that I
 npm start        # build, then serve
 npm run lint     # oxlint
 npm run verify:deploy-origin   # refuses a build whose origin is the placeholder, localhost or plain HTTP
+
+# Price collection — the four steps the daily chain runs, one at a time
+npm run snapshot:provider-prices   # DeepInfra, Novita, HF → src/data/providerPriceSnapshot.ts
+npm run fetch:reference-prices     # LiteLLM + models.dev → src/data/referencePriceSnapshot.ts
+npm run build:price-index          # registry snapshot → the /price-index projection
+sh scripts/price-chain.sh          # all four steps, then commit + push (macOS; refuses a shut lid)
 ```
 
 Set `SITE_ORIGIN=https://aimodeldashboard.com` before building for production. A deploy gate refuses any build whose origin is the placeholder (`https://modelpulse.invalid`), localhost, plain HTTP, or that mixes hosts across sitemap/landing/llms.txt/robots.txt.
-
-```bash
-npm install
-npm run dev      # dev server with HMR, measurement service included
-npm run build    # tsc -b && vite build
-npm run preview  # serve the production build (no measurement service)
-npm run serve    # serve dist + the measurement service on one origin
-npm run serve:public   # same, but bound to the network — for a machine that IS the server
-npm start        # build, then serve
-npm run lint     # oxlint
-```
 
 `npm run dev` and `npm run serve` both expose the [local measurement service](#the-local-measurement-service),
 including the machine key vault — so one key set is shared by every browser on this machine.
@@ -270,16 +271,18 @@ Consequences worth knowing:
   `parameterSize`, which is a different fact entirely.
 - **A missing rate limit reads "Not published", never "Unlimited".** Those are different claims,
   and the old UI asserted the stronger one whenever the number was absent.
-- **A price says who published it.** `Pricing.priceSource` is `publisher` or `gateway`, and
-  `priceLabel` qualifies a gateway figure inline — `$0.15 in / $0.6 out per 1M (gateway listing)`.
-  An aggregator sets its own margin, so its listing is not the vendor's rate. Both used to render
-  with identical wording, which let a gateway price read as the publisher's published one. The
+- **A price says who published it.** `Pricing.priceSource` is `publisher`, `gateway` or
+  `reference`, and `priceLabel` qualifies the last two inline — `$0.15 in / $0.6 out per 1M
+  (gateway listing)` and `$0.28 in / $0.42 out per 1M (litellm listing)`. An aggregator sets its
+  own margin, so its listing is not the vendor's rate; a catalogue is a third party transcribing
+  one, so its figure is not the vendor speaking either. All three used to render with identical
+  wording, which let a gateway price read as the publisher's published one. The
   field is **required rather than optional** so every producer has to state it — the same reasoning
   as `Incident.source`; a default would silently mislabel whichever producer forgot. Nothing
   published still reads `Not published`: with no figure there is nothing to qualify, and
   `Not published (gateway listing)` would imply a price exists and merely came from elsewhere.
   Qualifying inside the one formatter means the card, the drawer and the comparison list cannot
-  disagree about what the number means.
+  disagree about what the number means. See [Prices](#prices) for the three stores behind them.
 - **Who published a model and who serves it are two different questions.** `providerId` is the
   publisher — what the card badge names and what the official-links block points at. `gatewayId`
   is the provider that actually answers a call. They are the same for the hand-curated catalogue
@@ -974,6 +977,126 @@ accusation.
   and nothing more, so context window, price and free-tier terms are left unstated and render as
   `—` or `Not published`. `contextWindow` became optional for exactly this reason, and
   `FreeTierType` gained `Not published`, which the free-tier filters treat as *not free*.
+  **Price is the exception, and only because it is sourced elsewhere**: a discovered model's card
+  reads the three [price stores](#prices) by exact id, and takes the best of them — the provider's
+  own listing, then a catalogue transcription, then a gateway listing. Everything still comes from
+  a named source with a read date; nothing is inferred from the model's name or family.
+
+## Prices
+
+A price here is never "the price of this model". It is a claim with an author: **this source, on
+this day, published this number for this model on this rail.** Three kinds of source exist and the
+card says which one it used, because they are not equally good evidence.
+
+| Kind | Read from | Renders as |
+|---|---|---|
+| **The provider's own listing** | that provider's keyless `/models` endpoint — DeepInfra, Novita, the Hugging Face router | `$0.27 in · $0.85 out per 1M` |
+| **A catalogue transcription** | LiteLLM or models.dev | `$0.28 in · $0.42 out per 1M (litellm listing)` |
+| **A gateway listing** | OpenRouter's catalogue, for a model reachable only through a gateway | `$0.30 in · $0.90 out per 1M (gateway listing)` |
+
+The qualifier is the whole point. LiteLLM and models.dev are third parties quoting a vendor, so
+"Anthropic charges $3" and "LiteLLM says Anthropic charges $3" are different claims — only the
+first is the vendor speaking. A gateway's listing is different again: it is what *that gateway*
+charges to re-serve the weights, not the publisher's rate for them.
+
+```ts
+export type PriceSource = 'publisher' | 'gateway' | 'reference';
+```
+
+`Pricing.priceSource` is required, so a price cannot exist without saying which kind it is.
+`priceLabel()` is the only place the qualifier is formatted — one function, so a figure cannot
+read as the vendor's on one screen and as a transcription on another.
+
+### The three stores
+
+`src/data/providerPriceSnapshot.ts` — the prices DeepInfra, Novita and the Hugging Face router
+publish on their own keyless `/models` endpoints, which are the same endpoints the app discovers
+models from. Each unit was verified against that vendor's own pricing page before a single number
+was recorded: DeepInfra's `metadata.pricing` and Novita's `price_per_m_decimal` are already per
+1M; the HF router's `providers[].pricing` is a pass-through of the underlying provider's rate and
+is labelled as that provider's price, not HF's.
+
+`src/data/referencePriceSnapshot.ts` — LiteLLM's and models.dev's catalogues, normalised to USD
+per 1M. LiteLLM is the wider catalogue and is imported first; models.dev fills only what it lacks.
+LiteLLM publishes **per-token** floats and is scaled by 1,000,000 with six decimal places of
+rounding (unrounded, `0.0000016 × 1e6` evaluates to `1.5999999999999999` and the card would show a
+price the catalogue never published); models.dev publishes per-1M already.
+
+`src/data/registrySnapshot.ts` — OpenRouter's listing, which also feeds the [price
+index](#the-price-index--price-index). It is the gateway case in the table above.
+
+Two producers can fill the reference store: `import-reference-prices.mjs` reads Jarvis's local
+ledger (history included) and `fetch-reference-prices.mjs` fetches both catalogues from their
+public sources. Both write through `scripts/lib/referenceSnapshot.mjs`, so a figure cannot be
+recorded one way on one machine and another way on another. The daily chain uses the fetch
+producer everywhere, because a machine reading the ledger and a machine fetching the catalogues
+produce different orderings and would rewrite each other's file.
+
+### What a card shows, and what it refuses to show
+
+Precedence is: the provider's own listing, then a transcription, then a gateway listing. The
+first is the vendor speaking; the others are someone quoting, and they say so.
+
+A model that no source prices says **Not published**, and the card links to the provider's own
+page. It never borrows a sibling's price, never shows a range, and never estimates. That rule is
+the reason the next section exists.
+
+### What is not covered, and how that was established
+
+Roughly 75 models in the catalogue have no published price anywhere — 71 of NVIDIA's 85 NIM
+models, four Google preview models (`antigravity-*`, `aqa`), and a tail at Groq. Their cards read
+"Not published" and that is the correct end state, not an unfinished one.
+
+This was established rather than assumed. NVIDIA's `/v1/models` publishes an id and an owner and
+nothing else; its API catalogue documents no prices; 71 of its 85 models have no page on
+`build.nvidia.com` at all. The 14 that do have pages show **partner prices** — DeepInfra,
+OpenRouter, Together, Vultr — under a "Serverless (per 1M tokens)" heading. Scraping those onto an
+NVIDIA card would attach DeepInfra's price to NVIDIA's rail, which is precisely the error this
+project exists to prevent. Those partner prices are already recorded under the partners' own ids
+where the partner lists the model.
+
+The rest of the search is on the record too: both third-party catalogues, the web archive, and the
+rendered pages (a headless browser was used, then removed). When a source starts publishing a
+figure, the daily chain picks it up on its next run — matching is by exact id, so nothing needs
+changing.
+
+### How it is collected
+
+Four steps, in order: the registry snapshot, the three provider endpoints, the two reference
+catalogues, then the price-index projection. All keyless, none spends API credit.
+
+```bash
+sh scripts/price-chain.sh            # macOS and Linux
+powershell -File scripts\price-chain.ps1   # Windows
+```
+
+Each chain pulls first, then collects, then commits **only the three data files**, and only when
+something moved. It runs in two places:
+
+- **An always-on Windows machine** — a Task Scheduler job at 09:00 running as SYSTEM, so it works
+  with nobody logged in and after a reboot. This is the primary.
+- **The owner's Mac** — a LaunchAgent at 09:00. macOS runs a missed calendar job on the next wake,
+  so opening the lid collects whatever moved while it was shut. The chain checks
+  `AppleClamshellState` first and exits immediately if the lid is closed, because macOS can also
+  fire a calendar job during a maintenance dark wake and a laptop must not collect inside a bag.
+
+`.github/workflows/price-collection.yml` still exists but is manual (`workflow_dispatch`): two
+schedulers would commit the same readings twice. Use it to catch up after a gap or on a day the
+Windows machine is down.
+
+### Why "nothing to commit" is meaningful
+
+Three things used to rewrite every store on every run, so the chain committed daily even when no
+price had moved — which made a commit worthless as a signal:
+
+- A generation timestamp in each committed file. It is not read by the app; it now lives in the
+  local mirrors only, and the file's git history says when it was written.
+- The providers' `/models` endpoints return their catalogue **in a different order on each call**,
+  so unsorted objects rewrote whole files. Keys are sorted now.
+- The per-source `readAt` carried a full timestamp; the committed file keeps the day.
+
+Two consecutive runs now produce byte-identical files. A commit means a price moved, a model was
+listed or delisted, or a source changed its terms — nothing else.
 
 ## Adding a model or provider
 
@@ -1179,10 +1302,16 @@ drift from what was recorded.
 ### The price index — `/price-index`
 
 `src/data/registrySnapshot.ts` is the OpenRouter model listing, read by a maintainer script,
-plus every field that has changed since. It is **392 KB**, so it never enters the browser
+plus every field that has changed since. It is **452 KB**, so it never enters the browser
 bundle: `npm run build:price-index` projects the numbers the page needs into
 `src/data/priceIndexData.ts` (8 KB), computed by `src/services/priceIndex.ts` — the same
 function the tests exercise.
+
+The other two price stores are described under [Prices](#prices):
+`providerPriceSnapshot.ts` (116 KB, the three providers' own endpoints) and
+`referencePriceSnapshot.ts` (212 KB, LiteLLM and models.dev). Both do enter the bundle, because a
+discovered model's card reads them at render time; the registry snapshot does not, because the
+page only needs its projection.
 
 The page is a **level and a movement ledger**, and deliberately not a line drawn through
 history:
@@ -1703,6 +1832,11 @@ the keydown listener is actually attached and that focus is restored on close.
 
 ## Known gaps
 
+- **Roughly 75 models have no published price anywhere** — 71 of NVIDIA's 85 NIM models, four
+  Google preview models, and a tail at Groq. Their cards read "Not published". This was verified
+  against the providers' APIs, their documentation, their rendered pages, both third-party
+  catalogues and the web archive; the search is recorded under [Prices](#what-is-not-covered-and-how-that-was-established).
+  It is not a backlog item that a scraper would close — there is no figure to scrape.
 - **Four of eighteen providers expose a machine-readable status feed** (see `STATUSPAGE_FEEDS`).
   The rest are reachability-probed, which cannot tell a healthy model from a healthy gateway.
 - **The 50 hand-written catalogue entries still carry many unsourced facts** — pricing, rate
