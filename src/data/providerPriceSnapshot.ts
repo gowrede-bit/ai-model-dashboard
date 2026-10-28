@@ -44,7 +44,8 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "label": "Hugging Face Inference Providers",
       "note": "The HF router's published price for the named underlying provider — a pass-through of that provider's own rate, no markup (HF docs), cross-checked against DeepInfra and Novita directly.",
       "readAt": "2026-10-28",
-      "ok": true,
+      "ok": false,
+      "error": "fetch failed",
       "listings": 175
     }
   },

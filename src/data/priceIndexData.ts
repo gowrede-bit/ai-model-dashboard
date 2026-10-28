@@ -18,15 +18,15 @@ import type { PriceIndex } from '../services/priceIndex';
 export const PRICE_INDEX_DATA: PriceIndex = {
   "generatedAt": "2026-10-28",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 460,
-  "priced": 434,
+  "tracked": 456,
+  "priced": 430,
   "free": 19,
   "unpriced": 7,
   "medianInput": 0.5,
   "medianOutput": 2,
-  "changes": 227,
-  "up": 115,
-  "down": 112,
+  "changes": 232,
+  "up": 117,
+  "down": 115,
   "modelsChanged": 71,
   "days": [
     {
@@ -71,8 +71,8 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     },
     {
       "day": "2026-10-28",
-      "up": 14,
-      "down": 23
+      "up": 16,
+      "down": 26
     }
   ],
   "rises": [
