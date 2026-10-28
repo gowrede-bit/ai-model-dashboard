@@ -14,11 +14,15 @@ import type { ReferencePriceSnapshot } from '../types/referencePrices';
 
 export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
   "scope": "LiteLLM's and models.dev's model catalogues — third-party transcriptions of vendor-published prices — normalised to USD per 1M tokens. One entry per (provider, model), keyed `${providerId}:${upstreamModelId}` for exact lookup. LiteLLM is the wider catalogue and is imported first; models.dev fills only what it lacks. These are NOT the vendors' own endpoints and NOT this project's observations: they render as \"(litellm listing)\" / \"(models.dev listing)\" with read dates, and a model absent here keeps \"Not published\". Provider slugs that price a rail ModelPulse cannot discover are skipped, as are Azure (deployment-named keys) and Bedrock (region-qualified ids) — a coincidence is not a match.",
-  "generatedAt": "2026-10-28T00:39:04.567Z",
+  "generatedAt": "2026-10-28T03:30:15.071Z",
   "sources": {
     "litellm": {
       "sourceDay": "2026-10-28",
       "sourceUrl": "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json"
+    },
+    "modelsdev": {
+      "sourceDay": "2026-10-28",
+      "sourceUrl": "https://github.com/sst/models.dev"
     }
   },
   "entries": {
@@ -6734,6 +6738,726 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 5,
       "cacheRead": 0.05,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-4.6v-flash": {
+      "source": "modelsdev",
+      "modelKey": "zai/glm-4.6v-flash",
+      "catalogueProvider": "Z.AI",
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-5-turbo": {
+      "source": "modelsdev",
+      "modelKey": "zai/glm-5-turbo",
+      "catalogueProvider": "Z.AI",
+      "input": 1.2,
+      "output": 4,
+      "cacheRead": 0.24,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-5v-turbo": {
+      "source": "modelsdev",
+      "modelKey": "zai/glm-5v-turbo",
+      "catalogueProvider": "Z.AI",
+      "input": 1.2,
+      "output": 4,
+      "cacheRead": 0.24,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-5.3-flashx": {
+      "source": "modelsdev",
+      "modelKey": "zai/glm-5.3-flashx",
+      "catalogueProvider": "Z.AI",
+      "input": 0.37,
+      "output": 1.25,
+      "cacheRead": 0.075,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-4.7-flashx": {
+      "source": "modelsdev",
+      "modelKey": "zai/glm-4.7-flashx",
+      "catalogueProvider": "Z.AI",
+      "input": 0.07,
+      "output": 0.4,
+      "cacheRead": 0.01,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-4.6v": {
+      "source": "modelsdev",
+      "modelKey": "zai/glm-4.6v",
+      "catalogueProvider": "Z.AI",
+      "input": 0.3,
+      "output": 0.9,
+      "cacheRead": 0.05,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:devstral-2512": {
+      "source": "modelsdev",
+      "modelKey": "mistral/devstral-2512",
+      "catalogueProvider": "Mistral",
+      "input": 0.4,
+      "output": 2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-medium-2508": {
+      "source": "modelsdev",
+      "modelKey": "mistral/mistral-medium-2508",
+      "catalogueProvider": "Mistral",
+      "input": 0.4,
+      "output": 2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:labs-devstral-small-2512": {
+      "source": "modelsdev",
+      "modelKey": "mistral/labs-devstral-small-2512",
+      "catalogueProvider": "Mistral",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:pixtral-12b": {
+      "source": "modelsdev",
+      "modelKey": "mistral/pixtral-12b",
+      "catalogueProvider": "Mistral",
+      "input": 0.15,
+      "output": 0.15,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-medium-2505": {
+      "source": "modelsdev",
+      "modelKey": "mistral/mistral-medium-2505",
+      "catalogueProvider": "Mistral",
+      "input": 0.4,
+      "output": 2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-small-2506": {
+      "source": "modelsdev",
+      "modelKey": "mistral/mistral-small-2506",
+      "catalogueProvider": "Mistral",
+      "input": 0.1,
+      "output": 0.3,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "minimax:MiniMax-M2.5-highspeed": {
+      "source": "modelsdev",
+      "modelKey": "minimax/MiniMax-M2.5-highspeed",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.6,
+      "output": 2.4,
+      "cacheRead": 0.03,
+      "observedOn": "2026-10-28"
+    },
+    "minimax:MiniMax-M3.1-Flash": {
+      "source": "modelsdev",
+      "modelKey": "minimax/MiniMax-M3.1-Flash",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.15,
+      "output": 0.6,
+      "cacheRead": 0.015,
+      "observedOn": "2026-10-28"
+    },
+    "minimax:MiniMax-M2": {
+      "source": "modelsdev",
+      "modelKey": "minimax/MiniMax-M2",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "minimax:MiniMax-M2.7-highspeed": {
+      "source": "modelsdev",
+      "modelKey": "minimax/MiniMax-M2.7-highspeed",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.6,
+      "output": 2.4,
+      "cacheRead": 0.06,
+      "observedOn": "2026-10-28"
+    },
+    "minimax:MiniMax-M3": {
+      "source": "modelsdev",
+      "modelKey": "minimax/MiniMax-M3",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.06,
+      "observedOn": "2026-10-28"
+    },
+    "minimax:MiniMax-M2.5": {
+      "source": "modelsdev",
+      "modelKey": "minimax/MiniMax-M2.5",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.03,
+      "observedOn": "2026-10-28"
+    },
+    "minimax:MiniMax-M2.7": {
+      "source": "modelsdev",
+      "modelKey": "minimax/MiniMax-M2.7",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.06,
+      "observedOn": "2026-10-28"
+    },
+    "minimax:MiniMax-M2.1": {
+      "source": "modelsdev",
+      "modelKey": "minimax/MiniMax-M2.1",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.03,
+      "observedOn": "2026-10-28"
+    },
+    "moonshot:kimi-k2.7-code-highspeed": {
+      "source": "modelsdev",
+      "modelKey": "moonshotai/kimi-k2.7-code-highspeed",
+      "catalogueProvider": "Moonshot AI",
+      "input": 1.9,
+      "output": 8,
+      "cacheRead": 0.38,
+      "observedOn": "2026-10-28"
+    },
+    "moonshot:kimi-k3": {
+      "source": "modelsdev",
+      "modelKey": "moonshotai/kimi-k3",
+      "catalogueProvider": "Moonshot AI",
+      "input": 3,
+      "output": 15,
+      "cacheRead": 0.3,
+      "observedOn": "2026-10-28"
+    },
+    "moonshot:kimi-k2.6": {
+      "source": "modelsdev",
+      "modelKey": "moonshotai/kimi-k2.6",
+      "catalogueProvider": "Moonshot AI",
+      "input": 0.95,
+      "output": 4,
+      "cacheRead": 0.16,
+      "observedOn": "2026-10-28"
+    },
+    "moonshot:kimi-k2.7-code": {
+      "source": "modelsdev",
+      "modelKey": "moonshotai/kimi-k2.7-code",
+      "catalogueProvider": "Moonshot AI",
+      "input": 0.95,
+      "output": 4,
+      "cacheRead": 0.19,
+      "observedOn": "2026-10-28"
+    },
+    "moonshot:kimi-k3.1-pro": {
+      "source": "modelsdev",
+      "modelKey": "moonshotai/kimi-k3.1-pro",
+      "catalogueProvider": "Moonshot AI",
+      "input": 2,
+      "output": 10,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "moonshot:kimi-k3.1-pro-highspeed": {
+      "source": "modelsdev",
+      "modelKey": "moonshotai/kimi-k3.1-pro-highspeed",
+      "catalogueProvider": "Moonshot AI",
+      "input": 4,
+      "output": 20,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-coder-30b-a3b-instruct": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-coder-30b-a3b-instruct",
+      "catalogueProvider": "Alibaba",
+      "input": 0.45,
+      "output": 2.25,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-omni-turbo-realtime": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-omni-turbo-realtime",
+      "catalogueProvider": "Alibaba",
+      "input": 0.27,
+      "output": 1.07,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.5-397b-a17b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.5-397b-a17b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.6,
+      "output": 3.6,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.7-flash": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.7-flash",
+      "catalogueProvider": "Alibaba",
+      "input": 0.03,
+      "output": 0.13,
+      "cacheRead": 0.006,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-vl-ocr": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-vl-ocr",
+      "catalogueProvider": "Alibaba",
+      "input": 0.07,
+      "output": 0.16,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-plus-character-ja": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-plus-character-ja",
+      "catalogueProvider": "Alibaba",
+      "input": 0.5,
+      "output": 1.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.6-35b-a3b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.6-35b-a3b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.375,
+      "output": 2.25,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-32b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-32b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.7,
+      "output": 2.8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-14b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-14b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.35,
+      "output": 1.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qvq-max": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qvq-max",
+      "catalogueProvider": "Alibaba",
+      "input": 1.2,
+      "output": 4.8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-omni-flash": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-omni-flash",
+      "catalogueProvider": "Alibaba",
+      "input": 0.43,
+      "output": 1.66,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.5-35b-a3b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.5-35b-a3b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.25,
+      "output": 2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-coder-480b-a35b-instruct": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-coder-480b-a35b-instruct",
+      "catalogueProvider": "Alibaba",
+      "input": 1.5,
+      "output": 7.5,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-vl-235b-a22b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-vl-235b-a22b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.7,
+      "output": 2.8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:kimi-k3": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/kimi-k3",
+      "catalogueProvider": "Alibaba",
+      "input": 3,
+      "output": 15,
+      "cacheRead": 0.3,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-235b-a22b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-235b-a22b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.7,
+      "output": 2.8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-mt-plus": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-mt-plus",
+      "catalogueProvider": "Alibaba",
+      "input": 2.46,
+      "output": 7.37,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.6-plus": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.6-plus",
+      "catalogueProvider": "Alibaba",
+      "input": 0.5,
+      "output": 3,
+      "cacheRead": 0.05,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.6-flash": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.6-flash",
+      "catalogueProvider": "Alibaba",
+      "input": 0.25,
+      "output": 1.5,
+      "cacheRead": 0.025,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-omni-turbo": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-omni-turbo",
+      "catalogueProvider": "Alibaba",
+      "input": 0.07,
+      "output": 0.27,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-mt-turbo": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-mt-turbo",
+      "catalogueProvider": "Alibaba",
+      "input": 0.16,
+      "output": 0.49,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-vl-plus": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-vl-plus",
+      "catalogueProvider": "Alibaba",
+      "input": 0.21,
+      "output": 0.63,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.6-27b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.6-27b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.6,
+      "output": 3.6,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.5-27b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.5-27b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.3,
+      "output": 2.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-8b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-8b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.18,
+      "output": 0.7,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen2-5-omni-7b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen2-5-omni-7b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.1,
+      "output": 0.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.6-max-preview": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.6-max-preview",
+      "catalogueProvider": "Alibaba",
+      "input": 1.3,
+      "output": 7.8,
+      "cacheRead": 0.13,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.5-flash": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.5-flash",
+      "catalogueProvider": "Alibaba",
+      "input": 0.1,
+      "output": 0.4,
+      "cacheRead": 0.01,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-livetranslate-flash-realtime": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-livetranslate-flash-realtime",
+      "catalogueProvider": "Alibaba",
+      "input": 10,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-vl-30b-a3b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-vl-30b-a3b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.2,
+      "output": 0.8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-omni-flash-realtime": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-omni-flash-realtime",
+      "catalogueProvider": "Alibaba",
+      "input": 0.52,
+      "output": 1.99,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.5-122b-a10b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.5-122b-a10b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.4,
+      "output": 3.2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-vl-max": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-vl-max",
+      "catalogueProvider": "Alibaba",
+      "input": 0.8,
+      "output": 3.2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.3-codex-spark": {
+      "source": "modelsdev",
+      "modelKey": "openai/gpt-5.3-codex-spark",
+      "catalogueProvider": "OpenAI",
+      "input": 1.75,
+      "output": 14,
+      "cacheRead": 0.175,
+      "observedOn": "2026-10-28"
+    },
+    "perplexity:sonar-deep-research": {
+      "source": "modelsdev",
+      "modelKey": "perplexity/sonar-deep-research",
+      "catalogueProvider": "Perplexity",
+      "input": 2,
+      "output": 8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "perplexity:sonar": {
+      "source": "modelsdev",
+      "modelKey": "perplexity/sonar",
+      "catalogueProvider": "Perplexity",
+      "input": 1,
+      "output": 1,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "perplexity:sonar-reasoning-pro": {
+      "source": "modelsdev",
+      "modelKey": "perplexity/sonar-reasoning-pro",
+      "catalogueProvider": "Perplexity",
+      "input": 2,
+      "output": 8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "perplexity:sonar-pro": {
+      "source": "modelsdev",
+      "modelKey": "perplexity/sonar-pro",
+      "catalogueProvider": "Perplexity",
+      "input": 3,
+      "output": 15,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:north-small-translate-09-2026": {
+      "source": "modelsdev",
+      "modelKey": "cohere/north-small-translate-09-2026",
+      "catalogueProvider": "Cohere",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:command-r7b-12-2024": {
+      "source": "modelsdev",
+      "modelKey": "cohere/command-r7b-12-2024",
+      "catalogueProvider": "Cohere",
+      "input": 0.0375,
+      "output": 0.15,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:command-r-plus-08-2024": {
+      "source": "modelsdev",
+      "modelKey": "cohere/command-r-plus-08-2024",
+      "catalogueProvider": "Cohere",
+      "input": 2.5,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:c4ai-aya-expanse-32b": {
+      "source": "modelsdev",
+      "modelKey": "cohere/c4ai-aya-expanse-32b",
+      "catalogueProvider": "Cohere",
+      "input": 0.5,
+      "output": 1.5,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:command-a-03-2025": {
+      "source": "modelsdev",
+      "modelKey": "cohere/command-a-03-2025",
+      "catalogueProvider": "Cohere",
+      "input": 2.5,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:command-a-reasoning-08-2025": {
+      "source": "modelsdev",
+      "modelKey": "cohere/command-a-reasoning-08-2025",
+      "catalogueProvider": "Cohere",
+      "input": 2.5,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:command-r-08-2024": {
+      "source": "modelsdev",
+      "modelKey": "cohere/command-r-08-2024",
+      "catalogueProvider": "Cohere",
+      "input": 0.15,
+      "output": 0.6,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:north-mini-code-1-0": {
+      "source": "modelsdev",
+      "modelKey": "cohere/north-mini-code-1-0",
+      "catalogueProvider": "Cohere",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:command-r7b-arabic-02-2025": {
+      "source": "modelsdev",
+      "modelKey": "cohere/command-r7b-arabic-02-2025",
+      "catalogueProvider": "Cohere",
+      "input": 0.0375,
+      "output": 0.15,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:command-a-vision-07-2025": {
+      "source": "modelsdev",
+      "modelKey": "cohere/command-a-vision-07-2025",
+      "catalogueProvider": "Cohere",
+      "input": 2.5,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:command-a-plus-05-2026": {
+      "source": "modelsdev",
+      "modelKey": "cohere/command-a-plus-05-2026",
+      "catalogueProvider": "Cohere",
+      "input": 2.5,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:command-a-translate-08-2025": {
+      "source": "modelsdev",
+      "modelKey": "cohere/command-a-translate-08-2025",
+      "catalogueProvider": "Cohere",
+      "input": 2.5,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "groq:llama-3.3-70b-versatile": {
+      "source": "modelsdev",
+      "modelKey": "groq/llama-3.3-70b-versatile",
+      "catalogueProvider": "Groq",
+      "input": 0.59,
+      "output": 0.79,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "groq:llama-3.1-8b-instant": {
+      "source": "modelsdev",
+      "modelKey": "groq/llama-3.1-8b-instant",
+      "catalogueProvider": "Groq",
+      "input": 0.05,
+      "output": 0.08,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "groq:allam-2-7b": {
+      "source": "modelsdev",
+      "modelKey": "groq/allam-2-7b",
+      "catalogueProvider": "Groq",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "groq:qwen/qwen3.6-27b": {
+      "source": "modelsdev",
+      "modelKey": "groq/qwen/qwen3.6-27b",
+      "catalogueProvider": "Groq",
+      "input": 0.6,
+      "output": 3,
+      "cacheRead": 0.3,
       "observedOn": "2026-10-28"
     }
   }

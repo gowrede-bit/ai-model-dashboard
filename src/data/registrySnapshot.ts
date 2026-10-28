@@ -17,7 +17,7 @@ import type { RegistrySnapshot } from '../types/registry';
 
 export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
   "scope": "Everything the OpenRouter registry publishes about every model it lists, read keyless: price (input, output, cached read), context window, maximum output, modality, knowledge cutoff, Hugging Face id, moderation, release date, expiry, reasoning support and description. This is OpenRouter's listing price, not the publisher's. It does NOT cover rate limits or free-tier terms — no registry publishes those, they are per-provider facts, and they need research against vendor documentation. History begins at the first run and cannot be backfilled.",
-  "generatedAt": "2026-10-28T00:33:57.477Z",
+  "generatedAt": "2026-10-28T03:30:07.639Z",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
   "tracked": 464,
   "latest": {
@@ -153,9 +153,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "DeepSeek: DeepSeek V4.1 Flash 1017",
       "context": 1048576,
       "maxOutput": 393216,
-      "input": 0.15,
-      "output": 0.6,
-      "cacheRead": 0.003,
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.006,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
@@ -601,8 +601,8 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "at": "2026-10-28",
       "source": "openrouter",
       "name": "inclusionAI: Ling 3.1 Flash",
-      "context": 262144,
-      "maxOutput": 235929,
+      "context": 1000000,
+      "maxOutput": 262144,
       "input": 0.075,
       "output": 0.225,
       "cacheRead": 0.015,
@@ -1215,9 +1215,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "DeepSeek: DeepSeek Pro Latest",
       "context": 1048576,
       "maxOutput": 393216,
-      "input": 0.2565,
+      "input": 0.2542,
       "output": 8,
-      "cacheRead": 0.26,
+      "cacheRead": 0.25,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": null,
@@ -1233,9 +1233,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "DeepSeek: DeepSeek Flash Latest",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.0182,
+      "input": 0.0151,
       "output": 1.8,
-      "cacheRead": 0.0165,
+      "cacheRead": 0.015,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
       "huggingFaceId": null,
@@ -1736,10 +1736,10 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "Z.ai: GLM Flash Latest",
       "context": 1048576,
-      "maxOutput": 943718,
-      "input": 0.0363,
-      "output": 0.146,
-      "cacheRead": 0.033,
+      "maxOutput": 131072,
+      "input": 0.0453,
+      "output": 0.0745,
+      "cacheRead": 0.03,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": null,
@@ -1772,9 +1772,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "Z.ai: GLM 5.3 Flash",
       "context": 1048576,
-      "maxOutput": 943717,
-      "input": 0.15,
-      "output": 0.5,
+      "maxOutput": 131072,
+      "input": 0.0453,
+      "output": 0.0745,
       "cacheRead": 0.03,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
@@ -2079,9 +2079,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "DeepSeek: DeepSeek V4 Pro 0813",
       "context": 1048576,
       "maxOutput": 393216,
-      "input": 0.66,
-      "output": 1.98,
-      "cacheRead": 0.022,
+      "input": 1.32,
+      "output": 3.96,
+      "cacheRead": 0.044,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "deepseek-ai/DeepSeek-V4-Pro-0813",
@@ -2584,7 +2584,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "context": 1048576,
       "maxOutput": 943718,
       "input": 0.15,
-      "output": 20,
+      "output": 11.5,
       "cacheRead": 0.14,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
@@ -3107,7 +3107,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "maxOutput": 943718,
       "input": 0.0341,
       "output": 7,
-      "cacheRead": 0.033,
+      "cacheRead": 0.0331,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "zai-org/GLM-5.2",
@@ -3682,7 +3682,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "context": 1048576,
       "maxOutput": 943718,
       "input": 0.15,
-      "output": 20,
+      "output": 11.5,
       "cacheRead": 0.14,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
@@ -3879,9 +3879,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "DeepSeek: DeepSeek V4 Pro 0423",
       "context": 1048576,
       "maxOutput": 384000,
-      "input": 0.875394,
-      "output": 1.750788,
-      "cacheRead": 0.07295,
+      "input": 0.95526,
+      "output": 1.91052,
+      "cacheRead": 0.079605,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "deepseek-ai/DeepSeek-V4-Pro",
@@ -14037,6 +14037,206 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "maxOutput",
       "from": 117964,
       "to": 16384,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "field": "input",
+      "from": 0.15,
+      "to": 0.3,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "field": "output",
+      "from": 0.6,
+      "to": 1.2,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "field": "cacheRead",
+      "from": 0.003,
+      "to": 0.006,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "inclusionai/ling-3.1-flash",
+      "field": "context",
+      "from": 262144,
+      "to": 1000000,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "inclusionai/ling-3.1-flash",
+      "field": "maxOutput",
+      "from": 235929,
+      "to": 262144,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~deepseek/deepseek-pro-latest",
+      "field": "input",
+      "from": 0.2565,
+      "to": 0.2542,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~deepseek/deepseek-pro-latest",
+      "field": "cacheRead",
+      "from": 0.26,
+      "to": 0.25,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~deepseek/deepseek-flash-latest",
+      "field": "input",
+      "from": 0.0182,
+      "to": 0.0151,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~deepseek/deepseek-flash-latest",
+      "field": "cacheRead",
+      "from": 0.0165,
+      "to": 0.015,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~z-ai/glm-flash-latest",
+      "field": "input",
+      "from": 0.0363,
+      "to": 0.0453,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~z-ai/glm-flash-latest",
+      "field": "output",
+      "from": 0.146,
+      "to": 0.0745,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~z-ai/glm-flash-latest",
+      "field": "cacheRead",
+      "from": 0.033,
+      "to": 0.03,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~z-ai/glm-flash-latest",
+      "field": "maxOutput",
+      "from": 943718,
+      "to": 131072,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "z-ai/glm-5.3-flash",
+      "field": "input",
+      "from": 0.15,
+      "to": 0.0453,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "z-ai/glm-5.3-flash",
+      "field": "output",
+      "from": 0.5,
+      "to": 0.0745,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "z-ai/glm-5.3-flash",
+      "field": "maxOutput",
+      "from": 943717,
+      "to": 131072,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "deepseek/deepseek-v4-pro-0813",
+      "field": "input",
+      "from": 0.66,
+      "to": 1.32,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "deepseek/deepseek-v4-pro-0813",
+      "field": "output",
+      "from": 1.98,
+      "to": 3.96,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "deepseek/deepseek-v4-pro-0813",
+      "field": "cacheRead",
+      "from": 0.022,
+      "to": 0.044,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "moonshotai/kimi-k3",
+      "field": "output",
+      "from": 20,
+      "to": 11.5,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "z-ai/glm-5.2",
+      "field": "cacheRead",
+      "from": 0.033,
+      "to": 0.0331,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~moonshotai/kimi-latest",
+      "field": "output",
+      "from": 20,
+      "to": 11.5,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "input",
+      "from": 0.875394,
+      "to": 0.95526,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "output",
+      "from": 1.750788,
+      "to": 1.91052,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "cacheRead",
+      "from": 0.07295,
+      "to": 0.079605,
       "source": "openrouter"
     }
   ]
