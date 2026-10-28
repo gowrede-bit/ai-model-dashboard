@@ -17,7 +17,7 @@ import type { RegistrySnapshot } from '../types/registry';
 
 export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
   "scope": "Everything the OpenRouter registry publishes about every model it lists, read keyless: price (input, output, cached read), context window, maximum output, modality, knowledge cutoff, Hugging Face id, moderation, release date, expiry, reasoning support and description. This is OpenRouter's listing price, not the publisher's. It does NOT cover rate limits or free-tier terms — no registry publishes those, they are per-provider facts, and they need research against vendor documentation. History begins at the first run and cannot be backfilled.",
-  "generatedAt": "2026-10-28T14:57:19.754Z",
+  "generatedAt": "2026-10-28T14:58:18.177Z",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
   "tracked": 461,
   "latest": {

@@ -1,19 +1,20 @@
 /**
  * Reference price snapshot - GENERATED FILE, do not edit by hand.
  *
- * Written by:  node scripts/import-reference-prices.mjs
+ * Written by:  node scripts/import-reference-prices.mjs  (local, from Jarvis's ledger)
+ *         or:  node scripts/fetch-reference-prices.mjs   (CI, from the public catalogues)
  *
- * LiteLLM and models.dev catalogue prices, read out of the Jarvis price ledger on the
- * recorded days. These are third-party transcriptions of vendor-published prices - not
- * the vendors' own endpoints - so every figure renders as "(litellm listing)" or
- * "(models.dev listing)" with its read date. LiteLLM is imported first and models.dev
- * only fills what it lacks. Lookup is exact: a model absent here has no reference price.
+ * LiteLLM and models.dev catalogue prices on the recorded days. These are third-party
+ * transcriptions of vendor-published prices - not the vendors' own endpoints - so every
+ * figure renders as "(litellm listing)" or "(models.dev listing)" with its read date.
+ * LiteLLM is imported first and models.dev only fills what it lacks. Lookup is exact:
+ * a model absent here has no reference price, and none is invented.
  */
 import type { ReferencePriceSnapshot } from '../types/referencePrices';
 
 export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
-  "scope": "LiteLLM's and models.dev's model catalogues — third-party transcriptions of vendor-published prices — read on the recorded days out of Jarvis's price ledger (data/price_history.db), normalised to USD per 1M tokens. One entry per (provider, model), keyed `${providerId}:${upstreamModelId}` for exact lookup. LiteLLM is the wider catalogue and is imported first; models.dev fills only what it lacks. These are NOT the vendors' own endpoints and NOT this project's observations: they render as \"(litellm listing)\" / \"(models.dev listing)\" with read dates, and a model absent here keeps \"Not published\". Provider slugs that price a rail ModelPulse cannot discover are skipped, as are Azure (deployment-named keys) and Bedrock (region-qualified ids) — a coincidence is not a match.",
-  "generatedAt": "2026-10-28T14:57:31.462Z",
+  "scope": "LiteLLM's and models.dev's model catalogues — third-party transcriptions of vendor-published prices — normalised to USD per 1M tokens. One entry per (provider, model), keyed `${providerId}:${upstreamModelId}` for exact lookup. LiteLLM is the wider catalogue and is imported first; models.dev fills only what it lacks. These are NOT the vendors' own endpoints and NOT this project's observations: they render as \"(litellm listing)\" / \"(models.dev listing)\" with read dates, and a model absent here keeps \"Not published\". Provider slugs that price a rail ModelPulse cannot discover are skipped, as are Azure (deployment-named keys) and Bedrock (region-qualified ids) — a coincidence is not a match.",
+  "generatedAt": "2026-10-28T14:58:25.945Z",
   "sources": {
     "litellm": {
       "sourceDay": "2026-10-28",
@@ -25,103 +26,13 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
     }
   },
   "entries": {
-    "openai:1024-x-1024/gpt-image-1.5": {
+    "openai:gpt-4o-transcribe-diarize": {
       "source": "litellm",
-      "modelKey": "1024-x-1024/gpt-image-1.5",
+      "modelKey": "gpt-4o-transcribe-diarize",
       "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:1024-x-1024/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "1024-x-1024/gpt-image-1.5-2025-12-16",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:1024-x-1536/gpt-image-1.5": {
-      "source": "litellm",
-      "modelKey": "1024-x-1536/gpt-image-1.5",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:1024-x-1536/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "1024-x-1536/gpt-image-1.5-2025-12-16",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:1536-x-1024/gpt-image-1.5": {
-      "source": "litellm",
-      "modelKey": "1536-x-1024/gpt-image-1.5",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:1536-x-1024/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "1536-x-1024/gpt-image-1.5-2025-12-16",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:chat-latest": {
-      "source": "litellm",
-      "modelKey": "chat-latest",
-      "catalogueProvider": "openai",
-      "input": 5,
-      "output": 30,
-      "cacheRead": 0.5,
-      "observedOn": "2026-10-28"
-    },
-    "openai:chatgpt-image-latest": {
-      "source": "litellm",
-      "modelKey": "chatgpt-image-latest",
-      "catalogueProvider": "openai",
-      "input": 5,
+      "input": 2.5,
       "output": 10,
-      "cacheRead": 1.25,
-      "observedOn": "2026-10-28"
-    },
-    "anthropic:claude-fable-5": {
-      "source": "litellm",
-      "modelKey": "claude-fable-5",
-      "catalogueProvider": "anthropic",
-      "input": 10,
-      "output": 50,
-      "cacheRead": 1,
-      "observedOn": "2026-10-28"
-    },
-    "anthropic:claude-fable-5-1": {
-      "source": "litellm",
-      "modelKey": "claude-fable-5-1",
-      "catalogueProvider": "anthropic",
-      "input": 10,
-      "output": 50,
-      "cacheRead": 0.25,
-      "observedOn": "2026-10-28"
-    },
-    "anthropic:claude-haiku-4-5": {
-      "source": "litellm",
-      "modelKey": "claude-haiku-4-5",
-      "catalogueProvider": "anthropic",
-      "input": 1,
-      "output": 5,
-      "cacheRead": 0.1,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
     "anthropic:claude-haiku-4-5-20251001": {
@@ -133,54 +44,72 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "observedOn": "2026-10-28"
     },
-    "anthropic:claude-haiku-5-5": {
+    "anthropic:claude-haiku-4-5": {
       "source": "litellm",
-      "modelKey": "claude-haiku-5-5",
+      "modelKey": "claude-haiku-4-5",
       "catalogueProvider": "anthropic",
-      "input": 0.1,
-      "output": 0.5,
-      "cacheRead": 0.01,
+      "input": 1,
+      "output": 5,
+      "cacheRead": 0.1,
       "observedOn": "2026-10-28"
     },
-    "anthropic:claude-mythos-5": {
+    "anthropic:claude-sonnet-4-5": {
       "source": "litellm",
-      "modelKey": "claude-mythos-5",
+      "modelKey": "claude-sonnet-4-5",
       "catalogueProvider": "anthropic",
-      "input": 10,
-      "output": 50,
-      "cacheRead": 1,
+      "input": 3,
+      "output": 15,
+      "cacheRead": 0.3,
       "observedOn": "2026-10-28"
     },
-    "anthropic:claude-mythos-5-1": {
+    "anthropic:claude-sonnet-4-5-20250929": {
       "source": "litellm",
-      "modelKey": "claude-mythos-5-1",
+      "modelKey": "claude-sonnet-4-5-20250929",
       "catalogueProvider": "anthropic",
-      "input": 10,
-      "output": 50,
-      "cacheRead": 0.25,
+      "input": 3,
+      "output": 15,
+      "cacheRead": 0.3,
       "observedOn": "2026-10-28"
     },
-    "anthropic:claude-mythos-preview": {
+    "anthropic:claude-sonnet-5": {
       "source": "litellm",
-      "modelKey": "claude-mythos-preview",
+      "modelKey": "claude-sonnet-5",
       "catalogueProvider": "anthropic",
-      "input": 10,
-      "output": 50,
-      "cacheRead": 1,
+      "input": 2,
+      "output": 10,
+      "cacheRead": 0.2,
       "observedOn": "2026-10-28"
     },
-    "anthropic:claude-opus-4-5": {
+    "anthropic:claude-sonnet-5-5": {
       "source": "litellm",
-      "modelKey": "claude-opus-4-5",
+      "modelKey": "claude-sonnet-5-5",
+      "catalogueProvider": "anthropic",
+      "input": 2,
+      "output": 10,
+      "cacheRead": 0.1,
+      "observedOn": "2026-10-28"
+    },
+    "anthropic:claude-sonnet-4-6": {
+      "source": "litellm",
+      "modelKey": "claude-sonnet-4-6",
+      "catalogueProvider": "anthropic",
+      "input": 3,
+      "output": 15,
+      "cacheRead": 0.3,
+      "observedOn": "2026-10-28"
+    },
+    "anthropic:claude-opus-4-5-20251101": {
+      "source": "litellm",
+      "modelKey": "claude-opus-4-5-20251101",
       "catalogueProvider": "anthropic",
       "input": 5,
       "output": 25,
       "cacheRead": 0.5,
       "observedOn": "2026-10-28"
     },
-    "anthropic:claude-opus-4-5-20251101": {
+    "anthropic:claude-opus-4-5": {
       "source": "litellm",
-      "modelKey": "claude-opus-4-5-20251101",
+      "modelKey": "claude-opus-4-5",
       "catalogueProvider": "anthropic",
       "input": 5,
       "output": 25,
@@ -223,22 +152,22 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "observedOn": "2026-10-28"
     },
-    "anthropic:claude-opus-4-8": {
+    "anthropic:claude-fable-5": {
       "source": "litellm",
-      "modelKey": "claude-opus-4-8",
+      "modelKey": "claude-fable-5",
       "catalogueProvider": "anthropic",
-      "input": 5,
-      "output": 25,
-      "cacheRead": 0.5,
+      "input": 10,
+      "output": 50,
+      "cacheRead": 1,
       "observedOn": "2026-10-28"
     },
-    "anthropic:claude-opus-5": {
+    "anthropic:claude-fable-5-1": {
       "source": "litellm",
-      "modelKey": "claude-opus-5",
+      "modelKey": "claude-fable-5-1",
       "catalogueProvider": "anthropic",
-      "input": 5,
-      "output": 25,
-      "cacheRead": 0.5,
+      "input": 10,
+      "output": 50,
+      "cacheRead": 0.25,
       "observedOn": "2026-10-28"
     },
     "anthropic:claude-opus-5-5": {
@@ -250,49 +179,22 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "observedOn": "2026-10-28"
     },
-    "anthropic:claude-sonnet-4-5": {
+    "anthropic:claude-opus-5": {
       "source": "litellm",
-      "modelKey": "claude-sonnet-4-5",
+      "modelKey": "claude-opus-5",
       "catalogueProvider": "anthropic",
-      "input": 3,
-      "output": 15,
-      "cacheRead": 0.3,
+      "input": 5,
+      "output": 25,
+      "cacheRead": 0.5,
       "observedOn": "2026-10-28"
     },
-    "anthropic:claude-sonnet-4-5-20250929": {
+    "anthropic:claude-opus-4-8": {
       "source": "litellm",
-      "modelKey": "claude-sonnet-4-5-20250929",
+      "modelKey": "claude-opus-4-8",
       "catalogueProvider": "anthropic",
-      "input": 3,
-      "output": 15,
-      "cacheRead": 0.3,
-      "observedOn": "2026-10-28"
-    },
-    "anthropic:claude-sonnet-4-6": {
-      "source": "litellm",
-      "modelKey": "claude-sonnet-4-6",
-      "catalogueProvider": "anthropic",
-      "input": 3,
-      "output": 15,
-      "cacheRead": 0.3,
-      "observedOn": "2026-10-28"
-    },
-    "anthropic:claude-sonnet-5": {
-      "source": "litellm",
-      "modelKey": "claude-sonnet-5",
-      "catalogueProvider": "anthropic",
-      "input": 2,
-      "output": 10,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "anthropic:claude-sonnet-5-5": {
-      "source": "litellm",
-      "modelKey": "claude-sonnet-5-5",
-      "catalogueProvider": "anthropic",
-      "input": 2,
-      "output": 10,
-      "cacheRead": 0.1,
+      "input": 5,
+      "output": 25,
+      "cacheRead": 0.5,
       "observedOn": "2026-10-28"
     },
     "openai:computer-use-preview": {
@@ -311,6 +213,24 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 12,
       "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "deepseek:deepseek-chat": {
+      "source": "litellm",
+      "modelKey": "deepseek/deepseek-chat",
+      "catalogueProvider": "deepseek",
+      "input": 0.28,
+      "output": 0.42,
+      "cacheRead": 0.028,
+      "observedOn": "2026-10-28"
+    },
+    "deepseek:deepseek-reasoner": {
+      "source": "litellm",
+      "modelKey": "deepseek/deepseek-reasoner",
+      "catalogueProvider": "deepseek",
+      "input": 0.28,
+      "output": 0.42,
+      "cacheRead": 0.028,
       "observedOn": "2026-10-28"
     },
     "qwen:deepseek-v4-flash": {
@@ -358,60 +278,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.28,
       "observedOn": "2026-10-28"
     },
-    "qwen:happyhorse-1.0-i2v": {
-      "source": "litellm",
-      "modelKey": "dashscope/happyhorse-1.0-i2v",
-      "catalogueProvider": "dashscope",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:happyhorse-1.0-r2v": {
-      "source": "litellm",
-      "modelKey": "dashscope/happyhorse-1.0-r2v",
-      "catalogueProvider": "dashscope",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:happyhorse-1.0-t2v": {
-      "source": "litellm",
-      "modelKey": "dashscope/happyhorse-1.0-t2v",
-      "catalogueProvider": "dashscope",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:happyhorse-1.1-i2v": {
-      "source": "litellm",
-      "modelKey": "dashscope/happyhorse-1.1-i2v",
-      "catalogueProvider": "dashscope",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:happyhorse-1.1-r2v": {
-      "source": "litellm",
-      "modelKey": "dashscope/happyhorse-1.1-r2v",
-      "catalogueProvider": "dashscope",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:happyhorse-1.1-t2v": {
-      "source": "litellm",
-      "modelKey": "dashscope/happyhorse-1.1-t2v",
-      "catalogueProvider": "dashscope",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "qwen:kimi-k2.7-code": {
       "source": "litellm",
       "modelKey": "dashscope/kimi-k2.7-code",
@@ -442,42 +308,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
     "qwen:qwen-flash-2025-07-28": {
       "source": "litellm",
       "modelKey": "dashscope/qwen-flash-2025-07-28",
-      "catalogueProvider": "dashscope",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen-image-2.0": {
-      "source": "litellm",
-      "modelKey": "dashscope/qwen-image-2.0",
-      "catalogueProvider": "dashscope",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen-image-2.0-pro": {
-      "source": "litellm",
-      "modelKey": "dashscope/qwen-image-2.0-pro",
-      "catalogueProvider": "dashscope",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen-image-3.0": {
-      "source": "litellm",
-      "modelKey": "dashscope/qwen-image-3.0",
-      "catalogueProvider": "dashscope",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen-image-3.0-pro": {
-      "source": "litellm",
-      "modelKey": "dashscope/qwen-image-3.0-pro",
       "catalogueProvider": "dashscope",
       "input": null,
       "output": null,
@@ -637,6 +467,15 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
+    "qwen:qwen3-max-preview": {
+      "source": "litellm",
+      "modelKey": "dashscope/qwen3-max-preview",
+      "catalogueProvider": "dashscope",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
     "qwen:qwen3-max": {
       "source": "litellm",
       "modelKey": "dashscope/qwen3-max",
@@ -649,15 +488,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
     "qwen:qwen3-max-2026-01-23": {
       "source": "litellm",
       "modelKey": "dashscope/qwen3-max-2026-01-23",
-      "catalogueProvider": "dashscope",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3-max-preview": {
-      "source": "litellm",
-      "modelKey": "dashscope/qwen3-max-preview",
       "catalogueProvider": "dashscope",
       "input": null,
       "output": null,
@@ -754,15 +584,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "qwen:qwen3.8-flash": {
-      "source": "litellm",
-      "modelKey": "dashscope/qwen3.8-flash",
-      "catalogueProvider": "dashscope",
-      "input": 0.15,
-      "output": 0.47,
-      "cacheRead": 0.016,
-      "observedOn": "2026-10-28"
-    },
     "qwen:qwen3.8-max": {
       "source": "litellm",
       "modelKey": "dashscope/qwen3.8-max",
@@ -770,6 +591,15 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 6,
       "cacheRead": 0.25,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.8-flash": {
+      "source": "litellm",
+      "modelKey": "dashscope/qwen3.8-flash",
+      "catalogueProvider": "dashscope",
+      "input": 0.15,
+      "output": 0.47,
+      "cacheRead": 0.016,
       "observedOn": "2026-10-28"
     },
     "qwen:qwen3.8-omni-flash": {
@@ -790,27 +620,36 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "qwen:wan2.7-i2v": {
+    "qwen:qwen-image-2.0": {
       "source": "litellm",
-      "modelKey": "dashscope/wan2.7-i2v",
+      "modelKey": "dashscope/qwen-image-2.0",
       "catalogueProvider": "dashscope",
       "input": null,
       "output": null,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "qwen:wan2.7-r2v": {
+    "qwen:qwen-image-2.0-pro": {
       "source": "litellm",
-      "modelKey": "dashscope/wan2.7-r2v",
+      "modelKey": "dashscope/qwen-image-2.0-pro",
       "catalogueProvider": "dashscope",
       "input": null,
       "output": null,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "qwen:wan2.7-t2v": {
+    "qwen:qwen-image-3.0": {
       "source": "litellm",
-      "modelKey": "dashscope/wan2.7-t2v",
+      "modelKey": "dashscope/qwen-image-3.0",
+      "catalogueProvider": "dashscope",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-image-3.0-pro": {
+      "source": "litellm",
+      "modelKey": "dashscope/qwen-image-3.0-pro",
       "catalogueProvider": "dashscope",
       "input": null,
       "output": null,
@@ -835,85 +674,85 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:daybreak-blue-latest": {
+    "qwen:happyhorse-1.1-t2v": {
       "source": "litellm",
-      "modelKey": "daybreak-blue-latest",
-      "catalogueProvider": "openai",
-      "input": 4,
-      "output": 20,
-      "cacheRead": 0.4,
-      "observedOn": "2026-10-28"
-    },
-    "openai:daybreak-red-latest": {
-      "source": "litellm",
-      "modelKey": "daybreak-red-latest",
-      "catalogueProvider": "openai",
-      "input": 12.5,
-      "output": 75,
-      "cacheRead": 1.25,
-      "observedOn": "2026-10-28"
-    },
-    "deepseek:deepseek-chat": {
-      "source": "litellm",
-      "modelKey": "deepseek/deepseek-chat",
-      "catalogueProvider": "deepseek",
-      "input": 0.28,
-      "output": 0.42,
-      "cacheRead": 0.028,
-      "observedOn": "2026-10-28"
-    },
-    "deepseek:deepseek-flash": {
-      "source": "litellm",
-      "modelKey": "deepseek/deepseek-flash",
-      "catalogueProvider": "deepseek",
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.006,
-      "observedOn": "2026-10-28"
-    },
-    "deepseek:deepseek-reasoner": {
-      "source": "litellm",
-      "modelKey": "deepseek/deepseek-reasoner",
-      "catalogueProvider": "deepseek",
-      "input": 0.28,
-      "output": 0.42,
-      "cacheRead": 0.028,
-      "observedOn": "2026-10-28"
-    },
-    "volcengine_ark:deepseek-v3-2-251201": {
-      "source": "litellm",
-      "modelKey": "deepseek-v3-2-251201",
-      "catalogueProvider": "volcengine",
-      "input": 0,
-      "output": 0,
+      "modelKey": "dashscope/happyhorse-1.1-t2v",
+      "catalogueProvider": "dashscope",
+      "input": null,
+      "output": null,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "deepseek:deepseek-v4-flash": {
+    "qwen:happyhorse-1.1-i2v": {
       "source": "litellm",
-      "modelKey": "deepseek/deepseek-v4-flash",
-      "catalogueProvider": "deepseek",
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.006,
+      "modelKey": "dashscope/happyhorse-1.1-i2v",
+      "catalogueProvider": "dashscope",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "deepseek:deepseek-v4-flash-vision-exp": {
+    "qwen:happyhorse-1.1-r2v": {
       "source": "litellm",
-      "modelKey": "deepseek/deepseek-v4-flash-vision-exp",
-      "catalogueProvider": "deepseek",
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.006,
+      "modelKey": "dashscope/happyhorse-1.1-r2v",
+      "catalogueProvider": "dashscope",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "deepseek:deepseek-v4-pro": {
+    "qwen:happyhorse-1.0-t2v": {
       "source": "litellm",
-      "modelKey": "deepseek/deepseek-v4-pro",
-      "catalogueProvider": "deepseek",
-      "input": 1.32,
-      "output": 3.96,
-      "cacheRead": 0.044,
+      "modelKey": "dashscope/happyhorse-1.0-t2v",
+      "catalogueProvider": "dashscope",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:happyhorse-1.0-i2v": {
+      "source": "litellm",
+      "modelKey": "dashscope/happyhorse-1.0-i2v",
+      "catalogueProvider": "dashscope",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:happyhorse-1.0-r2v": {
+      "source": "litellm",
+      "modelKey": "dashscope/happyhorse-1.0-r2v",
+      "catalogueProvider": "dashscope",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:wan2.7-t2v": {
+      "source": "litellm",
+      "modelKey": "dashscope/wan2.7-t2v",
+      "catalogueProvider": "dashscope",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:wan2.7-i2v": {
+      "source": "litellm",
+      "modelKey": "dashscope/wan2.7-i2v",
+      "catalogueProvider": "dashscope",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:wan2.7-r2v": {
+      "source": "litellm",
+      "modelKey": "dashscope/wan2.7-r2v",
+      "catalogueProvider": "dashscope",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
     "deepseek:deepseek-coder": {
@@ -952,12 +791,30 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.028,
       "observedOn": "2026-10-28"
     },
-    "deepseek:search": {
+    "volcengine_ark:deepseek-v3-2-251201": {
       "source": "litellm",
-      "modelKey": "deepseek/search",
-      "catalogueProvider": "deepseek",
-      "input": null,
-      "output": null,
+      "modelKey": "deepseek-v3-2-251201",
+      "catalogueProvider": "volcengine",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "volcengine_ark:glm-4-7-251222": {
+      "source": "litellm",
+      "modelKey": "glm-4-7-251222",
+      "catalogueProvider": "volcengine",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "volcengine_ark:kimi-k2-thinking-251104": {
+      "source": "litellm",
+      "modelKey": "kimi-k2-thinking-251104",
+      "catalogueProvider": "volcengine",
+      "input": 0,
+      "output": 0,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -1006,6 +863,15 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
+    "deepseek:search": {
+      "source": "litellm",
+      "modelKey": "deepseek/search",
+      "catalogueProvider": "deepseek",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
     "openai:ft:gpt-3.5-turbo": {
       "source": "litellm",
       "modelKey": "ft:gpt-3.5-turbo",
@@ -1051,33 +917,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:ft:gpt-4.1-2025-04-14": {
-      "source": "litellm",
-      "modelKey": "ft:gpt-4.1-2025-04-14",
-      "catalogueProvider": "openai",
-      "input": 3,
-      "output": 12,
-      "cacheRead": 0.75,
-      "observedOn": "2026-10-28"
-    },
-    "openai:ft:gpt-4.1-mini-2025-04-14": {
-      "source": "litellm",
-      "modelKey": "ft:gpt-4.1-mini-2025-04-14",
-      "catalogueProvider": "openai",
-      "input": 0.8,
-      "output": 3.2,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "openai:ft:gpt-4.1-nano-2025-04-14": {
-      "source": "litellm",
-      "modelKey": "ft:gpt-4.1-nano-2025-04-14",
-      "catalogueProvider": "openai",
-      "input": 0.2,
-      "output": 0.8,
-      "cacheRead": 0.05,
-      "observedOn": "2026-10-28"
-    },
     "openai:ft:gpt-4o-2024-08-06": {
       "source": "litellm",
       "modelKey": "ft:gpt-4o-2024-08-06",
@@ -1105,6 +944,33 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "observedOn": "2026-10-28"
     },
+    "openai:ft:gpt-4.1-2025-04-14": {
+      "source": "litellm",
+      "modelKey": "ft:gpt-4.1-2025-04-14",
+      "catalogueProvider": "openai",
+      "input": 3,
+      "output": 12,
+      "cacheRead": 0.75,
+      "observedOn": "2026-10-28"
+    },
+    "openai:ft:gpt-4.1-mini-2025-04-14": {
+      "source": "litellm",
+      "modelKey": "ft:gpt-4.1-mini-2025-04-14",
+      "catalogueProvider": "openai",
+      "input": 0.8,
+      "output": 3.2,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "openai:ft:gpt-4.1-nano-2025-04-14": {
+      "source": "litellm",
+      "modelKey": "ft:gpt-4.1-nano-2025-04-14",
+      "catalogueProvider": "openai",
+      "input": 0.2,
+      "output": 0.8,
+      "cacheRead": 0.05,
+      "observedOn": "2026-10-28"
+    },
     "openai:ft:o4-mini-2025-04-16": {
       "source": "litellm",
       "modelKey": "ft:o4-mini-2025-04-16",
@@ -1114,120 +980,75 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1,
       "observedOn": "2026-10-28"
     },
-    "google:gemini-2.0-flash-exp-image-generation": {
+    "google:gemini-live-2.5-flash-preview-native-audio-09-2025": {
       "source": "litellm",
-      "modelKey": "gemini/gemini-2.0-flash-exp-image-generation",
+      "modelKey": "gemini/gemini-live-2.5-flash-preview-native-audio-09-2025",
       "catalogueProvider": "gemini",
-      "input": 0,
+      "input": 0.5,
+      "output": 2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-robotics-er-2-preview": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-robotics-er-2-preview",
+      "catalogueProvider": "gemini",
+      "input": 1,
+      "output": 5,
+      "cacheRead": 0.1,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-embedding-001": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-embedding-001",
+      "catalogueProvider": "gemini",
+      "input": 0.15,
       "output": 0,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "google:gemini-2.5-flash-native-audio-latest": {
+    "google:gemini-embedding-2": {
       "source": "litellm",
-      "modelKey": "gemini/gemini-2.5-flash-native-audio-latest",
+      "modelKey": "gemini/gemini-embedding-2",
       "catalogueProvider": "gemini",
-      "input": 0.5,
-      "output": 2,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-2.5-flash-native-audio-preview-09-2025": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-2.5-flash-native-audio-preview-09-2025",
-      "catalogueProvider": "gemini",
-      "input": 0.5,
-      "output": 2,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-2.5-flash-native-audio-preview-12-2025": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-2.5-flash-native-audio-preview-12-2025",
-      "catalogueProvider": "gemini",
-      "input": 0.5,
-      "output": 2,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-2.5-flash-preview-tts": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-2.5-flash-preview-tts",
-      "catalogueProvider": "gemini",
-      "input": 0.5,
-      "output": 10,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-3.1-flash-live-preview": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-3.1-flash-live-preview",
-      "catalogueProvider": "gemini",
-      "input": 0.75,
-      "output": 4.5,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-3.8-live": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-3.8-live",
-      "catalogueProvider": "gemini",
-      "input": 0.75,
-      "output": 4.5,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-3.8-live-extended-thinking": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-3.8-live-extended-thinking",
-      "catalogueProvider": "gemini",
-      "input": 0.75,
-      "output": 4.5,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-exp-1206": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-exp-1206",
-      "catalogueProvider": "gemini",
-      "input": 0,
+      "input": 0.2,
       "output": 0,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "google:gemini-flash-latest": {
+    "google:gemini-3-pro-image-preview": {
       "source": "litellm",
-      "modelKey": "gemini/gemini-flash-latest",
-      "catalogueProvider": "gemini",
-      "input": 0.75,
-      "output": 3.75,
-      "cacheRead": 0.075,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-flash-lite-latest": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-flash-lite-latest",
-      "catalogueProvider": "gemini",
-      "input": 0.3,
-      "output": 2.5,
-      "cacheRead": 0.03,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-pro-latest": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-pro-latest",
+      "modelKey": "gemini/gemini-3-pro-image-preview",
       "catalogueProvider": "gemini",
       "input": 2,
       "output": 12,
-      "cacheRead": 0.2,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "google:deep-research-max-preview-04-2026": {
+    "google:gemini-3.1-flash-image-preview": {
       "source": "litellm",
-      "modelKey": "gemini/deep-research-max-preview-04-2026",
+      "modelKey": "gemini/gemini-3.1-flash-image-preview",
       "catalogueProvider": "gemini",
-      "input": 2,
-      "output": 12,
+      "input": 0.5,
+      "output": 3,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-3.1-flash-lite-preview": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-3.1-flash-lite-preview",
+      "catalogueProvider": "gemini",
+      "input": 0.25,
+      "output": 1.5,
+      "cacheRead": 0.025,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-embedding-2-preview": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-embedding-2-preview",
+      "catalogueProvider": "gemini",
+      "input": 0.2,
+      "output": 0,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -1240,21 +1061,12 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "google:deep-research-pro-preview-12-2025": {
+    "google:deep-research-max-preview-04-2026": {
       "source": "litellm",
-      "modelKey": "gemini/deep-research-pro-preview-12-2025",
+      "modelKey": "gemini/deep-research-max-preview-04-2026",
       "catalogueProvider": "gemini",
       "input": 2,
       "output": 12,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-2.5-computer-use-preview-10-2025": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-2.5-computer-use-preview-10-2025",
-      "catalogueProvider": "gemini",
-      "input": 1.25,
-      "output": 10,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -1276,42 +1088,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "observedOn": "2026-10-28"
     },
-    "google:gemini-2.5-flash-lite": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-2.5-flash-lite",
-      "catalogueProvider": "gemini",
-      "input": 0.1,
-      "output": 0.4,
-      "cacheRead": 0.01,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-2.5-pro": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-2.5-pro",
-      "catalogueProvider": "gemini",
-      "input": 1.25,
-      "output": 10,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-2.5-pro-preview-tts": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-2.5-pro-preview-tts",
-      "catalogueProvider": "gemini",
-      "input": 1,
-      "output": 20,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-3-flash-preview": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-3-flash-preview",
-      "catalogueProvider": "gemini",
-      "input": 0.5,
-      "output": 3,
-      "cacheRead": 0.05,
-      "observedOn": "2026-10-28"
-    },
     "google:gemini-3-pro-image": {
       "source": "litellm",
       "modelKey": "gemini/gemini-3-pro-image",
@@ -1321,9 +1097,9 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "google:gemini-3-pro-image-preview": {
+    "google:nano-banana-pro-preview": {
       "source": "litellm",
-      "modelKey": "gemini/gemini-3-pro-image-preview",
+      "modelKey": "gemini/nano-banana-pro-preview",
       "catalogueProvider": "gemini",
       "input": 2,
       "output": 12,
@@ -1339,12 +1115,75 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "google:gemini-3.1-flash-image-preview": {
+    "google:gemini-3.1-flash-lite-image": {
       "source": "litellm",
-      "modelKey": "gemini/gemini-3.1-flash-image-preview",
+      "modelKey": "gemini/gemini-3.1-flash-lite-image",
+      "catalogueProvider": "gemini",
+      "input": 0.25,
+      "output": 1.5,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:deep-research-pro-preview-12-2025": {
+      "source": "litellm",
+      "modelKey": "gemini/deep-research-pro-preview-12-2025",
+      "catalogueProvider": "gemini",
+      "input": 2,
+      "output": 12,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-2.5-flash-lite": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-2.5-flash-lite",
+      "catalogueProvider": "gemini",
+      "input": 0.1,
+      "output": 0.4,
+      "cacheRead": 0.01,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-flash-latest": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-flash-latest",
+      "catalogueProvider": "gemini",
+      "input": 0.75,
+      "output": 3.75,
+      "cacheRead": 0.075,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-flash-lite-latest": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-flash-lite-latest",
+      "catalogueProvider": "gemini",
+      "input": 0.3,
+      "output": 2.5,
+      "cacheRead": 0.03,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-2.5-flash-preview-tts": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-2.5-flash-preview-tts",
       "catalogueProvider": "gemini",
       "input": 0.5,
-      "output": 3,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-2.5-pro": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-2.5-pro",
+      "catalogueProvider": "gemini",
+      "input": 1.25,
+      "output": 10,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-2.5-computer-use-preview-10-2025": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-2.5-computer-use-preview-10-2025",
+      "catalogueProvider": "gemini",
+      "input": 1.25,
+      "output": 10,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -1357,60 +1196,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.025,
       "observedOn": "2026-10-28"
     },
-    "google:gemini-3.1-flash-lite-image": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-3.1-flash-lite-image",
-      "catalogueProvider": "gemini",
-      "input": 0.25,
-      "output": 1.5,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-3.1-flash-lite-preview": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-3.1-flash-lite-preview",
-      "catalogueProvider": "gemini",
-      "input": 0.25,
-      "output": 1.5,
-      "cacheRead": 0.025,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-3.1-flash-tts-preview": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-3.1-flash-tts-preview",
-      "catalogueProvider": "gemini",
-      "input": 1,
-      "output": 20,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-3.1-pro-preview": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-3.1-pro-preview",
-      "catalogueProvider": "gemini",
-      "input": 2,
-      "output": 12,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-3.1-pro-preview-customtools": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-3.1-pro-preview-customtools",
-      "catalogueProvider": "gemini",
-      "input": 2,
-      "output": 12,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-3.5-flash": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-3.5-flash",
-      "catalogueProvider": "gemini",
-      "input": 1.5,
-      "output": 9,
-      "cacheRead": 0.15,
-      "observedOn": "2026-10-28"
-    },
     "google:gemini-3.5-flash-lite": {
       "source": "litellm",
       "modelKey": "gemini/gemini-3.5-flash-lite",
@@ -1420,31 +1205,22 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "observedOn": "2026-10-28"
     },
-    "google:gemini-3.5-live-translate-preview": {
+    "google:gemini-3-flash-preview": {
       "source": "litellm",
-      "modelKey": "gemini/gemini-3.5-live-translate-preview",
+      "modelKey": "gemini/gemini-3-flash-preview",
       "catalogueProvider": "gemini",
-      "input": 3.5,
-      "output": 21,
-      "cacheRead": null,
+      "input": 0.5,
+      "output": 3,
+      "cacheRead": 0.05,
       "observedOn": "2026-10-28"
     },
-    "google:gemini-3.5-transcribe": {
+    "google:gemini-3.5-flash": {
       "source": "litellm",
-      "modelKey": "gemini/gemini-3.5-transcribe",
+      "modelKey": "gemini/gemini-3.5-flash",
       "catalogueProvider": "gemini",
-      "input": 2,
-      "output": 12,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-3.5-transcribe-live": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-3.5-transcribe-live",
-      "catalogueProvider": "gemini",
-      "input": 3.5,
-      "output": 21,
-      "cacheRead": null,
+      "input": 1.5,
+      "output": 9,
+      "cacheRead": 0.15,
       "observedOn": "2026-10-28"
     },
     "google:gemini-3.6-flash": {
@@ -1474,63 +1250,54 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "observedOn": "2026-10-28"
     },
-    "google:gemini-3.8-flash-lite-tts": {
+    "google:gemini-omni-flash-preview": {
       "source": "litellm",
-      "modelKey": "gemini/gemini-3.8-flash-lite-tts",
+      "modelKey": "gemini/gemini-omni-flash-preview",
       "catalogueProvider": "gemini",
-      "input": 0.5,
-      "output": 6,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-3.8-flash-tts": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-3.8-flash-tts",
-      "catalogueProvider": "gemini",
-      "input": 0.5,
+      "input": 1.5,
       "output": 9,
-      "cacheRead": 0.125,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "google:gemini-4-argon": {
+    "google:gemini-3.1-pro-preview": {
       "source": "litellm",
-      "modelKey": "gemini/gemini-4-argon",
+      "modelKey": "gemini/gemini-3.1-pro-preview",
       "catalogueProvider": "gemini",
       "input": 2,
-      "output": 10,
-      "cacheRead": 0.1,
+      "output": 12,
+      "cacheRead": 0.2,
       "observedOn": "2026-10-28"
     },
-    "google:gemini-embedding-001": {
+    "google:gemini-3.1-pro-preview-customtools": {
       "source": "litellm",
-      "modelKey": "gemini/gemini-embedding-001",
+      "modelKey": "gemini/gemini-3.1-pro-preview-customtools",
       "catalogueProvider": "gemini",
-      "input": 0.15,
-      "output": 0,
-      "cacheRead": null,
+      "input": 2,
+      "output": 12,
+      "cacheRead": 0.2,
       "observedOn": "2026-10-28"
     },
-    "google:gemini-embedding-2": {
+    "google:gemini-2.5-pro-preview-tts": {
       "source": "litellm",
-      "modelKey": "gemini/gemini-embedding-2",
+      "modelKey": "gemini/gemini-2.5-pro-preview-tts",
       "catalogueProvider": "gemini",
-      "input": 0.2,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-embedding-2-preview": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-embedding-2-preview",
-      "catalogueProvider": "gemini",
-      "input": 0.2,
-      "output": 0,
-      "cacheRead": null,
+      "input": 1,
+      "output": 20,
+      "cacheRead": 0.125,
       "observedOn": "2026-10-28"
     },
     "google:gemini-exp-1114": {
       "source": "litellm",
       "modelKey": "gemini/gemini-exp-1114",
+      "catalogueProvider": "gemini",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-exp-1206": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-exp-1206",
       "catalogueProvider": "gemini",
       "input": 0,
       "output": 0,
@@ -1552,60 +1319,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "catalogueProvider": "gemini",
       "input": 0.35,
       "output": 1.05,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-live-2.5-flash-preview-native-audio-09-2025": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-live-2.5-flash-preview-native-audio-09-2025",
-      "catalogueProvider": "gemini",
-      "input": 0.5,
-      "output": 2,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-nano-banana-2.1": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-nano-banana-2.1",
-      "catalogueProvider": "gemini",
-      "input": 1.5,
-      "output": 7.5,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-omni-1.1-flash": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-omni-1.1-flash",
-      "catalogueProvider": "gemini",
-      "input": 1.5,
-      "output": 9,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-omni-flash-preview": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-omni-flash-preview",
-      "catalogueProvider": "gemini",
-      "input": 1.5,
-      "output": 9,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-robotics-er-2-preview": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-robotics-er-2-preview",
-      "catalogueProvider": "gemini",
-      "input": 1,
-      "output": 5,
-      "cacheRead": 0.1,
-      "observedOn": "2026-10-28"
-    },
-    "google:gemini-robotics-er-2-streaming-preview": {
-      "source": "litellm",
-      "modelKey": "gemini/gemini-robotics-er-2-streaming-preview",
-      "catalogueProvider": "gemini",
-      "input": 1,
-      "output": 5,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -1681,72 +1394,9 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "google:lyria-3.5": {
-      "source": "litellm",
-      "modelKey": "gemini/lyria-3.5",
-      "catalogueProvider": "gemini",
-      "input": 0,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:lyria-3.5-clip-preview": {
-      "source": "litellm",
-      "modelKey": "gemini/lyria-3.5-clip-preview",
-      "catalogueProvider": "gemini",
-      "input": 0,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:lyria-3.5-pro-preview": {
-      "source": "litellm",
-      "modelKey": "gemini/lyria-3.5-pro-preview",
-      "catalogueProvider": "gemini",
-      "input": 0,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:lyria-realtime-exp": {
-      "source": "litellm",
-      "modelKey": "gemini/lyria-realtime-exp",
-      "catalogueProvider": "gemini",
-      "input": 0,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:nano-banana-pro-preview": {
-      "source": "litellm",
-      "modelKey": "gemini/nano-banana-pro-preview",
-      "catalogueProvider": "gemini",
-      "input": 2,
-      "output": 12,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:veo-3.1-fast-generate-001": {
-      "source": "litellm",
-      "modelKey": "gemini/veo-3.1-fast-generate-001",
-      "catalogueProvider": "gemini",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "google:veo-3.1-fast-generate-preview": {
       "source": "litellm",
       "modelKey": "gemini/veo-3.1-fast-generate-preview",
-      "catalogueProvider": "gemini",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "google:veo-3.1-generate-001": {
-      "source": "litellm",
-      "modelKey": "gemini/veo-3.1-generate-001",
       "catalogueProvider": "gemini",
       "input": null,
       "output": null,
@@ -1771,12 +1421,21 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "volcengine_ark:glm-4-7-251222": {
+    "google:veo-3.1-fast-generate-001": {
       "source": "litellm",
-      "modelKey": "glm-4-7-251222",
-      "catalogueProvider": "volcengine",
-      "input": 0,
-      "output": 0,
+      "modelKey": "gemini/veo-3.1-fast-generate-001",
+      "catalogueProvider": "gemini",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:veo-3.1-generate-001": {
+      "source": "litellm",
+      "modelKey": "gemini/veo-3.1-generate-001",
+      "catalogueProvider": "gemini",
+      "input": null,
+      "output": null,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -1969,6 +1628,60 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
+    "openai:gpt-audio": {
+      "source": "litellm",
+      "modelKey": "gpt-audio",
+      "catalogueProvider": "openai",
+      "input": 2.5,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-audio-1.5": {
+      "source": "litellm",
+      "modelKey": "gpt-audio-1.5",
+      "catalogueProvider": "openai",
+      "input": 2.5,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-audio-2025-08-28": {
+      "source": "litellm",
+      "modelKey": "gpt-audio-2025-08-28",
+      "catalogueProvider": "openai",
+      "input": 2.5,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-audio-mini": {
+      "source": "litellm",
+      "modelKey": "gpt-audio-mini",
+      "catalogueProvider": "openai",
+      "input": 0.6,
+      "output": 2.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-audio-mini-2025-10-06": {
+      "source": "litellm",
+      "modelKey": "gpt-audio-mini-2025-10-06",
+      "catalogueProvider": "openai",
+      "input": 0.6,
+      "output": 2.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-audio-mini-2025-12-15": {
+      "source": "litellm",
+      "modelKey": "gpt-audio-mini-2025-12-15",
+      "catalogueProvider": "openai",
+      "input": 0.6,
+      "output": 2.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
     "openai:gpt-4o-mini": {
       "source": "litellm",
       "modelKey": "gpt-4o-mini",
@@ -2032,24 +1745,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:gpt-4o-mini-transcribe-2025-03-20": {
-      "source": "litellm",
-      "modelKey": "gpt-4o-mini-transcribe-2025-03-20",
-      "catalogueProvider": "openai",
-      "input": 1.25,
-      "output": 5,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-4o-mini-transcribe-2025-12-15": {
-      "source": "litellm",
-      "modelKey": "gpt-4o-mini-transcribe-2025-12-15",
-      "catalogueProvider": "openai",
-      "input": 1.25,
-      "output": 5,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "openai:gpt-4o-mini-tts": {
       "source": "litellm",
       "modelKey": "gpt-4o-mini-tts",
@@ -2062,15 +1757,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
     "openai:gpt-4o-mini-tts-2025-03-20": {
       "source": "litellm",
       "modelKey": "gpt-4o-mini-tts-2025-03-20",
-      "catalogueProvider": "openai",
-      "input": 0.6,
-      "output": 10,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-4o-mini-tts-2025-12-15": {
-      "source": "litellm",
-      "modelKey": "gpt-4o-mini-tts-2025-12-15",
       "catalogueProvider": "openai",
       "input": 0.6,
       "output": 10,
@@ -2102,564 +1788,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-4o-transcribe-diarize": {
-      "source": "litellm",
-      "modelKey": "gpt-4o-transcribe-diarize",
-      "catalogueProvider": "openai",
-      "input": 2.5,
-      "output": 10,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5": {
-      "source": "litellm",
-      "modelKey": "gpt-5",
-      "catalogueProvider": "openai",
-      "input": 1.25,
-      "output": 10,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5-2025-08-07": {
-      "source": "litellm",
-      "modelKey": "gpt-5-2025-08-07",
-      "catalogueProvider": "openai",
-      "input": 1.25,
-      "output": 10,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5-chat": {
-      "source": "litellm",
-      "modelKey": "gpt-5-chat",
-      "catalogueProvider": "openai",
-      "input": 1.25,
-      "output": 10,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5-chat-latest": {
-      "source": "litellm",
-      "modelKey": "gpt-5-chat-latest",
-      "catalogueProvider": "openai",
-      "input": 1.25,
-      "output": 10,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5-codex": {
-      "source": "litellm",
-      "modelKey": "gpt-5-codex",
-      "catalogueProvider": "openai",
-      "input": 1.25,
-      "output": 10,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5-mini": {
-      "source": "litellm",
-      "modelKey": "gpt-5-mini",
-      "catalogueProvider": "openai",
-      "input": 0.25,
-      "output": 2,
-      "cacheRead": 0.025,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5-mini-2025-08-07": {
-      "source": "litellm",
-      "modelKey": "gpt-5-mini-2025-08-07",
-      "catalogueProvider": "openai",
-      "input": 0.25,
-      "output": 2,
-      "cacheRead": 0.025,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5-nano": {
-      "source": "litellm",
-      "modelKey": "gpt-5-nano",
-      "catalogueProvider": "openai",
-      "input": 0.05,
-      "output": 0.4,
-      "cacheRead": 0.005,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5-nano-2025-08-07": {
-      "source": "litellm",
-      "modelKey": "gpt-5-nano-2025-08-07",
-      "catalogueProvider": "openai",
-      "input": 0.05,
-      "output": 0.4,
-      "cacheRead": 0.005,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5-pro": {
-      "source": "litellm",
-      "modelKey": "gpt-5-pro",
-      "catalogueProvider": "openai",
-      "input": 15,
-      "output": 120,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5-pro-2025-10-06": {
-      "source": "litellm",
-      "modelKey": "gpt-5-pro-2025-10-06",
-      "catalogueProvider": "openai",
-      "input": 15,
-      "output": 120,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5-search-api": {
-      "source": "litellm",
-      "modelKey": "gpt-5-search-api",
-      "catalogueProvider": "openai",
-      "input": 1.25,
-      "output": 10,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5-search-api-2025-10-14": {
-      "source": "litellm",
-      "modelKey": "gpt-5-search-api-2025-10-14",
-      "catalogueProvider": "openai",
-      "input": 1.25,
-      "output": 10,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.1": {
-      "source": "litellm",
-      "modelKey": "gpt-5.1",
-      "catalogueProvider": "openai",
-      "input": 1.25,
-      "output": 10,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.1-2025-11-13": {
-      "source": "litellm",
-      "modelKey": "gpt-5.1-2025-11-13",
-      "catalogueProvider": "openai",
-      "input": 1.25,
-      "output": 10,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.1-chat-latest": {
-      "source": "litellm",
-      "modelKey": "gpt-5.1-chat-latest",
-      "catalogueProvider": "openai",
-      "input": 1.25,
-      "output": 10,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.1-codex": {
-      "source": "litellm",
-      "modelKey": "gpt-5.1-codex",
-      "catalogueProvider": "openai",
-      "input": 1.25,
-      "output": 10,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.1-codex-max": {
-      "source": "litellm",
-      "modelKey": "gpt-5.1-codex-max",
-      "catalogueProvider": "openai",
-      "input": 1.25,
-      "output": 10,
-      "cacheRead": 0.125,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.1-codex-mini": {
-      "source": "litellm",
-      "modelKey": "gpt-5.1-codex-mini",
-      "catalogueProvider": "openai",
-      "input": 0.25,
-      "output": 2,
-      "cacheRead": 0.025,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.2": {
-      "source": "litellm",
-      "modelKey": "gpt-5.2",
-      "catalogueProvider": "openai",
-      "input": 1.75,
-      "output": 14,
-      "cacheRead": 0.175,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.2-2025-12-11": {
-      "source": "litellm",
-      "modelKey": "gpt-5.2-2025-12-11",
-      "catalogueProvider": "openai",
-      "input": 1.75,
-      "output": 14,
-      "cacheRead": 0.175,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.2-chat-latest": {
-      "source": "litellm",
-      "modelKey": "gpt-5.2-chat-latest",
-      "catalogueProvider": "openai",
-      "input": 1.75,
-      "output": 14,
-      "cacheRead": 0.175,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.2-codex": {
-      "source": "litellm",
-      "modelKey": "gpt-5.2-codex",
-      "catalogueProvider": "openai",
-      "input": 1.75,
-      "output": 14,
-      "cacheRead": 0.175,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.2-pro": {
-      "source": "litellm",
-      "modelKey": "gpt-5.2-pro",
-      "catalogueProvider": "openai",
-      "input": 21,
-      "output": 168,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.2-pro-2025-12-11": {
-      "source": "litellm",
-      "modelKey": "gpt-5.2-pro-2025-12-11",
-      "catalogueProvider": "openai",
-      "input": 21,
-      "output": 168,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.3-chat-latest": {
-      "source": "litellm",
-      "modelKey": "gpt-5.3-chat-latest",
-      "catalogueProvider": "openai",
-      "input": 1.75,
-      "output": 14,
-      "cacheRead": 0.175,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.3-codex": {
-      "source": "litellm",
-      "modelKey": "gpt-5.3-codex",
-      "catalogueProvider": "openai",
-      "input": 1.75,
-      "output": 14,
-      "cacheRead": 0.175,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.4": {
-      "source": "litellm",
-      "modelKey": "gpt-5.4",
-      "catalogueProvider": "openai",
-      "input": 2.5,
-      "output": 15,
-      "cacheRead": 0.25,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.4-2026-03-05": {
-      "source": "litellm",
-      "modelKey": "gpt-5.4-2026-03-05",
-      "catalogueProvider": "openai",
-      "input": 2.5,
-      "output": 15,
-      "cacheRead": 0.25,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.4-mini": {
-      "source": "litellm",
-      "modelKey": "gpt-5.4-mini",
-      "catalogueProvider": "openai",
-      "input": 0.75,
-      "output": 4.5,
-      "cacheRead": 0.075,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.4-mini-2026-03-17": {
-      "source": "litellm",
-      "modelKey": "gpt-5.4-mini-2026-03-17",
-      "catalogueProvider": "openai",
-      "input": 0.75,
-      "output": 4.5,
-      "cacheRead": 0.075,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.4-nano": {
-      "source": "litellm",
-      "modelKey": "gpt-5.4-nano",
-      "catalogueProvider": "openai",
-      "input": 0.2,
-      "output": 1.25,
-      "cacheRead": 0.02,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.4-nano-2026-03-17": {
-      "source": "litellm",
-      "modelKey": "gpt-5.4-nano-2026-03-17",
-      "catalogueProvider": "openai",
-      "input": 0.2,
-      "output": 1.25,
-      "cacheRead": 0.02,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.4-pro": {
-      "source": "litellm",
-      "modelKey": "gpt-5.4-pro",
-      "catalogueProvider": "openai",
-      "input": 30,
-      "output": 180,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.4-pro-2026-03-05": {
-      "source": "litellm",
-      "modelKey": "gpt-5.4-pro-2026-03-05",
-      "catalogueProvider": "openai",
-      "input": 30,
-      "output": 180,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.5": {
-      "source": "litellm",
-      "modelKey": "gpt-5.5",
-      "catalogueProvider": "openai",
-      "input": 5,
-      "output": 30,
-      "cacheRead": 0.5,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.5-2026-04-23": {
-      "source": "litellm",
-      "modelKey": "gpt-5.5-2026-04-23",
-      "catalogueProvider": "openai",
-      "input": 5,
-      "output": 30,
-      "cacheRead": 0.5,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.5-cyber": {
-      "source": "litellm",
-      "modelKey": "gpt-5.5-cyber",
-      "catalogueProvider": "openai",
-      "input": 12.5,
-      "output": 75,
-      "cacheRead": 1.25,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.5-cyber-preview": {
-      "source": "litellm",
-      "modelKey": "gpt-5.5-cyber-preview",
-      "catalogueProvider": "openai",
-      "input": 12.5,
-      "output": 75,
-      "cacheRead": 1.25,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.5-pro": {
-      "source": "litellm",
-      "modelKey": "gpt-5.5-pro",
-      "catalogueProvider": "openai",
-      "input": 30,
-      "output": 180,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.5-pro-2026-04-23": {
-      "source": "litellm",
-      "modelKey": "gpt-5.5-pro-2026-04-23",
-      "catalogueProvider": "openai",
-      "input": 30,
-      "output": 180,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.6": {
-      "source": "litellm",
-      "modelKey": "gpt-5.6",
-      "catalogueProvider": "openai",
-      "input": 4,
-      "output": 20,
-      "cacheRead": 0.4,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.6-cyber": {
-      "source": "litellm",
-      "modelKey": "gpt-5.6-cyber",
-      "catalogueProvider": "openai",
-      "input": 12.5,
-      "output": 75,
-      "cacheRead": 1.25,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.6-luna": {
-      "source": "litellm",
-      "modelKey": "gpt-5.6-luna",
-      "catalogueProvider": "openai",
-      "input": 0.2,
-      "output": 1.2,
-      "cacheRead": 0.02,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.6-sol": {
-      "source": "litellm",
-      "modelKey": "gpt-5.6-sol",
-      "catalogueProvider": "openai",
-      "input": 4,
-      "output": 20,
-      "cacheRead": 0.4,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-5.6-terra": {
-      "source": "litellm",
-      "modelKey": "gpt-5.6-terra",
-      "catalogueProvider": "openai",
-      "input": 2,
-      "output": 12,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-6-astra": {
-      "source": "litellm",
-      "modelKey": "gpt-6-astra",
-      "catalogueProvider": "openai",
-      "input": 10,
-      "output": 50,
-      "cacheRead": 1,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-6-luna": {
-      "source": "litellm",
-      "modelKey": "gpt-6-luna",
-      "catalogueProvider": "openai",
-      "input": 0.1,
-      "output": 0.5,
-      "cacheRead": 0.01,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-6-sol": {
-      "source": "litellm",
-      "modelKey": "gpt-6-sol",
-      "catalogueProvider": "openai",
-      "input": 2,
-      "output": 10,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-6.1-sol": {
-      "source": "litellm",
-      "modelKey": "gpt-6.1-sol",
-      "catalogueProvider": "openai",
-      "input": 2,
-      "output": 10,
-      "cacheRead": 0.1,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-6.1-terra": {
-      "source": "litellm",
-      "modelKey": "gpt-6.1-terra",
-      "catalogueProvider": "openai",
-      "input": 1,
-      "output": 5,
-      "cacheRead": 0.05,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-audio": {
-      "source": "litellm",
-      "modelKey": "gpt-audio",
-      "catalogueProvider": "openai",
-      "input": 2.5,
-      "output": 10,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-audio-1.5": {
-      "source": "litellm",
-      "modelKey": "gpt-audio-1.5",
-      "catalogueProvider": "openai",
-      "input": 2.5,
-      "output": 10,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-audio-2025-08-28": {
-      "source": "litellm",
-      "modelKey": "gpt-audio-2025-08-28",
-      "catalogueProvider": "openai",
-      "input": 2.5,
-      "output": 10,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-audio-mini": {
-      "source": "litellm",
-      "modelKey": "gpt-audio-mini",
-      "catalogueProvider": "openai",
-      "input": 0.6,
-      "output": 2.4,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-audio-mini-2025-10-06": {
-      "source": "litellm",
-      "modelKey": "gpt-audio-mini-2025-10-06",
-      "catalogueProvider": "openai",
-      "input": 0.6,
-      "output": 2.4,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-audio-mini-2025-12-15": {
-      "source": "litellm",
-      "modelKey": "gpt-audio-mini-2025-12-15",
-      "catalogueProvider": "openai",
-      "input": 0.6,
-      "output": 2.4,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-daybreak-blue-latest": {
-      "source": "litellm",
-      "modelKey": "gpt-daybreak-blue-latest",
-      "catalogueProvider": "openai",
-      "input": 4,
-      "output": 20,
-      "cacheRead": 0.4,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-daybreak-red-latest": {
-      "source": "litellm",
-      "modelKey": "gpt-daybreak-red-latest",
-      "catalogueProvider": "openai",
-      "input": 12.5,
-      "output": 75,
-      "cacheRead": 1.25,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-image-1": {
-      "source": "litellm",
-      "modelKey": "gpt-image-1",
-      "catalogueProvider": "openai",
-      "input": 5,
-      "output": null,
-      "cacheRead": 1.25,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-image-1-mini": {
-      "source": "litellm",
-      "modelKey": "gpt-image-1-mini",
-      "catalogueProvider": "openai",
-      "input": 2,
-      "output": null,
-      "cacheRead": 0.2,
       "observedOn": "2026-10-28"
     },
     "openai:gpt-image-1.5": {
@@ -2734,22 +1862,742 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "observedOn": "2026-10-28"
     },
-    "openai:gpt-live-1": {
+    "openai:low/1024-x-1024/gpt-image-1.5": {
       "source": "litellm",
-      "modelKey": "gpt-live-1",
+      "modelKey": "low/1024-x-1024/gpt-image-1.5",
       "catalogueProvider": "openai",
       "input": null,
       "output": null,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:gpt-live-transcribe": {
+    "openai:low/1024-x-1536/gpt-image-1.5": {
       "source": "litellm",
-      "modelKey": "gpt-live-transcribe",
+      "modelKey": "low/1024-x-1536/gpt-image-1.5",
       "catalogueProvider": "openai",
       "input": null,
       "output": null,
       "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:low/1536-x-1024/gpt-image-1.5": {
+      "source": "litellm",
+      "modelKey": "low/1536-x-1024/gpt-image-1.5",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:medium/1024-x-1024/gpt-image-1.5": {
+      "source": "litellm",
+      "modelKey": "medium/1024-x-1024/gpt-image-1.5",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:medium/1024-x-1536/gpt-image-1.5": {
+      "source": "litellm",
+      "modelKey": "medium/1024-x-1536/gpt-image-1.5",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:medium/1536-x-1024/gpt-image-1.5": {
+      "source": "litellm",
+      "modelKey": "medium/1536-x-1024/gpt-image-1.5",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:high/1024-x-1024/gpt-image-1.5": {
+      "source": "litellm",
+      "modelKey": "high/1024-x-1024/gpt-image-1.5",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:high/1024-x-1536/gpt-image-1.5": {
+      "source": "litellm",
+      "modelKey": "high/1024-x-1536/gpt-image-1.5",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:high/1536-x-1024/gpt-image-1.5": {
+      "source": "litellm",
+      "modelKey": "high/1536-x-1024/gpt-image-1.5",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:standard/1024-x-1024/gpt-image-1.5": {
+      "source": "litellm",
+      "modelKey": "standard/1024-x-1024/gpt-image-1.5",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:standard/1024-x-1536/gpt-image-1.5": {
+      "source": "litellm",
+      "modelKey": "standard/1024-x-1536/gpt-image-1.5",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:standard/1536-x-1024/gpt-image-1.5": {
+      "source": "litellm",
+      "modelKey": "standard/1536-x-1024/gpt-image-1.5",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:1024-x-1024/gpt-image-1.5": {
+      "source": "litellm",
+      "modelKey": "1024-x-1024/gpt-image-1.5",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:1024-x-1536/gpt-image-1.5": {
+      "source": "litellm",
+      "modelKey": "1024-x-1536/gpt-image-1.5",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:1536-x-1024/gpt-image-1.5": {
+      "source": "litellm",
+      "modelKey": "1536-x-1024/gpt-image-1.5",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:low/1024-x-1024/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "low/1024-x-1024/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:low/1024-x-1536/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "low/1024-x-1536/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:low/1536-x-1024/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "low/1536-x-1024/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:medium/1024-x-1024/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "medium/1024-x-1024/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:medium/1024-x-1536/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "medium/1024-x-1536/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:medium/1536-x-1024/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "medium/1536-x-1024/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:high/1024-x-1024/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "high/1024-x-1024/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:high/1024-x-1536/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "high/1024-x-1536/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:high/1536-x-1024/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "high/1536-x-1024/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:standard/1024-x-1024/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "standard/1024-x-1024/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:standard/1024-x-1536/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "standard/1024-x-1536/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:standard/1536-x-1024/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "standard/1536-x-1024/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:1024-x-1024/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "1024-x-1024/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:1024-x-1536/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "1024-x-1536/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:1536-x-1024/gpt-image-1.5-2025-12-16": {
+      "source": "litellm",
+      "modelKey": "1536-x-1024/gpt-image-1.5-2025-12-16",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5": {
+      "source": "litellm",
+      "modelKey": "gpt-5",
+      "catalogueProvider": "openai",
+      "input": 1.25,
+      "output": 10,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5-codex": {
+      "source": "litellm",
+      "modelKey": "gpt-5-codex",
+      "catalogueProvider": "openai",
+      "input": 1.25,
+      "output": 10,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.1": {
+      "source": "litellm",
+      "modelKey": "gpt-5.1",
+      "catalogueProvider": "openai",
+      "input": 1.25,
+      "output": 10,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.1-codex-mini": {
+      "source": "litellm",
+      "modelKey": "gpt-5.1-codex-mini",
+      "catalogueProvider": "openai",
+      "input": 0.25,
+      "output": 2,
+      "cacheRead": 0.025,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.1-codex-max": {
+      "source": "litellm",
+      "modelKey": "gpt-5.1-codex-max",
+      "catalogueProvider": "openai",
+      "input": 1.25,
+      "output": 10,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.1-codex": {
+      "source": "litellm",
+      "modelKey": "gpt-5.1-codex",
+      "catalogueProvider": "openai",
+      "input": 1.25,
+      "output": 10,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.1-chat-latest": {
+      "source": "litellm",
+      "modelKey": "gpt-5.1-chat-latest",
+      "catalogueProvider": "openai",
+      "input": 1.25,
+      "output": 10,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.1-2025-11-13": {
+      "source": "litellm",
+      "modelKey": "gpt-5.1-2025-11-13",
+      "catalogueProvider": "openai",
+      "input": 1.25,
+      "output": 10,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.2": {
+      "source": "litellm",
+      "modelKey": "gpt-5.2",
+      "catalogueProvider": "openai",
+      "input": 1.75,
+      "output": 14,
+      "cacheRead": 0.175,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.2-codex": {
+      "source": "litellm",
+      "modelKey": "gpt-5.2-codex",
+      "catalogueProvider": "openai",
+      "input": 1.75,
+      "output": 14,
+      "cacheRead": 0.175,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.2-chat-latest": {
+      "source": "litellm",
+      "modelKey": "gpt-5.2-chat-latest",
+      "catalogueProvider": "openai",
+      "input": 1.75,
+      "output": 14,
+      "cacheRead": 0.175,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.2-2025-12-11": {
+      "source": "litellm",
+      "modelKey": "gpt-5.2-2025-12-11",
+      "catalogueProvider": "openai",
+      "input": 1.75,
+      "output": 14,
+      "cacheRead": 0.175,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.2-pro": {
+      "source": "litellm",
+      "modelKey": "gpt-5.2-pro",
+      "catalogueProvider": "openai",
+      "input": 21,
+      "output": 168,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.2-pro-2025-12-11": {
+      "source": "litellm",
+      "modelKey": "gpt-5.2-pro-2025-12-11",
+      "catalogueProvider": "openai",
+      "input": 21,
+      "output": 168,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-6-astra": {
+      "source": "litellm",
+      "modelKey": "gpt-6-astra",
+      "catalogueProvider": "openai",
+      "input": 10,
+      "output": 50,
+      "cacheRead": 1,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-6-sol": {
+      "source": "litellm",
+      "modelKey": "gpt-6-sol",
+      "catalogueProvider": "openai",
+      "input": 2,
+      "output": 10,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-6-luna": {
+      "source": "litellm",
+      "modelKey": "gpt-6-luna",
+      "catalogueProvider": "openai",
+      "input": 0.1,
+      "output": 0.5,
+      "cacheRead": 0.01,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.6": {
+      "source": "litellm",
+      "modelKey": "gpt-5.6",
+      "catalogueProvider": "openai",
+      "input": 4,
+      "output": 20,
+      "cacheRead": 0.4,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.6-sol": {
+      "source": "litellm",
+      "modelKey": "gpt-5.6-sol",
+      "catalogueProvider": "openai",
+      "input": 4,
+      "output": 20,
+      "cacheRead": 0.4,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.6-terra": {
+      "source": "litellm",
+      "modelKey": "gpt-5.6-terra",
+      "catalogueProvider": "openai",
+      "input": 2,
+      "output": 12,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.6-luna": {
+      "source": "litellm",
+      "modelKey": "gpt-5.6-luna",
+      "catalogueProvider": "openai",
+      "input": 0.2,
+      "output": 1.2,
+      "cacheRead": 0.02,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.6-cyber": {
+      "source": "litellm",
+      "modelKey": "gpt-5.6-cyber",
+      "catalogueProvider": "openai",
+      "input": 12.5,
+      "output": 75,
+      "cacheRead": 1.25,
+      "observedOn": "2026-10-28"
+    },
+    "openai:daybreak-red-latest": {
+      "source": "litellm",
+      "modelKey": "daybreak-red-latest",
+      "catalogueProvider": "openai",
+      "input": 12.5,
+      "output": 75,
+      "cacheRead": 1.25,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-daybreak-red-latest": {
+      "source": "litellm",
+      "modelKey": "gpt-daybreak-red-latest",
+      "catalogueProvider": "openai",
+      "input": 12.5,
+      "output": 75,
+      "cacheRead": 1.25,
+      "observedOn": "2026-10-28"
+    },
+    "openai:daybreak-blue-latest": {
+      "source": "litellm",
+      "modelKey": "daybreak-blue-latest",
+      "catalogueProvider": "openai",
+      "input": 4,
+      "output": 20,
+      "cacheRead": 0.4,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-daybreak-blue-latest": {
+      "source": "litellm",
+      "modelKey": "gpt-daybreak-blue-latest",
+      "catalogueProvider": "openai",
+      "input": 4,
+      "output": 20,
+      "cacheRead": 0.4,
+      "observedOn": "2026-10-28"
+    },
+    "openai:chat-latest": {
+      "source": "litellm",
+      "modelKey": "chat-latest",
+      "catalogueProvider": "openai",
+      "input": 5,
+      "output": 30,
+      "cacheRead": 0.5,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.5": {
+      "source": "litellm",
+      "modelKey": "gpt-5.5",
+      "catalogueProvider": "openai",
+      "input": 5,
+      "output": 30,
+      "cacheRead": 0.5,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.5-2026-04-23": {
+      "source": "litellm",
+      "modelKey": "gpt-5.5-2026-04-23",
+      "catalogueProvider": "openai",
+      "input": 5,
+      "output": 30,
+      "cacheRead": 0.5,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.5-pro": {
+      "source": "litellm",
+      "modelKey": "gpt-5.5-pro",
+      "catalogueProvider": "openai",
+      "input": 30,
+      "output": 180,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.5-pro-2026-04-23": {
+      "source": "litellm",
+      "modelKey": "gpt-5.5-pro-2026-04-23",
+      "catalogueProvider": "openai",
+      "input": 30,
+      "output": 180,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.4": {
+      "source": "litellm",
+      "modelKey": "gpt-5.4",
+      "catalogueProvider": "openai",
+      "input": 2.5,
+      "output": 15,
+      "cacheRead": 0.25,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.4-2026-03-05": {
+      "source": "litellm",
+      "modelKey": "gpt-5.4-2026-03-05",
+      "catalogueProvider": "openai",
+      "input": 2.5,
+      "output": 15,
+      "cacheRead": 0.25,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.4-pro": {
+      "source": "litellm",
+      "modelKey": "gpt-5.4-pro",
+      "catalogueProvider": "openai",
+      "input": 30,
+      "output": 180,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.4-pro-2026-03-05": {
+      "source": "litellm",
+      "modelKey": "gpt-5.4-pro-2026-03-05",
+      "catalogueProvider": "openai",
+      "input": 30,
+      "output": 180,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.4-mini": {
+      "source": "litellm",
+      "modelKey": "gpt-5.4-mini",
+      "catalogueProvider": "openai",
+      "input": 0.75,
+      "output": 4.5,
+      "cacheRead": 0.075,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.4-mini-2026-03-17": {
+      "source": "litellm",
+      "modelKey": "gpt-5.4-mini-2026-03-17",
+      "catalogueProvider": "openai",
+      "input": 0.75,
+      "output": 4.5,
+      "cacheRead": 0.075,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.4-nano": {
+      "source": "litellm",
+      "modelKey": "gpt-5.4-nano",
+      "catalogueProvider": "openai",
+      "input": 0.2,
+      "output": 1.25,
+      "cacheRead": 0.02,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.4-nano-2026-03-17": {
+      "source": "litellm",
+      "modelKey": "gpt-5.4-nano-2026-03-17",
+      "catalogueProvider": "openai",
+      "input": 0.2,
+      "output": 1.25,
+      "cacheRead": 0.02,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5-pro": {
+      "source": "litellm",
+      "modelKey": "gpt-5-pro",
+      "catalogueProvider": "openai",
+      "input": 15,
+      "output": 120,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5-pro-2025-10-06": {
+      "source": "litellm",
+      "modelKey": "gpt-5-pro-2025-10-06",
+      "catalogueProvider": "openai",
+      "input": 15,
+      "output": 120,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5-2025-08-07": {
+      "source": "litellm",
+      "modelKey": "gpt-5-2025-08-07",
+      "catalogueProvider": "openai",
+      "input": 1.25,
+      "output": 10,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5-chat": {
+      "source": "litellm",
+      "modelKey": "gpt-5-chat",
+      "catalogueProvider": "openai",
+      "input": 1.25,
+      "output": 10,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5-chat-latest": {
+      "source": "litellm",
+      "modelKey": "gpt-5-chat-latest",
+      "catalogueProvider": "openai",
+      "input": 1.25,
+      "output": 10,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.3-codex": {
+      "source": "litellm",
+      "modelKey": "gpt-5.3-codex",
+      "catalogueProvider": "openai",
+      "input": 1.75,
+      "output": 14,
+      "cacheRead": 0.175,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.3-chat-latest": {
+      "source": "litellm",
+      "modelKey": "gpt-5.3-chat-latest",
+      "catalogueProvider": "openai",
+      "input": 1.75,
+      "output": 14,
+      "cacheRead": 0.175,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5-mini": {
+      "source": "litellm",
+      "modelKey": "gpt-5-mini",
+      "catalogueProvider": "openai",
+      "input": 0.25,
+      "output": 2,
+      "cacheRead": 0.025,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5-mini-2025-08-07": {
+      "source": "litellm",
+      "modelKey": "gpt-5-mini-2025-08-07",
+      "catalogueProvider": "openai",
+      "input": 0.25,
+      "output": 2,
+      "cacheRead": 0.025,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5-nano": {
+      "source": "litellm",
+      "modelKey": "gpt-5-nano",
+      "catalogueProvider": "openai",
+      "input": 0.05,
+      "output": 0.4,
+      "cacheRead": 0.005,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5-nano-2025-08-07": {
+      "source": "litellm",
+      "modelKey": "gpt-5-nano-2025-08-07",
+      "catalogueProvider": "openai",
+      "input": 0.05,
+      "output": 0.4,
+      "cacheRead": 0.005,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-image-1": {
+      "source": "litellm",
+      "modelKey": "gpt-image-1",
+      "catalogueProvider": "openai",
+      "input": 5,
+      "output": null,
+      "cacheRead": 1.25,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-image-1-mini": {
+      "source": "litellm",
+      "modelKey": "gpt-image-1-mini",
+      "catalogueProvider": "openai",
+      "input": 2,
+      "output": null,
+      "cacheRead": 0.2,
       "observedOn": "2026-10-28"
     },
     "openai:gpt-realtime": {
@@ -2797,15 +2645,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "observedOn": "2026-10-28"
     },
-    "openai:gpt-realtime-2025-08-28": {
-      "source": "litellm",
-      "modelKey": "gpt-realtime-2025-08-28",
-      "catalogueProvider": "openai",
-      "input": 4,
-      "output": 16,
-      "cacheRead": 0.4,
-      "observedOn": "2026-10-28"
-    },
     "openai:gpt-realtime-mini": {
       "source": "litellm",
       "modelKey": "gpt-realtime-mini",
@@ -2815,76 +2654,13 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "observedOn": "2026-10-28"
     },
-    "openai:gpt-realtime-mini-2025-12-15": {
+    "openai:gpt-realtime-2025-08-28": {
       "source": "litellm",
-      "modelKey": "gpt-realtime-mini-2025-12-15",
+      "modelKey": "gpt-realtime-2025-08-28",
       "catalogueProvider": "openai",
-      "input": 0.6,
-      "output": 2.4,
-      "cacheRead": 0.06,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-realtime-translate": {
-      "source": "litellm",
-      "modelKey": "gpt-realtime-translate",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-realtime-whisper": {
-      "source": "litellm",
-      "modelKey": "gpt-realtime-whisper",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-rosalind-discovery": {
-      "source": "litellm",
-      "modelKey": "gpt-rosalind-discovery",
-      "catalogueProvider": "openai",
-      "input": 5,
-      "output": 25,
-      "cacheRead": 0.5,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-rosalind-research": {
-      "source": "litellm",
-      "modelKey": "gpt-rosalind-research",
-      "catalogueProvider": "openai",
-      "input": 5,
-      "output": 25,
-      "cacheRead": 0.5,
-      "observedOn": "2026-10-28"
-    },
-    "openai:gpt-transcribe": {
-      "source": "litellm",
-      "modelKey": "gpt-transcribe",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "groq:canopylabs/orpheus-arabic-saudi": {
-      "source": "litellm",
-      "modelKey": "groq/canopylabs/orpheus-arabic-saudi",
-      "catalogueProvider": "groq",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "groq:canopylabs/orpheus-v1-english": {
-      "source": "litellm",
-      "modelKey": "groq/canopylabs/orpheus-v1-english",
-      "catalogueProvider": "groq",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
+      "input": 4,
+      "output": 16,
+      "cacheRead": 0.4,
       "observedOn": "2026-10-28"
     },
     "groq:llama-guard-3-8b": {
@@ -2941,12 +2717,21 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.037,
       "observedOn": "2026-10-28"
     },
-    "groq:qwen/qwen3.8-27b": {
+    "groq:canopylabs/orpheus-v1-english": {
       "source": "litellm",
-      "modelKey": "groq/qwen/qwen3.8-27b",
+      "modelKey": "groq/canopylabs/orpheus-v1-english",
       "catalogueProvider": "groq",
-      "input": 0.8,
-      "output": 4,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "groq:canopylabs/orpheus-arabic-saudi": {
+      "source": "litellm",
+      "modelKey": "groq/canopylabs/orpheus-arabic-saudi",
+      "catalogueProvider": "groq",
+      "input": null,
+      "output": null,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -2977,45 +2762,9 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:high/1024-x-1024/gpt-image-1.5": {
-      "source": "litellm",
-      "modelKey": "high/1024-x-1024/gpt-image-1.5",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:high/1024-x-1024/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "high/1024-x-1024/gpt-image-1.5-2025-12-16",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "openai:high/1024-x-1536/gpt-image-1": {
       "source": "litellm",
       "modelKey": "high/1024-x-1536/gpt-image-1",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:high/1024-x-1536/gpt-image-1.5": {
-      "source": "litellm",
-      "modelKey": "high/1024-x-1536/gpt-image-1.5",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:high/1024-x-1536/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "high/1024-x-1536/gpt-image-1.5-2025-12-16",
       "catalogueProvider": "openai",
       "input": null,
       "output": null,
@@ -3031,38 +2780,11 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:high/1536-x-1024/gpt-image-1.5": {
-      "source": "litellm",
-      "modelKey": "high/1536-x-1024/gpt-image-1.5",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:high/1536-x-1024/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "high/1536-x-1024/gpt-image-1.5-2025-12-16",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "jina:jina-reranker-v2-base-multilingual": {
       "source": "litellm",
       "modelKey": "jina-reranker-v2-base-multilingual",
       "catalogueProvider": "jina_ai",
       "input": 0.05,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "volcengine_ark:kimi-k2-thinking-251104": {
-      "source": "litellm",
-      "modelKey": "kimi-k2-thinking-251104",
-      "catalogueProvider": "volcengine",
-      "input": 0,
       "output": 0,
       "cacheRead": null,
       "observedOn": "2026-10-28"
@@ -3076,72 +2798,9 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:low/1024-x-1024/gpt-image-1-mini": {
-      "source": "litellm",
-      "modelKey": "low/1024-x-1024/gpt-image-1-mini",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:low/1024-x-1024/gpt-image-1.5": {
-      "source": "litellm",
-      "modelKey": "low/1024-x-1024/gpt-image-1.5",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:low/1024-x-1024/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "low/1024-x-1024/gpt-image-1.5-2025-12-16",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "xai:low/1024-x-1024/grok-imagine-image-2.0": {
-      "source": "litellm",
-      "modelKey": "low/1024-x-1024/grok-imagine-image-2.0",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "openai:low/1024-x-1536/gpt-image-1": {
       "source": "litellm",
       "modelKey": "low/1024-x-1536/gpt-image-1",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:low/1024-x-1536/gpt-image-1-mini": {
-      "source": "litellm",
-      "modelKey": "low/1024-x-1536/gpt-image-1-mini",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:low/1024-x-1536/gpt-image-1.5": {
-      "source": "litellm",
-      "modelKey": "low/1024-x-1536/gpt-image-1.5",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:low/1024-x-1536/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "low/1024-x-1536/gpt-image-1.5-2025-12-16",
       "catalogueProvider": "openai",
       "input": null,
       "output": null,
@@ -3157,63 +2816,9 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:low/1536-x-1024/gpt-image-1-mini": {
-      "source": "litellm",
-      "modelKey": "low/1536-x-1024/gpt-image-1-mini",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:low/1536-x-1024/gpt-image-1.5": {
-      "source": "litellm",
-      "modelKey": "low/1536-x-1024/gpt-image-1.5",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:low/1536-x-1024/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "low/1536-x-1024/gpt-image-1.5-2025-12-16",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "openai:medium/1024-x-1024/gpt-image-1": {
       "source": "litellm",
       "modelKey": "medium/1024-x-1024/gpt-image-1",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:medium/1024-x-1024/gpt-image-1-mini": {
-      "source": "litellm",
-      "modelKey": "medium/1024-x-1024/gpt-image-1-mini",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:medium/1024-x-1024/gpt-image-1.5": {
-      "source": "litellm",
-      "modelKey": "medium/1024-x-1024/gpt-image-1.5",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:medium/1024-x-1024/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "medium/1024-x-1024/gpt-image-1.5-2025-12-16",
       "catalogueProvider": "openai",
       "input": null,
       "output": null,
@@ -3229,36 +2834,54 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:medium/1024-x-1536/gpt-image-1-mini": {
-      "source": "litellm",
-      "modelKey": "medium/1024-x-1536/gpt-image-1-mini",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:medium/1024-x-1536/gpt-image-1.5": {
-      "source": "litellm",
-      "modelKey": "medium/1024-x-1536/gpt-image-1.5",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:medium/1024-x-1536/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "medium/1024-x-1536/gpt-image-1.5-2025-12-16",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "openai:medium/1536-x-1024/gpt-image-1": {
       "source": "litellm",
       "modelKey": "medium/1536-x-1024/gpt-image-1",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:low/1024-x-1024/gpt-image-1-mini": {
+      "source": "litellm",
+      "modelKey": "low/1024-x-1024/gpt-image-1-mini",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:low/1024-x-1536/gpt-image-1-mini": {
+      "source": "litellm",
+      "modelKey": "low/1024-x-1536/gpt-image-1-mini",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:low/1536-x-1024/gpt-image-1-mini": {
+      "source": "litellm",
+      "modelKey": "low/1536-x-1024/gpt-image-1-mini",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:medium/1024-x-1024/gpt-image-1-mini": {
+      "source": "litellm",
+      "modelKey": "medium/1024-x-1024/gpt-image-1-mini",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:medium/1024-x-1536/gpt-image-1-mini": {
+      "source": "litellm",
+      "modelKey": "medium/1024-x-1536/gpt-image-1-mini",
       "catalogueProvider": "openai",
       "input": null,
       "output": null,
@@ -3274,24 +2897,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:medium/1536-x-1024/gpt-image-1.5": {
-      "source": "litellm",
-      "modelKey": "medium/1536-x-1024/gpt-image-1.5",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:medium/1536-x-1024/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "medium/1536-x-1024/gpt-image-1.5-2025-12-16",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "mistral:codestral-2508": {
       "source": "litellm",
       "modelKey": "mistral/codestral-2508",
@@ -3299,24 +2904,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 0.9,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:codestral-embed": {
-      "source": "litellm",
-      "modelKey": "mistral/codestral-embed",
-      "catalogueProvider": "mistral",
-      "input": 0.15,
-      "output": null,
-      "cacheRead": 0.015,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:codestral-embed-2505": {
-      "source": "litellm",
-      "modelKey": "mistral/codestral-embed-2505",
-      "catalogueProvider": "mistral",
-      "input": 0.15,
-      "output": null,
-      "cacheRead": 0.015,
       "observedOn": "2026-10-28"
     },
     "mistral:codestral-latest": {
@@ -3337,6 +2924,15 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.025,
       "observedOn": "2026-10-28"
     },
+    "mistral:devstral-small-latest": {
+      "source": "litellm",
+      "modelKey": "mistral/devstral-small-latest",
+      "catalogueProvider": "mistral",
+      "input": 0.1,
+      "output": 0.3,
+      "cacheRead": 0.01,
+      "observedOn": "2026-10-28"
+    },
     "mistral:devstral-latest": {
       "source": "litellm",
       "modelKey": "mistral/devstral-latest",
@@ -3353,60 +2949,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 2,
       "cacheRead": 0.04,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:devstral-small-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/devstral-small-latest",
-      "catalogueProvider": "mistral",
-      "input": 0.1,
-      "output": 0.3,
-      "cacheRead": 0.01,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:glm-5-2": {
-      "source": "litellm",
-      "modelKey": "mistral/glm-5-2",
-      "catalogueProvider": "mistral",
-      "input": 1.4,
-      "output": 4.4,
-      "cacheRead": 0.14,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:labs-leanstral-1-5": {
-      "source": "litellm",
-      "modelKey": "mistral/labs-leanstral-1-5",
-      "catalogueProvider": "mistral",
-      "input": 0,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:labs-leanstral-1-5-1": {
-      "source": "litellm",
-      "modelKey": "mistral/labs-leanstral-1-5-1",
-      "catalogueProvider": "mistral",
-      "input": 0,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:magistral-medium-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/magistral-medium-latest",
-      "catalogueProvider": "mistral",
-      "input": 1.5,
-      "output": 7.5,
-      "cacheRead": 0.15,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:magistral-small-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/magistral-small-latest",
-      "catalogueProvider": "mistral",
-      "input": 0.15,
-      "output": 0.6,
-      "cacheRead": 0.015,
       "observedOn": "2026-10-28"
     },
     "mistral:ministral-14b-2512": {
@@ -3427,33 +2969,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.02,
       "observedOn": "2026-10-28"
     },
-    "mistral:ministral-3-14b-2512": {
-      "source": "litellm",
-      "modelKey": "mistral/ministral-3-14b-2512",
-      "catalogueProvider": "mistral",
-      "input": 0.2,
-      "output": 0.2,
-      "cacheRead": 0.02,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:ministral-3-3b-2512": {
-      "source": "litellm",
-      "modelKey": "mistral/ministral-3-3b-2512",
-      "catalogueProvider": "mistral",
-      "input": 0.1,
-      "output": 0.1,
-      "cacheRead": 0.01,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:ministral-3-8b-2512": {
-      "source": "litellm",
-      "modelKey": "mistral/ministral-3-8b-2512",
-      "catalogueProvider": "mistral",
-      "input": 0.15,
-      "output": 0.15,
-      "cacheRead": 0.015,
-      "observedOn": "2026-10-28"
-    },
     "mistral:ministral-3b-2512": {
       "source": "litellm",
       "modelKey": "mistral/ministral-3b-2512",
@@ -3472,60 +2987,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "observedOn": "2026-10-28"
     },
-    "mistral:ministral-8b-2512": {
-      "source": "litellm",
-      "modelKey": "mistral/ministral-8b-2512",
-      "catalogueProvider": "mistral",
-      "input": 0.15,
-      "output": 0.15,
-      "cacheRead": 0.015,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:ministral-8b-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/ministral-8b-latest",
-      "catalogueProvider": "mistral",
-      "input": 0.15,
-      "output": 0.15,
-      "cacheRead": 0.015,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-code-agent-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-code-agent-latest",
-      "catalogueProvider": "mistral",
-      "input": 0.4,
-      "output": 2,
-      "cacheRead": 0.04,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-code-fim-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-code-fim-latest",
-      "catalogueProvider": "mistral",
-      "input": 0.3,
-      "output": 0.9,
-      "cacheRead": 0.03,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-code-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-code-latest",
-      "catalogueProvider": "mistral",
-      "input": 0.3,
-      "output": 0.9,
-      "cacheRead": 0.03,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-embed": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-embed",
-      "catalogueProvider": "mistral",
-      "input": 0.1,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "mistral:mistral-embed-2312": {
       "source": "litellm",
       "modelKey": "mistral/mistral-embed-2312",
@@ -3533,69 +2994,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-large-2512": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-large-2512",
-      "catalogueProvider": "mistral",
-      "input": 0.5,
-      "output": 1.5,
-      "cacheRead": 0.05,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-large-3": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-large-3",
-      "catalogueProvider": "mistral",
-      "input": 0.5,
-      "output": 1.5,
-      "cacheRead": 0.05,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-large-4": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-large-4",
-      "catalogueProvider": "mistral",
-      "input": 0.68,
-      "output": 2.09,
-      "cacheRead": 0.068,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-large-4-0": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-large-4-0",
-      "catalogueProvider": "mistral",
-      "input": 0.68,
-      "output": 2.09,
-      "cacheRead": 0.068,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-large-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-large-latest",
-      "catalogueProvider": "mistral",
-      "input": 0.5,
-      "output": 1.5,
-      "cacheRead": 0.05,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-medium": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-medium",
-      "catalogueProvider": "mistral",
-      "input": 1.5,
-      "output": 7.5,
-      "cacheRead": 0.15,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-medium-2604": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-medium-2604",
-      "catalogueProvider": "mistral",
-      "input": 1.5,
-      "output": 7.5,
-      "cacheRead": 0.15,
       "observedOn": "2026-10-28"
     },
     "mistral:mistral-medium-3": {
@@ -3607,216 +3005,18 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "observedOn": "2026-10-28"
     },
-    "mistral:mistral-medium-3-5": {
+    "mistral:voxtral-mini-transcribe-realtime-latest": {
       "source": "litellm",
-      "modelKey": "mistral/mistral-medium-3-5",
-      "catalogueProvider": "mistral",
-      "input": 1.5,
-      "output": 7.5,
-      "cacheRead": 0.15,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-medium-3.5": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-medium-3.5",
-      "catalogueProvider": "mistral",
-      "input": 1.5,
-      "output": 7.5,
-      "cacheRead": 0.15,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-medium-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-medium-latest",
-      "catalogueProvider": "mistral",
-      "input": 1.5,
-      "output": 7.5,
-      "cacheRead": 0.15,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-moderation-2603": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-moderation-2603",
-      "catalogueProvider": "mistral",
-      "input": 0,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-ocr-2512": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-ocr-2512",
+      "modelKey": "mistral/voxtral-mini-transcribe-realtime-latest",
       "catalogueProvider": "mistral",
       "input": null,
       "output": null,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "mistral:mistral-ocr-3": {
+    "mistral:voxtral-mini-tts-latest": {
       "source": "litellm",
-      "modelKey": "mistral/mistral-ocr-3",
-      "catalogueProvider": "mistral",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-ocr-3-0": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-ocr-3-0",
-      "catalogueProvider": "mistral",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-ocr-4": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-ocr-4",
-      "catalogueProvider": "mistral",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-ocr-4-0": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-ocr-4-0",
-      "catalogueProvider": "mistral",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-ocr-4-1": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-ocr-4-1",
-      "catalogueProvider": "mistral",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-ocr-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-ocr-latest",
-      "catalogueProvider": "mistral",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-small": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-small",
-      "catalogueProvider": "mistral",
-      "input": 0.1,
-      "output": 0.3,
-      "cacheRead": 0.01,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-small-2603": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-small-2603",
-      "catalogueProvider": "mistral",
-      "input": 0.15,
-      "output": 0.6,
-      "cacheRead": 0.015,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-small-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-small-latest",
-      "catalogueProvider": "mistral",
-      "input": 0.15,
-      "output": 0.6,
-      "cacheRead": 0.015,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-tiny": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-tiny",
-      "catalogueProvider": "mistral",
-      "input": 0.25,
-      "output": 0.25,
-      "cacheRead": 0.025,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-vibe-cli-fast": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-vibe-cli-fast",
-      "catalogueProvider": "mistral",
-      "input": 0.15,
-      "output": 0.6,
-      "cacheRead": 0.015,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-vibe-cli-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-vibe-cli-latest",
-      "catalogueProvider": "mistral",
-      "input": 1.5,
-      "output": 7.5,
-      "cacheRead": 0.15,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:mistral-vibe-cli-with-tools": {
-      "source": "litellm",
-      "modelKey": "mistral/mistral-vibe-cli-with-tools",
-      "catalogueProvider": "mistral",
-      "input": 1.5,
-      "output": 7.5,
-      "cacheRead": 0.15,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:open-mistral-nemo": {
-      "source": "litellm",
-      "modelKey": "mistral/open-mistral-nemo",
-      "catalogueProvider": "mistral",
-      "input": 0.3,
-      "output": 0.3,
-      "cacheRead": 0.03,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:pixtral-large-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/pixtral-large-latest",
-      "catalogueProvider": "mistral",
-      "input": 2,
-      "output": 6,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:voxtral-mini-2602": {
-      "source": "litellm",
-      "modelKey": "mistral/voxtral-mini-2602",
-      "catalogueProvider": "mistral",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:voxtral-mini-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/voxtral-mini-latest",
-      "catalogueProvider": "mistral",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:voxtral-mini-realtime-2602": {
-      "source": "litellm",
-      "modelKey": "mistral/voxtral-mini-realtime-2602",
-      "catalogueProvider": "mistral",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:voxtral-mini-realtime-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/voxtral-mini-realtime-latest",
+      "modelKey": "mistral/voxtral-mini-tts-latest",
       "catalogueProvider": "mistral",
       "input": null,
       "output": null,
@@ -3841,9 +3041,18 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "mistral:voxtral-mini-transcribe-realtime-2602": {
+    "mistral:voxtral-small-transcribe-3": {
       "source": "litellm",
-      "modelKey": "mistral/voxtral-mini-transcribe-realtime-2602",
+      "modelKey": "mistral/voxtral-small-transcribe-3",
+      "catalogueProvider": "mistral",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:voxtral-small-transcribe-3-0": {
+      "source": "litellm",
+      "modelKey": "mistral/voxtral-small-transcribe-3-0",
       "catalogueProvider": "mistral",
       "input": null,
       "output": null,
@@ -3868,24 +3077,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "mistral:voxtral-mini-transcribe-realtime-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/voxtral-mini-transcribe-realtime-latest",
-      "catalogueProvider": "mistral",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:voxtral-mini-tts-2603": {
-      "source": "litellm",
-      "modelKey": "mistral/voxtral-mini-tts-2603",
-      "catalogueProvider": "mistral",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "mistral:voxtral-mini-tts-3": {
       "source": "litellm",
       "modelKey": "mistral/voxtral-mini-tts-3",
@@ -3898,15 +3089,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
     "mistral:voxtral-mini-tts-3-0": {
       "source": "litellm",
       "modelKey": "mistral/voxtral-mini-tts-3-0",
-      "catalogueProvider": "mistral",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:voxtral-mini-tts-latest": {
-      "source": "litellm",
-      "modelKey": "mistral/voxtral-mini-tts-latest",
       "catalogueProvider": "mistral",
       "input": null,
       "output": null,
@@ -3929,33 +3111,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.4,
       "cacheRead": 0.01,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:voxtral-small-transcribe-3": {
-      "source": "litellm",
-      "modelKey": "mistral/voxtral-small-transcribe-3",
-      "catalogueProvider": "mistral",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:voxtral-small-transcribe-3-0": {
-      "source": "litellm",
-      "modelKey": "mistral/voxtral-small-transcribe-3-0",
-      "catalogueProvider": "mistral",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "mistral:zai-glm-5": {
-      "source": "litellm",
-      "modelKey": "mistral/zai-glm-5",
-      "catalogueProvider": "mistral",
-      "input": 1.4,
-      "output": 4.4,
-      "cacheRead": 0.14,
       "observedOn": "2026-10-28"
     },
     "mistral:zai-glm-5-2": {
@@ -3985,6 +3140,15 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "observedOn": "2026-10-28"
     },
+    "mistral:zai-glm-5": {
+      "source": "litellm",
+      "modelKey": "mistral/zai-glm-5",
+      "catalogueProvider": "mistral",
+      "input": 1.4,
+      "output": 4.4,
+      "cacheRead": 0.14,
+      "observedOn": "2026-10-28"
+    },
     "mistral:zai-glm-latest": {
       "source": "litellm",
       "modelKey": "mistral/zai-glm-latest",
@@ -3994,229 +3158,265 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.14,
       "observedOn": "2026-10-28"
     },
-    "nebius:BAAI/bge-en-icl": {
+    "mistral:glm-5-2": {
       "source": "litellm",
-      "modelKey": "nebius/BAAI/bge-en-icl",
-      "catalogueProvider": "nebius",
-      "input": 0.01,
-      "output": 0,
+      "modelKey": "mistral/glm-5-2",
+      "catalogueProvider": "mistral",
+      "input": 1.4,
+      "output": 4.4,
+      "cacheRead": 0.14,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-ocr-latest": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-ocr-latest",
+      "catalogueProvider": "mistral",
+      "input": null,
+      "output": null,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "nebius:BAAI/bge-multilingual-gemma2": {
+    "mistral:mistral-ocr-4-0": {
       "source": "litellm",
-      "modelKey": "nebius/BAAI/bge-multilingual-gemma2",
-      "catalogueProvider": "nebius",
-      "input": 0.01,
-      "output": 0,
+      "modelKey": "mistral/mistral-ocr-4-0",
+      "catalogueProvider": "mistral",
+      "input": null,
+      "output": null,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "nebius:MiniMaxAI/MiniMax-M2.5": {
+    "mistral:mistral-ocr-4-1": {
       "source": "litellm",
-      "modelKey": "nebius/MiniMaxAI/MiniMax-M2.5",
-      "catalogueProvider": "nebius",
-      "input": 0.3,
-      "output": 1.2,
+      "modelKey": "mistral/mistral-ocr-4-1",
+      "catalogueProvider": "mistral",
+      "input": null,
+      "output": null,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "nebius:MiniMaxAI/MiniMax-M3": {
+    "mistral:mistral-ocr-2512": {
       "source": "litellm",
-      "modelKey": "nebius/MiniMaxAI/MiniMax-M3",
-      "catalogueProvider": "nebius",
-      "input": 0.3,
-      "output": 1.2,
+      "modelKey": "mistral/mistral-ocr-2512",
+      "catalogueProvider": "mistral",
+      "input": null,
+      "output": null,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "nebius:NousResearch/Hermes-3-Llama-3.1-405B": {
+    "mistral:magistral-medium-latest": {
       "source": "litellm",
-      "modelKey": "nebius/NousResearch/Hermes-3-Llama-3.1-405B",
-      "catalogueProvider": "nebius",
-      "input": 1,
-      "output": 3,
-      "cacheRead": null,
+      "modelKey": "mistral/magistral-medium-latest",
+      "catalogueProvider": "mistral",
+      "input": 1.5,
+      "output": 7.5,
+      "cacheRead": 0.15,
       "observedOn": "2026-10-28"
     },
-    "nebius:NousResearch/Hermes-4-405B": {
+    "mistral:magistral-small-latest": {
       "source": "litellm",
-      "modelKey": "nebius/NousResearch/Hermes-4-405B",
-      "catalogueProvider": "nebius",
-      "input": 1,
-      "output": 3,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:NousResearch/Hermes-4-70B": {
-      "source": "litellm",
-      "modelKey": "nebius/NousResearch/Hermes-4-70B",
-      "catalogueProvider": "nebius",
-      "input": 0.13,
-      "output": 0.4,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:Qwen/QwQ-32B": {
-      "source": "litellm",
-      "modelKey": "nebius/Qwen/QwQ-32B",
-      "catalogueProvider": "nebius",
+      "modelKey": "mistral/magistral-small-latest",
+      "catalogueProvider": "mistral",
       "input": 0.15,
-      "output": 0.45,
+      "output": 0.6,
+      "cacheRead": 0.015,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-embed": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-embed",
+      "catalogueProvider": "mistral",
+      "input": 0.1,
+      "output": null,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "nebius:Qwen/Qwen2-VL-72B-Instruct": {
+    "mistral:codestral-embed": {
       "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen2-VL-72B-Instruct",
-      "catalogueProvider": "nebius",
-      "input": 0.13,
-      "output": 0.4,
-      "cacheRead": null,
+      "modelKey": "mistral/codestral-embed",
+      "catalogueProvider": "mistral",
+      "input": 0.15,
+      "output": null,
+      "cacheRead": 0.015,
       "observedOn": "2026-10-28"
     },
-    "nebius:Qwen/Qwen2-VL-7B-Instruct": {
+    "mistral:codestral-embed-2505": {
       "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen2-VL-7B-Instruct",
-      "catalogueProvider": "nebius",
-      "input": 0.02,
-      "output": 0.06,
-      "cacheRead": null,
+      "modelKey": "mistral/codestral-embed-2505",
+      "catalogueProvider": "mistral",
+      "input": 0.15,
+      "output": null,
+      "cacheRead": 0.015,
       "observedOn": "2026-10-28"
     },
-    "nebius:Qwen/Qwen2.5-32B-Instruct": {
+    "mistral:mistral-large-4": {
       "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen2.5-32B-Instruct",
-      "catalogueProvider": "nebius",
-      "input": 0.06,
+      "modelKey": "mistral/mistral-large-4",
+      "catalogueProvider": "mistral",
+      "input": 0.68,
+      "output": 2.09,
+      "cacheRead": 0.068,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-large-4-0": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-large-4-0",
+      "catalogueProvider": "mistral",
+      "input": 0.68,
+      "output": 2.09,
+      "cacheRead": 0.068,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-large-latest": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-large-latest",
+      "catalogueProvider": "mistral",
+      "input": 0.5,
+      "output": 1.5,
+      "cacheRead": 0.05,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-large-3": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-large-3",
+      "catalogueProvider": "mistral",
+      "input": 0.5,
+      "output": 1.5,
+      "cacheRead": 0.05,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-large-2512": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-large-2512",
+      "catalogueProvider": "mistral",
+      "input": 0.5,
+      "output": 1.5,
+      "cacheRead": 0.05,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-medium": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-medium",
+      "catalogueProvider": "mistral",
+      "input": 1.5,
+      "output": 7.5,
+      "cacheRead": 0.15,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-medium-2604": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-medium-2604",
+      "catalogueProvider": "mistral",
+      "input": 1.5,
+      "output": 7.5,
+      "cacheRead": 0.15,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-medium-latest": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-medium-latest",
+      "catalogueProvider": "mistral",
+      "input": 1.5,
+      "output": 7.5,
+      "cacheRead": 0.15,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-medium-3-5": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-medium-3-5",
+      "catalogueProvider": "mistral",
+      "input": 1.5,
+      "output": 7.5,
+      "cacheRead": 0.15,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-small": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-small",
+      "catalogueProvider": "mistral",
+      "input": 0.1,
+      "output": 0.3,
+      "cacheRead": 0.01,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-small-latest": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-small-latest",
+      "catalogueProvider": "mistral",
+      "input": 0.15,
+      "output": 0.6,
+      "cacheRead": 0.015,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:ministral-3-3b-2512": {
+      "source": "litellm",
+      "modelKey": "mistral/ministral-3-3b-2512",
+      "catalogueProvider": "mistral",
+      "input": 0.1,
+      "output": 0.1,
+      "cacheRead": 0.01,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:ministral-3-8b-2512": {
+      "source": "litellm",
+      "modelKey": "mistral/ministral-3-8b-2512",
+      "catalogueProvider": "mistral",
+      "input": 0.15,
+      "output": 0.15,
+      "cacheRead": 0.015,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:ministral-3-14b-2512": {
+      "source": "litellm",
+      "modelKey": "mistral/ministral-3-14b-2512",
+      "catalogueProvider": "mistral",
+      "input": 0.2,
       "output": 0.2,
-      "cacheRead": null,
+      "cacheRead": 0.02,
       "observedOn": "2026-10-28"
     },
-    "nebius:Qwen/Qwen2.5-72B-Instruct": {
+    "mistral:ministral-8b-2512": {
       "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen2.5-72B-Instruct",
-      "catalogueProvider": "nebius",
-      "input": 0.13,
-      "output": 0.4,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:Qwen/Qwen2.5-Coder-7B": {
-      "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen2.5-Coder-7B",
-      "catalogueProvider": "nebius",
-      "input": 0.01,
-      "output": 0.03,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:Qwen/Qwen2.5-VL-72B-Instruct": {
-      "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen2.5-VL-72B-Instruct",
-      "catalogueProvider": "nebius",
-      "input": 0.25,
-      "output": 0.75,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:Qwen/Qwen3-14B": {
-      "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen3-14B",
-      "catalogueProvider": "nebius",
-      "input": 0.08,
-      "output": 0.24,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:Qwen/Qwen3-235B-A22B": {
-      "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen3-235B-A22B",
-      "catalogueProvider": "nebius",
-      "input": 0.2,
-      "output": 0.6,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:Qwen/Qwen3-235B-A22B-Instruct-2507": {
-      "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen3-235B-A22B-Instruct-2507",
-      "catalogueProvider": "nebius",
-      "input": 0.2,
-      "output": 0.6,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:Qwen/Qwen3-30B-A3B": {
-      "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen3-30B-A3B",
-      "catalogueProvider": "nebius",
-      "input": 0.1,
-      "output": 0.3,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:Qwen/Qwen3-30B-A3B-Instruct-2507": {
-      "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen3-30B-A3B-Instruct-2507",
-      "catalogueProvider": "nebius",
-      "input": 0.1,
-      "output": 0.3,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:Qwen/Qwen3-32B": {
-      "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen3-32B",
-      "catalogueProvider": "nebius",
-      "input": 0.1,
-      "output": 0.3,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:Qwen/Qwen3-4B": {
-      "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen3-4B",
-      "catalogueProvider": "nebius",
-      "input": 0.08,
-      "output": 0.24,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:Qwen/Qwen3-Embedding-8B": {
-      "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen3-Embedding-8B",
-      "catalogueProvider": "nebius",
-      "input": 0.01,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:Qwen/Qwen3-Next-80B-A3B-Thinking": {
-      "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen3-Next-80B-A3B-Thinking",
-      "catalogueProvider": "nebius",
+      "modelKey": "mistral/ministral-8b-2512",
+      "catalogueProvider": "mistral",
       "input": 0.15,
-      "output": 1.2,
-      "cacheRead": null,
+      "output": 0.15,
+      "cacheRead": 0.015,
       "observedOn": "2026-10-28"
     },
-    "nebius:Qwen/Qwen3.5-397B-A17B": {
+    "mistral:ministral-8b-latest": {
       "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen3.5-397B-A17B",
-      "catalogueProvider": "nebius",
-      "input": 0.6,
-      "output": 3.6,
-      "cacheRead": null,
+      "modelKey": "mistral/ministral-8b-latest",
+      "catalogueProvider": "mistral",
+      "input": 0.15,
+      "output": 0.15,
+      "cacheRead": 0.015,
       "observedOn": "2026-10-28"
     },
-    "nebius:Qwen/Qwen3.8-27B": {
+    "mistral:mistral-tiny": {
       "source": "litellm",
-      "modelKey": "nebius/Qwen/Qwen3.8-27B",
-      "catalogueProvider": "nebius",
-      "input": 0.45,
-      "output": 3,
-      "cacheRead": null,
+      "modelKey": "mistral/mistral-tiny",
+      "catalogueProvider": "mistral",
+      "input": 0.25,
+      "output": 0.25,
+      "cacheRead": 0.025,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:open-mistral-nemo": {
+      "source": "litellm",
+      "modelKey": "mistral/open-mistral-nemo",
+      "catalogueProvider": "mistral",
+      "input": 0.3,
+      "output": 0.3,
+      "cacheRead": 0.03,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:pixtral-large-latest": {
+      "source": "litellm",
+      "modelKey": "mistral/pixtral-large-latest",
+      "catalogueProvider": "mistral",
+      "input": 2,
+      "output": 6,
+      "cacheRead": 0.2,
       "observedOn": "2026-10-28"
     },
     "nebius:deepseek-ai/DeepSeek-R1": {
@@ -4261,6 +3461,204 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "catalogueProvider": "nebius",
       "input": 0.5,
       "output": 1.5,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:google/gemma-3-27b-it": {
+      "source": "litellm",
+      "modelKey": "nebius/google/gemma-3-27b-it",
+      "catalogueProvider": "nebius",
+      "input": 0.1,
+      "output": 0.3,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:meta-llama/Llama-3.3-70B-Instruct": {
+      "source": "litellm",
+      "modelKey": "nebius/meta-llama/Llama-3.3-70B-Instruct",
+      "catalogueProvider": "nebius",
+      "input": 0.13,
+      "output": 0.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:meta-llama/Llama-Guard-3-8B": {
+      "source": "litellm",
+      "modelKey": "nebius/meta-llama/Llama-Guard-3-8B",
+      "catalogueProvider": "nebius",
+      "input": 0.02,
+      "output": 0.06,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:meta-llama/Meta-Llama-3.1-8B-Instruct": {
+      "source": "litellm",
+      "modelKey": "nebius/meta-llama/Meta-Llama-3.1-8B-Instruct",
+      "catalogueProvider": "nebius",
+      "input": 0.02,
+      "output": 0.06,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:meta-llama/Meta-Llama-3.1-70B-Instruct": {
+      "source": "litellm",
+      "modelKey": "nebius/meta-llama/Meta-Llama-3.1-70B-Instruct",
+      "catalogueProvider": "nebius",
+      "input": 0.13,
+      "output": 0.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:meta-llama/Meta-Llama-3.1-405B-Instruct": {
+      "source": "litellm",
+      "modelKey": "nebius/meta-llama/Meta-Llama-3.1-405B-Instruct",
+      "catalogueProvider": "nebius",
+      "input": 1,
+      "output": 3,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:mistralai/Mistral-Nemo-Instruct-2407": {
+      "source": "litellm",
+      "modelKey": "nebius/mistralai/Mistral-Nemo-Instruct-2407",
+      "catalogueProvider": "nebius",
+      "input": 0.04,
+      "output": 0.12,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:NousResearch/Hermes-3-Llama-3.1-405B": {
+      "source": "litellm",
+      "modelKey": "nebius/NousResearch/Hermes-3-Llama-3.1-405B",
+      "catalogueProvider": "nebius",
+      "input": 1,
+      "output": 3,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:nvidia/Llama-3.1-Nemotron-Ultra-253B-v1": {
+      "source": "litellm",
+      "modelKey": "nebius/nvidia/Llama-3.1-Nemotron-Ultra-253B-v1",
+      "catalogueProvider": "nebius",
+      "input": 0.6,
+      "output": 1.8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:nvidia/Llama-3.3-Nemotron-Super-49B-v1": {
+      "source": "litellm",
+      "modelKey": "nebius/nvidia/Llama-3.3-Nemotron-Super-49B-v1",
+      "catalogueProvider": "nebius",
+      "input": 0.1,
+      "output": 0.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen3-235B-A22B": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen3-235B-A22B",
+      "catalogueProvider": "nebius",
+      "input": 0.2,
+      "output": 0.6,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen3-32B": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen3-32B",
+      "catalogueProvider": "nebius",
+      "input": 0.1,
+      "output": 0.3,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen3-30B-A3B": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen3-30B-A3B",
+      "catalogueProvider": "nebius",
+      "input": 0.1,
+      "output": 0.3,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen3-14B": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen3-14B",
+      "catalogueProvider": "nebius",
+      "input": 0.08,
+      "output": 0.24,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen3-4B": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen3-4B",
+      "catalogueProvider": "nebius",
+      "input": 0.08,
+      "output": 0.24,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/QwQ-32B": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/QwQ-32B",
+      "catalogueProvider": "nebius",
+      "input": 0.15,
+      "output": 0.45,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen2.5-72B-Instruct": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen2.5-72B-Instruct",
+      "catalogueProvider": "nebius",
+      "input": 0.13,
+      "output": 0.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen2.5-32B-Instruct": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen2.5-32B-Instruct",
+      "catalogueProvider": "nebius",
+      "input": 0.06,
+      "output": 0.2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen2.5-Coder-7B": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen2.5-Coder-7B",
+      "catalogueProvider": "nebius",
+      "input": 0.01,
+      "output": 0.03,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen2.5-VL-72B-Instruct": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen2.5-VL-72B-Instruct",
+      "catalogueProvider": "nebius",
+      "input": 0.25,
+      "output": 0.75,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen2-VL-72B-Instruct": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen2-VL-72B-Instruct",
+      "catalogueProvider": "nebius",
+      "input": 0.13,
+      "output": 0.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen2-VL-7B-Instruct": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen2-VL-7B-Instruct",
+      "catalogueProvider": "nebius",
+      "input": 0.02,
+      "output": 0.06,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -4309,75 +3707,21 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "nebius:google/gemma-3-27b-it": {
+    "nebius:MiniMaxAI/MiniMax-M2.5": {
       "source": "litellm",
-      "modelKey": "nebius/google/gemma-3-27b-it",
+      "modelKey": "nebius/MiniMaxAI/MiniMax-M2.5",
       "catalogueProvider": "nebius",
-      "input": 0.1,
-      "output": 0.3,
+      "input": 0.3,
+      "output": 1.2,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "nebius:intfloat/e5-mistral-7b-instruct": {
+    "nebius:MiniMaxAI/MiniMax-M3": {
       "source": "litellm",
-      "modelKey": "nebius/intfloat/e5-mistral-7b-instruct",
+      "modelKey": "nebius/MiniMaxAI/MiniMax-M3",
       "catalogueProvider": "nebius",
-      "input": 0.01,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:meta-llama/Llama-3.3-70B-Instruct": {
-      "source": "litellm",
-      "modelKey": "nebius/meta-llama/Llama-3.3-70B-Instruct",
-      "catalogueProvider": "nebius",
-      "input": 0.13,
-      "output": 0.4,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:meta-llama/Llama-Guard-3-8B": {
-      "source": "litellm",
-      "modelKey": "nebius/meta-llama/Llama-Guard-3-8B",
-      "catalogueProvider": "nebius",
-      "input": 0.02,
-      "output": 0.06,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:meta-llama/Meta-Llama-3.1-405B-Instruct": {
-      "source": "litellm",
-      "modelKey": "nebius/meta-llama/Meta-Llama-3.1-405B-Instruct",
-      "catalogueProvider": "nebius",
-      "input": 1,
-      "output": 3,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:meta-llama/Meta-Llama-3.1-70B-Instruct": {
-      "source": "litellm",
-      "modelKey": "nebius/meta-llama/Meta-Llama-3.1-70B-Instruct",
-      "catalogueProvider": "nebius",
-      "input": 0.13,
-      "output": 0.4,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:meta-llama/Meta-Llama-3.1-8B-Instruct": {
-      "source": "litellm",
-      "modelKey": "nebius/meta-llama/Meta-Llama-3.1-8B-Instruct",
-      "catalogueProvider": "nebius",
-      "input": 0.02,
-      "output": 0.06,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:mistralai/Mistral-Nemo-Instruct-2407": {
-      "source": "litellm",
-      "modelKey": "nebius/mistralai/Mistral-Nemo-Instruct-2407",
-      "catalogueProvider": "nebius",
-      "input": 0.04,
-      "output": 0.12,
+      "input": 0.3,
+      "output": 1.2,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -4408,30 +3752,30 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
+    "nebius:NousResearch/Hermes-4-405B": {
+      "source": "litellm",
+      "modelKey": "nebius/NousResearch/Hermes-4-405B",
+      "catalogueProvider": "nebius",
+      "input": 1,
+      "output": 3,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:NousResearch/Hermes-4-70B": {
+      "source": "litellm",
+      "modelKey": "nebius/NousResearch/Hermes-4-70B",
+      "catalogueProvider": "nebius",
+      "input": 0.13,
+      "output": 0.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
     "nebius:nvidia/Cosmos3-Super-Reasoner": {
       "source": "litellm",
       "modelKey": "nebius/nvidia/Cosmos3-Super-Reasoner",
       "catalogueProvider": "nebius",
       "input": 0.1,
       "output": 0.3,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:nvidia/Llama-3.1-Nemotron-Ultra-253B-v1": {
-      "source": "litellm",
-      "modelKey": "nebius/nvidia/Llama-3.1-Nemotron-Ultra-253B-v1",
-      "catalogueProvider": "nebius",
-      "input": 0.6,
-      "output": 1.8,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:nvidia/Llama-3.3-Nemotron-Super-49B-v1": {
-      "source": "litellm",
-      "modelKey": "nebius/nvidia/Llama-3.3-Nemotron-Super-49B-v1",
-      "catalogueProvider": "nebius",
-      "input": 0.1,
-      "output": 0.4,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -4462,6 +3806,15 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
+    "nebius:nvidia/nemotron-3-super-120b-a12b": {
+      "source": "litellm",
+      "modelKey": "nebius/nvidia/nemotron-3-super-120b-a12b",
+      "catalogueProvider": "nebius",
+      "input": 0.3,
+      "output": 0.9,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
     "nebius:nvidia/Nemotron-3-Ultra-550b-a55b": {
       "source": "litellm",
       "modelKey": "nebius/nvidia/Nemotron-3-Ultra-550b-a55b",
@@ -4477,15 +3830,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "catalogueProvider": "nebius",
       "input": 0.06,
       "output": 0.24,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "nebius:nvidia/nemotron-3-super-120b-a12b": {
-      "source": "litellm",
-      "modelKey": "nebius/nvidia/nemotron-3-super-120b-a12b",
-      "catalogueProvider": "nebius",
-      "input": 0.3,
-      "output": 0.9,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -4507,12 +3851,48 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "nebius:reflection/beam": {
+    "nebius:Qwen/Qwen3-235B-A22B-Instruct-2507": {
       "source": "litellm",
-      "modelKey": "nebius/reflection/beam",
+      "modelKey": "nebius/Qwen/Qwen3-235B-A22B-Instruct-2507",
       "catalogueProvider": "nebius",
-      "input": 0.25,
-      "output": 1,
+      "input": 0.2,
+      "output": 0.6,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen3-30B-A3B-Instruct-2507": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "catalogueProvider": "nebius",
+      "input": 0.1,
+      "output": 0.3,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen3-Next-80B-A3B-Thinking": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen3-Next-80B-A3B-Thinking",
+      "catalogueProvider": "nebius",
+      "input": 0.15,
+      "output": 1.2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen3.5-397B-A17B": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen3.5-397B-A17B",
+      "catalogueProvider": "nebius",
+      "input": 0.6,
+      "output": 3.6,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen3.8-27B": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen3.8-27B",
+      "catalogueProvider": "nebius",
+      "input": 0.45,
+      "output": 3,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -4552,29 +3932,38 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "nvidia_nim:nvidia/llama-3_2-nv-rerankqa-1b-v2": {
+    "nebius:BAAI/bge-en-icl": {
       "source": "litellm",
-      "modelKey": "nvidia_nim/nvidia/llama-3_2-nv-rerankqa-1b-v2",
-      "catalogueProvider": "nvidia_nim",
-      "input": 0,
+      "modelKey": "nebius/BAAI/bge-en-icl",
+      "catalogueProvider": "nebius",
+      "input": 0.01,
       "output": 0,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "nvidia_nim:nvidia/nv-rerankqa-mistral-4b-v3": {
+    "nebius:BAAI/bge-multilingual-gemma2": {
       "source": "litellm",
-      "modelKey": "nvidia_nim/nvidia/nv-rerankqa-mistral-4b-v3",
-      "catalogueProvider": "nvidia_nim",
-      "input": 0,
+      "modelKey": "nebius/BAAI/bge-multilingual-gemma2",
+      "catalogueProvider": "nebius",
+      "input": 0.01,
       "output": 0,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "nvidia_nim:ranking/nvidia/llama-3.2-nv-rerankqa-1b-v2": {
+    "nebius:intfloat/e5-mistral-7b-instruct": {
       "source": "litellm",
-      "modelKey": "nvidia_nim/ranking/nvidia/llama-3.2-nv-rerankqa-1b-v2",
-      "catalogueProvider": "nvidia_nim",
-      "input": 0,
+      "modelKey": "nebius/intfloat/e5-mistral-7b-instruct",
+      "catalogueProvider": "nebius",
+      "input": 0.01,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:Qwen/Qwen3-Embedding-8B": {
+      "source": "litellm",
+      "modelKey": "nebius/Qwen/Qwen3-Embedding-8B",
+      "catalogueProvider": "nebius",
+      "input": 0.01,
       "output": 0,
       "cacheRead": null,
       "observedOn": "2026-10-28"
@@ -4624,15 +4013,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "observedOn": "2026-10-28"
     },
-    "openai:o3-2025-04-16": {
-      "source": "litellm",
-      "modelKey": "o3-2025-04-16",
-      "catalogueProvider": "openai",
-      "input": 2,
-      "output": 8,
-      "cacheRead": 0.5,
-      "observedOn": "2026-10-28"
-    },
     "openai:o3-deep-research": {
       "source": "litellm",
       "modelKey": "o3-deep-research",
@@ -4649,6 +4029,15 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 10,
       "output": 40,
       "cacheRead": 2.5,
+      "observedOn": "2026-10-28"
+    },
+    "openai:o3-2025-04-16": {
+      "source": "litellm",
+      "modelKey": "o3-2025-04-16",
+      "catalogueProvider": "openai",
+      "input": 2,
+      "output": 8,
+      "cacheRead": 0.5,
       "observedOn": "2026-10-28"
     },
     "openai:o3-mini": {
@@ -4696,15 +4085,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.275,
       "observedOn": "2026-10-28"
     },
-    "openai:o4-mini-2025-04-16": {
-      "source": "litellm",
-      "modelKey": "o4-mini-2025-04-16",
-      "catalogueProvider": "openai",
-      "input": 1.1,
-      "output": 4.4,
-      "cacheRead": 0.275,
-      "observedOn": "2026-10-28"
-    },
     "openai:o4-mini-deep-research": {
       "source": "litellm",
       "modelKey": "o4-mini-deep-research",
@@ -4721,6 +4101,15 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 8,
       "cacheRead": 0.5,
+      "observedOn": "2026-10-28"
+    },
+    "openai:o4-mini-2025-04-16": {
+      "source": "litellm",
+      "modelKey": "o4-mini-2025-04-16",
+      "catalogueProvider": "openai",
+      "input": 1.1,
+      "output": 4.4,
+      "cacheRead": 0.275,
       "observedOn": "2026-10-28"
     },
     "openai:omni-moderation-2024-09-26": {
@@ -4741,39 +4130,39 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:container": {
+    "nvidia_nim:nvidia/nv-rerankqa-mistral-4b-v3": {
       "source": "litellm",
-      "modelKey": "openai/container",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
+      "modelKey": "nvidia_nim/nvidia/nv-rerankqa-mistral-4b-v3",
+      "catalogueProvider": "nvidia_nim",
+      "input": 0,
+      "output": 0,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:sora-2": {
+    "nvidia_nim:nvidia/llama-3_2-nv-rerankqa-1b-v2": {
       "source": "litellm",
-      "modelKey": "openai/sora-2",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
+      "modelKey": "nvidia_nim/nvidia/llama-3_2-nv-rerankqa-1b-v2",
+      "catalogueProvider": "nvidia_nim",
+      "input": 0,
+      "output": 0,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:sora-2-pro": {
+    "nvidia_nim:ranking/nvidia/llama-3.2-nv-rerankqa-1b-v2": {
       "source": "litellm",
-      "modelKey": "openai/sora-2-pro",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
+      "modelKey": "nvidia_nim/ranking/nvidia/llama-3.2-nv-rerankqa-1b-v2",
+      "catalogueProvider": "nvidia_nim",
+      "input": 0,
+      "output": 0,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:sora-2-pro-high-res": {
+    "sambanova:MiniMax-M2.7": {
       "source": "litellm",
-      "modelKey": "openai/sora-2-pro-high-res",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
+      "modelKey": "sambanova/MiniMax-M2.7",
+      "catalogueProvider": "sambanova",
+      "input": 0.6,
+      "output": 2.4,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -4783,24 +4172,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "catalogueProvider": "sambanova",
       "input": 5,
       "output": 7,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "sambanova:DeepSeek-V3.1": {
-      "source": "litellm",
-      "modelKey": "sambanova/DeepSeek-V3.1",
-      "catalogueProvider": "sambanova",
-      "input": 3,
-      "output": 4.5,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "sambanova:DeepSeek-V3.2": {
-      "source": "litellm",
-      "modelKey": "sambanova/DeepSeek-V3.2",
-      "catalogueProvider": "sambanova",
-      "input": 3,
-      "output": 4.5,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -4822,21 +4193,12 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "sambanova:MiniMax-M2.7": {
+    "sambanova:DeepSeek-V3.1": {
       "source": "litellm",
-      "modelKey": "sambanova/MiniMax-M2.7",
+      "modelKey": "sambanova/DeepSeek-V3.1",
       "catalogueProvider": "sambanova",
-      "input": 0.6,
-      "output": 2.4,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "sambanova:gemma-4-31B-it": {
-      "source": "litellm",
-      "modelKey": "sambanova/gemma-4-31B-it",
-      "catalogueProvider": "sambanova",
-      "input": 0.38,
-      "output": 1.15,
+      "input": 3,
+      "output": 4.5,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -4849,175 +4211,22 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "openai:standard/1024-x-1024/gpt-image-1.5": {
+    "sambanova:DeepSeek-V3.2": {
       "source": "litellm",
-      "modelKey": "standard/1024-x-1024/gpt-image-1.5",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:standard/1024-x-1024/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "standard/1024-x-1024/gpt-image-1.5-2025-12-16",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:standard/1024-x-1536/gpt-image-1.5": {
-      "source": "litellm",
-      "modelKey": "standard/1024-x-1536/gpt-image-1.5",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:standard/1024-x-1536/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "standard/1024-x-1536/gpt-image-1.5-2025-12-16",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:standard/1536-x-1024/gpt-image-1.5": {
-      "source": "litellm",
-      "modelKey": "standard/1536-x-1024/gpt-image-1.5",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:standard/1536-x-1024/gpt-image-1.5-2025-12-16": {
-      "source": "litellm",
-      "modelKey": "standard/1536-x-1024/gpt-image-1.5-2025-12-16",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "tencent_hunyuan:deepseek-v4-flash": {
-      "source": "litellm",
-      "modelKey": "tencent/deepseek-v4-flash",
-      "catalogueProvider": "tencent",
-      "input": 0.14,
-      "output": 0.28,
-      "cacheRead": 0.0028,
-      "observedOn": "2026-10-28"
-    },
-    "tencent_hunyuan:deepseek-v4-pro": {
-      "source": "litellm",
-      "modelKey": "tencent/deepseek-v4-pro",
-      "catalogueProvider": "tencent",
-      "input": 1.74,
-      "output": 3.48,
-      "cacheRead": 0.145,
-      "observedOn": "2026-10-28"
-    },
-    "tencent_hunyuan:deepseek-v4-pro-0813": {
-      "source": "litellm",
-      "modelKey": "tencent/deepseek-v4-pro-0813",
-      "catalogueProvider": "tencent",
-      "input": 1.32,
-      "output": 3.96,
-      "cacheRead": 0.044,
-      "observedOn": "2026-10-28"
-    },
-    "tencent_hunyuan:deepseek-v4.1-flash": {
-      "source": "litellm",
-      "modelKey": "tencent/deepseek-v4.1-flash",
-      "catalogueProvider": "tencent",
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.006,
-      "observedOn": "2026-10-28"
-    },
-    "tencent_hunyuan:glm-5.2": {
-      "source": "litellm",
-      "modelKey": "tencent/glm-5.2",
-      "catalogueProvider": "tencent",
-      "input": 1.4,
-      "output": 4.4,
-      "cacheRead": 0.26,
-      "observedOn": "2026-10-28"
-    },
-    "tencent_hunyuan:glm-5.3": {
-      "source": "litellm",
-      "modelKey": "tencent/glm-5.3",
-      "catalogueProvider": "tencent",
-      "input": 1.4,
-      "output": 4.4,
-      "cacheRead": 0.26,
-      "observedOn": "2026-10-28"
-    },
-    "tencent_hunyuan:glm-5.3-flash": {
-      "source": "litellm",
-      "modelKey": "tencent/glm-5.3-flash",
-      "catalogueProvider": "tencent",
-      "input": 0.15,
-      "output": 0.5,
-      "cacheRead": 0.03,
-      "observedOn": "2026-10-28"
-    },
-    "tencent_hunyuan:glm-5.3-flashx": {
-      "source": "litellm",
-      "modelKey": "tencent/glm-5.3-flashx",
-      "catalogueProvider": "tencent",
-      "input": 0.37,
-      "output": 1.25,
-      "cacheRead": 0.075,
-      "observedOn": "2026-10-28"
-    },
-    "tencent_hunyuan:kimi-k2.7-code": {
-      "source": "litellm",
-      "modelKey": "tencent/kimi-k2.7-code",
-      "catalogueProvider": "tencent",
-      "input": 0.95,
-      "output": 4,
-      "cacheRead": 0.19,
-      "observedOn": "2026-10-28"
-    },
-    "tencent_hunyuan:kimi-k2.7-code-highspeed": {
-      "source": "litellm",
-      "modelKey": "tencent/kimi-k2.7-code-highspeed",
-      "catalogueProvider": "tencent",
-      "input": 1.9,
-      "output": 8,
-      "cacheRead": 0.38,
-      "observedOn": "2026-10-28"
-    },
-    "tencent_hunyuan:kimi-k2.8-preview": {
-      "source": "litellm",
-      "modelKey": "tencent/kimi-k2.8-preview",
-      "catalogueProvider": "tencent",
-      "input": 1,
-      "output": 4,
-      "cacheRead": 0.25,
-      "observedOn": "2026-10-28"
-    },
-    "tencent_hunyuan:kimi-k3": {
-      "source": "litellm",
-      "modelKey": "tencent/kimi-k3",
-      "catalogueProvider": "tencent",
+      "modelKey": "sambanova/DeepSeek-V3.2",
+      "catalogueProvider": "sambanova",
       "input": 3,
-      "output": 15,
-      "cacheRead": 0.3,
+      "output": 4.5,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "tencent_hunyuan:minimax-m3": {
+    "sambanova:gemma-4-31B-it": {
       "source": "litellm",
-      "modelKey": "tencent/minimax-m3",
-      "catalogueProvider": "tencent",
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.06,
+      "modelKey": "sambanova/gemma-4-31B-it",
+      "catalogueProvider": "sambanova",
+      "input": 0.38,
+      "output": 1.15,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
     "openai:text-embedding-3-large": {
@@ -5119,15 +4328,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "together:together-ai-up-to-4b": {
-      "source": "litellm",
-      "modelKey": "together-ai-up-to-4b",
-      "catalogueProvider": "together_ai",
-      "input": 0.1,
-      "output": 0.1,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "together:BAAI/bge-base-en-v1.5": {
       "source": "litellm",
       "modelKey": "together_ai/BAAI/bge-base-en-v1.5",
@@ -5137,13 +4337,76 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "together:MiniMaxAI/MiniMax-M2.7": {
+    "together:together-ai-up-to-4b": {
       "source": "litellm",
-      "modelKey": "together_ai/MiniMaxAI/MiniMax-M2.7",
+      "modelKey": "together-ai-up-to-4b",
+      "catalogueProvider": "together_ai",
+      "input": 0.1,
+      "output": 0.1,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:Qwen/Qwen2.5-7B-Instruct-Turbo": {
+      "source": "litellm",
+      "modelKey": "together_ai/Qwen/Qwen2.5-7B-Instruct-Turbo",
       "catalogueProvider": "together_ai",
       "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.06,
+      "output": 0.3,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:deepseek-ai/DeepSeek-V3": {
+      "source": "litellm",
+      "modelKey": "together_ai/deepseek-ai/DeepSeek-V3",
+      "catalogueProvider": "together_ai",
+      "input": 1.25,
+      "output": 1.25,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:meta-llama/Llama-3.3-70B-Instruct-Turbo": {
+      "source": "litellm",
+      "modelKey": "together_ai/meta-llama/Llama-3.3-70B-Instruct-Turbo",
+      "catalogueProvider": "together_ai",
+      "input": 1.04,
+      "output": 1.04,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:moonshotai/Kimi-K2-Instruct": {
+      "source": "litellm",
+      "modelKey": "together_ai/moonshotai/Kimi-K2-Instruct",
+      "catalogueProvider": "together_ai",
+      "input": 1,
+      "output": 3,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:openai/gpt-oss-120b": {
+      "source": "litellm",
+      "modelKey": "together_ai/openai/gpt-oss-120b",
+      "catalogueProvider": "together_ai",
+      "input": 0.15,
+      "output": 0.6,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:togethercomputer/CodeLlama-34b-Instruct": {
+      "source": "litellm",
+      "modelKey": "together_ai/togethercomputer/CodeLlama-34b-Instruct",
+      "catalogueProvider": "together_ai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:zai-org/GLM-4.6": {
+      "source": "litellm",
+      "modelKey": "together_ai/zai-org/GLM-4.6",
+      "catalogueProvider": "together_ai",
+      "input": 0.6,
+      "output": 2.2,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
     "together:MiniMaxAI/MiniMax-M3": {
@@ -5164,15 +4427,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.015,
       "observedOn": "2026-10-28"
     },
-    "together:NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO": {
-      "source": "litellm",
-      "modelKey": "together_ai/NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO",
-      "catalogueProvider": "together_ai",
-      "input": 0.6,
-      "output": 0.6,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "together:Prism-ML/Ternary-Bonsai-27B": {
       "source": "litellm",
       "modelKey": "together_ai/Prism-ML/Ternary-Bonsai-27B",
@@ -5182,12 +4436,1587 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "together:Qwen/QwQ-32B": {
+    "together:Qwen/Qwen3.5-9B": {
       "source": "litellm",
-      "modelKey": "together_ai/Qwen/QwQ-32B",
+      "modelKey": "together_ai/Qwen/Qwen3.5-9B",
       "catalogueProvider": "together_ai",
-      "input": 1.2,
+      "input": 0.17,
+      "output": 0.25,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:Qwen/Qwen3.6-Plus": {
+      "source": "litellm",
+      "modelKey": "together_ai/Qwen/Qwen3.6-Plus",
+      "catalogueProvider": "together_ai",
+      "input": 0.5,
+      "output": 3,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:Qwen/Qwen3.7-Max": {
+      "source": "litellm",
+      "modelKey": "together_ai/Qwen/Qwen3.7-Max",
+      "catalogueProvider": "together_ai",
+      "input": 1.5,
+      "output": 4.5,
+      "cacheRead": 0.3,
+      "observedOn": "2026-10-28"
+    },
+    "together:Qwen/Qwen3.7-Plus": {
+      "source": "litellm",
+      "modelKey": "together_ai/Qwen/Qwen3.7-Plus",
+      "catalogueProvider": "together_ai",
+      "input": 0.32,
+      "output": 1.28,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:Qwen/Qwen3.8-2.4T-A95B": {
+      "source": "litellm",
+      "modelKey": "together_ai/Qwen/Qwen3.8-2.4T-A95B",
+      "catalogueProvider": "together_ai",
+      "input": 2,
+      "output": 6,
+      "cacheRead": 0.25,
+      "observedOn": "2026-10-28"
+    },
+    "together:arize-ai/qwen-2-1.5b-instruct": {
+      "source": "litellm",
+      "modelKey": "together_ai/arize-ai/qwen-2-1.5b-instruct",
+      "catalogueProvider": "together_ai",
+      "input": 0.1,
+      "output": 0.1,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:deepseek-ai/DeepSeek-V4-Flash-0731": {
+      "source": "litellm",
+      "modelKey": "together_ai/deepseek-ai/DeepSeek-V4-Flash-0731",
+      "catalogueProvider": "together_ai",
+      "input": 0.14,
+      "output": 0.28,
+      "cacheRead": 0.03,
+      "observedOn": "2026-10-28"
+    },
+    "together:deepseek-ai/DeepSeek-V4.1-Flash": {
+      "source": "litellm",
+      "modelKey": "together_ai/deepseek-ai/DeepSeek-V4.1-Flash",
+      "catalogueProvider": "together_ai",
+      "input": 0.3,
       "output": 1.2,
+      "cacheRead": 0.006,
+      "observedOn": "2026-10-28"
+    },
+    "together:deepseek-ai/DeepSeek-V4-Pro-0813": {
+      "source": "litellm",
+      "modelKey": "together_ai/deepseek-ai/DeepSeek-V4-Pro-0813",
+      "catalogueProvider": "together_ai",
+      "input": 1.32,
+      "output": 3.96,
+      "cacheRead": 0.13,
+      "observedOn": "2026-10-28"
+    },
+    "together:meta-models/Muse-Glimmer-30B": {
+      "source": "litellm",
+      "modelKey": "together_ai/meta-models/Muse-Glimmer-30B",
+      "catalogueProvider": "together_ai",
+      "input": 0.35,
+      "output": 1.5,
+      "cacheRead": 0.04,
+      "observedOn": "2026-10-28"
+    },
+    "together:meta-models/Muse-Spark-Open-816B-A42B": {
+      "source": "litellm",
+      "modelKey": "together_ai/meta-models/Muse-Spark-Open-816B-A42B",
+      "catalogueProvider": "together_ai",
+      "input": 1.25,
+      "output": 4.25,
+      "cacheRead": 0.15,
+      "observedOn": "2026-10-28"
+    },
+    "together:moonshotai/Kimi-K3": {
+      "source": "litellm",
+      "modelKey": "together_ai/moonshotai/Kimi-K3",
+      "catalogueProvider": "together_ai",
+      "input": 3,
+      "output": 15,
+      "cacheRead": 0.3,
+      "observedOn": "2026-10-28"
+    },
+    "together:thinkingmachines/Inkling": {
+      "source": "litellm",
+      "modelKey": "together_ai/thinkingmachines/Inkling",
+      "catalogueProvider": "together_ai",
+      "input": 1,
+      "output": 4.05,
+      "cacheRead": 0.17,
+      "observedOn": "2026-10-28"
+    },
+    "together:zai-org/GLM-5.2": {
+      "source": "litellm",
+      "modelKey": "together_ai/zai-org/GLM-5.2",
+      "catalogueProvider": "together_ai",
+      "input": 1.4,
+      "output": 4.4,
+      "cacheRead": 0.26,
+      "observedOn": "2026-10-28"
+    },
+    "together:zai-org/GLM-5.3": {
+      "source": "litellm",
+      "modelKey": "together_ai/zai-org/GLM-5.3",
+      "catalogueProvider": "together_ai",
+      "input": 1.4,
+      "output": 4.4,
+      "cacheRead": 0.26,
+      "observedOn": "2026-10-28"
+    },
+    "together:zai-org/GLM-5.3-Flash": {
+      "source": "litellm",
+      "modelKey": "together_ai/zai-org/GLM-5.3-Flash",
+      "catalogueProvider": "together_ai",
+      "input": 0.15,
+      "output": 0.5,
+      "cacheRead": 0.03,
+      "observedOn": "2026-10-28"
+    },
+    "openai:tts-1": {
+      "source": "litellm",
+      "modelKey": "tts-1",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:tts-1-hd": {
+      "source": "litellm",
+      "modelKey": "tts-1-hd",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:whisper-1": {
+      "source": "litellm",
+      "modelKey": "whisper-1",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.20-multi-agent-beta-0309": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.20-multi-agent-beta-0309",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.20-beta-0309-reasoning": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.20-beta-0309-reasoning",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.20-0309-reasoning": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.20-0309-reasoning",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.20-beta-0309-non-reasoning": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.20-beta-0309-non-reasoning",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.3": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.3",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.3-latest": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.3-latest",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.5": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.5",
+      "catalogueProvider": "xai",
+      "input": 2,
+      "output": 6,
+      "cacheRead": 0.3,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.5-latest": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.5-latest",
+      "catalogueProvider": "xai",
+      "input": 2,
+      "output": 6,
+      "cacheRead": 0.3,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-build-latest": {
+      "source": "litellm",
+      "modelKey": "xai/grok-build-latest",
+      "catalogueProvider": "xai",
+      "input": 2,
+      "output": 6,
+      "cacheRead": 0.3,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.6": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.6",
+      "catalogueProvider": "xai",
+      "input": 2,
+      "output": 6,
+      "cacheRead": 0.5,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.7": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.7",
+      "catalogueProvider": "xai",
+      "input": 2,
+      "output": 6,
+      "cacheRead": 0.5,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-5": {
+      "source": "litellm",
+      "modelKey": "zai/glm-5",
+      "catalogueProvider": "zai",
+      "input": 1,
+      "output": 3.2,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-5.3": {
+      "source": "litellm",
+      "modelKey": "zai/glm-5.3",
+      "catalogueProvider": "zai",
+      "input": 1.4,
+      "output": 4.4,
+      "cacheRead": 0.26,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-5.3-flash": {
+      "source": "litellm",
+      "modelKey": "zai/glm-5.3-flash",
+      "catalogueProvider": "zai",
+      "input": 0.15,
+      "output": 0.5,
+      "cacheRead": 0.03,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-5.1": {
+      "source": "litellm",
+      "modelKey": "zai/glm-5.1",
+      "catalogueProvider": "zai",
+      "input": 1.4,
+      "output": 4.4,
+      "cacheRead": 0.26,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-5-code": {
+      "source": "litellm",
+      "modelKey": "zai/glm-5-code",
+      "catalogueProvider": "zai",
+      "input": 1.2,
+      "output": 5,
+      "cacheRead": 0.3,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-4.7": {
+      "source": "litellm",
+      "modelKey": "zai/glm-4.7",
+      "catalogueProvider": "zai",
+      "input": 0.6,
+      "output": 2.2,
+      "cacheRead": 0.11,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-4.7-flash": {
+      "source": "litellm",
+      "modelKey": "zai/glm-4.7-flash",
+      "catalogueProvider": "zai",
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-4.6": {
+      "source": "litellm",
+      "modelKey": "zai/glm-4.6",
+      "catalogueProvider": "zai",
+      "input": 0.6,
+      "output": 2.2,
+      "cacheRead": 0.11,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-4.5": {
+      "source": "litellm",
+      "modelKey": "zai/glm-4.5",
+      "catalogueProvider": "zai",
+      "input": 0.6,
+      "output": 2.2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-4.5v": {
+      "source": "litellm",
+      "modelKey": "zai/glm-4.5v",
+      "catalogueProvider": "zai",
+      "input": 0.6,
+      "output": 1.8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-4.5-x": {
+      "source": "litellm",
+      "modelKey": "zai/glm-4.5-x",
+      "catalogueProvider": "zai",
+      "input": 2.2,
+      "output": 8.9,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-4.5-air": {
+      "source": "litellm",
+      "modelKey": "zai/glm-4.5-air",
+      "catalogueProvider": "zai",
+      "input": 0.2,
+      "output": 1.1,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-4.5-airx": {
+      "source": "litellm",
+      "modelKey": "zai/glm-4.5-airx",
+      "catalogueProvider": "zai",
+      "input": 1.1,
+      "output": 4.5,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-4-32b-0414-128k": {
+      "source": "litellm",
+      "modelKey": "zai/glm-4-32b-0414-128k",
+      "catalogueProvider": "zai",
+      "input": 0.1,
+      "output": 0.1,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-4.5-flash": {
+      "source": "litellm",
+      "modelKey": "zai/glm-4.5-flash",
+      "catalogueProvider": "zai",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:container": {
+      "source": "litellm",
+      "modelKey": "openai/container",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:sora-2": {
+      "source": "litellm",
+      "modelKey": "openai/sora-2",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:sora-2-pro": {
+      "source": "litellm",
+      "modelKey": "openai/sora-2-pro",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:sora-2-pro-high-res": {
+      "source": "litellm",
+      "modelKey": "openai/sora-2-pro-high-res",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:tts-1-1106": {
+      "source": "litellm",
+      "modelKey": "tts-1-1106",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:tts-1-hd-1106": {
+      "source": "litellm",
+      "modelKey": "tts-1-hd-1106",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-4o-mini-tts-2025-12-15": {
+      "source": "litellm",
+      "modelKey": "gpt-4o-mini-tts-2025-12-15",
+      "catalogueProvider": "openai",
+      "input": 0.6,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-4o-mini-transcribe-2025-03-20": {
+      "source": "litellm",
+      "modelKey": "gpt-4o-mini-transcribe-2025-03-20",
+      "catalogueProvider": "openai",
+      "input": 1.25,
+      "output": 5,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-4o-mini-transcribe-2025-12-15": {
+      "source": "litellm",
+      "modelKey": "gpt-4o-mini-transcribe-2025-12-15",
+      "catalogueProvider": "openai",
+      "input": 1.25,
+      "output": 5,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5-search-api": {
+      "source": "litellm",
+      "modelKey": "gpt-5-search-api",
+      "catalogueProvider": "openai",
+      "input": 1.25,
+      "output": 10,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5-search-api-2025-10-14": {
+      "source": "litellm",
+      "modelKey": "gpt-5-search-api-2025-10-14",
+      "catalogueProvider": "openai",
+      "input": 1.25,
+      "output": 10,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-realtime-mini-2025-12-15": {
+      "source": "litellm",
+      "modelKey": "gpt-realtime-mini-2025-12-15",
+      "catalogueProvider": "openai",
+      "input": 0.6,
+      "output": 2.4,
+      "cacheRead": 0.06,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-realtime-whisper": {
+      "source": "litellm",
+      "modelKey": "gpt-realtime-whisper",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:chatgpt-image-latest": {
+      "source": "litellm",
+      "modelKey": "chatgpt-image-latest",
+      "catalogueProvider": "openai",
+      "input": 5,
+      "output": 10,
+      "cacheRead": 1.25,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-2.0-flash-exp-image-generation": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-2.0-flash-exp-image-generation",
+      "catalogueProvider": "gemini",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-2.5-flash-native-audio-latest": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-2.5-flash-native-audio-latest",
+      "catalogueProvider": "gemini",
+      "input": 0.5,
+      "output": 2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-2.5-flash-native-audio-preview-09-2025": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-2.5-flash-native-audio-preview-09-2025",
+      "catalogueProvider": "gemini",
+      "input": 0.5,
+      "output": 2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-2.5-flash-native-audio-preview-12-2025": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-2.5-flash-native-audio-preview-12-2025",
+      "catalogueProvider": "gemini",
+      "input": 0.5,
+      "output": 2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-3.1-flash-live-preview": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-3.1-flash-live-preview",
+      "catalogueProvider": "gemini",
+      "input": 0.75,
+      "output": 4.5,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-3.8-live": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-3.8-live",
+      "catalogueProvider": "gemini",
+      "input": 0.75,
+      "output": 4.5,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-3.8-live-extended-thinking": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-3.8-live-extended-thinking",
+      "catalogueProvider": "gemini",
+      "input": 0.75,
+      "output": 4.5,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-3.1-flash-tts-preview": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-3.1-flash-tts-preview",
+      "catalogueProvider": "gemini",
+      "input": 1,
+      "output": 20,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-3.8-flash-tts": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-3.8-flash-tts",
+      "catalogueProvider": "gemini",
+      "input": 0.5,
+      "output": 9,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-3.8-flash-lite-tts": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-3.8-flash-lite-tts",
+      "catalogueProvider": "gemini",
+      "input": 0.5,
+      "output": 6,
+      "cacheRead": 0.125,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-pro-latest": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-pro-latest",
+      "catalogueProvider": "gemini",
+      "input": 2,
+      "output": 12,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "volcengine_ark:doubao-seed-2-0-pro-260215": {
+      "source": "litellm",
+      "modelKey": "volcengine/doubao-seed-2-0-pro-260215",
+      "catalogueProvider": "volcengine",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "volcengine_ark:doubao-seed-2-1-pro-260628": {
+      "source": "litellm",
+      "modelKey": "volcengine/doubao-seed-2-1-pro-260628",
+      "catalogueProvider": "volcengine",
+      "input": 0.8625,
+      "output": 4.3125,
+      "cacheRead": 0.1725,
+      "observedOn": "2026-10-28"
+    },
+    "volcengine_ark:doubao-seed-2-1-pro-260915": {
+      "source": "litellm",
+      "modelKey": "volcengine/doubao-seed-2-1-pro-260915",
+      "catalogueProvider": "volcengine",
+      "input": 0.8625,
+      "output": 4.3125,
+      "cacheRead": 0.1725,
+      "observedOn": "2026-10-28"
+    },
+    "volcengine_ark:doubao-seed-2-1-lite-260915": {
+      "source": "litellm",
+      "modelKey": "volcengine/doubao-seed-2-1-lite-260915",
+      "catalogueProvider": "volcengine",
+      "input": 0.115,
+      "output": 0.388126,
+      "cacheRead": 0.023,
+      "observedOn": "2026-10-28"
+    },
+    "volcengine_ark:doubao-seed-2-1-turbo-260628": {
+      "source": "litellm",
+      "modelKey": "volcengine/doubao-seed-2-1-turbo-260628",
+      "catalogueProvider": "volcengine",
+      "input": 0.43125,
+      "output": 2.15625,
+      "cacheRead": 0.08625,
+      "observedOn": "2026-10-28"
+    },
+    "volcengine_ark:doubao-seed-2-0-lite-260215": {
+      "source": "litellm",
+      "modelKey": "volcengine/doubao-seed-2-0-lite-260215",
+      "catalogueProvider": "volcengine",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "volcengine_ark:doubao-seed-2-0-mini-260215": {
+      "source": "litellm",
+      "modelKey": "volcengine/doubao-seed-2-0-mini-260215",
+      "catalogueProvider": "volcengine",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "volcengine_ark:doubao-seed-2-0-code-preview-260215": {
+      "source": "litellm",
+      "modelKey": "volcengine/doubao-seed-2-0-code-preview-260215",
+      "catalogueProvider": "volcengine",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "volcengine_ark:doubao-seedance-2-5-260628": {
+      "source": "litellm",
+      "modelKey": "volcengine/doubao-seedance-2-5-260628",
+      "catalogueProvider": "volcengine",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "volcengine_ark:doubao-seedance-2-0-260128": {
+      "source": "litellm",
+      "modelKey": "volcengine/doubao-seedance-2-0-260128",
+      "catalogueProvider": "volcengine",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "volcengine_ark:doubao-seedance-2-0-fast-260128": {
+      "source": "litellm",
+      "modelKey": "volcengine/doubao-seedance-2-0-fast-260128",
+      "catalogueProvider": "volcengine",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "volcengine_ark:doubao-seedance-2-0-mini-260615": {
+      "source": "litellm",
+      "modelKey": "volcengine/doubao-seedance-2-0-mini-260615",
+      "catalogueProvider": "volcengine",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "deepseek:deepseek-flash": {
+      "source": "litellm",
+      "modelKey": "deepseek/deepseek-flash",
+      "catalogueProvider": "deepseek",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.006,
+      "observedOn": "2026-10-28"
+    },
+    "deepseek:deepseek-v4-flash": {
+      "source": "litellm",
+      "modelKey": "deepseek/deepseek-v4-flash",
+      "catalogueProvider": "deepseek",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.006,
+      "observedOn": "2026-10-28"
+    },
+    "deepseek:deepseek-v4-flash-vision-exp": {
+      "source": "litellm",
+      "modelKey": "deepseek/deepseek-v4-flash-vision-exp",
+      "catalogueProvider": "deepseek",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.006,
+      "observedOn": "2026-10-28"
+    },
+    "deepseek:deepseek-v4-pro": {
+      "source": "litellm",
+      "modelKey": "deepseek/deepseek-v4-pro",
+      "catalogueProvider": "deepseek",
+      "input": 1.32,
+      "output": 3.96,
+      "cacheRead": 0.044,
+      "observedOn": "2026-10-28"
+    },
+    "tencent_hunyuan:deepseek-v4-pro": {
+      "source": "litellm",
+      "modelKey": "tencent/deepseek-v4-pro",
+      "catalogueProvider": "tencent",
+      "input": 1.74,
+      "output": 3.48,
+      "cacheRead": 0.145,
+      "observedOn": "2026-10-28"
+    },
+    "tencent_hunyuan:deepseek-v4-flash": {
+      "source": "litellm",
+      "modelKey": "tencent/deepseek-v4-flash",
+      "catalogueProvider": "tencent",
+      "input": 0.14,
+      "output": 0.28,
+      "cacheRead": 0.0028,
+      "observedOn": "2026-10-28"
+    },
+    "tencent_hunyuan:deepseek-v4-pro-0813": {
+      "source": "litellm",
+      "modelKey": "tencent/deepseek-v4-pro-0813",
+      "catalogueProvider": "tencent",
+      "input": 1.32,
+      "output": 3.96,
+      "cacheRead": 0.044,
+      "observedOn": "2026-10-28"
+    },
+    "tencent_hunyuan:deepseek-v4.1-flash": {
+      "source": "litellm",
+      "modelKey": "tencent/deepseek-v4.1-flash",
+      "catalogueProvider": "tencent",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.006,
+      "observedOn": "2026-10-28"
+    },
+    "tencent_hunyuan:glm-5.3-flashx": {
+      "source": "litellm",
+      "modelKey": "tencent/glm-5.3-flashx",
+      "catalogueProvider": "tencent",
+      "input": 0.37,
+      "output": 1.25,
+      "cacheRead": 0.075,
+      "observedOn": "2026-10-28"
+    },
+    "tencent_hunyuan:glm-5.3-flash": {
+      "source": "litellm",
+      "modelKey": "tencent/glm-5.3-flash",
+      "catalogueProvider": "tencent",
+      "input": 0.15,
+      "output": 0.5,
+      "cacheRead": 0.03,
+      "observedOn": "2026-10-28"
+    },
+    "tencent_hunyuan:glm-5.3": {
+      "source": "litellm",
+      "modelKey": "tencent/glm-5.3",
+      "catalogueProvider": "tencent",
+      "input": 1.4,
+      "output": 4.4,
+      "cacheRead": 0.26,
+      "observedOn": "2026-10-28"
+    },
+    "tencent_hunyuan:glm-5.2": {
+      "source": "litellm",
+      "modelKey": "tencent/glm-5.2",
+      "catalogueProvider": "tencent",
+      "input": 1.4,
+      "output": 4.4,
+      "cacheRead": 0.26,
+      "observedOn": "2026-10-28"
+    },
+    "tencent_hunyuan:kimi-k3": {
+      "source": "litellm",
+      "modelKey": "tencent/kimi-k3",
+      "catalogueProvider": "tencent",
+      "input": 3,
+      "output": 15,
+      "cacheRead": 0.3,
+      "observedOn": "2026-10-28"
+    },
+    "tencent_hunyuan:kimi-k2.8-preview": {
+      "source": "litellm",
+      "modelKey": "tencent/kimi-k2.8-preview",
+      "catalogueProvider": "tencent",
+      "input": 1,
+      "output": 4,
+      "cacheRead": 0.25,
+      "observedOn": "2026-10-28"
+    },
+    "tencent_hunyuan:kimi-k2.7-code-highspeed": {
+      "source": "litellm",
+      "modelKey": "tencent/kimi-k2.7-code-highspeed",
+      "catalogueProvider": "tencent",
+      "input": 1.9,
+      "output": 8,
+      "cacheRead": 0.38,
+      "observedOn": "2026-10-28"
+    },
+    "tencent_hunyuan:kimi-k2.7-code": {
+      "source": "litellm",
+      "modelKey": "tencent/kimi-k2.7-code",
+      "catalogueProvider": "tencent",
+      "input": 0.95,
+      "output": 4,
+      "cacheRead": 0.19,
+      "observedOn": "2026-10-28"
+    },
+    "tencent_hunyuan:minimax-m3": {
+      "source": "litellm",
+      "modelKey": "tencent/minimax-m3",
+      "catalogueProvider": "tencent",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.06,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.20-0309-non-reasoning": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.20-0309-non-reasoning",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.20-multi-agent-0309": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.20-multi-agent-0309",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-build-0.1": {
+      "source": "litellm",
+      "modelKey": "xai/grok-build-0.1",
+      "catalogueProvider": "xai",
+      "input": 1,
+      "output": 2,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-transcribe": {
+      "source": "litellm",
+      "modelKey": "gpt-transcribe",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-live-transcribe": {
+      "source": "litellm",
+      "modelKey": "gpt-live-transcribe",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-live-1": {
+      "source": "litellm",
+      "modelKey": "gpt-live-1",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-realtime-translate": {
+      "source": "litellm",
+      "modelKey": "gpt-realtime-translate",
+      "catalogueProvider": "openai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "anthropic:claude-mythos-5": {
+      "source": "litellm",
+      "modelKey": "claude-mythos-5",
+      "catalogueProvider": "anthropic",
+      "input": 10,
+      "output": 50,
+      "cacheRead": 1,
+      "observedOn": "2026-10-28"
+    },
+    "anthropic:claude-mythos-5-1": {
+      "source": "litellm",
+      "modelKey": "claude-mythos-5-1",
+      "catalogueProvider": "anthropic",
+      "input": 10,
+      "output": 50,
+      "cacheRead": 0.25,
+      "observedOn": "2026-10-28"
+    },
+    "anthropic:claude-mythos-preview": {
+      "source": "litellm",
+      "modelKey": "claude-mythos-preview",
+      "catalogueProvider": "anthropic",
+      "input": 10,
+      "output": 50,
+      "cacheRead": 1,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-robotics-er-2-streaming-preview": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-robotics-er-2-streaming-preview",
+      "catalogueProvider": "gemini",
+      "input": 1,
+      "output": 5,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-small-2603": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-small-2603",
+      "catalogueProvider": "mistral",
+      "input": 0.15,
+      "output": 0.6,
+      "cacheRead": 0.015,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:labs-leanstral-1-5": {
+      "source": "litellm",
+      "modelKey": "mistral/labs-leanstral-1-5",
+      "catalogueProvider": "mistral",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-moderation-2603": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-moderation-2603",
+      "catalogueProvider": "mistral",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:voxtral-mini-2602": {
+      "source": "litellm",
+      "modelKey": "mistral/voxtral-mini-2602",
+      "catalogueProvider": "mistral",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:voxtral-mini-transcribe-realtime-2602": {
+      "source": "litellm",
+      "modelKey": "mistral/voxtral-mini-transcribe-realtime-2602",
+      "catalogueProvider": "mistral",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:voxtral-mini-tts-2603": {
+      "source": "litellm",
+      "modelKey": "mistral/voxtral-mini-tts-2603",
+      "catalogueProvider": "mistral",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-3.5-live-translate-preview": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-3.5-live-translate-preview",
+      "catalogueProvider": "gemini",
+      "input": 3.5,
+      "output": 21,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-3.5-transcribe": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-3.5-transcribe",
+      "catalogueProvider": "gemini",
+      "input": 2,
+      "output": 12,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-3.5-transcribe-live": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-3.5-transcribe-live",
+      "catalogueProvider": "gemini",
+      "input": 3.5,
+      "output": 21,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-omni-1.1-flash": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-omni-1.1-flash",
+      "catalogueProvider": "gemini",
+      "input": 1.5,
+      "output": 9,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.20": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.20",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.20-reasoning": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.20-reasoning",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.20-reasoning-latest": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.20-reasoning-latest",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-imagine-image": {
+      "source": "litellm",
+      "modelKey": "xai/grok-imagine-image",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-imagine-image-2026-03-02": {
+      "source": "litellm",
+      "modelKey": "xai/grok-imagine-image-2026-03-02",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-imagine-image-quality": {
+      "source": "litellm",
+      "modelKey": "xai/grok-imagine-image-quality",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-imagine-image-quality-20260403": {
+      "source": "litellm",
+      "modelKey": "xai/grok-imagine-image-quality-20260403",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-imagine-image-quality-latest": {
+      "source": "litellm",
+      "modelKey": "xai/grok-imagine-image-quality-latest",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-imagine-image-pro": {
+      "source": "litellm",
+      "modelKey": "xai/grok-imagine-image-pro",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-imagine-image-2.0": {
+      "source": "litellm",
+      "modelKey": "xai/grok-imagine-image-2.0",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-imagine-video": {
+      "source": "litellm",
+      "modelKey": "xai/grok-imagine-video",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-imagine-video-1.5": {
+      "source": "litellm",
+      "modelKey": "xai/grok-imagine-video-1.5",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-imagine-video-1.5-lite": {
+      "source": "litellm",
+      "modelKey": "xai/grok-imagine-video-1.5-lite",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-imagine-video-1.5-2026-05-30": {
+      "source": "litellm",
+      "modelKey": "xai/grok-imagine-video-1.5-2026-05-30",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-imagine-video-1.5-preview": {
+      "source": "litellm",
+      "modelKey": "xai/grok-imagine-video-1.5-preview",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-voice-transcribe-1.0": {
+      "source": "litellm",
+      "modelKey": "xai/grok-voice-transcribe-1.0",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-voice-transcribe-2.0": {
+      "source": "litellm",
+      "modelKey": "xai/grok-voice-transcribe-2.0",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:low/1024-x-1024/grok-imagine-image-2.0": {
+      "source": "litellm",
+      "modelKey": "low/1024-x-1024/grok-imagine-image-2.0",
+      "catalogueProvider": "xai",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.20-non-reasoning": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.20-non-reasoning",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.20-non-reasoning-latest": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.20-non-reasoning-latest",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.20-multi-agent": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.20-multi-agent",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "xai:grok-4.20-multi-agent-latest": {
+      "source": "litellm",
+      "modelKey": "xai/grok-4.20-multi-agent-latest",
+      "catalogueProvider": "xai",
+      "input": 1.25,
+      "output": 2.5,
+      "cacheRead": 0.2,
+      "observedOn": "2026-10-28"
+    },
+    "groq:qwen/qwen3.8-27b": {
+      "source": "litellm",
+      "modelKey": "groq/qwen/qwen3.8-27b",
+      "catalogueProvider": "groq",
+      "input": 0.8,
+      "output": 4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-medium-3.5": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-medium-3.5",
+      "catalogueProvider": "mistral",
+      "input": 1.5,
+      "output": 7.5,
+      "cacheRead": 0.15,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-vibe-cli-latest": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-vibe-cli-latest",
+      "catalogueProvider": "mistral",
+      "input": 1.5,
+      "output": 7.5,
+      "cacheRead": 0.15,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-vibe-cli-with-tools": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-vibe-cli-with-tools",
+      "catalogueProvider": "mistral",
+      "input": 1.5,
+      "output": 7.5,
+      "cacheRead": 0.15,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-vibe-cli-fast": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-vibe-cli-fast",
+      "catalogueProvider": "mistral",
+      "input": 0.15,
+      "output": 0.6,
+      "cacheRead": 0.015,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-code-latest": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-code-latest",
+      "catalogueProvider": "mistral",
+      "input": 0.3,
+      "output": 0.9,
+      "cacheRead": 0.03,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-code-fim-latest": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-code-fim-latest",
+      "catalogueProvider": "mistral",
+      "input": 0.3,
+      "output": 0.9,
+      "cacheRead": 0.03,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-code-agent-latest": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-code-agent-latest",
+      "catalogueProvider": "mistral",
+      "input": 0.4,
+      "output": 2,
+      "cacheRead": 0.04,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-ocr-3": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-ocr-3",
+      "catalogueProvider": "mistral",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-ocr-3-0": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-ocr-3-0",
+      "catalogueProvider": "mistral",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-ocr-4": {
+      "source": "litellm",
+      "modelKey": "mistral/mistral-ocr-4",
+      "catalogueProvider": "mistral",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:voxtral-mini-latest": {
+      "source": "litellm",
+      "modelKey": "mistral/voxtral-mini-latest",
+      "catalogueProvider": "mistral",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:voxtral-mini-realtime-2602": {
+      "source": "litellm",
+      "modelKey": "mistral/voxtral-mini-realtime-2602",
+      "catalogueProvider": "mistral",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:voxtral-mini-realtime-latest": {
+      "source": "litellm",
+      "modelKey": "mistral/voxtral-mini-realtime-latest",
+      "catalogueProvider": "mistral",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:labs-leanstral-1-5-1": {
+      "source": "litellm",
+      "modelKey": "mistral/labs-leanstral-1-5-1",
+      "catalogueProvider": "mistral",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "z_ai:glm-5.2": {
+      "source": "litellm",
+      "modelKey": "zai/glm-5.2",
+      "catalogueProvider": "zai",
+      "input": 1.4,
+      "output": 4.4,
+      "cacheRead": 0.26,
+      "observedOn": "2026-10-28"
+    },
+    "together:Qwen/Qwen3.8-Flash": {
+      "source": "litellm",
+      "modelKey": "together_ai/Qwen/Qwen3.8-Flash",
+      "catalogueProvider": "together_ai",
+      "input": 0.15,
+      "output": 0.47,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:moonshotai/Kimi-K2.5-fp4": {
+      "source": "litellm",
+      "modelKey": "together_ai/moonshotai/Kimi-K2.5-fp4",
+      "catalogueProvider": "together_ai",
+      "input": 0.5,
+      "output": 2.8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:MiniMaxAI/MiniMax-M2.7": {
+      "source": "litellm",
+      "modelKey": "together_ai/MiniMaxAI/MiniMax-M2.7",
+      "catalogueProvider": "together_ai",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.06,
+      "observedOn": "2026-10-28"
+    },
+    "together:deepseek-ai/DeepSeek-R1-0528": {
+      "source": "litellm",
+      "modelKey": "together_ai/deepseek-ai/DeepSeek-R1-0528",
+      "catalogueProvider": "together_ai",
+      "input": 3,
+      "output": 7,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:mistralai/Ministral-3-14B-Instruct-2512": {
+      "source": "litellm",
+      "modelKey": "together_ai/mistralai/Ministral-3-14B-Instruct-2512",
+      "catalogueProvider": "together_ai",
+      "input": 0.2,
+      "output": 0.2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:nvidia/NVIDIA-Nemotron-Nano-9B-v2": {
+      "source": "litellm",
+      "modelKey": "together_ai/nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+      "catalogueProvider": "together_ai",
+      "input": 0.06,
+      "output": 0.25,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:mistralai/Mistral-7B-Instruct-v0.3": {
+      "source": "litellm",
+      "modelKey": "together_ai/mistralai/Mistral-7B-Instruct-v0.3",
+      "catalogueProvider": "together_ai",
+      "input": 0.2,
+      "output": 0.2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:lyria-3.5-clip-preview": {
+      "source": "litellm",
+      "modelKey": "gemini/lyria-3.5-clip-preview",
+      "catalogueProvider": "gemini",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:lyria-3.5-pro-preview": {
+      "source": "litellm",
+      "modelKey": "gemini/lyria-3.5-pro-preview",
+      "catalogueProvider": "gemini",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:lyria-3.5": {
+      "source": "litellm",
+      "modelKey": "gemini/lyria-3.5",
+      "catalogueProvider": "gemini",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "google:lyria-realtime-exp": {
+      "source": "litellm",
+      "modelKey": "gemini/lyria-realtime-exp",
+      "catalogueProvider": "gemini",
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:arcee-ai/trinity-mini": {
+      "source": "litellm",
+      "modelKey": "together_ai/arcee-ai/trinity-mini",
+      "catalogueProvider": "together_ai",
+      "input": 0.045,
+      "output": 0.15,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.5-cyber": {
+      "source": "litellm",
+      "modelKey": "gpt-5.5-cyber",
+      "catalogueProvider": "openai",
+      "input": 12.5,
+      "output": 75,
+      "cacheRead": 1.25,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-5.5-cyber-preview": {
+      "source": "litellm",
+      "modelKey": "gpt-5.5-cyber-preview",
+      "catalogueProvider": "openai",
+      "input": 12.5,
+      "output": 75,
+      "cacheRead": 1.25,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-rosalind-research": {
+      "source": "litellm",
+      "modelKey": "gpt-rosalind-research",
+      "catalogueProvider": "openai",
+      "input": 5,
+      "output": 25,
+      "cacheRead": 0.5,
+      "observedOn": "2026-10-28"
+    },
+    "together:meta-llama/Llama-3.1-405B-Instruct": {
+      "source": "litellm",
+      "modelKey": "together_ai/meta-llama/Llama-3.1-405B-Instruct",
+      "catalogueProvider": "together_ai",
+      "input": 3.5,
+      "output": 3.5,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:meta-llama/Llama-3.2-1B-Instruct": {
+      "source": "litellm",
+      "modelKey": "together_ai/meta-llama/Llama-3.2-1B-Instruct",
+      "catalogueProvider": "together_ai",
+      "input": 0.06,
+      "output": 0.06,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:meta-llama/Llama-3.2-3B-Instruct": {
+      "source": "litellm",
+      "modelKey": "together_ai/meta-llama/Llama-3.2-3B-Instruct",
+      "catalogueProvider": "together_ai",
+      "input": 0.06,
+      "output": 0.06,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -5197,24 +6026,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "catalogueProvider": "together_ai",
       "input": 0.02,
       "output": 0.02,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:Qwen/Qwen2-72B-Instruct": {
-      "source": "litellm",
-      "modelKey": "together_ai/Qwen/Qwen2-72B-Instruct",
-      "catalogueProvider": "together_ai",
-      "input": 0.9,
-      "output": 0.9,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:Qwen/Qwen2-VL-72B-Instruct": {
-      "source": "litellm",
-      "modelKey": "together_ai/Qwen/Qwen2-VL-72B-Instruct",
-      "catalogueProvider": "together_ai",
-      "input": 1.2,
-      "output": 1.2,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -5236,21 +6047,75 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "together:Qwen/Qwen2.5-72B-Instruct-Turbo": {
+    "together:Salesforce/Llama-Rank-V1": {
       "source": "litellm",
-      "modelKey": "together_ai/Qwen/Qwen2.5-72B-Instruct-Turbo",
+      "modelKey": "together_ai/Salesforce/Llama-Rank-V1",
+      "catalogueProvider": "together_ai",
+      "input": 0.1,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:meta-llama/Meta-Llama-3.1-8B": {
+      "source": "litellm",
+      "modelKey": "together_ai/meta-llama/Meta-Llama-3.1-8B",
+      "catalogueProvider": "together_ai",
+      "input": 0.2,
+      "output": 0.2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:together/Tev1-4B-experimental": {
+      "source": "litellm",
+      "modelKey": "together_ai/together/Tev1-4B-experimental",
+      "catalogueProvider": "together_ai",
+      "input": 0.042,
+      "output": 0,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO": {
+      "source": "litellm",
+      "modelKey": "together_ai/NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO",
+      "catalogueProvider": "together_ai",
+      "input": 0.6,
+      "output": 0.6,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:Qwen/QwQ-32B": {
+      "source": "litellm",
+      "modelKey": "together_ai/Qwen/QwQ-32B",
       "catalogueProvider": "together_ai",
       "input": 1.2,
       "output": 1.2,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "together:Qwen/Qwen2.5-7B-Instruct-Turbo": {
+    "together:Qwen/Qwen2-72B-Instruct": {
       "source": "litellm",
-      "modelKey": "together_ai/Qwen/Qwen2.5-7B-Instruct-Turbo",
+      "modelKey": "together_ai/Qwen/Qwen2-72B-Instruct",
       "catalogueProvider": "together_ai",
-      "input": 0.3,
-      "output": 0.3,
+      "input": 0.9,
+      "output": 0.9,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:Qwen/Qwen2-VL-72B-Instruct": {
+      "source": "litellm",
+      "modelKey": "together_ai/Qwen/Qwen2-VL-72B-Instruct",
+      "catalogueProvider": "together_ai",
+      "input": 1.2,
+      "output": 1.2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:Qwen/Qwen2.5-72B-Instruct-Turbo": {
+      "source": "litellm",
+      "modelKey": "together_ai/Qwen/Qwen2.5-72B-Instruct-Turbo",
+      "catalogueProvider": "together_ai",
+      "input": 1.2,
+      "output": 1.2,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -5335,96 +6200,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.35,
       "observedOn": "2026-10-28"
     },
-    "together:Qwen/Qwen3.5-9B": {
-      "source": "litellm",
-      "modelKey": "together_ai/Qwen/Qwen3.5-9B",
-      "catalogueProvider": "together_ai",
-      "input": 0.17,
-      "output": 0.25,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:Qwen/Qwen3.6-Plus": {
-      "source": "litellm",
-      "modelKey": "together_ai/Qwen/Qwen3.6-Plus",
-      "catalogueProvider": "together_ai",
-      "input": 0.5,
-      "output": 3,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:Qwen/Qwen3.7-Max": {
-      "source": "litellm",
-      "modelKey": "together_ai/Qwen/Qwen3.7-Max",
-      "catalogueProvider": "together_ai",
-      "input": 1.5,
-      "output": 4.5,
-      "cacheRead": 0.3,
-      "observedOn": "2026-10-28"
-    },
-    "together:Qwen/Qwen3.7-Plus": {
-      "source": "litellm",
-      "modelKey": "together_ai/Qwen/Qwen3.7-Plus",
-      "catalogueProvider": "together_ai",
-      "input": 0.32,
-      "output": 1.28,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:Qwen/Qwen3.8-2.4T-A95B": {
-      "source": "litellm",
-      "modelKey": "together_ai/Qwen/Qwen3.8-2.4T-A95B",
-      "catalogueProvider": "together_ai",
-      "input": 2,
-      "output": 6,
-      "cacheRead": 0.25,
-      "observedOn": "2026-10-28"
-    },
-    "together:Qwen/Qwen3.8-Flash": {
-      "source": "litellm",
-      "modelKey": "together_ai/Qwen/Qwen3.8-Flash",
-      "catalogueProvider": "together_ai",
-      "input": 0.15,
-      "output": 0.47,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:Salesforce/Llama-Rank-V1": {
-      "source": "litellm",
-      "modelKey": "together_ai/Salesforce/Llama-Rank-V1",
-      "catalogueProvider": "together_ai",
-      "input": 0.1,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:arcee-ai/trinity-mini": {
-      "source": "litellm",
-      "modelKey": "together_ai/arcee-ai/trinity-mini",
-      "catalogueProvider": "together_ai",
-      "input": 0.045,
-      "output": 0.15,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:arize-ai/qwen-2-1.5b-instruct": {
-      "source": "litellm",
-      "modelKey": "together_ai/arize-ai/qwen-2-1.5b-instruct",
-      "catalogueProvider": "together_ai",
-      "input": 0.1,
-      "output": 0.1,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:deepseek-ai/DeepSeek-R1-0528": {
-      "source": "litellm",
-      "modelKey": "together_ai/deepseek-ai/DeepSeek-R1-0528",
-      "catalogueProvider": "together_ai",
-      "input": 3,
-      "output": 7,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "together:deepseek-ai/DeepSeek-R1-Distill-Llama-70B": {
       "source": "litellm",
       "modelKey": "together_ai/deepseek-ai/DeepSeek-R1-Distill-Llama-70B",
@@ -5452,15 +6227,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "together:deepseek-ai/DeepSeek-V3": {
-      "source": "litellm",
-      "modelKey": "together_ai/deepseek-ai/DeepSeek-V3",
-      "catalogueProvider": "together_ai",
-      "input": 1.25,
-      "output": 1.25,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "together:deepseek-ai/DeepSeek-V3.1": {
       "source": "litellm",
       "modelKey": "together_ai/deepseek-ai/DeepSeek-V3.1",
@@ -5468,42 +6234,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 1.7,
       "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:deepseek-ai/DeepSeek-V4-Flash-0731": {
-      "source": "litellm",
-      "modelKey": "together_ai/deepseek-ai/DeepSeek-V4-Flash-0731",
-      "catalogueProvider": "together_ai",
-      "input": 0.14,
-      "output": 0.28,
-      "cacheRead": 0.03,
-      "observedOn": "2026-10-28"
-    },
-    "together:deepseek-ai/DeepSeek-V4-Pro-0813": {
-      "source": "litellm",
-      "modelKey": "together_ai/deepseek-ai/DeepSeek-V4-Pro-0813",
-      "catalogueProvider": "together_ai",
-      "input": 1.32,
-      "output": 3.96,
-      "cacheRead": 0.13,
-      "observedOn": "2026-10-28"
-    },
-    "together:deepseek-ai/DeepSeek-V4.1-Flash": {
-      "source": "litellm",
-      "modelKey": "together_ai/deepseek-ai/DeepSeek-V4.1-Flash",
-      "catalogueProvider": "together_ai",
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.006,
-      "observedOn": "2026-10-28"
-    },
-    "together:deepseek-ai/DeepSeek-V4.1-Flash-1017": {
-      "source": "litellm",
-      "modelKey": "together_ai/deepseek-ai/DeepSeek-V4.1-Flash-1017",
-      "catalogueProvider": "together_ai",
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.006,
       "observedOn": "2026-10-28"
     },
     "together:deepseek-ai/deepseek-coder-33b-instruct": {
@@ -5539,42 +6269,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "catalogueProvider": "together_ai",
       "input": 0.2,
       "output": 0.2,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:meta-llama/Llama-3.1-405B-Instruct": {
-      "source": "litellm",
-      "modelKey": "together_ai/meta-llama/Llama-3.1-405B-Instruct",
-      "catalogueProvider": "together_ai",
-      "input": 3.5,
-      "output": 3.5,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:meta-llama/Llama-3.2-1B-Instruct": {
-      "source": "litellm",
-      "modelKey": "together_ai/meta-llama/Llama-3.2-1B-Instruct",
-      "catalogueProvider": "together_ai",
-      "input": 0.06,
-      "output": 0.06,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:meta-llama/Llama-3.2-3B-Instruct": {
-      "source": "litellm",
-      "modelKey": "together_ai/meta-llama/Llama-3.2-3B-Instruct",
-      "catalogueProvider": "together_ai",
-      "input": 0.06,
-      "output": 0.06,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:meta-llama/Llama-3.3-70B-Instruct-Turbo": {
-      "source": "litellm",
-      "modelKey": "together_ai/meta-llama/Llama-3.3-70B-Instruct-Turbo",
-      "catalogueProvider": "together_ai",
-      "input": 1.04,
-      "output": 1.04,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -5614,15 +6308,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "together:meta-llama/Meta-Llama-3.1-8B": {
-      "source": "litellm",
-      "modelKey": "together_ai/meta-llama/Meta-Llama-3.1-8B",
-      "catalogueProvider": "together_ai",
-      "input": 0.2,
-      "output": 0.2,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "together:meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo": {
       "source": "litellm",
       "modelKey": "together_ai/meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
@@ -5632,45 +6317,9 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "together:meta-models/Muse-Glimmer-30B": {
-      "source": "litellm",
-      "modelKey": "together_ai/meta-models/Muse-Glimmer-30B",
-      "catalogueProvider": "together_ai",
-      "input": 0.35,
-      "output": 1.5,
-      "cacheRead": 0.04,
-      "observedOn": "2026-10-28"
-    },
-    "together:meta-models/Muse-Spark-Open-816B-A42B": {
-      "source": "litellm",
-      "modelKey": "together_ai/meta-models/Muse-Spark-Open-816B-A42B",
-      "catalogueProvider": "together_ai",
-      "input": 1.25,
-      "output": 4.25,
-      "cacheRead": 0.15,
-      "observedOn": "2026-10-28"
-    },
-    "together:mistralai/Ministral-3-14B-Instruct-2512": {
-      "source": "litellm",
-      "modelKey": "together_ai/mistralai/Ministral-3-14B-Instruct-2512",
-      "catalogueProvider": "together_ai",
-      "input": 0.2,
-      "output": 0.2,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "together:mistralai/Mistral-7B-Instruct-v0.1": {
       "source": "litellm",
       "modelKey": "together_ai/mistralai/Mistral-7B-Instruct-v0.1",
-      "catalogueProvider": "together_ai",
-      "input": 0.2,
-      "output": 0.2,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:mistralai/Mistral-7B-Instruct-v0.3": {
-      "source": "litellm",
-      "modelKey": "together_ai/mistralai/Mistral-7B-Instruct-v0.3",
       "catalogueProvider": "together_ai",
       "input": 0.2,
       "output": 0.2,
@@ -5695,24 +6344,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "together:moonshotai/Kimi-K2-Instruct": {
-      "source": "litellm",
-      "modelKey": "together_ai/moonshotai/Kimi-K2-Instruct",
-      "catalogueProvider": "together_ai",
-      "input": 1,
-      "output": 3,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:moonshotai/Kimi-K2.5-fp4": {
-      "source": "litellm",
-      "modelKey": "together_ai/moonshotai/Kimi-K2.5-fp4",
-      "catalogueProvider": "together_ai",
-      "input": 0.5,
-      "output": 2.8,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "together:moonshotai/Kimi-K2.6": {
       "source": "litellm",
       "modelKey": "together_ai/moonshotai/Kimi-K2.6",
@@ -5731,39 +6362,12 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.19,
       "observedOn": "2026-10-28"
     },
-    "together:moonshotai/Kimi-K3": {
-      "source": "litellm",
-      "modelKey": "together_ai/moonshotai/Kimi-K3",
-      "catalogueProvider": "together_ai",
-      "input": 3,
-      "output": 15,
-      "cacheRead": 0.3,
-      "observedOn": "2026-10-28"
-    },
     "together:nvidia/Llama-3.1-Nemotron-70B-Instruct-HF": {
       "source": "litellm",
       "modelKey": "together_ai/nvidia/Llama-3.1-Nemotron-70B-Instruct-HF",
       "catalogueProvider": "together_ai",
       "input": 0.88,
       "output": 0.88,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:nvidia/NVIDIA-Nemotron-3.5-Super-VL": {
-      "source": "litellm",
-      "modelKey": "together_ai/nvidia/NVIDIA-Nemotron-3.5-Super-VL",
-      "catalogueProvider": "together_ai",
-      "input": 0.15,
-      "output": 0.5,
-      "cacheRead": 0.02,
-      "observedOn": "2026-10-28"
-    },
-    "together:nvidia/NVIDIA-Nemotron-Nano-9B-v2": {
-      "source": "litellm",
-      "modelKey": "together_ai/nvidia/NVIDIA-Nemotron-Nano-9B-v2",
-      "catalogueProvider": "together_ai",
-      "input": 0.06,
-      "output": 0.25,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -5776,15 +6380,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "observedOn": "2026-10-28"
     },
-    "together:openai/gpt-oss-120b": {
-      "source": "litellm",
-      "modelKey": "together_ai/openai/gpt-oss-120b",
-      "catalogueProvider": "together_ai",
-      "input": 0.15,
-      "output": 0.6,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "together:openai/gpt-oss-20b": {
       "source": "litellm",
       "modelKey": "together_ai/openai/gpt-oss-20b",
@@ -5794,57 +6389,12 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "together:reflection/Beam-1.0-501B-A23B": {
-      "source": "litellm",
-      "modelKey": "together_ai/reflection/Beam-1.0-501B-A23B",
-      "catalogueProvider": "together_ai",
-      "input": 0.4,
-      "output": 1.2,
-      "cacheRead": 0.04,
-      "observedOn": "2026-10-28"
-    },
-    "together:thinkingmachines/Inkling": {
-      "source": "litellm",
-      "modelKey": "together_ai/thinkingmachines/Inkling",
-      "catalogueProvider": "together_ai",
-      "input": 1,
-      "output": 4.05,
-      "cacheRead": 0.17,
-      "observedOn": "2026-10-28"
-    },
-    "together:together/Tev1-4B-experimental": {
-      "source": "litellm",
-      "modelKey": "together_ai/together/Tev1-4B-experimental",
-      "catalogueProvider": "together_ai",
-      "input": 0.042,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:togethercomputer/CodeLlama-34b-Instruct": {
-      "source": "litellm",
-      "modelKey": "together_ai/togethercomputer/CodeLlama-34b-Instruct",
-      "catalogueProvider": "together_ai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
     "together:zai-org/GLM-4.5-Air-FP8": {
       "source": "litellm",
       "modelKey": "together_ai/zai-org/GLM-4.5-Air-FP8",
       "catalogueProvider": "together_ai",
       "input": 0.2,
       "output": 1.1,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "together:zai-org/GLM-4.6": {
-      "source": "litellm",
-      "modelKey": "together_ai/zai-org/GLM-4.6",
-      "catalogueProvider": "together_ai",
-      "input": 0.6,
-      "output": 2.2,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
@@ -5875,216 +6425,9 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "observedOn": "2026-10-28"
     },
-    "together:zai-org/GLM-5.2": {
-      "source": "litellm",
-      "modelKey": "together_ai/zai-org/GLM-5.2",
-      "catalogueProvider": "together_ai",
-      "input": 1.4,
-      "output": 4.4,
-      "cacheRead": 0.26,
-      "observedOn": "2026-10-28"
-    },
-    "together:zai-org/GLM-5.3": {
-      "source": "litellm",
-      "modelKey": "together_ai/zai-org/GLM-5.3",
-      "catalogueProvider": "together_ai",
-      "input": 1.4,
-      "output": 4.4,
-      "cacheRead": 0.26,
-      "observedOn": "2026-10-28"
-    },
-    "together:zai-org/GLM-5.3-Flash": {
-      "source": "litellm",
-      "modelKey": "together_ai/zai-org/GLM-5.3-Flash",
-      "catalogueProvider": "together_ai",
-      "input": 0.15,
-      "output": 0.5,
-      "cacheRead": 0.03,
-      "observedOn": "2026-10-28"
-    },
-    "openai:tts-1": {
-      "source": "litellm",
-      "modelKey": "tts-1",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:tts-1-1106": {
-      "source": "litellm",
-      "modelKey": "tts-1-1106",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:tts-1-hd": {
-      "source": "litellm",
-      "modelKey": "tts-1-hd",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:tts-1-hd-1106": {
-      "source": "litellm",
-      "modelKey": "tts-1-hd-1106",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "volcengine_ark:doubao-seed-2-0-code-preview-260215": {
-      "source": "litellm",
-      "modelKey": "volcengine/doubao-seed-2-0-code-preview-260215",
-      "catalogueProvider": "volcengine",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "volcengine_ark:doubao-seed-2-0-lite-260215": {
-      "source": "litellm",
-      "modelKey": "volcengine/doubao-seed-2-0-lite-260215",
-      "catalogueProvider": "volcengine",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "volcengine_ark:doubao-seed-2-0-mini-260215": {
-      "source": "litellm",
-      "modelKey": "volcengine/doubao-seed-2-0-mini-260215",
-      "catalogueProvider": "volcengine",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "volcengine_ark:doubao-seed-2-0-pro-260215": {
-      "source": "litellm",
-      "modelKey": "volcengine/doubao-seed-2-0-pro-260215",
-      "catalogueProvider": "volcengine",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "volcengine_ark:doubao-seed-2-1-lite-260915": {
-      "source": "litellm",
-      "modelKey": "volcengine/doubao-seed-2-1-lite-260915",
-      "catalogueProvider": "volcengine",
-      "input": 0.115,
-      "output": 0.388126,
-      "cacheRead": 0.023,
-      "observedOn": "2026-10-28"
-    },
-    "volcengine_ark:doubao-seed-2-1-pro-260628": {
-      "source": "litellm",
-      "modelKey": "volcengine/doubao-seed-2-1-pro-260628",
-      "catalogueProvider": "volcengine",
-      "input": 0.8625,
-      "output": 4.3125,
-      "cacheRead": 0.1725,
-      "observedOn": "2026-10-28"
-    },
-    "volcengine_ark:doubao-seed-2-1-pro-260915": {
-      "source": "litellm",
-      "modelKey": "volcengine/doubao-seed-2-1-pro-260915",
-      "catalogueProvider": "volcengine",
-      "input": 0.8625,
-      "output": 4.3125,
-      "cacheRead": 0.1725,
-      "observedOn": "2026-10-28"
-    },
-    "volcengine_ark:doubao-seed-2-1-turbo-260628": {
-      "source": "litellm",
-      "modelKey": "volcengine/doubao-seed-2-1-turbo-260628",
-      "catalogueProvider": "volcengine",
-      "input": 0.43125,
-      "output": 2.15625,
-      "cacheRead": 0.08625,
-      "observedOn": "2026-10-28"
-    },
-    "volcengine_ark:doubao-seedance-2-0-260128": {
-      "source": "litellm",
-      "modelKey": "volcengine/doubao-seedance-2-0-260128",
-      "catalogueProvider": "volcengine",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "volcengine_ark:doubao-seedance-2-0-fast-260128": {
-      "source": "litellm",
-      "modelKey": "volcengine/doubao-seedance-2-0-fast-260128",
-      "catalogueProvider": "volcengine",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "volcengine_ark:doubao-seedance-2-0-mini-260615": {
-      "source": "litellm",
-      "modelKey": "volcengine/doubao-seedance-2-0-mini-260615",
-      "catalogueProvider": "volcengine",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "volcengine_ark:doubao-seedance-2-5-260628": {
-      "source": "litellm",
-      "modelKey": "volcengine/doubao-seedance-2-5-260628",
-      "catalogueProvider": "volcengine",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "openai:whisper-1": {
-      "source": "litellm",
-      "modelKey": "whisper-1",
-      "catalogueProvider": "openai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.20": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.20",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
     "xai:grok-4.20-0309": {
       "source": "litellm",
       "modelKey": "xai/grok-4.20-0309",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.20-0309-non-reasoning": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.20-0309-non-reasoning",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.20-0309-reasoning": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.20-0309-reasoning",
       "catalogueProvider": "xai",
       "input": 1.25,
       "output": 2.5,
@@ -6103,24 +6446,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
     "xai:grok-4.20-beta-0309": {
       "source": "litellm",
       "modelKey": "xai/grok-4.20-beta-0309",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.20-beta-0309-non-reasoning": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.20-beta-0309-non-reasoning",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.20-beta-0309-reasoning": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.20-beta-0309-reasoning",
       "catalogueProvider": "xai",
       "input": 1.25,
       "output": 2.5,
@@ -6226,33 +6551,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "observedOn": "2026-10-28"
     },
-    "xai:grok-4.20-multi-agent": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.20-multi-agent",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.20-multi-agent-0309": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.20-multi-agent-0309",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.20-multi-agent-beta-0309": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.20-multi-agent-beta-0309",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
     "xai:grok-4.20-multi-agent-beta-latest": {
       "source": "litellm",
       "modelKey": "xai/grok-4.20-multi-agent-beta-latest",
@@ -6280,45 +6578,9 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "observedOn": "2026-10-28"
     },
-    "xai:grok-4.20-multi-agent-latest": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.20-multi-agent-latest",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.20-non-reasoning": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.20-non-reasoning",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
     "xai:grok-4.20-non-reasoning-gv2": {
       "source": "litellm",
       "modelKey": "xai/grok-4.20-non-reasoning-gv2",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.20-non-reasoning-latest": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.20-non-reasoning-latest",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.20-reasoning": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.20-reasoning",
       "catalogueProvider": "xai",
       "input": 1.25,
       "output": 2.5,
@@ -6332,87 +6594,6 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.20-reasoning-latest": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.20-reasoning-latest",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.3": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.3",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.3-latest": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.3-latest",
-      "catalogueProvider": "xai",
-      "input": 1.25,
-      "output": 2.5,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.5": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.5",
-      "catalogueProvider": "xai",
-      "input": 2,
-      "output": 6,
-      "cacheRead": 0.3,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.5-latest": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.5-latest",
-      "catalogueProvider": "xai",
-      "input": 2,
-      "output": 6,
-      "cacheRead": 0.3,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.6": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.6",
-      "catalogueProvider": "xai",
-      "input": 2,
-      "output": 6,
-      "cacheRead": 0.5,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-4.7": {
-      "source": "litellm",
-      "modelKey": "xai/grok-4.7",
-      "catalogueProvider": "xai",
-      "input": 2,
-      "output": 6,
-      "cacheRead": 0.5,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-build-0.1": {
-      "source": "litellm",
-      "modelKey": "xai/grok-build-0.1",
-      "catalogueProvider": "xai",
-      "input": 1,
-      "output": 2,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-build-latest": {
-      "source": "litellm",
-      "modelKey": "xai/grok-build-latest",
-      "catalogueProvider": "xai",
-      "input": 2,
-      "output": 6,
-      "cacheRead": 0.3,
       "observedOn": "2026-10-28"
     },
     "xai:grok-code-fast": {
@@ -6442,121 +6623,49 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "observedOn": "2026-10-28"
     },
-    "xai:grok-imagine-image": {
+    "openai:gpt-6.1-sol": {
       "source": "litellm",
-      "modelKey": "xai/grok-imagine-image",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
+      "modelKey": "gpt-6.1-sol",
+      "catalogueProvider": "openai",
+      "input": 2,
+      "output": 10,
+      "cacheRead": 0.1,
+      "observedOn": "2026-10-28"
+    },
+    "google:gemini-nano-banana-2.1": {
+      "source": "litellm",
+      "modelKey": "gemini/gemini-nano-banana-2.1",
+      "catalogueProvider": "gemini",
+      "input": 1.5,
+      "output": 7.5,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "xai:grok-imagine-image-2.0": {
+    "anthropic:claude-haiku-5-5": {
       "source": "litellm",
-      "modelKey": "xai/grok-imagine-image-2.0",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
+      "modelKey": "claude-haiku-5-5",
+      "catalogueProvider": "anthropic",
+      "input": 0.1,
+      "output": 0.5,
+      "cacheRead": 0.01,
       "observedOn": "2026-10-28"
     },
-    "xai:grok-imagine-image-2026-03-02": {
+    "openai:gpt-rosalind-discovery": {
       "source": "litellm",
-      "modelKey": "xai/grok-imagine-image-2026-03-02",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
+      "modelKey": "gpt-rosalind-discovery",
+      "catalogueProvider": "openai",
+      "input": 5,
+      "output": 25,
+      "cacheRead": 0.5,
       "observedOn": "2026-10-28"
     },
-    "xai:grok-imagine-image-pro": {
+    "google:gemini-4-argon": {
       "source": "litellm",
-      "modelKey": "xai/grok-imagine-image-pro",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-imagine-image-quality": {
-      "source": "litellm",
-      "modelKey": "xai/grok-imagine-image-quality",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-imagine-image-quality-20260403": {
-      "source": "litellm",
-      "modelKey": "xai/grok-imagine-image-quality-20260403",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-imagine-image-quality-latest": {
-      "source": "litellm",
-      "modelKey": "xai/grok-imagine-image-quality-latest",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-imagine-video": {
-      "source": "litellm",
-      "modelKey": "xai/grok-imagine-video",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-imagine-video-1.5": {
-      "source": "litellm",
-      "modelKey": "xai/grok-imagine-video-1.5",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-imagine-video-1.5-2026-05-30": {
-      "source": "litellm",
-      "modelKey": "xai/grok-imagine-video-1.5-2026-05-30",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-imagine-video-1.5-lite": {
-      "source": "litellm",
-      "modelKey": "xai/grok-imagine-video-1.5-lite",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-imagine-video-1.5-preview": {
-      "source": "litellm",
-      "modelKey": "xai/grok-imagine-video-1.5-preview",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "xai:grok-voice-2.0": {
-      "source": "litellm",
-      "modelKey": "xai/grok-voice-2.0",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
+      "modelKey": "gemini/gemini-4-argon",
+      "catalogueProvider": "gemini",
+      "input": 2,
+      "output": 10,
+      "cacheRead": 0.1,
       "observedOn": "2026-10-28"
     },
     "xai:grok-voice-3.0": {
@@ -6577,571 +6686,166 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "xai:grok-voice-transcribe-1.0": {
+    "xai:grok-voice-2.0": {
       "source": "litellm",
-      "modelKey": "xai/grok-voice-transcribe-1.0",
+      "modelKey": "xai/grok-voice-2.0",
       "catalogueProvider": "xai",
       "input": null,
       "output": null,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "xai:grok-voice-transcribe-2.0": {
+    "together:nvidia/NVIDIA-Nemotron-3.5-Super-VL": {
       "source": "litellm",
-      "modelKey": "xai/grok-voice-transcribe-2.0",
-      "catalogueProvider": "xai",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-4-32b-0414-128k": {
-      "source": "litellm",
-      "modelKey": "zai/glm-4-32b-0414-128k",
-      "catalogueProvider": "zai",
-      "input": 0.1,
-      "output": 0.1,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-4.5": {
-      "source": "litellm",
-      "modelKey": "zai/glm-4.5",
-      "catalogueProvider": "zai",
-      "input": 0.6,
-      "output": 2.2,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-4.5-air": {
-      "source": "litellm",
-      "modelKey": "zai/glm-4.5-air",
-      "catalogueProvider": "zai",
-      "input": 0.2,
-      "output": 1.1,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-4.5-airx": {
-      "source": "litellm",
-      "modelKey": "zai/glm-4.5-airx",
-      "catalogueProvider": "zai",
-      "input": 1.1,
-      "output": 4.5,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-4.5-flash": {
-      "source": "litellm",
-      "modelKey": "zai/glm-4.5-flash",
-      "catalogueProvider": "zai",
-      "input": 0,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-4.5-x": {
-      "source": "litellm",
-      "modelKey": "zai/glm-4.5-x",
-      "catalogueProvider": "zai",
-      "input": 2.2,
-      "output": 8.9,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-4.5v": {
-      "source": "litellm",
-      "modelKey": "zai/glm-4.5v",
-      "catalogueProvider": "zai",
-      "input": 0.6,
-      "output": 1.8,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-4.6": {
-      "source": "litellm",
-      "modelKey": "zai/glm-4.6",
-      "catalogueProvider": "zai",
-      "input": 0.6,
-      "output": 2.2,
-      "cacheRead": 0.11,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-4.7": {
-      "source": "litellm",
-      "modelKey": "zai/glm-4.7",
-      "catalogueProvider": "zai",
-      "input": 0.6,
-      "output": 2.2,
-      "cacheRead": 0.11,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-4.7-flash": {
-      "source": "litellm",
-      "modelKey": "zai/glm-4.7-flash",
-      "catalogueProvider": "zai",
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-5": {
-      "source": "litellm",
-      "modelKey": "zai/glm-5",
-      "catalogueProvider": "zai",
-      "input": 1,
-      "output": 3.2,
-      "cacheRead": 0.2,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-5-code": {
-      "source": "litellm",
-      "modelKey": "zai/glm-5-code",
-      "catalogueProvider": "zai",
-      "input": 1.2,
-      "output": 5,
-      "cacheRead": 0.3,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-5.1": {
-      "source": "litellm",
-      "modelKey": "zai/glm-5.1",
-      "catalogueProvider": "zai",
-      "input": 1.4,
-      "output": 4.4,
-      "cacheRead": 0.26,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-5.2": {
-      "source": "litellm",
-      "modelKey": "zai/glm-5.2",
-      "catalogueProvider": "zai",
-      "input": 1.4,
-      "output": 4.4,
-      "cacheRead": 0.26,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-5.3": {
-      "source": "litellm",
-      "modelKey": "zai/glm-5.3",
-      "catalogueProvider": "zai",
-      "input": 1.4,
-      "output": 4.4,
-      "cacheRead": 0.26,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-5.3-flash": {
-      "source": "litellm",
-      "modelKey": "zai/glm-5.3-flash",
-      "catalogueProvider": "zai",
+      "modelKey": "together_ai/nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+      "catalogueProvider": "together_ai",
       "input": 0.15,
       "output": 0.5,
-      "cacheRead": 0.03,
+      "cacheRead": 0.02,
       "observedOn": "2026-10-28"
     },
-    "qwen:kimi-k3": {
+    "together:reflection/Beam-1.0-501B-A23B": {
+      "source": "litellm",
+      "modelKey": "together_ai/reflection/Beam-1.0-501B-A23B",
+      "catalogueProvider": "together_ai",
+      "input": 0.4,
+      "output": 1.2,
+      "cacheRead": 0.04,
+      "observedOn": "2026-10-28"
+    },
+    "nebius:reflection/beam": {
+      "source": "litellm",
+      "modelKey": "nebius/reflection/beam",
+      "catalogueProvider": "nebius",
+      "input": 0.25,
+      "output": 1,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "together:deepseek-ai/DeepSeek-V4.1-Flash-1017": {
+      "source": "litellm",
+      "modelKey": "together_ai/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "catalogueProvider": "together_ai",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.006,
+      "observedOn": "2026-10-28"
+    },
+    "openai:gpt-6.1-terra": {
+      "source": "litellm",
+      "modelKey": "gpt-6.1-terra",
+      "catalogueProvider": "openai",
+      "input": 1,
+      "output": 5,
+      "cacheRead": 0.05,
+      "observedOn": "2026-10-28"
+    },
+    "moonshot:kimi-k3": {
       "source": "modelsdev",
-      "modelKey": "alibaba/kimi-k3",
-      "catalogueProvider": "Alibaba",
+      "modelKey": "moonshotai/kimi-k3",
+      "catalogueProvider": "Moonshot AI",
       "input": 3,
       "output": 15,
       "cacheRead": 0.3,
       "observedOn": "2026-10-28"
     },
-    "qwen:qvq-max": {
+    "moonshot:kimi-k2.7-code-highspeed": {
       "source": "modelsdev",
-      "modelKey": "alibaba/qvq-max",
-      "catalogueProvider": "Alibaba",
-      "input": 1.2,
-      "output": 4.8,
-      "cacheRead": null,
+      "modelKey": "moonshotai/kimi-k2.7-code-highspeed",
+      "catalogueProvider": "Moonshot AI",
+      "input": 1.9,
+      "output": 8,
+      "cacheRead": 0.38,
       "observedOn": "2026-10-28"
     },
-    "qwen:qwen-mt-plus": {
+    "moonshot:kimi-k2.7-code": {
       "source": "modelsdev",
-      "modelKey": "alibaba/qwen-mt-plus",
-      "catalogueProvider": "Alibaba",
-      "input": 2.46,
-      "output": 7.37,
-      "cacheRead": null,
+      "modelKey": "moonshotai/kimi-k2.7-code",
+      "catalogueProvider": "Moonshot AI",
+      "input": 0.95,
+      "output": 4,
+      "cacheRead": 0.19,
       "observedOn": "2026-10-28"
     },
-    "qwen:qwen-mt-turbo": {
+    "moonshot:kimi-k3.1-pro-highspeed": {
       "source": "modelsdev",
-      "modelKey": "alibaba/qwen-mt-turbo",
-      "catalogueProvider": "Alibaba",
-      "input": 0.16,
-      "output": 0.49,
-      "cacheRead": null,
+      "modelKey": "moonshotai/kimi-k3.1-pro-highspeed",
+      "catalogueProvider": "Moonshot AI",
+      "input": 4,
+      "output": 20,
+      "cacheRead": 0.2,
       "observedOn": "2026-10-28"
     },
-    "qwen:qwen-omni-turbo": {
+    "moonshot:kimi-k3.1-pro": {
       "source": "modelsdev",
-      "modelKey": "alibaba/qwen-omni-turbo",
-      "catalogueProvider": "Alibaba",
-      "input": 0.07,
-      "output": 0.27,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen-omni-turbo-realtime": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen-omni-turbo-realtime",
-      "catalogueProvider": "Alibaba",
-      "input": 0.27,
-      "output": 1.07,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen-plus-character-ja": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen-plus-character-ja",
-      "catalogueProvider": "Alibaba",
-      "input": 0.5,
-      "output": 1.4,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen-vl-max": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen-vl-max",
-      "catalogueProvider": "Alibaba",
-      "input": 0.8,
-      "output": 3.2,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen-vl-ocr": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen-vl-ocr",
-      "catalogueProvider": "Alibaba",
-      "input": 0.07,
-      "output": 0.16,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen-vl-plus": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen-vl-plus",
-      "catalogueProvider": "Alibaba",
-      "input": 0.21,
-      "output": 0.63,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen2-5-omni-7b": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen2-5-omni-7b",
-      "catalogueProvider": "Alibaba",
-      "input": 0.1,
-      "output": 0.4,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3-14b": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3-14b",
-      "catalogueProvider": "Alibaba",
-      "input": 0.35,
-      "output": 1.4,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3-235b-a22b": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3-235b-a22b",
-      "catalogueProvider": "Alibaba",
-      "input": 0.7,
-      "output": 2.8,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3-32b": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3-32b",
-      "catalogueProvider": "Alibaba",
-      "input": 0.7,
-      "output": 2.8,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3-8b": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3-8b",
-      "catalogueProvider": "Alibaba",
-      "input": 0.18,
-      "output": 0.7,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3-asr-flash": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3-asr-flash",
-      "catalogueProvider": "Alibaba",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3-coder-30b-a3b-instruct": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3-coder-30b-a3b-instruct",
-      "catalogueProvider": "Alibaba",
-      "input": 0.45,
-      "output": 2.25,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3-coder-480b-a35b-instruct": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3-coder-480b-a35b-instruct",
-      "catalogueProvider": "Alibaba",
-      "input": 1.5,
-      "output": 7.5,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3-livetranslate-flash-realtime": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3-livetranslate-flash-realtime",
-      "catalogueProvider": "Alibaba",
-      "input": 10,
+      "modelKey": "moonshotai/kimi-k3.1-pro",
+      "catalogueProvider": "Moonshot AI",
+      "input": 2,
       "output": 10,
-      "cacheRead": null,
+      "cacheRead": 0.2,
       "observedOn": "2026-10-28"
     },
-    "qwen:qwen3-omni-flash": {
+    "moonshot:kimi-k2.6": {
       "source": "modelsdev",
-      "modelKey": "alibaba/qwen3-omni-flash",
-      "catalogueProvider": "Alibaba",
-      "input": 0.43,
-      "output": 1.66,
-      "cacheRead": null,
+      "modelKey": "moonshotai/kimi-k2.6",
+      "catalogueProvider": "Moonshot AI",
+      "input": 0.95,
+      "output": 4,
+      "cacheRead": 0.16,
       "observedOn": "2026-10-28"
     },
-    "qwen:qwen3-omni-flash-realtime": {
+    "z_ai:glm-4.6v-flash": {
       "source": "modelsdev",
-      "modelKey": "alibaba/qwen3-omni-flash-realtime",
-      "catalogueProvider": "Alibaba",
-      "input": 0.52,
-      "output": 1.99,
-      "cacheRead": null,
+      "modelKey": "zai/glm-4.6v-flash",
+      "catalogueProvider": "Z.AI",
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
       "observedOn": "2026-10-28"
     },
-    "qwen:qwen3-vl-235b-a22b": {
+    "z_ai:glm-5v-turbo": {
       "source": "modelsdev",
-      "modelKey": "alibaba/qwen3-vl-235b-a22b",
-      "catalogueProvider": "Alibaba",
-      "input": 0.7,
-      "output": 2.8,
-      "cacheRead": null,
+      "modelKey": "zai/glm-5v-turbo",
+      "catalogueProvider": "Z.AI",
+      "input": 1.2,
+      "output": 4,
+      "cacheRead": 0.24,
       "observedOn": "2026-10-28"
     },
-    "qwen:qwen3-vl-30b-a3b": {
+    "z_ai:glm-4.6v": {
       "source": "modelsdev",
-      "modelKey": "alibaba/qwen3-vl-30b-a3b",
-      "catalogueProvider": "Alibaba",
-      "input": 0.2,
-      "output": 0.8,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3.5-122b-a10b": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3.5-122b-a10b",
-      "catalogueProvider": "Alibaba",
-      "input": 0.4,
-      "output": 3.2,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3.5-27b": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3.5-27b",
-      "catalogueProvider": "Alibaba",
+      "modelKey": "zai/glm-4.6v",
+      "catalogueProvider": "Z.AI",
       "input": 0.3,
-      "output": 2.4,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3.5-35b-a3b": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3.5-35b-a3b",
-      "catalogueProvider": "Alibaba",
-      "input": 0.25,
-      "output": 2,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3.5-397b-a17b": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3.5-397b-a17b",
-      "catalogueProvider": "Alibaba",
-      "input": 0.6,
-      "output": 3.6,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3.5-flash": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3.5-flash",
-      "catalogueProvider": "Alibaba",
-      "input": 0.1,
-      "output": 0.4,
-      "cacheRead": 0.01,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3.6-27b": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3.6-27b",
-      "catalogueProvider": "Alibaba",
-      "input": 0.6,
-      "output": 3.6,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3.6-35b-a3b": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3.6-35b-a3b",
-      "catalogueProvider": "Alibaba",
-      "input": 0.375,
-      "output": 2.25,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3.6-flash": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3.6-flash",
-      "catalogueProvider": "Alibaba",
-      "input": 0.25,
-      "output": 1.5,
-      "cacheRead": 0.025,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3.6-max-preview": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3.6-max-preview",
-      "catalogueProvider": "Alibaba",
-      "input": 1.3,
-      "output": 7.8,
-      "cacheRead": 0.13,
-      "observedOn": "2026-10-28"
-    },
-    "qwen:qwen3.6-plus": {
-      "source": "modelsdev",
-      "modelKey": "alibaba/qwen3.6-plus",
-      "catalogueProvider": "Alibaba",
-      "input": 0.5,
-      "output": 3,
+      "output": 0.9,
       "cacheRead": 0.05,
       "observedOn": "2026-10-28"
     },
-    "qwen:qwen3.7-flash": {
+    "z_ai:glm-5.3-flashx": {
       "source": "modelsdev",
-      "modelKey": "alibaba/qwen3.7-flash",
-      "catalogueProvider": "Alibaba",
-      "input": 0.03,
-      "output": 0.13,
-      "cacheRead": 0.006,
+      "modelKey": "zai/glm-5.3-flashx",
+      "catalogueProvider": "Z.AI",
+      "input": 0.37,
+      "output": 1.25,
+      "cacheRead": 0.075,
       "observedOn": "2026-10-28"
     },
-    "cohere:c4ai-aya-expanse-32b": {
+    "z_ai:glm-5-turbo": {
       "source": "modelsdev",
-      "modelKey": "cohere/c4ai-aya-expanse-32b",
-      "catalogueProvider": "Cohere",
-      "input": 0.5,
-      "output": 1.5,
-      "cacheRead": null,
+      "modelKey": "zai/glm-5-turbo",
+      "catalogueProvider": "Z.AI",
+      "input": 1.2,
+      "output": 4,
+      "cacheRead": 0.24,
       "observedOn": "2026-10-28"
     },
-    "cohere:c4ai-aya-vision-32b": {
+    "z_ai:glm-4.7-flashx": {
       "source": "modelsdev",
-      "modelKey": "cohere/c4ai-aya-vision-32b",
-      "catalogueProvider": "Cohere",
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "cohere:command-a-03-2025": {
-      "source": "modelsdev",
-      "modelKey": "cohere/command-a-03-2025",
-      "catalogueProvider": "Cohere",
-      "input": 2.5,
-      "output": 10,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "cohere:command-a-plus-05-2026": {
-      "source": "modelsdev",
-      "modelKey": "cohere/command-a-plus-05-2026",
-      "catalogueProvider": "Cohere",
-      "input": 2.5,
-      "output": 10,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "cohere:command-a-reasoning-08-2025": {
-      "source": "modelsdev",
-      "modelKey": "cohere/command-a-reasoning-08-2025",
-      "catalogueProvider": "Cohere",
-      "input": 2.5,
-      "output": 10,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "cohere:command-a-translate-08-2025": {
-      "source": "modelsdev",
-      "modelKey": "cohere/command-a-translate-08-2025",
-      "catalogueProvider": "Cohere",
-      "input": 2.5,
-      "output": 10,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "cohere:command-a-vision-07-2025": {
-      "source": "modelsdev",
-      "modelKey": "cohere/command-a-vision-07-2025",
-      "catalogueProvider": "Cohere",
-      "input": 2.5,
-      "output": 10,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "cohere:command-r-08-2024": {
-      "source": "modelsdev",
-      "modelKey": "cohere/command-r-08-2024",
-      "catalogueProvider": "Cohere",
-      "input": 0.15,
-      "output": 0.6,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "cohere:command-r-plus-08-2024": {
-      "source": "modelsdev",
-      "modelKey": "cohere/command-r-plus-08-2024",
-      "catalogueProvider": "Cohere",
-      "input": 2.5,
-      "output": 10,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "cohere:command-r7b-12-2024": {
-      "source": "modelsdev",
-      "modelKey": "cohere/command-r7b-12-2024",
-      "catalogueProvider": "Cohere",
-      "input": 0.0375,
-      "output": 0.15,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "cohere:command-r7b-arabic-02-2025": {
-      "source": "modelsdev",
-      "modelKey": "cohere/command-r7b-arabic-02-2025",
-      "catalogueProvider": "Cohere",
-      "input": 0.0375,
-      "output": 0.15,
-      "cacheRead": null,
+      "modelKey": "zai/glm-4.7-flashx",
+      "catalogueProvider": "Z.AI",
+      "input": 0.07,
+      "output": 0.4,
+      "cacheRead": 0.01,
       "observedOn": "2026-10-28"
     },
     "cohere:north-mini-code-1-0": {
@@ -7162,153 +6866,162 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "cohere:tiny-aya-earth": {
+    "cohere:command-a-reasoning-08-2025": {
       "source": "modelsdev",
-      "modelKey": "cohere/tiny-aya-earth",
+      "modelKey": "cohere/command-a-reasoning-08-2025",
       "catalogueProvider": "Cohere",
-      "input": null,
-      "output": null,
+      "input": 2.5,
+      "output": 10,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "cohere:tiny-aya-fire": {
+    "cohere:command-a-vision-07-2025": {
       "source": "modelsdev",
-      "modelKey": "cohere/tiny-aya-fire",
+      "modelKey": "cohere/command-a-vision-07-2025",
       "catalogueProvider": "Cohere",
-      "input": null,
-      "output": null,
+      "input": 2.5,
+      "output": 10,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "cohere:tiny-aya-global": {
+    "cohere:command-a-03-2025": {
       "source": "modelsdev",
-      "modelKey": "cohere/tiny-aya-global",
+      "modelKey": "cohere/command-a-03-2025",
       "catalogueProvider": "Cohere",
-      "input": null,
-      "output": null,
+      "input": 2.5,
+      "output": 10,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "cohere:tiny-aya-water": {
+    "cohere:command-r7b-arabic-02-2025": {
       "source": "modelsdev",
-      "modelKey": "cohere/tiny-aya-water",
+      "modelKey": "cohere/command-r7b-arabic-02-2025",
       "catalogueProvider": "Cohere",
-      "input": null,
-      "output": null,
+      "input": 0.0375,
+      "output": 0.15,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "groq:allam-2-7b": {
+    "cohere:command-r-08-2024": {
       "source": "modelsdev",
-      "modelKey": "groq/allam-2-7b",
-      "catalogueProvider": "Groq",
-      "input": 0,
-      "output": 0,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "groq:llama-3.1-8b-instant": {
-      "source": "modelsdev",
-      "modelKey": "groq/llama-3.1-8b-instant",
-      "catalogueProvider": "Groq",
-      "input": 0.05,
-      "output": 0.08,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "groq:llama-3.3-70b-versatile": {
-      "source": "modelsdev",
-      "modelKey": "groq/llama-3.3-70b-versatile",
-      "catalogueProvider": "Groq",
-      "input": 0.59,
-      "output": 0.79,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "groq:qwen/qwen3.6-27b": {
-      "source": "modelsdev",
-      "modelKey": "groq/qwen/qwen3.6-27b",
-      "catalogueProvider": "Groq",
-      "input": 0.6,
-      "output": 3,
-      "cacheRead": 0.3,
-      "observedOn": "2026-10-28"
-    },
-    "minimax:MiniMax-M2": {
-      "source": "modelsdev",
-      "modelKey": "minimax/MiniMax-M2",
-      "catalogueProvider": "MiniMax (minimax.io)",
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "minimax:MiniMax-M2.1": {
-      "source": "modelsdev",
-      "modelKey": "minimax/MiniMax-M2.1",
-      "catalogueProvider": "MiniMax (minimax.io)",
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.03,
-      "observedOn": "2026-10-28"
-    },
-    "minimax:MiniMax-M2.5": {
-      "source": "modelsdev",
-      "modelKey": "minimax/MiniMax-M2.5",
-      "catalogueProvider": "MiniMax (minimax.io)",
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.03,
-      "observedOn": "2026-10-28"
-    },
-    "minimax:MiniMax-M2.5-highspeed": {
-      "source": "modelsdev",
-      "modelKey": "minimax/MiniMax-M2.5-highspeed",
-      "catalogueProvider": "MiniMax (minimax.io)",
-      "input": 0.6,
-      "output": 2.4,
-      "cacheRead": 0.03,
-      "observedOn": "2026-10-28"
-    },
-    "minimax:MiniMax-M2.7": {
-      "source": "modelsdev",
-      "modelKey": "minimax/MiniMax-M2.7",
-      "catalogueProvider": "MiniMax (minimax.io)",
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.06,
-      "observedOn": "2026-10-28"
-    },
-    "minimax:MiniMax-M2.7-highspeed": {
-      "source": "modelsdev",
-      "modelKey": "minimax/MiniMax-M2.7-highspeed",
-      "catalogueProvider": "MiniMax (minimax.io)",
-      "input": 0.6,
-      "output": 2.4,
-      "cacheRead": 0.06,
-      "observedOn": "2026-10-28"
-    },
-    "minimax:MiniMax-M3": {
-      "source": "modelsdev",
-      "modelKey": "minimax/MiniMax-M3",
-      "catalogueProvider": "MiniMax (minimax.io)",
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.06,
-      "observedOn": "2026-10-28"
-    },
-    "minimax:MiniMax-M3.1-Flash": {
-      "source": "modelsdev",
-      "modelKey": "minimax/MiniMax-M3.1-Flash",
-      "catalogueProvider": "MiniMax (minimax.io)",
+      "modelKey": "cohere/command-r-08-2024",
+      "catalogueProvider": "Cohere",
       "input": 0.15,
       "output": 0.6,
-      "cacheRead": 0.015,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:command-a-plus-05-2026": {
+      "source": "modelsdev",
+      "modelKey": "cohere/command-a-plus-05-2026",
+      "catalogueProvider": "Cohere",
+      "input": 2.5,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:c4ai-aya-expanse-32b": {
+      "source": "modelsdev",
+      "modelKey": "cohere/c4ai-aya-expanse-32b",
+      "catalogueProvider": "Cohere",
+      "input": 0.5,
+      "output": 1.5,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:command-r7b-12-2024": {
+      "source": "modelsdev",
+      "modelKey": "cohere/command-r7b-12-2024",
+      "catalogueProvider": "Cohere",
+      "input": 0.0375,
+      "output": 0.15,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:command-r-plus-08-2024": {
+      "source": "modelsdev",
+      "modelKey": "cohere/command-r-plus-08-2024",
+      "catalogueProvider": "Cohere",
+      "input": 2.5,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "cohere:command-a-translate-08-2025": {
+      "source": "modelsdev",
+      "modelKey": "cohere/command-a-translate-08-2025",
+      "catalogueProvider": "Cohere",
+      "input": 2.5,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "perplexity:sonar": {
+      "source": "modelsdev",
+      "modelKey": "perplexity/sonar",
+      "catalogueProvider": "Perplexity",
+      "input": 1,
+      "output": 1,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "perplexity:sonar-reasoning-pro": {
+      "source": "modelsdev",
+      "modelKey": "perplexity/sonar-reasoning-pro",
+      "catalogueProvider": "Perplexity",
+      "input": 2,
+      "output": 8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "perplexity:sonar-deep-research": {
+      "source": "modelsdev",
+      "modelKey": "perplexity/sonar-deep-research",
+      "catalogueProvider": "Perplexity",
+      "input": 2,
+      "output": 8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "perplexity:sonar-pro": {
+      "source": "modelsdev",
+      "modelKey": "perplexity/sonar-pro",
+      "catalogueProvider": "Perplexity",
+      "input": 3,
+      "output": 15,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:pixtral-12b": {
+      "source": "modelsdev",
+      "modelKey": "mistral/pixtral-12b",
+      "catalogueProvider": "Mistral",
+      "input": 0.15,
+      "output": 0.15,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-small-2506": {
+      "source": "modelsdev",
+      "modelKey": "mistral/mistral-small-2506",
+      "catalogueProvider": "Mistral",
+      "input": 0.1,
+      "output": 0.3,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
     "mistral:devstral-2512": {
       "source": "modelsdev",
       "modelKey": "mistral/devstral-2512",
+      "catalogueProvider": "Mistral",
+      "input": 0.4,
+      "output": 2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "mistral:mistral-medium-2508": {
+      "source": "modelsdev",
+      "modelKey": "mistral/mistral-medium-2508",
       "catalogueProvider": "Mistral",
       "input": 0.4,
       "output": 2,
@@ -7333,85 +7046,373 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "mistral:mistral-medium-2508": {
+    "minimax:MiniMax-M2.7": {
       "source": "modelsdev",
-      "modelKey": "mistral/mistral-medium-2508",
-      "catalogueProvider": "Mistral",
-      "input": 0.4,
-      "output": 2,
-      "cacheRead": null,
+      "modelKey": "minimax/MiniMax-M2.7",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.06,
       "observedOn": "2026-10-28"
     },
-    "mistral:mistral-small-2506": {
+    "minimax:MiniMax-M2.5": {
       "source": "modelsdev",
-      "modelKey": "mistral/mistral-small-2506",
-      "catalogueProvider": "Mistral",
-      "input": 0.1,
-      "output": 0.3,
-      "cacheRead": null,
+      "modelKey": "minimax/MiniMax-M2.5",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.03,
       "observedOn": "2026-10-28"
     },
-    "mistral:pixtral-12b": {
+    "minimax:MiniMax-M3.1-Flash": {
       "source": "modelsdev",
-      "modelKey": "mistral/pixtral-12b",
-      "catalogueProvider": "Mistral",
+      "modelKey": "minimax/MiniMax-M3.1-Flash",
+      "catalogueProvider": "MiniMax (minimax.io)",
       "input": 0.15,
-      "output": 0.15,
+      "output": 0.6,
+      "cacheRead": 0.015,
+      "observedOn": "2026-10-28"
+    },
+    "minimax:MiniMax-M2.1": {
+      "source": "modelsdev",
+      "modelKey": "minimax/MiniMax-M2.1",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.03,
+      "observedOn": "2026-10-28"
+    },
+    "minimax:MiniMax-M2.5-highspeed": {
+      "source": "modelsdev",
+      "modelKey": "minimax/MiniMax-M2.5-highspeed",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.6,
+      "output": 2.4,
+      "cacheRead": 0.03,
+      "observedOn": "2026-10-28"
+    },
+    "minimax:MiniMax-M2.7-highspeed": {
+      "source": "modelsdev",
+      "modelKey": "minimax/MiniMax-M2.7-highspeed",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.6,
+      "output": 2.4,
+      "cacheRead": 0.06,
+      "observedOn": "2026-10-28"
+    },
+    "minimax:MiniMax-M2": {
+      "source": "modelsdev",
+      "modelKey": "minimax/MiniMax-M2",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.3,
+      "output": 1.2,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "moonshot:kimi-k2.6": {
+    "minimax:MiniMax-M3": {
       "source": "modelsdev",
-      "modelKey": "moonshotai/kimi-k2.6",
-      "catalogueProvider": "Moonshot AI",
-      "input": 0.95,
-      "output": 4,
-      "cacheRead": 0.16,
+      "modelKey": "minimax/MiniMax-M3",
+      "catalogueProvider": "MiniMax (minimax.io)",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.06,
       "observedOn": "2026-10-28"
     },
-    "moonshot:kimi-k2.7-code": {
+    "qwen:qwen-omni-turbo": {
       "source": "modelsdev",
-      "modelKey": "moonshotai/kimi-k2.7-code",
-      "catalogueProvider": "Moonshot AI",
-      "input": 0.95,
-      "output": 4,
-      "cacheRead": 0.19,
+      "modelKey": "alibaba/qwen-omni-turbo",
+      "catalogueProvider": "Alibaba",
+      "input": 0.07,
+      "output": 0.27,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "moonshot:kimi-k2.7-code-highspeed": {
+    "qwen:kimi-k3": {
       "source": "modelsdev",
-      "modelKey": "moonshotai/kimi-k2.7-code-highspeed",
-      "catalogueProvider": "Moonshot AI",
-      "input": 1.9,
-      "output": 8,
-      "cacheRead": 0.38,
-      "observedOn": "2026-10-28"
-    },
-    "moonshot:kimi-k3": {
-      "source": "modelsdev",
-      "modelKey": "moonshotai/kimi-k3",
-      "catalogueProvider": "Moonshot AI",
+      "modelKey": "alibaba/kimi-k3",
+      "catalogueProvider": "Alibaba",
       "input": 3,
       "output": 15,
       "cacheRead": 0.3,
       "observedOn": "2026-10-28"
     },
-    "moonshot:kimi-k3.1-pro": {
+    "qwen:qwen3.5-122b-a10b": {
       "source": "modelsdev",
-      "modelKey": "moonshotai/kimi-k3.1-pro",
-      "catalogueProvider": "Moonshot AI",
-      "input": 2,
-      "output": 10,
-      "cacheRead": 0.2,
+      "modelKey": "alibaba/qwen3.5-122b-a10b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.4,
+      "output": 3.2,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "moonshot:kimi-k3.1-pro-highspeed": {
+    "qwen:qwen3-vl-30b-a3b": {
       "source": "modelsdev",
-      "modelKey": "moonshotai/kimi-k3.1-pro-highspeed",
-      "catalogueProvider": "Moonshot AI",
-      "input": 4,
-      "output": 20,
-      "cacheRead": 0.2,
+      "modelKey": "alibaba/qwen3-vl-30b-a3b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.2,
+      "output": 0.8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-vl-max": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-vl-max",
+      "catalogueProvider": "Alibaba",
+      "input": 0.8,
+      "output": 3.2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-14b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-14b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.35,
+      "output": 1.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-livetranslate-flash-realtime": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-livetranslate-flash-realtime",
+      "catalogueProvider": "Alibaba",
+      "input": 10,
+      "output": 10,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-8b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-8b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.18,
+      "output": 0.7,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.6-flash": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.6-flash",
+      "catalogueProvider": "Alibaba",
+      "input": 0.25,
+      "output": 1.5,
+      "cacheRead": 0.025,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-vl-ocr": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-vl-ocr",
+      "catalogueProvider": "Alibaba",
+      "input": 0.07,
+      "output": 0.16,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-omni-flash": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-omni-flash",
+      "catalogueProvider": "Alibaba",
+      "input": 0.43,
+      "output": 1.66,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.5-397b-a17b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.5-397b-a17b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.6,
+      "output": 3.6,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.6-35b-a3b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.6-35b-a3b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.375,
+      "output": 2.25,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.6-max-preview": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.6-max-preview",
+      "catalogueProvider": "Alibaba",
+      "input": 1.3,
+      "output": 7.8,
+      "cacheRead": 0.13,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-vl-plus": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-vl-plus",
+      "catalogueProvider": "Alibaba",
+      "input": 0.21,
+      "output": 0.63,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.7-flash": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.7-flash",
+      "catalogueProvider": "Alibaba",
+      "input": 0.03,
+      "output": 0.13,
+      "cacheRead": 0.006,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qvq-max": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qvq-max",
+      "catalogueProvider": "Alibaba",
+      "input": 1.2,
+      "output": 4.8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen2-5-omni-7b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen2-5-omni-7b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.1,
+      "output": 0.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-coder-30b-a3b-instruct": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-coder-30b-a3b-instruct",
+      "catalogueProvider": "Alibaba",
+      "input": 0.45,
+      "output": 2.25,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.5-35b-a3b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.5-35b-a3b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.25,
+      "output": 2,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.5-flash": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.5-flash",
+      "catalogueProvider": "Alibaba",
+      "input": 0.1,
+      "output": 0.4,
+      "cacheRead": 0.01,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-omni-turbo-realtime": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-omni-turbo-realtime",
+      "catalogueProvider": "Alibaba",
+      "input": 0.27,
+      "output": 1.07,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-mt-turbo": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-mt-turbo",
+      "catalogueProvider": "Alibaba",
+      "input": 0.16,
+      "output": 0.49,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-vl-235b-a22b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-vl-235b-a22b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.7,
+      "output": 2.8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-235b-a22b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-235b-a22b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.7,
+      "output": 2.8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.6-plus": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.6-plus",
+      "catalogueProvider": "Alibaba",
+      "input": 0.5,
+      "output": 3,
+      "cacheRead": 0.05,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-plus-character-ja": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-plus-character-ja",
+      "catalogueProvider": "Alibaba",
+      "input": 0.5,
+      "output": 1.4,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen-mt-plus": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen-mt-plus",
+      "catalogueProvider": "Alibaba",
+      "input": 2.46,
+      "output": 7.37,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-coder-480b-a35b-instruct": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-coder-480b-a35b-instruct",
+      "catalogueProvider": "Alibaba",
+      "input": 1.5,
+      "output": 7.5,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-32b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-32b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.7,
+      "output": 2.8,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.6-27b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.6-27b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.6,
+      "output": 3.6,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3-omni-flash-realtime": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3-omni-flash-realtime",
+      "catalogueProvider": "Alibaba",
+      "input": 0.52,
+      "output": 1.99,
+      "cacheRead": null,
+      "observedOn": "2026-10-28"
+    },
+    "qwen:qwen3.5-27b": {
+      "source": "modelsdev",
+      "modelKey": "alibaba/qwen3.5-27b",
+      "catalogueProvider": "Alibaba",
+      "input": 0.3,
+      "output": 2.4,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
     "openai:gpt-5.3-codex-spark": {
@@ -7423,94 +7424,40 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.175,
       "observedOn": "2026-10-28"
     },
-    "perplexity:sonar": {
+    "groq:llama-3.1-8b-instant": {
       "source": "modelsdev",
-      "modelKey": "perplexity/sonar",
-      "catalogueProvider": "Perplexity",
-      "input": 1,
-      "output": 1,
+      "modelKey": "groq/llama-3.1-8b-instant",
+      "catalogueProvider": "Groq",
+      "input": 0.05,
+      "output": 0.08,
       "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "perplexity:sonar-deep-research": {
+    "groq:allam-2-7b": {
       "source": "modelsdev",
-      "modelKey": "perplexity/sonar-deep-research",
-      "catalogueProvider": "Perplexity",
-      "input": 2,
-      "output": 8,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "perplexity:sonar-pro": {
-      "source": "modelsdev",
-      "modelKey": "perplexity/sonar-pro",
-      "catalogueProvider": "Perplexity",
-      "input": 3,
-      "output": 15,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "perplexity:sonar-reasoning-pro": {
-      "source": "modelsdev",
-      "modelKey": "perplexity/sonar-reasoning-pro",
-      "catalogueProvider": "Perplexity",
-      "input": 2,
-      "output": 8,
-      "cacheRead": null,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-4.6v": {
-      "source": "modelsdev",
-      "modelKey": "zai/glm-4.6v",
-      "catalogueProvider": "Z.AI",
-      "input": 0.3,
-      "output": 0.9,
-      "cacheRead": 0.05,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-4.6v-flash": {
-      "source": "modelsdev",
-      "modelKey": "zai/glm-4.6v-flash",
-      "catalogueProvider": "Z.AI",
+      "modelKey": "groq/allam-2-7b",
+      "catalogueProvider": "Groq",
       "input": 0,
       "output": 0,
-      "cacheRead": 0,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "z_ai:glm-4.7-flashx": {
+    "groq:llama-3.3-70b-versatile": {
       "source": "modelsdev",
-      "modelKey": "zai/glm-4.7-flashx",
-      "catalogueProvider": "Z.AI",
-      "input": 0.07,
-      "output": 0.4,
-      "cacheRead": 0.01,
+      "modelKey": "groq/llama-3.3-70b-versatile",
+      "catalogueProvider": "Groq",
+      "input": 0.59,
+      "output": 0.79,
+      "cacheRead": null,
       "observedOn": "2026-10-28"
     },
-    "z_ai:glm-5-turbo": {
+    "groq:qwen/qwen3.6-27b": {
       "source": "modelsdev",
-      "modelKey": "zai/glm-5-turbo",
-      "catalogueProvider": "Z.AI",
-      "input": 1.2,
-      "output": 4,
-      "cacheRead": 0.24,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-5.3-flashx": {
-      "source": "modelsdev",
-      "modelKey": "zai/glm-5.3-flashx",
-      "catalogueProvider": "Z.AI",
-      "input": 0.37,
-      "output": 1.25,
-      "cacheRead": 0.075,
-      "observedOn": "2026-10-28"
-    },
-    "z_ai:glm-5v-turbo": {
-      "source": "modelsdev",
-      "modelKey": "zai/glm-5v-turbo",
-      "catalogueProvider": "Z.AI",
-      "input": 1.2,
-      "output": 4,
-      "cacheRead": 0.24,
+      "modelKey": "groq/qwen/qwen3.6-27b",
+      "catalogueProvider": "Groq",
+      "input": 0.6,
+      "output": 3,
+      "cacheRead": 0.3,
       "observedOn": "2026-10-28"
     }
   }
