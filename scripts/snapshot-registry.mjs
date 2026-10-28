@@ -126,6 +126,18 @@ function readModel(entry, today) {
   };
 }
 
+
+/** The payload as committed: without the run timestamp, with sorted model keys. */
+function committed(payload) {
+  const { generatedAt: _generatedAt, ...rest } = payload;
+  return {
+    ...rest,
+    latest: Object.fromEntries(
+      Object.entries(rest.latest ?? {}).sort(([a], [b]) => a.localeCompare(b))
+    )
+  };
+}
+
 function writeLedger(payload) {
   const header = [
     '/**',
@@ -145,7 +157,10 @@ function writeLedger(payload) {
     ' */',
     "import type { RegistrySnapshot } from '../types/registry';",
     '',
-    MARKER + JSON.stringify(payload, null, 2) + ';',
+    // `generatedAt` is left out of the committed file: it changes on every run, which would
+    // make every run a commit even when no price moved. The mirror below keeps it, and the
+    // file's own git history says when it was written.
+    MARKER + JSON.stringify(committed(payload), null, 2) + ';',
     ''
   ].join('\n');
   return writeFile(LEDGER, header, 'utf8');

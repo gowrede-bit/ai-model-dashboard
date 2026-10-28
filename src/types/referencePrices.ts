@@ -57,8 +57,12 @@ export interface ReferencePriceSourceState {
 export interface ReferencePriceSnapshot {
   /** What this file is, in the file itself. */
   scope: string;
-  /** When the snapshot was written. */
-  generatedAt: string;
+  /**
+   * When the snapshot was written. **Not written into the committed file**: a timestamp that
+   * changes on every run makes every run a commit, even when no price moved. It lives in the
+   * local JSON mirror instead; the file's git commit date says when it was written.
+   */
+  generatedAt?: string;
   /** Per catalogue: the day its readings were taken and where they were read from. */
   sources: Record<ReferencePriceSourceId, ReferencePriceSourceState>;
   /** One current reading per key. */

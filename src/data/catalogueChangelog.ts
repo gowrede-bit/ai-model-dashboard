@@ -14,7 +14,7 @@ import type { CatalogueLedger } from '../types/catalogue';
 
 export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   "scope": "hand-curated catalogue (src/data/modelsData.ts) — registry-sourced models are not tracked",
-  "generatedAt": "2026-10-26T13:17:09.494Z",
+  "generatedAt": "2026-10-27T13:23:20.168Z",
   "sourceFileMtime": "2026-10-21T08:35:29.302Z",
   "counts": {
     "entries": 74,
@@ -29,150 +29,165 @@ export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   },
   "entries": [
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "spec-changed",
       "modelId": "codestral-2501",
       "name": "Mistral: Codestral 25.01 (Latest)",
       "providerId": "mistral",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "contextWindow",
         "freeTierType"
-      ]
+      ],
+      "commit": "66626c3"
     },
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "added",
       "modelId": "deepseek-flash",
       "name": "DeepSeek: DeepSeek Flash",
       "providerId": "deepseek",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "66626c3"
     },
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "added",
       "modelId": "deepseek-v4-pro",
       "name": "DeepSeek: DeepSeek V4 Pro",
       "providerId": "deepseek",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "66626c3"
     },
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "added",
       "modelId": "gemini-3.8-flash",
       "name": "Google Gemini 3.8 Flash",
       "providerId": "google",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "66626c3"
     },
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "added",
       "modelId": "gpt-6-luna",
       "name": "OpenAI: GPT-6 Luna",
       "providerId": "openai",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "66626c3"
     },
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "spec-changed",
       "modelId": "grok-2",
       "name": "xAI: Grok-2 (State of the Art)",
       "providerId": "xai",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "freeTierType"
-      ]
+      ],
+      "commit": "66626c3"
     },
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "added",
       "modelId": "grok-4.7",
       "name": "xAI: Grok 4.7",
       "providerId": "xai",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "66626c3"
     },
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "added",
       "modelId": "groq-gpt-oss-120b",
       "name": "Groq: GPT-OSS 120B",
       "providerId": "groq",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "66626c3"
     },
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "spec-changed",
       "modelId": "minimax-m3",
       "name": "MiniMax M3 (Abab 6.5s Series)",
       "providerId": "minimax",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "contextWindow",
         "freeTierType"
-      ]
+      ],
+      "commit": "66626c3"
     },
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "spec-changed",
       "modelId": "minimax-text-01",
       "name": "MiniMax Text-01 (1M Context)",
       "providerId": "minimax",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "freeTierType"
-      ]
+      ],
+      "commit": "66626c3"
     },
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "spec-changed",
       "modelId": "ollama-deepseek-r1-8b",
       "name": "Ollama: DeepSeek-R1 Distill 8B (Local)",
       "providerId": "ollama",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "contextWindow"
-      ]
+      ],
+      "commit": "66626c3"
     },
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "spec-changed",
       "modelId": "qwen-2.5-coder-32b",
       "name": "Alibaba: Qwen 2.5 Coder 32B Instruct",
       "providerId": "qwen",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "freeTierType"
-      ]
+      ],
+      "commit": "66626c3"
     },
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "spec-changed",
       "modelId": "qwq-32b-preview",
       "name": "Alibaba: QwQ 32B Preview (Reasoning)",
       "providerId": "qwen",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "freeTierType"
-      ]
+      ],
+      "commit": "66626c3"
     },
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "spec-changed",
       "modelId": "together-llama-3.3-70b",
       "name": "Together: Meta Llama 3.3 70B Turbo",
       "providerId": "together",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "contextWindow"
-      ]
+      ],
+      "commit": "66626c3"
     },
     {
-      "at": "2026-10-21T08:35:29.302Z",
+      "at": "2026-10-26T18:55:41+05:30",
       "kind": "added",
       "modelId": "together-muse-glimmer-30b",
       "name": "Together: Meta Muse Glimmer 30B",
       "providerId": "together",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "66626c3"
     },
     {
       "at": "2026-10-17T17:21:00+05:30",

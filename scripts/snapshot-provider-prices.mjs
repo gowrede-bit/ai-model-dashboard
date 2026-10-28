@@ -75,6 +75,29 @@ async function readLedger() {
   }
 }
 
+
+/**
+ * The payload as it is committed: keys sorted, and each source's `readAt` cut to the day.
+ *
+ * Two things made every run a commit even when no price moved. The providers' /models
+ * endpoints return their catalogue in a different order on each call, so an unsorted object
+ * rewrote the whole file; and `readAt` carried a full timestamp that changed on every read.
+ * The order of a JSON object is not information, and the day is the precision the app shows —
+ * so the committed file is stable within a day. The mirror keeps the exact order and time.
+ */
+function stable(payload) {
+  const sources = Object.fromEntries(
+    Object.entries(payload.sources ?? {}).map(([id, state]) => [
+      id,
+      { ...state, readAt: String(state.readAt ?? '').slice(0, 10) }
+    ])
+  );
+  const prices = Object.fromEntries(
+    Object.entries(payload.prices ?? {}).sort(([a], [b]) => a.localeCompare(b))
+  );
+  return { ...payload, sources, prices };
+}
+
 function writeLedger(payload) {
   const header = [
     '/**',
@@ -95,7 +118,7 @@ function writeLedger(payload) {
     ' */',
     "import type { ProviderPriceSnapshot } from '../types/providerPrices';",
     '',
-    MARKER + JSON.stringify(payload, null, 2) + ';',
+    MARKER + JSON.stringify(stable(payload), null, 2) + ';',
     ''
   ].join('\n');
   return writeFile(LEDGER, header, 'utf8');
@@ -167,7 +190,7 @@ async function main() {
       + 'run and cannot be backfilled. This is each provider\'s own listing price: for a model '
       + 'served directly by its publisher it is the publisher\'s rate, and for the HF router it '
       + 'is the named underlying provider\'s rate as HF publishes it.',
-    generatedAt: now,
+    
     firstRunAt: prior.firstRunAt ?? now,
     sources,
     prices,

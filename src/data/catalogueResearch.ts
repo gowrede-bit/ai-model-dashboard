@@ -42,6 +42,25 @@ import type { ResearchDossier } from '../types/research';
  * catalogue hangs them on (Grok-2) is no longer in the table. Also on 2026-10-26: `catalogueSize`
  * corrected 29 → 50, because the catalogue grew and a stale denominator flattered the coverage
  * figure (4 of 29 = 14% reported; 4 of 50 = 8% actual). Coverage went DOWN, which is the point.
+ *
+ * Added 2026-10-27: two Anthropic provider entries, read from Anthropic's own rate-limit and
+ * pricing pages. A fifth failure shape — not a dimension quoted as the whole (Groq/Cohere/
+ * OpenRouter), not a dimension the vendor omits (DeepSeek/Perplexity/Google), not the wrong unit
+ * (xAI), but the right dimensions from a tier scheme the vendor has RETIRED, published without
+ * naming a tier. The same file, citing the same URL, is exact on two current Haiku rows and a
+ * tenth of the vendor figure on the retired Haiku 3.5 row. The second entry is the dossier's first
+ * provider free-tier claim that the vendor page SUPPORTS — the summary is verbatim correct and only
+ * the coarse `freeTierStatus: 'none'` beside it is wrong — recorded because a dossier that only
+ * ever reports contradictions is not being read carefully. Model coverage still has NOT moved: a
+ * provider finding is not a model finding.
+ *
+ * Also 2026-10-27: the MiniMax provider entry, read from platform.minimax.io/docs/guides/
+ * rate-limits — a sixth shape, and the first that is a magnitude error rather than a shape error.
+ * Same two dimensions, same unit, same model, wrong on both by 10x (RPM) and 167x (TPM), with an
+ * invented third dimension (requests per day) the vendor does not publish. It is also the only
+ * curated row whose rate limits had NO cited source: the provider block omits `rateLimitsUrl`
+ * because platform.minimaxi.com serves an empty SPA shell — true, but platform.minimax.io is the
+ * same vendor and serves the full table. A dead host is not a dead document.
  */
 export const RESEARCH_DOSSIER: ResearchDossier = {
   scope:
@@ -65,7 +84,42 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
     + 'to is no longer listed upstream. '
     + 'Model coverage has NOT moved — a provider finding is not a model finding. `catalogueSize` was '
     + 'corrected 29 → 50 on 2026-10-26 (the catalogue grew); coverage is 4 of 50 = 8%, not the 14% '
-    + 'the old denominator produced. ',
+    + 'the old denominator produced. '
+    + 'Added 2026-10-28: FOUR Together AI entries — and the first time this dossier has moved MODEL '
+    + 'coverage since it was created, from 4 of 50 to 6 of 50 (12%). Together was picked because it '
+    + 'is one of the 41 catalogue models that publish rpm/tpm figures and had never been read. Two '
+    + 'model findings and one provider finding are `contradicted`, and the failure shape is new in '
+    + 'kind: the catalogue contradicts ITSELF. providersData.ts correctly records Together as '
+    + 'freeTierStatus \'none\' with a verbatim quote, while both of its model cards advertise a "$5 '
+    + 'Free Credit" and set pricing.freeTier true. Together\'s own credits page settles it — "does '
+    + 'not currently offer free trials … minimum $15 credit purchase" — and shows where the error '
+    + 'came from: $5 is the minimum SECOND purchase, so the card turns the price of paying into a '
+    + 'gift. The fourth entry records the provider-level summary as `confirmed`, deliberately, so '
+    + 'that "checked and right" stays distinguishable from "never checked". Rate limits repeat the '
+    + 'DeepSeek/Perplexity shape with an extra twist: Together defers to a page for "model-specific '
+    + 'rate limits" and that page publishes no RPM/TPM/RPD figure at all, so the cards\' 60 / '
+    + '150,000 has no vendor counterpart to be right or wrong about and must be dropped rather than '
+    + 'corrected. '
+    + 'NOT covered, and not claimed: NVIDIA NIM\'s credits were attempted first and abandoned — '
+    + 'build.nvidia.com and docs.api.nvidia.com both serve client-rendered shells with no vendor '
+    + 'text to quote, and a finding may not rest on a secondary source. Still unresearched: rate '
+    + 'limits and free-tier terms for the remaining ~39 providers, and the ~75 models with no '
+    + 'published price anywhere. '
+    + 'Added 2026-10-27: two Anthropic provider entries, read from Anthropic\'s own rate-limit and '
+    + 'pricing pages — a fifth failure shape, where the dimensions and the unit are both right but '
+    + 'the figures come from a tier scheme the vendor retired (numbered Tiers → Start/Build/Scale/'
+    + 'Custom) and no row names a tier, so 100 RPM for Haiku 3.5 sits beside the vendor\'s 1,000. '
+    + 'The free-tier entry is the first provider claim here that the vendor page SUPPORTS: the '
+    + 'summary quotes the pricing FAQ correctly and only the `freeTierStatus: \'none\'` flag beside '
+    + 'it is wrong. Coverage is unchanged — these are provider findings, not model findings. '
+    + 'Also 2026-10-27: the MiniMax provider entry, read from platform.minimax.io/docs/guides/'
+    + 'rate-limits — a sixth shape, a magnitude error rather than a shape error: same dimensions, '
+    + 'same unit, same model, but rpm 20 against the vendor\'s 200 and tpm 60,000 against '
+    + '10,000,000, plus an rpd figure for a dimension MiniMax does not publish. It is the only '
+    + 'curated row whose rate limits had no cited source at all, because the provider block omits '
+    + '`rateLimitsUrl` on the ground that platform.minimaxi.com renders no document body — true of '
+    + 'that host, false of the vendor. The MiniMax free tier is NOT asserted either way: the '
+    + 'vendor\'s pages imply one exists but publish no amount for text models. ',
   generatedAt: '2026-10-08T14:30:00.000Z',
   catalogueSize: 50,
   findings: [
@@ -533,6 +587,350 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
         + 'verbatim correct; the page adds only that the spend is cumulative since 2026-01-01 and that '
         + 'tiers never downgrade. Provider-level rate-limit findings have no maintainer action — the '
         + 'whitelist edits model blocks in modelsData.ts only — so this is recorded for review.'
+    },
+
+    // ── Anthropic — a fifth shape: right dimensions, right unit, retired TIER scheme ──────────
+    // Read 2026-10-27 from docs.claude.com/en/api/rate-limits, the URL the catalogue's own provider
+    // entry already cites as `rateLimitsUrl`. Unlike xAI this is not a unit mismatch, and unlike
+    // DeepSeek/Perplexity/Google the vendor does publish the exact dimensions the catalogue uses.
+    // The figures are simply from the tier scheme Anthropic retired — and no row names a tier.
+    {
+      subject: 'provider',
+      id: 'anthropic',
+      field: 'rateLimits',
+      catalogueValue:
+        'Per-model rateLimits on the two Claude 3.5 rows, with no tier named on either: '
+        + 'claude-3-5-sonnet rpm 50 / tpm 160,000; claude-3-5-haiku rpm 100 / tpm 200,000.',
+      researchedValue:
+        'Anthropic publishes one table per spend tier — Start / Build / Scale / Custom, plus an '
+        + 'Evaluation tier for new organizations — and measures the Messages API in RPM, ITPM and '
+        + 'OTPM. On the Start tier every current Claude row is 1,000 RPM, and the only 3.5-era row '
+        + 'left is "Claude Haiku 3.5 (retired, except on Claude Models on Google Cloud (Google '
+        + 'managed))" at 1,000 RPM / 100,000 ITPM / 20,000 OTPM. Claude 3.5 Sonnet appears in no '
+        + 'table at all — the oldest Sonnet row is "Claude Sonnet 4.x", which is itself a combined '
+        + 'bucket for Sonnet 4.6 and the deprecated 4.5. So the catalogue\'s 100 RPM for Haiku 3.5 '
+        + 'is a tenth of the vendor\'s only published figure, and its 200,000 TPM matches neither '
+        + 'the 100,000 ITPM nor the 20,000 OTPM printed beside it. The 50 RPM / 160,000 TPM pair for '
+        + 'Sonnet 3.5 has no row to compare against, so it is unfalsifiable rather than wrong. '
+        + 'Anthropic also states that limits are set at the ORGANIZATION level with optional tighter '
+        + 'per-workspace limits, so an unqualified per-model rpm/tpm is incomplete whatever the '
+        + 'numbers are.',
+      verdict: 'contradicted',
+      sources: [
+        {
+          url: 'https://docs.claude.com/en/api/rate-limits',
+          authority: 'vendor',
+          title: 'Anthropic — Rate limits',
+          readAt: '2026-10-27',
+          quote: 'The rate limits for the Messages API are measured in requests per minute (RPM), '
+               + 'input tokens per minute (ITPM), and output tokens per minute (OTPM) for each model '
+               + 'class. … Start tier: Claude Haiku 5.5 — 1,000 / 2,000,000 / 400,000; Claude Haiku '
+               + '4.5 — 1,000 / 2,000,000 / 400,000; Claude Haiku 3.5 (retired, except on Claude '
+               + 'Models on Google Cloud (Google managed)) — 1,000 / 100,000 / 20,000. … New '
+               + 'organizations and organizations with limited usage history may start in the '
+               + 'Evaluation tier, with limits below the standard limits shown on this page while '
+               + 'account history is established. … Limits are set at the organization level.'
+        }
+      ],
+      note:
+        'A fifth failure shape, and the first one that is purely STALE rather than mis-shaped. '
+        + 'Groq, Cohere and OpenRouter quoted one dimension of a multi-dimensional limit as the '
+        + 'whole; DeepSeek, Perplexity and Google quoted a dimension the vendor never publishes; '
+        + 'xAI used the right dimensions in the wrong unit. Anthropic uses the same three dimensions '
+        + 'the catalogue does and publishes every one of them — but it renamed its tiers from '
+        + 'numbered Tiers to Start/Build/Scale/Custom, and the new Start tier is far more generous '
+        + 'than the old Tier 1. The two 3.5 rows were never revisited: 50 and 100 RPM read as '
+        + 'Tier-1-era allowances, and neither row states a tier, so a reader cannot tell which '
+        + 'scheme a figure came from. The sharpest part is that this is NOT a broken source — the '
+        + 'catalogue already cites this exact URL as `rateLimitsUrl`, and its two current rows '
+        + '(claude-haiku-4-5 and claude-haiku-5-5) carry rpm 1,000 / tpm 2,000,000 with the note '
+        + '"Anthropic publishes output separately (400,000 OTPM)", which matches the vendor table '
+        + 'exactly. So the same file, citing the same page, is right about two rows and a tenth of '
+        + 'the vendor figure on a third. Also NOT contradicted and worth saying: the OTPM half is '
+        + 'handled correctly wherever it is handled at all, and the 200,000 TPM on Haiku 3.5 is not '
+        + 'a mislabelled ITPM either — the vendor says 100,000 — so it is a figure with no '
+        + 'counterpart, not a misread one. Provider-level rate-limit findings have no maintainer '
+        + 'action — the whitelist edits model blocks in modelsData.ts only, and "correct rpm/tpm" '
+        + 'is not in it — so this is recorded for review rather than auto-applied. A human edit '
+        + 'would also have to decide whether to keep rows for models Anthropic has retired.'
+    },
+
+    // ── Anthropic free tier — the one provider free-tier claim that SURVIVES the vendor page ──
+    // Read 2026-10-27. Recorded because every other provider free-tier finding in this dossier is
+    // a contradiction, and a dossier that only ever says "wrong" is not being read carefully.
+    // The summary is verbatim correct; the STATUS FLAG beside it is not.
+    {
+      subject: 'provider',
+      id: 'anthropic',
+      field: 'freeTierStatus',
+      catalogueValue:
+        'freeTierStatus: \'none\', beside a freeTierSummary that says new users receive a small '
+        + 'amount of free credits and that no dollar amount is published.',
+      researchedValue:
+        'Anthropic\'s pricing FAQ answers "Are there free tiers or trials?" with "New users receive '
+        + 'a small amount of free credits to test the API. Contact sales for information about '
+        + 'extended trials for enterprise evaluation." So credits demonstrably exist, which makes '
+        + '\'none\' false. No dollar amount appears on the pricing page, so the summary\'s second '
+        + 'half holds too — but the amount being unpublished is not the same as the tier being '
+        + 'absent, and \'none\' states the stronger, wrong thing. The rate-limit page adds that new '
+        + 'organizations may instead start in an "Evaluation" tier whose limits are lower than the '
+        + 'standard table while account history is established — a restricted start, not a free one.',
+      verdict: 'contradicted',
+      sources: [
+        {
+          url: 'https://docs.claude.com/en/docs/about-claude/pricing',
+          authority: 'vendor',
+          title: 'Anthropic — Pricing (FAQ: "Are there free tiers or trials?")',
+          readAt: '2026-10-27',
+          quote: 'Are there free tiers or trials? New users receive a small amount of free credits '
+               + 'to test the API. Contact sales for information about extended trials for '
+               + 'enterprise evaluation.'
+        },
+        {
+          url: 'https://docs.claude.com/en/api/rate-limits',
+          authority: 'vendor',
+          title: 'Anthropic — Rate limits (Evaluation tier)',
+          readAt: '2026-10-27',
+          quote: 'New organizations and organizations with limited usage history may start in the '
+               + 'Evaluation tier, with limits below the standard limits shown on this page while '
+               + 'account history is established.'
+        }
+      ],
+      note:
+        'A self-contradiction inside one provider block, and the mirror image of the Google '
+        + 'finding. Google published three specific figures under "100% Free Forever" while its own '
+        + 'cited page said the figures were not published; Anthropic publishes an accurate sentence '
+        + 'about free credits and then flags the tier \'none\' two fields later. The summary is the '
+        + 'more carefully written half — it quotes the vendor and correctly declines to invent a '
+        + 'dollar amount, which is exactly the discipline this dossier exists to enforce — so what '
+        + 'is wrong is the coarse flag a reader is more likely to filter on. \'none\' is not merely '
+        + 'understated: it is the one value of the three that asserts absence, and absence is the '
+        + 'thing the vendor denies. The honest value is probably \'unknown\' rather than '
+        + '\'published\', because \'published\' implies published limits and Anthropic publishes a '
+        + 'credit amount nowhere; that is a judgement call for a human, not something to guess, '
+        + 'which is why this is recorded rather than changed. No maintainer action exists for a '
+        + 'provider-level free-tier field.'
+    },
+
+    // ── MiniMax — a sixth shape: right dimensions, values off by an order of magnitude, and a
+    // third dimension the vendor does not publish at all. Also: the provider block has NO
+    // `rateLimitsUrl`, on the stated ground that the document "did not render a document body" —
+    // which is true of platform.minimaxi.com, but a sibling docs host publishes the table openly.
+    // Read 2026-10-27 from platform.minimax.io/docs/guides/rate-limits.
+    {
+      subject: 'provider',
+      id: 'minimax',
+      field: 'rateLimits',
+      catalogueValue:
+        'Per-model rateLimits with no cited source on the provider block (it carries no '
+        + 'rateLimitsUrl): minimax-m3 rpm 20 / rpd 2,000 / tpm 60,000; minimax-text-01 rpm 10 / '
+        + 'rpd 1,000 / tpm 100,000.',
+      researchedValue:
+        'MiniMax publishes one LLM row. The model cell reads "MiniMax-M3.1-Flash" and '
+        + '"MiniMax-M3" on two lines — both models share the same allowance — against RPM 200 and '
+        + 'TPM 10,000,000. The table has exactly three columns, Model / RPM / TPM, and therefore '
+        + 'publishes NO requests-per-day dimension at all. So the catalogue\'s rpm 20 is a tenth of '
+        + 'the vendor figure, its tpm 60,000 is 167x below the vendor\'s 10,000,000, and its rpd '
+        + '2,000 has no vendor counterpart to be right or wrong about. minimax-text-01 does not '
+        + 'appear in the table — the only LLM rows are M3.1-Flash and M3 — so that row\'s figures '
+        + 'are unfalsifiable rather than wrong. MiniMax defines only two dimensions and says so: '
+        + '"The rate limits for MiniMax\'s API are divided into two types: RPM and TPM", with TPM '
+        + 'counting input + output together.',
+      verdict: 'contradicted',
+      sources: [
+        {
+          url: 'https://platform.minimax.io/docs/guides/rate-limits',
+          authority: 'vendor',
+          title: 'MiniMax — Rate Limits (API docs)',
+          readAt: '2026-10-27',
+          quote: 'Rate limits — The rate limits applied to your account depend on the model and '
+               + 'interface you use. … LLM: Model / RPM / TPM — MiniMax-M3.1-Flash, MiniMax-M3 — '
+               + '200 — 10,000,000. … The rate limits for MiniMax\'s API are divided into two '
+               + 'types: RPM and TPM. RPM (Requests Per Minute): The maximum number of requests '
+               + 'that can be sent per minute. TPM (Tokens Per Minute): The maximum number of '
+               + 'tokens (input + output) that can be processed per minute.'
+        }
+      ],
+      note:
+        'A sixth failure shape, and the first that is a magnitude error rather than a shape error. '
+        + 'The catalogue uses the same two dimensions MiniMax publishes, in the same unit, on the '
+        + 'same model — and is wrong on both by 10x and 167x respectively — then adds a third '
+        + 'dimension (rpd) the vendor does not have, which is the DeepSeek/Perplexity/Google shape '
+        + 'nested inside it. The TPM gap is the one that matters in practice: 60,000 versus '
+        + '10,000,000 is the difference between a reader believing a single 32K-context request is '
+        + 'near the minute ceiling and knowing that roughly 300 of them fit. This is also the only '
+        + 'curated model row whose rate limits have NO cited source at all — the provider block '
+        + 'deliberately omits `rateLimitsUrl`, with the comment "platform.minimaxi.com/document/'
+        + 'rate-limit did not render a document body". That observation is correct — the URL '
+        + 'returns a 6,475-byte SPA shell with no body — but the conclusion was too broad: '
+        + 'platform.minimax.io is the same vendor\'s documentation host and serves the full table. '
+        + 'A dead host is not a dead document. Worth a human edit to add `rateLimitsUrl: '
+        + 'https://platform.minimax.io/docs/guides/rate-limits` and correct the two rows. NOT '
+        + 'asserted either way: the free tier. The catalogue says freeTierStatus \'none\' and '
+        + '"no published free signup credit or daily promotional tokens". The rate-limit page says '
+        + 'Speech to Text "is available to paid accounts only and is not accessible on the free '
+        + 'tier", and the pricing page prices video "beyond free quota" — both imply a free tier of '
+        + 'some kind exists — but neither publishes an amount for text models, so the catalogue\'s '
+        + 'claim about non-publication is not refuted and no figure can be substituted. Recorded as '
+        + 'a lead, not a finding. No maintainer action exists for a provider-level field.'
+    },
+
+    // ── Together AI: a free trial that the vendor says does not exist ─────────────────────────
+    // The catalogue contradicts ITSELF here, and the vendor settles which side is right. The
+    // provider block already says "No free trial … minimum $15 credit purchase"; both of its
+    // model cards say the opposite. Read from Together's own credits page, 2026-10-28.
+    {
+      subject: 'model',
+      id: 'together-muse-glimmer-30b',
+      field: 'freeTierType',
+      catalogueValue: 'Free Trial Credits',
+      researchedValue:
+        'There is no free credit of any kind. Together states plainly that it offers no free '
+        + 'trial and that platform access requires a minimum $15 purchase. The $5 figure the card '
+        + 'quotes is the minimum for a SECOND and later top-up, not a signup grant — it is the '
+        + 'floor on paying, not free money.',
+      verdict: 'contradicted',
+      sources: [
+        {
+          url: 'https://docs.together.ai/docs/billing-credits',
+          authority: 'vendor',
+          title: 'Together AI — Credits (billing docs)',
+          readAt: '2026-10-28',
+          quote: 'Together AI does not currently offer free trials. Access to the Together platform '
+               + 'requires a minimum $15 credit purchase. … Together AI is fully prepaid. You need '
+               + 'a positive credit balance to use the platform.'
+        },
+        {
+          url: 'https://docs.together.ai/docs/billing-credits',
+          authority: 'vendor',
+          title: 'Together AI — Credits, "Buy credits"',
+          readAt: '2026-10-28',
+          quote: 'Enter an amount and confirm. The minimum is $15 for your organization\'s first '
+               + 'purchase and $5 after that.'
+        }
+      ],
+      note:
+        'A seventh failure shape, and the first that is INTERNAL: the catalogue contradicts itself '
+        + 'rather than the vendor. providersData.ts already records Together as freeTierStatus '
+        + '"none" with the correct quote ("does not currently offer free trials … minimum $15 '
+        + 'credit purchase"), while this model card — same provider, same docs — advertises a $5 '
+        + 'free credit and sets pricing.freeTier true. The vendor page supports the provider block '
+        + 'and refutes the card. The likely cause is a misreading of "$5 after that": that is the '
+        + 'minimum second purchase, so the card turns the price of paying into a gift. Consequence '
+        + 'for a reader: the card promises a free way to try the model that does not exist, and '
+        + 'the first thing a new account hits is a $15 minimum. No maintainer action exists for '
+        + 'freeTierType, so this stays review-only.'
+    },
+    {
+      subject: 'model',
+      id: 'together-llama-3.3-70b',
+      field: 'freeTierType',
+      catalogueValue: 'Free Trial Credits',
+      researchedValue:
+        'Same as the Muse Glimmer row: no free trial and no signup credit. Together requires a '
+        + 'minimum $15 first purchase before the platform can be used at all; $5 is the minimum '
+        + 'for later top-ups.',
+      verdict: 'contradicted',
+      sources: [
+        {
+          url: 'https://docs.together.ai/docs/billing-credits',
+          authority: 'vendor',
+          title: 'Together AI — Credits (billing docs)',
+          readAt: '2026-10-28',
+          quote: 'Together AI does not currently offer free trials. Access to the Together platform '
+               + 'requires a minimum $15 credit purchase.'
+        }
+      ],
+      note:
+        'Recorded separately from the Muse Glimmer row because they are separate cards that each '
+        + 'make the claim independently — fixing one would leave the other advertising a free '
+        + 'trial. This row is additionally the model Together removed from serverless inference on '
+        + '2026-10-22, so it is a retired model whose card still offers a free way to run it. The '
+        + 'removal itself is already recorded on the card and is not re-asserted here.'
+    },
+
+    // ── Together AI: rate limits the vendor does not publish at all ───────────────────────────
+    {
+      subject: 'provider',
+      id: 'together',
+      field: 'rateLimits',
+      catalogueValue:
+        'Per-model rateLimits on both Together entries: rpm 60 / tpm 150,000 '
+        + '(together-muse-glimmer-30b and together-llama-3.3-70b).',
+      researchedValue:
+        'Together publishes no RPM, TPM or RPD figure for serverless inference — not per model, '
+        + 'not per account. Its rate-limit page describes limiting as demand-driven and '
+        + 'best-effort, returning 429 or 503 under load, and offers provisioned throughput for '
+        + 'guarantees. The serverless models page carries no rate-limit column at all and defers '
+        + 'to that same page, which contains no numbers.',
+      verdict: 'contradicted',
+      sources: [
+        {
+          url: 'https://docs.together.ai/docs/serverless/rate-limits',
+          authority: 'vendor',
+          title: 'Together AI — Rate limits',
+          readAt: '2026-10-28',
+          quote: 'In most cases, you can use Together AI serverless inference without encountering '
+               + 'rate limits. Rate limiting may occasionally occur with high request volumes or '
+               + 'large bursts of traffic. … When demand is high, Together may limit requests to '
+               + 'maintain these performance goals. You may receive a 429 Too Many Requests or 503 '
+               + 'Service Unavailable response.'
+        },
+        {
+          url: 'https://docs.together.ai/docs/serverless/models',
+          authority: 'vendor',
+          title: 'Together AI — Serverless models',
+          readAt: '2026-10-28',
+          quote: 'For rate limits and pricing, see the Serverless overview. … For model-specific '
+               + 'rate limits, see Rate limits.'
+        }
+      ],
+      note:
+        'The DeepSeek/Perplexity shape again — a dimension the vendor does not publish — but with '
+        + 'a sharper edge: Together points AT a page for "model-specific rate limits" and that '
+        + 'page publishes none. Both the models page and the rate-limit page were read in full and '
+        + 'contain no RPM/TPM/RPD figure. Worded precisely: the catalogue\'s 60 / 150,000 is not '
+        + 'arithmetically refuted by a different vendor number — there is no vendor number to '
+        + 'refute it. What the vendor refutes is the PRESENTATION: it models limiting as dynamic '
+        + 'and best-effort, while the cards state fixed published allowances. Unlike DeepSeek, '
+        + 'where a documented concurrency figure could be substituted, nothing here can be '
+        + 'substituted, so the honest fix is to drop the figures rather than replace them. This is '
+        + 'a provider-level finding and therefore does not count toward model coverage.'
+    },
+
+    // ── The provider block that got it right ──────────────────────────────────────────────────
+    {
+      subject: 'provider',
+      id: 'together',
+      field: 'freeTierSummary',
+      catalogueValue:
+        'freeTierStatus "none": "No free trial: \'Together AI does not currently offer free '
+        + 'trials. Access to the Together platform requires a minimum $15 credit purchase\' — $5 '
+        + 'for subsequent top-ups."',
+      researchedValue:
+        'Correct, and verbatim. Together\'s credits page states both halves: no free trials, a '
+        + '$15 minimum first purchase, and $5 as the minimum for later purchases. The provider '
+        + 'block is the accurate reading; the two model cards are the error.',
+      verdict: 'confirmed',
+      sources: [
+        {
+          url: 'https://docs.together.ai/docs/billing-credits',
+          authority: 'vendor',
+          title: 'Together AI — Credits (billing docs)',
+          readAt: '2026-10-28',
+          quote: 'Together AI does not currently offer free trials. Access to the Together platform '
+               + 'requires a minimum $15 credit purchase. … The minimum is $15 for your '
+               + 'organization\'s first purchase and $5 after that.'
+        }
+      ],
+      note:
+        'Recorded deliberately as the counterweight to the two contradicted cards above: the same '
+        + 'provider, read from the same page, checked and found right. A dossier that only ever '
+        + 'files contradictions would imply every claim in the catalogue is wrong, which is not '
+        + 'what the reading showed — here the provider-level summary is exact and the per-model '
+        + 'copies of it are not. `confirmed` verdicts are ignored by the maintainer (it filters to '
+        + '`contradicted`), so this adds no action; it exists so a reader can tell a checked-correct '
+        + 'claim from an unchecked one.'
     }
   ]
 };

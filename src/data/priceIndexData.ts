@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-10-27T09:17:18.670Z",
+  "generatedAt": "2026-10-28",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 463,
-  "priced": 437,
+  "tracked": 460,
+  "priced": 434,
   "free": 19,
   "unpriced": 7,
   "medianInput": 0.5,
-  "medianOutput": 2.08,
-  "changes": 190,
-  "up": 101,
-  "down": 89,
-  "modelsChanged": 70,
+  "medianOutput": 2,
+  "changes": 227,
+  "up": 115,
+  "down": 112,
+  "modelsChanged": 71,
   "days": [
     {
       "day": "2026-10-09",
@@ -68,6 +68,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-10-27",
       "up": 10,
       "down": 8
+    },
+    {
+      "day": "2026-10-28",
+      "up": 14,
+      "down": 23
     }
   ],
   "rises": [
@@ -227,6 +232,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "delta": -0.0243
     },
     {
+      "id": "qwen/qwen3.8-27b",
+      "name": "Qwen3.8 27B",
+      "day": "2026-10-28",
+      "from": 0.2,
+      "to": 0.039,
+      "percent": -80.5,
+      "delta": -0.161
+    },
+    {
       "id": "deepseek/deepseek-v4-pro",
       "name": "DeepSeek V4 Pro 0423",
       "day": "2026-10-11",
@@ -243,15 +257,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.25,
       "percent": -75,
       "delta": -0.75
-    },
-    {
-      "id": "deepseek/deepseek-v4.1-flash",
-      "name": "DeepSeek V4.1 Flash",
-      "day": "2026-10-17",
-      "from": 0.15,
-      "to": 0.04,
-      "percent": -73.33333333333333,
-      "delta": -0.10999999999999999
     }
   ],
   "largestAbsolute": {

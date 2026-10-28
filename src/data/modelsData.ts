@@ -2157,7 +2157,7 @@ const CURATED_MODELS: AIModel[] = [
     categoryLabel: 'Reasoning & Multilingual',
     description:
       'High-capability foundational model by MiniMax with a 1M context, powerful Chinese-English bilingual understanding, structured logic, and character roleplay.',
-    contextWindow: 1000000,
+    contextWindow: 1048576,
     parameterSize: '230B-MoE',
     freeTierType: 'Freemium / Paid',
     status: 'operational',

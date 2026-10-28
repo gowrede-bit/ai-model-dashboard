@@ -70,7 +70,8 @@ export interface RegistryChange {
 export interface RegistrySnapshot {
   /** What is and is not covered, stated in the data itself. */
   scope: string;
-  generatedAt: string;
+  /** Written to the local mirror only — the committed file omits it (see referencePrices.ts). */
+  generatedAt?: string;
   /**
    * When the first reading was taken.
    *

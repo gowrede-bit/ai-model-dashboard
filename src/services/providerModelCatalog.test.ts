@@ -309,12 +309,24 @@ describe('toDiscoveredModel reference pricing', () => {
 
 describe('toDiscoveredModel reference pricing — the second catalogue', () => {
   it('labels a models.dev figure as models.dev, never as litellm', () => {
-    const found = Object.entries(REFERENCE_PRICE_SNAPSHOT.entries).find(([, e]) => e.source === 'modelsdev');
-    expect(found).toBeDefined();
-    const [key] = found!;
-    const [providerId, modelId] = key.split(/:(.+)/);
-
-    const model = toDiscoveredModel(providerId as Parameters<typeof toDiscoveredModel>[0], modelId, '#64748b');
+    // Take the first models.dev entry that actually belongs to a discoverable rail — the
+    // snapshot also carries providers the catalogue cannot list, and those correctly produce
+    // no card at all.
+    let model: ReturnType<typeof toDiscoveredModel> | null = null;
+    for (const [key, entry] of Object.entries(REFERENCE_PRICE_SNAPSHOT.entries)) {
+      if (entry.source !== 'modelsdev') continue;
+      const [providerId, modelId] = key.split(/:(.+)/);
+      const candidate = toDiscoveredModel(
+        providerId as Parameters<typeof toDiscoveredModel>[0],
+        modelId,
+        '#64748b'
+      );
+      if (candidate?.pricing.priceSource === 'reference') {
+        model = candidate;
+        break;
+      }
+    }
+    expect(model).not.toBeNull();
 
     expect(model?.pricing.priceSource).toBe('reference');
     expect(model?.pricing.source?.url).toContain('models.dev');

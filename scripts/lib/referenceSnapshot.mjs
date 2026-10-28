@@ -51,6 +51,23 @@ export function buildSnapshot({ entries, sources, generatedAt = new Date().toISO
   };
 }
 
+/**
+ * The payload without `generatedAt`.
+ *
+ * The timestamp changes on every run, so committing it would make every run a commit even
+ * when no price moved — the chain would stop being able to say "nothing to commit". The
+ * mirror keeps it; the committed file is a statement about prices, not about wall-clock time.
+ */
+function withoutGeneratedAt(payload) {
+  const { generatedAt: _generatedAt, ...rest } = payload;
+  // Sorted keys: the catalogues' JSON order is not information, and an unsorted object turns a
+  // reordered source file into a whole-file diff.
+  const entries = Object.fromEntries(
+    Object.entries(rest.entries ?? {}).sort(([a], [b]) => a.localeCompare(b))
+  );
+  return { ...rest, entries };
+}
+
 /** Write the snapshot and its JSON mirror. */
 export async function writeSnapshot(payload) {
   const header = [
@@ -68,7 +85,7 @@ export async function writeSnapshot(payload) {
     ' */',
     "import type { ReferencePriceSnapshot } from '../types/referencePrices';",
     '',
-    MARKER + JSON.stringify(payload, null, 2) + ';',
+    MARKER + JSON.stringify(withoutGeneratedAt(payload), null, 2) + ';',
     ''
   ].join('\n');
   await writeFile(OUT_TS, header, 'utf8');

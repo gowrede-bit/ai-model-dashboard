@@ -216,15 +216,23 @@ export function priceIndex(
       .filter((move) => move.delta > 0 && move.percent !== null)
       .sort((a, b) => (b.percent ?? 0) - (a.percent ?? 0))[0] ?? null;
 
+  // The span runs from the first run to the **last reading actually recorded**, not to the
+  // moment the file was generated: the snapshot no longer carries a generation timestamp (it
+  // made every run a commit), and the readings are the honest end of the span anyway.
+  const lastReading =
+    Object.values(snapshot.latest ?? {})
+      .map((model) => model.at)
+      .filter((at): at is string => typeof at === 'string' && at !== '')
+      .sort()
+      .at(-1) ?? snapshot.firstRunAt;
+
   const spanDays = Math.max(
     0,
-    Math.round(
-      (Date.parse(snapshot.generatedAt) - Date.parse(snapshot.firstRunAt)) / 86_400_000
-    )
+    Math.round((Date.parse(lastReading) - Date.parse(snapshot.firstRunAt)) / 86_400_000)
   );
 
   return {
-    generatedAt: snapshot.generatedAt,
+    generatedAt: snapshot.generatedAt ?? lastReading,
     firstRunAt: snapshot.firstRunAt,
     tracked: models.length,
     priced: positiveInputs.length,

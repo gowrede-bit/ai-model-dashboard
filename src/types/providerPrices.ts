@@ -77,7 +77,8 @@ export interface ProviderPriceSnapshot {
   /** What this file is, in the file itself — the same discipline as the registry snapshot. */
   scope: string;
   /** When the snapshot was written. */
-  generatedAt: string;
+  /** Written to the local mirror only — see the note in `referencePrices.ts`. */
+  generatedAt?: string;
   /** When the first reading was taken — the hard left edge of the history. */
   firstRunAt: string;
   /** Per-source state: where each figure came from and when it was last read. */

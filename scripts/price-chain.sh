@@ -34,6 +34,12 @@ say() {
 
 say "=== price chain start ==="
 
+# Bring the clone up to date first: the repository is the record, and a stale clone would
+# rewrite yesterday's numbers. --autostash because the previous run leaves its data behind.
+# Run from a LaunchAgent, this is also what makes a wake-up catch-up safe: if the Windows
+# machine already collected today, this finds nothing to commit and does nothing.
+git pull --rebase --autostash >>"$LOG" 2>&1 && say "pull: ok" || say "pull: FAILED"
+
 # 1. OpenRouter registry — every listing, every published field.
 if node scripts/snapshot-registry.mjs >>"$LOG" 2>&1; then
   say "registry: ok"
@@ -48,11 +54,15 @@ else
   say "provider prices: FAILED"
 fi
 
-# 3. LiteLLM + models.dev — read out of Jarvis's price ledger (read-only).
-if node scripts/import-reference-prices.mjs >>"$LOG" 2>&1; then
+# 3. LiteLLM + models.dev — fetched from their public sources, the same producer the
+#    Windows machine uses. The ledger importer (import-reference-prices.mjs) produces the
+#    same shape from Jarvis's local database, but a machine reading the ledger and a machine
+#    fetching the catalogues write different orderings, so each run rewrote the other's file.
+#    One producer for the daily chain; the ledger path stays for manual use.
+if node scripts/fetch-reference-prices.mjs >>"$LOG" 2>&1; then
   say "reference prices: ok"
 else
-  say "reference prices: FAILED (is Jarvis's ledger present?)"
+  say "reference prices: FAILED (network?)"
 fi
 
 # 4. Project the registry into the price-history page's data.
@@ -60,6 +70,25 @@ if node scripts/build-price-index.mjs >>"$LOG" 2>&1; then
   say "price index: ok"
 else
   say "price index: FAILED"
+fi
+
+# Commit only the data the collection writes. A day with no movement produces no commit,
+# which is the normal case — most days nothing moves.
+if git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts >>"$LOG" 2>&1 &&
+   ! git diff --cached --quiet; then
+  if git -c user.name="ModelPulse" -c user.email="gowthamreddy@users.noreply.github.com" \
+       commit -m "prices: daily collection $(date +%Y-%m-%d) [skip ci]" >>"$LOG" 2>&1; then
+    say "commit: ok"
+    if git push >>"$LOG" 2>&1; then
+      say "push: ok"
+    else
+      say "push: FAILED"
+    fi
+  else
+    say "commit: FAILED"
+  fi
+else
+  say "no price movement — nothing to commit"
 fi
 
 say "=== price chain end ==="
