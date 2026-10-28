@@ -18,7 +18,7 @@ import type { ProviderPriceSnapshot } from '../types/providerPrices';
 
 export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
   "scope": "Published prices read keyless from three providers' own /models endpoints: DeepInfra (metadata.pricing, USD per 1M tokens), Novita (pricing.*.price_per_m_decimal, USD per 1M tokens) and the Hugging Face router (providers[].pricing per underlying provider, a no-markup pass-through of that provider's own rate). One current reading per (source, model[, provider]); changes are append-only and record only values that MOVED. A null price means the source published none — never zero. History begins at the first run and cannot be backfilled. This is each provider's own listing price: for a model served directly by its publisher it is the publisher's rate, and for the HF router it is the named underlying provider's rate as HF publishes it.",
-  "generatedAt": "2026-10-28T00:35:51.745Z",
+  "generatedAt": "2026-10-28T00:38:58.724Z",
   "firstRunAt": "2026-10-25T13:15:41.986Z",
   "sources": {
     "deepinfra": {
@@ -36,7 +36,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "authority": "vendor",
       "label": "Novita AI",
       "note": "Novita's own listing price, from its public /models endpoint (keyless). USD per 1M tokens, from the endpoint's own per-million decimal field.",
-      "readAt": "2026-10-28T00:35:51.745Z",
+      "readAt": "2026-10-28T00:38:58.724Z",
       "ok": true,
       "listings": 99
     },
