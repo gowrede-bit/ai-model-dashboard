@@ -35,7 +35,9 @@ $steps = @(
 )
 
 foreach ($step in $steps) {
-    & node $step.Script *>> $Log
+    # Out-File with an explicit encoding: Windows PowerShell's `*>>` writes UTF-16, which
+    # makes the log unreadable to anything that expects UTF-8.
+    & node $step.Script 2>&1 | Out-File -Append -Encoding utf8 $Log
     if ($LASTEXITCODE -ne 0) {
         Say ("{0}: FAILED (exit {1})" -f $step.Name, $LASTEXITCODE)
     } else {
@@ -45,12 +47,12 @@ foreach ($step in $steps) {
 
 # Commit only the data the collection writes. A day with no movement produces no commit, which
 # is the normal case — most days nothing moves.
-git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts *>> $Log
+git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts 2>&1 | Out-File -Append -Encoding utf8 $Log
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
     $stamp = Get-Date -Format 'yyyy-MM-dd'
-    git commit -m "prices: daily collection $stamp [skip ci]" *>> $Log
-    git push *>> $Log
+    git commit -m "prices: daily collection $stamp [skip ci]" 2>&1 | Out-File -Append -Encoding utf8 $Log
+    git push 2>&1 | Out-File -Append -Encoding utf8 $Log
     if ($LASTEXITCODE -ne 0) {
         Say 'commit/push: FAILED — check the git credentials on this machine'
     } else {
