@@ -14,7 +14,7 @@ import type { ReferencePriceSnapshot } from '../types/referencePrices';
 
 export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
   "scope": "LiteLLM's and models.dev's model catalogues — third-party transcriptions of vendor-published prices — normalised to USD per 1M tokens. One entry per (provider, model), keyed `${providerId}:${upstreamModelId}` for exact lookup. LiteLLM is the wider catalogue and is imported first; models.dev fills only what it lacks. These are NOT the vendors' own endpoints and NOT this project's observations: they render as \"(litellm listing)\" / \"(models.dev listing)\" with read dates, and a model absent here keeps \"Not published\". Provider slugs that price a rail ModelPulse cannot discover are skipped, as are Azure (deployment-named keys) and Bedrock (region-qualified ids) — a coincidence is not a match.",
-  "generatedAt": "2026-10-28T00:35:31.395Z",
+  "generatedAt": "2026-10-28T00:35:57.357Z",
   "sources": {
     "litellm": {
       "sourceDay": "2026-10-28",
