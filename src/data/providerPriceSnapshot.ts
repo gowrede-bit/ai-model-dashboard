@@ -18,7 +18,7 @@ import type { ProviderPriceSnapshot } from '../types/providerPrices';
 
 export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
   "scope": "Published prices read keyless from three providers' own /models endpoints: DeepInfra (metadata.pricing, USD per 1M tokens), Novita (pricing.*.price_per_m_decimal, USD per 1M tokens) and the Hugging Face router (providers[].pricing per underlying provider, a no-markup pass-through of that provider's own rate). One current reading per (source, model[, provider]); changes are append-only and record only values that MOVED. A null price means the source published none — never zero. History begins at the first run and cannot be backfilled. This is each provider's own listing price: for a model served directly by its publisher it is the publisher's rate, and for the HF router it is the named underlying provider's rate as HF publishes it.",
-  "generatedAt": "2026-10-28T14:58:18.249Z",
+  "generatedAt": "2026-10-28T14:58:45.127Z",
   "firstRunAt": "2026-10-25T13:15:41.986Z",
   "sources": {
     "deepinfra": {
@@ -26,7 +26,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "authority": "vendor",
       "label": "DeepInfra",
       "note": "DeepInfra's own listing price, from its public /models endpoint (keyless). USD per 1M tokens, verified against deepinfra.com/pricing.",
-      "readAt": "2026-10-28T14:58:18.249Z",
+      "readAt": "2026-10-28T14:58:45.127Z",
       "ok": true,
       "listings": 173
     },
@@ -35,7 +35,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "authority": "vendor",
       "label": "Novita AI",
       "note": "Novita's own listing price, from its public /models endpoint (keyless). USD per 1M tokens, from the endpoint's own per-million decimal field.",
-      "readAt": "2026-10-28T14:58:18.249Z",
+      "readAt": "2026-10-28T14:58:45.127Z",
       "ok": true,
       "listings": 99
     },
@@ -44,54 +44,45 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "authority": "vendor",
       "label": "Hugging Face Inference Providers",
       "note": "The HF router's published price for the named underlying provider — a pass-through of that provider's own rate, no markup (HF docs), cross-checked against DeepInfra and Novita directly.",
-      "readAt": "2026-10-28T14:58:18.249Z",
+      "readAt": "2026-10-28T14:58:45.127Z",
       "ok": true,
       "listings": 175
     }
   },
   "prices": {
-    "deepinfra:Qwen/Qwen3-Next-80B-A3B-Instruct": {
+    "deepinfra:inworld-ai/realtime-tts-1.5-mini": {
       "source": "deepinfra",
-      "modelId": "Qwen/Qwen3-Next-80B-A3B-Instruct",
+      "modelId": "inworld-ai/realtime-tts-1.5-mini",
       "provider": null,
-      "input": 0.09,
-      "output": 1.1,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:zai-org/GLM-5.2": {
-      "source": "deepinfra",
-      "modelId": "zai-org/GLM-5.2",
-      "provider": null,
-      "input": 0.7499999999999999,
-      "output": 2.4,
-      "cacheRead": 0.1400000025,
-      "at": "2026-10-28"
-    },
-    "deepinfra:shibing624/text2vec-base-chinese": {
-      "source": "deepinfra",
-      "modelId": "shibing624/text2vec-base-chinese",
-      "provider": null,
-      "input": 0.005,
+      "input": null,
       "output": null,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B": {
+    "deepinfra:zai-org/GLM-4.7": {
       "source": "deepinfra",
-      "modelId": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+      "modelId": "zai-org/GLM-4.7",
       "provider": null,
-      "input": 0.5,
-      "output": 2.2,
-      "cacheRead": 0.1,
+      "input": 0.4,
+      "output": 1.75,
+      "cacheRead": 0.08000000000000002,
       "at": "2026-10-28"
     },
-    "deepinfra:deepseek-ai/DeepSeek-V3": {
+    "deepinfra:ResembleAI/chatterbox-multilingual": {
       "source": "deepinfra",
-      "modelId": "deepseek-ai/DeepSeek-V3",
+      "modelId": "ResembleAI/chatterbox-multilingual",
       "provider": null,
-      "input": 0.32,
-      "output": 0.8899999999999999,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:BAAI/bge-m3": {
+      "source": "deepinfra",
+      "modelId": "BAAI/bge-m3",
+      "provider": null,
+      "input": 0.01,
+      "output": null,
       "cacheRead": null,
       "at": "2026-10-28"
     },
@@ -100,33 +91,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "modelId": "black-forest-labs/FLUX-2-pro",
       "provider": null,
       "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/gemma-3-27b-it": {
-      "source": "deepinfra",
-      "modelId": "google/gemma-3-27b-it",
-      "provider": null,
-      "input": 0.08,
-      "output": 0.16,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/embeddinggemma-300m": {
-      "source": "deepinfra",
-      "modelId": "google/embeddinggemma-300m",
-      "provider": null,
-      "input": 0.0019999999999999996,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3-Embedding-4B": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3-Embedding-4B",
-      "provider": null,
-      "input": 0.02,
       "output": null,
       "cacheRead": null,
       "at": "2026-10-28"
@@ -140,108 +104,81 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:Bria/erase_foreground": {
+    "deepinfra:Qwen/Qwen3.5-27B": {
       "source": "deepinfra",
-      "modelId": "Bria/erase_foreground",
+      "modelId": "Qwen/Qwen3.5-27B",
       "provider": null,
-      "input": null,
-      "output": null,
+      "input": 0.26,
+      "output": 2.5999999999999996,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:sentence-transformers/all-MiniLM-L12-v2": {
+    "deepinfra:microsoft/phi-4": {
       "source": "deepinfra",
-      "modelId": "sentence-transformers/all-MiniLM-L12-v2",
+      "modelId": "microsoft/phi-4",
+      "provider": null,
+      "input": 0.07,
+      "output": 0.14,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:zai-org/GLM-5.3": {
+      "source": "deepinfra",
+      "modelId": "zai-org/GLM-5.3",
+      "provider": null,
+      "input": 0.9,
+      "output": 4,
+      "cacheRead": 0.199999998,
+      "at": "2026-10-28"
+    },
+    "deepinfra:sentence-transformers/multi-qa-mpnet-base-dot-v1": {
+      "source": "deepinfra",
+      "modelId": "sentence-transformers/multi-qa-mpnet-base-dot-v1",
       "provider": null,
       "input": 0.005,
       "output": null,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:black-forest-labs/FLUX-2-dev": {
+    "deepinfra:google/gemma-3-12b-it": {
       "source": "deepinfra",
-      "modelId": "black-forest-labs/FLUX-2-dev",
+      "modelId": "google/gemma-3-12b-it",
+      "provider": null,
+      "input": 0.05,
+      "output": 0.15,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:XiaomiMiMo/MiMo-V2.5-tts-voicedesign": {
+      "source": "deepinfra",
+      "modelId": "XiaomiMiMo/MiMo-V2.5-tts-voicedesign",
       "provider": null,
       "input": null,
       "output": null,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:sentence-transformers/clip-ViT-B-32": {
+    "deepinfra:XiaomiMiMo/MiMo-V2.6-Flash": {
       "source": "deepinfra",
-      "modelId": "sentence-transformers/clip-ViT-B-32",
+      "modelId": "XiaomiMiMo/MiMo-V2.6-Flash",
       "provider": null,
-      "input": 0.005,
-      "output": null,
+      "input": 0.14,
+      "output": 0.28,
+      "cacheRead": 0.0028000000000000004,
+      "at": "2026-10-28"
+    },
+    "deepinfra:anthropic/claude-haiku-4-5": {
+      "source": "deepinfra",
+      "modelId": "anthropic/claude-haiku-4-5",
+      "provider": null,
+      "input": 1,
+      "output": 5,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:Qwen/Qwen3.8-27B": {
+    "deepinfra:Pixverse/Pixverse-T2V-HD": {
       "source": "deepinfra",
-      "modelId": "Qwen/Qwen3.8-27B",
-      "provider": null,
-      "input": 0.2,
-      "output": 2.5,
-      "cacheRead": 0.05,
-      "at": "2026-10-28"
-    },
-    "deepinfra:ResembleAI/chatterbox-turbo": {
-      "source": "deepinfra",
-      "modelId": "ResembleAI/chatterbox-turbo",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:ibm-granite/granite-4.2-8b": {
-      "source": "deepinfra",
-      "modelId": "ibm-granite/granite-4.2-8b",
-      "provider": null,
-      "input": 0.060000000000000005,
-      "output": 0.25,
-      "cacheRead": 0.015000000000000001,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Bria/remove_background": {
-      "source": "deepinfra",
-      "modelId": "Bria/remove_background",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:intfloat/multilingual-e5-large-instruct": {
-      "source": "deepinfra",
-      "modelId": "intfloat/multilingual-e5-large-instruct",
-      "provider": null,
-      "input": 0.01,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:anthropic/claude-sonnet-4-6": {
-      "source": "deepinfra",
-      "modelId": "anthropic/claude-sonnet-4-6",
-      "provider": null,
-      "input": 2.9999999999999996,
-      "output": 15,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:XiaomiMiMo/MiMo-V2.5-tts": {
-      "source": "deepinfra",
-      "modelId": "XiaomiMiMo/MiMo-V2.5-tts",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:nvidia/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b": {
-      "source": "deepinfra",
-      "modelId": "nvidia/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b",
+      "modelId": "Pixverse/Pixverse-T2V-HD",
       "provider": null,
       "input": null,
       "output": null,
@@ -257,139 +194,67 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": 0.030000000000000002,
       "at": "2026-10-28"
     },
-    "deepinfra:inclusionAI/Ling-3.0-flash-VL": {
+    "deepinfra:Qwen/Qwen3-Next-80B-A3B-Instruct": {
       "source": "deepinfra",
-      "modelId": "inclusionAI/Ling-3.0-flash-VL",
+      "modelId": "Qwen/Qwen3-Next-80B-A3B-Instruct",
       "provider": null,
-      "input": 0.060000000000000005,
-      "output": 0.18,
-      "cacheRead": 0.012000000000000002,
-      "at": "2026-10-28"
-    },
-    "deepinfra:black-forest-labs/FLUX-2-max": {
-      "source": "deepinfra",
-      "modelId": "black-forest-labs/FLUX-2-max",
-      "provider": null,
-      "input": null,
-      "output": null,
+      "input": 0.09,
+      "output": 1.1,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:Audio8/Audio8-TTS-Preview-0.6b": {
+    "deepinfra:google/gemini-3.5-flash": {
       "source": "deepinfra",
-      "modelId": "Audio8/Audio8-TTS-Preview-0.6b",
+      "modelId": "google/gemini-3.5-flash",
       "provider": null,
-      "input": null,
-      "output": null,
+      "input": 1.4999999999999998,
+      "output": 9,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:Bria/expand": {
+    "deepinfra:intfloat/e5-base-v2": {
       "source": "deepinfra",
-      "modelId": "Bria/expand",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:ResembleAI/chatterbox-multilingual": {
-      "source": "deepinfra",
-      "modelId": "ResembleAI/chatterbox-multilingual",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/gemma-4-31B-it-Ultra": {
-      "source": "deepinfra",
-      "modelId": "google/gemma-4-31B-it-Ultra",
-      "provider": null,
-      "input": 0.27,
-      "output": 0.76,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:ByteDance/Seedance-1.5-Pro": {
-      "source": "deepinfra",
-      "modelId": "ByteDance/Seedance-1.5-Pro",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731": {
-      "source": "deepinfra",
-      "modelId": "deepseek-ai/DeepSeek-V4-Flash-0731",
-      "provider": null,
-      "input": 0.060000000000000005,
-      "output": 0.18,
-      "cacheRead": 0.015000000000000001,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/gemma-4-31B-it": {
-      "source": "deepinfra",
-      "modelId": "google/gemma-4-31B-it",
-      "provider": null,
-      "input": 0.2,
-      "output": 0.4,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:meta-llama/Llama-3.3-70B-Instruct-Turbo": {
-      "source": "deepinfra",
-      "modelId": "meta-llama/Llama-3.3-70B-Instruct-Turbo",
-      "provider": null,
-      "input": 0.1,
-      "output": 0.32,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:deepseek-ai/DeepSeek-V3.2": {
-      "source": "deepinfra",
-      "modelId": "deepseek-ai/DeepSeek-V3.2",
-      "provider": null,
-      "input": 0.26,
-      "output": 0.38,
-      "cacheRead": 0.13,
-      "at": "2026-10-28"
-    },
-    "deepinfra:sentence-transformers/all-MiniLM-L6-v2": {
-      "source": "deepinfra",
-      "modelId": "sentence-transformers/all-MiniLM-L6-v2",
+      "modelId": "intfloat/e5-base-v2",
       "provider": null,
       "input": 0.005,
       "output": null,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:Qwen/Qwen3-TTS": {
+    "deepinfra:sentence-transformers/clip-ViT-B-32": {
       "source": "deepinfra",
-      "modelId": "Qwen/Qwen3-TTS",
+      "modelId": "sentence-transformers/clip-ViT-B-32",
+      "provider": null,
+      "input": 0.005,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Bria/Bria-3.2": {
+      "source": "deepinfra",
+      "modelId": "Bria/Bria-3.2",
       "provider": null,
       "input": null,
       "output": null,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:google/nano-banana-pro": {
+    "deepinfra:intfloat/multilingual-e5-large-instruct": {
       "source": "deepinfra",
-      "modelId": "google/nano-banana-pro",
+      "modelId": "intfloat/multilingual-e5-large-instruct",
       "provider": null,
-      "input": null,
+      "input": 0.01,
       "output": null,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:meta-models/Muse-Glimmer-30B": {
+    "deepinfra:Wan-AI/Wan2.2-T2V-A14B": {
       "source": "deepinfra",
-      "modelId": "meta-models/Muse-Glimmer-30B",
+      "modelId": "Wan-AI/Wan2.2-T2V-A14B",
       "provider": null,
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.039999999,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
       "at": "2026-10-28"
     },
     "deepinfra:google/gemini-2.5-pro": {
@@ -401,36 +266,153 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:moonshotai/Kimi-K3": {
+    "deepinfra:meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo": {
       "source": "deepinfra",
-      "modelId": "moonshotai/Kimi-K3",
+      "modelId": "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
       "provider": null,
-      "input": 2.8499999999999996,
-      "output": 14.25,
-      "cacheRead": 0.285,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3.5-9B": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3.5-9B",
-      "provider": null,
-      "input": 0.1,
-      "output": 0.15,
+      "input": 0.02,
+      "output": 0.04,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:mistralai/Mistral-Small-24B-Instruct-2501": {
+    "deepinfra:google/nano-banana-2": {
       "source": "deepinfra",
-      "modelId": "mistralai/Mistral-Small-24B-Instruct-2501",
+      "modelId": "google/nano-banana-2",
       "provider": null,
-      "input": 0.05,
-      "output": 0.08,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/gemini-3-pro-image": {
+      "source": "deepinfra",
+      "modelId": "google/gemini-3-pro-image",
+      "provider": null,
+      "input": null,
+      "output": null,
       "cacheRead": null,
       "at": "2026-10-28"
     },
     "deepinfra:stabilityai/sdxl-turbo": {
       "source": "deepinfra",
       "modelId": "stabilityai/sdxl-turbo",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:deepseek-ai/DeepSeek-V4.1-Flash-1017": {
+      "source": "deepinfra",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "provider": null,
+      "input": 0.2,
+      "output": 0.6,
+      "cacheRead": 0.006,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/gemini-3.7-flash": {
+      "source": "deepinfra",
+      "modelId": "google/gemini-3.7-flash",
+      "provider": null,
+      "input": 0.7499999999999999,
+      "output": 3.75,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:deepseek-ai/DeepSeek-V4.1-Flash": {
+      "source": "deepinfra",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "provider": null,
+      "input": 0.2,
+      "output": 0.6,
+      "cacheRead": 0.006,
+      "at": "2026-10-28"
+    },
+    "deepinfra:anthropic/claude-opus-4-8": {
+      "source": "deepinfra",
+      "modelId": "anthropic/claude-opus-4-8",
+      "provider": null,
+      "input": 5,
+      "output": 25,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:inclusionAI/Ling-3.0-flash": {
+      "source": "deepinfra",
+      "modelId": "inclusionAI/Ling-3.0-flash",
+      "provider": null,
+      "input": 0.060000000000000005,
+      "output": 0.18,
+      "cacheRead": 0.012000000000000002,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Sao10K/L3.1-70B-Euryale-v2.2": {
+      "source": "deepinfra",
+      "modelId": "Sao10K/L3.1-70B-Euryale-v2.2",
+      "provider": null,
+      "input": 0.85,
+      "output": 0.85,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Pixverse/Pixverse-T2V": {
+      "source": "deepinfra",
+      "modelId": "Pixverse/Pixverse-T2V",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:XiaomiMiMo/MiMo-V2.6-Pro": {
+      "source": "deepinfra",
+      "modelId": "XiaomiMiMo/MiMo-V2.6-Pro",
+      "provider": null,
+      "input": 0.43,
+      "output": 0.87,
+      "cacheRead": 0.0035999987000000003,
+      "at": "2026-10-28"
+    },
+    "deepinfra:mistralai/Voxtral-Small-24B-2507": {
+      "source": "deepinfra",
+      "modelId": "mistralai/Voxtral-Small-24B-2507",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3-32B": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3-32B",
+      "provider": null,
+      "input": 0.08,
+      "output": 0.28,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:deepseek-ai/DeepSeek-V4-Flash": {
+      "source": "deepinfra",
+      "modelId": "deepseek-ai/DeepSeek-V4-Flash",
+      "provider": null,
+      "input": 0.09,
+      "output": 0.18,
+      "cacheRead": 0.018,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3-30B-A3B": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3-30B-A3B",
+      "provider": null,
+      "input": 0.12000000000000001,
+      "output": 0.5,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/veo-3.1-fast": {
+      "source": "deepinfra",
+      "modelId": "google/veo-3.1-fast",
       "provider": null,
       "input": null,
       "output": null,
@@ -446,6 +428,330 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-10-28"
     },
+    "deepinfra:Qwen/Qwen3.5-35B-A3B": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3.5-35B-A3B",
+      "provider": null,
+      "input": 0.14,
+      "output": 1,
+      "cacheRead": 0.05000000040000001,
+      "at": "2026-10-28"
+    },
+    "deepinfra:mistralai/Mistral-Nemo-Instruct-2407": {
+      "source": "deepinfra",
+      "modelId": "mistralai/Mistral-Nemo-Instruct-2407",
+      "provider": null,
+      "input": 0.029,
+      "output": 0.030000000000000002,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:meta-models/Muse-Glimmer-30B": {
+      "source": "deepinfra",
+      "modelId": "meta-models/Muse-Glimmer-30B",
+      "provider": null,
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": 0.039999999,
+      "at": "2026-10-28"
+    },
+    "deepinfra:sentence-transformers/all-mpnet-base-v2": {
+      "source": "deepinfra",
+      "modelId": "sentence-transformers/all-mpnet-base-v2",
+      "provider": null,
+      "input": 0.005,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:deepseek-ai/DeepSeek-V4-Pro-0813": {
+      "source": "deepinfra",
+      "modelId": "deepseek-ai/DeepSeek-V4-Pro-0813",
+      "provider": null,
+      "input": 1.2999999999999998,
+      "output": 2.5999999999999996,
+      "cacheRead": 0.10000000399999999,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Pixverse/Pixverse-6-T2V": {
+      "source": "deepinfra",
+      "modelId": "Pixverse/Pixverse-6-T2V",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/nano-banana-2-lite": {
+      "source": "deepinfra",
+      "modelId": "google/nano-banana-2-lite",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:anthropic/claude-opus-5-5": {
+      "source": "deepinfra",
+      "modelId": "anthropic/claude-opus-5-5",
+      "provider": null,
+      "input": 4,
+      "output": 20,
+      "cacheRead": 0.2,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3-VL-30B-A3B-Instruct": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3-VL-30B-A3B-Instruct",
+      "provider": null,
+      "input": 0.15,
+      "output": 0.6,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:zai-org/GLM-4.6": {
+      "source": "deepinfra",
+      "modelId": "zai-org/GLM-4.6",
+      "provider": null,
+      "input": 0.5,
+      "output": 2,
+      "cacheRead": 0.1,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3.5-397B-A17B": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3.5-397B-A17B",
+      "provider": null,
+      "input": 0.45,
+      "output": 2.9999999999999996,
+      "cacheRead": 0.22000000050000001,
+      "at": "2026-10-28"
+    },
+    "deepinfra:inworld-ai/realtime-tts-2": {
+      "source": "deepinfra",
+      "modelId": "inworld-ai/realtime-tts-2",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Wan-AI/Wan2.6-T2I": {
+      "source": "deepinfra",
+      "modelId": "Wan-AI/Wan2.6-T2I",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:thinkingmachines/Inkling-Small": {
+      "source": "deepinfra",
+      "modelId": "thinkingmachines/Inkling-Small",
+      "provider": null,
+      "input": 0.45,
+      "output": 1.2,
+      "cacheRead": 0.099999999,
+      "at": "2026-10-28"
+    },
+    "deepinfra:BAAI/bge-m3-multi-8k": {
+      "source": "deepinfra",
+      "modelId": "BAAI/bge-m3-multi-8k",
+      "provider": null,
+      "input": 0.01,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3-ASR-1.7B": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3-ASR-1.7B",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:sentence-transformers/all-MiniLM-L6-v2": {
+      "source": "deepinfra",
+      "modelId": "sentence-transformers/all-MiniLM-L6-v2",
+      "provider": null,
+      "input": 0.005,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731": {
+      "source": "deepinfra",
+      "modelId": "deepseek-ai/DeepSeek-V4-Flash-0731",
+      "provider": null,
+      "input": 0.060000000000000005,
+      "output": 0.18,
+      "cacheRead": 0.015000000000000001,
+      "at": "2026-10-28"
+    },
+    "deepinfra:ByteDance/Seed-1.8": {
+      "source": "deepinfra",
+      "modelId": "ByteDance/Seed-1.8",
+      "provider": null,
+      "input": 0.25,
+      "output": 2,
+      "cacheRead": 0.05,
+      "at": "2026-10-28"
+    },
+    "deepinfra:intfloat/e5-large-v2": {
+      "source": "deepinfra",
+      "modelId": "intfloat/e5-large-v2",
+      "provider": null,
+      "input": 0.01,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/embeddinggemma-300m": {
+      "source": "deepinfra",
+      "modelId": "google/embeddinggemma-300m",
+      "provider": null,
+      "input": 0.0019999999999999996,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen2.5-72B-Instruct": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen2.5-72B-Instruct",
+      "provider": null,
+      "input": 0.36,
+      "output": 0.4,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3-235B-A22B-Instruct-2507": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "provider": null,
+      "input": 0.09,
+      "output": 0.55,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Bria/erase_foreground": {
+      "source": "deepinfra",
+      "modelId": "Bria/erase_foreground",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:zai-org/GLM-5.2": {
+      "source": "deepinfra",
+      "modelId": "zai-org/GLM-5.2",
+      "provider": null,
+      "input": 0.7499999999999999,
+      "output": 2.4,
+      "cacheRead": 0.1400000025,
+      "at": "2026-10-28"
+    },
+    "deepinfra:ByteDance/Seedance-2.0": {
+      "source": "deepinfra",
+      "modelId": "ByteDance/Seedance-2.0",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3.6-27B": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3.6-27B",
+      "provider": null,
+      "input": 0.32,
+      "output": 3.2,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:black-forest-labs/FLUX-1.1-pro": {
+      "source": "deepinfra",
+      "modelId": "black-forest-labs/FLUX-1.1-pro",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:zai-org/GLM-5.3-Flash": {
+      "source": "deepinfra",
+      "modelId": "zai-org/GLM-5.3-Flash",
+      "provider": null,
+      "input": 0.15,
+      "output": 0.5,
+      "cacheRead": 0.03,
+      "at": "2026-10-28"
+    },
+    "deepinfra:nvidia/llama-nemotron-embed-vl-1b-v2": {
+      "source": "deepinfra",
+      "modelId": "nvidia/llama-nemotron-embed-vl-1b-v2",
+      "provider": null,
+      "input": 0.01,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Wan-AI/Wan2.6-T2V": {
+      "source": "deepinfra",
+      "modelId": "Wan-AI/Wan2.6-T2V",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:black-forest-labs/FLUX-2-dev": {
+      "source": "deepinfra",
+      "modelId": "black-forest-labs/FLUX-2-dev",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3-Embedding-0.6B": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3-Embedding-0.6B",
+      "provider": null,
+      "input": 0.01,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:BAAI/bge-m3-multi": {
+      "source": "deepinfra",
+      "modelId": "BAAI/bge-m3-multi",
+      "provider": null,
+      "input": 0.01,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/gemini-3.1-flash-lite": {
+      "source": "deepinfra",
+      "modelId": "google/gemini-3.1-flash-lite",
+      "provider": null,
+      "input": 0.25,
+      "output": 1.4999999999999998,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/nano-banana-pro": {
+      "source": "deepinfra",
+      "modelId": "google/nano-banana-pro",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
     "deepinfra:thenlper/gte-large": {
       "source": "deepinfra",
       "modelId": "thenlper/gte-large",
@@ -455,146 +761,11 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:intfloat/multilingual-e5-large": {
+    "deepinfra:Bria/Bria-3.2-vector": {
       "source": "deepinfra",
-      "modelId": "intfloat/multilingual-e5-large",
-      "provider": null,
-      "input": 0.01,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:openai/gpt-oss-20b": {
-      "source": "deepinfra",
-      "modelId": "openai/gpt-oss-20b",
-      "provider": null,
-      "input": 0.030000000000000002,
-      "output": 0.14,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:black-forest-labs/FLUX-2-klein-9b": {
-      "source": "deepinfra",
-      "modelId": "black-forest-labs/FLUX-2-klein-9b",
+      "modelId": "Bria/Bria-3.2-vector",
       "provider": null,
       "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:anthropic/claude-sonnet-5-5": {
-      "source": "deepinfra",
-      "modelId": "anthropic/claude-sonnet-5-5",
-      "provider": null,
-      "input": 2,
-      "output": 10,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo",
-      "provider": null,
-      "input": 0.3,
-      "output": 1,
-      "cacheRead": 0.09999999899999999,
-      "at": "2026-10-28"
-    },
-    "deepinfra:tencent/Hy4-preview": {
-      "source": "deepinfra",
-      "modelId": "tencent/Hy4-preview",
-      "provider": null,
-      "input": 0.834,
-      "output": 2.5010000000000003,
-      "cacheRead": 0.04199999814,
-      "at": "2026-10-28"
-    },
-    "deepinfra:XiaomiMiMo/MiMo-V2.6-Pro": {
-      "source": "deepinfra",
-      "modelId": "XiaomiMiMo/MiMo-V2.6-Pro",
-      "provider": null,
-      "input": 0.43,
-      "output": 0.87,
-      "cacheRead": 0.0035999987000000003,
-      "at": "2026-10-28"
-    },
-    "deepinfra:PrunaAI/p-video": {
-      "source": "deepinfra",
-      "modelId": "PrunaAI/p-video",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:inclusionAI/Ling-3.0-flash": {
-      "source": "deepinfra",
-      "modelId": "inclusionAI/Ling-3.0-flash",
-      "provider": null,
-      "input": 0.060000000000000005,
-      "output": 0.18,
-      "cacheRead": 0.012000000000000002,
-      "at": "2026-10-28"
-    },
-    "deepinfra:openai/gpt-oss-120b": {
-      "source": "deepinfra",
-      "modelId": "openai/gpt-oss-120b",
-      "provider": null,
-      "input": 0.037,
-      "output": 0.16999999999999998,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3.8-Max": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3.8-Max",
-      "provider": null,
-      "input": 1.6500000000000001,
-      "output": 4.9510000000000005,
-      "cacheRead": 0.20599999200000002,
-      "at": "2026-10-28"
-    },
-    "deepinfra:anthropic/claude-haiku-4-5": {
-      "source": "deepinfra",
-      "modelId": "anthropic/claude-haiku-4-5",
-      "provider": null,
-      "input": 1,
-      "output": 5,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:inworld-ai/realtime-tts-1.5-mini": {
-      "source": "deepinfra",
-      "modelId": "inworld-ai/realtime-tts-1.5-mini",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:microsoft/phi-4": {
-      "source": "deepinfra",
-      "modelId": "microsoft/phi-4",
-      "provider": null,
-      "input": 0.07,
-      "output": 0.14,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/gemma-3-4b-it": {
-      "source": "deepinfra",
-      "modelId": "google/gemma-3-4b-it",
-      "provider": null,
-      "input": 0.05,
-      "output": 0.1,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:thenlper/gte-base": {
-      "source": "deepinfra",
-      "modelId": "thenlper/gte-base",
-      "provider": null,
-      "input": 0.005,
       "output": null,
       "cacheRead": null,
       "at": "2026-10-28"
@@ -608,31 +779,328 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:google/gemini-2.5-flash": {
+    "deepinfra:black-forest-labs/FLUX-2-max": {
       "source": "deepinfra",
-      "modelId": "google/gemini-2.5-flash",
-      "provider": null,
-      "input": 0.3,
-      "output": 2.5,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:black-forest-labs/FLUX-1.1-pro": {
-      "source": "deepinfra",
-      "modelId": "black-forest-labs/FLUX-1.1-pro",
+      "modelId": "black-forest-labs/FLUX-2-max",
       "provider": null,
       "input": null,
       "output": null,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:anthropic/claude-opus-4-7": {
+    "deepinfra:meta-llama/Llama-Guard-4-12B": {
       "source": "deepinfra",
-      "modelId": "anthropic/claude-opus-4-7",
+      "modelId": "meta-llama/Llama-Guard-4-12B",
+      "provider": null,
+      "input": 0.18,
+      "output": 0.18,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:anthropic/claude-opus-5": {
+      "source": "deepinfra",
+      "modelId": "anthropic/claude-opus-5",
       "provider": null,
       "input": 5,
       "output": 25,
       "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/gemma-4-31B-it-turbo": {
+      "source": "deepinfra",
+      "modelId": "google/gemma-4-31B-it-turbo",
+      "provider": null,
+      "input": 0.09,
+      "output": 0.33999999999999997,
+      "cacheRead": 0.050000000399999994,
+      "at": "2026-10-28"
+    },
+    "deepinfra:ByteDance/Seedance-1.5-Pro": {
+      "source": "deepinfra",
+      "modelId": "ByteDance/Seedance-1.5-Pro",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:BAAI/bge-en-icl": {
+      "source": "deepinfra",
+      "modelId": "BAAI/bge-en-icl",
+      "provider": null,
+      "input": 0.01,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:anthropic/claude-sonnet-5-5": {
+      "source": "deepinfra",
+      "modelId": "anthropic/claude-sonnet-5-5",
+      "provider": null,
+      "input": 2,
+      "output": 10,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Bria/fibo_edit-1.5": {
+      "source": "deepinfra",
+      "modelId": "Bria/fibo_edit-1.5",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Bria/remove_background": {
+      "source": "deepinfra",
+      "modelId": "Bria/remove_background",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:ByteDance/Seed-2.0-mini": {
+      "source": "deepinfra",
+      "modelId": "ByteDance/Seed-2.0-mini",
+      "provider": null,
+      "input": 0.1,
+      "output": 0.4,
+      "cacheRead": 0.020000000000000004,
+      "at": "2026-10-28"
+    },
+    "deepinfra:deepseek-ai/DeepSeek-V4-Flash-Vision-Exp": {
+      "source": "deepinfra",
+      "modelId": "deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+      "provider": null,
+      "input": 0.43999999999999995,
+      "output": 1.32,
+      "cacheRead": 0.013999999199999998,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/gemma-4-26B-A4B-it": {
+      "source": "deepinfra",
+      "modelId": "google/gemma-4-26B-A4B-it",
+      "provider": null,
+      "input": 0.07,
+      "output": 0.33999999999999997,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:sesame/csm-1b": {
+      "source": "deepinfra",
+      "modelId": "sesame/csm-1b",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/gemma-3-4b-it": {
+      "source": "deepinfra",
+      "modelId": "google/gemma-3-4b-it",
+      "provider": null,
+      "input": 0.05,
+      "output": 0.1,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:black-forest-labs/FLUX-2-klein-9b": {
+      "source": "deepinfra",
+      "modelId": "black-forest-labs/FLUX-2-klein-9b",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Bria/fibo_edit": {
+      "source": "deepinfra",
+      "modelId": "Bria/fibo_edit",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:sentence-transformers/clip-ViT-B-32-multilingual-v1": {
+      "source": "deepinfra",
+      "modelId": "sentence-transformers/clip-ViT-B-32-multilingual-v1",
+      "provider": null,
+      "input": 0.005,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:intfloat/multilingual-e5-large": {
+      "source": "deepinfra",
+      "modelId": "intfloat/multilingual-e5-large",
+      "provider": null,
+      "input": 0.01,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3-TTS-VoiceDesign": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3-TTS-VoiceDesign",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:mistralai/Voxtral-Mini-3B-2507": {
+      "source": "deepinfra",
+      "modelId": "mistralai/Voxtral-Mini-3B-2507",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:PrunaAI/p-image": {
+      "source": "deepinfra",
+      "modelId": "PrunaAI/p-image",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Bria/remove_background_guided": {
+      "source": "deepinfra",
+      "modelId": "Bria/remove_background_guided",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo",
+      "provider": null,
+      "input": 0.3,
+      "output": 1,
+      "cacheRead": 0.09999999899999999,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/gemma-4-31B-it-Ultra": {
+      "source": "deepinfra",
+      "modelId": "google/gemma-4-31B-it-Ultra",
+      "provider": null,
+      "input": 0.27,
+      "output": 0.76,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3.6-35B-A3B": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3.6-35B-A3B",
+      "provider": null,
+      "input": 0.1,
+      "output": 0.95,
+      "cacheRead": 0.1,
+      "at": "2026-10-28"
+    },
+    "deepinfra:nvidia/NVIDIA-Nemotron-3.5-Super-VL": {
+      "source": "deepinfra",
+      "modelId": "nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+      "provider": null,
+      "input": 0.15,
+      "output": 0.5,
+      "cacheRead": 0.0199999995,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3-Embedding-4B": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3-Embedding-4B",
+      "provider": null,
+      "input": 0.02,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:nvidia/Nemotron-Content-Safety-3.5": {
+      "source": "deepinfra",
+      "modelId": "nvidia/Nemotron-Content-Safety-3.5",
+      "provider": null,
+      "input": 0.2,
+      "output": 0.2,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:black-forest-labs/FLUX-1-schnell": {
+      "source": "deepinfra",
+      "modelId": "black-forest-labs/FLUX-1-schnell",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:deepseek-ai/DeepSeek-V3.2": {
+      "source": "deepinfra",
+      "modelId": "deepseek-ai/DeepSeek-V3.2",
+      "provider": null,
+      "input": 0.26,
+      "output": 0.38,
+      "cacheRead": 0.13,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3-VL-235B-A22B-Instruct": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3-VL-235B-A22B-Instruct",
+      "provider": null,
+      "input": 0.2,
+      "output": 0.8799999999999999,
+      "cacheRead": 0.11000000000000001,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3.5-9B": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3.5-9B",
+      "provider": null,
+      "input": 0.1,
+      "output": 0.15,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3-Embedding-8B": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3-Embedding-8B",
+      "provider": null,
+      "input": 0.01,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:deepseek-ai/DeepSeek-V3.1": {
+      "source": "deepinfra",
+      "modelId": "deepseek-ai/DeepSeek-V3.1",
+      "provider": null,
+      "input": 0.25,
+      "output": 0.95,
+      "cacheRead": 0.13,
+      "at": "2026-10-28"
+    },
+    "deepinfra:anthropic/claude-fable-5": {
+      "source": "deepinfra",
+      "modelId": "anthropic/claude-fable-5",
+      "provider": null,
+      "input": 10,
+      "output": 50,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:inclusionAI/Ling-3.1-flash": {
+      "source": "deepinfra",
+      "modelId": "inclusionAI/Ling-3.1-flash",
+      "provider": null,
+      "input": 0.3,
+      "output": 0.9,
+      "cacheRead": 0.06,
       "at": "2026-10-28"
     },
     "deepinfra:ByteDance/Seed-2.0-pro": {
@@ -644,21 +1112,345 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": 0.1,
       "at": "2026-10-28"
     },
-    "deepinfra:deepseek-ai/DeepSeek-V4-Pro-0813": {
+    "deepinfra:openai/gpt-oss-20b": {
       "source": "deepinfra",
-      "modelId": "deepseek-ai/DeepSeek-V4-Pro-0813",
+      "modelId": "openai/gpt-oss-20b",
+      "provider": null,
+      "input": 0.030000000000000002,
+      "output": 0.14,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:anthropic/claude-sonnet-4-6": {
+      "source": "deepinfra",
+      "modelId": "anthropic/claude-sonnet-4-6",
+      "provider": null,
+      "input": 2.9999999999999996,
+      "output": 15,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:ByteDance/Seed-2.0-code": {
+      "source": "deepinfra",
+      "modelId": "ByteDance/Seed-2.0-code",
+      "provider": null,
+      "input": 0.5,
+      "output": 2.9999999999999996,
+      "cacheRead": 0.1,
+      "at": "2026-10-28"
+    },
+    "deepinfra:openai/whisper-large-v3": {
+      "source": "deepinfra",
+      "modelId": "openai/whisper-large-v3",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:deepseek-ai/DeepSeek-R1-0528": {
+      "source": "deepinfra",
+      "modelId": "deepseek-ai/DeepSeek-R1-0528",
+      "provider": null,
+      "input": 0.5,
+      "output": 2.15,
+      "cacheRead": 0.35,
+      "at": "2026-10-28"
+    },
+    "deepinfra:nvidia/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b": {
+      "source": "deepinfra",
+      "modelId": "nvidia/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3-14B": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3-14B",
+      "provider": null,
+      "input": 0.12000000000000001,
+      "output": 0.24000000000000002,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Bria/fibo-2.0": {
+      "source": "deepinfra",
+      "modelId": "Bria/fibo-2.0",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:hexgrad/Kokoro-82M": {
+      "source": "deepinfra",
+      "modelId": "hexgrad/Kokoro-82M",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Bria/blur_background": {
+      "source": "deepinfra",
+      "modelId": "Bria/blur_background",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:PrunaAI/p-video": {
+      "source": "deepinfra",
+      "modelId": "PrunaAI/p-video",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3.8-Flash": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3.8-Flash",
+      "provider": null,
+      "input": 0.113,
+      "output": 0.382,
+      "cacheRead": 0.01409999988,
+      "at": "2026-10-28"
+    },
+    "deepinfra:openai/gpt-oss-120b-Ultra": {
+      "source": "deepinfra",
+      "modelId": "openai/gpt-oss-120b-Ultra",
+      "provider": null,
+      "input": 0.2,
+      "output": 0.95,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/gemini-2.5-flash": {
+      "source": "deepinfra",
+      "modelId": "google/gemini-2.5-flash",
+      "provider": null,
+      "input": 0.3,
+      "output": 2.5,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:ResembleAI/chatterbox-turbo": {
+      "source": "deepinfra",
+      "modelId": "ResembleAI/chatterbox-turbo",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:meta-llama/Llama-3.3-70B-Instruct-Turbo": {
+      "source": "deepinfra",
+      "modelId": "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+      "provider": null,
+      "input": 0.1,
+      "output": 0.32,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:ibm-granite/granite-4.2-8b": {
+      "source": "deepinfra",
+      "modelId": "ibm-granite/granite-4.2-8b",
+      "provider": null,
+      "input": 0.060000000000000005,
+      "output": 0.25,
+      "cacheRead": 0.015000000000000001,
+      "at": "2026-10-28"
+    },
+    "deepinfra:black-forest-labs/FLUX-1-dev": {
+      "source": "deepinfra",
+      "modelId": "black-forest-labs/FLUX-1-dev",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:ByteDance/Seedream-4": {
+      "source": "deepinfra",
+      "modelId": "ByteDance/Seedream-4",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/veo-3.1": {
+      "source": "deepinfra",
+      "modelId": "google/veo-3.1",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:black-forest-labs/FLUX-2-klein-4b": {
+      "source": "deepinfra",
+      "modelId": "black-forest-labs/FLUX-2-klein-4b",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:sentence-transformers/all-MiniLM-L12-v2": {
+      "source": "deepinfra",
+      "modelId": "sentence-transformers/all-MiniLM-L12-v2",
+      "provider": null,
+      "input": 0.005,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:MiniMaxAI/MiniMax-M3": {
+      "source": "deepinfra",
+      "modelId": "MiniMaxAI/MiniMax-M3",
+      "provider": null,
+      "input": 0.28,
+      "output": 1.1,
+      "cacheRead": 0.05600000000000001,
+      "at": "2026-10-28"
+    },
+    "deepinfra:XiaomiMiMo/MiMo-V2.5-tts": {
+      "source": "deepinfra",
+      "modelId": "XiaomiMiMo/MiMo-V2.5-tts",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:openai/gpt-oss-120b": {
+      "source": "deepinfra",
+      "modelId": "openai/gpt-oss-120b",
+      "provider": null,
+      "input": 0.037,
+      "output": 0.16999999999999998,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Audio8/Audio8-TTS-Preview-0.6b": {
+      "source": "deepinfra",
+      "modelId": "Audio8/Audio8-TTS-Preview-0.6b",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:deepseek-ai/DeepSeek-V4-Pro": {
+      "source": "deepinfra",
+      "modelId": "deepseek-ai/DeepSeek-V4-Pro",
       "provider": null,
       "input": 1.2999999999999998,
       "output": 2.5999999999999996,
       "cacheRead": 0.10000000399999999,
       "at": "2026-10-28"
     },
-    "deepinfra:BAAI/bge-m3-multi": {
+    "deepinfra:anthropic/claude-sonnet-5": {
       "source": "deepinfra",
-      "modelId": "BAAI/bge-m3-multi",
+      "modelId": "anthropic/claude-sonnet-5",
       "provider": null,
-      "input": 0.01,
+      "input": 2.9999999999999996,
+      "output": 15,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:moonshotai/Kimi-K3": {
+      "source": "deepinfra",
+      "modelId": "moonshotai/Kimi-K3",
+      "provider": null,
+      "input": 2.8499999999999996,
+      "output": 14.25,
+      "cacheRead": 0.285,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/gemma-3-27b-it": {
+      "source": "deepinfra",
+      "modelId": "google/gemma-3-27b-it",
+      "provider": null,
+      "input": 0.08,
+      "output": 0.16,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3-TTS": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3-TTS",
+      "provider": null,
+      "input": null,
       "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Bria/expand": {
+      "source": "deepinfra",
+      "modelId": "Bria/expand",
+      "provider": null,
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3.7-Max": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3.7-Max",
+      "provider": null,
+      "input": 2.5,
+      "output": 7.5,
+      "cacheRead": 0.5,
+      "at": "2026-10-28"
+    },
+    "deepinfra:tencent/Hy4-preview": {
+      "source": "deepinfra",
+      "modelId": "tencent/Hy4-preview",
+      "provider": null,
+      "input": 0.834,
+      "output": 2.5010000000000003,
+      "cacheRead": 0.04199999814,
+      "at": "2026-10-28"
+    },
+    "deepinfra:Qwen/Qwen3.8-27B": {
+      "source": "deepinfra",
+      "modelId": "Qwen/Qwen3.8-27B",
+      "provider": null,
+      "input": 0.2,
+      "output": 2.5,
+      "cacheRead": 0.05,
+      "at": "2026-10-28"
+    },
+    "deepinfra:BAAI/bge-base-en-v1.5": {
+      "source": "deepinfra",
+      "modelId": "BAAI/bge-base-en-v1.5",
+      "provider": null,
+      "input": 0.005,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B": {
+      "source": "deepinfra",
+      "modelId": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+      "provider": null,
+      "input": 0.5,
+      "output": 2.2,
+      "cacheRead": 0.1,
+      "at": "2026-10-28"
+    },
+    "deepinfra:mistralai/Mistral-Small-24B-Instruct-2501": {
+      "source": "deepinfra",
+      "modelId": "mistralai/Mistral-Small-24B-Instruct-2501",
+      "provider": null,
+      "input": 0.05,
+      "output": 0.08,
       "cacheRead": null,
       "at": "2026-10-28"
     },
@@ -680,612 +1472,45 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:black-forest-labs/FLUX-2-klein-4b": {
+    "deepinfra:inclusionAI/Ling-3.0-flash-VL": {
       "source": "deepinfra",
-      "modelId": "black-forest-labs/FLUX-2-klein-4b",
+      "modelId": "inclusionAI/Ling-3.0-flash-VL",
       "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
+      "input": 0.060000000000000005,
+      "output": 0.18,
+      "cacheRead": 0.012000000000000002,
       "at": "2026-10-28"
     },
-    "deepinfra:PrunaAI/p-image": {
+    "deepinfra:moonshotai/Kimi-K2.6": {
       "source": "deepinfra",
-      "modelId": "PrunaAI/p-image",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:XiaomiMiMo/MiMo-V2.5-tts-voicedesign": {
-      "source": "deepinfra",
-      "modelId": "XiaomiMiMo/MiMo-V2.5-tts-voicedesign",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Bria/blur_background": {
-      "source": "deepinfra",
-      "modelId": "Bria/blur_background",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:sentence-transformers/paraphrase-MiniLM-L6-v2": {
-      "source": "deepinfra",
-      "modelId": "sentence-transformers/paraphrase-MiniLM-L6-v2",
-      "provider": null,
-      "input": 0.005,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:openai/whisper-large-v3": {
-      "source": "deepinfra",
-      "modelId": "openai/whisper-large-v3",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/gemini-3.7-flash": {
-      "source": "deepinfra",
-      "modelId": "google/gemini-3.7-flash",
+      "modelId": "moonshotai/Kimi-K2.6",
       "provider": null,
       "input": 0.7499999999999999,
-      "output": 3.75,
-      "cacheRead": null,
+      "output": 3.5,
+      "cacheRead": 0.15,
       "at": "2026-10-28"
     },
-    "deepinfra:ByteDance/Seed-1.8": {
+    "deepinfra:shibing624/text2vec-base-chinese": {
       "source": "deepinfra",
-      "modelId": "ByteDance/Seed-1.8",
-      "provider": null,
-      "input": 0.25,
-      "output": 2,
-      "cacheRead": 0.05,
-      "at": "2026-10-28"
-    },
-    "deepinfra:black-forest-labs/FLUX-1-dev": {
-      "source": "deepinfra",
-      "modelId": "black-forest-labs/FLUX-1-dev",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3.5-397B-A17B": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3.5-397B-A17B",
-      "provider": null,
-      "input": 0.45,
-      "output": 2.9999999999999996,
-      "cacheRead": 0.22000000050000001,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3-14B": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3-14B",
-      "provider": null,
-      "input": 0.12000000000000001,
-      "output": 0.24000000000000002,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:nvidia/NVIDIA-Nemotron-3.5-Super-VL": {
-      "source": "deepinfra",
-      "modelId": "nvidia/NVIDIA-Nemotron-3.5-Super-VL",
-      "provider": null,
-      "input": 0.15,
-      "output": 0.5,
-      "cacheRead": 0.0199999995,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3.7-Max": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3.7-Max",
-      "provider": null,
-      "input": 2.5,
-      "output": 7.5,
-      "cacheRead": 0.5,
-      "at": "2026-10-28"
-    },
-    "deepinfra:sesame/csm-1b": {
-      "source": "deepinfra",
-      "modelId": "sesame/csm-1b",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Pixverse/Pixverse-T2V-HD": {
-      "source": "deepinfra",
-      "modelId": "Pixverse/Pixverse-T2V-HD",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3.6-27B": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3.6-27B",
-      "provider": null,
-      "input": 0.32,
-      "output": 3.2,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Pixverse/Pixverse-6-T2V": {
-      "source": "deepinfra",
-      "modelId": "Pixverse/Pixverse-6-T2V",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/gemma-3-12b-it": {
-      "source": "deepinfra",
-      "modelId": "google/gemma-3-12b-it",
-      "provider": null,
-      "input": 0.05,
-      "output": 0.15,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:mistralai/Voxtral-Mini-3B-2507": {
-      "source": "deepinfra",
-      "modelId": "mistralai/Voxtral-Mini-3B-2507",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3-VL-235B-A22B-Instruct": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3-VL-235B-A22B-Instruct",
-      "provider": null,
-      "input": 0.2,
-      "output": 0.8799999999999999,
-      "cacheRead": 0.11000000000000001,
-      "at": "2026-10-28"
-    },
-    "deepinfra:BAAI/bge-m3": {
-      "source": "deepinfra",
-      "modelId": "BAAI/bge-m3",
-      "provider": null,
-      "input": 0.01,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:anthropic/claude-sonnet-5": {
-      "source": "deepinfra",
-      "modelId": "anthropic/claude-sonnet-5",
-      "provider": null,
-      "input": 2.9999999999999996,
-      "output": 15,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3-VL-30B-A3B-Instruct": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3-VL-30B-A3B-Instruct",
-      "provider": null,
-      "input": 0.15,
-      "output": 0.6,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:inclusionAI/Ling-3.1-flash": {
-      "source": "deepinfra",
-      "modelId": "inclusionAI/Ling-3.1-flash",
-      "provider": null,
-      "input": 0.3,
-      "output": 0.9,
-      "cacheRead": 0.06,
-      "at": "2026-10-28"
-    },
-    "deepinfra:anthropic/claude-opus-4-8": {
-      "source": "deepinfra",
-      "modelId": "anthropic/claude-opus-4-8",
-      "provider": null,
-      "input": 5,
-      "output": 25,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:ByteDance/Seedream-4": {
-      "source": "deepinfra",
-      "modelId": "ByteDance/Seedream-4",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:deepseek-ai/DeepSeek-V4.1-Flash": {
-      "source": "deepinfra",
-      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash",
-      "provider": null,
-      "input": 0.2,
-      "output": 0.6,
-      "cacheRead": 0.006,
-      "at": "2026-10-28"
-    },
-    "deepinfra:sentence-transformers/clip-ViT-B-32-multilingual-v1": {
-      "source": "deepinfra",
-      "modelId": "sentence-transformers/clip-ViT-B-32-multilingual-v1",
+      "modelId": "shibing624/text2vec-base-chinese",
       "provider": null,
       "input": 0.005,
       "output": null,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:Qwen/Qwen3-30B-A3B": {
+    "deepinfra:Qwen/Qwen3.8-Max": {
       "source": "deepinfra",
-      "modelId": "Qwen/Qwen3-30B-A3B",
+      "modelId": "Qwen/Qwen3.8-Max",
       "provider": null,
-      "input": 0.12000000000000001,
-      "output": 0.5,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:thinkingmachines/Inkling-Small": {
-      "source": "deepinfra",
-      "modelId": "thinkingmachines/Inkling-Small",
-      "provider": null,
-      "input": 0.45,
-      "output": 1.2,
-      "cacheRead": 0.099999999,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3-Embedding-8B": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3-Embedding-8B",
-      "provider": null,
-      "input": 0.01,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/gemma-4-26B-A4B-it": {
-      "source": "deepinfra",
-      "modelId": "google/gemma-4-26B-A4B-it",
-      "provider": null,
-      "input": 0.07,
-      "output": 0.33999999999999997,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:intfloat/e5-base-v2": {
-      "source": "deepinfra",
-      "modelId": "intfloat/e5-base-v2",
-      "provider": null,
-      "input": 0.005,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3-ASR-1.7B": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3-ASR-1.7B",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:zai-org/GLM-5.3": {
-      "source": "deepinfra",
-      "modelId": "zai-org/GLM-5.3",
-      "provider": null,
-      "input": 0.9,
-      "output": 4,
-      "cacheRead": 0.199999998,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/gemini-3.1-flash-lite": {
-      "source": "deepinfra",
-      "modelId": "google/gemini-3.1-flash-lite",
-      "provider": null,
-      "input": 0.25,
-      "output": 1.4999999999999998,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:deepseek-ai/DeepSeek-V4-Pro": {
-      "source": "deepinfra",
-      "modelId": "deepseek-ai/DeepSeek-V4-Pro",
-      "provider": null,
-      "input": 1.2999999999999998,
-      "output": 2.5999999999999996,
-      "cacheRead": 0.10000000399999999,
-      "at": "2026-10-28"
-    },
-    "deepinfra:zai-org/GLM-5.3-Flash": {
-      "source": "deepinfra",
-      "modelId": "zai-org/GLM-5.3-Flash",
-      "provider": null,
-      "input": 0.15,
-      "output": 0.5,
-      "cacheRead": 0.03,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3.8-Flash": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3.8-Flash",
-      "provider": null,
-      "input": 0.113,
-      "output": 0.382,
-      "cacheRead": 0.01409999988,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3-32B": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3-32B",
-      "provider": null,
-      "input": 0.08,
-      "output": 0.28,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:mistralai/Mistral-Small-3.2-24B-Instruct-2506": {
-      "source": "deepinfra",
-      "modelId": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
-      "provider": null,
-      "input": 0.075,
-      "output": 0.2,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Wan-AI/Wan2.6-T2I": {
-      "source": "deepinfra",
-      "modelId": "Wan-AI/Wan2.6-T2I",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Pixverse/Pixverse-T2V": {
-      "source": "deepinfra",
-      "modelId": "Pixverse/Pixverse-T2V",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:sentence-transformers/all-mpnet-base-v2": {
-      "source": "deepinfra",
-      "modelId": "sentence-transformers/all-mpnet-base-v2",
-      "provider": null,
-      "input": 0.005,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Bria/fibo-2.0": {
-      "source": "deepinfra",
-      "modelId": "Bria/fibo-2.0",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3.5-27B": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3.5-27B",
-      "provider": null,
-      "input": 0.26,
-      "output": 2.5999999999999996,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:BAAI/bge-en-icl": {
-      "source": "deepinfra",
-      "modelId": "BAAI/bge-en-icl",
-      "provider": null,
-      "input": 0.01,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3-TTS-VoiceDesign": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3-TTS-VoiceDesign",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3.6-35B-A3B": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3.6-35B-A3B",
-      "provider": null,
-      "input": 0.1,
-      "output": 0.95,
-      "cacheRead": 0.1,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Bria/fibo_edit-1.5": {
-      "source": "deepinfra",
-      "modelId": "Bria/fibo_edit-1.5",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:BAAI/bge-m3-multi-8k": {
-      "source": "deepinfra",
-      "modelId": "BAAI/bge-m3-multi-8k",
-      "provider": null,
-      "input": 0.01,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:zai-org/GLM-4.6": {
-      "source": "deepinfra",
-      "modelId": "zai-org/GLM-4.6",
-      "provider": null,
-      "input": 0.5,
-      "output": 2,
-      "cacheRead": 0.1,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3.5-35B-A3B": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3.5-35B-A3B",
-      "provider": null,
-      "input": 0.14,
-      "output": 1,
-      "cacheRead": 0.05000000040000001,
-      "at": "2026-10-28"
-    },
-    "deepinfra:anthropic/claude-opus-5-5": {
-      "source": "deepinfra",
-      "modelId": "anthropic/claude-opus-5-5",
-      "provider": null,
-      "input": 4,
-      "output": 20,
-      "cacheRead": 0.2,
-      "at": "2026-10-28"
-    },
-    "deepinfra:BAAI/bge-base-en-v1.5": {
-      "source": "deepinfra",
-      "modelId": "BAAI/bge-base-en-v1.5",
-      "provider": null,
-      "input": 0.005,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen2.5-72B-Instruct": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen2.5-72B-Instruct",
-      "provider": null,
-      "input": 0.36,
-      "output": 0.4,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:ByteDance/Seed-2.0-code": {
-      "source": "deepinfra",
-      "modelId": "ByteDance/Seed-2.0-code",
-      "provider": null,
-      "input": 0.5,
-      "output": 2.9999999999999996,
-      "cacheRead": 0.1,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/veo-3.1-fast": {
-      "source": "deepinfra",
-      "modelId": "google/veo-3.1-fast",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:hexgrad/Kokoro-82M": {
-      "source": "deepinfra",
-      "modelId": "hexgrad/Kokoro-82M",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:openai/gpt-oss-120b-Ultra": {
-      "source": "deepinfra",
-      "modelId": "openai/gpt-oss-120b-Ultra",
-      "provider": null,
-      "input": 0.2,
-      "output": 0.95,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Bria/Bria-3.2": {
-      "source": "deepinfra",
-      "modelId": "Bria/Bria-3.2",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3-235B-A22B-Instruct-2507": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3-235B-A22B-Instruct-2507",
-      "provider": null,
-      "input": 0.09,
-      "output": 0.55,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Qwen/Qwen3-Embedding-0.6B": {
-      "source": "deepinfra",
-      "modelId": "Qwen/Qwen3-Embedding-0.6B",
-      "provider": null,
-      "input": 0.01,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/gemini-3-pro-image": {
-      "source": "deepinfra",
-      "modelId": "google/gemini-3-pro-image",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:nvidia/NVIDIA-Nemotron-3-Super-120B-A12B": {
-      "source": "deepinfra",
-      "modelId": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B",
-      "provider": null,
-      "input": 0.08499999999999999,
-      "output": 0.4,
-      "cacheRead": null,
+      "input": 1.6500000000000001,
+      "output": 4.9510000000000005,
+      "cacheRead": 0.20599999200000002,
       "at": "2026-10-28"
     },
     "deepinfra:Qwen/Qwen-Image-Max": {
       "source": "deepinfra",
       "modelId": "Qwen/Qwen-Image-Max",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:inworld-ai/realtime-tts-1.5-max": {
-      "source": "deepinfra",
-      "modelId": "inworld-ai/realtime-tts-1.5-max",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Bria/Bria-3.2-vector": {
-      "source": "deepinfra",
-      "modelId": "Bria/Bria-3.2-vector",
       "provider": null,
       "input": null,
       "output": null,
@@ -1301,120 +1526,75 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:Wan-AI/Wan2.6-T2V": {
+    "deepinfra:inworld-ai/realtime-tts-1.5-max": {
       "source": "deepinfra",
-      "modelId": "Wan-AI/Wan2.6-T2V",
+      "modelId": "inworld-ai/realtime-tts-1.5-max",
       "provider": null,
       "input": null,
       "output": null,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:deepseek-ai/DeepSeek-V3.1": {
+    "deepinfra:mistralai/Mistral-Small-3.2-24B-Instruct-2506": {
       "source": "deepinfra",
-      "modelId": "deepseek-ai/DeepSeek-V3.1",
+      "modelId": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
       "provider": null,
-      "input": 0.25,
-      "output": 0.95,
-      "cacheRead": 0.13,
-      "at": "2026-10-28"
-    },
-    "deepinfra:nvidia/Nemotron-Content-Safety-3.5": {
-      "source": "deepinfra",
-      "modelId": "nvidia/Nemotron-Content-Safety-3.5",
-      "provider": null,
-      "input": 0.2,
+      "input": 0.075,
       "output": 0.2,
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "deepinfra:moonshotai/Kimi-K2.6": {
+    "deepinfra:thenlper/gte-base": {
       "source": "deepinfra",
-      "modelId": "moonshotai/Kimi-K2.6",
-      "provider": null,
-      "input": 0.7499999999999999,
-      "output": 3.5,
-      "cacheRead": 0.15,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/nano-banana-2": {
-      "source": "deepinfra",
-      "modelId": "google/nano-banana-2",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Bria/fibo_edit": {
-      "source": "deepinfra",
-      "modelId": "Bria/fibo_edit",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:nvidia/llama-nemotron-embed-vl-1b-v2": {
-      "source": "deepinfra",
-      "modelId": "nvidia/llama-nemotron-embed-vl-1b-v2",
-      "provider": null,
-      "input": 0.01,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:XiaomiMiMo/MiMo-V2.6-Flash": {
-      "source": "deepinfra",
-      "modelId": "XiaomiMiMo/MiMo-V2.6-Flash",
-      "provider": null,
-      "input": 0.14,
-      "output": 0.28,
-      "cacheRead": 0.0028000000000000004,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/gemini-3.5-flash": {
-      "source": "deepinfra",
-      "modelId": "google/gemini-3.5-flash",
-      "provider": null,
-      "input": 1.4999999999999998,
-      "output": 9,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Sao10K/L3.1-70B-Euryale-v2.2": {
-      "source": "deepinfra",
-      "modelId": "Sao10K/L3.1-70B-Euryale-v2.2",
-      "provider": null,
-      "input": 0.85,
-      "output": 0.85,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:deepseek-ai/DeepSeek-V4-Flash": {
-      "source": "deepinfra",
-      "modelId": "deepseek-ai/DeepSeek-V4-Flash",
-      "provider": null,
-      "input": 0.09,
-      "output": 0.18,
-      "cacheRead": 0.018,
-      "at": "2026-10-28"
-    },
-    "deepinfra:black-forest-labs/FLUX-1-schnell": {
-      "source": "deepinfra",
-      "modelId": "black-forest-labs/FLUX-1-schnell",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:sentence-transformers/multi-qa-mpnet-base-dot-v1": {
-      "source": "deepinfra",
-      "modelId": "sentence-transformers/multi-qa-mpnet-base-dot-v1",
+      "modelId": "thenlper/gte-base",
       "provider": null,
       "input": 0.005,
       "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:anthropic/claude-opus-4-7": {
+      "source": "deepinfra",
+      "modelId": "anthropic/claude-opus-4-7",
+      "provider": null,
+      "input": 5,
+      "output": 25,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:sentence-transformers/paraphrase-MiniLM-L6-v2": {
+      "source": "deepinfra",
+      "modelId": "sentence-transformers/paraphrase-MiniLM-L6-v2",
+      "provider": null,
+      "input": 0.005,
+      "output": null,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:deepseek-ai/DeepSeek-V3": {
+      "source": "deepinfra",
+      "modelId": "deepseek-ai/DeepSeek-V3",
+      "provider": null,
+      "input": 0.32,
+      "output": 0.8899999999999999,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:nvidia/NVIDIA-Nemotron-3-Super-120B-A12B": {
+      "source": "deepinfra",
+      "modelId": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B",
+      "provider": null,
+      "input": 0.08499999999999999,
+      "output": 0.4,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "deepinfra:google/gemma-4-31B-it": {
+      "source": "deepinfra",
+      "modelId": "google/gemma-4-31B-it",
+      "provider": null,
+      "input": 0.2,
+      "output": 0.4,
       "cacheRead": null,
       "at": "2026-10-28"
     },
@@ -1424,186 +1604,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "provider": null,
       "input": 0.04,
       "output": 0.05,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/nano-banana-2-lite": {
-      "source": "deepinfra",
-      "modelId": "google/nano-banana-2-lite",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/veo-3.1": {
-      "source": "deepinfra",
-      "modelId": "google/veo-3.1",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:MiniMaxAI/MiniMax-M3": {
-      "source": "deepinfra",
-      "modelId": "MiniMaxAI/MiniMax-M3",
-      "provider": null,
-      "input": 0.28,
-      "output": 1.1,
-      "cacheRead": 0.05600000000000001,
-      "at": "2026-10-28"
-    },
-    "deepinfra:anthropic/claude-opus-5": {
-      "source": "deepinfra",
-      "modelId": "anthropic/claude-opus-5",
-      "provider": null,
-      "input": 5,
-      "output": 25,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:google/gemma-4-31B-it-turbo": {
-      "source": "deepinfra",
-      "modelId": "google/gemma-4-31B-it-turbo",
-      "provider": null,
-      "input": 0.09,
-      "output": 0.33999999999999997,
-      "cacheRead": 0.050000000399999994,
-      "at": "2026-10-28"
-    },
-    "deepinfra:deepseek-ai/DeepSeek-V4.1-Flash-1017": {
-      "source": "deepinfra",
-      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-      "provider": null,
-      "input": 0.2,
-      "output": 0.6,
-      "cacheRead": 0.006,
-      "at": "2026-10-28"
-    },
-    "deepinfra:anthropic/claude-fable-5": {
-      "source": "deepinfra",
-      "modelId": "anthropic/claude-fable-5",
-      "provider": null,
-      "input": 10,
-      "output": 50,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:ByteDance/Seed-2.0-mini": {
-      "source": "deepinfra",
-      "modelId": "ByteDance/Seed-2.0-mini",
-      "provider": null,
-      "input": 0.1,
-      "output": 0.4,
-      "cacheRead": 0.020000000000000004,
-      "at": "2026-10-28"
-    },
-    "deepinfra:mistralai/Mistral-Nemo-Instruct-2407": {
-      "source": "deepinfra",
-      "modelId": "mistralai/Mistral-Nemo-Instruct-2407",
-      "provider": null,
-      "input": 0.029,
-      "output": 0.030000000000000002,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:zai-org/GLM-4.7": {
-      "source": "deepinfra",
-      "modelId": "zai-org/GLM-4.7",
-      "provider": null,
-      "input": 0.4,
-      "output": 1.75,
-      "cacheRead": 0.08000000000000002,
-      "at": "2026-10-28"
-    },
-    "deepinfra:ByteDance/Seedance-2.0": {
-      "source": "deepinfra",
-      "modelId": "ByteDance/Seedance-2.0",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo": {
-      "source": "deepinfra",
-      "modelId": "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
-      "provider": null,
-      "input": 0.02,
-      "output": 0.04,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:deepseek-ai/DeepSeek-R1-0528": {
-      "source": "deepinfra",
-      "modelId": "deepseek-ai/DeepSeek-R1-0528",
-      "provider": null,
-      "input": 0.5,
-      "output": 2.15,
-      "cacheRead": 0.35,
-      "at": "2026-10-28"
-    },
-    "deepinfra:meta-llama/Llama-Guard-4-12B": {
-      "source": "deepinfra",
-      "modelId": "meta-llama/Llama-Guard-4-12B",
-      "provider": null,
-      "input": 0.18,
-      "output": 0.18,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:deepseek-ai/DeepSeek-V4-Flash-Vision-Exp": {
-      "source": "deepinfra",
-      "modelId": "deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
-      "provider": null,
-      "input": 0.43999999999999995,
-      "output": 1.32,
-      "cacheRead": 0.013999999199999998,
-      "at": "2026-10-28"
-    },
-    "deepinfra:inworld-ai/realtime-tts-2": {
-      "source": "deepinfra",
-      "modelId": "inworld-ai/realtime-tts-2",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Wan-AI/Wan2.2-T2V-A14B": {
-      "source": "deepinfra",
-      "modelId": "Wan-AI/Wan2.2-T2V-A14B",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:intfloat/e5-large-v2": {
-      "source": "deepinfra",
-      "modelId": "intfloat/e5-large-v2",
-      "provider": null,
-      "input": 0.01,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:mistralai/Voxtral-Small-24B-2507": {
-      "source": "deepinfra",
-      "modelId": "mistralai/Voxtral-Small-24B-2507",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
-    "deepinfra:Bria/remove_background_guided": {
-      "source": "deepinfra",
-      "modelId": "Bria/remove_background_guided",
-      "provider": null,
-      "input": null,
-      "output": null,
       "cacheRead": null,
       "at": "2026-10-28"
     },
