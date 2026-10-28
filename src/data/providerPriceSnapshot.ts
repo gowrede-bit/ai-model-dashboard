@@ -2128,15 +2128,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-10-28"
     },
-    "huggingface:meta-models/Muse-Spark-Open-816B-A42B:baseten": {
-      "source": "huggingface",
-      "modelId": "meta-models/Muse-Spark-Open-816B-A42B",
-      "provider": "baseten",
-      "input": 1.25,
-      "output": 4.25,
-      "cacheRead": null,
-      "at": "2026-10-28"
-    },
     "huggingface:microsoft/phi-4:deepinfra": {
       "source": "huggingface",
       "modelId": "microsoft/phi-4",
@@ -2332,6 +2323,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "provider": "baseten",
       "input": 0.1,
       "output": 0.5,
+      "cacheRead": null,
+      "at": "2026-10-28"
+    },
+    "huggingface:openai/gpt-oss-120b:cerebras": {
+      "source": "huggingface",
+      "modelId": "openai/gpt-oss-120b",
+      "provider": "cerebras",
+      "input": 0.35,
+      "output": 0.75,
       "cacheRead": null,
       "at": "2026-10-28"
     },

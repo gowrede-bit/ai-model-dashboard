@@ -188,8 +188,8 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MoonshotAI: Kimi Latest",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.2,
-      "output": 20,
+      "input": 0.19,
+      "output": 10.5634,
       "cacheRead": 0.19,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
@@ -3698,9 +3698,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MoonshotAI: Kimi K3",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.2,
+      "input": 0.191,
       "output": 20,
-      "cacheRead": 0.19,
+      "cacheRead": 0.181,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "moonshotai/Kimi-K3",
@@ -14508,6 +14508,38 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "cacheRead",
       "from": 0.142,
       "to": 0.19,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "moonshotai/kimi-k3",
+      "field": "input",
+      "from": 0.2,
+      "to": 0.191,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "moonshotai/kimi-k3",
+      "field": "cacheRead",
+      "from": 0.19,
+      "to": 0.181,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~moonshotai/kimi-latest",
+      "field": "input",
+      "from": 0.2,
+      "to": 0.19,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~moonshotai/kimi-latest",
+      "field": "output",
+      "from": 20,
+      "to": 10.5634,
       "source": "openrouter"
     }
   ]
