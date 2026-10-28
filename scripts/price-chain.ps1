@@ -1,4 +1,4 @@
-# ModelPulse price chain — Windows.
+# ModelPulse price chain - Windows.
 #
 # The four collection steps, in order, then a commit. Runs unattended from Task Scheduler.
 #
@@ -6,7 +6,7 @@
 # workflow covers that in the cloud; this script is for an always-on Windows box that should
 # own the job instead (or as a backup when the workflow is paused).
 #
-# Every step is idempotent — a second run in the same day records zero new changes.
+# Every step is idempotent - a second run in the same day records zero new changes.
 #
 # Usage:  powershell -NoProfile -ExecutionPolicy Bypass -File scripts\price-chain.ps1
 # Log:    .workbuddy-ai\logs\price-chain.log
@@ -69,13 +69,13 @@ foreach ($step in $steps) {
 # drift apart.
 & npm run build 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
 if ($LASTEXITCODE -ne 0) {
-    Say 'site build: FAILED — the served pages still show the previous run'
+    Say 'site build: FAILED - the served pages still show the previous run'
 } else {
     Say 'site build: ok'
 }
 
 # Commit only the data the collection writes. A day with no movement produces no commit, which
-# is the normal case — most days nothing moves.
+# is the normal case - most days nothing moves.
 git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts src/data/priceIndexData.ts src/data/priceIndexData.json 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
@@ -83,12 +83,12 @@ if ($LASTEXITCODE -ne 0) {
     git @GitId commit -m "prices: daily collection $stamp [skip ci]" 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
     git push 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
     if ($LASTEXITCODE -ne 0) {
-        Say 'commit/push: FAILED — check the git credentials on this machine'
+        Say 'commit/push: FAILED - check the git credentials on this machine'
     } else {
         Say 'commit/push: ok'
     }
 } else {
-    Say 'no price movement today — nothing to commit'
+    Say 'no price movement today - nothing to commit'
 }
 
 Say '=== price chain end ==='

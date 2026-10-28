@@ -1,16 +1,16 @@
-# Serve the built site on this machine — the Windows box's job as a server.
+# Serve the built site on this machine - the Windows box's job as a server.
 #
 # Reachable only over the tailnet: the listener is bound to 127.0.0.1 and Tailscale's `serve`
 # proxy is what publishes it to the other devices. Nothing is exposed to the public internet
 # (Funnel is deliberately off) and nothing is exposed to the LAN.
 #
-# This is a supervisor, not a one-shot: if the server process exits — a crash, an out-of-memory
-# kill, a bad request that takes it down — it is restarted after a short pause and the reason is
+# This is a supervisor, not a one-shot: if the server process exits - a crash, an out-of-memory
+# kill, a bad request that takes it down - it is restarted after a short pause and the reason is
 # written to the log. A server that dies silently at 3am is worse than one that never started,
 # because nothing tells you it is gone.
 #
 # Why this exists at all: `npm run serve:public` writes its variables with Unix syntax
-# (`HOST=0.0.0.0 PORT=4173 node server/index.mjs`), which cmd cannot parse — it tries to run a
+# (`HOST=0.0.0.0 PORT=4173 node server/index.mjs`), which cmd cannot parse - it tries to run a
 # program called `HOST=0.0.0.0`.
 #
 # Usage:  powershell -NoProfile -ExecutionPolicy Bypass -File scripts\serve-site.ps1
@@ -35,12 +35,12 @@ function Say([string]$Message) {
 }
 
 if (-not (Test-Path (Join-Path $Root 'dist\index.html'))) {
-    Say 'no build in dist\ — refusing to start. Run: npm run build'
+    Say 'no build in dist\ - refusing to start. Run: npm run build'
     Write-Error 'No build in dist\. Run: npm run build'
     exit 1
 }
 
-Say "supervisor start — serving $Root on http://127.0.0.1:$($env:PORT)"
+Say "supervisor start - serving $Root on http://127.0.0.1:$($env:PORT)"
 
 while ($true) {
     $started = Get-Date
@@ -50,6 +50,6 @@ while ($true) {
     $ran = [math]::Round(((Get-Date) - $started).TotalSeconds)
 
     # A clean exit after a long run is still an exit; restart either way, but say which.
-    Say ("server exited after {0}s (code {1}) — restarting in 10s" -f $ran, $code)
+    Say ("server exited after {0}s (code {1}) - restarting in 10s" -f $ran, $code)
     Start-Sleep -Seconds 10
 }
