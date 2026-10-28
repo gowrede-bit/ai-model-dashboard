@@ -14,9 +14,14 @@ name: Price collection
 # Nothing here needs a secret: every source is keyless.
 
 on:
-  schedule:
-    # 03:30 UTC = 09:00 IST, the same slot the local automation uses.
-    - cron: '30 3 * * *'
+  # The daily schedule now lives on the owner's always-on Windows machine
+  # (scripts/price-chain.ps1, Task Scheduler, 09:00). Running both would commit the same
+  # readings twice, so this workflow is manual-only: use it to catch up after a gap, or to
+  # collect from GitHub when that machine is unavailable.
+  #
+  # To put the schedule back here instead, restore:
+  #   schedule:
+  #     - cron: '30 3 * * *'
   workflow_dispatch:
 
 permissions:
