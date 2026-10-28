@@ -39,6 +39,10 @@ function Say([string]$Message) {
 
 Say '=== price chain start ==='
 
+# Bring the clone up to date first: the repository is the record, and a stale clone would
+# rewrite yesterday's numbers. --autostash because the last run leaves its own data behind.
+git @GitId pull --rebase --autostash 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
+
 $steps = @(
     @{ Name = 'registry';         Script = 'scripts/snapshot-registry.mjs' },
     @{ Name = 'provider prices';  Script = 'scripts/snapshot-provider-prices.mjs' },
