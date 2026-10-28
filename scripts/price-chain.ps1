@@ -22,6 +22,9 @@ $env:PATH = "C:\Program Files\nodejs;C:\Program Files\Git\cmd;" + $env:PATH
 
 # The task runs as SYSTEM, which has no user profile: the deploy key lives at a machine-wide
 # path and the commit identity is passed per-command rather than read from a .gitconfig.
+$SiteOrigin = 'https://sapthagiri.tail8fb3df.ts.net'
+$env:SITE_ORIGIN = $SiteOrigin
+
 $DeployKey = 'C:\ProgramData\modelpulse\id_ed25519'
 if (Test-Path $DeployKey) {
     $env:GIT_SSH_COMMAND = "ssh -i `"$DeployKey`" -o StrictHostKeyChecking=accept-new -o BatchMode=yes"
@@ -46,8 +49,7 @@ git @GitId pull --rebase --autostash 2>&1 | ForEach-Object { "$_" } | Out-File -
 $steps = @(
     @{ Name = 'registry';         Script = 'scripts/snapshot-registry.mjs' },
     @{ Name = 'provider prices';  Script = 'scripts/snapshot-provider-prices.mjs' },
-    @{ Name = 'reference prices'; Script = 'scripts/fetch-reference-prices.mjs' },
-    @{ Name = 'price index';      Script = 'scripts/build-price-index.mjs' }
+    @{ Name = 'reference prices'; Script = 'scripts/fetch-reference-prices.mjs' }
 )
 
 foreach ($step in $steps) {
@@ -61,9 +63,20 @@ foreach ($step in $steps) {
     }
 }
 
+# The served site is rebuilt here, not just the projection: the server reads dist/ per request,
+# so a build is what makes today's prices visible to a reader. `npm run build` runs the index
+# projection, the type check and the prerender as one gate, so the pages and the data cannot
+# drift apart.
+& npm run build 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
+if ($LASTEXITCODE -ne 0) {
+    Say 'site build: FAILED — the served pages still show the previous run'
+} else {
+    Say 'site build: ok'
+}
+
 # Commit only the data the collection writes. A day with no movement produces no commit, which
 # is the normal case — most days nothing moves.
-git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
+git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts src/data/priceIndexData.ts src/data/priceIndexData.json 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
     $stamp = Get-Date -Format 'yyyy-MM-dd'
