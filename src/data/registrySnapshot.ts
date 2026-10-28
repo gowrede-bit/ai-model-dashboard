@@ -18,7 +18,7 @@ import type { RegistrySnapshot } from '../types/registry';
 export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
   "scope": "Everything the OpenRouter registry publishes about every model it lists, read keyless: price (input, output, cached read), context window, maximum output, modality, knowledge cutoff, Hugging Face id, moderation, release date, expiry, reasoning support and description. This is OpenRouter's listing price, not the publisher's. It does NOT cover rate limits or free-tier terms — no registry publishes those, they are per-provider facts, and they need research against vendor documentation. History begins at the first run and cannot be backfilled.",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 460,
+  "tracked": 456,
   "latest": {
     "~anthropic/claude-fable-latest": {
       "at": "2026-10-28",
@@ -133,10 +133,10 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "DeepSeek: DeepSeek V4 Flash Latest",
       "context": 1048576,
-      "maxOutput": 131072,
-      "input": 0.04444,
-      "output": 0.13332,
-      "cacheRead": 0.001414,
+      "maxOutput": 943718,
+      "input": 0.0422,
+      "output": 0.1637,
+      "cacheRead": 0.028,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": null,
@@ -188,9 +188,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MoonshotAI: Kimi Latest",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.152,
+      "input": 0.2,
       "output": 20,
-      "cacheRead": 0.142,
+      "cacheRead": 0.19,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": null,
@@ -3698,9 +3698,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MoonshotAI: Kimi K3",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.152,
+      "input": 0.2,
       "output": 20,
-      "cacheRead": 0.142,
+      "cacheRead": 0.19,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "moonshotai/Kimi-K3",
@@ -5762,42 +5762,6 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "reasoning": true,
       "description": "gpt-oss-safeguard-20b is a safety reasoning model from OpenAI built upon gpt-oss-20b. This open-weight, 21B-parameter Mixture-of-Experts (MoE) model offers lower latency for safety tasks like content classification, LLM filtering, and trust..."
     },
-    "openai/o1": {
-      "at": "2026-10-28",
-      "source": "openrouter",
-      "name": "OpenAI: o1",
-      "context": 200000,
-      "maxOutput": 100000,
-      "input": 15,
-      "output": 60,
-      "cacheRead": 7.5,
-      "modality": "text+image+file->text",
-      "knowledgeCutoff": "2023-10-31",
-      "huggingFaceId": "",
-      "moderated": true,
-      "released": "2024-12-17",
-      "expires": null,
-      "reasoning": true,
-      "description": "The latest and strongest model family from OpenAI, o1 is designed to spend more time thinking before responding. The o1 model series is trained with large-scale reinforcement learning to reason..."
-    },
-    "openai/o1-pro": {
-      "at": "2026-10-28",
-      "source": "openrouter",
-      "name": "OpenAI: o1-pro",
-      "context": 200000,
-      "maxOutput": 100000,
-      "input": 150,
-      "output": 600,
-      "cacheRead": null,
-      "modality": "text+image+file->text",
-      "knowledgeCutoff": "2023-10-31",
-      "huggingFaceId": "",
-      "moderated": true,
-      "released": "2025-03-19",
-      "expires": null,
-      "reasoning": true,
-      "description": "The o1 series of models are trained with reinforcement learning to think before they answer and perform complex reasoning. The o1-pro model uses more compute to think harder and provide..."
-    },
     "openai/o3": {
       "at": "2026-10-28",
       "source": "openrouter",
@@ -5815,24 +5779,6 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "expires": null,
       "reasoning": true,
       "description": "o3 is a well-rounded and powerful model across domains. It sets a new standard for math, science, coding, and visual reasoning tasks. It also excels at technical writing and instruction-following...."
-    },
-    "openai/o3-mini-high": {
-      "at": "2026-10-28",
-      "source": "openrouter",
-      "name": "OpenAI: o3 Mini High",
-      "context": 200000,
-      "maxOutput": 100000,
-      "input": 1.1,
-      "output": 4.4,
-      "cacheRead": 0.55,
-      "modality": "text+file->text",
-      "knowledgeCutoff": "2023-10-31",
-      "huggingFaceId": "",
-      "moderated": true,
-      "released": "2025-02-12",
-      "expires": null,
-      "reasoning": true,
-      "description": "OpenAI o3-mini-high is the same model as [o3-mini](/openai/o3-mini) with reasoning_effort set to high. o3-mini is a cost-efficient language model optimized for STEM reasoning tasks, particularly excelling in science, mathematics, and..."
     },
     "openai/o3-mini:batch": {
       "at": "2026-10-28",
@@ -5887,24 +5833,6 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "expires": null,
       "reasoning": true,
       "description": "o3 is a well-rounded and powerful model across domains. It sets a new standard for math, science, coding, and visual reasoning tasks. It also excels at technical writing and instruction-following...."
-    },
-    "openai/o4-mini-high": {
-      "at": "2026-10-28",
-      "source": "openrouter",
-      "name": "OpenAI: o4 Mini High",
-      "context": 200000,
-      "maxOutput": 100000,
-      "input": 1.1,
-      "output": 4.4,
-      "cacheRead": 0.275,
-      "modality": "text+image+file->text",
-      "knowledgeCutoff": "2024-06-30",
-      "huggingFaceId": "",
-      "moderated": true,
-      "released": "2025-04-16",
-      "expires": null,
-      "reasoning": true,
-      "description": "OpenAI o4-mini-high is the same model as [o4-mini](/openai/o4-mini) with reasoning_effort set to high. OpenAI o4-mini is a compact reasoning model in the o-series, optimized for fast, cost-efficient performance while retaining..."
     },
     "openai/o4-mini:batch": {
       "at": "2026-10-28",
@@ -14516,6 +14444,70 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "cacheRead",
       "from": 0.15,
       "to": 0.142,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~deepseek/deepseek-v4-flash-latest",
+      "field": "input",
+      "from": 0.04444,
+      "to": 0.0422,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~deepseek/deepseek-v4-flash-latest",
+      "field": "output",
+      "from": 0.13332,
+      "to": 0.1637,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~deepseek/deepseek-v4-flash-latest",
+      "field": "cacheRead",
+      "from": 0.001414,
+      "to": 0.028,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~deepseek/deepseek-v4-flash-latest",
+      "field": "maxOutput",
+      "from": 131072,
+      "to": 943718,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "moonshotai/kimi-k3",
+      "field": "input",
+      "from": 0.152,
+      "to": 0.2,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "moonshotai/kimi-k3",
+      "field": "cacheRead",
+      "from": 0.142,
+      "to": 0.19,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~moonshotai/kimi-latest",
+      "field": "input",
+      "from": 0.152,
+      "to": 0.2,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-28",
+      "id": "~moonshotai/kimi-latest",
+      "field": "cacheRead",
+      "from": 0.142,
+      "to": 0.19,
       "source": "openrouter"
     }
   ]
