@@ -20,6 +20,14 @@ Set-Location $Root
 # explicitly so a machine that installed Node after boot still finds them.
 $env:PATH = "C:\Program Files\nodejs;C:\Program Files\Git\cmd;" + $env:PATH
 
+# The task runs as SYSTEM, which has no user profile: the deploy key lives at a machine-wide
+# path and the commit identity is passed per-command rather than read from a .gitconfig.
+$DeployKey = 'C:\ProgramData\modelpulse\id_ed25519'
+if (Test-Path $DeployKey) {
+    $env:GIT_SSH_COMMAND = "ssh -i `"$DeployKey`" -o StrictHostKeyChecking=accept-new -o BatchMode=yes"
+}
+$GitId = @('-c', 'user.name=ModelPulse', '-c', 'user.email=gowthamreddy@users.noreply.github.com')
+
 $LogDir = Join-Path $Root '.workbuddy-ai\logs'
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $Log = Join-Path $LogDir 'price-chain.log'
@@ -55,7 +63,7 @@ git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
     $stamp = Get-Date -Format 'yyyy-MM-dd'
-    git commit -m "prices: daily collection $stamp [skip ci]" 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
+    git @GitId commit -m "prices: daily collection $stamp [skip ci]" 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
     git push 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
     if ($LASTEXITCODE -ne 0) {
         Say 'commit/push: FAILED — check the git credentials on this machine'
