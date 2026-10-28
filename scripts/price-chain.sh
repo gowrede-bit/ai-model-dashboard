@@ -32,6 +32,14 @@ say() {
   printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$LOG"
 }
 
+# The owner's rule: this machine contributes only while it is open. macOS can fire a calendar
+# job during a maintenance dark wake with the lid shut — the collection must not run then.
+# Checked first, before the pull, so a closed lid costs nothing at all.
+if ioreg -r -k AppleClamshellState -d 1 2>/dev/null | grep -q '"AppleClamshellState" = Yes'; then
+  say "skipped: lid closed"
+  exit 0
+fi
+
 say "=== price chain start ==="
 
 # Bring the clone up to date first: the repository is the record, and a stale clone would
