@@ -28,6 +28,14 @@ say() {
 
 cd "$ROOT" || exit 1
 
+# The owner's rule: nothing on this Mac runs with the lid shut. A Mac on power with an external
+# display keeps running with the lid closed, and a maintenance wake can fire an interval job too -
+# so the check asks the hardware rather than trusting sleep. Silent: a log line every five
+# minutes for a machine that is deliberately idle is noise.
+if ioreg -r -k AppleClamshellState -d 1 2>/dev/null | grep -q '"AppleClamshellState" = Yes'; then
+  exit 0
+fi
+
 # Fetch quietly. No network, no fetch — nothing to report.
 git fetch -q origin main 2>>"$LOG" || { say "fetch failed"; exit 0; }
 
