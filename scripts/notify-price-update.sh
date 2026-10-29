@@ -50,7 +50,9 @@ for sha in $(git log --format='%H' "$last..origin/main" --reverse 2>/dev/null); 
   case "$subject" in
     "prices: daily collection"*)
       day=$(git log -1 --format='%ad' --date=format:'%d %b %Y' "$sha")
-      body=$(git log -1 --format='%b' "$sha" | sed '/^[[:space:]]*$/d' | head -1)
+      # The body carries four clauses; a notification only has room for the first two, and the
+      # rest ("438 priced, 19 free") is on the page for anyone who wants it.
+      body=$(git log -1 --format='%b' "$sha" | sed '/^[[:space:]]*$/d' | head -1 | cut -d';' -f1-2)
       [ -z "$body" ] && body="New readings committed."
       # The body is written by the collecting machine; strip quotes so the AppleScript stays valid.
       body=$(printf '%s' "$body" | tr -d '"' | cut -c1-180)
