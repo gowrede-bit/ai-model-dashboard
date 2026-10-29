@@ -98,9 +98,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "DeepSeek: DeepSeek Flash Latest",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.0309,
+      "input": 0.0339,
       "output": 1.8,
-      "cacheRead": 0.0306,
+      "cacheRead": 0.0336,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
       "huggingFaceId": null,
@@ -1556,9 +1556,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "DeepSeek: DeepSeek V4 Pro 0423",
       "context": 1048576,
       "maxOutput": 384000,
-      "input": 0.892272,
-      "output": 1.784544,
-      "cacheRead": 0.074356,
+      "input": 0.888966,
+      "output": 1.777932,
+      "cacheRead": 0.074081,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "deepseek-ai/DeepSeek-V4-Pro",
@@ -15198,6 +15198,46 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "cacheRead",
       "from": 0.074501,
       "to": 0.074356,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-29",
+      "id": "~deepseek/deepseek-flash-latest",
+      "field": "input",
+      "from": 0.0309,
+      "to": 0.0339,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-29",
+      "id": "~deepseek/deepseek-flash-latest",
+      "field": "cacheRead",
+      "from": 0.0306,
+      "to": 0.0336,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-29",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "input",
+      "from": 0.892272,
+      "to": 0.888966,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-29",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "output",
+      "from": 1.784544,
+      "to": 1.777932,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-29",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "cacheRead",
+      "from": 0.074356,
+      "to": 0.074081,
       "source": "openrouter"
     }
   ]

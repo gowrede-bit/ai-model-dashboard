@@ -1849,6 +1849,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-10-29"
     },
+    "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:baseten": {
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "provider": "baseten",
+      "input": 0.3,
+      "output": 1.2,
+      "cacheRead": null,
+      "at": "2026-10-29"
+    },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:novita": {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
@@ -3060,15 +3069,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "modelId": "zai-org/GLM-4.7-Flash",
       "provider": "deepinfra",
       "input": 0.060000000000000005,
-      "output": 0.4,
-      "cacheRead": null,
-      "at": "2026-10-29"
-    },
-    "huggingface:zai-org/GLM-4.7-Flash:novita": {
-      "source": "huggingface",
-      "modelId": "zai-org/GLM-4.7-Flash",
-      "provider": "novita",
-      "input": 0.07,
       "output": 0.4,
       "cacheRead": null,
       "at": "2026-10-29"
