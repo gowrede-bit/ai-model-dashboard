@@ -18,7 +18,9 @@ set -u
 ROOT="/Users/e.gowthamreddy/workspace/gow/ai model plus dashboard"
 STATE="$ROOT/.workbuddy-ai/notify-last"
 LOG="$ROOT/.workbuddy-ai/logs/notify.log"
-export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin"
+# The managed Node first: the catch-up runs the collection chain, and it must use the same
+# runtime as the 09:00 calendar job rather than whatever node happens to be on the PATH.
+export PATH="/Users/e.gowthamreddy/.workbuddy-ai/binaries/node/versions/22.22.2-6/bin:/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin"
 
 mkdir -p "$(dirname "$LOG")"
 
@@ -40,6 +42,33 @@ fi
 git fetch -q origin main 2>>"$LOG" || { say "fetch failed"; exit 0; }
 
 current=$(git rev-parse origin/main 2>/dev/null) || exit 0
+
+# Catch-up: the calendar job at 09:00 cannot run while the lid is shut, and a skipped calendar
+# job is not retried by launchd. So the work is done here instead - the first time this agent
+# runs with the lid open after a missed collection. Throttled to one attempt every 30 minutes,
+# because a run that finds nothing to commit leaves no commit to find, and without a throttle
+# this would try again every five minutes forever.
+today=$(date +%Y-%m-%d)
+done_marker="$ROOT/.workbuddy-ai/catchup-$today"
+collected_today=$(git log origin/main --since="$today 00:00" --format='%s' 2>/dev/null |
+                  grep -c "^prices: daily collection $today")
+if [ "$collected_today" -eq 0 ] && [ ! -f "$done_marker" ]; then
+  now=$(date +%s)
+  last_try=$(cat "$ROOT/.workbuddy-ai/catchup-last" 2>/dev/null || echo 0)
+  if [ $((now - last_try)) -ge 1800 ]; then
+    say "no collection for $today - running the chain"
+    printf '%s\n' "$now" >"$ROOT/.workbuddy-ai/catchup-last"
+    if sh "$ROOT/scripts/price-chain.sh" >>"$LOG" 2>&1; then
+      # A successful run is the day's attempt even if it found nothing to commit - otherwise a
+      # quiet day would retry every half hour while the lid is open.
+      : >"$done_marker"
+    else
+      say "chain failed - will retry in 30 minutes"
+    fi
+    git fetch -q origin main 2>>"$LOG"
+    current=$(git rev-parse origin/main 2>/dev/null) || exit 0
+  fi
+fi
 
 if [ ! -f "$STATE" ]; then
   printf '%s\n' "$current" >"$STATE"
