@@ -36,7 +36,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "note": "Novita's own listing price, from its public /models endpoint (keyless). USD per 1M tokens, from the endpoint's own per-million decimal field.",
       "readAt": "2026-10-29",
       "ok": true,
-      "listings": 99
+      "listings": 98
     },
     "huggingface": {
       "url": "https://router.huggingface.co/v1/models",
@@ -45,7 +45,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "note": "The HF router's published price for the named underlying provider — a pass-through of that provider's own rate, no markup (HF docs), cross-checked against DeepInfra and Novita directly.",
       "readAt": "2026-10-29",
       "ok": true,
-      "listings": 180
+      "listings": 181
     }
   },
   "prices": {
@@ -2740,6 +2740,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-10-29"
     },
+    "huggingface:Qwen/Qwen3.5-9B:deepinfra": {
+      "source": "huggingface",
+      "modelId": "Qwen/Qwen3.5-9B",
+      "provider": "deepinfra",
+      "input": 0.1,
+      "output": 0.15,
+      "cacheRead": null,
+      "at": "2026-10-29"
+    },
     "huggingface:Qwen/Qwen3.5-9B:ovhcloud": {
       "source": "huggingface",
       "modelId": "Qwen/Qwen3.5-9B",
@@ -3251,15 +3260,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.28,
       "output": 1.13,
       "cacheRead": 0.07,
-      "at": "2026-10-29"
-    },
-    "novita:baidu/ernie-4.5-21B-a3b": {
-      "source": "novita",
-      "modelId": "baidu/ernie-4.5-21B-a3b",
-      "provider": null,
-      "input": 0.07,
-      "output": 0.28,
-      "cacheRead": null,
       "at": "2026-10-29"
     },
     "novita:bunny": {

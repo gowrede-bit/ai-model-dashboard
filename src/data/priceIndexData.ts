@@ -24,9 +24,9 @@ export const PRICE_INDEX_DATA: PriceIndex = {
   "unpriced": 7,
   "medianInput": 0.5,
   "medianOutput": 2,
-  "changes": 247,
-  "up": 125,
-  "down": 122,
+  "changes": 254,
+  "up": 129,
+  "down": 125,
   "modelsChanged": 71,
   "days": [
     {
@@ -76,8 +76,8 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     },
     {
       "day": "2026-10-29",
-      "up": 8,
-      "down": 7
+      "up": 12,
+      "down": 10
     }
   ],
   "rises": [
