@@ -1,0 +1,67 @@
+#!/bin/sh
+# Tell the reader, on this Mac, when the always-on Windows machine publishes new prices.
+#
+# Runs from a LaunchAgent every few minutes, and again after the machine wakes. It only ever
+# fetches — never pulls — so it cannot disturb whatever is in the working tree.
+#
+# The message is not invented here: the collecting machine writes a one-line summary into the
+# commit body, and that line is what the notification shows. A notification that said "prices
+# updated" without a number would be noise; one that says "212 changes across 71 models" is
+# information.
+#
+# State lives in .workbuddy-ai/notify-last — the last commit this Mac has reported. On the very
+# first run the state is seeded from the current origin/main, so a fresh install does not
+# announce a month of history.
+
+set -u
+
+ROOT="/Users/e.gowthamreddy/workspace/gow/ai model plus dashboard"
+STATE="$ROOT/.workbuddy-ai/notify-last"
+LOG="$ROOT/.workbuddy-ai/logs/notify.log"
+export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin"
+
+mkdir -p "$(dirname "$LOG")"
+
+say() {
+  printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" >>"$LOG"
+}
+
+cd "$ROOT" || exit 1
+
+# Fetch quietly. No network, no fetch — nothing to report.
+git fetch -q origin main 2>>"$LOG" || { say "fetch failed"; exit 0; }
+
+current=$(git rev-parse origin/main 2>/dev/null) || exit 0
+
+if [ ! -f "$STATE" ]; then
+  printf '%s\n' "$current" >"$STATE"
+  say "seeded at $current"
+  exit 0
+fi
+
+last=$(cat "$STATE" 2>/dev/null)
+[ -z "$last" ] && { printf '%s\n' "$current" >"$STATE"; exit 0; }
+[ "$last" = "$current" ] && exit 0
+
+# Only collection commits are worth a notification; a README edit is not news.
+notified=0
+for sha in $(git log --format='%H' "$last..origin/main" --reverse 2>/dev/null); do
+  subject=$(git log -1 --format='%s' "$sha")
+  case "$subject" in
+    "prices: daily collection"*)
+      day=$(git log -1 --format='%ad' --date=format:'%d %b %Y' "$sha")
+      body=$(git log -1 --format='%b' "$sha" | sed '/^[[:space:]]*$/d' | head -1)
+      [ -z "$body" ] && body="New readings committed."
+      # The body is written by the collecting machine; strip quotes so the AppleScript stays valid.
+      body=$(printf '%s' "$body" | tr -d '"' | cut -c1-180)
+      osascript -e "display notification \"$body\" with title \"ModelPulse - prices updated\" subtitle \"$day\"" >>"$LOG" 2>&1 \
+        && say "notified $sha: $body" \
+        || say "osascript failed for $sha"
+      notified=$((notified + 1))
+      ;;
+  esac
+done
+
+printf '%s\n' "$current" >"$STATE"
+[ "$notified" -eq 0 ] && say "advanced to $current with no collection commit"
+exit 0

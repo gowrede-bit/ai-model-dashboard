@@ -80,7 +80,15 @@ git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
     $stamp = Get-Date -Format 'yyyy-MM-dd'
-    git @GitId commit -m "prices: daily collection $stamp [skip ci]" 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
+
+    # The body is what the Mac's watcher shows in its notification, so it says what moved rather
+    # than that something did. Taken from the index step's own line, not re-derived here.
+    $summary = (Select-String -Path $Log -Pattern '^\[price-index\]' -Encoding UTF8 |
+                Select-Object -Last 1).Line
+    if ($summary) { $summary = $summary -replace '^\[price-index\]\s*', '' }
+    if (-not $summary) { $summary = 'New readings committed.' }
+
+    git @GitId commit -m "prices: daily collection $stamp [skip ci]" -m $summary 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
     git push 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
     if ($LASTEXITCODE -ne 0) {
         Say 'commit/push: FAILED - check the git credentials on this machine'
