@@ -84,8 +84,13 @@ fi
 # which is the normal case — most days nothing moves.
 if git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts >>"$LOG" 2>&1 &&
    ! git diff --cached --quiet; then
+  # The body is what the notification shows, so it says what moved. Taken from the index step's
+  # own line rather than re-derived here, and cut to the two clauses a banner can hold.
+  summary=$(grep '^\[price-index\]' "$LOG" 2>/dev/null | tail -1 | sed 's/^\[price-index\][[:space:]]*//' | cut -d';' -f1-2)
+  [ -z "$summary" ] && summary="New readings committed."
+
   if git -c user.name="ModelPulse" -c user.email="gowthamreddy@users.noreply.github.com" \
-       commit -m "prices: daily collection $(date +%Y-%m-%d) [skip ci]" >>"$LOG" 2>&1; then
+       commit -m "prices: daily collection $(date +%Y-%m-%d) [skip ci]" -m "$summary" >>"$LOG" 2>&1; then
     say "commit: ok"
     if git push >>"$LOG" 2>&1; then
       say "push: ok"
@@ -98,5 +103,10 @@ if git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/da
 else
   say "no price movement — nothing to commit"
 fi
+
+# Mark the day as attempted. Two things start this chain - the 09:00 calendar job and the
+# five-minute agent's catch-up - and without a shared marker a quiet morning would run it twice.
+# Written only on a completed run, so a failure still leaves the day open for a retry.
+: >"$ROOT/.workbuddy-ai/catchup-$(date +%Y-%m-%d)" 2>/dev/null || true
 
 say "=== price chain end ==="
