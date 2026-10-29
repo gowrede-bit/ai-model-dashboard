@@ -45,7 +45,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "note": "The HF router's published price for the named underlying provider — a pass-through of that provider's own rate, no markup (HF docs), cross-checked against DeepInfra and Novita directly.",
       "readAt": "2026-10-29",
       "ok": true,
-      "listings": 181
+      "listings": 179
     }
   },
   "prices": {
@@ -1849,15 +1849,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-10-29"
     },
-    "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:baseten": {
-      "source": "huggingface",
-      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-      "provider": "baseten",
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": null,
-      "at": "2026-10-29"
-    },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:novita": {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
@@ -2845,15 +2836,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "provider": "nscale",
       "input": 0.2,
       "output": 2.5,
-      "cacheRead": null,
-      "at": "2026-10-29"
-    },
-    "huggingface:Qwen/Qwen3.8-27B:ovhcloud": {
-      "source": "huggingface",
-      "modelId": "Qwen/Qwen3.8-27B",
-      "provider": "ovhcloud",
-      "input": 0.47,
-      "output": 3.19,
       "cacheRead": null,
       "at": "2026-10-29"
     },

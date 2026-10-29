@@ -98,9 +98,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "DeepSeek: DeepSeek Flash Latest",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.0281,
+      "input": 0.0309,
       "output": 1.8,
-      "cacheRead": 0.0279,
+      "cacheRead": 0.0306,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
       "huggingFaceId": null,
@@ -135,7 +135,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "context": 1048576,
       "maxOutput": 943718,
       "input": 0.0509,
-      "output": 0.1415,
+      "output": 0.1487,
       "cacheRead": 0.028,
       "modality": "text->text",
       "knowledgeCutoff": null,
@@ -1556,9 +1556,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "DeepSeek: DeepSeek V4 Pro 0423",
       "context": 1048576,
       "maxOutput": 384000,
-      "input": 0.894012,
-      "output": 1.788024,
-      "cacheRead": 0.074501,
+      "input": 0.892272,
+      "output": 1.784544,
+      "cacheRead": 0.074356,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "deepseek-ai/DeepSeek-V4-Pro",
@@ -3325,7 +3325,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "cacheRead": 0.14,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
-      "huggingFaceId": null,
+      "huggingFaceId": "mistralai/Mistral-Large-4-1T-A52B",
       "moderated": false,
       "released": "2026-10-06",
       "expires": null,
@@ -15150,6 +15150,54 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "cacheRead",
       "from": 0.0425,
       "to": 0.05,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-29",
+      "id": "~deepseek/deepseek-flash-latest",
+      "field": "input",
+      "from": 0.0281,
+      "to": 0.0309,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-29",
+      "id": "~deepseek/deepseek-flash-latest",
+      "field": "cacheRead",
+      "from": 0.0279,
+      "to": 0.0306,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-29",
+      "id": "~deepseek/deepseek-v4-flash-latest",
+      "field": "output",
+      "from": 0.1415,
+      "to": 0.1487,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-29",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "input",
+      "from": 0.894012,
+      "to": 0.892272,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-29",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "output",
+      "from": 1.788024,
+      "to": 1.784544,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-10-29",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "cacheRead",
+      "from": 0.074501,
+      "to": 0.074356,
       "source": "openrouter"
     }
   ]
