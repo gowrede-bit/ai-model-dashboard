@@ -14,20 +14,32 @@ import type { CatalogueLedger } from '../types/catalogue';
 
 export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   "scope": "hand-curated catalogue (src/data/modelsData.ts) — registry-sourced models are not tracked",
-  "generatedAt": "2026-10-27T13:23:20.168Z",
-  "sourceFileMtime": "2026-10-21T08:35:29.302Z",
+  "generatedAt": "2026-10-29T13:53:59.717Z",
+  "sourceFileMtime": "2026-10-28T15:20:16.254Z",
   "counts": {
-    "entries": 74,
+    "entries": 75,
     "added": 56,
     "removed": 6,
     "net": 50,
     "byKind": {
-      "spec-changed": 12,
+      "spec-changed": 13,
       "added": 56,
       "removed": 6
     }
   },
   "entries": [
+    {
+      "at": "2026-10-28T20:38:42+05:30",
+      "kind": "spec-changed",
+      "modelId": "minimax-m3",
+      "name": "MiniMax M3 (Abab 6.5s Series)",
+      "providerId": "minimax",
+      "evidence": "commit",
+      "fields": [
+        "contextWindow"
+      ],
+      "commit": "83b5e94"
+    },
     {
       "at": "2026-10-26T18:55:41+05:30",
       "kind": "spec-changed",

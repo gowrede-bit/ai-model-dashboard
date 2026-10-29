@@ -937,6 +937,48 @@ export function PriceIndexPage() {
             </ul>
           </section>
 
+          {index.unlisted && index.unlisted.length > 0 && (
+            <section className="mp-legal__section">
+              <h2>Priced, but not listed by a provider</h2>
+              <p>
+                These {index.unlisted.length} models carry a price in a third-party catalogue —
+                LiteLLM’s or models.dev’s — but no provider’s own endpoint hands us the model.
+                They are deliberately <strong>not</strong> cards in the catalogue, and this page
+                does not claim they are being served. A catalogue row means someone wrote the
+                model down; a card on this site means the provider published it. Those are
+                different claims, so they are kept apart.
+              </p>
+              <p>
+                They are here because the coverage is real and worth seeing: if a provider starts
+                listing one of these tomorrow, its card appears with the price already known.
+              </p>
+              <div className="mp-directory__table-wrap">
+                <table className="mp-directory__table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Model</th>
+                      <th scope="col">Provider</th>
+                      <th scope="col">Input</th>
+                      <th scope="col">Output</th>
+                      <th scope="col">Listed by</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {index.unlisted.map(([providerId, modelId, input, output, source]) => (
+                      <tr key={`${providerId}:${modelId}`}>
+                        <th scope="row">{modelId}</th>
+                        <td className="mp-directory__date">{providerId}</td>
+                        <td className="mp-directory__date">{input === null ? '—' : usd(input)}</td>
+                        <td className="mp-directory__date">{output === null ? '—' : usd(output)}</td>
+                        <td className="mp-directory__date">{source}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
           <section className="mp-legal__section">
             <h2>What the numbers mean</h2>
             <ul className="mp-legal__list">

@@ -61,6 +61,17 @@ import type { ResearchDossier } from '../types/research';
  * curated row whose rate limits had NO cited source: the provider block omits `rateLimitsUrl`
  * because platform.minimaxi.com serves an empty SPA shell — true, but platform.minimax.io is the
  * same vendor and serves the full table. A dead host is not a dead document.
+ *
+ * Added 2026-10-29: the Cerebras provider entry, read from inference-docs.cerebras.ai/support/
+ * rate-limits. A seventh shape, and the first that is not a wrong number at all: the catalogue
+ * does not assert a false fact, it admits ignorance — `freeTierStatus: 'unknown'` with the summary
+ * "Not established — no free-tier page was read for this provider". The vendor closes that gap in
+ * as many words, including a dedicated FAQ line, "Is there a permanently free tier? No." So the
+ * claim being contradicted is the ignorance, not a figure: 'unknown' is no longer the honest value,
+ * 'trial' is. The same page also publishes the per-model table the provider block omits entirely
+ * (it has no `rateLimits` field), so the numbers are recorded here as a gap being FILLED rather
+ * than a correction — with the scope limit that the Free Trial rows cover only the two models in
+ * Shared Inference, and that limits are enforced per ORGANIZATION, not per key.
  */
 export const RESEARCH_DOSSIER: ResearchDossier = {
   scope:
@@ -119,7 +130,16 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
     + 'curated row whose rate limits had no cited source at all, because the provider block omits '
     + '`rateLimitsUrl` on the ground that platform.minimaxi.com renders no document body — true of '
     + 'that host, false of the vendor. The MiniMax free tier is NOT asserted either way: the '
-    + 'vendor\'s pages imply one exists but publish no amount for text models. ',
+    + 'vendor\'s pages imply one exists but publish no amount for text models. '
+    + 'Added 2026-10-29: the Cerebras provider entry, read from inference-docs.cerebras.ai/support/'
+    + 'rate-limits — a seventh shape, and the only one where the catalogue asserted no fact to be '
+    + 'wrong about. It said `freeTierStatus: \'unknown\'` and that no free-tier page had been read; '
+    + 'the vendor answers the question outright, so the ignorance is what is contradicted. Cerebras '
+    + 'publishes a complete per-model Free Trial table (5 RPM, 30K uncached TPM, 90K total TPM, 1M '
+    + 'TPH, 1M TPD on the two Shared Inference models) and states in its FAQ that there is NO '
+    + 'permanently free tier — the trial is $5 of credits expiring after 30 days and requires a '
+    + 'verified payment method, without which the API stays inactive. Coverage is unchanged: '
+    + 'Cerebras has no curated model row, so this is a provider finding. ',
   generatedAt: '2026-10-08T14:30:00.000Z',
   catalogueSize: 50,
   findings: [
@@ -931,6 +951,69 @@ export const RESEARCH_DOSSIER: ResearchDossier = {
         + 'copies of it are not. `confirmed` verdicts are ignored by the maintainer (it filters to '
         + '`contradicted`), so this adds no action; it exists so a reader can tell a checked-correct '
         + 'claim from an unchecked one.'
+    },
+
+    // ── Cerebras: the catalogue admitted it did not know, and the vendor answers ──────────────
+    // Not a wrong figure — an 'unknown' that is no longer true. The page also carries the
+    // per-model table the provider block omits, so this entry fills a gap as well as closing one.
+    {
+      subject: 'provider',
+      id: 'cerebras',
+      field: 'freeTierStatus',
+      catalogueValue: 'Not established — no free-tier page was read for this provider.',
+      researchedValue:
+        'There is no permanently free tier. New accounts get $5 of free credits, granted only '
+        + 'after a verified payment method is added, expiring 30 days after they are granted; '
+        + 'without a payment method the Playground and API stay inactive. That Free Trial tier is '
+        + 'capped per model — both models in Shared Inference (gpt-oss-120b and qwen-3.8-27b1) '
+        + 'run 5 RPM, 30K uncached TPM, 90K total TPM, 1M TPH and 1M TPD — and a first credit '
+        + 'purchase moves the account to the Developer tier, which drops the hourly and daily '
+        + 'caps entirely. Rate limits are enforced per ORGANIZATION, not per key, and each model '
+        + 'carries two independent token buckets: an uncached TPM limit and a total TPM limit set '
+        + 'at 3x the uncached one, so cached tokens are free against the primary limit and a 429 '
+        + 'names which bucket was exceeded.',
+      verdict: 'contradicted',
+      sources: [
+        {
+          url: 'https://inference-docs.cerebras.ai/support/rate-limits',
+          authority: 'vendor',
+          title: 'Cerebras Inference — Rate Limits (limits by tier, FAQ)',
+          readAt: '2026-10-29',
+          quote: 'Is there a permanently free tier? No. The Free Trial is time- and credit-bounded: '
+               + '$5 in credits that expire 30 days after they are granted. Once your credits are '
+               + 'used up or expire, you need to purchase credits (Pay as You Go) to keep using '
+               + 'Shared Inference. Cerebras does not currently offer a no-cost tier that renews '
+               + 'automatically or a per-model always-free allowance.'
+        },
+        {
+          url: 'https://inference-docs.cerebras.ai/support/rate-limits',
+          authority: 'vendor',
+          title: 'Cerebras Inference — Free Trial tier table',
+          readAt: '2026-10-29',
+          quote: 'Free Trial — Model | RPM | Uncached TPM | Total TPM | TPH | TPD: '
+               + 'gpt-oss-120b | 5 | 30K | 90K | 1M | 1M; qwen-3.8-27b1 | 5 | 30K | 90K | 1M | 1M. '
+               + 'Rate limits apply at the organization level, not the user level, and vary based '
+               + 'on the model.'
+        }
+      ],
+      note:
+        'A seventh failure shape, and the mildest: the catalogue did not get a number wrong, it '
+        + 'said it did not know. `freeTierStatus: \'unknown\'` with "no free-tier page was read for '
+        + 'this provider" was true when written (sourcesReadAt 2026-10-15) and is false now — the '
+        + 'page exists, is server-rendered, and answers the question in a dedicated FAQ line. So '
+        + 'the verdict is contradicted, but what is contradicted is the claim of ignorance: the '
+        + 'honest value is \'trial\', not \'none\' and not \'unknown\'. Note the shape of that trial '
+        + 'precisely, because "free trial" alone would overstate it — the credits are conditional '
+        + 'on adding a verified payment method, and expire in 30 days. '
+        + 'The provider block also publishes NO `rateLimits` field at all, so the table above is a '
+        + 'gap being filled rather than a correction, which is why it is recorded under this field '
+        + 'instead of a `rateLimits` finding that would have no catalogue claim to contradict. Two '
+        + 'scope limits, stated so this is not read as wider than it is: the Free Trial figures '
+        + 'cover only the two models Cerebras lists in Shared Inference on that page, and the '
+        + 'Developer figures (1M uncached TPM / 3M total / 1K RPM for gpt-oss-120b; 150K / 750K / '
+        + '300 RPM for qwen-3.8-27b1, the 750K being a temporary raise from 450K) are the paid '
+        + 'tier, not a free allowance. Cerebras has no curated model row, so this is a provider '
+        + 'finding and does not move model coverage.'
     }
   ]
 };

@@ -112,7 +112,30 @@ export interface PriceIndex {
   largestPercentRise: PriceMove | null;
   /** Days between the first reading and the last, rounded. Zero on a single-day history. */
   spanDays: number;
+  /**
+   * Models a price catalogue lists but no provider endpoint hands us.
+   *
+   * Published on the price page, never as catalogue cards: a price-book row means "someone
+   * wrote this down", not "the provider serves it today". Absent when the projection has not
+   * been regenerated.
+   */
+  unlisted?: PriceIndexUnlisted[];
 }
+
+/**
+ * One row of the catalogue-only list: `[providerId, modelId, input, output, source]`.
+ *
+ * A tuple rather than an object because this is ~420 rows in a page chunk, and the field names
+ * cost more than the values. Prices are USD per 1M tokens; `null` means the catalogue published
+ * none, never zero.
+ */
+export type PriceIndexUnlisted = [
+  providerId: string,
+  modelId: string,
+  input: number | null,
+  output: number | null,
+  source: string
+];
 
 /** The median of a list of numbers, or null when there is nothing to take it over. */
 export function median(values: number[]): number | null {
