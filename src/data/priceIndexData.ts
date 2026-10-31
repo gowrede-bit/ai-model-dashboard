@@ -1904,7 +1904,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "glm-5v-turbo",
       1.2,
       4,
-      "modelsdev"
+      "litellm"
     ],
     [
       "qwen",
@@ -2828,6 +2828,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "gpt-5-pro",
       15,
       120,
+      "litellm"
+    ],
+    [
+      "openai",
+      "gpt-6-rosalind",
+      15,
+      75,
       "litellm"
     ],
     [
