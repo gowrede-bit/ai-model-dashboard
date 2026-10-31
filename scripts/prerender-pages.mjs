@@ -113,6 +113,9 @@ const { API_AUTH, API_ENDPOINTS, API_KEY_NOTE, API_LIMITS, API_NOT_PLANNED, apiP
 );
 const { AUDIT_REPORT } = await import(src('data/auditReport.ts'));
 const { PRICE_INDEX_DATA } = await import(src('data/priceIndexData.ts'));
+const { CATALOGUE_NAME, catalogueProviderName } = await import(
+  src('services/catalogueOnly.ts')
+);
 
 // ── helpers ────────────────────────────────────────────────────────────────────
 
@@ -1491,6 +1494,43 @@ function auditReportDocument() {
  * count of movements on that reading — not a reconstruction of a daily median, which the
  * snapshot does not contain.
  */
+/**
+ * The catalogue-only models, as a section of the price page.
+ *
+ * These carry a price in a third-party catalogue — LiteLLM’s or models.dev’s — but no
+ * provider’s own endpoint hands us the model. They are deliberately **not** cards in the
+ * catalogue, and this page does not claim they are being served.
+ *
+ * The wording here matches the React version of the page exactly: a crawler and a browser
+ * must not be shown two different claims about the same rows.
+ */
+function catalogueOnlySection(rows) {
+  if (!rows || rows.length === 0) return '';
+
+  const body = rows.map(
+    ([providerId, modelId, input, output, source]) => `<tr>
+      <th scope="row">${esc(modelId)}</th>
+      <td>${esc(catalogueProviderName(providerId))}</td>
+      <td class="pr-nowrap">${input === null ? '—' : esc(usd(input))}</td>
+      <td class="pr-nowrap">${output === null ? '—' : esc(usd(output))}</td>
+      <td>${esc(CATALOGUE_NAME[source] ?? source)}</td>
+    </tr>`
+  );
+
+  return `<h2>Priced, but not listed by a provider</h2>
+    <p>These ${rows.length} models carry a price in a third-party catalogue — LiteLLM’s or
+    models.dev’s — but no provider’s own endpoint hands us the model. They are deliberately
+    <strong>not</strong> cards in the catalogue, and this page does not claim they are being
+    served. A catalogue row means someone wrote the model down; a card on this site means the
+    provider published it. Those are different claims, so they are kept apart.</p>
+    <p>They are here because the coverage is real and worth seeing. For most of these providers
+    this site reads the provider’s own model list, so a model that appears there gets a card with
+    this price already attached. For a few — Cohere, Moonshot and MiniMax — no model-list
+    endpoint is wired up here, so their rows are coverage only: the price is recorded and no card
+    can appear until that changes.</p>
+    ${dataTable(['Model', 'Provider', 'Input', 'Output', 'Listed by'], body)}`;
+}
+
 function priceIndexBody() {
   const index = PRICE_INDEX_DATA;
   const peak = Math.max(1, ...index.days.map((day) => Math.max(day.up, day.down)));
@@ -1597,6 +1637,8 @@ function priceIndexBody() {
         how much it returns and how often you cache — none of which this page knows about your
         workload.</li>
     </ul>
+
+    ${catalogueOnlySection(index.unlisted)}
 
     <h2>What the numbers mean</h2>
     <ul>

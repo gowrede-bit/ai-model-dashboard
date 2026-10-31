@@ -21,6 +21,7 @@ import {
 } from '../data/apiPlan';
 import { AUDIT_REPORT } from '../data/auditReport';
 import { PRICE_INDEX_DATA } from '../data/priceIndexData';
+import { CATALOGUE_NAME, catalogueProviderName } from '../services/catalogueOnly';
 import { lifecycleOf } from '../services/modelLifecycle';
 import { contextWindowLabel, priceLabel } from '../services/metricSelectors';
 import './DirectoryPage.css';
@@ -949,8 +950,11 @@ export function PriceIndexPage() {
                 different claims, so they are kept apart.
               </p>
               <p>
-                They are here because the coverage is real and worth seeing: if a provider starts
-                listing one of these tomorrow, its card appears with the price already known.
+                They are here because the coverage is real and worth seeing. For most of these
+                providers this site reads the provider’s own model list, so a model that appears
+                there gets a card with this price already attached. For a few — Cohere, Moonshot
+                and MiniMax — no model-list endpoint is wired up here, so their rows are coverage
+                only: the price is recorded and no card can appear until that changes.
               </p>
               <div className="mp-directory__table-wrap">
                 <table className="mp-directory__table">
@@ -967,10 +971,10 @@ export function PriceIndexPage() {
                     {index.unlisted.map(([providerId, modelId, input, output, source]) => (
                       <tr key={`${providerId}:${modelId}`}>
                         <th scope="row">{modelId}</th>
-                        <td className="mp-directory__date">{providerId}</td>
+                        <td className="mp-directory__date">{catalogueProviderName(providerId)}</td>
                         <td className="mp-directory__date">{input === null ? '—' : usd(input)}</td>
                         <td className="mp-directory__date">{output === null ? '—' : usd(output)}</td>
-                        <td className="mp-directory__date">{source}</td>
+                        <td className="mp-directory__date">{CATALOGUE_NAME[source] ?? source}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -36,47 +36,39 @@ const OUT_JSON = join(ROOT, 'src', 'data', 'priceIndexData.json');
 const { REGISTRY_SNAPSHOT } = await import(src('data/registrySnapshot.ts'));
 const { REFERENCE_PRICE_SNAPSHOT } = await import(src('data/referencePriceSnapshot.ts'));
 const { PROVIDER_PRICE_SNAPSHOT } = await import(src('data/providerPriceSnapshot.ts'));
+const { STATIC_PROVIDER_MODEL_IDS } = await import(src('data/providerModelIds.ts'));
 const { MODELS_DATA } = await import(src('data/modelsData.ts'));
 const { priceIndex } = await import(src('services/priceIndex.ts'));
+const { catalogueOnlyModels } = await import(src('services/catalogueOnly.ts'));
 
 const index = priceIndex(REGISTRY_SNAPSHOT, { limit: 10 });
 
 /**
- * Models a price catalogue lists but no provider endpoint hands us.
+ * Models a price catalogue lists but no provider's own endpoint hands us.
  *
  * These are deliberately NOT cards in the catalogue: a price-book row means "someone wrote this
  * down", not "the provider serves it today", and a card is a claim about the second thing. They
  * are published here, on the page whose subject is prices, labelled as catalogue entries — the
  * reader can see the coverage without the catalogue vouching for models it never reached.
  *
- * Dated variants of a model we already show are dropped, and so are non-chat listings: both
- * would pad the list with rows that are not a distinct chat model.
+ * The rule itself lives in `src/services/catalogueOnly.ts` so it can be tested, and it is
+ * per-provider: a model id is not a model. `claude-opus-5` on DeepInfra is a different offer
+ * from `claude-opus-5` on Anthropic, so comparing ids across rails would drop the row that
+ * matters most — the vendor whose own endpoint never listed the model.
  */
-const curatedIds = new Set(
-  MODELS_DATA.flatMap((m) => [m.id, m.upstreamModelId].filter(Boolean).map((s) => String(s).toLowerCase()))
-);
-const providerIds = new Set(Object.values(PROVIDER_PRICE_SNAPSHOT.prices).map((e) => e.modelId.toLowerCase()));
-const registryIds = new Set(Object.keys(REGISTRY_SNAPSHOT.latest).map((k) => k.toLowerCase()));
+const providerEndpoints = [
+  ...Object.keys(PROVIDER_PRICE_SNAPSHOT.prices),
+  ...Object.entries(STATIC_PROVIDER_MODEL_IDS).flatMap(([providerId, ids]) =>
+    ids.map((id) => `${providerId}:${id}`)
+  )
+];
 
-const isDatedVariant = (m) => /(20\d{2}[-_]?\d{2}[-_]?\d{2}|-latest|-preview)$/i.test(m);
-const isNonChat = (m) => /(embed|rerank|transcribe|whisper|tts|dall|flux|stable-diffusion|moderation|image)/i.test(m);
-
-const unlisted = [];
-const seen = new Set();
-for (const [key, entry] of Object.entries(REFERENCE_PRICE_SNAPSHOT.entries)) {
-  const [providerId, ...rest] = key.split(/:(.+)/);
-  // The store's keys are `provider:model:` — the trailing segment is the packaging slot, empty
-  // for most entries. It is not part of the id, and leaving it on made every comparison miss.
-  const modelId = rest.join(':').replace(/:$/, '');
-  const lower = modelId.toLowerCase();
-  if (providerIds.has(lower) || registryIds.has(lower) || curatedIds.has(lower)) continue;
-  if (isDatedVariant(modelId) || isNonChat(modelId)) continue;
-  const dedupe = `${providerId}:${lower}`;
-  if (seen.has(dedupe)) continue;
-  seen.add(dedupe);
-  unlisted.push([providerId, modelId, entry.input ?? null, entry.output ?? null, entry.source]);
-}
-unlisted.sort((a, b) => (a[2] ?? 1e9) - (b[2] ?? 1e9) || String(a[1]).localeCompare(String(b[1])));
+const unlisted = catalogueOnlyModels({
+  reference: REFERENCE_PRICE_SNAPSHOT,
+  curated: MODELS_DATA,
+  providerEndpoints,
+  registryKeys: Object.keys(REGISTRY_SNAPSHOT.latest ?? {})
+});
 index.unlisted = unlisted;
 
 const header = `/**
