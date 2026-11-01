@@ -2097,6 +2097,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
+      "gpt-6-astra-law",
+      10,
+      50,
+      "litellm"
+    ],
+    [
+      "openai",
       "o3-deep-research",
       10,
       40,

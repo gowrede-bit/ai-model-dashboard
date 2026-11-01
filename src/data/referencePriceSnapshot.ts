@@ -16,11 +16,11 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
   "scope": "LiteLLM's and models.dev's model catalogues — third-party transcriptions of vendor-published prices — normalised to USD per 1M tokens. One entry per (provider, model), keyed `${providerId}:${upstreamModelId}` for exact lookup. LiteLLM is the wider catalogue and is imported first; models.dev fills only what it lacks. These are NOT the vendors' own endpoints and NOT this project's observations: they render as \"(litellm listing)\" / \"(models.dev listing)\" with read dates, and a model absent here keeps \"Not published\". Provider slugs that price a rail ModelPulse cannot discover are skipped, as are Azure (deployment-named keys) and Bedrock (region-qualified ids) — a coincidence is not a match.",
   "sources": {
     "litellm": {
-      "sourceDay": "2026-10-31",
+      "sourceDay": "2026-11-01",
       "sourceUrl": "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json"
     },
     "modelsdev": {
-      "sourceDay": "2026-10-31",
+      "sourceDay": "2026-11-01",
       "sourceUrl": "https://github.com/sst/models.dev"
     }
   },
@@ -32,7 +32,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 10,
       "output": 50,
       "cacheRead": 1,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-fable-5-1": {
       "source": "litellm",
@@ -41,7 +41,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 10,
       "output": 50,
       "cacheRead": 0.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-haiku-4-5": {
       "source": "litellm",
@@ -50,7 +50,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 5,
       "cacheRead": 0.1,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-haiku-4-5-20251001": {
       "source": "litellm",
@@ -59,7 +59,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 5,
       "cacheRead": 0.1,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-haiku-5-5": {
       "source": "litellm",
@@ -68,7 +68,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.5,
       "cacheRead": 0.01,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-mythos-5": {
       "source": "litellm",
@@ -77,7 +77,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 10,
       "output": 50,
       "cacheRead": 1,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-mythos-5-1": {
       "source": "litellm",
@@ -86,7 +86,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 10,
       "output": 50,
       "cacheRead": 0.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-mythos-preview": {
       "source": "litellm",
@@ -95,7 +95,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 10,
       "output": 50,
       "cacheRead": 1,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-opus-4-5": {
       "source": "litellm",
@@ -104,7 +104,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 25,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-opus-4-5-20251101": {
       "source": "litellm",
@@ -113,7 +113,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 25,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-opus-4-6": {
       "source": "litellm",
@@ -122,7 +122,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 25,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-opus-4-6-20260205": {
       "source": "litellm",
@@ -131,7 +131,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 25,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-opus-4-7": {
       "source": "litellm",
@@ -140,7 +140,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 25,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-opus-4-7-20260416": {
       "source": "litellm",
@@ -149,7 +149,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 25,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-opus-4-8": {
       "source": "litellm",
@@ -158,7 +158,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 25,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-opus-5": {
       "source": "litellm",
@@ -167,7 +167,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 25,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-opus-5-5": {
       "source": "litellm",
@@ -176,7 +176,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 4,
       "output": 20,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-sonnet-4-5": {
       "source": "litellm",
@@ -185,7 +185,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 15,
       "cacheRead": 0.3,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-sonnet-4-5-20250929": {
       "source": "litellm",
@@ -194,7 +194,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 15,
       "cacheRead": 0.3,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-sonnet-4-6": {
       "source": "litellm",
@@ -203,7 +203,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 15,
       "cacheRead": 0.3,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-sonnet-5": {
       "source": "litellm",
@@ -212,7 +212,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 10,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "anthropic:claude-sonnet-5-5": {
       "source": "litellm",
@@ -221,7 +221,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 10,
       "cacheRead": 0.1,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "cohere:c4ai-aya-expanse-32b": {
       "source": "modelsdev",
@@ -230,7 +230,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 1.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "cohere:command-a-03-2025": {
       "source": "modelsdev",
@@ -239,7 +239,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "cohere:command-a-plus-05-2026": {
       "source": "modelsdev",
@@ -248,7 +248,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "cohere:command-a-reasoning-08-2025": {
       "source": "modelsdev",
@@ -257,7 +257,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "cohere:command-a-translate-08-2025": {
       "source": "modelsdev",
@@ -266,7 +266,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "cohere:command-a-vision-07-2025": {
       "source": "modelsdev",
@@ -275,7 +275,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "cohere:command-r-08-2024": {
       "source": "modelsdev",
@@ -284,7 +284,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "cohere:command-r-plus-08-2024": {
       "source": "modelsdev",
@@ -293,7 +293,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "cohere:command-r7b-12-2024": {
       "source": "modelsdev",
@@ -302,7 +302,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.0375,
       "output": 0.15,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "cohere:command-r7b-arabic-02-2025": {
       "source": "modelsdev",
@@ -311,7 +311,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.0375,
       "output": 0.15,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "cohere:north-mini-code-1-0": {
       "source": "modelsdev",
@@ -320,7 +320,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "cohere:north-small-translate-09-2026": {
       "source": "modelsdev",
@@ -329,7 +329,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "deepseek:deepseek-chat": {
       "source": "litellm",
@@ -338,7 +338,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.28,
       "output": 0.42,
       "cacheRead": 0.028,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "deepseek:deepseek-coder": {
       "source": "litellm",
@@ -347,7 +347,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.14,
       "output": 0.28,
       "cacheRead": 0.014,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "deepseek:deepseek-flash": {
       "source": "litellm",
@@ -356,7 +356,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.006,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "deepseek:deepseek-r1": {
       "source": "litellm",
@@ -365,7 +365,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.55,
       "output": 2.19,
       "cacheRead": 0.14,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "deepseek:deepseek-reasoner": {
       "source": "litellm",
@@ -374,7 +374,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.28,
       "output": 0.42,
       "cacheRead": 0.028,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "deepseek:deepseek-v3": {
       "source": "litellm",
@@ -383,7 +383,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.27,
       "output": 1.1,
       "cacheRead": 0.07,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "deepseek:deepseek-v3.2": {
       "source": "litellm",
@@ -392,7 +392,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.28,
       "output": 0.4,
       "cacheRead": 0.028,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "deepseek:deepseek-v4-flash": {
       "source": "litellm",
@@ -401,7 +401,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.006,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "deepseek:deepseek-v4-flash-vision-exp": {
       "source": "litellm",
@@ -410,7 +410,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.006,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "deepseek:deepseek-v4-pro": {
       "source": "litellm",
@@ -419,7 +419,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.32,
       "output": 3.96,
       "cacheRead": 0.044,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "deepseek:search": {
       "source": "litellm",
@@ -428,7 +428,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:deep-research-max-preview-04-2026": {
       "source": "litellm",
@@ -437,7 +437,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 12,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:deep-research-preview-04-2026": {
       "source": "litellm",
@@ -446,7 +446,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 12,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:deep-research-pro-preview-12-2025": {
       "source": "litellm",
@@ -455,7 +455,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 12,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-2.0-flash-exp-image-generation": {
       "source": "litellm",
@@ -464,7 +464,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-2.5-computer-use-preview-10-2025": {
       "source": "litellm",
@@ -473,7 +473,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-2.5-flash": {
       "source": "litellm",
@@ -482,7 +482,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 2.5,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-2.5-flash-image": {
       "source": "litellm",
@@ -491,7 +491,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 2.5,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-2.5-flash-lite": {
       "source": "litellm",
@@ -500,7 +500,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.4,
       "cacheRead": 0.01,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-2.5-flash-native-audio-latest": {
       "source": "litellm",
@@ -509,7 +509,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-2.5-flash-native-audio-preview-09-2025": {
       "source": "litellm",
@@ -518,7 +518,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-2.5-flash-native-audio-preview-12-2025": {
       "source": "litellm",
@@ -527,7 +527,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-2.5-flash-preview-tts": {
       "source": "litellm",
@@ -536,7 +536,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-2.5-pro": {
       "source": "litellm",
@@ -545,7 +545,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-2.5-pro-preview-tts": {
       "source": "litellm",
@@ -554,7 +554,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 20,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3-flash-preview": {
       "source": "litellm",
@@ -563,7 +563,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 3,
       "cacheRead": 0.05,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3-pro-image": {
       "source": "litellm",
@@ -572,7 +572,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 12,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3-pro-image-preview": {
       "source": "litellm",
@@ -581,7 +581,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 12,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.1-flash-image": {
       "source": "litellm",
@@ -590,7 +590,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.1-flash-image-preview": {
       "source": "litellm",
@@ -599,7 +599,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.1-flash-lite": {
       "source": "litellm",
@@ -608,7 +608,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.25,
       "output": 1.5,
       "cacheRead": 0.025,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.1-flash-lite-image": {
       "source": "litellm",
@@ -617,7 +617,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.25,
       "output": 1.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.1-flash-lite-preview": {
       "source": "litellm",
@@ -626,7 +626,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.25,
       "output": 1.5,
       "cacheRead": 0.025,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.1-flash-live-preview": {
       "source": "litellm",
@@ -635,7 +635,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.75,
       "output": 4.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.1-flash-tts-preview": {
       "source": "litellm",
@@ -644,7 +644,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 20,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.1-pro-preview": {
       "source": "litellm",
@@ -653,7 +653,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 12,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.1-pro-preview-customtools": {
       "source": "litellm",
@@ -662,7 +662,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 12,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.5-flash": {
       "source": "litellm",
@@ -671,7 +671,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 9,
       "cacheRead": 0.15,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.5-flash-lite": {
       "source": "litellm",
@@ -680,7 +680,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 2.5,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.5-live-translate-preview": {
       "source": "litellm",
@@ -689,7 +689,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3.5,
       "output": 21,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.5-transcribe": {
       "source": "litellm",
@@ -698,7 +698,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 12,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.5-transcribe-live": {
       "source": "litellm",
@@ -707,7 +707,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3.5,
       "output": 21,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.6-flash": {
       "source": "litellm",
@@ -716,7 +716,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.75,
       "output": 3.75,
       "cacheRead": 0.075,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.7-flash": {
       "source": "litellm",
@@ -725,7 +725,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.75,
       "output": 3.75,
       "cacheRead": 0.075,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.8-flash": {
       "source": "litellm",
@@ -734,7 +734,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.75,
       "output": 3.75,
       "cacheRead": 0.075,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.8-flash-lite-tts": {
       "source": "litellm",
@@ -743,7 +743,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 6,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.8-flash-tts": {
       "source": "litellm",
@@ -752,7 +752,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 9,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.8-live": {
       "source": "litellm",
@@ -761,7 +761,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.75,
       "output": 4.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-3.8-live-extended-thinking": {
       "source": "litellm",
@@ -770,7 +770,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.75,
       "output": 4.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-4-argon": {
       "source": "litellm",
@@ -779,7 +779,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 10,
       "cacheRead": 0.1,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-embedding-001": {
       "source": "litellm",
@@ -788,7 +788,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-embedding-2": {
       "source": "litellm",
@@ -797,7 +797,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-embedding-2-preview": {
       "source": "litellm",
@@ -806,7 +806,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-exp-1114": {
       "source": "litellm",
@@ -815,7 +815,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-exp-1206": {
       "source": "litellm",
@@ -824,7 +824,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-flash-latest": {
       "source": "litellm",
@@ -833,7 +833,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.75,
       "output": 3.75,
       "cacheRead": 0.075,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-flash-lite-latest": {
       "source": "litellm",
@@ -842,7 +842,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 2.5,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-gemma-2-27b-it": {
       "source": "litellm",
@@ -851,7 +851,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.35,
       "output": 1.05,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-gemma-2-9b-it": {
       "source": "litellm",
@@ -860,7 +860,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.35,
       "output": 1.05,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-live-2.5-flash-preview-native-audio-09-2025": {
       "source": "litellm",
@@ -869,7 +869,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-nano-banana-2.1": {
       "source": "litellm",
@@ -878,7 +878,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 7.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-omni-1.1-flash": {
       "source": "litellm",
@@ -887,7 +887,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 9,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-omni-flash-preview": {
       "source": "litellm",
@@ -896,7 +896,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 9,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-pro-latest": {
       "source": "litellm",
@@ -905,7 +905,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 12,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-robotics-er-2-preview": {
       "source": "litellm",
@@ -914,7 +914,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 5,
       "cacheRead": 0.1,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemini-robotics-er-2-streaming-preview": {
       "source": "litellm",
@@ -923,7 +923,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemma-3-27b-it": {
       "source": "litellm",
@@ -932,7 +932,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemma-4-26b-a4b-it": {
       "source": "litellm",
@@ -941,7 +941,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:gemma-4-31b-it": {
       "source": "litellm",
@@ -950,7 +950,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:imagen-3.0-fast-generate-001": {
       "source": "litellm",
@@ -959,7 +959,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:imagen-3.0-generate-001": {
       "source": "litellm",
@@ -968,7 +968,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:learnlm-1.5-pro-experimental": {
       "source": "litellm",
@@ -977,7 +977,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:lyria-3-clip-preview": {
       "source": "litellm",
@@ -986,7 +986,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:lyria-3-pro-preview": {
       "source": "litellm",
@@ -995,7 +995,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:lyria-3.5": {
       "source": "litellm",
@@ -1004,7 +1004,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:lyria-3.5-clip-preview": {
       "source": "litellm",
@@ -1013,7 +1013,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:lyria-3.5-pro-preview": {
       "source": "litellm",
@@ -1022,7 +1022,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:lyria-realtime-exp": {
       "source": "litellm",
@@ -1031,7 +1031,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:nano-banana-pro-preview": {
       "source": "litellm",
@@ -1040,7 +1040,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 12,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:veo-3.1-fast-generate-001": {
       "source": "litellm",
@@ -1049,7 +1049,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:veo-3.1-fast-generate-preview": {
       "source": "litellm",
@@ -1058,7 +1058,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:veo-3.1-generate-001": {
       "source": "litellm",
@@ -1067,7 +1067,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:veo-3.1-generate-preview": {
       "source": "litellm",
@@ -1076,7 +1076,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "google:veo-3.1-lite-generate-preview": {
       "source": "litellm",
@@ -1085,7 +1085,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:allam-2-7b": {
       "source": "modelsdev",
@@ -1094,7 +1094,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:canopylabs/orpheus-arabic-saudi": {
       "source": "litellm",
@@ -1103,7 +1103,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:canopylabs/orpheus-v1-english": {
       "source": "litellm",
@@ -1112,7 +1112,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:llama-3.1-8b-instant": {
       "source": "modelsdev",
@@ -1121,7 +1121,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.05,
       "output": 0.08,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:llama-3.3-70b-versatile": {
       "source": "modelsdev",
@@ -1130,7 +1130,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.59,
       "output": 0.79,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:llama-guard-3-8b": {
       "source": "litellm",
@@ -1139,7 +1139,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:meta-llama/llama-prompt-guard-2-22m": {
       "source": "litellm",
@@ -1148,7 +1148,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.03,
       "output": 0.03,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:meta-llama/llama-prompt-guard-2-86m": {
       "source": "litellm",
@@ -1157,7 +1157,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.04,
       "output": 0.04,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:openai/gpt-oss-120b": {
       "source": "litellm",
@@ -1166,7 +1166,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": 0.075,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:openai/gpt-oss-20b": {
       "source": "litellm",
@@ -1175,7 +1175,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.075,
       "output": 0.3,
       "cacheRead": 0.0375,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:openai/gpt-oss-safeguard-20b": {
       "source": "litellm",
@@ -1184,7 +1184,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.075,
       "output": 0.3,
       "cacheRead": 0.037,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:qwen/qwen3.6-27b": {
       "source": "modelsdev",
@@ -1193,7 +1193,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 3,
       "cacheRead": 0.3,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:qwen/qwen3.8-27b": {
       "source": "litellm",
@@ -1202,7 +1202,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.8,
       "output": 4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:whisper-large-v3": {
       "source": "litellm",
@@ -1211,7 +1211,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "groq:whisper-large-v3-turbo": {
       "source": "litellm",
@@ -1220,7 +1220,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "jina:jina-reranker-v2-base-multilingual": {
       "source": "litellm",
@@ -1229,7 +1229,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.05,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "minimax:MiniMax-M2": {
       "source": "modelsdev",
@@ -1238,7 +1238,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "minimax:MiniMax-M2.1": {
       "source": "modelsdev",
@@ -1247,7 +1247,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "minimax:MiniMax-M2.5": {
       "source": "modelsdev",
@@ -1256,7 +1256,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "minimax:MiniMax-M2.5-highspeed": {
       "source": "modelsdev",
@@ -1265,7 +1265,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 2.4,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "minimax:MiniMax-M2.7": {
       "source": "modelsdev",
@@ -1274,7 +1274,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.06,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "minimax:MiniMax-M2.7-highspeed": {
       "source": "modelsdev",
@@ -1283,7 +1283,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 2.4,
       "cacheRead": 0.06,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "minimax:MiniMax-M3": {
       "source": "modelsdev",
@@ -1292,7 +1292,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.06,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "minimax:MiniMax-M3.1-Flash": {
       "source": "modelsdev",
@@ -1301,7 +1301,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": 0.015,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:codestral-2508": {
       "source": "litellm",
@@ -1310,7 +1310,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 0.9,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:codestral-embed": {
       "source": "litellm",
@@ -1319,7 +1319,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": null,
       "cacheRead": 0.015,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:codestral-embed-2505": {
       "source": "litellm",
@@ -1328,7 +1328,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": null,
       "cacheRead": 0.015,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:codestral-latest": {
       "source": "litellm",
@@ -1337,7 +1337,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 0.9,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:codestral-mamba-latest": {
       "source": "litellm",
@@ -1346,7 +1346,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.25,
       "output": 0.25,
       "cacheRead": 0.025,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:deepseek-v4-1-flash-1017": {
       "source": "litellm",
@@ -1355,7 +1355,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.007,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:devstral-2512": {
       "source": "modelsdev",
@@ -1364,7 +1364,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:devstral-latest": {
       "source": "litellm",
@@ -1373,7 +1373,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 2,
       "cacheRead": 0.04,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:devstral-medium-latest": {
       "source": "litellm",
@@ -1382,7 +1382,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 2,
       "cacheRead": 0.04,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:devstral-small-latest": {
       "source": "litellm",
@@ -1391,7 +1391,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.3,
       "cacheRead": 0.01,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:glm-5-2": {
       "source": "litellm",
@@ -1400,7 +1400,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.14,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:labs-devstral-small-2512": {
       "source": "modelsdev",
@@ -1409,7 +1409,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:labs-leanstral-1-5": {
       "source": "litellm",
@@ -1418,7 +1418,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:labs-leanstral-1-5-1": {
       "source": "litellm",
@@ -1427,7 +1427,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:magistral-medium-latest": {
       "source": "litellm",
@@ -1436,7 +1436,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 7.5,
       "cacheRead": 0.15,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:magistral-small-latest": {
       "source": "litellm",
@@ -1445,7 +1445,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": 0.015,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:ministral-14b-2512": {
       "source": "litellm",
@@ -1454,7 +1454,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.2,
       "cacheRead": 0.02,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:ministral-14b-latest": {
       "source": "litellm",
@@ -1463,7 +1463,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.2,
       "cacheRead": 0.02,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:ministral-3-14b-2512": {
       "source": "litellm",
@@ -1472,7 +1472,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.2,
       "cacheRead": 0.02,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:ministral-3-3b-2512": {
       "source": "litellm",
@@ -1481,7 +1481,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.1,
       "cacheRead": 0.01,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:ministral-3-8b-2512": {
       "source": "litellm",
@@ -1490,7 +1490,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.15,
       "cacheRead": 0.015,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:ministral-3b-2512": {
       "source": "litellm",
@@ -1499,7 +1499,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.1,
       "cacheRead": 0.01,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:ministral-3b-latest": {
       "source": "litellm",
@@ -1508,7 +1508,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.1,
       "cacheRead": 0.01,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:ministral-8b-2512": {
       "source": "litellm",
@@ -1517,7 +1517,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.15,
       "cacheRead": 0.015,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:ministral-8b-latest": {
       "source": "litellm",
@@ -1526,7 +1526,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.15,
       "cacheRead": 0.015,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-code-agent-latest": {
       "source": "litellm",
@@ -1535,7 +1535,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 2,
       "cacheRead": 0.04,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-code-fim-latest": {
       "source": "litellm",
@@ -1544,7 +1544,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 0.9,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-code-latest": {
       "source": "litellm",
@@ -1553,7 +1553,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 0.9,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-embed": {
       "source": "litellm",
@@ -1562,7 +1562,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-embed-2312": {
       "source": "litellm",
@@ -1571,7 +1571,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-large-2512": {
       "source": "litellm",
@@ -1580,7 +1580,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 1.5,
       "cacheRead": 0.05,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-large-3": {
       "source": "litellm",
@@ -1589,7 +1589,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 1.5,
       "cacheRead": 0.05,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-large-4": {
       "source": "litellm",
@@ -1598,7 +1598,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.36,
       "output": 4.18,
       "cacheRead": 0.14,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-large-4-0": {
       "source": "litellm",
@@ -1607,7 +1607,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.36,
       "output": 4.18,
       "cacheRead": 0.14,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-large-4-0-8": {
       "source": "modelsdev",
@@ -1616,7 +1616,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.7,
       "output": 2.1,
       "cacheRead": 0.07,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-large-latest": {
       "source": "litellm",
@@ -1625,7 +1625,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 1.5,
       "cacheRead": 0.05,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-medium": {
       "source": "litellm",
@@ -1634,7 +1634,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 7.5,
       "cacheRead": 0.15,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-medium-2505": {
       "source": "modelsdev",
@@ -1643,7 +1643,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-medium-2508": {
       "source": "modelsdev",
@@ -1652,7 +1652,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-medium-2604": {
       "source": "litellm",
@@ -1661,7 +1661,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 7.5,
       "cacheRead": 0.15,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-medium-3": {
       "source": "litellm",
@@ -1670,7 +1670,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 7.5,
       "cacheRead": 0.15,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-medium-3-5": {
       "source": "litellm",
@@ -1679,7 +1679,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 7.5,
       "cacheRead": 0.15,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-medium-3.5": {
       "source": "litellm",
@@ -1688,7 +1688,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 7.5,
       "cacheRead": 0.15,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-medium-latest": {
       "source": "litellm",
@@ -1697,7 +1697,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 7.5,
       "cacheRead": 0.15,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-moderation-2603": {
       "source": "litellm",
@@ -1706,7 +1706,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-ocr-2512": {
       "source": "litellm",
@@ -1715,7 +1715,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-ocr-3": {
       "source": "litellm",
@@ -1724,7 +1724,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-ocr-3-0": {
       "source": "litellm",
@@ -1733,7 +1733,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-ocr-4": {
       "source": "litellm",
@@ -1742,7 +1742,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-ocr-4-0": {
       "source": "litellm",
@@ -1751,7 +1751,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-ocr-4-1": {
       "source": "litellm",
@@ -1760,7 +1760,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-ocr-latest": {
       "source": "litellm",
@@ -1769,7 +1769,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-small": {
       "source": "litellm",
@@ -1778,7 +1778,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.3,
       "cacheRead": 0.01,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-small-2506": {
       "source": "modelsdev",
@@ -1787,7 +1787,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-small-2603": {
       "source": "litellm",
@@ -1796,7 +1796,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": 0.015,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-small-latest": {
       "source": "litellm",
@@ -1805,7 +1805,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": 0.015,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-tiny": {
       "source": "litellm",
@@ -1814,7 +1814,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.25,
       "output": 0.25,
       "cacheRead": 0.025,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-vibe-cli-fast": {
       "source": "litellm",
@@ -1823,7 +1823,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": 0.015,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-vibe-cli-latest": {
       "source": "litellm",
@@ -1832,7 +1832,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 7.5,
       "cacheRead": 0.15,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:mistral-vibe-cli-with-tools": {
       "source": "litellm",
@@ -1841,7 +1841,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 7.5,
       "cacheRead": 0.15,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:open-mistral-nemo": {
       "source": "litellm",
@@ -1850,7 +1850,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 0.3,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:pixtral-12b": {
       "source": "modelsdev",
@@ -1859,7 +1859,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.15,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:pixtral-large-latest": {
       "source": "litellm",
@@ -1868,7 +1868,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 6,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-mini-2602": {
       "source": "litellm",
@@ -1877,7 +1877,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-mini-latest": {
       "source": "litellm",
@@ -1886,7 +1886,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-mini-realtime-2602": {
       "source": "litellm",
@@ -1895,7 +1895,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-mini-realtime-latest": {
       "source": "litellm",
@@ -1904,7 +1904,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-mini-transcribe-3": {
       "source": "litellm",
@@ -1913,7 +1913,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-mini-transcribe-3-0": {
       "source": "litellm",
@@ -1922,7 +1922,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-mini-transcribe-realtime-2602": {
       "source": "litellm",
@@ -1931,7 +1931,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-mini-transcribe-realtime-3": {
       "source": "litellm",
@@ -1940,7 +1940,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-mini-transcribe-realtime-3-0": {
       "source": "litellm",
@@ -1949,7 +1949,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-mini-transcribe-realtime-latest": {
       "source": "litellm",
@@ -1958,7 +1958,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-mini-tts-2603": {
       "source": "litellm",
@@ -1967,7 +1967,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-mini-tts-3": {
       "source": "litellm",
@@ -1976,7 +1976,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-mini-tts-3-0": {
       "source": "litellm",
@@ -1985,7 +1985,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-mini-tts-latest": {
       "source": "litellm",
@@ -1994,7 +1994,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-small-2507": {
       "source": "litellm",
@@ -2003,7 +2003,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.4,
       "cacheRead": 0.01,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-small-latest": {
       "source": "litellm",
@@ -2012,7 +2012,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.4,
       "cacheRead": 0.01,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-small-transcribe-3": {
       "source": "litellm",
@@ -2021,7 +2021,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:voxtral-small-transcribe-3-0": {
       "source": "litellm",
@@ -2030,7 +2030,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:zai-glm-5": {
       "source": "litellm",
@@ -2039,7 +2039,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.14,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:zai-glm-5-2": {
       "source": "litellm",
@@ -2048,7 +2048,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.14,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:zai-glm-5-3": {
       "source": "litellm",
@@ -2057,7 +2057,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.14,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:zai-glm-5-3-flash": {
       "source": "litellm",
@@ -2066,7 +2066,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.5,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "mistral:zai-glm-latest": {
       "source": "litellm",
@@ -2075,7 +2075,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.14,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "moonshot:kimi-k2.6": {
       "source": "modelsdev",
@@ -2084,7 +2084,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.95,
       "output": 4,
       "cacheRead": 0.16,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "moonshot:kimi-k2.7-code": {
       "source": "modelsdev",
@@ -2093,7 +2093,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.95,
       "output": 4,
       "cacheRead": 0.19,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "moonshot:kimi-k2.7-code-highspeed": {
       "source": "modelsdev",
@@ -2102,7 +2102,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.9,
       "output": 8,
       "cacheRead": 0.38,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "moonshot:kimi-k3": {
       "source": "modelsdev",
@@ -2111,7 +2111,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 15,
       "cacheRead": 0.3,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "moonshot:kimi-k3.1-pro": {
       "source": "modelsdev",
@@ -2120,7 +2120,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 10,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "moonshot:kimi-k3.1-pro-highspeed": {
       "source": "modelsdev",
@@ -2129,7 +2129,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 4,
       "output": 20,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:BAAI/bge-en-icl": {
       "source": "litellm",
@@ -2138,7 +2138,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.01,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:BAAI/bge-multilingual-gemma2": {
       "source": "litellm",
@@ -2147,7 +2147,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.01,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:deepseek-ai/DeepSeek-R1": {
       "source": "litellm",
@@ -2156,7 +2156,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.8,
       "output": 2.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:deepseek-ai/DeepSeek-R1-0528": {
       "source": "litellm",
@@ -2165,7 +2165,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.8,
       "output": 2.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:deepseek-ai/DeepSeek-R1-Distill-Llama-70B": {
       "source": "litellm",
@@ -2174,7 +2174,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.25,
       "output": 0.75,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:deepseek-ai/DeepSeek-V3": {
       "source": "litellm",
@@ -2183,7 +2183,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 1.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:deepseek-ai/DeepSeek-V3-0324": {
       "source": "litellm",
@@ -2192,7 +2192,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 1.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:deepseek-ai/DeepSeek-V4-Flash": {
       "source": "litellm",
@@ -2201,7 +2201,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.14,
       "output": 0.28,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:deepseek-ai/DeepSeek-V4-Flash-0731": {
       "source": "litellm",
@@ -2210,7 +2210,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.14,
       "output": 0.28,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:deepseek-ai/DeepSeek-V4-Pro": {
       "source": "litellm",
@@ -2219,7 +2219,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.75,
       "output": 3.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:deepseek-ai/DeepSeek-V4-Pro-0813": {
       "source": "litellm",
@@ -2228,7 +2228,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.32,
       "output": 3.96,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:deepseek-ai/DeepSeek-V4.1-Flash": {
       "source": "litellm",
@@ -2237,7 +2237,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:google/gemma-3-27b-it": {
       "source": "litellm",
@@ -2246,7 +2246,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:intfloat/e5-mistral-7b-instruct": {
       "source": "litellm",
@@ -2255,7 +2255,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.01,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:meta-llama/Llama-3.3-70B-Instruct": {
       "source": "litellm",
@@ -2264,7 +2264,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.13,
       "output": 0.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:meta-llama/Llama-Guard-3-8B": {
       "source": "litellm",
@@ -2273,7 +2273,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.02,
       "output": 0.06,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:meta-llama/Meta-Llama-3.1-405B-Instruct": {
       "source": "litellm",
@@ -2282,7 +2282,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:meta-llama/Meta-Llama-3.1-70B-Instruct": {
       "source": "litellm",
@@ -2291,7 +2291,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.13,
       "output": 0.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:meta-llama/Meta-Llama-3.1-8B-Instruct": {
       "source": "litellm",
@@ -2300,7 +2300,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.02,
       "output": 0.06,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:MiniMaxAI/MiniMax-M2.5": {
       "source": "litellm",
@@ -2309,7 +2309,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:MiniMaxAI/MiniMax-M3": {
       "source": "litellm",
@@ -2318,7 +2318,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:mistralai/Mistral-Nemo-Instruct-2407": {
       "source": "litellm",
@@ -2327,7 +2327,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.04,
       "output": 0.12,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:moonshotai/Kimi-K2.6": {
       "source": "litellm",
@@ -2336,7 +2336,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.95,
       "output": 4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:moonshotai/Kimi-K2.7-Code": {
       "source": "litellm",
@@ -2345,7 +2345,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.95,
       "output": 4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:moonshotai/Kimi-K3": {
       "source": "litellm",
@@ -2354,7 +2354,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 15,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:NousResearch/Hermes-3-Llama-3.1-405B": {
       "source": "litellm",
@@ -2363,7 +2363,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:NousResearch/Hermes-4-405B": {
       "source": "litellm",
@@ -2372,7 +2372,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:NousResearch/Hermes-4-70B": {
       "source": "litellm",
@@ -2381,7 +2381,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.13,
       "output": 0.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:nvidia/Cosmos3-Super-Reasoner": {
       "source": "litellm",
@@ -2390,7 +2390,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:nvidia/Llama-3_1-Nemotron-Ultra-253B-v1": {
       "source": "litellm",
@@ -2399,7 +2399,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 1.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:nvidia/Llama-3.1-Nemotron-Ultra-253B-v1": {
       "source": "litellm",
@@ -2408,7 +2408,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 1.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:nvidia/Llama-3.3-Nemotron-Super-49B-v1": {
       "source": "litellm",
@@ -2417,7 +2417,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:nvidia/Nemotron-3_5-Lightning": {
       "source": "litellm",
@@ -2426,7 +2426,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.06,
       "output": 0.24,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:nvidia/Nemotron-3-Nano-Omni": {
       "source": "litellm",
@@ -2435,7 +2435,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.06,
       "output": 0.24,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:nvidia/nemotron-3-super-120b-a12b": {
       "source": "litellm",
@@ -2444,7 +2444,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 0.9,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:nvidia/Nemotron-3-Ultra-550b-a55b": {
       "source": "litellm",
@@ -2453,7 +2453,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B": {
       "source": "litellm",
@@ -2462,7 +2462,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.06,
       "output": 0.24,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:openai/gpt-oss-120b": {
       "source": "litellm",
@@ -2471,7 +2471,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:openbmb/MiniCPM-V-4_5": {
       "source": "litellm",
@@ -2480,7 +2480,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.658,
       "output": 1.11,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen2-VL-72B-Instruct": {
       "source": "litellm",
@@ -2489,7 +2489,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.13,
       "output": 0.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen2-VL-7B-Instruct": {
       "source": "litellm",
@@ -2498,7 +2498,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.02,
       "output": 0.06,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen2.5-32B-Instruct": {
       "source": "litellm",
@@ -2507,7 +2507,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.06,
       "output": 0.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen2.5-72B-Instruct": {
       "source": "litellm",
@@ -2516,7 +2516,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.13,
       "output": 0.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen2.5-Coder-7B": {
       "source": "litellm",
@@ -2525,7 +2525,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.01,
       "output": 0.03,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen2.5-VL-72B-Instruct": {
       "source": "litellm",
@@ -2534,7 +2534,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.25,
       "output": 0.75,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen3-14B": {
       "source": "litellm",
@@ -2543,7 +2543,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.08,
       "output": 0.24,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen3-235B-A22B": {
       "source": "litellm",
@@ -2552,7 +2552,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen3-235B-A22B-Instruct-2507": {
       "source": "litellm",
@@ -2561,7 +2561,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen3-30B-A3B": {
       "source": "litellm",
@@ -2570,7 +2570,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen3-30B-A3B-Instruct-2507": {
       "source": "litellm",
@@ -2579,7 +2579,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen3-32B": {
       "source": "litellm",
@@ -2588,7 +2588,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen3-4B": {
       "source": "litellm",
@@ -2597,7 +2597,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.08,
       "output": 0.24,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen3-Embedding-8B": {
       "source": "litellm",
@@ -2606,7 +2606,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.01,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen3-Next-80B-A3B-Thinking": {
       "source": "litellm",
@@ -2615,7 +2615,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen3.5-397B-A17B": {
       "source": "litellm",
@@ -2624,7 +2624,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 3.6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/Qwen3.8-27B": {
       "source": "litellm",
@@ -2633,7 +2633,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.45,
       "output": 3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:Qwen/QwQ-32B": {
       "source": "litellm",
@@ -2642,7 +2642,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.45,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:reflection/beam": {
       "source": "litellm",
@@ -2651,7 +2651,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.25,
       "output": 1,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:zai-org/GLM-5.1": {
       "source": "litellm",
@@ -2660,7 +2660,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:zai-org/GLM-5.2": {
       "source": "litellm",
@@ -2669,7 +2669,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:zai-org/GLM-5.3": {
       "source": "litellm",
@@ -2678,7 +2678,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nebius:zai-org/GLM-5.3-Flash": {
       "source": "litellm",
@@ -2687,7 +2687,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nvidia_nim:nvidia/llama-3_2-nv-rerankqa-1b-v2": {
       "source": "litellm",
@@ -2696,7 +2696,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nvidia_nim:nvidia/nv-rerankqa-mistral-4b-v3": {
       "source": "litellm",
@@ -2705,7 +2705,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "nvidia_nim:ranking/nvidia/llama-3.2-nv-rerankqa-1b-v2": {
       "source": "litellm",
@@ -2714,7 +2714,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:1024-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -2723,7 +2723,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:1024-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -2732,7 +2732,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:1024-x-1536/gpt-image-1.5": {
       "source": "litellm",
@@ -2741,7 +2741,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:1024-x-1536/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -2750,7 +2750,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:1536-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -2759,7 +2759,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:1536-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -2768,7 +2768,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:chat-latest": {
       "source": "litellm",
@@ -2777,7 +2777,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 30,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:chatgpt-image-latest": {
       "source": "litellm",
@@ -2786,7 +2786,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 10,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:computer-use-preview": {
       "source": "litellm",
@@ -2795,7 +2795,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 12,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:computer-use-preview-2025-03-11": {
       "source": "litellm",
@@ -2804,7 +2804,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 12,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:container": {
       "source": "litellm",
@@ -2813,7 +2813,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:daybreak-blue-latest": {
       "source": "litellm",
@@ -2822,7 +2822,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 4,
       "output": 20,
       "cacheRead": 0.4,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:daybreak-red-latest": {
       "source": "litellm",
@@ -2831,7 +2831,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 12.5,
       "output": 75,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:ft:gpt-3.5-turbo": {
       "source": "litellm",
@@ -2840,7 +2840,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:ft:gpt-3.5-turbo-0125": {
       "source": "litellm",
@@ -2849,7 +2849,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:ft:gpt-3.5-turbo-0613": {
       "source": "litellm",
@@ -2858,7 +2858,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:ft:gpt-3.5-turbo-1106": {
       "source": "litellm",
@@ -2867,7 +2867,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:ft:gpt-4-0613": {
       "source": "litellm",
@@ -2876,7 +2876,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 30,
       "output": 60,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:ft:gpt-4.1-2025-04-14": {
       "source": "litellm",
@@ -2885,7 +2885,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 12,
       "cacheRead": 0.75,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:ft:gpt-4.1-mini-2025-04-14": {
       "source": "litellm",
@@ -2894,7 +2894,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.8,
       "output": 3.2,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:ft:gpt-4.1-nano-2025-04-14": {
       "source": "litellm",
@@ -2903,7 +2903,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.8,
       "cacheRead": 0.05,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:ft:gpt-4o-2024-08-06": {
       "source": "litellm",
@@ -2912,7 +2912,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3.75,
       "output": 15,
       "cacheRead": 1.875,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:ft:gpt-4o-2024-11-20": {
       "source": "litellm",
@@ -2921,7 +2921,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3.75,
       "output": 15,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:ft:gpt-4o-mini-2024-07-18": {
       "source": "litellm",
@@ -2930,7 +2930,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.15,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:ft:o4-mini-2025-04-16": {
       "source": "litellm",
@@ -2939,7 +2939,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 4,
       "output": 16,
       "cacheRead": 1,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-3.5-turbo": {
       "source": "litellm",
@@ -2948,7 +2948,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 1.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-3.5-turbo-0125": {
       "source": "litellm",
@@ -2957,7 +2957,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 1.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-3.5-turbo-1106": {
       "source": "litellm",
@@ -2966,7 +2966,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-3.5-turbo-16k": {
       "source": "litellm",
@@ -2975,7 +2975,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4": {
       "source": "litellm",
@@ -2984,7 +2984,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 30,
       "output": 60,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4-0613": {
       "source": "litellm",
@@ -2993,7 +2993,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 30,
       "output": 60,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4-1106-preview": {
       "source": "litellm",
@@ -3002,7 +3002,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 10,
       "output": 30,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4-turbo": {
       "source": "litellm",
@@ -3011,7 +3011,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 10,
       "output": 30,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4-turbo-2024-04-09": {
       "source": "litellm",
@@ -3020,7 +3020,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 10,
       "output": 30,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4.1": {
       "source": "litellm",
@@ -3029,7 +3029,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 8,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4.1-2025-04-14": {
       "source": "litellm",
@@ -3038,7 +3038,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 8,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4.1-mini": {
       "source": "litellm",
@@ -3047,7 +3047,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 1.6,
       "cacheRead": 0.1,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4.1-mini-2025-04-14": {
       "source": "litellm",
@@ -3056,7 +3056,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 1.6,
       "cacheRead": 0.1,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4.1-nano": {
       "source": "litellm",
@@ -3065,7 +3065,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.4,
       "cacheRead": 0.025,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4.1-nano-2025-04-14": {
       "source": "litellm",
@@ -3074,7 +3074,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.4,
       "cacheRead": 0.025,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o": {
       "source": "litellm",
@@ -3083,7 +3083,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-2024-05-13": {
       "source": "litellm",
@@ -3092,7 +3092,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 15,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-2024-08-06": {
       "source": "litellm",
@@ -3101,7 +3101,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-2024-11-20": {
       "source": "litellm",
@@ -3110,7 +3110,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-audio-preview-2024-12-17": {
       "source": "litellm",
@@ -3119,7 +3119,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-audio-preview-2025-06-03": {
       "source": "litellm",
@@ -3128,7 +3128,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-mini": {
       "source": "litellm",
@@ -3137,7 +3137,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": 0.075,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-mini-2024-07-18": {
       "source": "litellm",
@@ -3146,7 +3146,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": 0.075,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-mini-audio-preview-2024-12-17": {
       "source": "litellm",
@@ -3155,7 +3155,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-mini-realtime-preview-2024-12-17": {
       "source": "litellm",
@@ -3164,7 +3164,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 2.4,
       "cacheRead": 0.3,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-mini-search-preview": {
       "source": "litellm",
@@ -3173,7 +3173,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": 0.075,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-mini-search-preview-2025-03-11": {
       "source": "litellm",
@@ -3182,7 +3182,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": 0.075,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-mini-transcribe": {
       "source": "litellm",
@@ -3191,7 +3191,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-mini-transcribe-2025-03-20": {
       "source": "litellm",
@@ -3200,7 +3200,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-mini-transcribe-2025-12-15": {
       "source": "litellm",
@@ -3209,7 +3209,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-mini-tts": {
       "source": "litellm",
@@ -3218,7 +3218,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-mini-tts-2025-03-20": {
       "source": "litellm",
@@ -3227,7 +3227,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-mini-tts-2025-12-15": {
       "source": "litellm",
@@ -3236,7 +3236,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-search-preview": {
       "source": "litellm",
@@ -3245,7 +3245,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-search-preview-2025-03-11": {
       "source": "litellm",
@@ -3254,7 +3254,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-transcribe": {
       "source": "litellm",
@@ -3263,7 +3263,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-4o-transcribe-diarize": {
       "source": "litellm",
@@ -3272,7 +3272,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5": {
       "source": "litellm",
@@ -3281,7 +3281,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5-2025-08-07": {
       "source": "litellm",
@@ -3290,7 +3290,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5-chat": {
       "source": "litellm",
@@ -3299,7 +3299,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5-chat-latest": {
       "source": "litellm",
@@ -3308,7 +3308,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5-codex": {
       "source": "litellm",
@@ -3317,7 +3317,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5-mini": {
       "source": "litellm",
@@ -3326,7 +3326,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.25,
       "output": 2,
       "cacheRead": 0.025,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5-mini-2025-08-07": {
       "source": "litellm",
@@ -3335,7 +3335,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.25,
       "output": 2,
       "cacheRead": 0.025,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5-nano": {
       "source": "litellm",
@@ -3344,7 +3344,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.05,
       "output": 0.4,
       "cacheRead": 0.005,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5-nano-2025-08-07": {
       "source": "litellm",
@@ -3353,7 +3353,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.05,
       "output": 0.4,
       "cacheRead": 0.005,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5-pro": {
       "source": "litellm",
@@ -3362,7 +3362,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 15,
       "output": 120,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5-pro-2025-10-06": {
       "source": "litellm",
@@ -3371,7 +3371,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 15,
       "output": 120,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5-search-api": {
       "source": "litellm",
@@ -3380,7 +3380,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5-search-api-2025-10-14": {
       "source": "litellm",
@@ -3389,7 +3389,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.1": {
       "source": "litellm",
@@ -3398,7 +3398,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.1-2025-11-13": {
       "source": "litellm",
@@ -3407,7 +3407,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.1-chat-latest": {
       "source": "litellm",
@@ -3416,7 +3416,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.1-codex": {
       "source": "litellm",
@@ -3425,7 +3425,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.1-codex-max": {
       "source": "litellm",
@@ -3434,7 +3434,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": 0.125,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.1-codex-mini": {
       "source": "litellm",
@@ -3443,7 +3443,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.25,
       "output": 2,
       "cacheRead": 0.025,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.2": {
       "source": "litellm",
@@ -3452,7 +3452,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.75,
       "output": 14,
       "cacheRead": 0.175,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.2-2025-12-11": {
       "source": "litellm",
@@ -3461,7 +3461,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.75,
       "output": 14,
       "cacheRead": 0.175,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.2-chat-latest": {
       "source": "litellm",
@@ -3470,7 +3470,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.75,
       "output": 14,
       "cacheRead": 0.175,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.2-codex": {
       "source": "litellm",
@@ -3479,7 +3479,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.75,
       "output": 14,
       "cacheRead": 0.175,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.2-pro": {
       "source": "litellm",
@@ -3488,7 +3488,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 21,
       "output": 168,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.2-pro-2025-12-11": {
       "source": "litellm",
@@ -3497,7 +3497,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 21,
       "output": 168,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.3-chat-latest": {
       "source": "litellm",
@@ -3506,7 +3506,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.75,
       "output": 14,
       "cacheRead": 0.175,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.3-codex": {
       "source": "litellm",
@@ -3515,7 +3515,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.75,
       "output": 14,
       "cacheRead": 0.175,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.3-codex-spark": {
       "source": "modelsdev",
@@ -3524,7 +3524,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.75,
       "output": 14,
       "cacheRead": 0.175,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.4": {
       "source": "litellm",
@@ -3533,7 +3533,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 15,
       "cacheRead": 0.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.4-2026-03-05": {
       "source": "litellm",
@@ -3542,7 +3542,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 15,
       "cacheRead": 0.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.4-mini": {
       "source": "litellm",
@@ -3551,7 +3551,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.75,
       "output": 4.5,
       "cacheRead": 0.075,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.4-mini-2026-03-17": {
       "source": "litellm",
@@ -3560,7 +3560,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.75,
       "output": 4.5,
       "cacheRead": 0.075,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.4-nano": {
       "source": "litellm",
@@ -3569,7 +3569,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 1.25,
       "cacheRead": 0.02,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.4-nano-2026-03-17": {
       "source": "litellm",
@@ -3578,7 +3578,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 1.25,
       "cacheRead": 0.02,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.4-pro": {
       "source": "litellm",
@@ -3587,7 +3587,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 30,
       "output": 180,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.4-pro-2026-03-05": {
       "source": "litellm",
@@ -3596,7 +3596,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 30,
       "output": 180,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.5": {
       "source": "litellm",
@@ -3605,7 +3605,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 30,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.5-2026-04-23": {
       "source": "litellm",
@@ -3614,7 +3614,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 30,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.5-cyber": {
       "source": "litellm",
@@ -3623,7 +3623,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 12.5,
       "output": 75,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.5-cyber-preview": {
       "source": "litellm",
@@ -3632,7 +3632,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 12.5,
       "output": 75,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.5-pro": {
       "source": "litellm",
@@ -3641,7 +3641,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 30,
       "output": 180,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.5-pro-2026-04-23": {
       "source": "litellm",
@@ -3650,7 +3650,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 30,
       "output": 180,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.6": {
       "source": "litellm",
@@ -3659,7 +3659,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 4,
       "output": 20,
       "cacheRead": 0.4,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.6-cyber": {
       "source": "litellm",
@@ -3668,7 +3668,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 12.5,
       "output": 75,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.6-luna": {
       "source": "litellm",
@@ -3677,7 +3677,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 1.2,
       "cacheRead": 0.02,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.6-sol": {
       "source": "litellm",
@@ -3686,7 +3686,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 4,
       "output": 20,
       "cacheRead": 0.4,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-5.6-terra": {
       "source": "litellm",
@@ -3695,7 +3695,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 12,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-6-astra": {
       "source": "litellm",
@@ -3704,7 +3704,16 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 10,
       "output": 50,
       "cacheRead": 1,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
+    },
+    "openai:gpt-6-astra-law": {
+      "source": "litellm",
+      "modelKey": "gpt-6-astra-law",
+      "catalogueProvider": "openai",
+      "input": 10,
+      "output": 50,
+      "cacheRead": 1,
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-6-luna": {
       "source": "litellm",
@@ -3713,7 +3722,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.5,
       "cacheRead": 0.01,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-6-rosalind": {
       "source": "litellm",
@@ -3722,7 +3731,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 15,
       "output": 75,
       "cacheRead": 1.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-6-sol": {
       "source": "litellm",
@@ -3731,7 +3740,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 10,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-6.1-sol": {
       "source": "litellm",
@@ -3740,7 +3749,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 10,
       "cacheRead": 0.1,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-6.1-terra": {
       "source": "litellm",
@@ -3749,7 +3758,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 5,
       "cacheRead": 0.05,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-audio": {
       "source": "litellm",
@@ -3758,7 +3767,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-audio-1.5": {
       "source": "litellm",
@@ -3767,7 +3776,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-audio-2025-08-28": {
       "source": "litellm",
@@ -3776,7 +3785,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-audio-mini": {
       "source": "litellm",
@@ -3785,7 +3794,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 2.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-audio-mini-2025-10-06": {
       "source": "litellm",
@@ -3794,7 +3803,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 2.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-audio-mini-2025-12-15": {
       "source": "litellm",
@@ -3803,7 +3812,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 2.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-daybreak-blue-latest": {
       "source": "litellm",
@@ -3812,7 +3821,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 4,
       "output": 20,
       "cacheRead": 0.4,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-daybreak-red-latest": {
       "source": "litellm",
@@ -3821,7 +3830,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 12.5,
       "output": 75,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-image-1": {
       "source": "litellm",
@@ -3830,7 +3839,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": null,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-image-1-mini": {
       "source": "litellm",
@@ -3839,7 +3848,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": null,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-image-1.5": {
       "source": "litellm",
@@ -3848,7 +3857,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 10,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -3857,7 +3866,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 10,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-image-2": {
       "source": "litellm",
@@ -3866,7 +3875,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": null,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-image-2-2026-04-21": {
       "source": "litellm",
@@ -3875,7 +3884,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": null,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-image-2.5-flare": {
       "source": "litellm",
@@ -3884,7 +3893,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": null,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-image-2.5-flare-2026-09-08": {
       "source": "litellm",
@@ -3893,7 +3902,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": null,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-image-2.5-sunburst": {
       "source": "litellm",
@@ -3902,7 +3911,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": null,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-image-2.5-sunburst-2026-09-08": {
       "source": "litellm",
@@ -3911,7 +3920,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": null,
       "cacheRead": 1.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-live-1": {
       "source": "litellm",
@@ -3920,7 +3929,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-live-transcribe": {
       "source": "litellm",
@@ -3929,7 +3938,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-realtime": {
       "source": "litellm",
@@ -3938,7 +3947,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 4,
       "output": 16,
       "cacheRead": 0.4,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-realtime-1.5": {
       "source": "litellm",
@@ -3947,7 +3956,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 4,
       "output": 16,
       "cacheRead": 0.4,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-realtime-2": {
       "source": "litellm",
@@ -3956,7 +3965,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 4,
       "output": 24,
       "cacheRead": 0.4,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-realtime-2.1": {
       "source": "litellm",
@@ -3965,7 +3974,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 4,
       "output": 24,
       "cacheRead": 0.4,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-realtime-2.1-mini": {
       "source": "litellm",
@@ -3974,7 +3983,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 2.4,
       "cacheRead": 0.06,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-realtime-2025-08-28": {
       "source": "litellm",
@@ -3983,7 +3992,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 4,
       "output": 16,
       "cacheRead": 0.4,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-realtime-mini": {
       "source": "litellm",
@@ -3992,7 +4001,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 2.4,
       "cacheRead": 0.06,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-realtime-mini-2025-12-15": {
       "source": "litellm",
@@ -4001,7 +4010,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 2.4,
       "cacheRead": 0.06,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-realtime-translate": {
       "source": "litellm",
@@ -4010,7 +4019,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-realtime-whisper": {
       "source": "litellm",
@@ -4019,7 +4028,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-rosalind-discovery": {
       "source": "litellm",
@@ -4028,7 +4037,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 25,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-rosalind-research": {
       "source": "litellm",
@@ -4037,7 +4046,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 25,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:gpt-transcribe": {
       "source": "litellm",
@@ -4046,7 +4055,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:high/1024-x-1024/gpt-image-1": {
       "source": "litellm",
@@ -4055,7 +4064,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:high/1024-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -4064,7 +4073,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:high/1024-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4073,7 +4082,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:high/1024-x-1536/gpt-image-1": {
       "source": "litellm",
@@ -4082,7 +4091,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:high/1024-x-1536/gpt-image-1.5": {
       "source": "litellm",
@@ -4091,7 +4100,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:high/1024-x-1536/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4100,7 +4109,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:high/1536-x-1024/gpt-image-1": {
       "source": "litellm",
@@ -4109,7 +4118,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:high/1536-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -4118,7 +4127,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:high/1536-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4127,7 +4136,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:low/1024-x-1024/gpt-image-1": {
       "source": "litellm",
@@ -4136,7 +4145,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:low/1024-x-1024/gpt-image-1-mini": {
       "source": "litellm",
@@ -4145,7 +4154,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:low/1024-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -4154,7 +4163,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:low/1024-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4163,7 +4172,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:low/1024-x-1536/gpt-image-1": {
       "source": "litellm",
@@ -4172,7 +4181,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:low/1024-x-1536/gpt-image-1-mini": {
       "source": "litellm",
@@ -4181,7 +4190,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:low/1024-x-1536/gpt-image-1.5": {
       "source": "litellm",
@@ -4190,7 +4199,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:low/1024-x-1536/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4199,7 +4208,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:low/1536-x-1024/gpt-image-1": {
       "source": "litellm",
@@ -4208,7 +4217,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:low/1536-x-1024/gpt-image-1-mini": {
       "source": "litellm",
@@ -4217,7 +4226,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:low/1536-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -4226,7 +4235,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:low/1536-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4235,7 +4244,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:medium/1024-x-1024/gpt-image-1": {
       "source": "litellm",
@@ -4244,7 +4253,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:medium/1024-x-1024/gpt-image-1-mini": {
       "source": "litellm",
@@ -4253,7 +4262,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:medium/1024-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -4262,7 +4271,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:medium/1024-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4271,7 +4280,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:medium/1024-x-1536/gpt-image-1": {
       "source": "litellm",
@@ -4280,7 +4289,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:medium/1024-x-1536/gpt-image-1-mini": {
       "source": "litellm",
@@ -4289,7 +4298,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:medium/1024-x-1536/gpt-image-1.5": {
       "source": "litellm",
@@ -4298,7 +4307,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:medium/1024-x-1536/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4307,7 +4316,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:medium/1536-x-1024/gpt-image-1": {
       "source": "litellm",
@@ -4316,7 +4325,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:medium/1536-x-1024/gpt-image-1-mini": {
       "source": "litellm",
@@ -4325,7 +4334,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:medium/1536-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -4334,7 +4343,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:medium/1536-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4343,7 +4352,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o1": {
       "source": "litellm",
@@ -4352,7 +4361,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 15,
       "output": 60,
       "cacheRead": 7.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o1-2024-12-17": {
       "source": "litellm",
@@ -4361,7 +4370,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 15,
       "output": 60,
       "cacheRead": 7.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o1-pro": {
       "source": "litellm",
@@ -4370,7 +4379,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 150,
       "output": 600,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o1-pro-2025-03-19": {
       "source": "litellm",
@@ -4379,7 +4388,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 150,
       "output": 600,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o3": {
       "source": "litellm",
@@ -4388,7 +4397,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 8,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o3-2025-04-16": {
       "source": "litellm",
@@ -4397,7 +4406,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 8,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o3-deep-research": {
       "source": "litellm",
@@ -4406,7 +4415,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 10,
       "output": 40,
       "cacheRead": 2.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o3-deep-research-2025-06-26": {
       "source": "litellm",
@@ -4415,7 +4424,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 10,
       "output": 40,
       "cacheRead": 2.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o3-mini": {
       "source": "litellm",
@@ -4424,7 +4433,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.1,
       "output": 4.4,
       "cacheRead": 0.55,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o3-mini-2025-01-31": {
       "source": "litellm",
@@ -4433,7 +4442,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.1,
       "output": 4.4,
       "cacheRead": 0.55,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o3-pro": {
       "source": "litellm",
@@ -4442,7 +4451,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 20,
       "output": 80,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o3-pro-2025-06-10": {
       "source": "litellm",
@@ -4451,7 +4460,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 20,
       "output": 80,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o4-mini": {
       "source": "litellm",
@@ -4460,7 +4469,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.1,
       "output": 4.4,
       "cacheRead": 0.275,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o4-mini-2025-04-16": {
       "source": "litellm",
@@ -4469,7 +4478,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.1,
       "output": 4.4,
       "cacheRead": 0.275,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o4-mini-deep-research": {
       "source": "litellm",
@@ -4478,7 +4487,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 8,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:o4-mini-deep-research-2025-06-26": {
       "source": "litellm",
@@ -4487,7 +4496,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 8,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:omni-moderation-2024-09-26": {
       "source": "litellm",
@@ -4496,7 +4505,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:omni-moderation-latest": {
       "source": "litellm",
@@ -4505,7 +4514,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:sora-2": {
       "source": "litellm",
@@ -4514,7 +4523,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:sora-2-pro": {
       "source": "litellm",
@@ -4523,7 +4532,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:sora-2-pro-high-res": {
       "source": "litellm",
@@ -4532,7 +4541,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:standard/1024-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -4541,7 +4550,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:standard/1024-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4550,7 +4559,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:standard/1024-x-1536/gpt-image-1.5": {
       "source": "litellm",
@@ -4559,7 +4568,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:standard/1024-x-1536/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4568,7 +4577,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:standard/1536-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -4577,7 +4586,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:standard/1536-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4586,7 +4595,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:text-embedding-3-large": {
       "source": "litellm",
@@ -4595,7 +4604,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.13,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:text-embedding-3-small": {
       "source": "litellm",
@@ -4604,7 +4613,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.02,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:text-embedding-ada-002": {
       "source": "litellm",
@@ -4613,7 +4622,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:text-embedding-ada-002-v2": {
       "source": "litellm",
@@ -4622,7 +4631,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:tts-1": {
       "source": "litellm",
@@ -4631,7 +4640,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:tts-1-1106": {
       "source": "litellm",
@@ -4640,7 +4649,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:tts-1-hd": {
       "source": "litellm",
@@ -4649,7 +4658,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:tts-1-hd-1106": {
       "source": "litellm",
@@ -4658,7 +4667,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "openai:whisper-1": {
       "source": "litellm",
@@ -4667,7 +4676,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "perplexity:sonar": {
       "source": "modelsdev",
@@ -4676,7 +4685,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 1,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "perplexity:sonar-deep-research": {
       "source": "modelsdev",
@@ -4685,7 +4694,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "perplexity:sonar-pro": {
       "source": "modelsdev",
@@ -4694,7 +4703,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 15,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "perplexity:sonar-reasoning-pro": {
       "source": "modelsdev",
@@ -4703,7 +4712,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:deepseek-v4-flash": {
       "source": "litellm",
@@ -4712,7 +4721,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.4,
       "cacheRead": 0.04,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:deepseek-v4-flash-0731": {
       "source": "litellm",
@@ -4721,7 +4730,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.4,
       "cacheRead": 0.04,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:deepseek-v4-pro": {
       "source": "litellm",
@@ -4730,7 +4739,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.4,
       "output": 4.8,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:glm-5.1": {
       "source": "litellm",
@@ -4739,7 +4748,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.26,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:glm-5.2": {
       "source": "litellm",
@@ -4748,7 +4757,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.28,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:happyhorse-1.0-i2v": {
       "source": "litellm",
@@ -4757,7 +4766,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:happyhorse-1.0-r2v": {
       "source": "litellm",
@@ -4766,7 +4775,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:happyhorse-1.0-t2v": {
       "source": "litellm",
@@ -4775,7 +4784,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:happyhorse-1.1-i2v": {
       "source": "litellm",
@@ -4784,7 +4793,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:happyhorse-1.1-r2v": {
       "source": "litellm",
@@ -4793,7 +4802,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:happyhorse-1.1-t2v": {
       "source": "litellm",
@@ -4802,7 +4811,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:kimi-k2.7-code": {
       "source": "litellm",
@@ -4811,7 +4820,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.95,
       "output": 4,
       "cacheRead": 0.19,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:kimi-k3": {
       "source": "modelsdev",
@@ -4820,7 +4829,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 15,
       "cacheRead": 0.3,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qvq-max": {
       "source": "modelsdev",
@@ -4829,7 +4838,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.2,
       "output": 4.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-audio-3.0-tts-flash": {
       "source": "litellm",
@@ -4838,7 +4847,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-audio-3.0-tts-plus": {
       "source": "litellm",
@@ -4847,7 +4856,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-audio-3.1-tts-flash": {
       "source": "litellm",
@@ -4856,7 +4865,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.23,
       "output": 1.87,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-audio-3.1-tts-plus": {
       "source": "litellm",
@@ -4865,7 +4874,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-coder": {
       "source": "litellm",
@@ -4874,7 +4883,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-flash": {
       "source": "litellm",
@@ -4883,7 +4892,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-flash-2025-07-28": {
       "source": "litellm",
@@ -4892,7 +4901,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-image-2.0": {
       "source": "litellm",
@@ -4901,7 +4910,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-image-2.0-pro": {
       "source": "litellm",
@@ -4910,7 +4919,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-image-3.0": {
       "source": "litellm",
@@ -4919,7 +4928,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-image-3.0-pro": {
       "source": "litellm",
@@ -4928,7 +4937,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-max": {
       "source": "litellm",
@@ -4937,7 +4946,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.6,
       "output": 6.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-mt-plus": {
       "source": "modelsdev",
@@ -4946,7 +4955,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.46,
       "output": 7.37,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-mt-turbo": {
       "source": "modelsdev",
@@ -4955,7 +4964,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.16,
       "output": 0.49,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-omni-turbo": {
       "source": "modelsdev",
@@ -4964,7 +4973,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.07,
       "output": 0.27,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-omni-turbo-realtime": {
       "source": "modelsdev",
@@ -4973,7 +4982,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.27,
       "output": 1.07,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-plus": {
       "source": "litellm",
@@ -4982,7 +4991,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-plus-2025-01-25": {
       "source": "litellm",
@@ -4991,7 +5000,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-plus-2025-04-28": {
       "source": "litellm",
@@ -5000,7 +5009,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-plus-2025-07-14": {
       "source": "litellm",
@@ -5009,7 +5018,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-plus-2025-07-28": {
       "source": "litellm",
@@ -5018,7 +5027,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-plus-2025-09-11": {
       "source": "litellm",
@@ -5027,7 +5036,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-plus-character-ja": {
       "source": "modelsdev",
@@ -5036,7 +5045,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 1.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-plus-latest": {
       "source": "litellm",
@@ -5045,7 +5054,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-turbo": {
       "source": "litellm",
@@ -5054,7 +5063,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.05,
       "output": 0.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-turbo-2024-11-01": {
       "source": "litellm",
@@ -5063,7 +5072,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.05,
       "output": 0.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-turbo-2025-04-28": {
       "source": "litellm",
@@ -5072,7 +5081,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.05,
       "output": 0.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-turbo-latest": {
       "source": "litellm",
@@ -5081,7 +5090,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.05,
       "output": 0.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-vl-max": {
       "source": "modelsdev",
@@ -5090,7 +5099,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.8,
       "output": 3.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-vl-ocr": {
       "source": "modelsdev",
@@ -5099,7 +5108,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.07,
       "output": 0.16,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen-vl-plus": {
       "source": "modelsdev",
@@ -5108,7 +5117,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.21,
       "output": 0.63,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen2-5-omni-7b": {
       "source": "modelsdev",
@@ -5117,7 +5126,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-14b": {
       "source": "modelsdev",
@@ -5126,7 +5135,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.35,
       "output": 1.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-235b-a22b": {
       "source": "modelsdev",
@@ -5135,7 +5144,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.7,
       "output": 2.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-30b-a3b": {
       "source": "litellm",
@@ -5144,7 +5153,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-32b": {
       "source": "modelsdev",
@@ -5153,7 +5162,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.7,
       "output": 2.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-8b": {
       "source": "modelsdev",
@@ -5162,7 +5171,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.18,
       "output": 0.7,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-coder-30b-a3b-instruct": {
       "source": "modelsdev",
@@ -5171,7 +5180,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.45,
       "output": 2.25,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-coder-480b-a35b-instruct": {
       "source": "modelsdev",
@@ -5180,7 +5189,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 7.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-coder-flash": {
       "source": "litellm",
@@ -5189,7 +5198,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-coder-flash-2025-07-28": {
       "source": "litellm",
@@ -5198,7 +5207,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-coder-plus": {
       "source": "litellm",
@@ -5207,7 +5216,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-coder-plus-2025-07-22": {
       "source": "litellm",
@@ -5216,7 +5225,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-livetranslate-flash-realtime": {
       "source": "modelsdev",
@@ -5225,7 +5234,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 10,
       "output": 10,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-max": {
       "source": "litellm",
@@ -5234,7 +5243,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-max-2026-01-23": {
       "source": "litellm",
@@ -5243,7 +5252,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-max-preview": {
       "source": "litellm",
@@ -5252,7 +5261,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-next-80b-a3b-instruct": {
       "source": "litellm",
@@ -5261,7 +5270,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-next-80b-a3b-thinking": {
       "source": "litellm",
@@ -5270,7 +5279,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-omni-flash": {
       "source": "modelsdev",
@@ -5279,7 +5288,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.43,
       "output": 1.66,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-omni-flash-realtime": {
       "source": "modelsdev",
@@ -5288,7 +5297,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.52,
       "output": 1.99,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-tts-flash": {
       "source": "litellm",
@@ -5297,7 +5306,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-vl-235b-a22b": {
       "source": "modelsdev",
@@ -5306,7 +5315,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.7,
       "output": 2.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-vl-235b-a22b-instruct": {
       "source": "litellm",
@@ -5315,7 +5324,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 1.6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-vl-235b-a22b-thinking": {
       "source": "litellm",
@@ -5324,7 +5333,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-vl-30b-a3b": {
       "source": "modelsdev",
@@ -5333,7 +5342,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-vl-32b-instruct": {
       "source": "litellm",
@@ -5342,7 +5351,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.16,
       "output": 0.64,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-vl-32b-thinking": {
       "source": "litellm",
@@ -5351,7 +5360,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.16,
       "output": 2.87,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3-vl-plus": {
       "source": "litellm",
@@ -5360,7 +5369,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.5-122b-a10b": {
       "source": "modelsdev",
@@ -5369,7 +5378,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 3.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.5-27b": {
       "source": "modelsdev",
@@ -5378,7 +5387,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 2.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.5-35b-a3b": {
       "source": "modelsdev",
@@ -5387,7 +5396,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.25,
       "output": 2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.5-397b-a17b": {
       "source": "modelsdev",
@@ -5396,7 +5405,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 3.6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.5-flash": {
       "source": "modelsdev",
@@ -5405,7 +5414,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.4,
       "cacheRead": 0.01,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.5-plus": {
       "source": "litellm",
@@ -5414,7 +5423,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.6-27b": {
       "source": "modelsdev",
@@ -5423,7 +5432,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 3.6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.6-35b-a3b": {
       "source": "modelsdev",
@@ -5432,7 +5441,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.375,
       "output": 2.25,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.6-flash": {
       "source": "modelsdev",
@@ -5441,7 +5450,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.25,
       "output": 1.5,
       "cacheRead": 0.025,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.6-max-preview": {
       "source": "modelsdev",
@@ -5450,7 +5459,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.3,
       "output": 7.8,
       "cacheRead": 0.13,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.6-plus": {
       "source": "modelsdev",
@@ -5459,7 +5468,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 3,
       "cacheRead": 0.05,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.7-flash": {
       "source": "modelsdev",
@@ -5468,7 +5477,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.03,
       "output": 0.13,
       "cacheRead": 0.006,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.7-max": {
       "source": "litellm",
@@ -5477,7 +5486,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.5,
       "output": 7.5,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.7-plus": {
       "source": "litellm",
@@ -5486,7 +5495,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.8-flash": {
       "source": "litellm",
@@ -5495,7 +5504,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.47,
       "cacheRead": 0.016,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.8-max": {
       "source": "litellm",
@@ -5504,7 +5513,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 6,
       "cacheRead": 0.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwen3.8-omni-flash": {
       "source": "litellm",
@@ -5513,7 +5522,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.47,
       "cacheRead": 0.016,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:qwq-plus": {
       "source": "litellm",
@@ -5522,7 +5531,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.8,
       "output": 2.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:wan2.7-i2v": {
       "source": "litellm",
@@ -5531,7 +5540,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:wan2.7-r2v": {
       "source": "litellm",
@@ -5540,7 +5549,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:wan2.7-t2v": {
       "source": "litellm",
@@ -5549,7 +5558,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:wan3.0-video": {
       "source": "litellm",
@@ -5558,7 +5567,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "qwen:wan3.0-video-prime": {
       "source": "litellm",
@@ -5567,7 +5576,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "sambanova:DeepSeek-R1": {
       "source": "litellm",
@@ -5576,7 +5585,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 5,
       "output": 7,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "sambanova:DeepSeek-V3.1": {
       "source": "litellm",
@@ -5585,7 +5594,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 4.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "sambanova:DeepSeek-V3.2": {
       "source": "litellm",
@@ -5594,7 +5603,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 4.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "sambanova:gemma-4-31B-it": {
       "source": "litellm",
@@ -5603,7 +5612,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.38,
       "output": 1.15,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "sambanova:gpt-oss-120b": {
       "source": "litellm",
@@ -5612,7 +5621,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.22,
       "output": 0.59,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "sambanova:Llama-4-Maverick-17B-128E-Instruct": {
       "source": "litellm",
@@ -5621,7 +5630,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.63,
       "output": 1.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "sambanova:Meta-Llama-3.3-70B-Instruct": {
       "source": "litellm",
@@ -5630,7 +5639,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "sambanova:MiniMax-M2.7": {
       "source": "litellm",
@@ -5639,7 +5648,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 2.4,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:deepseek-v4-flash": {
       "source": "litellm",
@@ -5648,7 +5657,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.14,
       "output": 0.28,
       "cacheRead": 0.0028,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:deepseek-v4-pro": {
       "source": "litellm",
@@ -5657,7 +5666,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.74,
       "output": 3.48,
       "cacheRead": 0.145,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:deepseek-v4-pro-0813": {
       "source": "litellm",
@@ -5666,7 +5675,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.32,
       "output": 3.96,
       "cacheRead": 0.044,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:deepseek-v4.1-flash": {
       "source": "litellm",
@@ -5675,7 +5684,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.006,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:glm-5.2": {
       "source": "litellm",
@@ -5684,7 +5693,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.26,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:glm-5.3": {
       "source": "litellm",
@@ -5693,7 +5702,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.26,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:glm-5.3-flash": {
       "source": "litellm",
@@ -5702,7 +5711,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.5,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:glm-5.3-flashx": {
       "source": "litellm",
@@ -5711,7 +5720,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.37,
       "output": 1.25,
       "cacheRead": 0.075,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:kimi-k2.7-code": {
       "source": "litellm",
@@ -5720,7 +5729,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.95,
       "output": 4,
       "cacheRead": 0.19,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:kimi-k2.7-code-highspeed": {
       "source": "litellm",
@@ -5729,7 +5738,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.9,
       "output": 8,
       "cacheRead": 0.38,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:kimi-k2.8-preview": {
       "source": "litellm",
@@ -5738,7 +5747,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 4,
       "cacheRead": 0.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:kimi-k3": {
       "source": "litellm",
@@ -5747,7 +5756,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 15,
       "cacheRead": 0.3,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:minimax-m3": {
       "source": "litellm",
@@ -5756,7 +5765,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.06,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:seedream-image-v5.0-flash": {
       "source": "litellm",
@@ -5765,7 +5774,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:seedream-image-v5.0-lite": {
       "source": "litellm",
@@ -5774,7 +5783,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "tencent_hunyuan:seedream-image-v5.0-pro": {
       "source": "litellm",
@@ -5783,7 +5792,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:arcee-ai/trinity-mini": {
       "source": "litellm",
@@ -5792,7 +5801,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.045,
       "output": 0.15,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:arize-ai/qwen-2-1.5b-instruct": {
       "source": "litellm",
@@ -5801,7 +5810,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.1,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:BAAI/bge-base-en-v1.5": {
       "source": "litellm",
@@ -5810,7 +5819,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.008,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:deepseek-ai/deepseek-coder-33b-instruct": {
       "source": "litellm",
@@ -5819,7 +5828,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.8,
       "output": 0.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:deepseek-ai/DeepSeek-R1-0528": {
       "source": "litellm",
@@ -5828,7 +5837,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 7,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:deepseek-ai/DeepSeek-R1-Distill-Llama-70B": {
       "source": "litellm",
@@ -5837,7 +5846,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B": {
       "source": "litellm",
@@ -5846,7 +5855,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.18,
       "output": 0.18,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:deepseek-ai/DeepSeek-R1-Distill-Qwen-14B": {
       "source": "litellm",
@@ -5855,7 +5864,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.6,
       "output": 1.6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:deepseek-ai/DeepSeek-V3": {
       "source": "litellm",
@@ -5864,7 +5873,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 1.25,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:deepseek-ai/DeepSeek-V3.1": {
       "source": "litellm",
@@ -5873,7 +5882,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 1.7,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:deepseek-ai/DeepSeek-V4-Flash-0731": {
       "source": "litellm",
@@ -5882,7 +5891,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.14,
       "output": 0.28,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:deepseek-ai/DeepSeek-V4-Pro-0813": {
       "source": "litellm",
@@ -5891,7 +5900,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.32,
       "output": 3.96,
       "cacheRead": 0.13,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:deepseek-ai/DeepSeek-V4.1-Flash": {
       "source": "litellm",
@@ -5900,7 +5909,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.006,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:deepseek-ai/DeepSeek-V4.1-Flash-1017": {
       "source": "litellm",
@@ -5909,7 +5918,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.006,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:google/gemma-2-27b-it": {
       "source": "litellm",
@@ -5918,7 +5927,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.8,
       "output": 0.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:google/gemma-4-31B-it": {
       "source": "litellm",
@@ -5927,7 +5936,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.39,
       "output": 0.97,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:meta-llama/Llama-3-8b-chat-hf": {
       "source": "litellm",
@@ -5936,7 +5945,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:meta-llama/Llama-3.1-405B-Instruct": {
       "source": "litellm",
@@ -5945,7 +5954,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3.5,
       "output": 3.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:meta-llama/Llama-3.2-1B-Instruct": {
       "source": "litellm",
@@ -5954,7 +5963,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.06,
       "output": 0.06,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:meta-llama/Llama-3.2-3B-Instruct": {
       "source": "litellm",
@@ -5963,7 +5972,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.06,
       "output": 0.06,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:meta-llama/Llama-3.3-70B-Instruct-Turbo": {
       "source": "litellm",
@@ -5972,7 +5981,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.04,
       "output": 1.04,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:meta-llama/Llama-4-Scout-17B-16E-Instruct": {
       "source": "litellm",
@@ -5981,7 +5990,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.18,
       "output": 0.59,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:meta-llama/Meta-Llama-3-70B-Instruct-Turbo": {
       "source": "litellm",
@@ -5990,7 +5999,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.88,
       "output": 0.88,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:meta-llama/Meta-Llama-3-8B-Instruct": {
       "source": "litellm",
@@ -5999,7 +6008,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo": {
       "source": "litellm",
@@ -6008,7 +6017,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.88,
       "output": 0.88,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:meta-llama/Meta-Llama-3.1-8B": {
       "source": "litellm",
@@ -6017,7 +6026,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo": {
       "source": "litellm",
@@ -6026,7 +6035,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.18,
       "output": 0.18,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:meta-models/Muse-Glimmer-30B": {
       "source": "litellm",
@@ -6035,7 +6044,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.35,
       "output": 1.5,
       "cacheRead": 0.04,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:meta-models/Muse-Spark-Open-816B-A42B": {
       "source": "litellm",
@@ -6044,7 +6053,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 4.25,
       "cacheRead": 0.15,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:MiniMaxAI/MiniMax-M2.7": {
       "source": "litellm",
@@ -6053,7 +6062,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.06,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:MiniMaxAI/MiniMax-M3": {
       "source": "litellm",
@@ -6062,7 +6071,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.06,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:MiniMaxAI/MiniMax-M3.1-Flash": {
       "source": "litellm",
@@ -6071,7 +6080,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": 0.015,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:mistralai/Ministral-3-14B-Instruct-2512": {
       "source": "litellm",
@@ -6080,7 +6089,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:mistralai/Mistral-7B-Instruct-v0.1": {
       "source": "litellm",
@@ -6089,7 +6098,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:mistralai/Mistral-7B-Instruct-v0.3": {
       "source": "litellm",
@@ -6098,7 +6107,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:mistralai/Mistral-Small-24B-Instruct-2501": {
       "source": "litellm",
@@ -6107,7 +6116,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:mistralai/Mixtral-8x7B-Instruct-v0.1": {
       "source": "litellm",
@@ -6116,7 +6125,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 0.6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:moonshotai/Kimi-K2-Instruct": {
       "source": "litellm",
@@ -6125,7 +6134,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:moonshotai/Kimi-K2.5-fp4": {
       "source": "litellm",
@@ -6134,7 +6143,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 2.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:moonshotai/Kimi-K2.6": {
       "source": "litellm",
@@ -6143,7 +6152,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.2,
       "output": 4.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:moonshotai/Kimi-K2.7-Code": {
       "source": "litellm",
@@ -6152,7 +6161,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.95,
       "output": 4,
       "cacheRead": 0.19,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:moonshotai/Kimi-K3": {
       "source": "litellm",
@@ -6161,7 +6170,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 3,
       "output": 15,
       "cacheRead": 0.3,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO": {
       "source": "litellm",
@@ -6170,7 +6179,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 0.6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:nvidia/Llama-3.1-Nemotron-70B-Instruct-HF": {
       "source": "litellm",
@@ -6179,7 +6188,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.88,
       "output": 0.88,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:nvidia/nemotron-3-ultra-550b-a55b": {
       "source": "litellm",
@@ -6188,7 +6197,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 3.6,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:nvidia/NVIDIA-Nemotron-3.5-Super-VL": {
       "source": "litellm",
@@ -6197,7 +6206,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.5,
       "cacheRead": 0.02,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:nvidia/NVIDIA-Nemotron-Nano-9B-v2": {
       "source": "litellm",
@@ -6206,7 +6215,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.06,
       "output": 0.25,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:openai/gpt-oss-120b": {
       "source": "litellm",
@@ -6215,7 +6224,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:openai/gpt-oss-20b": {
       "source": "litellm",
@@ -6224,7 +6233,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.05,
       "output": 0.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Prism-ML/Ternary-Bonsai-27B": {
       "source": "litellm",
@@ -6233,7 +6242,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen2-1.5B-Instruct": {
       "source": "litellm",
@@ -6242,7 +6251,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.02,
       "output": 0.02,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen2-72B-Instruct": {
       "source": "litellm",
@@ -6251,7 +6260,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.9,
       "output": 0.9,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen2-VL-72B-Instruct": {
       "source": "litellm",
@@ -6260,7 +6269,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.2,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen2.5-14B-Instruct": {
       "source": "litellm",
@@ -6269,7 +6278,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.8,
       "output": 0.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen2.5-72B-Instruct": {
       "source": "litellm",
@@ -6278,7 +6287,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.2,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen2.5-72B-Instruct-Turbo": {
       "source": "litellm",
@@ -6287,7 +6296,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.2,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen2.5-7B-Instruct-Turbo": {
       "source": "litellm",
@@ -6296,7 +6305,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 0.3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen2.5-Coder-32B-Instruct": {
       "source": "litellm",
@@ -6305,7 +6314,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.8,
       "output": 0.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen2.5-VL-72B-Instruct": {
       "source": "litellm",
@@ -6314,7 +6323,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.95,
       "output": 8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8": {
       "source": "litellm",
@@ -6323,7 +6332,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen3-Coder-Next-FP8": {
       "source": "litellm",
@@ -6332,7 +6341,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen3-Next-80B-A3B-Instruct": {
       "source": "litellm",
@@ -6341,7 +6350,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 1.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen3-Next-80B-A3B-Thinking": {
       "source": "litellm",
@@ -6350,7 +6359,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 1.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen3-VL-32B-Instruct": {
       "source": "litellm",
@@ -6359,7 +6368,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 1.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen3-VL-8B-Instruct": {
       "source": "litellm",
@@ -6368,7 +6377,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.18,
       "output": 0.68,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen3.5-397B-A17B": {
       "source": "litellm",
@@ -6377,7 +6386,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 3.6,
       "cacheRead": 0.35,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen3.5-9B": {
       "source": "litellm",
@@ -6386,7 +6395,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.17,
       "output": 0.25,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen3.6-Plus": {
       "source": "litellm",
@@ -6395,7 +6404,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.5,
       "output": 3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen3.7-Max": {
       "source": "litellm",
@@ -6404,7 +6413,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.5,
       "output": 4.5,
       "cacheRead": 0.3,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen3.7-Plus": {
       "source": "litellm",
@@ -6413,7 +6422,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.32,
       "output": 1.28,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen3.8-2.4T-A95B": {
       "source": "litellm",
@@ -6422,7 +6431,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 6,
       "cacheRead": 0.25,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/Qwen3.8-Flash": {
       "source": "litellm",
@@ -6431,7 +6440,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.47,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Qwen/QwQ-32B": {
       "source": "litellm",
@@ -6440,7 +6449,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.2,
       "output": 1.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:reflection/Beam-1.0-501B-A23B": {
       "source": "litellm",
@@ -6449,7 +6458,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.4,
       "output": 1.2,
       "cacheRead": 0.04,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:Salesforce/Llama-Rank-V1": {
       "source": "litellm",
@@ -6458,7 +6467,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:thinkingmachines/Inkling": {
       "source": "litellm",
@@ -6467,7 +6476,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 4.05,
       "cacheRead": 0.17,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:together-ai-21.1b-41b": {
       "source": "litellm",
@@ -6476,7 +6485,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.8,
       "output": 0.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:together-ai-4.1b-8b": {
       "source": "litellm",
@@ -6485,7 +6494,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 0.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:together-ai-41.1b-80b": {
       "source": "litellm",
@@ -6494,7 +6503,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.9,
       "output": 0.9,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:together-ai-8.1b-21b": {
       "source": "litellm",
@@ -6503,7 +6512,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 0.3,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:together-ai-81.1b-110b": {
       "source": "litellm",
@@ -6512,7 +6521,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.8,
       "output": 1.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:together-ai-embedding-151m-to-350m": {
       "source": "litellm",
@@ -6521,7 +6530,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.016,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:together-ai-embedding-up-to-150m": {
       "source": "litellm",
@@ -6530,7 +6539,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.008,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:together-ai-up-to-4b": {
       "source": "litellm",
@@ -6539,7 +6548,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.1,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:together/Tev1-4B-experimental": {
       "source": "litellm",
@@ -6548,7 +6557,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.042,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:togethercomputer/CodeLlama-34b-Instruct": {
       "source": "litellm",
@@ -6557,7 +6566,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:zai-org/GLM-4.5-Air-FP8": {
       "source": "litellm",
@@ -6566,7 +6575,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 1.1,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:zai-org/GLM-4.6": {
       "source": "litellm",
@@ -6575,7 +6584,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 2.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:zai-org/GLM-4.7": {
       "source": "litellm",
@@ -6584,7 +6593,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.45,
       "output": 2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:zai-org/GLM-5": {
       "source": "litellm",
@@ -6593,7 +6602,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 3.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:zai-org/GLM-5.1": {
       "source": "litellm",
@@ -6602,7 +6611,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.26,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:zai-org/GLM-5.2": {
       "source": "litellm",
@@ -6611,7 +6620,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.26,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:zai-org/GLM-5.3": {
       "source": "litellm",
@@ -6620,7 +6629,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.26,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "together:zai-org/GLM-5.3-Flash": {
       "source": "litellm",
@@ -6629,7 +6638,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.5,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:deepseek-v3-2-251201": {
       "source": "litellm",
@@ -6638,7 +6647,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-embedding": {
       "source": "litellm",
@@ -6647,7 +6656,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-embedding-large": {
       "source": "litellm",
@@ -6656,7 +6665,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-embedding-large-text-240915": {
       "source": "litellm",
@@ -6665,7 +6674,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-embedding-large-text-250515": {
       "source": "litellm",
@@ -6674,7 +6683,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-embedding-text-240715": {
       "source": "litellm",
@@ -6683,7 +6692,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-seed-2-0-code-preview-260215": {
       "source": "litellm",
@@ -6692,7 +6701,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-seed-2-0-lite-260215": {
       "source": "litellm",
@@ -6701,7 +6710,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-seed-2-0-mini-260215": {
       "source": "litellm",
@@ -6710,7 +6719,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-seed-2-0-pro-260215": {
       "source": "litellm",
@@ -6719,7 +6728,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-seed-2-1-lite-260915": {
       "source": "litellm",
@@ -6728,7 +6737,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.115,
       "output": 0.388126,
       "cacheRead": 0.023,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-seed-2-1-pro-260628": {
       "source": "litellm",
@@ -6737,7 +6746,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.8625,
       "output": 4.3125,
       "cacheRead": 0.1725,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-seed-2-1-pro-260915": {
       "source": "litellm",
@@ -6746,7 +6755,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.8625,
       "output": 4.3125,
       "cacheRead": 0.1725,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-seed-2-1-turbo-260628": {
       "source": "litellm",
@@ -6755,7 +6764,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.43125,
       "output": 2.15625,
       "cacheRead": 0.08625,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-seedance-2-0-260128": {
       "source": "litellm",
@@ -6764,7 +6773,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-seedance-2-0-fast-260128": {
       "source": "litellm",
@@ -6773,7 +6782,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-seedance-2-0-mini-260615": {
       "source": "litellm",
@@ -6782,7 +6791,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:doubao-seedance-2-5-260628": {
       "source": "litellm",
@@ -6791,7 +6800,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:glm-4-7-251222": {
       "source": "litellm",
@@ -6800,7 +6809,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "volcengine_ark:kimi-k2-thinking-251104": {
       "source": "litellm",
@@ -6809,7 +6818,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20": {
       "source": "litellm",
@@ -6818,7 +6827,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-0309": {
       "source": "litellm",
@@ -6827,7 +6836,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-0309-non-reasoning": {
       "source": "litellm",
@@ -6836,7 +6845,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-0309-reasoning": {
       "source": "litellm",
@@ -6845,7 +6854,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-beta": {
       "source": "litellm",
@@ -6854,7 +6863,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-beta-0309": {
       "source": "litellm",
@@ -6863,7 +6872,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-beta-0309-non-reasoning": {
       "source": "litellm",
@@ -6872,7 +6881,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-beta-0309-reasoning": {
       "source": "litellm",
@@ -6881,7 +6890,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-beta-latest": {
       "source": "litellm",
@@ -6890,7 +6899,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-beta-latest-non-reasoning": {
       "source": "litellm",
@@ -6899,7 +6908,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-beta-latest-reasoning": {
       "source": "litellm",
@@ -6908,7 +6917,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-beta-non-reasoning": {
       "source": "litellm",
@@ -6917,7 +6926,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-beta-reasoning": {
       "source": "litellm",
@@ -6926,7 +6935,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-experimental-beta-0304": {
       "source": "litellm",
@@ -6935,7 +6944,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-experimental-beta-0304-non-reasoning": {
       "source": "litellm",
@@ -6944,7 +6953,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-experimental-beta-0304-reasoning": {
       "source": "litellm",
@@ -6953,7 +6962,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-experimental-beta-latest": {
       "source": "litellm",
@@ -6962,7 +6971,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-experimental-beta-non-reasoning-latest": {
       "source": "litellm",
@@ -6971,7 +6980,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-experimental-beta-reasoning-latest": {
       "source": "litellm",
@@ -6980,7 +6989,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-multi-agent": {
       "source": "litellm",
@@ -6989,7 +6998,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-multi-agent-0309": {
       "source": "litellm",
@@ -6998,7 +7007,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-multi-agent-beta-0309": {
       "source": "litellm",
@@ -7007,7 +7016,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-multi-agent-beta-latest": {
       "source": "litellm",
@@ -7016,7 +7025,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-multi-agent-experimental-beta-0304": {
       "source": "litellm",
@@ -7025,7 +7034,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-multi-agent-experimental-beta-latest": {
       "source": "litellm",
@@ -7034,7 +7043,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-multi-agent-latest": {
       "source": "litellm",
@@ -7043,7 +7052,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-non-reasoning": {
       "source": "litellm",
@@ -7052,7 +7061,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-non-reasoning-gv2": {
       "source": "litellm",
@@ -7061,7 +7070,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-non-reasoning-latest": {
       "source": "litellm",
@@ -7070,7 +7079,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-reasoning": {
       "source": "litellm",
@@ -7079,7 +7088,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-reasoning-gv2": {
       "source": "litellm",
@@ -7088,7 +7097,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.20-reasoning-latest": {
       "source": "litellm",
@@ -7097,7 +7106,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.3": {
       "source": "litellm",
@@ -7106,7 +7115,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.3-latest": {
       "source": "litellm",
@@ -7115,7 +7124,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.25,
       "output": 2.5,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.5": {
       "source": "litellm",
@@ -7124,7 +7133,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 6,
       "cacheRead": 0.3,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.5-latest": {
       "source": "litellm",
@@ -7133,7 +7142,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 6,
       "cacheRead": 0.3,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.6": {
       "source": "litellm",
@@ -7142,7 +7151,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 6,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-4.7": {
       "source": "litellm",
@@ -7151,7 +7160,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 6,
       "cacheRead": 0.5,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-build-0.1": {
       "source": "litellm",
@@ -7160,7 +7169,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 2,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-build-latest": {
       "source": "litellm",
@@ -7169,7 +7178,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2,
       "output": 6,
       "cacheRead": 0.3,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-code-fast": {
       "source": "litellm",
@@ -7178,7 +7187,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 2,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-code-fast-1": {
       "source": "litellm",
@@ -7187,7 +7196,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 2,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-code-fast-1-0825": {
       "source": "litellm",
@@ -7196,7 +7205,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 2,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-imagine-image": {
       "source": "litellm",
@@ -7205,7 +7214,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-imagine-image-2.0": {
       "source": "litellm",
@@ -7214,7 +7223,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-imagine-image-2026-03-02": {
       "source": "litellm",
@@ -7223,7 +7232,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-imagine-image-pro": {
       "source": "litellm",
@@ -7232,7 +7241,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-imagine-image-quality": {
       "source": "litellm",
@@ -7241,7 +7250,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-imagine-image-quality-20260403": {
       "source": "litellm",
@@ -7250,7 +7259,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-imagine-image-quality-latest": {
       "source": "litellm",
@@ -7259,7 +7268,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-imagine-video": {
       "source": "litellm",
@@ -7268,7 +7277,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-imagine-video-1.5": {
       "source": "litellm",
@@ -7277,7 +7286,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-imagine-video-1.5-2026-05-30": {
       "source": "litellm",
@@ -7286,7 +7295,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-imagine-video-1.5-lite": {
       "source": "litellm",
@@ -7295,7 +7304,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-imagine-video-1.5-preview": {
       "source": "litellm",
@@ -7304,7 +7313,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-voice-2.0": {
       "source": "litellm",
@@ -7313,7 +7322,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-voice-3.0": {
       "source": "litellm",
@@ -7322,7 +7331,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-voice-latest": {
       "source": "litellm",
@@ -7331,7 +7340,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-voice-transcribe-1.0": {
       "source": "litellm",
@@ -7340,7 +7349,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:grok-voice-transcribe-2.0": {
       "source": "litellm",
@@ -7349,7 +7358,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "xai:low/1024-x-1024/grok-imagine-image-2.0": {
       "source": "litellm",
@@ -7358,7 +7367,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-4-32b-0414-128k": {
       "source": "litellm",
@@ -7367,7 +7376,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.1,
       "output": 0.1,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-4.5": {
       "source": "litellm",
@@ -7376,7 +7385,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 2.2,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-4.5-air": {
       "source": "litellm",
@@ -7385,7 +7394,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.2,
       "output": 1.1,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-4.5-airx": {
       "source": "litellm",
@@ -7394,7 +7403,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.1,
       "output": 4.5,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-4.5-flash": {
       "source": "litellm",
@@ -7403,7 +7412,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-4.5-x": {
       "source": "litellm",
@@ -7412,7 +7421,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 2.2,
       "output": 8.9,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-4.5v": {
       "source": "litellm",
@@ -7421,7 +7430,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 1.8,
       "cacheRead": null,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-4.6": {
       "source": "litellm",
@@ -7430,7 +7439,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 2.2,
       "cacheRead": 0.11,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-4.6v": {
       "source": "modelsdev",
@@ -7439,7 +7448,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.3,
       "output": 0.9,
       "cacheRead": 0.05,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-4.6v-flash": {
       "source": "modelsdev",
@@ -7448,7 +7457,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": 0,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-4.7": {
       "source": "litellm",
@@ -7457,7 +7466,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.6,
       "output": 2.2,
       "cacheRead": 0.11,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-4.7-flash": {
       "source": "litellm",
@@ -7466,7 +7475,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0,
       "output": 0,
       "cacheRead": 0,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-4.7-flashx": {
       "source": "modelsdev",
@@ -7475,7 +7484,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.07,
       "output": 0.4,
       "cacheRead": 0.01,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-5": {
       "source": "litellm",
@@ -7484,7 +7493,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1,
       "output": 3.2,
       "cacheRead": 0.2,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-5-code": {
       "source": "litellm",
@@ -7493,7 +7502,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.2,
       "output": 5,
       "cacheRead": 0.3,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-5-turbo": {
       "source": "modelsdev",
@@ -7502,7 +7511,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.2,
       "output": 4,
       "cacheRead": 0.24,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-5.1": {
       "source": "litellm",
@@ -7511,7 +7520,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.26,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-5.2": {
       "source": "litellm",
@@ -7520,7 +7529,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.26,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-5.3": {
       "source": "litellm",
@@ -7529,7 +7538,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.26,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-5.3-flash": {
       "source": "litellm",
@@ -7538,7 +7547,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.15,
       "output": 0.5,
       "cacheRead": 0.03,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-5.3-flashx": {
       "source": "modelsdev",
@@ -7547,7 +7556,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.37,
       "output": 1.25,
       "cacheRead": 0.075,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     },
     "z_ai:glm-5v-turbo": {
       "source": "litellm",
@@ -7556,7 +7565,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 1.2,
       "output": 4,
       "cacheRead": 0.24,
-      "observedOn": "2026-10-31"
+      "observedOn": "2026-11-01"
     }
   }
 };
