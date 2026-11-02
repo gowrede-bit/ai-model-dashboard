@@ -27,14 +27,31 @@ if %errorLevel% neq 0 (
     exit /b 1
 )
 
-for /f "tokens=2 delims=." %%a in ('node --version') do set NODE_MAJOR=%%a
-if "%NODE_MAJOR%" GEQ "24" (
-    echo [OK] Node.js %NODE_MAJOR%.x detected
-) else (
-    echo [ERROR] Node.js version %NODE_MAJOR% detected. Node.js v24+ is required.
+REM `node --version` prints `v22.23.4`. The original check read token 2 (`23`) and compared it to
+REM 24, so it read the *minor* as the major and refused every real Node — including the one this
+REM box runs. Parse both numbers and compare them as numbers.
+REM
+REM The floor is 22.5, not 24: `node:sqlite` (`DatabaseSync`) is what the server and the build
+REM need, and it landed in 22.5. This box runs 22.23.4 and builds, tests and serves the site on
+REM it. 24 is the version the project is developed on (`engines` in package.json) and the one to
+REM install if this machine is ever rebuilt.
+set "NODE_MAJOR="
+set "NODE_MINOR="
+for /f "tokens=1,2 delims=." %%a in ('node --version') do (
+    set "NODE_MAJOR=%%a"
+    set "NODE_MINOR=%%b"
+)
+set "NODE_MAJOR=%NODE_MAJOR:v=%"
+set "NODE_OK="
+if %NODE_MAJOR% GTR 22 set "NODE_OK=1"
+if %NODE_MAJOR% EQU 22 if %NODE_MINOR% GEQ 5 set "NODE_OK=1"
+if not defined NODE_OK (
+    echo [ERROR] Node.js %NODE_MAJOR%.%NODE_MINOR% detected. Node.js 22.5 or newer is required
+    echo         because the server uses node:sqlite. Re-run after installing from https://nodejs.org/
     pause
     exit /b 1
 )
+echo [OK] Node.js %NODE_MAJOR%.%NODE_MINOR% detected
 
 REM ================================================================================
 REM STEP 2: Install npm dependencies
@@ -78,6 +95,18 @@ if %errorLevel% neq 0 (
     exit /b 1
 )
 echo [OK] Build complete
+
+REM The assistant answers from a digest of the catalogue, and `npm run build` does not write it —
+REM only `npm start` does. Without this line the deployed assistant runs with whatever digest was
+REM left from a previous run: the first deployment had none at all, and /assistant-api/health said
+REM `entries: 0` while the rest of the site looked healthy.
+npm run build:assistant-index
+if %errorLevel% neq 0 (
+    echo [ERROR] Assistant index build failed. The assistant would answer from stale data.
+    pause
+    exit /b 1
+)
+echo [OK] Assistant catalogue index complete
 
 REM ================================================================================
 REM STEP 4: Verify deploy origin

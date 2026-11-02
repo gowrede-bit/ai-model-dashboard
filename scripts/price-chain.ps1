@@ -74,6 +74,16 @@ if ($LASTEXITCODE -ne 0) {
     Say 'site build: ok'
 }
 
+# The assistant's catalogue digest is derived from the same snapshot the build just read, and
+# `npm run build` does not write it. Rebuilding it here is what keeps "what does the assistant
+# know" from being a week out of date while the pages are current.
+& npm run build:assistant-index 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
+if ($LASTEXITCODE -ne 0) {
+    Say 'assistant index: FAILED - the assistant would answer from stale data'
+} else {
+    Say 'assistant index: ok'
+}
+
 # Commit only the data the collection writes. A day with no movement produces no commit, which
 # is the normal case - most days nothing moves.
 git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts src/data/priceIndexData.ts src/data/priceIndexData.json 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
