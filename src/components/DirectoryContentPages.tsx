@@ -340,7 +340,7 @@ export function FreeTierIndexPage() {
               <ul className="mp-directory__chips">
                 {unknown.map((entry) => (
                   <li key={entry.provider.id}>
-                    <a href={providerPagePath(entry.provider.id)}>{entry.provider.name}</a>
+                    <ProviderName entry={entry} />
                   </li>
                 ))}
               </ul>
@@ -366,6 +366,31 @@ export function FreeTierIndexPage() {
   );
 }
 
+/**
+ * A provider's name, linked only when a profile page exists for it.
+ *
+ * A provider page is built for providers with at least one catalogue row — 17 of the 49. The
+ * free-tier index covers all 49, so linking every one of them sent a reader to a 404 on 32
+ * rows. Where there is no page the name is rendered as plain text: the fact is still on the
+ * page, the dead link is not.
+ */
+function ProviderName({
+  entry,
+  className
+}: {
+  entry: ReturnType<typeof freeTierIndex>[number];
+  className?: string;
+}) {
+  if (!entry.hasProviderPage) {
+    return <span className={className}>{entry.provider.name}</span>;
+  }
+  return (
+    <a href={providerPagePath(entry.provider.id)} className={className}>
+      {entry.provider.name}
+    </a>
+  );
+}
+
 function FreeTierTable({ entries }: { entries: ReturnType<typeof freeTierIndex> }) {
   return (
     <div className="mp-directory__table-wrap">
@@ -382,9 +407,7 @@ function FreeTierTable({ entries }: { entries: ReturnType<typeof freeTierIndex> 
           {entries.map((entry) => (
             <tr key={entry.provider.id}>
               <td>
-                <a href={providerPagePath(entry.provider.id)} className="mp-directory__model">
-                  {entry.provider.name}
-                </a>
+                <ProviderName entry={entry} className="mp-directory__model" />
                 {entry.provider.officialPricingUrl ? (
                   <a
                     className="mp-directory__sub"

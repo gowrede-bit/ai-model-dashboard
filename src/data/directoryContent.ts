@@ -4,7 +4,7 @@ import { PROVIDERS } from './providersData';
 import { lifecycleOf } from '../services/modelLifecycle';
 import { catalogueFreshness } from '../services/catalogueFreshness';
 import { modelPagePath } from '../services/pageSlugs';
-import { providerPagePath } from './directoryPages';
+import { PROVIDER_PAGES, providerPagePath } from './directoryPages';
 
 /**
  * The deprecation radar, the free-tier index, and the provider alternatives.
@@ -151,6 +151,14 @@ export interface FreeTierEntry {
   status: 'published' | 'none' | 'unknown';
   /** Whether the provider's own pages say a payment method is needed. */
   creditCardRequired: boolean | null;
+  /**
+   * Whether this provider has a profile page to link to.
+   *
+   * A provider page is built only for providers with at least one catalogue row, so 32 of the
+   * 49 providers have none. Linking anyway produced 32 dead links on this page — every one a
+   * 404 for a reader who followed it. The name is rendered as plain text instead.
+   */
+  hasProviderPage: boolean;
   /** The date the provider's pages were read. */
   sourcesReadAt: string | null;
   /** The catalogue rows this provider serves, current ones first. */
@@ -171,6 +179,11 @@ export interface FreeTierEntry {
  * The `hasFreeTier` flag says which is which, and the free-tier section is what a reader
  * scanning for free access reads first.
  */
+/** The providers that have a profile page, by id. */
+const PROVIDER_PAGE_IDS: ReadonlySet<string> = new Set(
+  PROVIDER_PAGES.map((page) => page.provider.id)
+);
+
 export function freeTierIndex(models: AIModel[] = MODELS_DATA): FreeTierEntry[] {
   const entries: FreeTierEntry[] = PROVIDERS.map((provider) => {
     const providerModels = models.filter((model) => model.providerId === provider.id);
@@ -187,6 +200,7 @@ export function freeTierIndex(models: AIModel[] = MODELS_DATA): FreeTierEntry[] 
       provider,
       summary: provider.freeTierSummary,
       status,
+      hasProviderPage: PROVIDER_PAGE_IDS.has(provider.id),
       creditCardRequired: provider.creditCardRequired ?? null,
       sourcesReadAt: provider.sourcesReadAt ?? null,
       models: providerModels,

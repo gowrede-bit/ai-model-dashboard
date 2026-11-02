@@ -809,6 +809,19 @@ function deprecationRadarBody() {
  * access needs the negative answer on the page too, and a missing row would read as a missing
  * provider rather than as a missing free tier.
  */
+/**
+ * A provider's name, linked only when a profile page exists for it.
+ *
+ * A provider page is built for providers with at least one catalogue row — 17 of the 49. The
+ * free-tier index covers all 49, so linking every one of them produced 32 dead links on the
+ * served page. Where there is no page the name is plain text.
+ */
+function providerName(entry) {
+  return entry.hasProviderPage
+    ? `<a href="${esc(providerPagePath(entry.provider.id))}">${esc(entry.provider.name)}</a>`
+    : esc(entry.provider.name);
+}
+
 function freeTierIndexBody() {
   const entries = freeTierIndex(MODELS_DATA);
   const withFreeTier = entries.filter((entry) => entry.hasFreeTier);
@@ -818,7 +831,7 @@ function freeTierIndexBody() {
   const rows = (list) =>
     list.map(
       (entry) => `<tr>
-      <td><a href="${esc(providerPagePath(entry.provider.id))}">${esc(entry.provider.name)}</a></td>
+      <td>${providerName(entry)}</td>
       <td>${esc(entry.summary)}
         ${entry.sourcesReadAt ? `<div class="pr-note">read ${esc(entry.sourcesReadAt)}</div>` : ''}</td>
       <td>${
@@ -863,7 +876,7 @@ function freeTierIndexBody() {
   <ul class="pr-chips">${unknown
     .map(
       (entry) =>
-        `<li><a href="${esc(providerPagePath(entry.provider.id))}">${esc(entry.provider.name)}</a></li>`
+        `<li>${providerName(entry)}</li>`
     )
     .join('')}</ul>
   <h2>What this index does not claim</h2>
