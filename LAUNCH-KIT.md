@@ -8,6 +8,40 @@ strategy. The strategy is in `COMPETITIVE-ROADMAP.md`; this is what you execute 
 
 ---
 
+## 0. Where the deployment actually stands — 2026-11-02
+
+Checked against the box, not against the plan. Everything below is either **done and verified** or
+**cannot be done by anyone but the owner**, and the difference is stated because a checklist that
+blurs it is how a launch slips a week.
+
+**Done, on the box, and verified after a restart:**
+
+| | |
+|---|---|
+| Build | `SITE_ORIGIN=https://aimodeldashboard.com` + `SITE_NOINDEX=true`: 193 sitemap URLs, 50 model pages, 109 comparisons, 17 provider pages, SEO check green, `verify:deploy-origin` accepts the private build |
+| Tests | `npm test` on the box: **121 files, 1554 passed, 1 skipped** (the POSIX-permission test, skipped on Windows by design). `npm run lint`: 0 warnings, 0 errors |
+| Ledger | `/api/price-history` 200, `/api/price-history/gpt-4o` 730 days, 0 gaps; price index carries the ledger block — 17,699 moves over 1,808 days (2021-11-20 → 2026-11-02) |
+| Sign-in | SMTP (`smtp.gmail.com:587`), Google and GitHub OAuth configured; email-code sign-in works for a remote visitor today |
+| Assistant | on, groq / qwen, 506 catalogue entries in its digest, 20 questions per hour per IP, 500 per day |
+| Private build | every page `noindex,nofollow`, `robots.txt` = `Disallow: /`, and `/status` + its feed now say so too (they are rendered by the server, not prerendered, so they had to be told separately) |
+| Ops | `scripts\restart-site.bat` (WMI, survives the SSH session), `scripts\start-tunnel.bat`, `cloudflared 2026.10.7` installed, `deploy.bat` builds the assistant digest and can no longer fail its own Node check |
+| Source | every change is committed and pushed to `github.com:gowrede-bit/ai-model-dashboard`; the box is reset to `origin/main` and rebuilt from it |
+
+**Blocked on the owner — nothing in the repository can move these:**
+
+1. Register `aimodeldashboard.com` and point its nameservers at Cloudflare.
+2. Create the tunnel in the Cloudflare dashboard (Zero Trust → Networks → Tunnels) and run
+   `scripts\start-tunnel.bat <token>` on the box as Administrator.
+3. Add the two OAuth redirect URIs in the Google and GitHub consoles
+   (`https://aimodeldashboard.com/auth-api/google/callback`, `.../github/callback`).
+4. Razorpay live KYC → live keys → register the `payment.authorized` webhook →
+   `RAZORPAY_WEBHOOK_SECRET`. **Do not put the test keys on the box**: a test checkout looks real,
+   grants Pro for free, and makes the site claim a payment system it does not have.
+5. Confirm the prices: ₹299/month and ₹2,990/year are still placeholders in the copy.
+6. On launch day: `set MODELPULSE_NOINDEX=false` then `deploy.bat`, and submit the sitemap.
+
+---
+
 ## 1. What is being launched
 
 ModelPulse AI is a personal AI-model observability tool. It measures real latency, throughput
@@ -263,7 +297,11 @@ grep -o '<loc>[^<]*' dist/sitemap.xml | head -5
 
 ### Security and operations
 
-- [ ] `npm run lint && npm test && npm run build` green on the deploy machine.
+- [x] `npm run lint && npm test && npm run build` green on the deploy machine.
+      *(2026-11-02: lint 0/0, 121 files / 1554 passed / 1 skipped on Windows, build + SEO +
+      `verify:deploy-origin` green. Getting there meant giving the price-history tests a fixture
+      ledger instead of reading this machine's 1.3 GB one, and pinning number formatting to a
+      fixed locale so the prerendered HTML and the browser agree.)*
 - [ ] The security headers are on the live responses:
       `curl -sI https://aimodeldashboard.com/ | grep -i 'content-security-policy\|x-content-type'`
 - [ ] HSTS is present (it is only sent over HTTPS — check through the real origin).
@@ -279,9 +317,11 @@ grep -o '<loc>[^<]*' dist/sitemap.xml | head -5
 - [ ] Uptime monitoring is pointed at `https://aimodeldashboard.com/app` from outside your network.
 - [ ] A backup of `server/data/modelpulse.db` runs every 6 hours, and **a restore has been
       tested** — a backup that has never been restored is a hope, not a backup.
-- [ ] `server/data/` is gitignored. Check that no `.env`, no `modelpulse-keys.json` and no
+- [x] `server/data/` is gitignored. Check that no `.env`, no `modelpulse-keys.json` and no
       database file is in the deployed artifact:
       `git ls-files server/data | grep . && echo "TRACKED — remove these"`
+      *(2026-11-02: `git ls-files server/data` is empty, and no `.env`, vault file or `.db` is
+      tracked anywhere in the repo.)*
 
 ### The accounts and email
 
