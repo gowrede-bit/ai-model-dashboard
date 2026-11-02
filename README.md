@@ -865,6 +865,18 @@ figures; the build does not fail and no number is invented. On the server `LEDGE
 in `deploy.bat` (for the build) and `scripts/serve-site.ps1` (for the API), so the deployed
 page carries both.
 
+Operating the server is scripted too, because both operations have a trap:
+
+- `scripts/restart-site.bat` restarts the supervisor through WMI. A `Start-Process` child of an
+  SSH session dies with the session, so the site would come up and then vanish. The server reads
+  `.env` once at boot, which is why a restart — not just a reload — is what picks up new
+  credentials.
+- `scripts/start-tunnel.bat <token>` installs a Cloudflare Tunnel as a Windows service, so the
+  public route comes up on boot without a login and without opening a port.
+
+`DEPLOY-WINDOWS.md` has the full sequence, including the one-variable launch flip
+(`set MODELPULSE_NOINDEX=false && deploy.bat`).
+
 ### What the response refuses to claim
 
 | | |
