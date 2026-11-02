@@ -199,7 +199,7 @@ const ROWS: CompareRow[] = [
     hint: 'The most the provider advertises generating in one response',
     render: (m) =>
       typeof m.maxOutputTokens === 'number' ? (
-        <span style={{ fontVariantNumeric: 'tabular-nums' }}>{m.maxOutputTokens.toLocaleString()}</span>
+        <span style={{ fontVariantNumeric: 'tabular-nums' }}>{m.maxOutputTokens.toLocaleString('en-US')}</span>
       ) : (
         <span className="mp-compare__absent" title="The provider’s model list did not report a maximum output length">
           —

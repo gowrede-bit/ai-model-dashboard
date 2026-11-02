@@ -192,7 +192,7 @@ Base URL: ${model.endpointUrl.replace('/chat/completions', '')}
 API Key: ${apiKeyPlaceholder}
 Context Window: ${
         typeof model.contextWindow === 'number'
-          ? `${model.contextWindow.toLocaleString()} tokens`
+          ? `${model.contextWindow.toLocaleString('en-US')} tokens`
           : 'not published by the provider'
       }
 

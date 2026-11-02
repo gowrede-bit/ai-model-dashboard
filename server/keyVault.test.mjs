@@ -102,7 +102,12 @@ describe('the vault file', () => {
     expect(providersWithVaultKeys(root)).toEqual(['groq']);
   });
 
-  it('writes the file readable only by this user', () => {
+  // Windows has no POSIX mode bits: `statSync().mode` there reports 0o666 for everything, so the
+  // assertion below cannot hold and does not mean what it says. The writer still passes 0o600;
+  // what protects a key file on Windows is the ACL on the user's profile, which Node does not set
+  // and this test cannot inspect. Skipping is the honest option — the alternative is a test that
+  // is red on the deploy machine for a property the platform does not have.
+  it.skipIf(process.platform === 'win32')('writes the file readable only by this user', () => {
     const root = tempRoot();
     writeVault({ groq: 'gsk_abc' }, root);
 

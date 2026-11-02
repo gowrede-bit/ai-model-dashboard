@@ -11,6 +11,15 @@ import { seriesSpanMs } from './sparklineScale';
  *
  * These live outside the component module so both UI and services can use them without
  * importing React, and so the component file only exports a component.
+ *
+ * ## Numbers are grouped by a fixed locale
+ *
+ * Every `toLocaleString` here passes `'en-US'` explicitly. Left unpinned it uses the runtime's
+ * default, and the pages are prerendered on a server that need not share the reader's locale:
+ * the box runs under an Indian locale, so the HTML a crawler received said `1,60,000 TPM` while
+ * a browser in the US rendered `160,000 TPM` from the same figure. Grouping does not change the
+ * number, but two documents disagreeing about how to write it is exactly the kind of quiet
+ * inconsistency this project tries not to ship.
  */
 
 /** Measured client RTT, or unknown until a probe completes. */
@@ -222,8 +231,9 @@ export function contextWindowLabel(
 ): string {
   const value = source.contextWindow;
   if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return '—';
-  const formatted = style === 'exact' ? value.toLocaleString() : `${Math.round(value / 1000).toLocaleString()}k`;
-  return `${formatted}${suffix}`;
+  const exact = value.toLocaleString('en-US');
+  const short = `${Math.round(value / 1000).toLocaleString('en-US')}k`;
+  return `${style === 'exact' ? exact : short}${suffix}`;
 }
 
 /** Rough word capacity implied by the context window, or null when it is unknown. */
@@ -250,8 +260,8 @@ export function rateLimitLabel(model: AIModel): string {
   const { rpm, rpd, tpm } = model.rateLimits;
   const parts: string[] = [];
   if (typeof rpm === 'number') parts.push(`${rpm} RPM`);
-  if (typeof rpd === 'number') parts.push(`${rpd.toLocaleString()} RPD`);
-  if (typeof tpm === 'number') parts.push(`${tpm.toLocaleString()} TPM`);
+  if (typeof rpd === 'number') parts.push(`${rpd.toLocaleString('en-US')} RPD`);
+  if (typeof tpm === 'number') parts.push(`${tpm.toLocaleString('en-US')} TPM`);
   return parts.length > 0 ? parts.join(' · ') : 'Not published';
 }
 
@@ -347,8 +357,8 @@ export function priceSummary(pricePerMillion: number | null): string | null {
 export function rateLimitDetail(model: AIModel): string {
   const { rpd, tpm, notes } = model.rateLimits;
   const parts: string[] = [];
-  if (typeof rpd === 'number') parts.push(`${rpd.toLocaleString()} RPD`);
-  if (typeof tpm === 'number') parts.push(`${tpm.toLocaleString()} TPM`);
+  if (typeof rpd === 'number') parts.push(`${rpd.toLocaleString('en-US')} RPD`);
+  if (typeof tpm === 'number') parts.push(`${tpm.toLocaleString('en-US')} TPM`);
   if (parts.length > 0) return parts.join(' · ');
   return notes ?? 'No other limit published';
 }

@@ -24,9 +24,12 @@ import {
  * across input and output, and a model the ledger does not know answers 404 rather
  * than an empty series that renders as a broken chart.
  *
- * These run against the REAL module and, where it is safe, the real ledger file on this
- * machine — `queryHistory` opens it read-only, so a passing test also proves the
- * database is readable and the identity map matches it.
+ * Most of this file is the pure part — `onePerDay`, `gapsIn`, `summarize`, the source order —
+ * which needs no database at all. The few tests that touch a ledger run against whatever is at
+ * `LEDGER_DB` on this machine and skip what they cannot see, so they are green on a laptop that
+ * has the production ledger and on a machine that has none. The HTTP contract is tested against
+ * a purpose-built fixture in `ledgerRoutes.test.mjs` instead, because a test whose result depends
+ * on a 1.3 GB file outside the repository is not testing the code.
  */
 
 
@@ -268,9 +271,16 @@ describe('module constants', () => {
     expect(SOURCE_PRIORITY).toContain('openrouter-archive');
   });
 
-  it('can be pointed at a temp ledger and map for tests', () => {
-    expect(typeof LEDGER_DB).toBe('string');
-    expect(typeof LEDGER_MAP).toBe('string');
-    expect(ledgerConfigured()).toBe(Boolean(typeof LEDGER_DB === 'string'));
+  it('derives the ledger and map paths from the repository, not the working directory', () => {
+    // Both are module constants resolved at import, so an `.env` or a shell export has to be in
+    // place before the module loads. What can be asserted anywhere — with or without a ledger on
+    // the machine — is that the defaults name the right files and are absolute, because a
+    // relative path would silently resolve against whatever directory the server was started in.
+    expect(LEDGER_DB.endsWith('price_history.db')).toBe(true);
+    expect(LEDGER_MAP.endsWith('ledgerCanonicalMap.json')).toBe(true);
+    expect(LEDGER_DB.startsWith('/') || /^[A-Za-z]:\\/.test(LEDGER_DB)).toBe(true);
+    expect(LEDGER_MAP.startsWith('/') || /^[A-Za-z]:\\/.test(LEDGER_MAP)).toBe(true);
+    // And `ledgerConfigured()` is a statement about this machine, not a promise.
+    expect(typeof ledgerConfigured()).toBe('boolean');
   });
 });

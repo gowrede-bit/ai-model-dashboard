@@ -242,7 +242,12 @@ export function BillingPage({ onBack, onSignIn }: BillingPageProps) {
     }
   };
 
-  const inr = (amount: number) => `₹${amount.toLocaleString()}`;
+  // Pinned to `en-US` like every other number on the site: the pages are prerendered on the
+  // server, so an unpinned `toLocaleString()` would print one grouping in the HTML a crawler
+  // reads and another in the browser of whoever is looking. A price that reads ₹2,990 either
+  // way does not have that problem — a limit of 160,000 does, because an en-IN runtime prints
+  // 1,60,000 and the two documents then disagree about the same figure.
+  const inr = (amount: number) => `₹${amount.toLocaleString('en-US')}`;
 
   if (loading) {
     return (

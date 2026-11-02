@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { handleLedgerPriceRequest } from './ledgerRoutes.mjs';
+import { FIXTURE_ID, UNMATCHED_ID, createLedgerFixture } from './ledgerFixture.mjs';
 
 /**
  * The price-history routes.
@@ -12,7 +12,27 @@ import { handleLedgerPriceRequest } from './ledgerRoutes.mjs';
  * The second is that these routes answer on a PUBLISHED hostname. Every route under
  * `/api/*` is loopback-only because that namespace holds the key vault; this one is
  * public data, so a non-local Host is not refused here.
+ *
+ * The ledger is a fixture, not this machine's. The module reads `LEDGER_DB` and `LEDGER_MAP`
+ * into constants at import time, so the environment is set first and the module is imported
+ * after — which is also why the import below is dynamic.
  */
+
+let handleLedgerPriceRequest;
+let fixture;
+
+beforeAll(async () => {
+  fixture = createLedgerFixture();
+  process.env.LEDGER_DB = fixture.dbPath;
+  process.env.LEDGER_MAP = fixture.mapPath;
+  ({ handleLedgerPriceRequest } = await import('./ledgerRoutes.mjs'));
+});
+
+afterAll(() => {
+  fixture?.cleanup();
+  delete process.env.LEDGER_DB;
+  delete process.env.LEDGER_MAP;
+});
 
 function collector() {
   const out = { status: null, body: null };
@@ -52,7 +72,7 @@ describe('price-history routes', () => {
   it('answers a published hostname — this data is not the local key vault', async () => {
     const r = await call('/api/price-history');
     expect(r.handled).toBe(true);
-    expect(r.status).not.toBe(403);
+    expect(r.status).toBe(200);
   });
 
   it('describes what it is and where the numbers came from', async () => {
@@ -62,41 +82,38 @@ describe('price-history routes', () => {
   });
 
   it('explains an unknown model instead of returning an empty series', async () => {
-    const r = await call('/api/price-history/not-a-real-model-id');
+    const r = await call(`/api/price-history/${UNMATCHED_ID}`);
     expect(r.handled).toBe(true);
     expect(r.status).toBe(404);
     expect(r.json.reason).toBe('no_ledger_identity');
     expect(r.json.ok).toBe(false);
   });
 
-  it('accepts a day bound', async () => {
-    const r = await call('/api/price-history/gpt-4o?days=30');
-    if (r.status === 503) return;                 // no ledger on this machine
+  it('answers a model the map knows with one point per day', async () => {
+    const r = await call(`/api/price-history/${FIXTURE_ID}`);
     expect(r.status).toBe(200);
+    expect(r.json.series).toHaveLength(3);
+    expect(r.json.series[0]).toMatchObject({ day: '2026-01-01', input: 5, output: 15 });
+    // Three consecutive days, so nothing inside the span is missing.
+    expect(r.json.gaps).toEqual([]);
+  });
+
+  it('accepts a day bound', async () => {
+    const r = await call(`/api/price-history/${FIXTURE_ID}?days=30`);
+    expect(r.status).toBe(200);
+    // The window is anchored to the model's own latest reading, and the fixture's is 2026-01-03.
     expect(r.json.requestedDays).toBe(30);
+    expect(r.json.lastDay).toBe('2026-01-03');
   });
 
   it('refuses a nonsense day bound rather than walking the whole ledger', async () => {
-    const r = await call('/api/price-history/gpt-4o?days=-5');
-    if (r.status === 503) return;
+    const r = await call(`/api/price-history/${FIXTURE_ID}?days=-5`);
     expect(r.json.requestedDays).toBeGreaterThan(0);
-  });
-
-  it('reports the ledger as unavailable when it is, without inventing data', async () => {
-    // Pointed at a path that cannot exist, through the env the module reads at import.
-    const r = await call('/api/price-history/gpt-4o');
-    if (r.status === 503) {
-      expect(r.json.ok).toBe(false);
-      expect(r.json.reason).toMatch(/ledger_/);
-    } else {
-      expect(r.status).toBe(200);
-      expect(r.json.series.length).toBeGreaterThan(0);
-    }
   });
 
   it('rate limits rather than serving an unbounded walk', async () => {
     // One request is well inside the budget; the guard is in place even so.
-    const r = await call('/api/price-history/gpt-4o?days=1');
+    const r = await call(`/api/price-history/${FIXTURE_ID}?days=1`);
     expect(r.status).not.toBe(429);
   });
 });
