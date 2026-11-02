@@ -116,6 +116,35 @@ function seed() {
   db.close();
 }
 
+/**
+ * The column list of every table, as it stands in a database file.
+ *
+ * The restore opens the database through the store, which applies its additive migrations —
+ * `alert_digests` gains `status_day` and `outage_count` when it is opened by a newer build than
+ * the one that wrote it (see `server/cloud/store.mjs`). That is the intended behaviour: a backup
+ * taken before a migration must still restore, and the columns arrive with their defaults.
+ *
+ * So the comparison below projects the restored rows onto the columns that existed *before*, and
+ * compares those. A row that loses or changes a value still fails; a column the store added on
+ * open does not, because its absence in the backup is not data loss.
+ */
+function readColumns(path) {
+  const db = new DatabaseSync(path, { readOnly: true });
+  try {
+    const out = {};
+    const tables = db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+      .all()
+      .map((r) => r.name);
+    for (const table of tables) {
+      out[table] = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+    }
+    return out;
+  } finally {
+    db.close();
+  }
+}
+
 /** Read every table back, so the "after" can be compared with the "before". */
 function readEverything(path) {
   const db = new DatabaseSync(path, { readOnly: true });
@@ -167,6 +196,7 @@ function runRestore(args) {
 // ── 1. Seed and back up ────────────────────────────────────────────────────────────────
 seed();
 const before = readEverything(DB_PATH);
+const beforeColumns = readColumns(DB_PATH);
 const rowCount = Object.values(before).reduce((n, rows) => n + rows.length, 0);
 console.log(`✓ seeded ${rowCount} rows across ${Object.keys(before).length} tables`);
 
@@ -250,7 +280,12 @@ if (!failures.some((f) => f.includes('the restore failed'))) {
         continue;
       }
       const beforeText = JSON.stringify(rows);
-      const afterText = JSON.stringify(now);
+      // Project onto the pre-restore columns so a documented additive migration does not read
+      // as a lost value. Order is taken from the original schema, so the strings stay comparable.
+      const columns = beforeColumns[table] ?? Object.keys(rows[0] ?? {});
+      const afterText = JSON.stringify(
+        now.map((row) => Object.fromEntries(columns.map((c) => [c, row[c]])))
+      );
       if (beforeText !== afterText) {
         failures.push(`${table}: the rows are not the same — ${beforeText} became ${afterText}`);
         mismatched += 1;
