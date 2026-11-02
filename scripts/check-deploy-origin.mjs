@@ -113,8 +113,26 @@ if (llmsHosts.size === 0) {
   fail(`llms.txt points at ${[...llmsHosts].join(', ')}, but the sitemap says ${hostOf(first)}`);
 }
 
+/**
+ * Whether this build is the private (noindex) one.
+ *
+ * The build stamps `noindex,nofollow` into the shell when `SITE_NOINDEX=true`, and every
+ * prerendered page inherits it from there — so the landing page is the honest place to ask.
+ * It matters here because the two kinds of build have *opposite* contracts with `robots.txt`:
+ * a public build must point crawlers at its sitemap, and a private build must tell them to go
+ * away. Checking the public rule against a private build is what made this gate refuse a
+ * perfectly correct beta build.
+ */
+const privateBuild = landing.includes('name="robots" content="noindex');
+
 const robotsSitemap = robots.match(/Sitemap:\s*(\S+)/)?.[1];
-if (!robotsSitemap) {
+if (privateBuild) {
+  // Nothing here is meant to be indexed, so the file has to say exactly that. A private build
+  // whose robots.txt still advertises the sitemap is a beta the world can read.
+  if (!/^\s*Disallow:\s*\/\s*$/m.test(robots)) {
+    fail('this is a private (noindex) build but robots.txt does not say `Disallow: /`');
+  }
+} else if (!robotsSitemap) {
   fail('robots.txt does not name a sitemap');
 } else if (first && originOf(robotsSitemap) !== first) {
   fail(`robots.txt names ${robotsSitemap}, but the sitemap says ${first}`);
@@ -131,5 +149,6 @@ if (failures.length > 0) {
 
 console.log(
   `the build addresses ${first} — ${locations.length} sitemap URLs, ${llmsLinks.length} llms.txt links, ` +
-    'one host throughout, and it is a host we can serve'
+    `one host throughout, and it is a host we can serve` +
+    (privateBuild ? ' — private build: every page noindex, robots.txt disallows all' : '')
 );

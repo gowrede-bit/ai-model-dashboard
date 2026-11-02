@@ -1,0 +1,100 @@
+/**
+ * Price history panel — the ledger.
+ *
+ * Its own file for the same reason the dashboard has one: the rules are only used by
+ * the price-history block, and shipping them inside `dashboard.css` would add them to
+ * every document that loads the dashboard chunk.
+ *
+ * The palette reuses the existing tokens rather than introducing new colours — the two
+ * lines are distinguished by the tokens already used for input and output figures, so
+ * a reader who has learned the cards reads this chart without a second legend.
+ */
+
+.mp-ledger {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mp-border, #2a2f3a);
+}
+
+.mp-ledger__title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mp-dim, #8b93a3);
+}
+
+.mp-ledger__why,
+.mp-ledger__muted {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--mp-dim, #8b93a3);
+}
+
+.mp-ledger__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mp-ledger__chart {
+  margin: 0 0 10px;
+}
+
+.mp-ledger__chart svg {
+  width: 100%;
+  height: 60px;
+  background: var(--mp-well, #12161d);
+  border: 1px solid var(--mp-border, #2a2f3a);
+  border-radius: 4px;
+}
+
+.mp-ledger__line {
+  fill: none;
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+
+.mp-ledger__line--input {
+  stroke: var(--mp-accent, #6ea8fe);
+}
+
+.mp-ledger__line--output {
+  stroke: var(--mp-accent-2, #7ee0a3);
+}
+
+.mp-ledger__chart figcaption {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--mp-dim, #8b93a3);
+}
+
+.mp-ledger__moves {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.mp-ledger__moves caption {
+  padding-bottom: 4px;
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mp-dim, #8b93a3);
+}
+
+.mp-ledger__moves th,
+.mp-ledger__moves td {
+  padding: 4px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--mp-border, #2a2f3a);
+}
+
+.mp-ledger__moves .mp-ledger__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

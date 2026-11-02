@@ -1,4 +1,5 @@
 import type { RegistryChange, RegistrySnapshot } from '../types/registry';
+import type { PriceIndexLedger } from './priceIndexLedger';
 
 /**
  * The price index.
@@ -120,6 +121,14 @@ export interface PriceIndex {
    * been regenerated.
    */
   unlisted?: PriceIndexUnlisted[];
+  /**
+   * The ledger's own movements, five years deep — a different measurement from the registry
+   * figures above, and deliberately kept in its own field so the two can never be read as one
+   * series. Absent when the build ran without the ledger available.
+   *
+   * See `src/services/priceIndexLedger.ts`.
+   */
+  ledger?: PriceIndexLedger | null;
 }
 
 /**

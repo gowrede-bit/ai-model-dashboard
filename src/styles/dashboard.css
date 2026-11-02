@@ -3652,6 +3652,15 @@
   line-height: var(--lh-snug);
   color: var(--text-primary);
 }
+/* A sub-heading under an h2 — a section's second table, not a new section. Sized between
+   the h2 above it and the body text below, so the hierarchy stays legible without adding
+   another top-level heading to the page's outline. */
+.mp-legal__section h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--fs-md);
+  line-height: var(--lh-snug);
+  color: var(--text-primary);
+}
 .mp-legal__section p {
   margin: 0 0 var(--space-3);
   font-size: var(--fs-md);

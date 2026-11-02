@@ -15,6 +15,7 @@
  * gets the app and the account service and nothing else. The key vault stays on this machine.
  */
 import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +29,7 @@ import { buildSecurityHeaders } from './securityHeaders.mjs';
 import { querySelectsAView } from './crawlerPolicy.mjs';
 import { createErrorStore } from './errorLog.mjs';
 import { createErrorRoutes } from './errorRoutes.mjs';
+import { handleLedgerPriceRequest } from './ledgerRoutes.mjs';
 import { providersWithVaultKeys } from './keyVault.mjs';
 import { handleProxyRequest } from './proxy/routes.mjs';
 import { renderStatusPage } from './statusPage.mjs';
@@ -50,6 +52,29 @@ loadDotEnv(ROOT);
 
 const HOST = (process.env.HOST ?? '127.0.0.1').trim() || '127.0.0.1';
 const PORT = Number(process.env.PORT ?? 4173);
+
+/**
+ * Is the build being served a private (noindex) one?
+ *
+ * Read from the artefact rather than from a second environment variable, because the two would
+ * drift the day someone rebuilds without restarting the server: `dist/index.html` is written by
+ * `vite.config.ts` with the tag when `SITE_NOINDEX=true`, and the shell is what the browser and
+ * the prerenderer both start from. Asking the file the server is actually serving is the only
+ * answer that cannot disagree with it.
+ *
+ * It exists for the two pages this server generates itself — `/status` and its feed — which
+ * bypass the shell and so would otherwise stay indexable in a launch where every other document
+ * says `noindex,nofollow`.
+ */
+const PRIVATE_LAUNCH_BUILD = (() => {
+  try {
+    return readFileSync(join(DIST_DIR, 'index.html'), 'utf8').includes(
+      'name="robots" content="noindex'
+    );
+  } catch {
+    return false;
+  }
+})();
 
 /**
  * The paths that are the app shell rather than a generated document.
@@ -375,12 +400,14 @@ async function main() {
           const html = renderStatusPage({
             snapshots: cloud.snapshots,
             index,
-            origin: siteOrigin(req)
+            origin: siteOrigin(req),
+            noindex: PRIVATE_LAUNCH_BUILD
           });
           res.writeHead(200, {
             'content-type': 'text/html; charset=utf-8',
             'content-length': Buffer.byteLength(html),
-            'cache-control': 'no-cache'
+            'cache-control': 'no-cache',
+            ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
           });
           res.end(html);
           return;
@@ -404,7 +431,8 @@ async function main() {
           res.writeHead(200, {
             'content-type': 'application/rss+xml; charset=utf-8',
             'content-length': Buffer.byteLength(xml),
-            'cache-control': 'no-cache'
+            'cache-control': 'no-cache',
+            ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
           });
           res.end(xml);
           return;
@@ -414,6 +442,12 @@ async function main() {
       // Data API: programmatic access with API keys, same origin as the account service.
       const handledDataApi = await handleDataApiRequest(req, res);
       if (handledDataApi) return;
+
+      // Price history from the local ledger. Public data, so it answers on a published
+      // hostname — unlike the measurement API under `/api/*`, which stays loopback-only
+      // because it spends credit and holds keys.
+      const handledLedger = await handleLedgerPriceRequest(req, res);
+      if (handledLedger) return;
 
       // Accounts first: they are the one surface that must answer on a published hostname, and
       // `/auth-api/*` carries its own origin policy rather than inheriting the local-only guard.

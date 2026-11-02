@@ -24,6 +24,7 @@ import { PRICE_INDEX_DATA } from '../data/priceIndexData';
 import { CATALOGUE_NAME, catalogueProviderName } from '../services/catalogueOnly';
 import { lifecycleOf } from '../services/modelLifecycle';
 import { contextWindowLabel, priceLabel } from '../services/metricSelectors';
+import { LedgerDepthBlock } from './PriceHistoryPanel';
 import './DirectoryPage.css';
 
 /**
@@ -802,6 +803,12 @@ export function PriceIndexPage() {
             </div>
           </div>
 
+          {/* How far back the history goes. The registry snapshot this page is built from is
+              18 days deep by construction — it records today and then only what moved. The
+              ledger holds the rest, so a reader comparing the two can see which is which
+              rather than assuming the site has no history. */}
+          <LedgerDepthBlock />
+
           <section className="mp-legal__section">
             <h2>Days on which a price moved</h2>
             <p className="mp-directory__section-note">
@@ -900,6 +907,132 @@ export function PriceIndexPage() {
             </div>
           </section>
 
+          {/* The ledger behind the model pages. A different measurement from the registry
+              figures above — five years of four public catalogues' own history, rather than
+              a few weeks of this site's readings — so it is a separate, labelled block and
+              never folded into the numbers above it. */}
+          {index.ledger && (
+            <section className="mp-legal__section">
+              <h2>The ledger behind the model pages</h2>
+              <p className="mp-directory__section-note">
+                The figures above are this site’s own readings — {index.spanDays} days of them.
+                The price ledger behind the model pages is older: it holds{' '}
+                <strong>{index.ledger.readings.toLocaleString('en-US')}</strong> dated readings
+                across {index.ledger.identities.toLocaleString('en-US')} model identities and{' '}
+                {index.ledger.providers.toLocaleString('en-US')} providers, from{' '}
+                {index.ledger.firstDay} to {index.ledger.asOf}. It recorded{' '}
+                {index.ledger.moves.toLocaleString('en-US')} input and output price changes, the
+                earliest in {index.ledger.years[0]?.year ?? '—'} —{' '}
+                {index.ledger.up.toLocaleString('en-US')} rises and{' '}
+                {index.ledger.down.toLocaleString('en-US')} falls across{' '}
+                {index.ledger.modelsMoved.toLocaleString('en-US')} models. Every row names the
+                catalogue that recorded it, so a reader can check it against the source.
+              </p>
+
+              <div className="mp-audit__stats">
+                <div className="mp-audit__stat">
+                  <strong>{index.ledger.readings.toLocaleString('en-US')}</strong>
+                  <span>dated readings in the ledger</span>
+                </div>
+                <div className="mp-audit__stat">
+                  <strong>{index.ledger.moves.toLocaleString('en-US')}</strong>
+                  <span>recorded input and output changes</span>
+                </div>
+                <div className="mp-audit__stat">
+                  <strong>
+                    {index.ledger.up.toLocaleString('en-US')}↑{' '}
+                    {index.ledger.down.toLocaleString('en-US')}↓
+                  </strong>
+                  <span>rises and falls across the whole ledger</span>
+                </div>
+                <div className="mp-audit__stat">
+                  <strong>{index.ledger.modelsMoved.toLocaleString('en-US')}</strong>
+                  <span>models whose price moved</span>
+                </div>
+              </div>
+
+              <h3>Recorded moves by year</h3>
+              <p className="mp-directory__section-note">
+                Counted from the change ledger, not reconstructed. A model whose price was never
+                observed twice cannot contribute a move, and a year with a small count is a year
+                with few catalogued models — not a year when nothing happened.
+              </p>
+              <ul className="mp-legal__list">
+                {index.ledger.years.map((row) => (
+                  <li key={row.year}>
+                    {row.year} — {row.moves.toLocaleString('en-US')} moves
+                  </li>
+                ))}
+              </ul>
+
+              <h3>The largest rises in the ledger</h3>
+              <div className="mp-directory__table-wrap">
+                <table className="mp-directory__table mp-directory__table--moves">
+                  <thead>
+                    <tr>
+                      <th scope="col">Model</th>
+                      <th scope="col">Was</th>
+                      <th scope="col">Now</th>
+                      <th scope="col">Change</th>
+                      <th scope="col">Source</th>
+                      <th scope="col">Read</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {index.ledger.largestRises.map((move) => (
+                      <tr key={`ledger-${move.id}-${move.day}-up-${move.kind}`}>
+                        <th scope="row">
+                          {move.id} ({move.kind})
+                        </th>
+                        <td className="mp-directory__date">{usd(move.from)}</td>
+                        <td className="mp-directory__date">{usd(move.to)}</td>
+                        <td className="mp-directory__date">{pct(move.percent)}</td>
+                        <td className="mp-directory__date">{move.source}</td>
+                        <td className="mp-directory__date">{move.day}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <h3>The largest falls in the ledger</h3>
+              <div className="mp-directory__table-wrap">
+                <table className="mp-directory__table mp-directory__table--moves">
+                  <thead>
+                    <tr>
+                      <th scope="col">Model</th>
+                      <th scope="col">Was</th>
+                      <th scope="col">Now</th>
+                      <th scope="col">Change</th>
+                      <th scope="col">Source</th>
+                      <th scope="col">Read</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {index.ledger.largestFalls.map((move) => (
+                      <tr key={`ledger-${move.id}-${move.day}-down-${move.kind}`}>
+                        <th scope="row">
+                          {move.id} ({move.kind})
+                        </th>
+                        <td className="mp-directory__date">{usd(move.from)}</td>
+                        <td className="mp-directory__date">{usd(move.to)}</td>
+                        <td className="mp-directory__date">{pct(move.percent)}</td>
+                        <td className="mp-directory__date">{move.source}</td>
+                        <td className="mp-directory__date">{move.day}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="mp-directory__section-note">
+                Ranked by percent change, among moves that have one. A model that started charging
+                has no percentage — there is no earlier price to divide by — so it counts in the
+                totals above and is never printed as a 0% rise.
+              </p>
+            </section>
+          )}
+
           <section className="mp-legal__section">
             <h2>Why there is no line on this page</h2>
             <p>
@@ -915,6 +1048,13 @@ export function PriceIndexPage() {
               what the file actually contains: a level with the count it was taken over, and{' '}
               {index.changes} dated movements. Each one says the script read this price on this
               day and that price on that day. None of them is derived.
+            </p>
+            <p>
+              The deeper ledger does hold a dated reading for each model on each day a catalogue
+              published one, and the model pages plot those as steps that break at every gap — a
+              gap is never bridged, because bridging it would assert a price for a day nobody
+              read. It still does not draw a market index. A level is one day’s observation and a
+              trend is a claim about direction; the two are kept apart here as everywhere else.
             </p>
           </section>
 

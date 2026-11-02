@@ -802,6 +802,101 @@ Clearing site data removes the measurements, and the browser's copy of the keys 
 machine key vault**, which is a file rather than site data. Keys are not lost to a browser reset
 while the local service is running.
 
+## Price history
+
+The registry snapshot records **today's** price and then only the values that moved, and it says
+so in its own header: history begins at the first run and cannot be backfilled. It is 18 days deep,
+which is fine for "what changed recently" and useless for "what did this cost in March".
+
+The assistant repo holds the rest — a price ledger of **3,219,862 dated readings** across **544
+providers** and 20,523 model identities, back to **2021-11-20** and current to 2026-11-01, one row
+per model per day per source, rebuilt from the catalogues' own public git histories (LiteLLM's
+pricing file, models.dev's per-provider TOML) and from the Internet Archive — both the providers'
+own pricing pages and, since 2026-11-01, the Archive's captures of **OpenRouter's own models API**
+(one plain-JSON capture per day since 2023-07-26, 213 of 216 read, 73,635 readings). The site
+server runs on the same machine, so it reads it with `node:sqlite`, opened **read-only** — a page
+request cannot damage it, and no network is involved.
+
+```
+GET /api/price-history                                coverage across the catalogue
+GET /api/price-history/<catalogue-id>?days=N          one model's dated readings
+```
+
+**The database has to be pointed at.** The default is the development layout (a sibling
+`my assistant/jarvis/data/price_history.db`). On the server the two repos are not siblings —
+the site is `C:\modelpulse` and the ledger is `C:\jarv\jarvis\data\price_history.db` — so
+`LEDGER_DB` is set in `scripts/serve-site.ps1`. If the file is missing the routes answer `503`
+with `ledger_unavailable` and the rest of the site is untouched: no chart is drawn from an
+empty series.
+
+These routes answer on the **published hostname**. They are deliberately *not* under the local-only
+`/api/*` guard in `api.mjs`: that namespace holds the key vault and spends the machine's API
+credit, and price history is the opposite — public data the site exists to publish.
+
+### How much history a model page actually shows
+
+Of the 514 catalogue models, **496 (96.5%) resolve to a ledger identity**. Measured on
+2026-11-01, after the OpenRouter archive backfill: **111** carry at least a year of history,
+**292** at least 90 days, **472** at least 30 days, and **24** have fewer than 30 — and every
+matched model now has more than one reading. Before the archive, those bands were 106 / 267 /
+325 / 171.
+
+The 18 that do not resolve, and the short tail, were audited rather than assumed. The site's
+catalogue includes gateway entries whose ids name the *serving* provider (`groq-llama-3.3-70b`,
+`together-llama-3.3-70b`, `llama-3.3-70b-nim`, `deepseek-r1-direct`, `glm-4-flash-free`). The
+ledger holds the *model's* list price, not that gateway's, and the two are different numbers —
+so matching them would publish one provider's price under another's name. They show "the ledger
+holds no history for this model" instead. The short tail is mostly listings younger than they
+look: `openai/gpt-4o:batch` first appeared 2026-09-18 but inherits the base model's 2023 release
+date, and LiteLLM dropped every `:batch` key on 2026-10-09. None of it is withheld work.
+
+### The price index reads the ledger too
+
+`scripts/build-price-index.mjs` opens the ledger **read-only** and attaches `index.ledger`:
+five years of recorded moves, each naming the catalogue that recorded it, plus the totals
+behind them. It is a **separate block** on the price page and is never merged into the
+registry figures above it — "the median moved 4%" computed from 430 listings this site
+watched is a different measurement from one computed over 3.1 million catalogue rows and 479
+providers, and collapsing the two would hide which one a reader is looking at.
+
+The build stays optional by design. On a machine without the ledger — CI, a fresh clone, a
+contributor's laptop — the block is simply absent and the page keeps its registry-only
+figures; the build does not fail and no number is invented. On the server `LEDGER_DB` is set
+in `deploy.bat` (for the build) and `scripts/serve-site.ps1` (for the API), so the deployed
+page carries both.
+
+### What the response refuses to claim
+
+| | |
+|---|---|
+| **Provenance** | Every figure is a third-party catalogue transcription — LiteLLM, models.dev, OpenRouter, the Internet Archive — never the publisher's own rate. The source that won each day is named on the point |
+| **One reading per day** | Up to five catalogues hold the same day and disagree. The point is picked by a declared order (`SOURCE_PRIORITY`, LiteLLM first, since it is the catalogue `fetch:reference-prices` already consumes) |
+| **A gap stays a gap** | A day with no reading is absent from `series`, and `gaps` names every unobserved day inside the span. The chart breaks there rather than drawing across it |
+| **One price, no side named** | Some archived pages publish a single figure and never say which side of the call it prices. It arrives as `usage` with `input`/`output` null — never split into two to fill a row |
+| **Unknown is not empty** | A model the ledger does not know is a 404 with a reason, not a 200 with an empty series that renders as a broken chart |
+| **The window is anchored to the last reading** | `days=N` counts back from the model's *own* most recent reading, not from today. Anchoring to today would make the window measure the collector's uptime: a ledger not collected for a week would answer `days=30` with 23 days of data while holding 30. It returns exactly N days |
+| **No writes** | The database opens `readOnly` and day bounds are clamped to 730 |
+
+### Wiring, and why the identity map is generated
+
+Which ledger identity holds a given catalogue id is a data-identity decision, and those live in the
+assistant repo next to their tests. Re-implementing them in JavaScript is how a matcher drifts and
+quietly stops matching, so the mapping is **generated**, not duplicated:
+
+```bash
+# in the assistant repo — writes src/data/ledgerCanonicalMap.json into this one
+python tools/price_history.py          # or: the price_site_map tool
+```
+
+The map is a maintainer artefact (191 KB, never imported by the bundle). Re-run it after the
+catalogue is rebuilt and after any change to the ledger's identity rules — a stale map is the one
+way this wiring can be quietly wrong.
+
+Two new modules (`server/ledgerPrice.mjs`, `server/ledgerRoutes.mjs`) and their tests, one client
+service, one panel and one stylesheet. The registry snapshot's 392 KB stays out of the bundle
+exactly as before; the ledger is never copied into it, and the price-index page reads its depth
+live rather than baking a number in that a day's readings would make stale.
+
 ### Keys you need
 
 Keys are stored on **this machine** when the local measurement service is running — in

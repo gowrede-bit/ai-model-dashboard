@@ -25,6 +25,17 @@ $env:PATH = "C:\Program Files\nodejs;C:\Program Files\Git\cmd;" + $env:PATH
 $env:HOST = '127.0.0.1'
 $env:PORT = '4173'
 
+# The price ledger lives in the assistant repo, which is NOT a sibling of this one on the box
+# (this is C:\modelpulse, the ledger is C:\jarv\jarvis\data\price_history.db). The server's
+# default guesses the development layout, so the real path has to be stated here. It is opened
+# read-only; if it is missing the price-history routes answer 503 and the rest of the site is
+# unaffected, which is the intended failure - never an empty chart.
+$LedgerDefault = 'C:\jarv\jarvis\data\price_history.db'
+if (-not $env:LEDGER_DB) {
+    if (Test-Path $LedgerDefault) { $env:LEDGER_DB = $LedgerDefault }
+    else { Write-Warning "price ledger not found at $LedgerDefault - /api/price-history will answer 503" }
+}
+
 $LogDir = Join-Path $Root '.workbuddy-ai\logs'
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $Log = Join-Path $LogDir 'site.log'

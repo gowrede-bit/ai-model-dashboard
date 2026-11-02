@@ -146,8 +146,13 @@ function buildRows(entries) {
  * @param {ReturnType<import('./cloud/statusSnapshots.mjs').createSnapshotStore>} options.snapshots
  * @param {{ providers: Array<object>, runtimes: Array<object> }} options.index
  * @param {string} options.origin
+ * @param {boolean} [options.noindex] Write `noindex,nofollow` into the document's head. This page
+ *   builds its own document instead of going through the shell the rest of the site is prerendered
+ *   from, so it is the one page that has to be told the launch is private — otherwise a
+ *   `SITE_NOINDEX=true` build ships 47 provider rows that a crawler is free to index, and the
+ *   private launch is private everywhere except the page nobody remembered.
  */
-export function renderStatusPage({ snapshots, index, origin }) {
+export function renderStatusPage({ snapshots, index, origin, noindex = false }) {
   const history = snapshots.history({ days: HISTORY_DAYS });
   const since = snapshots.recordingSince();
 
@@ -234,6 +239,7 @@ export function renderStatusPage({ snapshots, index, origin }) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Provider status — ModelPulse AI</title>
+  ${noindex ? '<meta name="robots" content="noindex,nofollow" />' : ''}
   <meta name="description" content="What each model provider's gateway was doing, measured from this site's own server every six hours. ${operational} of ${ordered.length} answered on the last recorded day." />
   <link rel="canonical" href="${esc(origin)}/status" />
   <link rel="alternate" type="application/rss+xml" title="Provider status changes" href="${esc(origin)}/status/rss.xml" />

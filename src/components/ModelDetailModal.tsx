@@ -31,6 +31,7 @@ import { MinMaxBarChart } from './MinMaxBarChart';
 import { MetricValue } from './MetricValue';
 import { BenchmarkQuality } from './BenchmarkQuality';
 import { SourceLink } from './SourceLink';
+import { PriceHistoryPanel } from './PriceHistoryPanel';
 import {
   latencyOf,
   throughputOf,
@@ -819,6 +820,11 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
               </tbody>
             </table>
           </div>
+
+          {/* Dated price history from the local ledger. The offers table above is today's
+              price per provider; this is what a reading on each earlier day actually held,
+              with the days that hold no reading counted rather than bridged. */}
+          <PriceHistoryPanel modelId={offer.id} />
 
           {/* How the grouping was arrived at. Two listings are asserted to be the same model on
               the strength of their ids, which is an inference, and the reader is told so. */}

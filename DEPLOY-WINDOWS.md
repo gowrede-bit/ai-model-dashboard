@@ -33,6 +33,12 @@ logs everything to `.workbuddy-ai\logs\site.log`. Bound to loopback on purpose: 
 `npm run serve:public` cannot be used here - it writes `HOST=0.0.0.0 PORT=4173 node ...`, which
 cmd cannot parse.
 
+The script also sets **`LEDGER_DB=C:\jarv\jarvis\data\price_history.db`**. The price-history
+routes read the assistant repo's price ledger, and on this box the two repos are not siblings
+(the site is `C:\modelpulse`, the ledger is `C:\jarv\jarvis`), so the server's development
+default does not resolve. If the ledger is missing the routes answer `503 ledger_unavailable`
+and every other page keeps working - the failure is visible, not a chart drawn from nothing.
+
 Start it:
 
 ```powershell
@@ -54,6 +60,12 @@ counterpart and is deliberately **not** used.
 
 Collects the four stores, **rebuilds the site**, commits and pushes. The rebuild is what makes
 today's prices visible - the server reads `dist/` per request, so no restart is needed.
+
+The rebuild also regenerates the **price index** from the ledger. `npm run build` runs
+`build:price-index`, which opens `LEDGER_DB` **read-only** and attaches the five-year movement
+block to `/price-index`. `deploy.bat` sets the same variable, so the deployed page carries it. On
+a machine without the ledger (CI, a fresh clone) the block is simply absent and the build still
+succeeds - it never fails over a missing ledger and never invents a number to fill the gap.
 
 ## Surviving a reboot
 

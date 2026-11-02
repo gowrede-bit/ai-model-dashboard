@@ -155,4 +155,28 @@ describe('the status page', () => {
       db.close();
     }
   });
+
+  /**
+   * The page builds its own document instead of starting from the Vite shell, so it is the one
+   * page that has to be told a launch is private. It was not, and a `SITE_NOINDEX=true` build
+   * therefore shipped this page indexable while every other document said `noindex,nofollow` —
+   * which `npm run build` only noticed because `verify-seo.mjs` reads the prerendered file.
+   */
+  it('is noindex only when the launch says so', () => {
+    const { db, snapshots } = store();
+    try {
+      // A public build must stay indexable: the page is in the sitemap, and a status page
+      // nobody can find is not a status page.
+      expect(page(snapshots)).not.toContain('name="robots"');
+      const privateHtml = renderStatusPage({
+        snapshots,
+        index: INDEX,
+        origin: 'https://modelpulse.ai',
+        noindex: true
+      });
+      expect(privateHtml).toContain('<meta name="robots" content="noindex,nofollow" />');
+    } finally {
+      db.close();
+    }
+  });
 });

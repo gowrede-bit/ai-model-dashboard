@@ -22,6 +22,8 @@
  * Run:  node scripts/build-price-index.mjs
  */
 import { register } from 'node:module';
+import { existsSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -39,6 +41,7 @@ const { PROVIDER_PRICE_SNAPSHOT } = await import(src('data/providerPriceSnapshot
 const { STATIC_PROVIDER_MODEL_IDS } = await import(src('data/providerModelIds.ts'));
 const { MODELS_DATA } = await import(src('data/modelsData.ts'));
 const { priceIndex } = await import(src('services/priceIndex.ts'));
+const { ledgerPriceIndex } = await import(src('services/priceIndexLedger.ts'));
 const { catalogueOnlyModels } = await import(src('services/catalogueOnly.ts'));
 
 const index = priceIndex(REGISTRY_SNAPSHOT, { limit: 10 });
@@ -71,6 +74,59 @@ const unlisted = catalogueOnlyModels({
 });
 index.unlisted = unlisted;
 
+/**
+ * The ledger, when this machine has it.
+ *
+ * Optional on purpose. The site must build on a machine that has never collected a price:
+ * CI, a fresh clone, a contributor's laptop. When the database is absent the page keeps the
+ * registry-only figures it has always shown — it does not fail, and it does not invent a
+ * number. On the server the ledger is present, so the deployment gets the five-year block.
+ *
+ * Opened read-only: a build step must not be able to change the ledger.
+ */
+function readLedger() {
+  const path =
+    process.env.LEDGER_DB ||
+    join(ROOT, '..', 'my assistant', 'jarvis', 'data', 'price_history.db');
+  if (!existsSync(path)) return null;
+  let db;
+  try {
+    db = new DatabaseSync(path, { readOnly: true });
+    const totals = db
+      .prepare(
+        `SELECT COUNT(*) AS readings,
+                COUNT(DISTINCT canonical_key) AS identities,
+                COUNT(DISTINCT provider) AS providers,
+                MIN(observed_on) AS firstDay,
+                MAX(observed_on) AS lastDay
+           FROM price_snapshots`
+      )
+      .get();
+    const rows = db
+      .prepare(
+        `SELECT kind, source, detected_on AS detectedOn,
+                model_key AS modelKey, canonical_key AS canonicalKey,
+                from_value AS "from", to_value AS "to"
+           FROM price_changes
+          WHERE kind IN ('input','output')`
+      )
+      .all();
+    return { totals, rows };
+  } catch (error) {
+    console.warn(`[price-index] ledger not read: ${error.message}`);
+    return null;
+  } finally {
+    try {
+      db?.close();
+    } catch {
+      /* already closed */
+    }
+  }
+}
+
+const ledger = readLedger();
+index.ledger = ledger ? ledgerPriceIndex(ledger.totals, ledger.rows) : null;
+
 const header = `/**
  * Price index data — GENERATED FILE, do not edit by hand.
  *
@@ -96,5 +152,9 @@ await writeFile(OUT_JSON, JSON.stringify(index, null, 2), 'utf8');
 console.log(
   `[price-index] ${index.changes} input-price changes across ${index.modelsChanged} models; ` +
     `median $${index.medianInput ?? '—'} per 1M input; ${index.priced} priced, ${index.free} free; ` +
-    `${unlisted.length} catalogue-only`
+    `${unlisted.length} catalogue-only` +
+    (index.ledger
+      ? `; ledger ${index.ledger.moves} moves over ${index.ledger.spanDays} days ` +
+        `(${index.ledger.firstDay} → ${index.ledger.asOf})`
+      : '; ledger not available')
 );

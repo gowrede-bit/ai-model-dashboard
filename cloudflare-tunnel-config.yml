@@ -1,20 +1,36 @@
-# Cloudflare Tunnel Config for ModelPulse AI
-# Run: cloudflared tunnel --config cloudflare-tunnel-config.yml run
-# First create tunnel: cloudflared tunnel create modelpulse
-# Then route: cloudflared tunnel route dns modelpulse aimodeldashboard.com
+# Cloudflare Tunnel — the command-line variant.
+#
+# This file is only needed if the tunnel is created with `cloudflared tunnel login` on this
+# machine. The recommended route is the Cloudflare dashboard ("Zero Trust → Networks → Tunnels →
+# Create a tunnel"), which hands you a token; `scripts\start-tunnel.bat <token>` installs that as
+# a Windows service and the dashboard keeps the routing config. Nothing in this file is used then.
+#
+# Run:   cloudflared tunnel --config cloudflare-tunnel-config.yml run modelpulse
+# Setup: cloudflared tunnel login
+#        cloudflared tunnel create modelpulse
+#        cloudflared tunnel route dns modelpulse aimodeldashboard.com     # creates the CNAME
+# Replace <YOUR_TUNNEL_ID> with the id `tunnel create` printed, and point `credentials-file` at
+# the JSON it wrote (on Windows: %USERPROFILE%\.cloudflared\<id>.json).
 
 tunnel: <YOUR_TUNNEL_ID>
-credentials-file: /path/to/your/tunnel-credentials.json
+credentials-file: C:\Users\admin\.cloudflared\<YOUR_TUNNEL_ID>.json
 
 ingress:
   - hostname: aimodeldashboard.com
-    service: http://localhost:4173
+    service: http://127.0.0.1:4173
     originRequest:
       connectTimeout: 30s
       tlsTimeout: 30s
       tcpKeepAlive: 30s
-      disableHTTP2: false
+      # Node's `http` module speaks HTTP/1.1 only. Leaving HTTP/2 on makes cloudflared send an
+      # upgrade request the origin ignores on every request; switching it off is the honest
+      # setting for this origin rather than a transport that is negotiated and then abandoned.
+      disableHTTP2: true
       keepAliveConnections: 100
+      # The app derives its canonical origin from the `Host` header and the scheme from
+      # `x-forwarded-proto` (see `siteOrigin` in `server/index.mjs`). cloudflared already forwards
+      # both, and they are stated here so the generated pages cannot disagree with the URL a
+      # reader is on.
       header:
         X-Forwarded-Proto: https
         X-Forwarded-Host: aimodeldashboard.com
