@@ -3383,5 +3383,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       8.9,
       "litellm"
     ]
-  ]
+  ],
+  "ledger": null
 };

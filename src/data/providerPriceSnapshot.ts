@@ -25,7 +25,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "authority": "vendor",
       "label": "DeepInfra",
       "note": "DeepInfra's own listing price, from its public /models endpoint (keyless). USD per 1M tokens, verified against deepinfra.com/pricing.",
-      "readAt": "2026-11-01",
+      "readAt": "2026-11-02",
       "ok": true,
       "listings": 173
     },
@@ -34,7 +34,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "authority": "vendor",
       "label": "Novita AI",
       "note": "Novita's own listing price, from its public /models endpoint (keyless). USD per 1M tokens, from the endpoint's own per-million decimal field.",
-      "readAt": "2026-11-01",
+      "readAt": "2026-11-02",
       "ok": true,
       "listings": 98
     },
@@ -44,7 +44,8 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "label": "Hugging Face Inference Providers",
       "note": "The HF router's published price for the named underlying provider — a pass-through of that provider's own rate, no markup (HF docs), cross-checked against DeepInfra and Novita directly.",
       "readAt": "2026-11-01",
-      "ok": true,
+      "ok": false,
+      "error": "fetch failed",
       "listings": 181
     }
   },
@@ -56,7 +57,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 10,
       "output": 50,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:anthropic/claude-haiku-4-5": {
       "source": "deepinfra",
@@ -65,7 +66,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1,
       "output": 5,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:anthropic/claude-opus-4-7": {
       "source": "deepinfra",
@@ -74,7 +75,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 5,
       "output": 25,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:anthropic/claude-opus-4-8": {
       "source": "deepinfra",
@@ -83,7 +84,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 5,
       "output": 25,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:anthropic/claude-opus-5": {
       "source": "deepinfra",
@@ -92,7 +93,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 5,
       "output": 25,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:anthropic/claude-opus-5-5": {
       "source": "deepinfra",
@@ -101,7 +102,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 4,
       "output": 20,
       "cacheRead": 0.2,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:anthropic/claude-sonnet-4-6": {
       "source": "deepinfra",
@@ -110,7 +111,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 2.9999999999999996,
       "output": 15,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:anthropic/claude-sonnet-5": {
       "source": "deepinfra",
@@ -119,7 +120,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 2.9999999999999996,
       "output": 15,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:anthropic/claude-sonnet-5-5": {
       "source": "deepinfra",
@@ -128,7 +129,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 2,
       "output": 10,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Audio8/Audio8-TTS-Preview-0.6b": {
       "source": "deepinfra",
@@ -137,7 +138,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:BAAI/bge-base-en-v1.5": {
       "source": "deepinfra",
@@ -146,7 +147,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.005,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:BAAI/bge-en-icl": {
       "source": "deepinfra",
@@ -155,7 +156,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.01,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:BAAI/bge-large-en-v1.5": {
       "source": "deepinfra",
@@ -164,7 +165,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.01,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:BAAI/bge-m3": {
       "source": "deepinfra",
@@ -173,7 +174,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.01,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:BAAI/bge-m3-multi": {
       "source": "deepinfra",
@@ -182,7 +183,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.01,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:BAAI/bge-m3-multi-8k": {
       "source": "deepinfra",
@@ -191,7 +192,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.01,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:black-forest-labs/FLUX-1-dev": {
       "source": "deepinfra",
@@ -200,7 +201,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:black-forest-labs/FLUX-1-schnell": {
       "source": "deepinfra",
@@ -209,7 +210,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:black-forest-labs/FLUX-1.1-pro": {
       "source": "deepinfra",
@@ -218,7 +219,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:black-forest-labs/FLUX-2-dev": {
       "source": "deepinfra",
@@ -227,7 +228,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:black-forest-labs/FLUX-2-klein-4b": {
       "source": "deepinfra",
@@ -236,7 +237,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:black-forest-labs/FLUX-2-klein-9b": {
       "source": "deepinfra",
@@ -245,7 +246,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:black-forest-labs/FLUX-2-max": {
       "source": "deepinfra",
@@ -254,7 +255,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:black-forest-labs/FLUX-2-pro": {
       "source": "deepinfra",
@@ -263,7 +264,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:bosonai/HiggsAudioV2.5": {
       "source": "deepinfra",
@@ -272,7 +273,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Bria/blur_background": {
       "source": "deepinfra",
@@ -281,7 +282,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Bria/Bria-3.2": {
       "source": "deepinfra",
@@ -290,7 +291,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Bria/Bria-3.2-vector": {
       "source": "deepinfra",
@@ -299,7 +300,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Bria/erase_foreground": {
       "source": "deepinfra",
@@ -308,7 +309,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Bria/expand": {
       "source": "deepinfra",
@@ -317,7 +318,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Bria/fibo_edit": {
       "source": "deepinfra",
@@ -326,7 +327,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Bria/fibo_edit-1.5": {
       "source": "deepinfra",
@@ -335,7 +336,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Bria/fibo-2.0": {
       "source": "deepinfra",
@@ -344,7 +345,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Bria/remove_background": {
       "source": "deepinfra",
@@ -353,7 +354,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Bria/remove_background_guided": {
       "source": "deepinfra",
@@ -362,7 +363,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:ByteDance/Seed-1.8": {
       "source": "deepinfra",
@@ -371,7 +372,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.25,
       "output": 2,
       "cacheRead": 0.05,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:ByteDance/Seed-2.0-code": {
       "source": "deepinfra",
@@ -380,7 +381,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.5,
       "output": 2.9999999999999996,
       "cacheRead": 0.1,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:ByteDance/Seed-2.0-mini": {
       "source": "deepinfra",
@@ -389,7 +390,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.1,
       "output": 0.4,
       "cacheRead": 0.020000000000000004,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:ByteDance/Seed-2.0-pro": {
       "source": "deepinfra",
@@ -398,7 +399,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.5,
       "output": 2.9999999999999996,
       "cacheRead": 0.1,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:ByteDance/Seedance-1.5-Pro": {
       "source": "deepinfra",
@@ -407,7 +408,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:ByteDance/Seedance-2.0": {
       "source": "deepinfra",
@@ -416,7 +417,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:ByteDance/Seedream-4": {
       "source": "deepinfra",
@@ -425,7 +426,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:deepseek-ai/DeepSeek-R1-0528": {
       "source": "deepinfra",
@@ -434,7 +435,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.5,
       "output": 2.15,
       "cacheRead": 0.35,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:deepseek-ai/DeepSeek-V3": {
       "source": "deepinfra",
@@ -443,7 +444,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.32,
       "output": 0.8899999999999999,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:deepseek-ai/DeepSeek-V3.1": {
       "source": "deepinfra",
@@ -452,7 +453,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.25,
       "output": 0.95,
       "cacheRead": 0.13,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:deepseek-ai/DeepSeek-V3.2": {
       "source": "deepinfra",
@@ -461,7 +462,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.26,
       "output": 0.38,
       "cacheRead": 0.13,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4-Flash": {
       "source": "deepinfra",
@@ -470,7 +471,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.09,
       "output": 0.18,
       "cacheRead": 0.018,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731": {
       "source": "deepinfra",
@@ -479,7 +480,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.060000000000000005,
       "output": 0.18,
       "cacheRead": 0.015000000000000001,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4-Flash-Vision-Exp": {
       "source": "deepinfra",
@@ -488,7 +489,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.43999999999999995,
       "output": 1.32,
       "cacheRead": 0.013999999199999998,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4-Pro": {
       "source": "deepinfra",
@@ -497,7 +498,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1.2999999999999998,
       "output": 2.5999999999999996,
       "cacheRead": 0.10000000399999999,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4-Pro-0813": {
       "source": "deepinfra",
@@ -506,7 +507,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1.2999999999999998,
       "output": 2.5999999999999996,
       "cacheRead": 0.10000000399999999,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4.1-Flash": {
       "source": "deepinfra",
@@ -515,7 +516,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.2,
       "output": 0.6,
       "cacheRead": 0.006,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4.1-Flash-1017": {
       "source": "deepinfra",
@@ -524,7 +525,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.2,
       "output": 0.6,
       "cacheRead": 0.006,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/embeddinggemma-300m": {
       "source": "deepinfra",
@@ -533,7 +534,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.0019999999999999996,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/gemini-2.5-flash": {
       "source": "deepinfra",
@@ -542,7 +543,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 2.5,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/gemini-2.5-pro": {
       "source": "deepinfra",
@@ -551,7 +552,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1.25,
       "output": 10,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/gemini-3-pro-image": {
       "source": "deepinfra",
@@ -560,7 +561,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/gemini-3.1-flash-lite": {
       "source": "deepinfra",
@@ -569,7 +570,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.25,
       "output": 1.4999999999999998,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/gemini-3.1-pro": {
       "source": "deepinfra",
@@ -578,7 +579,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 2,
       "output": 11.999999999999998,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/gemini-3.5-flash": {
       "source": "deepinfra",
@@ -587,7 +588,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1.4999999999999998,
       "output": 9,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/gemini-3.7-flash": {
       "source": "deepinfra",
@@ -596,7 +597,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.7499999999999999,
       "output": 3.75,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/gemma-3-12b-it": {
       "source": "deepinfra",
@@ -605,7 +606,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.05,
       "output": 0.15,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/gemma-3-27b-it": {
       "source": "deepinfra",
@@ -614,7 +615,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.08,
       "output": 0.16,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/gemma-3-4b-it": {
       "source": "deepinfra",
@@ -623,7 +624,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.05,
       "output": 0.1,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/gemma-4-26B-A4B-it": {
       "source": "deepinfra",
@@ -632,7 +633,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.07,
       "output": 0.33999999999999997,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/gemma-4-31B-it": {
       "source": "deepinfra",
@@ -641,7 +642,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.2,
       "output": 0.4,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/gemma-4-31B-it-turbo": {
       "source": "deepinfra",
@@ -650,7 +651,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.09,
       "output": 0.33999999999999997,
       "cacheRead": 0.050000000399999994,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/gemma-4-31B-it-Ultra": {
       "source": "deepinfra",
@@ -659,7 +660,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.27,
       "output": 0.76,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/nano-banana-2": {
       "source": "deepinfra",
@@ -668,7 +669,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/nano-banana-2-lite": {
       "source": "deepinfra",
@@ -677,7 +678,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/nano-banana-pro": {
       "source": "deepinfra",
@@ -686,7 +687,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/veo-3.1": {
       "source": "deepinfra",
@@ -695,7 +696,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:google/veo-3.1-fast": {
       "source": "deepinfra",
@@ -704,7 +705,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:hexgrad/Kokoro-82M": {
       "source": "deepinfra",
@@ -713,7 +714,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:ibm-granite/granite-4.2-8b": {
       "source": "deepinfra",
@@ -722,7 +723,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.060000000000000005,
       "output": 0.25,
       "cacheRead": 0.015000000000000001,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:inclusionAI/Ling-3.0-flash": {
       "source": "deepinfra",
@@ -731,7 +732,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.060000000000000005,
       "output": 0.18,
       "cacheRead": 0.012000000000000002,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:inclusionAI/Ling-3.0-flash-VL": {
       "source": "deepinfra",
@@ -740,7 +741,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.060000000000000005,
       "output": 0.18,
       "cacheRead": 0.012000000000000002,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:inclusionAI/Ling-3.1-flash": {
       "source": "deepinfra",
@@ -749,7 +750,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 0.9,
       "cacheRead": 0.06,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:intfloat/e5-base-v2": {
       "source": "deepinfra",
@@ -758,7 +759,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.005,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:intfloat/e5-large-v2": {
       "source": "deepinfra",
@@ -767,7 +768,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.01,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:intfloat/multilingual-e5-large": {
       "source": "deepinfra",
@@ -776,7 +777,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.01,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:intfloat/multilingual-e5-large-instruct": {
       "source": "deepinfra",
@@ -785,7 +786,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.01,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:inworld-ai/realtime-tts-1.5-max": {
       "source": "deepinfra",
@@ -794,7 +795,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:inworld-ai/realtime-tts-1.5-mini": {
       "source": "deepinfra",
@@ -803,7 +804,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:inworld-ai/realtime-tts-2": {
       "source": "deepinfra",
@@ -812,7 +813,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:meta-llama/Llama-3.3-70B-Instruct-Turbo": {
       "source": "deepinfra",
@@ -821,7 +822,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.1,
       "output": 0.32,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:meta-llama/Llama-4-Scout-17B-16E-Instruct": {
       "source": "deepinfra",
@@ -830,7 +831,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.1,
       "output": 0.3,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:meta-llama/Llama-Guard-4-12B": {
       "source": "deepinfra",
@@ -839,7 +840,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.18,
       "output": 0.18,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo": {
       "source": "deepinfra",
@@ -848,7 +849,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.02,
       "output": 0.04,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:meta-models/Muse-Glimmer-30B": {
       "source": "deepinfra",
@@ -857,7 +858,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.039999999,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:microsoft/phi-4": {
       "source": "deepinfra",
@@ -866,7 +867,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.07,
       "output": 0.14,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:MiniMaxAI/MiniMax-M3": {
       "source": "deepinfra",
@@ -875,7 +876,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.28,
       "output": 1.1,
       "cacheRead": 0.05600000000000001,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:mistralai/Mistral-Nemo-Instruct-2407": {
       "source": "deepinfra",
@@ -884,7 +885,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.029,
       "output": 0.030000000000000002,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:mistralai/Mistral-Small-24B-Instruct-2501": {
       "source": "deepinfra",
@@ -893,7 +894,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.05,
       "output": 0.08,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:mistralai/Mistral-Small-3.2-24B-Instruct-2506": {
       "source": "deepinfra",
@@ -902,7 +903,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.075,
       "output": 0.2,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:mistralai/Voxtral-Mini-3B-2507": {
       "source": "deepinfra",
@@ -911,7 +912,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:mistralai/Voxtral-Small-24B-2507": {
       "source": "deepinfra",
@@ -920,7 +921,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:moonshotai/Kimi-K2.6": {
       "source": "deepinfra",
@@ -929,7 +930,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.7499999999999999,
       "output": 3.5,
       "cacheRead": 0.15,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:moonshotai/Kimi-K3": {
       "source": "deepinfra",
@@ -938,7 +939,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 2.8499999999999996,
       "output": 14.25,
       "cacheRead": 0.285,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:nvidia/llama-nemotron-embed-vl-1b-v2": {
       "source": "deepinfra",
@@ -947,7 +948,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.01,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:nvidia/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b": {
       "source": "deepinfra",
@@ -956,7 +957,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:nvidia/Nemotron-Content-Safety-3.5": {
       "source": "deepinfra",
@@ -965,7 +966,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.2,
       "output": 0.2,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:nvidia/NVIDIA-Nemotron-3-Super-120B-A12B": {
       "source": "deepinfra",
@@ -974,7 +975,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.08499999999999999,
       "output": 0.4,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B": {
       "source": "deepinfra",
@@ -983,7 +984,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.5,
       "output": 2.2,
       "cacheRead": 0.1,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:nvidia/NVIDIA-Nemotron-3.5-Lightning": {
       "source": "deepinfra",
@@ -992,7 +993,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.060000000000000005,
       "output": 0.16,
       "cacheRead": 0.030000000000000002,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:nvidia/NVIDIA-Nemotron-3.5-Super-VL": {
       "source": "deepinfra",
@@ -1001,7 +1002,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.15,
       "output": 0.5,
       "cacheRead": 0.0199999995,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:openai/gpt-oss-120b": {
       "source": "deepinfra",
@@ -1010,7 +1011,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.037,
       "output": 0.16999999999999998,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:openai/gpt-oss-120b-Ultra": {
       "source": "deepinfra",
@@ -1019,7 +1020,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.2,
       "output": 0.95,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:openai/gpt-oss-20b": {
       "source": "deepinfra",
@@ -1028,7 +1029,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.030000000000000002,
       "output": 0.14,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:openai/whisper-large-v3": {
       "source": "deepinfra",
@@ -1037,7 +1038,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:openai/whisper-large-v3-turbo": {
       "source": "deepinfra",
@@ -1046,7 +1047,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Pixverse/Pixverse-6-T2V": {
       "source": "deepinfra",
@@ -1055,7 +1056,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Pixverse/Pixverse-T2V": {
       "source": "deepinfra",
@@ -1064,7 +1065,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Pixverse/Pixverse-T2V-HD": {
       "source": "deepinfra",
@@ -1073,7 +1074,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:PrunaAI/p-image": {
       "source": "deepinfra",
@@ -1082,7 +1083,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:PrunaAI/p-video": {
       "source": "deepinfra",
@@ -1091,7 +1092,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen-Image-Max": {
       "source": "deepinfra",
@@ -1100,7 +1101,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen2.5-72B-Instruct": {
       "source": "deepinfra",
@@ -1109,7 +1110,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.36,
       "output": 0.4,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-14B": {
       "source": "deepinfra",
@@ -1118,7 +1119,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.12000000000000001,
       "output": 0.24000000000000002,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-235B-A22B-Instruct-2507": {
       "source": "deepinfra",
@@ -1127,7 +1128,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.09,
       "output": 0.55,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-30B-A3B": {
       "source": "deepinfra",
@@ -1136,7 +1137,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.12000000000000001,
       "output": 0.5,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-32B": {
       "source": "deepinfra",
@@ -1145,7 +1146,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.08,
       "output": 0.28,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-ASR-0.6B": {
       "source": "deepinfra",
@@ -1154,7 +1155,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-ASR-1.7B": {
       "source": "deepinfra",
@@ -1163,7 +1164,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo": {
       "source": "deepinfra",
@@ -1172,7 +1173,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 1,
       "cacheRead": 0.09999999899999999,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-Embedding-0.6B": {
       "source": "deepinfra",
@@ -1181,7 +1182,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.01,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-Embedding-4B": {
       "source": "deepinfra",
@@ -1190,7 +1191,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.02,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-Embedding-8B": {
       "source": "deepinfra",
@@ -1199,7 +1200,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.01,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-Next-80B-A3B-Instruct": {
       "source": "deepinfra",
@@ -1208,7 +1209,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.09,
       "output": 1.1,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-TTS": {
       "source": "deepinfra",
@@ -1217,7 +1218,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-TTS-VoiceDesign": {
       "source": "deepinfra",
@@ -1226,7 +1227,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-VL-235B-A22B-Instruct": {
       "source": "deepinfra",
@@ -1235,7 +1236,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.2,
       "output": 0.8799999999999999,
       "cacheRead": 0.11000000000000001,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3-VL-30B-A3B-Instruct": {
       "source": "deepinfra",
@@ -1244,7 +1245,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3.5-27B": {
       "source": "deepinfra",
@@ -1253,7 +1254,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.26,
       "output": 2.5999999999999996,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3.5-35B-A3B": {
       "source": "deepinfra",
@@ -1262,7 +1263,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.14,
       "output": 1,
       "cacheRead": 0.05000000040000001,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3.5-397B-A17B": {
       "source": "deepinfra",
@@ -1271,7 +1272,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.45,
       "output": 2.9999999999999996,
       "cacheRead": 0.22000000050000001,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3.5-9B": {
       "source": "deepinfra",
@@ -1280,7 +1281,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.1,
       "output": 0.15,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3.6-27B": {
       "source": "deepinfra",
@@ -1289,7 +1290,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.32,
       "output": 3.2,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3.6-35B-A3B": {
       "source": "deepinfra",
@@ -1298,7 +1299,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.1,
       "output": 0.95,
       "cacheRead": 0.1,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3.7-Max": {
       "source": "deepinfra",
@@ -1307,7 +1308,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 2.5,
       "output": 7.5,
       "cacheRead": 0.5,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3.8-27B": {
       "source": "deepinfra",
@@ -1316,7 +1317,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.2,
       "output": 2.5,
       "cacheRead": 0.05,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3.8-Flash": {
       "source": "deepinfra",
@@ -1325,7 +1326,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.113,
       "output": 0.382,
       "cacheRead": 0.01409999988,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Qwen/Qwen3.8-Max": {
       "source": "deepinfra",
@@ -1334,7 +1335,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1.6500000000000001,
       "output": 4.9510000000000005,
       "cacheRead": 0.20599999200000002,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:ResembleAI/chatterbox-multilingual": {
       "source": "deepinfra",
@@ -1343,7 +1344,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:ResembleAI/chatterbox-turbo": {
       "source": "deepinfra",
@@ -1352,7 +1353,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Sao10K/L3-8B-Lunaris-v1-Turbo": {
       "source": "deepinfra",
@@ -1361,7 +1362,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.04,
       "output": 0.05,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Sao10K/L3.1-70B-Euryale-v2.2": {
       "source": "deepinfra",
@@ -1370,7 +1371,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.85,
       "output": 0.85,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:sentence-transformers/all-MiniLM-L12-v2": {
       "source": "deepinfra",
@@ -1379,7 +1380,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.005,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:sentence-transformers/all-MiniLM-L6-v2": {
       "source": "deepinfra",
@@ -1388,7 +1389,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.005,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:sentence-transformers/all-mpnet-base-v2": {
       "source": "deepinfra",
@@ -1397,7 +1398,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.005,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:sentence-transformers/clip-ViT-B-32": {
       "source": "deepinfra",
@@ -1406,7 +1407,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.005,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:sentence-transformers/clip-ViT-B-32-multilingual-v1": {
       "source": "deepinfra",
@@ -1415,7 +1416,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.005,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:sentence-transformers/multi-qa-mpnet-base-dot-v1": {
       "source": "deepinfra",
@@ -1424,7 +1425,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.005,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:sentence-transformers/paraphrase-MiniLM-L6-v2": {
       "source": "deepinfra",
@@ -1433,7 +1434,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.005,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:sesame/csm-1b": {
       "source": "deepinfra",
@@ -1442,7 +1443,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:shibing624/text2vec-base-chinese": {
       "source": "deepinfra",
@@ -1451,7 +1452,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.005,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:stabilityai/sdxl-turbo": {
       "source": "deepinfra",
@@ -1460,7 +1461,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:tencent/Hy4-preview": {
       "source": "deepinfra",
@@ -1469,7 +1470,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.834,
       "output": 2.5010000000000003,
       "cacheRead": 0.04199999814,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:thenlper/gte-base": {
       "source": "deepinfra",
@@ -1478,7 +1479,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.005,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:thenlper/gte-large": {
       "source": "deepinfra",
@@ -1487,7 +1488,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.01,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:thinkingmachines/Inkling-Small": {
       "source": "deepinfra",
@@ -1496,7 +1497,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.45,
       "output": 1.2,
       "cacheRead": 0.099999999,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Wan-AI/Wan2.2-T2V-A14B": {
       "source": "deepinfra",
@@ -1505,7 +1506,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Wan-AI/Wan2.6-T2I": {
       "source": "deepinfra",
@@ -1514,7 +1515,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:Wan-AI/Wan2.6-T2V": {
       "source": "deepinfra",
@@ -1523,7 +1524,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:XiaomiMiMo/MiMo-V2.5-tts": {
       "source": "deepinfra",
@@ -1532,7 +1533,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:XiaomiMiMo/MiMo-V2.5-tts-voicedesign": {
       "source": "deepinfra",
@@ -1541,7 +1542,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:XiaomiMiMo/MiMo-V2.6-Flash": {
       "source": "deepinfra",
@@ -1550,7 +1551,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.14,
       "output": 0.28,
       "cacheRead": 0.0028000000000000004,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:XiaomiMiMo/MiMo-V2.6-Pro": {
       "source": "deepinfra",
@@ -1559,7 +1560,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.43,
       "output": 0.87,
       "cacheRead": 0.0035999987000000003,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:zai-org/GLM-4.6": {
       "source": "deepinfra",
@@ -1568,7 +1569,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.5,
       "output": 2,
       "cacheRead": 0.1,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:zai-org/GLM-4.7": {
       "source": "deepinfra",
@@ -1577,7 +1578,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.4,
       "output": 1.75,
       "cacheRead": 0.08000000000000002,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:zai-org/GLM-5.2": {
       "source": "deepinfra",
@@ -1586,7 +1587,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.7499999999999999,
       "output": 2.4,
       "cacheRead": 0.1400000025,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:zai-org/GLM-5.3": {
       "source": "deepinfra",
@@ -1595,7 +1596,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.9,
       "output": 4,
       "cacheRead": 0.199999998,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "deepinfra:zai-org/GLM-5.3-Flash": {
       "source": "deepinfra",
@@ -1604,7 +1605,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.15,
       "output": 0.5,
       "cacheRead": 0.03,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "huggingface:aisingapore/Gemma-SEA-LION-v4-27B-IT:publicai": {
       "source": "huggingface",
@@ -3242,7 +3243,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:baichuan/baichuan-m2-32b": {
       "source": "novita",
@@ -3251,7 +3252,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.07,
       "output": 0.07,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:baidu/cobuddy": {
       "source": "novita",
@@ -3260,7 +3261,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.28,
       "output": 1.13,
       "cacheRead": 0.07,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:bunny": {
       "source": "novita",
@@ -3269,7 +3270,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek_v3": {
       "source": "novita",
@@ -3278,7 +3279,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.89,
       "output": 0.89,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek-ocr-2": {
       "source": "novita",
@@ -3287,7 +3288,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.03,
       "output": 0.03,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek-r1-0528": {
       "source": "novita",
@@ -3296,7 +3297,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.7,
       "output": 2.5,
       "cacheRead": 0.35,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek-r1-0528-qwen3-8b": {
       "source": "novita",
@@ -3305,7 +3306,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.06,
       "output": 0.09,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek-r1-turbo": {
       "source": "novita",
@@ -3314,7 +3315,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.7,
       "output": 2.5,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek-r1/community": {
       "source": "novita",
@@ -3323,7 +3324,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 4,
       "output": 4,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek-v4-flash-0731": {
       "source": "novita",
@@ -3332,7 +3333,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.44,
       "output": 1.32,
       "cacheRead": 0.028,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek-v4-flash-0731-p": {
       "source": "novita",
@@ -3341,7 +3342,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.44,
       "output": 1.32,
       "cacheRead": 0.0148,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek-v4-pro": {
       "source": "novita",
@@ -3350,7 +3351,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1.6,
       "output": 3.2,
       "cacheRead": 0.135,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek-v4-pro-0813": {
       "source": "novita",
@@ -3359,7 +3360,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1.32,
       "output": 3.96,
       "cacheRead": 0.044,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek-v4-pro-0813-p": {
       "source": "novita",
@@ -3368,7 +3369,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1.32,
       "output": 3.96,
       "cacheRead": 0.044,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek-v4.1-flash": {
       "source": "novita",
@@ -3377,7 +3378,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.006,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek-v4.1-flash-1017": {
       "source": "novita",
@@ -3386,7 +3387,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.006,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek-v4.1-flash-dst": {
       "source": "novita",
@@ -3395,7 +3396,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.006,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:deepseek/deepseek-v4.1-flash-p": {
       "source": "novita",
@@ -3404,7 +3405,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.006,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:dev/glm46": {
       "source": "novita",
@@ -3413,7 +3414,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:google/gemma-3-12b-it": {
       "source": "novita",
@@ -3422,7 +3423,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.05,
       "output": 0.1,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:google/gemma-3-27b-it": {
       "source": "novita",
@@ -3431,7 +3432,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.119,
       "output": 0.2,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:google/gemma-4-26b-a4b-it": {
       "source": "novita",
@@ -3440,7 +3441,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.13,
       "output": 0.4,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:google/gemma-4-31b-it": {
       "source": "novita",
@@ -3449,7 +3450,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.14,
       "output": 0.4,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:gryphe/mythomax-l2-13b": {
       "source": "novita",
@@ -3458,7 +3459,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.09,
       "output": 0.09,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:inclusionai/ling-3.0-flash": {
       "source": "novita",
@@ -3467,7 +3468,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.06,
       "output": 0.18,
       "cacheRead": 0.012,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:inclusionai/ling-3.0-flash-fin": {
       "source": "novita",
@@ -3476,7 +3477,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.075,
       "output": 0.22,
       "cacheRead": 0.015,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:inclusionai/ling-3.0-flash-sante": {
       "source": "novita",
@@ -3485,7 +3486,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.075,
       "output": 0.22,
       "cacheRead": 0.015,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:inclusionai/ling-3.0-flash-vl": {
       "source": "novita",
@@ -3494,7 +3495,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.075,
       "output": 0.22,
       "cacheRead": 0.015,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:inclusionai/ling-3.1-flash": {
       "source": "novita",
@@ -3503,7 +3504,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 0.9,
       "cacheRead": 0.06,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:meta-llama/llama-3.1-8b-instruct": {
       "source": "novita",
@@ -3512,7 +3513,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.02,
       "output": 0.05,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:meta-llama/llama-3.2-1b-instruct": {
       "source": "novita",
@@ -3521,7 +3522,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.02,
       "output": 0.02,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:meta-llama/llama-3.3-70b-instruct": {
       "source": "novita",
@@ -3530,7 +3531,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.135,
       "output": 0.4,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:meta-llama/llama-4-maverick-17b-128e-instruct-fp8": {
       "source": "novita",
@@ -3539,7 +3540,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.27,
       "output": 0.85,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:meta-llama/llama-4-scout-17b-16e-instruct": {
       "source": "novita",
@@ -3548,7 +3549,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.18,
       "output": 0.59,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:microsoft/wizardlm-2-8x22b": {
       "source": "novita",
@@ -3557,7 +3558,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.62,
       "output": 0.62,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:mindai/macaron-v1-tall": {
       "source": "novita",
@@ -3566,7 +3567,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.2475,
       "output": 1.43,
       "cacheRead": 0.044,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:mindai/macaron-v1-venti": {
       "source": "novita",
@@ -3575,7 +3576,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.825,
       "output": 2.475,
       "cacheRead": 0.165,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:ming-image-0.1-design": {
       "source": "novita",
@@ -3584,7 +3585,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1,
       "output": 1,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:ming-image-0.1-design-layer": {
       "source": "novita",
@@ -3593,7 +3594,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1,
       "output": 1,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:minimax/minimax-m2.5": {
       "source": "novita",
@@ -3602,7 +3603,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.03,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:minimax/minimax-m2.7": {
       "source": "novita",
@@ -3611,7 +3612,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.06,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:minimax/minimax-m2.7-highspeed": {
       "source": "novita",
@@ -3620,7 +3621,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.6,
       "output": 2.4,
       "cacheRead": 0.06,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:minimax/minimax-m3": {
       "source": "novita",
@@ -3629,7 +3630,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.06,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:minimax/minimax-m3.1-flash": {
       "source": "novita",
@@ -3638,7 +3639,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.15,
       "output": 0.6,
       "cacheRead": 0.015,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:minimaxai/minimax-m1-80k": {
       "source": "novita",
@@ -3647,7 +3648,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.55,
       "output": 2.2,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:moonshotai/kimi-k2-0905": {
       "source": "novita",
@@ -3656,7 +3657,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.6,
       "output": 2.5,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:moonshotai/kimi-k2-instruct": {
       "source": "novita",
@@ -3665,7 +3666,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.57,
       "output": 2.3,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:moonshotai/kimi-k2-thinking": {
       "source": "novita",
@@ -3674,7 +3675,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.6,
       "output": 2.5,
       "cacheRead": 0.15,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:moonshotai/kimi-k2.5": {
       "source": "novita",
@@ -3683,7 +3684,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.6,
       "output": 3,
       "cacheRead": 0.1,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:moonshotai/kimi-k2.6": {
       "source": "novita",
@@ -3692,7 +3693,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.8,
       "output": 3.4,
       "cacheRead": 0.16,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:moonshotai/kimi-k2.7-code": {
       "source": "novita",
@@ -3701,7 +3702,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.95,
       "output": 4,
       "cacheRead": 0.19,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:moonshotai/kimi-k3": {
       "source": "novita",
@@ -3710,7 +3711,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 3,
       "output": 15,
       "cacheRead": 0.3,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:moonshotai/kimi-k3-p": {
       "source": "novita",
@@ -3719,7 +3720,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 3,
       "output": 15,
       "cacheRead": 0.3,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:moonshotai/kimi-k3.1-pro": {
       "source": "novita",
@@ -3728,7 +3729,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 2,
       "output": 10,
       "cacheRead": 0.2,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:moonshotai/kimi-k3.1-pro-highspeed": {
       "source": "novita",
@@ -3737,7 +3738,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 4,
       "output": 20,
       "cacheRead": 0.2,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:nousresearch/hermes-2-pro-llama-3-8b": {
       "source": "novita",
@@ -3746,7 +3747,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.14,
       "output": 0.14,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:nvidia/nemotron-3-nano-30b-a3b": {
       "source": "novita",
@@ -3755,7 +3756,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.05,
       "output": 0.2,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:nvrouter/auto": {
       "source": "novita",
@@ -3764,7 +3765,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:nvrouter/fusion": {
       "source": "novita",
@@ -3773,7 +3774,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": null,
       "output": null,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:openai/gpt-oss-120b": {
       "source": "novita",
@@ -3782,7 +3783,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.05,
       "output": 0.25,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:paddlepaddle/paddleocr-vl": {
       "source": "novita",
@@ -3791,7 +3792,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.02,
       "output": 0.02,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:qwen/qwen-mt-plus": {
       "source": "novita",
@@ -3800,7 +3801,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.25,
       "output": 0.75,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:qwen/qwen3-omni-30b-a3b-thinking": {
       "source": "novita",
@@ -3809,7 +3810,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.25,
       "output": 0.97,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:qwen/qwen3-vl-30b-a3b-instruct": {
       "source": "novita",
@@ -3818,7 +3819,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.2,
       "output": 0.7,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:qwen/qwen3.5-122b-a10b": {
       "source": "novita",
@@ -3827,7 +3828,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.4,
       "output": 3.2,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:qwen/qwen3.5-27b": {
       "source": "novita",
@@ -3836,7 +3837,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 2.4,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:qwen/qwen3.5-35b-a3b": {
       "source": "novita",
@@ -3845,7 +3846,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.25,
       "output": 2,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:qwen/qwen3.5-397b-a17b": {
       "source": "novita",
@@ -3854,7 +3855,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.6,
       "output": 3.6,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:qwen/qwen3.6-27b": {
       "source": "novita",
@@ -3863,7 +3864,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.6,
       "output": 3.6,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:qwen/qwen3.6-35b-a3b": {
       "source": "novita",
@@ -3872,7 +3873,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.248,
       "output": 1.485,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:qwen/qwen3.7-max": {
       "source": "novita",
@@ -3881,7 +3882,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1.25,
       "output": 3.75,
       "cacheRead": 0.25,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:qwen/qwen3.8-2.4t-a95b": {
       "source": "novita",
@@ -3890,7 +3891,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 2,
       "output": 6,
       "cacheRead": 0.25,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:qwen/qwen3.8-27b": {
       "source": "novita",
@@ -3899,7 +3900,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.42,
       "output": 3,
       "cacheRead": 0.085,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:qwen/qwen3.8-flash": {
       "source": "novita",
@@ -3908,7 +3909,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.15,
       "output": 0.47,
       "cacheRead": 0.016,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:qwen/qwen3.8-max": {
       "source": "novita",
@@ -3917,7 +3918,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 2,
       "output": 6,
       "cacheRead": 0.25,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:sao10k/l3-70b-euryale-v2.1": {
       "source": "novita",
@@ -3926,7 +3927,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1.48,
       "output": 1.48,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:Sao10K/L3-8B-Stheno-v3.2": {
       "source": "novita",
@@ -3935,7 +3936,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.05,
       "output": 0.05,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:stepfun/step-3.7-flash": {
       "source": "novita",
@@ -3944,7 +3945,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.2,
       "output": 1.15,
       "cacheRead": 0.04,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:stepfun/step-5-preview": {
       "source": "novita",
@@ -3953,7 +3954,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1,
       "output": 2.7,
       "cacheRead": 0.1,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:tencent/hy3": {
       "source": "novita",
@@ -3962,7 +3963,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.14,
       "output": 0.58,
       "cacheRead": 0.035,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:tencent/hy4-preview": {
       "source": "novita",
@@ -3971,7 +3972,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.834,
       "output": 2.501,
       "cacheRead": 0.042,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:xiaomimimo/mimo-v2.6-flash": {
       "source": "novita",
@@ -3980,7 +3981,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.14,
       "output": 0.28,
       "cacheRead": 0.0028,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:xiaomimimo/mimo-v2.6-pro": {
       "source": "novita",
@@ -3989,7 +3990,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.435,
       "output": 0.87,
       "cacheRead": 0.0036,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:zai-org/autoglm-phone-9b-multilingual": {
       "source": "novita",
@@ -3998,7 +3999,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.035,
       "output": 0.138,
       "cacheRead": null,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:zai-org/glm-4.5-air": {
       "source": "novita",
@@ -4007,7 +4008,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.13,
       "output": 0.85,
       "cacheRead": 0.025,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:zai-org/glm-4.5v": {
       "source": "novita",
@@ -4016,7 +4017,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.6,
       "output": 1.8,
       "cacheRead": 0.11,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:zai-org/glm-4.6": {
       "source": "novita",
@@ -4025,7 +4026,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.55,
       "output": 2.2,
       "cacheRead": 0.11,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:zai-org/glm-4.6v": {
       "source": "novita",
@@ -4034,7 +4035,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 0.9,
       "cacheRead": 0.055,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:zai-org/glm-4.7": {
       "source": "novita",
@@ -4043,7 +4044,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.6,
       "output": 2.2,
       "cacheRead": 0.11,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:zai-org/glm-4.7-flash": {
       "source": "novita",
@@ -4052,7 +4053,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.07,
       "output": 0.4,
       "cacheRead": 0.01,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:zai-org/glm-4.7-h": {
       "source": "novita",
@@ -4061,7 +4062,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.6,
       "output": 2.2,
       "cacheRead": 0.11,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:zai-org/glm-5": {
       "source": "novita",
@@ -4070,7 +4071,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1,
       "output": 3.2,
       "cacheRead": 0.2,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:zai-org/glm-5.1": {
       "source": "novita",
@@ -4079,7 +4080,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1.38,
       "output": 4.4,
       "cacheRead": 0.26,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:zai-org/glm-5.2": {
       "source": "novita",
@@ -4088,7 +4089,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.26,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:zai-org/glm-5.3": {
       "source": "novita",
@@ -4097,7 +4098,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.26,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:zai-org/glm-5.3-flash": {
       "source": "novita",
@@ -4106,7 +4107,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.15,
       "output": 0.5,
       "cacheRead": 0.03,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     },
     "novita:zai-org/glm-5.3-p": {
       "source": "novita",
@@ -4115,7 +4116,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.26,
-      "at": "2026-11-01"
+      "at": "2026-11-02"
     }
   },
   "changes": []
