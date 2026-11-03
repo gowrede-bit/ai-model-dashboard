@@ -115,6 +115,15 @@ describe('the assistant search instrument', () => {
 
   it('falls back to the keyless instrument when there is no key anywhere', async () => {
     vaultWith({});
+    // "No key anywhere" has to be true in the PROCESS, not just in the vault. Jarvis runs this
+    // suite with its own .env loaded, and GEMINI_API_KEY is a Google key to resolveKey — so the
+    // host supplied a credential this test assumed absent and the assertion failed on the
+    // machine, not in the code. Cleared explicitly: a test about the absence of a key must
+    // create that absence.
+    for (const name of ['GOOGLE_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_GENERATIVE_AI_API_KEY',
+                        'GOOGLE_CSE_KEY']) {
+      vi.stubEnv(name, '');
+    }
     const calls = stubSearchFetch();
 
     const { web } = services({ GOOGLE_CSE_ID: 'cx-123' });
