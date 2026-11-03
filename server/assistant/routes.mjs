@@ -434,17 +434,21 @@ export function createAssistantRoutes({
       });
       writeEvent(res, { type: 'status', text: 'Thinking…' });
 
-      // Refresh the digest before the engine can need it: the mtime check makes this a no-op
-      // when the file has not changed, and a freshly-run `build:assistant-index` takes effect
-      // without a restart. Without this, the first question after boot searched nothing.
-      await catalog.refresh();
-
       // A client that navigates away mid-answer cancels the LLM call, not just the socket.
       const abort = new AbortController();
       res.on('close', () => abort.abort());
 
       let outcome = null;
       try {
+        // Refresh the digest before the engine can need it: the mtime check makes this a no-op
+        // when the file has not changed, and a freshly-run `build:assistant-index` takes effect
+        // without a restart. Without this, the first question after boot searched nothing.
+        //
+        // INSIDE the try, deliberately. It used to sit above it, so a rejection here closed the
+        // SSE stream right after "Thinking…" with no error event and no log line — the client saw
+        // a dead assistant and the server said nothing.
+        await catalog.refresh();
+
         outcome = await runAssistantTurn({
           config,
           catalog,
