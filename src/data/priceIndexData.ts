@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-10-30",
+  "generatedAt": "2026-11-04",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 456,
-  "priced": 430,
-  "free": 19,
+  "tracked": 454,
+  "priced": 429,
+  "free": 18,
   "unpriced": 7,
   "medianInput": 0.5,
-  "medianOutput": 2,
-  "changes": 270,
-  "up": 136,
-  "down": 134,
-  "modelsChanged": 71,
+  "medianOutput": 2.08,
+  "changes": 293,
+  "up": 149,
+  "down": 144,
+  "modelsChanged": 76,
   "days": [
     {
       "day": "2026-10-09",
@@ -83,6 +83,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-10-30",
       "up": 5,
       "down": 7
+    },
+    {
+      "day": "2026-11-04",
+      "up": 13,
+      "down": 10
     }
   ],
   "rises": [
@@ -188,6 +193,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "delta": -0.5859
     },
     {
+      "id": "deepseek/deepseek-v4-pro-0813",
+      "name": "DeepSeek V4 Pro 0813",
+      "day": "2026-11-04",
+      "from": 1.32,
+      "to": 0.115,
+      "percent": -91.28787878787878,
+      "delta": -1.205
+    },
+    {
       "id": "qwen/qwen3.8-27b",
       "name": "Qwen3.8 27B",
       "day": "2026-10-11",
@@ -242,6 +256,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "delta": -0.0243
     },
     {
+      "id": "openai/gpt-oss-120b",
+      "name": "OpenAI: gpt-oss-120b",
+      "day": "2026-11-04",
+      "from": 0.15,
+      "to": 0.029,
+      "percent": -80.66666666666666,
+      "delta": -0.121
+    },
+    {
       "id": "qwen/qwen3.8-27b",
       "name": "Qwen3.8 27B",
       "day": "2026-10-28",
@@ -249,24 +272,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.039,
       "percent": -80.5,
       "delta": -0.161
-    },
-    {
-      "id": "deepseek/deepseek-v4-pro",
-      "name": "DeepSeek V4 Pro 0423",
-      "day": "2026-10-11",
-      "from": 0.9483,
-      "to": 0.2088,
-      "percent": -77.98165137614679,
-      "delta": -0.7395
-    },
-    {
-      "id": "reflection/beam-1.0-501b-a23b",
-      "name": "Reflection: Beam 1.0 501B A23B",
-      "day": "2026-10-25",
-      "from": 1,
-      "to": 0.25,
-      "percent": -75,
-      "delta": -0.75
     }
   ],
   "largestAbsolute": {
@@ -287,7 +292,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 1557.1428571428573,
     "delta": 0.0327
   },
-  "spanDays": 21,
+  "spanDays": 26,
   "unlisted": [
     [
       "qwen",
@@ -1180,24 +1185,24 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "mistral",
-      "mistral-large-4-0-8",
+      "mistral-large-4",
       0.7,
       2.1,
-      "modelsdev"
-    ],
-    [
-      "mistral",
-      "mistral-large-4",
-      1.36,
-      4.18,
       "litellm"
     ],
     [
       "mistral",
       "mistral-large-4-0",
-      1.36,
-      4.18,
+      0.7,
+      2.1,
       "litellm"
+    ],
+    [
+      "mistral",
+      "mistral-large-4-0-8",
+      0.7,
+      2.1,
+      "modelsdev"
     ],
     [
       "mistral",
@@ -1502,6 +1507,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "nebius",
+      "MiniMaxAI/MiniMax-M3.1-Flash",
+      0.15,
+      0.6,
+      "litellm"
+    ],
+    [
+      "nebius",
       "openai/gpt-oss-120b",
       0.15,
       0.6,
@@ -1572,6 +1584,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "nebius",
+      "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      0.3,
+      1.2,
+      "litellm"
+    ],
+    [
+      "nebius",
       "MiniMaxAI/MiniMax-M2.5",
       0.3,
       1.2,
@@ -1587,6 +1606,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "nebius",
       "nvidia/nemotron-3-super-120b-a12b",
+      0.3,
+      0.9,
+      "litellm"
+    ],
+    [
+      "nebius",
+      "nvidia/Nemotron-3.5-Super-VL",
       0.3,
       0.9,
       "litellm"
@@ -1694,6 +1720,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "nvidia/Nemotron-3-Ultra-550b-a55b",
       1,
       3,
+      "litellm"
+    ],
+    [
+      "nebius",
+      "meta-models/muse-spark-open",
+      1.25,
+      4.25,
       "litellm"
     ],
     [
@@ -2454,13 +2487,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
-      "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
-      0.18,
-      0.18,
-      "litellm"
-    ],
-    [
-      "together",
       "meta-llama/Llama-4-Scout-17B-16E-Instruct",
       0.18,
       0.59,
@@ -2482,20 +2508,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
-      "meta-llama/Llama-3-8b-chat-hf",
-      0.2,
-      0.2,
-      "litellm"
-    ],
-    [
-      "together",
-      "meta-llama/Meta-Llama-3-8B-Instruct",
-      0.2,
-      0.2,
-      "litellm"
-    ],
-    [
-      "together",
       "meta-llama/Meta-Llama-3.1-8B",
       0.2,
       0.2,
@@ -2504,13 +2516,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "together",
       "mistralai/Ministral-3-14B-Instruct-2512",
-      0.2,
-      0.2,
-      "litellm"
-    ],
-    [
-      "together",
-      "mistralai/Mistral-7B-Instruct-v0.1",
       0.2,
       0.2,
       "litellm"
@@ -2650,13 +2655,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
-      "NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO",
-      0.6,
-      0.6,
-      "litellm"
-    ],
-    [
-      "together",
       "nvidia/nemotron-3-ultra-550b-a55b",
       0.6,
       3.6,
@@ -2678,28 +2676,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
-      "deepseek-ai/deepseek-coder-33b-instruct",
-      0.8,
-      0.8,
-      "litellm"
-    ],
-    [
-      "together",
-      "google/gemma-2-27b-it",
-      0.8,
-      0.8,
-      "litellm"
-    ],
-    [
-      "together",
       "Qwen/Qwen2.5-14B-Instruct",
-      0.8,
-      0.8,
-      "litellm"
-    ],
-    [
-      "together",
-      "Qwen/Qwen2.5-Coder-32B-Instruct",
       0.8,
       0.8,
       "litellm"
@@ -2713,30 +2690,9 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
-      "meta-llama/Meta-Llama-3-70B-Instruct-Turbo",
-      0.88,
-      0.88,
-      "litellm"
-    ],
-    [
-      "together",
       "meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo",
       0.88,
       0.88,
-      "litellm"
-    ],
-    [
-      "together",
-      "nvidia/Llama-3.1-Nemotron-70B-Instruct-HF",
-      0.88,
-      0.88,
-      "litellm"
-    ],
-    [
-      "together",
-      "Qwen/Qwen2-72B-Instruct",
-      0.9,
-      0.9,
       "litellm"
     ],
     [
@@ -2790,13 +2746,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
-      "Qwen/Qwen2-VL-72B-Instruct",
-      1.2,
-      1.2,
-      "litellm"
-    ],
-    [
-      "together",
       "Qwen/Qwen2.5-72B-Instruct",
       1.2,
       1.2,
@@ -2805,13 +2754,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "together",
       "Qwen/Qwen2.5-72B-Instruct-Turbo",
-      1.2,
-      1.2,
-      "litellm"
-    ],
-    [
-      "together",
-      "Qwen/QwQ-32B",
       1.2,
       1.2,
       "litellm"
@@ -2867,13 +2809,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
-      "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
-      1.6,
-      1.6,
-      "litellm"
-    ],
-    [
-      "together",
       "together-ai-81.1b-110b",
       1.8,
       1.8,
@@ -2884,13 +2819,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "Qwen/Qwen2.5-VL-72B-Instruct",
       1.95,
       8,
-      "litellm"
-    ],
-    [
-      "together",
-      "deepseek-ai/DeepSeek-R1-Distill-Llama-70B",
-      2,
-      2,
       "litellm"
     ],
     [
