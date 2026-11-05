@@ -403,6 +403,13 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: 'Ollama publishes a Free $0 plan covering local runs, starter usage credits and no service fees. It states that running models on your own hardware carries no provider-side limit, and the cloud can be switched off entirely. Ollama’s hosted models are metered per 1M tokens against usage credits, and Ollama publishes no credit-card statement.',
     freeTierStatus: 'published',
     creditCardRequired: false,
+    // Read 2026-11-05. Found by core/subscription_scan, then confirmed by reading the
+    // page: the scanner proposes candidates, it never asserts them.
+    subscriptionStatus: 'published',
+    subscriptionUrl: 'https://ollama.com/pricing',
+    subscriptionReadAt: '2026-11-05',
+    subscriptionSummary:
+      'Publishes Pay as you go, Pro, Max, Team and Enterprise. Pro and Max are the individual tiers and include a monthly usage-credit allowance; Team adds unlimited users and a shared credit balance. Running models on your own hardware stays unlimited on every plan, which is the distinction that makes the free tier different here from a metered API.',
     color: '#10B981',
     badgeBg: 'rgba(16, 185, 129, 0.14)'
   },
