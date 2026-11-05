@@ -238,6 +238,34 @@ export interface SubscriptionEntry {
   sourcesReadAt: string | null;
   /** Whether this provider has a profile page to link to. */
   hasProviderPage: boolean;
+  /** Days since the plan page was read, or null when it was never read. */
+  ageDays: number | null;
+  /**
+   * True when the reading is older than `SUBSCRIPTION_STALE_DAYS`.
+   *
+   * A plan page read a year ago is a claim about a year ago. Plans get renamed, tiers get
+   * merged and prices change shape, so an old row is demoted to "re-check due" rather than
+   * presented as current — but the old summary is kept, because "this is what it said when
+   * we last looked" is still a true statement and deleting it loses the only evidence.
+   */
+  stale: boolean;
+}
+
+/**
+ * How old a reading may be before it stops being presented as current.
+ *
+ * Ninety days is a judgement, not a measurement: the three-month mark is roughly when a
+ * consumer plan page has usually had a promotion, a rename or a tier shuffle. It is a
+ * constant so the number is visible and arguable rather than buried in a comparison.
+ */
+export const SUBSCRIPTION_STALE_DAYS = 90;
+
+/** Whole days between an ISO date and today, or null when there is no date. */
+function daysSince(iso: string | null): number | null {
+  if (!iso) return null;
+  const then = Date.parse(`${iso}T00:00:00Z`);
+  if (Number.isNaN(then)) return null;
+  return Math.max(0, Math.floor((Date.now() - then) / 86_400_000));
 }
 
 /**
@@ -251,14 +279,20 @@ export interface SubscriptionEntry {
  * not to compute a "value" nobody can verify.
  */
 export function subscriptionIndex(): SubscriptionEntry[] {
-  const entries: SubscriptionEntry[] = PROVIDERS.map((provider) => ({
-    provider,
-    status: provider.subscriptionStatus ?? 'unknown',
-    summary: provider.subscriptionSummary ?? '',
-    url: provider.subscriptionUrl ?? null,
-    sourcesReadAt: provider.sourcesReadAt ?? null,
-    hasProviderPage: PROVIDER_PAGE_IDS.has(provider.id)
-  }));
+  const entries: SubscriptionEntry[] = PROVIDERS.map((provider) => {
+    const sourcesReadAt = provider.subscriptionReadAt ?? null;
+    const ageDays = daysSince(sourcesReadAt);
+    return {
+      provider,
+      status: provider.subscriptionStatus ?? 'unknown',
+      summary: provider.subscriptionSummary ?? '',
+      url: provider.subscriptionUrl ?? null,
+      sourcesReadAt,
+      hasProviderPage: PROVIDER_PAGE_IDS.has(provider.id),
+      ageDays,
+      stale: ageDays !== null && ageDays > SUBSCRIPTION_STALE_DAYS
+    };
+  });
 
   // Published first, then unknown, then none: a reader looking for "who has a plan"
   // should not have to scroll past 40 rows that were never checked.

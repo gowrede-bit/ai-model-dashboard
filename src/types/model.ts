@@ -607,6 +607,15 @@ export interface Provider {
    * the API table for a consumer claim would be a citation that does not support it.
    */
   subscriptionUrl?: string;
+  /**
+   * The date the subscription page was read.
+   *
+   * Deliberately NOT `sourcesReadAt`: that date belongs to the API price table and the
+   * free-tier terms, which were read on a different day. Reusing it would date a claim
+   * with the day a different claim was checked — the sort of quietly wrong citation that
+   * is invisible because the field is populated.
+   */
+  subscriptionReadAt?: string;
   color: string;
   badgeBg: string;
 }

@@ -3,7 +3,8 @@ import {
   deprecationRadar,
   freeTierIndex,
   providerAlternatives,
-  subscriptionIndex
+  subscriptionIndex,
+  SUBSCRIPTION_STALE_DAYS
 } from './directoryContent';
 import { MODELS_DATA } from './modelsData';
 import { PROVIDERS } from './providersData';
@@ -254,6 +255,35 @@ describe('subscriptionIndex', () => {
       expect(entry.url).toMatch(/^https:\/\//);
       expect(entry.summary.length).toBeGreaterThan(40);
       expect(entry.sourcesReadAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+});
+
+describe('subscriptionIndex staleness', () => {
+  it('derives "re-check due" from the age, for every row', () => {
+    // The flag must be a function of the age, not a hand-set boolean that can drift
+    // out of step with the date it is supposed to describe.
+    for (const entry of subscriptionIndex()) {
+      expect(entry.stale).toBe(
+        entry.ageDays !== null && entry.ageDays > SUBSCRIPTION_STALE_DAYS
+      );
+    }
+  });
+
+  it('does not flag a reading inside the limit', () => {
+    for (const entry of subscriptionIndex()) {
+      if (entry.status !== 'published') continue;
+      expect(entry.stale).toBe(false);
+      expect(entry.ageDays).not.toBeNull();
+    }
+  });
+
+  it('dates a subscription claim with its own read date, not the price-table date', () => {
+    // sourcesReadAt belongs to the API price table and the free-tier terms. Reusing it
+    // would date this claim with the day a different claim was checked.
+    for (const entry of subscriptionIndex()) {
+      if (entry.status !== 'published') continue;
+      expect(entry.sourcesReadAt).toBe(entry.provider.subscriptionReadAt);
     }
   });
 });

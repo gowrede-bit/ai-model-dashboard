@@ -35,6 +35,13 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: 'Free tier with free input and output tokens on selected models — Google publishes "limited access to certain models" rather than a blanket free tier, and Gemini 4 Argon is not on it. Google publishes no fixed free-tier RPM, TPM or RPD figures: "You can view your active rate limits in Google AI Studio", and "specified rate limits are not guaranteed and actual capacity may vary". Free-tier content is used to improve Google’s products. Daily quotas reset at midnight Pacific.',
     freeTierStatus: 'published',
     creditCardRequired: false,
+    // Read 2026-11-05. Sold as Google AI plans under Google One, not on ai.google.dev —
+    // searching the API domain finds nothing and would wrongly look like "no plan".
+    subscriptionStatus: 'published',
+    subscriptionUrl: 'https://one.google.com/about/ai-premium',
+    subscriptionReadAt: '2026-11-05',
+    subscriptionSummary:
+      'Sells consumer plans as Google AI Plus, AI Pro and AI Ultra (Ultra in 5x and 20x usage tiers). The plans bundle Gemini access with Google One storage and family sharing. Several features are stated as available only in select countries, so the plan is regional even though the page is global.',
     color: '#3B82F6',
     badgeBg: 'rgba(59, 130, 246, 0.14)'
   },
@@ -111,6 +118,7 @@ export const PROVIDERS: Provider[] = [
     // request and different ones elsewhere, so no price is stored (see the type).
     subscriptionStatus: 'published',
     subscriptionUrl: 'https://chatgpt.com/pricing',
+    subscriptionReadAt: '2026-11-05',
     subscriptionSummary:
       'Publishes consumer tiers Free, Go, Plus and Pro, each with a monthly price. Pro is sold in three credit-sized variants rather than one price. Go carries an ads disclosure. Annual billing is offered only on Business and Enterprise, not on the consumer tiers.',
     description: 'OpenAI’s API for the GPT family, including multimodal and tool-calling models. The catalogue records GPT-6 Luna, and the deprecated GPT-4o and GPT-4o mini with their 2027-01-14 removal date.',
@@ -138,6 +146,7 @@ export const PROVIDERS: Provider[] = [
     // Read 2026-11-05. Tiers only: the page showed EUR figures to this request.
     subscriptionStatus: 'published',
     subscriptionUrl: 'https://claude.com/pricing',
+    subscriptionReadAt: '2026-11-05',
     subscriptionSummary:
       'Publishes consumer tiers Free, Pro, Max and Ultra. Pro is the only tier with an annual option (billed up front). Max and Ultra differ by usage multiple and by the monthly API credit each includes; the tiers are described by usage and credits rather than by a single headline price.',
     description: 'Creators of the Claude line: Fable 5.1 for hard reasoning, Opus 5.5 for agentic coding, Sonnet 5.5 for the speed/intelligence balance, Haiku 5.5 for high volume. The current headline models carry 1M context windows; Haiku 4.5 remains the 200K exception.',
@@ -185,6 +194,13 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: 'Free mode is the default on La Plateforme: "API access is enabled by default with no credit card required. Usage and rate limits apply." It carries monthly usage with rate limits for evaluation and prototyping, then pay-as-you-go. Mistral publishes no numeric free-mode limits. There is no free Codestral endpoint — the codestral.mistral.ai host is absent from the documentation, and Codestral 25.08 is billed at $0.30 in / $0.90 out per 1M.',
     freeTierStatus: 'published',
     creditCardRequired: false,
+    // Read 2026-11-05. The page carries a currency AND a country selector, which is the
+    // clearest evidence yet that a stored price would be wrong.
+    subscriptionStatus: 'published',
+    subscriptionUrl: 'https://mistral.ai/pricing',
+    subscriptionReadAt: '2026-11-05',
+    subscriptionSummary:
+      'Publishes Free, Pro, Team and Enterprise. Pro is the consumer tier and includes monthly API credits; Team is per seat; Enterprise is contact-sales only. Pro is also sold as a separate education plan, so the same tier name has two variants.',
     color: '#EF4444',
     badgeBg: 'rgba(239, 68, 68, 0.14)'
   },
@@ -261,6 +277,13 @@ export const PROVIDERS: Provider[] = [
     freeTierSummary: 'No published free credits. xAI’s quickstart says to sign up and "load it with credits to start using the API". Usage tiers are credit-purchase based: Tier 0 at $0, Tier 1 at $50, Tier 2 at $250, Tier 3 at $1,000 and Tier 4 at $5,000, qualified by total revenue received through prepaid credit purchases.',
     freeTierStatus: 'none',
     creditCardRequired: true,
+    // Read 2026-11-05. x.ai itself returns a Cloudflare block to this fetch; grok.com is
+    // the same operator's plan page and is reachable.
+    subscriptionStatus: 'published',
+    subscriptionUrl: 'https://grok.com/plans',
+    subscriptionReadAt: '2026-11-05',
+    subscriptionSummary:
+      'Publishes Plus, Premium, Super and Ultra as one subscription covering Grok and X benefits. The tiers differ by a shared usage multiple rather than by feature gating, and the higher tiers include X-side benefits such as ad-free scrolling and a preferred handle.',
     color: '#A855F7',
     badgeBg: 'rgba(168, 85, 247, 0.14)'
   },
@@ -578,6 +601,13 @@ export const PROVIDERS: Provider[] = [
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
     freeTierStatus: 'unknown',
+    // Read 2026-11-05. A coding plan rather than a chat plan — worth saying so, because a
+    // reader comparing it with a chat subscription would be comparing different products.
+    subscriptionStatus: 'published',
+    subscriptionUrl: 'https://z.ai/subscribe',
+    subscriptionReadAt: '2026-11-05',
+    subscriptionSummary:
+      'Sells the GLM Coding Plan in Lite, Pro and Max tiers, metered in weekly credits and aimed at coding agents and IDEs rather than at chat. Billed monthly, quarterly or yearly, with team and enterprise variants alongside.',
     color: '#38BDF8',
     badgeBg: 'rgba(56, 189, 248, 0.14)'
   },
@@ -838,6 +868,12 @@ export const PROVIDERS: Provider[] = [
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
     freeTierStatus: 'unknown',
+    // Read 2026-11-05.
+    subscriptionStatus: 'published',
+    subscriptionUrl: 'https://elevenlabs.io/pricing',
+    subscriptionReadAt: '2026-11-05',
+    subscriptionSummary:
+      'Publishes Free, Starter, Creator, Pro, Scale, Business and Enterprise, each sized by a monthly credit allowance. The split between Creator and Pro is audio quality and API output format rather than usage volume alone, and Scale and Business are seat-based team tiers.',
     color: '#000000',
     badgeBg: 'rgba(0, 0, 0, 0.14)'
   },
