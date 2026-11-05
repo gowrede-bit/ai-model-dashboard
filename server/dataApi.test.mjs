@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, beforeAll } from 'vitest';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
-import { writeFile } from 'node:fs/promises';
 
 import { AuthStore } from './cloud/store.mjs';
 import { createDataApiRoutes } from './dataApi.mjs';
@@ -23,7 +22,7 @@ function makeHarness(clock, extra = {}) {
   // Create an in-memory status snapshot store for status-history tests.
   const snapshots = createSnapshotStore(db);
 
-  const handleRequest = createDataApiRoutes({ store, snapshots, ...extra });
+  const handleRequest = createDataApiRoutes({ store, snapshots, priceIndex: priceIndexFixture, ...extra });
 
   return { db, store, snapshots, handleRequest };
 }
@@ -114,16 +113,32 @@ const req = fakeReq('GET', '/auth-api/data/price-history', { authorization: `Bea
   });
 });
 
-async function seedPriceIndex() {
-    const { priceIndex } = await import('../src/services/priceIndex.ts');
-    const { REGISTRY_SNAPSHOT } = await import('../src/data/registrySnapshot.ts');
-    const index = priceIndex(REGISTRY_SNAPSHOT, { limit: 10 });
-    await writeFile('src/data/priceIndexData.json', JSON.stringify(index, null, 2), 'utf8');
-  }
+/**
+ * The price index these tests answer from, built in memory and injected.
+ *
+ * It used to be written to `src/data/priceIndexData.json` — a file the repository tracks and the
+ * site publishes from — which meant every run of this suite replaced the real index with a
+ * reduced one: the projection here has no catalogue-only list and no ledger block, so the file
+ * the data API was about to serve (and the page reads) lost them silently, and the next `git
+ * status` showed a modified data file that no-one had touched. Nothing failed; the published
+ * numbers were just quietly poorer.
+ *
+ * So the data is handed to the route factory instead of being written next to it, and this test
+ * never has a reason to open the repository's own data for writing.
+ */
+let priceIndexFixture = null;
 
-  beforeAll(async () => {
-    await seedPriceIndex();
-  });
+async function seedPriceIndex() {
+  if (priceIndexFixture) return priceIndexFixture;
+  const { priceIndex } = await import('../src/services/priceIndex.ts');
+  const { REGISTRY_SNAPSHOT } = await import('../src/data/registrySnapshot.ts');
+  priceIndexFixture = priceIndex(REGISTRY_SNAPSHOT, { limit: 10 });
+  return priceIndexFixture;
+}
+
+beforeAll(async () => {
+  await seedPriceIndex();
+});
 
   describe('entitlements', () => {
   it('403s a free user on price history', async () => {
@@ -171,6 +186,30 @@ async function seedPriceIndex() {
     expect(res.json.ok).toBe(true);
     expect(res.json.history).toBeDefined();
     expect(Array.isArray(res.json.history)).toBe(true);
+  });
+
+  it('answers 503 when the price index has not been generated, without unlinking the real file', async () => {
+    // Before the index was injectable, the only way to reach this branch was to delete or fail to
+    // build `src/data/priceIndexData.json` — the repository's own published data — from inside a
+    // test. So the branch was never covered, and the file spent the whole suite at the mercy of
+    // whatever the test did to it.
+    const { store, handleRequest } = makeHarness(clock, { priceIndex: null });
+    const user = store.createUser({ email: 'ada@example.com', password: 'correct horse' });
+    store.setUserSubscription({
+      userId: user.id,
+      planId: 'pro',
+      status: 'active',
+      periodStart: new Date(clock.now).toISOString(),
+      periodEnd: new Date(clock.now + 30 * 24 * 60 * 60 * 1000).toISOString()
+    });
+    const { key } = store.createApiKey({ userId: user.id, name: 'Pro key' });
+
+    const _keyHash = createHash('sha256').update(key).digest('hex');
+    const req = fakeReq('GET', '/auth-api/data/price-history', { authorization: `Bearer ${key}` });
+    const res = fakeRes();
+    await handleRequest(req, res);
+    expect(res.status).toBe(503);
+    expect(res.json.code).toBe('data_unavailable');
   });
 
   it('lets a Pro user access status history', async () => {

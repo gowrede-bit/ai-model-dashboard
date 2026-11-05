@@ -112,15 +112,38 @@ function toCsv(rows) {
 
 /**
  * @param {import('./cloud/store.mjs').AuthStore} store
- * @param {{ log?: (...args: any[]) => void, snapshots?: import('./cloud/statusSnapshots.mjs').ReturnType<typeof import('./cloud/statusSnapshots.mjs').createSnapshotStore> }} options
+ * @param {{
+ *   log?: (...args: any[]) => void,
+ *   snapshots?: import('./cloud/statusSnapshots.mjs').ReturnType<typeof import('./cloud/statusSnapshots.mjs').createSnapshotStore>,
+ *   catalogue?: object,
+ *   priceIndex?: object | null
+ * }} options
  */
-export function createDataApiRoutes({ store, snapshots: snapshotsArg, catalogue: catalogueArg } = {}) {
+export function createDataApiRoutes({
+  store,
+  snapshots: snapshotsArg,
+  catalogue: catalogueArg,
+  priceIndex: priceIndexArg
+} = {}) {
   const priceIndexLimiter = createRateLimiter({ limit: 60, windowMs: 60 * 1000 });   // 60/min
   const statusLimiter = createRateLimiter({ limit: 60, windowMs: 60 * 1000 });       // 60/min
   const exportLimiter = createRateLimiter({ limit: 10, windowMs: 60 * 1000 });       // 10/min
 
   /** The catalogue, injected by a test or read from the built digest. */
   const catalogue = () => (catalogueArg ? Promise.resolve(catalogueArg) : loadCatalogueDigest());
+
+  /**
+   * The price index, injected by a test or read from the JSON the build script writes.
+   *
+   * Injection matters here more than the catalogue's does: `src/data/priceIndexData.json` is a
+   * file the repository tracks and the site publishes from, so a test that needed its own data
+   * used to WRITE ITS OWN over the top of it — a suite run quietly replacing the published index
+   * with a reduced one (`undefined` for the keys the caller did not build). Handing the object in
+   * instead keeps the test hermetic and the repository file untouched. `null` is injectable too,
+   * so the "not generated yet" path is reachable without unlinking the real file.
+   */
+  const priceIndex = () =>
+    priceIndexArg !== undefined ? Promise.resolve(priceIndexArg) : loadPriceIndex();
 
   /** One row per model, with the columns a spreadsheet can actually use. */
   const catalogueRows = (digest) =>
@@ -189,7 +212,7 @@ export function createDataApiRoutes({ store, snapshots: snapshotsArg, catalogue:
         return true;
       }
 
-      const priceIndexData = await loadPriceIndex();
+      const priceIndexData = await priceIndex();
       if (!priceIndexData) {
         sendJson(res, 503, { ok: false, code: 'data_unavailable', message: 'The price index has not been generated yet.' });
         return true;
@@ -347,7 +370,7 @@ export function createDataApiRoutes({ store, snapshots: snapshotsArg, catalogue:
           contentType = 'application/json; charset=utf-8';
         }
       } else if (type === 'price-history') {
-        const priceIndexData = await loadPriceIndex();
+        const priceIndexData = await priceIndex();
         if (!priceIndexData) {
           sendJson(res, 503, { ok: false, code: 'data_unavailable', message: 'The price index has not been generated yet.' });
           return true;
