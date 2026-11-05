@@ -96,8 +96,13 @@ for (const file of files) {
     }
   }
 
+  // A page that declares itself an unverified catalogue entry is noindexed on purpose: the
+  // site does not want an unchecked price to rank as though it were measured. Anything else
+  // carrying noindex on a public build is a bug.
+  const selfDeclaredUnverified = html.includes('Unverified catalogue entry');
   if (robots && /noindex/.test(robots) && !['/404.html', '/500.html'].includes(path)) {
-    fail.push(`${name}: carries noindex on a public build`);
+    if (!selfDeclaredUnverified) fail.push(`${name}: carries noindex on a public build`);
+    else note.unverified = (note.unverified ?? 0) + 1;
   } else if (needsCanonical) {
     indexable.add(canonical);
   }
@@ -123,7 +128,7 @@ for (const file of files) {
 
 // Served by the Node server, not by a file in dist: the dashboard, billing and the live status
 // page all answer from code. A link to one is not a broken link.
-const SERVER_ROUTES = ['/app', '/billing', '/status'];
+const SERVER_ROUTES = ['/app', '/billing', '/status', '/status/rss.xml', '/status/feed.xml'];
 
 const isServerRoute = (p) => SERVER_ROUTES.some((r) => p === r || p.startsWith(r + '/') || p.startsWith(r + '?'));
 
@@ -198,6 +203,8 @@ let llmsBroken = 0;
 for (const link of llmsLinks) {
   const p = link.startsWith(ORIGIN) ? link.slice(ORIGIN.length) || '/' : null;
   if (p === null) { fail.push(`llms.txt links off-origin: ${link}`); continue; }
+  if (isServerRoute(p)) continue;
+  if (isServerRoute(p)) continue;
   const candidates = p === '/' ? [join(DIST, 'index.html')] : [join(DIST, p), join(DIST, p, 'index.html'), join(DIST, p)];
   let ok = false;
   for (const c of candidates) if (await exists(c)) { ok = true; break; }
