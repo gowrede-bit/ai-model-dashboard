@@ -53,6 +53,11 @@ const LazyRadar = lazy(() =>
 const LazyFreeTiers = lazy(() =>
   import('./components/DirectoryContentPages').then((m) => ({ default: m.FreeTierIndexPage }))
 );
+const LazySubscriptions = lazy(() =>
+  import('./components/DirectoryContentPages').then((m) => ({
+    default: m.SubscriptionPricingPage
+  }))
+);
 const LazyApiPlan = lazy(() =>
   import('./components/DirectoryContentPages').then((m) => ({ default: m.ApiPlanPage }))
 );
@@ -115,6 +120,14 @@ export function FreeTiersRoute() {
   return (
     <Suspense fallback={null}>
       <LazyFreeTiers />
+    </Suspense>
+  );
+}
+
+export function SubscriptionsRoute() {
+  return (
+    <Suspense fallback={null}>
+      <LazySubscriptions />
     </Suspense>
   );
 }

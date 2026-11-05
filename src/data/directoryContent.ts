@@ -218,6 +218,58 @@ export function freeTierIndex(models: AIModel[] = MODELS_DATA): FreeTierEntry[] 
   });
 }
 
+/** One row of the consumer-subscription index. */
+export interface SubscriptionEntry {
+  provider: Provider;
+  /**
+   * What the provider publishes about consumer plans.
+   *
+   * Three states again, and `unknown` is load-bearing: 47 of the 49 providers have
+   * never had their consumer pricing page read, and a page that rendered those as
+   * "no subscription" would be asserting something nobody checked. The counts in the
+   * page header exist so a reader can see how much of the table is actually known.
+   */
+  status: 'published' | 'none' | 'unknown';
+  /** The tiers the provider names, in its own words. Never a price — see `Provider`. */
+  summary: string;
+  /** The page the tiers were read from. Not the API price table. */
+  url: string | null;
+  /** The date that page was read. */
+  sourcesReadAt: string | null;
+  /** Whether this provider has a profile page to link to. */
+  hasProviderPage: boolean;
+}
+
+/**
+ * Every provider, with what it publishes about consumer subscriptions.
+ *
+ * This exists because the site could answer "what does a token cost" and could not
+ * answer the question a reader actually arrives with: "I already pay for one of
+ * these — is there a plan, and where is it stated?" The gap was named directly in
+ * community feedback ("analytics sites only show API pricing, not subscription
+ * value"), and the honest way to close it is to record what each provider publishes,
+ * not to compute a "value" nobody can verify.
+ */
+export function subscriptionIndex(): SubscriptionEntry[] {
+  const entries: SubscriptionEntry[] = PROVIDERS.map((provider) => ({
+    provider,
+    status: provider.subscriptionStatus ?? 'unknown',
+    summary: provider.subscriptionSummary ?? '',
+    url: provider.subscriptionUrl ?? null,
+    sourcesReadAt: provider.sourcesReadAt ?? null,
+    hasProviderPage: PROVIDER_PAGE_IDS.has(provider.id)
+  }));
+
+  // Published first, then unknown, then none: a reader looking for "who has a plan"
+  // should not have to scroll past 40 rows that were never checked.
+  const rank = (status: SubscriptionEntry['status']) =>
+    status === 'published' ? 0 : status === 'unknown' ? 1 : 2;
+  return entries.sort((a, b) => {
+    if (rank(a.status) !== rank(b.status)) return rank(a.status) - rank(b.status);
+    return a.provider.name.localeCompare(b.provider.name);
+  });
+}
+
 /** One alternative provider for a given provider. */
 export interface ProviderAlternative {
   provider: Provider;
