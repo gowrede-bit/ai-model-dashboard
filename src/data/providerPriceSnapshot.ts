@@ -45,7 +45,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "note": "The HF router's published price for the named underlying provider — a pass-through of that provider's own rate, no markup (HF docs), cross-checked against DeepInfra and Novita directly.",
       "readAt": "2026-11-05",
       "ok": true,
-      "listings": 155
+      "listings": 156
     }
   },
   "prices": {
@@ -2254,15 +2254,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-11-05"
     },
-    "huggingface:moonshotai/Kimi-K3:baseten": {
-      "source": "huggingface",
-      "modelId": "moonshotai/Kimi-K3",
-      "provider": "baseten",
-      "input": 3,
-      "output": 15,
-      "cacheRead": null,
-      "at": "2026-11-05"
-    },
     "huggingface:moonshotai/Kimi-K3:deepinfra": {
       "source": "huggingface",
       "modelId": "moonshotai/Kimi-K3",
@@ -2623,6 +2614,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-11-05"
     },
+    "huggingface:Qwen/Qwen3.8-27B:cerebras": {
+      "source": "huggingface",
+      "modelId": "Qwen/Qwen3.8-27B",
+      "provider": "cerebras",
+      "input": 0.99,
+      "output": 1.49,
+      "cacheRead": null,
+      "at": "2026-11-05"
+    },
     "huggingface:Qwen/Qwen3.8-27B:deepinfra": {
       "source": "huggingface",
       "modelId": "Qwen/Qwen3.8-27B",
@@ -2647,6 +2647,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "provider": "nscale",
       "input": 0.2,
       "output": 2.5,
+      "cacheRead": null,
+      "at": "2026-11-05"
+    },
+    "huggingface:Qwen/Qwen3.8-27B:ovhcloud": {
+      "source": "huggingface",
+      "modelId": "Qwen/Qwen3.8-27B",
+      "provider": "ovhcloud",
+      "input": 0.47,
+      "output": 3.19,
       "cacheRead": null,
       "at": "2026-11-05"
     },

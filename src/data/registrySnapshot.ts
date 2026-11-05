@@ -188,9 +188,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MoonshotAI: Kimi Latest",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.1824,
-      "output": 9.7471,
-      "cacheRead": 0.18,
+      "input": 0.1634,
+      "output": 10.5572,
+      "cacheRead": 0.16,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": null,
@@ -2330,9 +2330,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Google: Gemma 4 26B A4B ",
       "context": 262144,
       "maxOutput": 32768,
-      "input": 0.027,
-      "output": 0.081,
-      "cacheRead": 0.013,
+      "input": 0.03,
+      "output": 0.089,
+      "cacheRead": 0.015,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "google/gemma-4-26B-A4B-it",
@@ -5642,9 +5642,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "OpenAI: gpt-oss-120b",
       "context": 131072,
       "maxOutput": 65536,
-      "input": 0.01,
-      "output": 0.037,
-      "cacheRead": 0.009,
+      "input": 0.015,
+      "output": 0.057,
+      "cacheRead": 0.014,
       "modality": "text->text",
       "knowledgeCutoff": "2024-06-30",
       "huggingFaceId": "openai/gpt-oss-120b",
@@ -5677,10 +5677,10 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "OpenAI: gpt-oss-20b",
       "context": 131072,
-      "maxOutput": 32768,
-      "input": 0.018,
-      "output": 0.09,
-      "cacheRead": 0.009,
+      "maxOutput": 117964,
+      "input": 0.03,
+      "output": 0.13,
+      "cacheRead": 0.03,
       "modality": "text->text",
       "knowledgeCutoff": "2024-06-30",
       "huggingFaceId": "openai/gpt-oss-20b",
@@ -5832,7 +5832,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "released": "2023-11-08",
       "expires": null,
       "reasoning": false,
-      "description": "The Auto Router automatically selects the best model for your prompt, powered by the wisdom of the market. It routes you based on what the OpenRouter community collectively spends on..."
+      "description": "Auto is OpenRouter’s general-purpose router, now powered by [Jev Router](https://openrouter.ai/typesafe/jev-router). It replaces market-spend rankings with request-aware selection of both the model and reasoning effort, weighing task difficulty, measured benchmark results,..."
     },
     "openrouter/auto-beta": {
       "at": "2026-11-05",
@@ -16624,6 +16624,110 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "maxOutput",
       "from": 16384,
       "to": 128000,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-05",
+      "id": "~moonshotai/kimi-latest",
+      "field": "input",
+      "from": 0.1824,
+      "to": 0.1634,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-05",
+      "id": "~moonshotai/kimi-latest",
+      "field": "output",
+      "from": 9.7471,
+      "to": 10.5572,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-05",
+      "id": "~moonshotai/kimi-latest",
+      "field": "cacheRead",
+      "from": 0.18,
+      "to": 0.16,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-05",
+      "id": "google/gemma-4-26b-a4b-it",
+      "field": "input",
+      "from": 0.027,
+      "to": 0.03,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-05",
+      "id": "google/gemma-4-26b-a4b-it",
+      "field": "output",
+      "from": 0.081,
+      "to": 0.089,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-05",
+      "id": "google/gemma-4-26b-a4b-it",
+      "field": "cacheRead",
+      "from": 0.013,
+      "to": 0.015,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-05",
+      "id": "openai/gpt-oss-120b",
+      "field": "input",
+      "from": 0.01,
+      "to": 0.015,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-05",
+      "id": "openai/gpt-oss-120b",
+      "field": "output",
+      "from": 0.037,
+      "to": 0.057,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-05",
+      "id": "openai/gpt-oss-120b",
+      "field": "cacheRead",
+      "from": 0.009,
+      "to": 0.014,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-05",
+      "id": "openai/gpt-oss-20b",
+      "field": "input",
+      "from": 0.018,
+      "to": 0.03,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-05",
+      "id": "openai/gpt-oss-20b",
+      "field": "output",
+      "from": 0.09,
+      "to": 0.13,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-05",
+      "id": "openai/gpt-oss-20b",
+      "field": "cacheRead",
+      "from": 0.009,
+      "to": 0.03,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-05",
+      "id": "openai/gpt-oss-20b",
+      "field": "maxOutput",
+      "from": 32768,
+      "to": 117964,
       "source": "openrouter"
     }
   ]
