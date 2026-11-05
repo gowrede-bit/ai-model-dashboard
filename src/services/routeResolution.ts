@@ -15,11 +15,18 @@ import { readPathView } from './pageSlugs';
  * different question and each has to be linkable on its own — "what is being deprecated" and
  * "what is free" are the two things a reader is most likely to send someone else a link to.
  */
-export type DirectoryPageSlug = 'deprecations' | 'free-tiers' | 'api' | 'audit' | 'price-index';
+export type DirectoryPageSlug =
+  | 'deprecations'
+  | 'free-tiers'
+  | 'subscriptions'
+  | 'api'
+  | 'audit'
+  | 'price-index';
 
 const DIRECTORY_PAGES: readonly DirectoryPageSlug[] = [
   'deprecations',
   'free-tiers',
+  'subscriptions',
   'api',
   'audit',
   'price-index'

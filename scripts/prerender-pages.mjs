@@ -83,7 +83,7 @@ const {
   documentationScore
 } = await import(src('services/metricSelectors.ts'));
 const { benchmarkReadingsOf, formatBenchmarkScore } = await import(src('services/benchmarkSelectors.ts'));
-const { deprecationRadar, freeTierIndex, providerAlternatives } = await import(
+const { deprecationRadar, freeTierIndex, providerAlternatives, subscriptionIndex } = await import(
   src('data/directoryContent.ts')
 );
 const { catalogueFreshness, freshnessSummary } = await import(
@@ -1837,6 +1837,83 @@ function freeTierIndexDocument() {
   });
 }
 
+/**
+ * The consumer-subscription index, as a static document.
+ *
+ * Same rows, same order, same rule as the app page: what each provider publishes,
+ * the page it was read from, and the date. No price is written, because these pages
+ * localise by region and a number captured on one machine would be wrong on another.
+ */
+function subscriptionIndexBody() {
+  const entries = subscriptionIndex();
+  const published = entries.filter((entry) => entry.status === 'published');
+  const unknown = entries.filter((entry) => entry.status === 'unknown');
+
+  const rows = published.map(
+    (entry) => `<tr>
+      <td>${providerName(entry)}</td>
+      <td>${esc(entry.summary)}</td>
+      <td>${
+        entry.url
+          ? `<a href="${esc(entry.url)}" rel="noreferrer">plan page</a>`
+          : '<span class="pr-absent">Not recorded</span>'
+      }${entry.sourcesReadAt ? `<div class="pr-note">read ${esc(entry.sourcesReadAt)}</div>` : ''}</td>
+    </tr>`
+  );
+
+  return `<div class="pr-page">
+  <p class="pr-brand"><a href="/">ModelPulse · ai</a></p>
+  <h1>Which AI providers sell a consumer plan, and where they say so.</h1>
+  <p class="pr-lede">API price tables answer a question most readers are not asking. This page
+  records what each provider publishes about its consumer plans — the tier names, the page that
+  states them, and the date that page was read. It does not compute a “value” per dollar,
+  because that number would be an assumption wearing a measurement’s clothes.</p>
+  <p class="pr-updated">${published.length} of ${entries.length} providers publish a consumer plan
+  · ${unknown.length} not yet checked · tiers read from each provider’s own plan page</p>
+  <a class="pr-cta" href="/app">Open the live dashboard</a>
+  <a class="pr-cta" href="/free-tiers">Free-tier index</a>
+  <h2>Providers that publish a consumer plan</h2>
+  <p>The tiers are described in the provider’s own terms. No price is reproduced here: these
+  pages localise by the reader’s region, so a figure recorded on one machine would be wrong on
+  another and nothing could detect it.</p>
+  ${dataTable(['Provider', 'Published tiers', 'Read from'], rows)}
+  ${
+    unknown.length
+      ? `<h2>Not checked yet</h2>
+  <p>Nobody has read a consumer plan page for these providers, so this site does not know either
+  way. That is different from “publishes no plan”.</p>
+  <ul class="pr-chips">${unknown.map((entry) => `<li>${providerName(entry)}</li>`).join('')}</ul>`
+      : ''
+  }
+  <p class="pr-note">Measured or explicitly unknown — never estimated.</p>
+</div>`;
+}
+
+function subscriptionIndexDocument() {
+  const title = 'Consumer AI subscriptions — what each provider publishes | ModelPulse AI';
+  const description =
+    'Which AI providers sell a consumer plan, the tiers they name, and the page that states them — read from each provider, with the date it was checked. No derived “value” figures.';
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    about: {
+      '@type': 'Thing',
+      name: 'Consumer AI subscriptions',
+      description:
+        'Published consumer subscription tiers for AI providers, with the source page and the date it was read.'
+    }
+  };
+  return buildDocument({
+    title,
+    description,
+    path: '/subscriptions',
+    body: subscriptionIndexBody(),
+    jsonLd
+  });
+}
+
 function errorDocument() {
   const title = 'Something broke on our side — ModelPulse AI';
   const description =
@@ -2013,6 +2090,7 @@ for (const topic of BEST_TOPICS) {
 for (const [path, document] of [
   ['/deprecations', deprecationRadarDocument],
   ['/free-tiers', freeTierIndexDocument],
+  ['/subscriptions', subscriptionIndexDocument],
   ['/api', apiPlanDocument],
   ['/audit', auditReportDocument],
   ['/price-index', priceIndexDocument]

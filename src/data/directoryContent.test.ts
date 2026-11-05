@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   deprecationRadar,
   freeTierIndex,
-  providerAlternatives
+  providerAlternatives,
+  subscriptionIndex
 } from './directoryContent';
 import { MODELS_DATA } from './modelsData';
 import { PROVIDERS } from './providersData';
@@ -202,6 +203,57 @@ describe('providerAlternatives', () => {
         // catalogue has no benchmark to support.
         expect(alternative.reason).not.toMatch(/\b(better|best|quality|outperform|faster than)\b/i);
       }
+    }
+  });
+});
+
+/**
+ * The consumer-subscription index.
+ *
+ * These tests guard the one thing this page must never do: turn "we have not checked"
+ * into "there is no plan", and turn "here is the page that states the tiers" into a
+ * price. Both are easy to ship by accident and impossible to notice afterwards, because
+ * the page would look complete either way.
+ */
+describe('subscriptionIndex', () => {
+  it('covers every provider, and never invents a "none"', () => {
+    const entries = subscriptionIndex();
+    expect(entries).toHaveLength(PROVIDERS.length);
+    for (const entry of entries) {
+      // A provider with no recorded status is unknown. Rendering it as 'none' would
+      // claim nobody sells a plan, which is a fact this site does not have.
+      expect(['published', 'none', 'unknown']).toContain(entry.status);
+      if (entry.status === 'unknown') {
+        expect(entry.summary).toBe('');
+      }
+    }
+  });
+
+  it('puts the published rows first so a reader does not scroll past the unknown ones', () => {
+    const statuses = subscriptionIndex().map((entry) => entry.status);
+    const firstUnknown = statuses.indexOf('unknown');
+    const lastPublished = statuses.lastIndexOf('published');
+    if (firstUnknown !== -1 && lastPublished !== -1) {
+      expect(lastPublished).toBeLessThan(firstUnknown);
+    }
+  });
+
+  it('never carries a price, in any currency', () => {
+    // The plan pages localise by region — reading two of them on 2026-11-05 returned
+    // PEN for one and EUR for the other for the same nominal plan. A figure stored
+    // here would therefore be wrong for most readers and undetectably so.
+    const money = /[$€£¥₹]|\bPEN\b|\bUSD\b|\bEUR\b|\bper month\b|\/ ?month/i;
+    for (const entry of subscriptionIndex()) {
+      expect(entry.summary).not.toMatch(money);
+    }
+  });
+
+  it('cites a page and a date for every published claim', () => {
+    for (const entry of subscriptionIndex()) {
+      if (entry.status !== 'published') continue;
+      expect(entry.url).toMatch(/^https:\/\//);
+      expect(entry.summary.length).toBeGreaterThan(40);
+      expect(entry.sourcesReadAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
 });

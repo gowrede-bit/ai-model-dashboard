@@ -582,6 +582,31 @@ export interface Provider {
    * friendlier-sounding answer, and the one a default would silently pick.
    */
   creditCardRequired?: boolean;
+  /**
+   * What the provider's own pages say about CONSUMER subscriptions.
+   *
+   * The same three states as `freeTierStatus`, for the same reason: `unknown` means
+   * nobody read the page, which is not a claim that no subscription exists.
+   *
+   * There is deliberately no price field. Reading two of these pages on 2026-11-05
+   * returned ChatGPT Plus at "PEN 79.90 / month" and Claude Pro at "EUR 15 / month"
+   * for the same nominal plan — both pages localise by the reader's region. A number
+   * stored here would therefore be wrong for most readers of this site, and wrong in
+   * a way nothing could detect, because the provider would still be publishing *a*
+   * price. What is stable across regions is the existence of the tiers and the page
+   * that states them, so those are what this record holds.
+   */
+  subscriptionStatus?: 'published' | 'none' | 'unknown';
+  /** The tiers the provider names, in its own words. Never a price. */
+  subscriptionSummary?: string;
+  /**
+   * The page the tiers were read from.
+   *
+   * Separate from `officialPricingUrl` because they are usually different documents:
+   * the API price table and the consumer plan page are not the same page, and citing
+   * the API table for a consumer claim would be a citation that does not support it.
+   */
+  subscriptionUrl?: string;
   color: string;
   badgeBg: string;
 }

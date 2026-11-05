@@ -107,6 +107,12 @@ export const PROVIDERS: Provider[] = [
     // Publishes per-tier RPM/TPM; the exact per-model figures sit behind sign-in.
     rateLimitsUrl: 'https://platform.openai.com/docs/guides/rate-limits',
     sourcesReadAt: '2026-10-10',
+    // Read 2026-11-05. Tiers only — the page showed PEN figures to a Peru-region
+    // request and different ones elsewhere, so no price is stored (see the type).
+    subscriptionStatus: 'published',
+    subscriptionUrl: 'https://chatgpt.com/pricing',
+    subscriptionSummary:
+      'Publishes consumer tiers Free, Go, Plus and Pro, each with a monthly price. Pro is sold in three credit-sized variants rather than one price. Go carries an ads disclosure. Annual billing is offered only on Business and Enterprise, not on the consumer tiers.',
     description: 'OpenAI’s API for the GPT family, including multimodal and tool-calling models. The catalogue records GPT-6 Luna, and the deprecated GPT-4o and GPT-4o mini with their 2027-01-14 removal date.',
     overallStatus: 'operational',
     freeTierSummary: 'No published signup-credit amount for the API — the $5 in OpenAI’s documentation is the minimum first credit purchase, default $10. The API is prepaid-credit based, and payment details are required before API use. The quickstart offers one free test API request. The free tier on chatgpt.com is a consumer product, not an API free tier.',
@@ -129,6 +135,11 @@ export const PROVIDERS: Provider[] = [
     officialPricingUrl: 'https://docs.claude.com/en/docs/about-claude/pricing',
     rateLimitsUrl: 'https://docs.claude.com/en/api/rate-limits',
     sourcesReadAt: '2026-10-17',
+    // Read 2026-11-05. Tiers only: the page showed EUR figures to this request.
+    subscriptionStatus: 'published',
+    subscriptionUrl: 'https://claude.com/pricing',
+    subscriptionSummary:
+      'Publishes consumer tiers Free, Pro, Max and Ultra. Pro is the only tier with an annual option (billed up front). Max and Ultra differ by usage multiple and by the monthly API credit each includes; the tiers are described by usage and credits rather than by a single headline price.',
     description: 'Creators of the Claude line: Fable 5.1 for hard reasoning, Opus 5.5 for agentic coding, Sonnet 5.5 for the speed/intelligence balance, Haiku 5.5 for high volume. The current headline models carry 1M context windows; Haiku 4.5 remains the 200K exception.',
     overallStatus: 'operational',
     freeTierSummary: 'Anthropic states that "new users receive a small amount of free credits to test the API" and publishes no dollar amount. API and playground usage is billed through prepaid usage credits bought with a major credit card. Paid Claude subscriptions carry API credits — Max $100–$200 a month, Team up to $500 a month pooled — but the Free, Pro and Enterprise plans are not eligible.',

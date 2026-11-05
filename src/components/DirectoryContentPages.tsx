@@ -8,7 +8,8 @@ import { MODELS_DATA } from '../data/modelsData';
 import {
   deprecationRadar,
   freeTierIndex,
-  providerAlternatives
+  providerAlternatives,
+  subscriptionIndex
 } from '../data/directoryContent';
 import { catalogueFreshness, freshnessSummary } from '../services/catalogueFreshness';
 import {
@@ -367,6 +368,157 @@ export function FreeTierIndexPage() {
 }
 
 /**
+ * The consumer-subscription index.
+ *
+ * The site could answer "what does a token cost" and had nothing for the question a
+ * reader actually arrives with: "I already pay for one of these — is there a plan, and
+ * where is it stated?" The gap was named in community feedback ("analytics sites only
+ * show API pricing, not subscription value").
+ *
+ * It answers with what each provider publishes, not with a computed "value". A value
+ * figure would have to assume a model tier, a token mix and a monthly volume, none of
+ * which the provider states — and it would be wrong for every reader in a different
+ * region, because these pages localise their prices. Two pages read on 2026-11-05
+ * returned PEN for one and EUR for the other, for the same nominal plan.
+ */
+export function SubscriptionPricingPage() {
+  useStaticBootRemoval();
+  useDocumentTitle(
+    'Consumer AI subscriptions — what each provider publishes | ModelPulse AI'
+  );
+
+  const entries = subscriptionIndex();
+  const published = entries.filter((entry) => entry.status === 'published');
+  const unknown = entries.filter((entry) => entry.status === 'unknown');
+  const none = entries.filter((entry) => entry.status === 'none');
+
+  return (
+    <div className="mp-legal mp-directory">
+      <PageHeader />
+      <main className="mp-legal__inner mp-directory__inner">
+        <article className="mp-legal__paper">
+          <p className="mp-legal__eyebrow">Subscription index</p>
+          <h1 className="mp-legal__title">
+            Which AI providers sell a consumer plan, and where they say so.
+          </h1>
+          <p className="mp-legal__lead">
+            API price tables answer a question most readers are not asking. This page records
+            what each provider publishes about its consumer plans — the tier names, the page
+            that states them, and the date that page was read. It does not compute a “value”
+            per dollar, because that number would be an assumption wearing a measurement’s
+            clothes.
+          </p>
+          <p className="mp-legal__updated">
+            {published.length} of {entries.length} providers publish a consumer plan ·{' '}
+            {none.length} publish none · {unknown.length} not yet checked · tiers read from
+            each provider’s own plan page
+          </p>
+
+          <div className="mp-directory__actions">
+            <a href={APP_PATH} className="mp-btn mp-btn--primary mp-btn--sm">
+              Open the live dashboard
+              <ArrowRight size={13} aria-hidden="true" />
+            </a>
+            <a href="/free-tiers" className="mp-btn mp-btn--sm">
+              Free-tier index
+            </a>
+          </div>
+
+          <section className="mp-legal__section">
+            <h2>Providers that publish a consumer plan</h2>
+            <p className="mp-directory__section-note">
+              The tiers are described in the provider’s own terms. No price is reproduced
+              here: these pages localise by the reader’s region, so a figure recorded on one
+              machine would be wrong on another and nothing could detect it.
+            </p>
+            <SubscriptionTable entries={published} />
+          </section>
+
+          {unknown.length > 0 && (
+            <section className="mp-legal__section">
+              <h2>Not checked yet</h2>
+              <p className="mp-directory__section-note">
+                Nobody has read a consumer plan page for these providers, so this site does not
+                know either way. That is different from “publishes no plan” — and it is why
+                they are not counted in that figure.
+              </p>
+              <ul className="mp-directory__chips">
+                {unknown.map((entry) => (
+                  <li key={entry.provider.id}>
+                    <ProviderName entry={entry} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section className="mp-legal__section">
+            <h2>What this index does not claim</h2>
+            <p>
+              It does not say a plan is worth its price, and it does not convert a monthly fee
+              into tokens. Both would need assumptions the provider never states, and the first
+              one would be advice rather than a fact. If a provider later publishes
+              machine-readable plan prices, those can be shown as observed figures with their
+              source; until then the link and the date are the whole claim.
+            </p>
+            <p className="mp-directory__note">
+              <ShieldCheck size={13} aria-hidden="true" /> Measured or explicitly unknown —
+              never estimated.
+            </p>
+          </section>
+        </article>
+      </main>
+    </div>
+  );
+}
+
+function SubscriptionTable({ entries }: { entries: ReturnType<typeof subscriptionIndex> }) {
+  return (
+    <div className="mp-directory__table-wrap">
+      <table className="mp-directory__table">
+        <thead>
+          <tr>
+            <th scope="col">Provider</th>
+            <th scope="col">Published tiers</th>
+            <th scope="col">Read from</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((entry) => (
+            <tr key={entry.provider.id}>
+              <td>
+                <ProviderName entry={entry} className="mp-directory__model" />
+              </td>
+              <td>{entry.summary}</td>
+              <td>
+                {entry.url ? (
+                  <a
+                    className="mp-directory__sub"
+                    href={entry.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    plan page
+                    <ExternalLinkIcon
+                      size={10}
+                      aria-hidden="true"
+                      className="mp-directory__external"
+                    />
+                  </a>
+                ) : null}
+                {entry.sourcesReadAt ? (
+                  <span className="mp-directory__sub">read {entry.sourcesReadAt}</span>
+                ) : null}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
  * A provider's name, linked only when a profile page exists for it.
  *
  * A provider page is built for providers with at least one catalogue row — 17 of the 49. The
@@ -378,7 +530,10 @@ function ProviderName({
   entry,
   className
 }: {
-  entry: ReturnType<typeof freeTierIndex>[number];
+  // Only the two fields it actually reads. It used to take a free-tier row, which made
+  // every other index that wanted to render a provider name carry fields it did not
+  // have — the subscription index hit exactly that.
+  entry: { provider: { id: string; name: string }; hasProviderPage: boolean };
   className?: string;
 }) {
   if (!entry.hasProviderPage) {
