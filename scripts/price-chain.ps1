@@ -22,8 +22,16 @@ $env:PATH = "C:\Program Files\nodejs;C:\Program Files\Git\cmd;" + $env:PATH
 
 # The task runs as SYSTEM, which has no user profile: the deploy key lives at a machine-wide
 # path and the commit identity is passed per-command rather than read from a .gitconfig.
-$SiteOrigin = 'https://sapthagiri.tail8fb3df.ts.net'
+
+# Build the SAME KIND of build `deploy.bat` builds: canonicalized to the deploy domain and
+# noindex until launch day. The origin is deliberately NOT the address this box is reached at
+# today (Tailscale's `tailscale serve` name — see DEPLOY-WINDOWS.md): a build canonicalized to a
+# tailnet host tells every crawler the real site is somewhere else, which is the one mistake this
+# project's deploy gate exists to refuse. The private route in stays Tailscale either way; only
+# the canonical host is the launch domain.
+$SiteOrigin = 'https://aimodeldashboard.com'
 $env:SITE_ORIGIN = $SiteOrigin
+$env:SITE_NOINDEX = 'true'   # private build until launch day flips this to false
 
 $DeployKey = 'C:\ProgramData\modelpulse\id_ed25519'
 if (Test-Path $DeployKey) {
