@@ -391,6 +391,7 @@ export function SubscriptionPricingPage() {
   const published = entries.filter((entry) => entry.status === 'published');
   const unknown = entries.filter((entry) => entry.status === 'unknown');
   const none = entries.filter((entry) => entry.status === 'none');
+  const stale = published.filter((entry) => entry.stale);
 
   return (
     <div className="mp-legal mp-directory">
@@ -410,7 +411,8 @@ export function SubscriptionPricingPage() {
           </p>
           <p className="mp-legal__updated">
             {published.length} of {entries.length} providers publish a consumer plan ·{' '}
-            {none.length} publish none · {unknown.length} not yet checked · tiers read from
+            {none.length} publish none · {unknown.length} not yet checked
+            {stale.length > 0 ? ` · ${stale.length} due a re-check` : ''} · tiers read from
             each provider’s own plan page
           </p>
 
@@ -491,6 +493,11 @@ function SubscriptionTable({ entries }: { entries: ReturnType<typeof subscriptio
               </td>
               <td>{entry.summary}</td>
               <td>
+                {entry.stale ? (
+                  <span className="mp-directory__sub mp-directory__stale">
+                    re-check due — read {entry.ageDays} days ago
+                  </span>
+                ) : null}
                 {entry.url ? (
                   <a
                     className="mp-directory__sub"
