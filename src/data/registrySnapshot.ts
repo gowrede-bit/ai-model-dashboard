@@ -188,9 +188,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MoonshotAI: Kimi Latest",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.1539,
-      "output": 9.3388,
-      "cacheRead": 0.15,
+      "input": 0.1824,
+      "output": 10.5539,
+      "cacheRead": 0.18,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": null,
@@ -5624,9 +5624,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "OpenAI: gpt-oss-120b",
       "context": 131072,
       "maxOutput": 65536,
-      "input": 0.028,
-      "output": 0.104,
-      "cacheRead": 0.025,
+      "input": 0.026,
+      "output": 0.095,
+      "cacheRead": 0.023,
       "modality": "text->text",
       "knowledgeCutoff": "2024-06-30",
       "huggingFaceId": "openai/gpt-oss-120b",
@@ -17104,6 +17104,54 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "expires",
       "from": null,
       "to": "2026-11-15",
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-06",
+      "id": "~moonshotai/kimi-latest",
+      "field": "input",
+      "from": 0.1539,
+      "to": 0.1824,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-06",
+      "id": "~moonshotai/kimi-latest",
+      "field": "output",
+      "from": 9.3388,
+      "to": 10.5539,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-06",
+      "id": "~moonshotai/kimi-latest",
+      "field": "cacheRead",
+      "from": 0.15,
+      "to": 0.18,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-06",
+      "id": "openai/gpt-oss-120b",
+      "field": "input",
+      "from": 0.028,
+      "to": 0.026,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-06",
+      "id": "openai/gpt-oss-120b",
+      "field": "output",
+      "from": 0.104,
+      "to": 0.095,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-06",
+      "id": "openai/gpt-oss-120b",
+      "field": "cacheRead",
+      "from": 0.025,
+      "to": 0.023,
       "source": "openrouter"
     }
   ]

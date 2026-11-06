@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-05",
+  "generatedAt": "2026-11-06",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
   "tracked": 454,
-  "priced": 431,
+  "priced": 430,
   "free": 16,
-  "unpriced": 7,
+  "unpriced": 8,
   "medianInput": 0.5,
-  "medianOutput": 2,
-  "changes": 309,
-  "up": 156,
-  "down": 153,
-  "modelsChanged": 78,
+  "medianOutput": 2.04,
+  "changes": 323,
+  "up": 163,
+  "down": 160,
+  "modelsChanged": 79,
   "days": [
     {
       "day": "2026-10-09",
@@ -93,6 +93,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-11-05",
       "up": 7,
       "down": 9
+    },
+    {
+      "day": "2026-11-06",
+      "up": 7,
+      "down": 7
     }
   ],
   "rises": [
@@ -297,7 +302,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 1557.1428571428573,
     "delta": 0.0327
   },
-  "spanDays": 27,
+  "spanDays": 28,
   "unlisted": [
     [
       "qwen",
@@ -812,13 +817,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "google",
-      "gemini-omni-1.1-flash",
-      1.5,
-      9,
-      "litellm"
-    ],
-    [
-      "google",
       "gemini-omni-flash-preview",
       1.5,
       9,
@@ -900,6 +898,20 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       0.8,
       4,
       "litellm"
+    ],
+    [
+      "minimax",
+      "MiniMax-M2",
+      0.3,
+      1.2,
+      "modelsdev"
+    ],
+    [
+      "minimax",
+      "MiniMax-M2.1",
+      0.3,
+      1.2,
+      "modelsdev"
     ],
     [
       "minimax",
@@ -1771,6 +1783,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "nebius",
+      "moonshotai/Kimi-K3.1-Pro",
+      2,
+      10,
+      "litellm"
+    ],
+    [
+      "nebius",
       "moonshotai/Kimi-K3",
       3,
       15,
@@ -2198,6 +2217,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
+      "gpt-6-cyber",
+      20,
+      100,
+      "litellm"
+    ],
+    [
+      "openai",
       "o3-pro-2025-06-10",
       20,
       80,
@@ -2530,6 +2556,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "mistralai/Mistral-7B-Instruct-v0.3",
       0.2,
       0.2,
+      "litellm"
+    ],
+    [
+      "together",
+      "ricursive-ai/Ripple-65B-Preview",
+      0.2,
+      0.6,
       "litellm"
     ],
     [

@@ -2704,15 +2704,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-11-06"
     },
-    "huggingface:stepfun-ai/Step-3.7-Flash:deepinfra": {
-      "source": "huggingface",
-      "modelId": "stepfun-ai/Step-3.7-Flash",
-      "provider": "deepinfra",
-      "input": 0.2,
-      "output": 1.15,
-      "cacheRead": null,
-      "at": "2026-11-06"
-    },
     "huggingface:swiss-ai/Apertus-70B-Instruct-2509:publicai": {
       "source": "huggingface",
       "modelId": "swiss-ai/Apertus-70B-Instruct-2509",
@@ -2880,6 +2871,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "modelId": "zai-org/GLM-4.7-Flash",
       "provider": "deepinfra",
       "input": 0.060000000000000005,
+      "output": 0.4,
+      "cacheRead": null,
+      "at": "2026-11-06"
+    },
+    "huggingface:zai-org/GLM-4.7-Flash:novita": {
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-4.7-Flash",
+      "provider": "novita",
+      "input": 0.07,
       "output": 0.4,
       "cacheRead": null,
       "at": "2026-11-06"
