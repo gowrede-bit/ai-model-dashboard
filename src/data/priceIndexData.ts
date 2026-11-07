@@ -16,17 +16,17 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-06",
+  "generatedAt": "2026-11-07",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 454,
-  "priced": 430,
+  "tracked": 460,
+  "priced": 436,
   "free": 16,
   "unpriced": 8,
   "medianInput": 0.5,
-  "medianOutput": 2.04,
-  "changes": 323,
-  "up": 163,
-  "down": 160,
+  "medianOutput": 2,
+  "changes": 337,
+  "up": 168,
+  "down": 169,
   "modelsChanged": 79,
   "days": [
     {
@@ -98,6 +98,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-11-06",
       "up": 7,
       "down": 7
+    },
+    {
+      "day": "2026-11-07",
+      "up": 5,
+      "down": 9
     }
   ],
   "rises": [
@@ -266,6 +271,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "delta": -0.027300000000000005
     },
     {
+      "id": "z-ai/glm-5.3-flash",
+      "name": "Z.ai: GLM 5.3 Flash",
+      "day": "2026-11-07",
+      "from": 0.15,
+      "to": 0.0284,
+      "percent": -81.06666666666666,
+      "delta": -0.12159999999999999
+    },
+    {
       "id": "deepseek/deepseek-v4-flash",
       "name": "DeepSeek V4 Flash 0423",
       "day": "2026-10-13",
@@ -273,15 +287,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.0057,
       "percent": -81,
       "delta": -0.0243
-    },
-    {
-      "id": "openai/gpt-oss-120b",
-      "name": "OpenAI: gpt-oss-120b",
-      "day": "2026-11-04",
-      "from": 0.15,
-      "to": 0.029,
-      "percent": -80.66666666666666,
-      "delta": -0.121
     }
   ],
   "largestAbsolute": {
@@ -302,7 +307,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 1557.1428571428573,
     "delta": 0.0327
   },
-  "spanDays": 28,
+  "spanDays": 29,
   "unlisted": [
     [
       "qwen",
@@ -2318,6 +2323,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "glm-5.3-flashx",
       0.37,
       1.25,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "hy4",
+      0.834,
+      2.501,
       "litellm"
     ],
     [
