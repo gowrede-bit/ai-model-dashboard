@@ -218,6 +218,62 @@ export function freeTierIndex(models: AIModel[] = MODELS_DATA): FreeTierEntry[] 
   });
 }
 
+/** One row of the rate-limit index. */
+export interface RateLimitEntry {
+  provider: Provider;
+  /** Models whose provider publishes at least one of RPM / RPD / TPM. */
+  published: AIModel[];
+  /** Models the catalogue carries for this provider with no published figure. */
+  unpublished: AIModel[];
+  /** The provider's own rate-limit documentation, when it has one on record. */
+  docUrl: string | null;
+  hasProviderPage: boolean;
+}
+
+/**
+ * Every provider, with the rate limits it actually publishes.
+ *
+ * Rate limits are the most-asked question after price — "how many requests do I get"
+ * decides whether a model is usable for an agent, and the answer is spread across 49
+ * different documentation sites. This index is the same trick as the price table: one
+ * page, every provider, each figure carrying the page it was read from.
+ *
+ * "Not published" is a claim here, not an absence. A provider that publishes no figure
+ * is listed with a count of zero rather than dropped, because the reader's question is
+ * "what does THIS provider give me", and silence is an answer to it.
+ */
+export function rateLimitIndex(models: AIModel[] = MODELS_DATA): RateLimitEntry[] {
+  const entries: RateLimitEntry[] = PROVIDERS.map((provider) => {
+    const mine = models.filter((model) => model.providerId === provider.id);
+    const published: AIModel[] = [];
+    const unpublished: AIModel[] = [];
+    for (const model of mine) {
+      const r = model.rateLimits || {};
+      const has = [r.rpm, r.rpd, r.tpm, r.concurrent].some((v) => typeof v === 'number');
+      (has ? published : unpublished).push(model);
+    }
+    return {
+      provider,
+      published,
+      unpublished,
+      docUrl: provider.rateLimitsUrl ?? null,
+      hasProviderPage: PROVIDER_PAGE_IDS.has(provider.id)
+    };
+  });
+
+  // Providers that publish figures first, then by how much they publish, then by name.
+  // A reader scanning for "who will actually let me run this" should not open with a
+  // page of zeros.
+  return entries
+    .filter((entry) => entry.published.length + entry.unpublished.length > 0)
+    .sort((a, b) => {
+      if (a.published.length !== b.published.length) {
+        return b.published.length - a.published.length;
+      }
+      return a.provider.name.localeCompare(b.provider.name);
+    });
+}
+
 /** One row of the consumer-subscription index. */
 export interface SubscriptionEntry {
   provider: Provider;

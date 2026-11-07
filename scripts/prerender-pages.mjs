@@ -83,7 +83,7 @@ const {
   documentationScore
 } = await import(src('services/metricSelectors.ts'));
 const { benchmarkReadingsOf, formatBenchmarkScore } = await import(src('services/benchmarkSelectors.ts'));
-const { deprecationRadar, freeTierIndex, providerAlternatives, subscriptionIndex } = await import(
+const { deprecationRadar, freeTierIndex, providerAlternatives, subscriptionIndex, rateLimitIndex } = await import(
   src('data/directoryContent.ts')
 );
 const { catalogueFreshness, freshnessSummary } = await import(
@@ -623,6 +623,8 @@ function providerBody(page) {
     <p><a href="/app">All models</a> · ${BEST_TOPICS.slice(0, 3)
       .map((topic) => `<a href="${esc(bestPagePath(topic.slug))}">${esc(topic.navLabel)}</a>`)
       .join(' · ')} · <a href="/free-tiers">Free-tier index</a> ·
+      <a href="/rate-limits">Rate limits</a> ·
+      <a href="/subscriptions">Subscriptions</a> ·
       <a href="/deprecations">Deprecation radar</a></p>
   </div>
 </div>`;
@@ -796,7 +798,8 @@ function deprecationRadarBody() {
   <div class="pr-foot">
     <p>Measured or explicitly unknown — never estimated. Static page generated from the curated
     catalogue on ${BUILD_DATE}.</p>
-    <p><a href="/free-tiers">Free-tier index</a> · <a href="/app">All models</a> ·
+    <p><a href="/free-tiers">Free-tier index</a> · <a href="/rate-limits">Rate limits</a> ·
+    <a href="/subscriptions">Subscriptions</a> · <a href="/app">All models</a> ·
     <a href="/methodology">Methodology</a></p>
   </div>
 </div>`;
@@ -1889,6 +1892,78 @@ function subscriptionIndexBody() {
 </div>`;
 }
 
+/**
+ * The rate-limit index, as a static document. Same rows and same rule as the app page:
+ * the figure the provider publishes, the note that says which tier it belongs to, and
+ * "Not published" where the provider says nothing.
+ */
+function rateLimitIndexBody() {
+  const entries = rateLimitIndex();
+  const publishing = entries.filter((entry) => entry.published.length > 0);
+  const silent = entries.filter((entry) => entry.published.length === 0);
+  const modelCount = publishing.reduce((n, e) => n + e.published.length, 0);
+
+  const rows = publishing.flatMap((entry) =>
+    entry.published.map(
+      (model) => `<tr>
+      <td>${providerName(entry)}</td>
+      <td><a href="${modelPagePath(model.id)}">${esc(model.name)}</a></td>
+      <td>${esc(rateLimitLabel(model))}</td>
+      <td>${model.rateLimits && model.rateLimits.notes
+        ? esc(String(model.rateLimits.notes).slice(0, 160))
+        : '<span class="pr-absent">Not stated</span>'}</td>
+    </tr>`
+    )
+  );
+
+  return `<div class="pr-page">
+  <p class="pr-brand"><a href="/">ModelPulse · ai</a></p>
+  <h1>What each provider actually allows, per minute and per day.</h1>
+  <p class="pr-lede">Price tells you what a model costs; the rate limit tells you whether
+  you can use it. Every figure below was read from the provider’s own documentation, and
+  where a provider publishes none the row says so — which is not the same as this site
+  not having looked.</p>
+  <p class="pr-updated">${modelCount} models across ${publishing.length} providers publish at
+  least one limit · ${silent.length} providers publish none this site can cite</p>
+  <a class="pr-cta" href="/app">Open the live dashboard</a>
+  <a class="pr-cta" href="/price-index">Price index</a>
+  <h2>Published limits</h2>
+  <p>RPM is requests per minute, RPD requests per day, TPM tokens per minute. A provider
+  often publishes one and not the others, and several publish the figure only for a paid
+  tier — the note says which.</p>
+  ${dataTable(['Provider', 'Model', 'Published limits', 'Tier / note'], rows)}
+  ${
+    silent.length
+      ? `<h2>Providers that publish no limit this site can cite</h2>
+  <p>Either the figure sits behind a console after sign-in, or the provider states that
+  limits vary by account. Both are answers; neither is a number this site will invent.</p>
+  <ul class="pr-chips">${silent.map((entry) => `<li>${providerName(entry)}</li>`).join('')}</ul>`
+      : ''
+  }
+  <p class="pr-note">A published limit is a ceiling, not a promise — providers throttle
+  below it under load. Measured or explicitly unknown, never estimated.</p>
+</div>`;
+}
+
+function rateLimitIndexDocument() {
+  const title = 'AI API rate limits — RPM, RPD and TPM as each provider publishes them | ModelPulse AI';
+  const description =
+    'Every AI API provider’s published rate limits — requests per minute, requests per day and tokens per minute — read from the provider’s own documentation, with “not published” stated where it is silent.';
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    about: {
+      '@type': 'Thing',
+      name: 'AI API rate limits',
+      description:
+        'Published RPM, RPD and TPM figures for AI model API providers, with the page each was read from.'
+    }
+  };
+  return buildDocument({ title, description, path: '/rate-limits', body: rateLimitIndexBody(), jsonLd });
+}
+
 function subscriptionIndexDocument() {
   const title = 'Consumer AI subscriptions — what each provider publishes | ModelPulse AI';
   const description =
@@ -2091,6 +2166,7 @@ for (const [path, document] of [
   ['/deprecations', deprecationRadarDocument],
   ['/free-tiers', freeTierIndexDocument],
   ['/subscriptions', subscriptionIndexDocument],
+  ['/rate-limits', rateLimitIndexDocument],
   ['/api', apiPlanDocument],
   ['/audit', auditReportDocument],
   ['/price-index', priceIndexDocument]

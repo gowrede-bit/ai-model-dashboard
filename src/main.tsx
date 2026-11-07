@@ -15,6 +15,7 @@ import {
   StatusRoute,
   FreeTiersRoute,
   SubscriptionsRoute,
+  RateLimitsRoute,
   LegalRoute,
   NotFoundRoute,
   ProviderRoute,
@@ -148,6 +149,8 @@ if (legacyRootView) {
           <FreeTiersRoute />
         ) : route.slug === 'subscriptions' ? (
           <SubscriptionsRoute />
+        ) : route.slug === 'rate-limits' ? (
+          <RateLimitsRoute />
         ) : route.slug === 'api' ? (
           <ApiPlanRoute />
         ) : route.slug === 'audit' ? (

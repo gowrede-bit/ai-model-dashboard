@@ -19,6 +19,7 @@ export type DirectoryPageSlug =
   | 'deprecations'
   | 'free-tiers'
   | 'subscriptions'
+  | 'rate-limits'
   | 'api'
   | 'audit'
   | 'price-index';
@@ -27,6 +28,7 @@ const DIRECTORY_PAGES: readonly DirectoryPageSlug[] = [
   'deprecations',
   'free-tiers',
   'subscriptions',
+  'rate-limits',
   'api',
   'audit',
   'price-index'

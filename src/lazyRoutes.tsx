@@ -58,6 +58,9 @@ const LazySubscriptions = lazy(() =>
     default: m.SubscriptionPricingPage
   }))
 );
+const LazyRateLimits = lazy(() =>
+  import('./components/DirectoryContentPages').then((m) => ({ default: m.RateLimitsPage }))
+);
 const LazyApiPlan = lazy(() =>
   import('./components/DirectoryContentPages').then((m) => ({ default: m.ApiPlanPage }))
 );
@@ -128,6 +131,14 @@ export function SubscriptionsRoute() {
   return (
     <Suspense fallback={null}>
       <LazySubscriptions />
+    </Suspense>
+  );
+}
+
+export function RateLimitsRoute() {
+  return (
+    <Suspense fallback={null}>
+      <LazyRateLimits />
     </Suspense>
   );
 }

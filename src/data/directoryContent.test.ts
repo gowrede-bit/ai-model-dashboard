@@ -4,7 +4,8 @@ import {
   freeTierIndex,
   providerAlternatives,
   subscriptionIndex,
-  SUBSCRIPTION_STALE_DAYS
+  SUBSCRIPTION_STALE_DAYS,
+  rateLimitIndex
 } from './directoryContent';
 import { MODELS_DATA } from './modelsData';
 import { PROVIDERS } from './providersData';
@@ -284,6 +285,49 @@ describe('subscriptionIndex staleness', () => {
     for (const entry of subscriptionIndex()) {
       if (entry.status !== 'published') continue;
       expect(entry.sourcesReadAt).toBe(entry.provider.subscriptionReadAt);
+    }
+  });
+});
+
+/**
+ * The rate-limit index.
+ *
+ * The trap here is a page that looks complete because every row has something in it.
+ * A model with no published limit must render as "Not published" — a claim about the
+ * provider — and must never be filled in from a neighbouring model's figure.
+ */
+describe('rateLimitIndex', () => {
+  it('splits models by whether a figure was actually published', () => {
+    const entries = rateLimitIndex();
+    expect(entries.length).toBeGreaterThan(0);
+    for (const entry of entries) {
+      for (const model of entry.published) {
+        const r = model.rateLimits || {};
+        const has = [r.rpm, r.rpd, r.tpm, r.concurrent].some((v) => typeof v === 'number');
+        expect(has).toBe(true);
+      }
+      for (const model of entry.unpublished) {
+        const r = model.rateLimits || {};
+        const has = [r.rpm, r.rpd, r.tpm, r.concurrent].some((v) => typeof v === 'number');
+        expect(has).toBe(false);
+      }
+    }
+  });
+
+  it('puts the providers that publish the most first', () => {
+    const counts = rateLimitIndex().map((entry) => entry.published.length);
+    const sorted = [...counts].sort((a, b) => b - a);
+    expect(counts).toEqual(sorted);
+  });
+
+  it('cites the provider rate-limit page, not the pricing page', () => {
+    for (const entry of rateLimitIndex()) {
+      if (!entry.docUrl) continue;
+      expect(entry.docUrl).toMatch(/^https:\/\//);
+      // The pricing page is a different document and would not support the claim.
+      if (entry.provider.officialPricingUrl) {
+        expect(entry.docUrl).not.toBe(entry.provider.officialPricingUrl);
+      }
     }
   });
 });

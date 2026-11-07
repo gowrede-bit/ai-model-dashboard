@@ -9,7 +9,8 @@ import {
   deprecationRadar,
   freeTierIndex,
   providerAlternatives,
-  subscriptionIndex
+  subscriptionIndex,
+  rateLimitIndex
 } from '../data/directoryContent';
 import { catalogueFreshness, freshnessSummary } from '../services/catalogueFreshness';
 import {
@@ -24,7 +25,7 @@ import { AUDIT_REPORT } from '../data/auditReport';
 import { PRICE_INDEX_DATA } from '../data/priceIndexData';
 import { CATALOGUE_NAME, catalogueProviderName } from '../services/catalogueOnly';
 import { lifecycleOf } from '../services/modelLifecycle';
-import { contextWindowLabel, priceLabel } from '../services/metricSelectors';
+import { contextWindowLabel, priceLabel, rateLimitLabel } from '../services/metricSelectors';
 import { LedgerDepthBlock } from './PriceHistoryPanel';
 import './DirectoryPage.css';
 
@@ -355,6 +356,155 @@ export function FreeTierIndexPage() {
               A free trial is not a free tier, and a credit that expires is not the same thing
               as a model you can call at $0 — the type column says which is which. The live
               dashboard is where you can measure what a provider actually does with your key.
+            </p>
+            <p className="mp-directory__note">
+              <ShieldCheck size={13} aria-hidden="true" /> Measured or explicitly unknown —
+              never estimated.
+            </p>
+          </section>
+        </article>
+      </main>
+    </div>
+  );
+}
+
+/**
+ * The rate-limit index.
+ *
+ * The question after price is "how many requests do I actually get". It decides whether
+ * a model is usable for an agent at all, and the answer lives on 49 different
+ * documentation sites — the ones that publish it. This page puts them side by side and
+ * says "Not published" where the provider says nothing, which is a different answer from
+ * "nobody looked".
+ */
+export function RateLimitsPage() {
+  useStaticBootRemoval();
+  useDocumentTitle(
+    'AI API rate limits — RPM, RPD and TPM as each provider publishes them | ModelPulse AI'
+  );
+
+  const entries = rateLimitIndex(MODELS_DATA);
+  const publishing = entries.filter((entry) => entry.published.length > 0);
+  const silent = entries.filter((entry) => entry.published.length === 0);
+  const modelCount = publishing.reduce((n, e) => n + e.published.length, 0);
+
+  return (
+    <div className="mp-legal mp-directory">
+      <PageHeader />
+      <main className="mp-legal__inner mp-directory__inner">
+        <article className="mp-legal__paper">
+          <p className="mp-legal__eyebrow">Rate-limit index</p>
+          <h1 className="mp-legal__title">
+            What each provider actually allows, per minute and per day.
+          </h1>
+          <p className="mp-legal__lead">
+            Price tells you what a model costs; the rate limit tells you whether you can
+            use it. Every figure below was read from the provider’s own documentation,
+            and where a provider publishes none the row says so — which is not the same
+            as this site not having looked.
+          </p>
+          <p className="mp-legal__updated">
+            {modelCount} models across {publishing.length} providers publish at least one
+            limit · {silent.length} providers publish none this site can cite · read from
+            each provider’s own rate-limit page
+          </p>
+
+          <div className="mp-directory__actions">
+            <a href={APP_PATH} className="mp-btn mp-btn--primary mp-btn--sm">
+              Open the live dashboard
+              <ArrowRight size={13} aria-hidden="true" />
+            </a>
+            <a href="/price-index" className="mp-btn mp-btn--sm">
+              Price index
+            </a>
+          </div>
+
+          <section className="mp-legal__section">
+            <h2>Published limits</h2>
+            <p className="mp-directory__section-note">
+              RPM is requests per minute, RPD requests per day, TPM tokens per minute. A
+              provider often publishes one and not the others, and several publish the
+              figure only for a paid tier — the note under each row says which tier it
+              belongs to.
+            </p>
+            <div className="mp-directory__table-wrap">
+              <table className="mp-directory__table">
+                <thead>
+                  <tr>
+                    <th scope="col">Provider</th>
+                    <th scope="col">Model</th>
+                    <th scope="col">Published limits</th>
+                    <th scope="col">Tier / note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {publishing.flatMap((entry) =>
+                    entry.published.map((model) => (
+                      <tr key={model.id}>
+                        <td>
+                          <ProviderName entry={entry} className="mp-directory__model" />
+                        </td>
+                        <td>
+                          <a href={modelPagePath(model.id)}>{model.name}</a>
+                        </td>
+                        <td>{rateLimitLabel(model)}</td>
+                        <td>
+                          {model.rateLimits?.notes ? (
+                            <span className="mp-directory__sub">
+                              {model.rateLimits.notes.slice(0, 160)}
+                            </span>
+                          ) : (
+                            <span className="mp-directory__sub">Not stated</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {silent.length > 0 && (
+            <section className="mp-legal__section">
+              <h2>Providers that publish no limit this site can cite</h2>
+              <p className="mp-directory__section-note">
+                Either the figure sits behind a console after sign-in, or the provider
+                states that limits vary by account. Both are answers, and neither is a
+                number this site is willing to invent.
+              </p>
+              <ul className="mp-directory__chips">
+                {silent.map((entry) => (
+                  <li key={entry.provider.id}>
+                    <ProviderName entry={entry} />
+                    {entry.docUrl ? (
+                      <a
+                        className="mp-directory__sub"
+                        href={entry.docUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        their page
+                        <ExternalLinkIcon
+                          size={10}
+                          aria-hidden="true"
+                          className="mp-directory__external"
+                        />
+                      </a>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section className="mp-legal__section">
+            <h2>What this index does not claim</h2>
+            <p>
+              It does not predict throughput. A published limit is a ceiling, not a
+              promise — providers throttle below it under load, and several state that
+              explicitly. It also does not compare tiers across providers: the same
+              number means different things depending on what counts against it.
             </p>
             <p className="mp-directory__note">
               <ShieldCheck size={13} aria-hidden="true" /> Measured or explicitly unknown —
