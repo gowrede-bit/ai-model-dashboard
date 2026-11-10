@@ -625,6 +625,7 @@ function providerBody(page) {
       .join(' · ')} · <a href="/free-tiers">Free-tier index</a> ·
       <a href="/rate-limits">Rate limits</a> ·
       <a href="/subscriptions">Subscriptions</a> ·
+      <a href="/status">Uptime</a> ·
       <a href="/deprecations">Deprecation radar</a></p>
   </div>
 </div>`;
