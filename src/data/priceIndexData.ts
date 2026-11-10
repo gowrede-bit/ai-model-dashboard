@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-09",
+  "generatedAt": "2026-11-10",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 461,
-  "priced": 437,
+  "tracked": 464,
+  "priced": 440,
   "free": 16,
   "unpriced": 8,
   "medianInput": 0.5,
   "medianOutput": 2,
-  "changes": 360,
-  "up": 179,
-  "down": 181,
-  "modelsChanged": 82,
+  "changes": 371,
+  "up": 186,
+  "down": 185,
+  "modelsChanged": 84,
   "days": [
     {
       "day": "2026-10-09",
@@ -113,6 +113,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-11-09",
       "up": 6,
       "down": 2
+    },
+    {
+      "day": "2026-11-10",
+      "up": 7,
+      "down": 4
     }
   ],
   "rises": [
@@ -151,6 +156,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.62,
       "percent": 933.3333333333334,
       "delta": 0.56
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash:batch",
+      "name": "DeepSeek V4.1 Flash (batch)",
+      "day": "2026-11-10",
+      "from": 0.011,
+      "to": 0.112,
+      "percent": 918.1818181818184,
+      "delta": 0.101
     },
     {
       "id": "deepseek/deepseek-v4-flash-0731",
@@ -196,15 +210,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.24,
       "percent": 499.9999999999999,
       "delta": 0.19999999999999998
-    },
-    {
-      "id": "z-ai/glm-5.3-flash",
-      "name": "Z.ai: GLM 5.3 Flash",
-      "day": "2026-11-05",
-      "from": 0.0313,
-      "to": 0.15,
-      "percent": 379.23322683706067,
-      "delta": 0.1187
     }
   ],
   "falls": [
@@ -317,7 +322,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 1557.1428571428573,
     "delta": 0.0327
   },
-  "spanDays": 31,
+  "spanDays": 32,
   "unlisted": [
     [
       "qwen",
@@ -597,6 +602,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "claude-opus-4-7-20260416",
       5,
       25,
+      "litellm"
+    ],
+    [
+      "anthropic",
+      "claude-fable-5-2",
+      8,
+      40,
       "litellm"
     ],
     [
