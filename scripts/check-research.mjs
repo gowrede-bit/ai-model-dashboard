@@ -35,8 +35,8 @@ const SNAPSHOT = join(ROOT, '.workbuddy-ai', 'research', 'latest.json');
 /** Catalogue ids, read from the same modules the app uses. */
 async function catalogueIds() {
   const [{ MODELS_DATA }, { PROVIDERS }] = await Promise.all([
-    import(join(ROOT, 'src', 'data', 'modelsData.ts')),
-    import(join(ROOT, 'src', 'data', 'providersData.ts'))
+    import(pathToFileURL(join(ROOT, 'src', 'data', 'modelsData.ts')).href),
+    import(pathToFileURL(join(ROOT, 'src', 'data', 'providersData.ts')).href)
   ]);
   return {
     models: new Set(MODELS_DATA.map((m) => m.id)),
