@@ -641,6 +641,15 @@ export async function runPlaygroundExecution(
   const startTime = performance.now();
   const apiKey = keys[servingProviderId(model)];
 
+  /**
+   * How long the playground waits for a provider.
+   *
+   * Matches `MEASUREMENT_TIMEOUT_MS` in `inferenceProbe`: a provider under load can take tens of
+   * seconds to emit the first token, and a 15-second cap turned "slow" into "no response" while
+   * the drawer's own measurement would have waited. Still bounded, so a hung connection ends.
+   */
+  const PLAYGROUND_TIMEOUT_MS = 30_000;
+
   // If real user API key exists, stream actual real response from the AI provider!
   if (apiKey && model.apiFormat === 'openai' && model.endpointUrl.startsWith('http')) {
     try {
@@ -655,7 +664,7 @@ export async function runPlaygroundExecution(
           messages: [{ role: 'user', content: prompt }],
           stream: true
         }),
-        signal: AbortSignal.timeout(15000)
+        signal: AbortSignal.timeout(PLAYGROUND_TIMEOUT_MS)
       });
 
       if (!response.ok) {
@@ -742,6 +751,7 @@ export async function runPlaygroundExecution(
       // they already had. No HTTP status arrived, which is exactly what the message says.
       console.warn('Playground request did not complete:', err);
       const elapsed = Math.round(performance.now() - startTime);
+      const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
       return {
         modelId: model.id,
         status: 'failed',
@@ -751,9 +761,11 @@ export async function runPlaygroundExecution(
         tokensPerSec: 0,
         tokenCount: 0,
         cost: 0,
-        errorMessage:
-          `Request did not complete: ${err?.message || 'network error'}. ` +
-          'No HTTP status was received, so this does not show that the provider rejected the key.'
+        errorMessage: timedOut
+          ? `The request did not finish within ${PLAYGROUND_TIMEOUT_MS / 1000} seconds. ` +
+            'The provider did not complete a response in time; no final HTTP status arrived, so this does not show that the key was rejected. Try again, or use a fallback.'
+          : `Request did not complete: ${err?.message || 'network error'}. ` +
+            'No HTTP status was received, so this does not show that the provider rejected the key.'
       };
     }
   }

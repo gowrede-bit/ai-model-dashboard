@@ -150,6 +150,27 @@ describe('LivePlayground key handling', () => {
     expect(host.textContent).not.toContain('Requires an API key to execute inference.');
   });
 
+  it('names the timeout in plain language instead of echoing "signal timed out"', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const timeout = Object.assign(new Error('signal timed out'), { name: 'TimeoutError' });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw timeout;
+      })
+    );
+
+    const host = mount({ google: 'test-key' });
+    await act(async () => {
+      clickRunAll(host);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(host.textContent).toContain('did not finish within 30 seconds');
+    expect(host.textContent).not.toContain('signal timed out');
+    expect(host.textContent).not.toContain('Requires an API key to execute inference.');
+  });
+
   it('still blocks honestly, and calls nobody, when no key exists', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);

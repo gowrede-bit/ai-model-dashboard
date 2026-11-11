@@ -374,7 +374,11 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
                 {exec?.status === 'running' && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: 'var(--accent-blue)', marginBottom: 'var(--space-3)', fontSize: 'var(--fs-xs)' }}>
                     <Zap size={12} />
-                    <span>Streaming response tokens ({exec.tokensPerSec} t/s)…</span>
+                    <span>
+                      {exec.tokenCount > 0
+                        ? `Streaming response tokens (${exec.tokensPerSec} t/s)…`
+                        : 'Waiting for the first token…'}
+                    </span>
                   </div>
                 )}
 
