@@ -32,8 +32,12 @@ if (Test-Path $LedgerDefault) {
     Write-Host '[deploy] WARNING: no price ledger - the price index will be registry-only'
 }
 
-git pull --ff-only origin main 2>&1 | Out-Host
-if ($LASTEXITCODE -ne 0) { Write-Host '[deploy] pull failed - building what is on disk' }
+# Rebase with autostash, the same way the keepers sync: the box's daily collection can leave the
+# generated price-index files modified, and `--ff-only` would refuse to pull for that reason — then
+# the script would build the code from before the merge it was called to deploy. A conflict is a
+# different matter: fail rather than report success for a build nobody merged.
+git pull --rebase --autostash origin main 2>&1 | Out-Host
+if ($LASTEXITCODE -ne 0) { Write-Host '[deploy] PULL FAILED - refusing to build stale code'; exit 1 }
 
 npm run build 2>&1 | Out-Host
 if ($LASTEXITCODE -ne 0) { Write-Host '[deploy] BUILD FAILED'; exit 1 }
