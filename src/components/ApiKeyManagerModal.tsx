@@ -409,7 +409,7 @@ const ApiKeyManagerBody: React.FC<{
                       Keys live in <strong>this browser only</strong>: <code>localStorage</code>.
                       Another browser on this machine will not see them.{' '}
                       {serviceAvailable ? (
-                        <>Switch to This machine above to share one key set across every browser here.</>
+                        <>Choose <strong>This machine</strong> to share one key set across every browser here.</>
                       ) : (
                         <>
                           Start the app with <code>npm run dev</code> or <code>npm run serve</code>{' '}
