@@ -19,7 +19,7 @@ blurs it is how a launch slips a week.
 | | |
 |---|---|
 | Build | `SITE_ORIGIN=https://aimodeldashboard.com` + `SITE_NOINDEX=true`: 195 sitemap URLs, 50 model pages, 109 comparisons, 17 provider pages, SEO check green, `verify:deploy-origin` accepts the private build |
-| Tests | `npm test`: **123 files, 1575 passed** on the Mac (1 skipped on Windows — the POSIX-permission test, skipped by design). `npm run lint`: 0 warnings, 0 errors. The full **build** is the third gate and is run too: `tsc -b` catches what vitest's transpile does not |
+| Tests | `npm test`: **123 files, 1576 passed** on the Mac (1 skipped on Windows — the POSIX-permission test, skipped by design). `npm run lint`: 0 warnings, 0 errors. The full **build** is the third gate and is run too: `tsc -b` catches what vitest's transpile does not |
 | Ledger | `/api/price-history` 200, `/api/price-history/gpt-4o` 730 days, 14 moves; the price index carries the ledger block — **19,140 moves over 1,817 days (2021-11-20 → 2026-11-11)** |
 | Sign-in | SMTP (`smtp.gmail.com:587`), Google and GitHub OAuth configured; email-code sign-in works for a remote visitor today |
 | Assistant | on, groq / qwen, 519 catalogue entries in its digest, 20 questions per hour per IP, 500 per day |

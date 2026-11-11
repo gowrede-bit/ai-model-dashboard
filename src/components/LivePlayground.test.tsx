@@ -43,6 +43,7 @@ afterEach(() => {
   root = null;
   container = null;
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 function mount(userKeys: UserApiKeys): HTMLDivElement {
@@ -123,6 +124,29 @@ describe('LivePlayground key handling', () => {
 
     // A provider-side failure is a real observation, not a missing key.
     expect(host.textContent).toContain('HTTP 503 upstream error');
+    expect(host.textContent).toContain('Failed — HTTP 503');
+    expect(host.textContent).not.toContain('Requires an API key to execute inference.');
+  });
+
+  it('reports a request that never got a response as failed, not as a missing key', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('Failed to fetch');
+      })
+    );
+
+    const host = mount({ google: 'test-key' });
+    await act(async () => {
+      clickRunAll(host);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    // No HTTP status arrived. The key was not rejected — the call did not complete. Telling the
+    // reader to add a key here is the same false block this file exists to prevent.
+    expect(host.textContent).toContain('Request failed before a response');
+    expect(host.textContent).toContain('Failed — no response');
     expect(host.textContent).not.toContain('Requires an API key to execute inference.');
   });
 

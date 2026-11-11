@@ -670,7 +670,7 @@ export async function runPlaygroundExecution(
           tokenCount: 0,
           cost: 0,
           httpStatus: response.status,
-          errorMessage: `HTTP ${response.status}: ${errText.slice(0, 150)}`
+          errorMessage: `HTTP ${response.status}: ${errText.slice(0, 400)}`
         };
       }
 
@@ -737,7 +737,24 @@ export async function runPlaygroundExecution(
         httpStatus: 200
       };
     } catch (err: any) {
-      console.warn('Direct stream fallback:', err);
+      // A thrown fetch is not a missing key. This used to fall through to the `blocked` return
+      // below, so a timeout, a CORS refusal or a dropped connection told the reader to add a key
+      // they already had. No HTTP status arrived, which is exactly what the message says.
+      console.warn('Playground request did not complete:', err);
+      const elapsed = Math.round(performance.now() - startTime);
+      return {
+        modelId: model.id,
+        status: 'failed',
+        response: '',
+        ttftMs: elapsed,
+        totalTimeMs: elapsed,
+        tokensPerSec: 0,
+        tokenCount: 0,
+        cost: 0,
+        errorMessage:
+          `Request did not complete: ${err?.message || 'network error'}. ` +
+          'No HTTP status was received, so this does not show that the provider rejected the key.'
+      };
     }
   }
 

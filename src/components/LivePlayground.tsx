@@ -401,7 +401,11 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
                   <div className="mp-callout mp-callout--err">
                     <span className="mp-callout__icon"><AlertOctagon size={14} /></span>
                     <div>
-                      <strong>HTTP {exec.httpStatus || 503} upstream error</strong>
+                      <strong>
+                        {exec.httpStatus
+                          ? `HTTP ${exec.httpStatus} upstream error`
+                          : 'Request failed before a response'}
+                      </strong>
                       <div style={{ marginTop: 'var(--space-1)' }}>{exec.errorMessage}</div>
                     </div>
                   </div>
@@ -459,9 +463,13 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
                 <span style={{ color: 'var(--text-tertiary)' }}>
                   {exec?.status === 'blocked'
                     ? 'Blocked — no key'
-                    : exec?.tokenCount
-                      ? `${exec.tokenCount} tokens generated`
-                      : 'Standby'}
+                    : exec?.status === 'failed'
+                      ? exec.httpStatus
+                        ? `Failed — HTTP ${exec.httpStatus}`
+                        : 'Failed — no response'
+                      : exec?.tokenCount
+                        ? `${exec.tokenCount} tokens generated`
+                        : 'Standby'}
                 </span>
                 <button
                   type="button"
