@@ -45,6 +45,24 @@ repos are not siblings (the site is `C:\modelpulse`, the ledger is `C:\jarv\jarv
 server's development default does not resolve. If the ledger is missing the routes answer
 `503 ledger_unavailable` and every other page keeps working.
 
+It also points **`NODE_EXTRA_CA_CERTS` at `certs\kaspersky-root.pem`**, if that file exists.
+Kaspersky intercepts TLS on this box and installs its own root into the Windows store; Node uses
+its own CA bundle, so without this every `fetch()` the server makes fails with
+`SELF_SIGNED_CERT_IN_CHAIN` while `curl` (the Windows store) keeps working. That is how the
+assistant's provider calls die, and it looks like a network outage rather than a certificate
+problem. The exported root is committed in `certs\` — a certificate, not a key — so a rebuilt box
+gets it back. To re-export it from this machine:
+
+```powershell
+# Certificates (Local Computer) → Intermediate Certification Stores → Certificates
+#   → "Kaspersky Anti-Virus Personal Root Certificate"
+#   → All Tasks → Export → Base-64 encoded X.509 (.CER) → save as .pem
+certutil -exportpfx -user   # not needed for a root; the .cer is enough, renamed .pem
+```
+
+If the file is absent the supervisor starts anyway and says nothing about it — a machine without
+Kaspersky has no such root to trust.
+
 Restarting it after a `.env` change — **use the script, not `Start-Process`**:
 
 ```powershell

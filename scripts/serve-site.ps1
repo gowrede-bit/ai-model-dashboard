@@ -45,6 +45,20 @@ function Say([string]$Message) {
     Add-Content -Path $Log -Value $line -Encoding utf8
 }
 
+# Kaspersky intercepts TLS on this box. Node uses its own CA bundle, so every fetch() failed with
+# SELF_SIGNED_CERT_IN_CHAIN while curl (the Windows store) worked - which took the assistant and
+# every provider call down. The fix is to trust the interception root Kaspersky installs into the
+# Windows store; the exported copy is carried in `certs\` so a rebuilt box gets it back.
+#
+# Guarded on purpose, and only after `Say` exists so the log can say so: a machine without
+# Kaspersky has no such root, and pointing NODE_EXTRA_CA_CERTS at a missing file would fail its
+# startup for no reason. It is a certificate, not a key - DEPLOY-WINDOWS.md says how to re-export.
+$caCert = Join-Path $Root 'certs\kaspersky-root.pem'
+if (Test-Path $caCert) {
+    $env:NODE_EXTRA_CA_CERTS = $caCert
+    Say 'trusting the local TLS interception root (Kaspersky)'
+}
+
 if (-not (Test-Path (Join-Path $Root 'dist\index.html'))) {
     Say 'no build in dist\ - refusing to start. Run: npm run build'
     Write-Error 'No build in dist\. Run: npm run build'
@@ -64,3 +78,4 @@ while ($true) {
     Say ("server exited after {0}s (code {1}) - restarting in 10s" -f $ran, $code)
     Start-Sleep -Seconds 10
 }
+
