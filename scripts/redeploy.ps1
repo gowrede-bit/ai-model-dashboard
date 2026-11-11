@@ -38,6 +38,18 @@ if ($LASTEXITCODE -ne 0) { Write-Host '[deploy] pull failed - building what is o
 npm run build 2>&1 | Out-Host
 if ($LASTEXITCODE -ne 0) { Write-Host '[deploy] BUILD FAILED'; exit 1 }
 
+# The assistant answers from a digest the build does not regenerate. `deploy.bat` builds it as a
+# separate step for that reason; a redeploy that skipped it would leave the assistant describing
+# the catalogue as it was the last time someone ran the full deploy.
+npm run build:assistant-index 2>&1 | Out-Host
+if ($LASTEXITCODE -ne 0) { Write-Host '[deploy] ASSISTANT INDEX FAILED'; exit 1 }
+
+# The gate, not a formality: it reads the built artefact and refuses a public-form build when this
+# is meant to be private (and the reverse on launch day), a placeholder/localhost/HTTP origin, or a
+# build that mixes hosts across sitemap/landing/llms.txt/robots.txt.
+node scripts/check-deploy-origin.mjs 2>&1 | Out-Host
+if ($LASTEXITCODE -ne 0) { Write-Host '[deploy] ORIGIN CHECK FAILED'; exit 1 }
+
 & 'C:\modelpulse\scripts\restart-site.bat' 2>&1 | Out-Host
 Start-Sleep -Seconds 12
 try {
