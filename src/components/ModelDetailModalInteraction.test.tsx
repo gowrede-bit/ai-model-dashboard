@@ -51,6 +51,7 @@ function mount(family: ModelFamily): HTMLDivElement {
         onMeasureModel={async () => ({ kind: 'no-key', reason: 'not used' })}
         isMeasuring={false}
         localServiceAvailable={false}
+        userKeys={{}}
       />
     );
   });

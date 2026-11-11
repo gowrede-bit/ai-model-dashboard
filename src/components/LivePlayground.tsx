@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { 
   Play, 
   RotateCcw, 
@@ -11,12 +11,23 @@ import {
 } from 'lucide-react';
 import type { AIModel, PlaygroundExecution } from '../types/model';
 import { PLAYGROUND_DEFAULT_MODEL_IDS } from '../data/uiDefaults';
-import { runPlaygroundExecution, getUserApiKeys, servingProviderId } from '../services/apiProber';
+import { runPlaygroundExecution, servingProviderId } from '../services/apiProber';
+import type { UserApiKeys } from '../services/apiProber';
 import { MetricValue } from './MetricValue';
 import { throughputOf, ttftOf } from '../services/metricSelectors';
 
 interface LivePlaygroundProps {
   models: AIModel[];
+  /**
+   * The key set the rest of the app is rendering from.
+   *
+   * Deliberately a prop rather than another `getUserApiKeys()` read. The machine vault is adopted
+   * into App's state before the first render that shows a key, and a second browser can change it
+   * while this panel is open; a direct storage read here can disagree with the header and with the
+   * keys the run path is about to use. One key set, passed down, is what makes "the header says a
+   * key is configured" and "the tile can run" the same statement.
+   */
+  userKeys: UserApiKeys;
   onOpenModelDetail: (modelId: string) => void;
   onOpenApiKeys: () => void;
 }
@@ -38,6 +49,7 @@ const PRESET_PROMPTS = [
 
 export const LivePlayground: React.FC<LivePlaygroundProps> = ({
   models,
+  userKeys,
   onOpenModelDetail,
   onOpenApiKeys
 }) => {
@@ -50,6 +62,47 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
   const [prompt, setPrompt] = useState<string>(PRESET_PROMPTS[0].text);
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [executions, setExecutions] = useState<Record<string, PlaygroundExecution>>({});
+
+  /**
+   * Providers with a non-blank key in the set App handed down.
+   *
+   * A `Set` rather than repeated `trim()` calls because it is also the effect dependency below:
+   * adding a key has to retire the tiles that said there was none.
+   */
+  const keyedProviders = useMemo(
+    () =>
+      new Set(
+        Object.entries(userKeys)
+          .filter(([, value]) => typeof value === 'string' && value.trim() !== '')
+          .map(([providerId]) => providerId)
+      ),
+    [userKeys]
+  );
+
+  /**
+   * A blocked tile is a statement about the key set at the moment Run was clicked.
+   *
+   * Once the key it named arrives, that statement is stale — the tile would keep telling the
+   * reader to add a key they just added, and only another Run would clear it. Drop exactly those
+   * blocks; completed and failed executions are real observations and stay put.
+   */
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- the key set is external state; a key arriving must retire a block recorded against the old set.
+    setExecutions((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const [modelId, execution] of Object.entries(prev)) {
+        if (execution.status !== 'blocked') continue;
+        const model = models.find((m) => m.id === modelId);
+        if (!model) continue;
+        if (keyedProviders.has(servingProviderId(model))) {
+          delete next[modelId];
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [keyedProviders, models]);
 
   const handleAddModel = (modelId: string) => {
     if (selectedModelIds.length >= 4 || selectedModelIds.includes(modelId)) return;
@@ -66,13 +119,11 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
 
     // Decide up front which tiles can actually run. A provider with no key is marked `blocked`
     // here rather than flashing "running" and then resolving to nothing — and
-    // `runPlaygroundExecution` refuses the same way, so the two cannot disagree.
-    const keys = getUserApiKeys();
-
+    // `runPlaygroundExecution` receives the same key set, so the two cannot disagree.
     const initialExecs: Record<string, PlaygroundExecution> = {};
     selectedModelIds.forEach((id) => {
       const model = models.find((m) => m.id === id);
-      const hasKey = !!model && (keys[servingProviderId(model)] ?? '').trim() !== '';
+      const hasKey = !!model && keyedProviders.has(servingProviderId(model));
       initialExecs[id] = {
         modelId: id,
         status: hasKey ? 'running' : 'blocked',
@@ -108,7 +159,8 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
               response: chunk
             } as PlaygroundExecution
           }));
-        }
+        },
+        userKeys
       );
 
       setExecutions((prev) => ({
@@ -378,7 +430,16 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
                   >
                     <Terminal size={20} style={{ opacity: 0.5 }} />
                     <span>Ready for prompt execution.</span>
-                    <span>Live runs need an API key for this provider — add one under <strong>API Keys</strong>.</span>
+                    <span>
+                      {keyedProviders.has(servingProviderId(model)) ? (
+                        'Key configured for this provider. Run All Models to execute.'
+                      ) : (
+                        <>
+                          Live runs need an API key for this provider — add one under{' '}
+                          <strong>API Keys</strong>.
+                        </>
+                      )}
+                    </span>
                   </div>
                 )}
               </div>

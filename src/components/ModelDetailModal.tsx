@@ -23,7 +23,8 @@ import { AlertSubscribeButton } from './AlertSubscribeButton';
 import type { AIModel, KeyRateLimit, ModelFamily, ProbeResult } from '../types/model';
 import { PROVIDERS } from '../data/providersData';
 import { providerPagePath } from '../data/directoryPages';
-import { probeModelEndpoint, getUserApiKeys, servingProviderId, servingProviderName, toUpstreamModelId } from '../services/apiProber';
+import { probeModelEndpoint, servingProviderId, servingProviderName, toUpstreamModelId } from '../services/apiProber';
+import type { UserApiKeys } from '../services/apiProber';
 import { generateDropinConfig } from '../services/fallbackRouter';
 import type { ConfigFormat } from '../services/fallbackRouter';
 import { LiveSparkline } from './LiveSparkline';
@@ -85,6 +86,13 @@ interface ModelDetailModalProps {
   onAskAboutModel?: () => void;
   /** Whether the local measurement service is doing the probing, so the caption can say which. */
   localServiceAvailable: boolean;
+  /**
+   * The key set App holds, including keys adopted from the machine vault.
+   *
+   * The drawer must not read storage itself: a vault key can be adopted into App's state before
+   * this browser's copy is written, and the drawer would then warn about a key it already has.
+   */
+  userKeys: UserApiKeys;
 }
 
 /**
@@ -119,6 +127,7 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   onMeasureModel,
   isMeasuring,
   localServiceAvailable,
+  userKeys,
   onAskAboutModel
 }) => {
   const [activeCodeTab, setActiveCodeTab] = useState<ConfigFormat>('openai');
@@ -223,7 +232,7 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   const servingId = servingProviderId(offer);
   const servedViaGateway = servingId !== offer.providerId;
   const servingProviderLabel = servingProviderName(offer);
-  const hasServingKey = (getUserApiKeys()[servingId] ?? '').trim() !== '';
+  const hasServingKey = (userKeys[servingId] ?? '').trim() !== '';
 
   const samples = offer.metrics.inferenceSamples ?? [];
   const latestSample = samples.length > 0 ? samples[samples.length - 1] : null;

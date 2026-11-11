@@ -1,5 +1,6 @@
 import type { AIModel, InferenceSample, KeyRateLimit, ProviderId } from '../types/model';
 import { getUserApiKeys, servingProviderId, servingProviderName } from './apiProber';
+import type { UserApiKeys } from './apiProber';
 import { resolveUpstreamModelId } from './modelIdResolver';
 import { isFreeToCall } from './metricSelectors';
 
@@ -359,11 +360,18 @@ async function measureAnthropic(
  * Returns a discriminated outcome rather than null so the UI can say *why* nothing was measured —
  * "no key", "unsupported format" and "the call failed" are three different situations.
  */
-export async function measureModelWithKey(model: AIModel): Promise<MeasurementOutcome> {
+export async function measureModelWithKey(
+  model: AIModel,
+  /**
+   * The key set App holds, so a vault-adopted key is usable here even before this browser's own
+   * copy has been read. Defaults to storage for callers outside the app shell.
+   */
+  keys: UserApiKeys = getUserApiKeys()
+): Promise<MeasurementOutcome> {
   // The key belongs to whoever serves the model, not necessarily to its publisher — see
   // `servingProviderId`. Naming the serving provider in the failure message is the difference
   // between "add a key" and "add the *right* key".
-  const apiKey = getUserApiKeys()[servingProviderId(model)];
+  const apiKey = keys[servingProviderId(model)];
 
   if (!apiKey || !apiKey.trim()) {
     return {

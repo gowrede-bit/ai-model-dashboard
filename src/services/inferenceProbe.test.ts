@@ -153,6 +153,15 @@ describe('measureModelWithKey — preconditions', () => {
     expect(outcome.kind).toBe('no-key');
   });
 
+  it('takes the key set from its caller, so an adopted vault key is usable', async () => {
+    // Storage is deliberately empty. The argument is App's adopted set, and it must be the one
+    // the function consults — otherwise a key the header shows can still read as missing here.
+    const outcome = await measureModelWithKey(makeModel({ apiFormat: 'custom' }), {
+      groq: 'explicit-key'
+    });
+    expect(outcome.kind).toBe('unsupported');
+  });
+
   it('reports an unsupported format instead of guessing at the request shape', async () => {
     withKey('groq');
     const outcome = await measureModelWithKey(makeModel({ apiFormat: 'custom' }));

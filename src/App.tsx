@@ -549,10 +549,10 @@ export function App() {
   // gateway probing and inference measurement go through Node or through the page.
   //
   // The machine key vault is adopted *before* `setLocalService`, not after, and that ordering is
-  // load-bearing: `Header` and `onMeasureAll` read the keys through `getUserApiKeys()` on render,
-  // so the keys have to be in place by the time the render that follows this state change happens.
-  // Adopting afterwards would leave the header reporting "no key" over keys that are already
-  // usable, until some unrelated state change happened to re-render it.
+  // load-bearing: `Header`, the playground and `onMeasureAll` render from `userKeys`, so the keys
+  // have to be in place by the time the render that follows this state change happens. Adopting
+  // afterwards would leave the header reporting "no key" over keys that are already usable, until
+  // some unrelated state change happened to re-render it.
   useEffect(() => {
     let cancelled = false;
     detectLocalService().then(async (info) => {
@@ -1239,12 +1239,12 @@ export function App() {
     setMeasuringModelIds((prev) => (prev.includes(model.id) ? prev : [...prev, model.id]));
     try {
       // The serving gateway's key, not the publisher's — see `servingProviderId`.
-      const apiKey = getUserApiKeys()[servingProviderId(model)] ?? '';
+      const apiKey = userKeys[servingProviderId(model)] ?? '';
 
       // The service is tried first even with no browser key, because it may hold one in `.env`.
       // It also reaches providers the browser cannot read a response from.
       const viaService = await measureModelViaService(model, apiKey);
-      const outcome = viaService ?? (await measureModelWithKey(model));
+      const outcome = viaService ?? (await measureModelWithKey(model, userKeys));
 
       if (outcome.kind === 'measured') {
         setModels((prev) => applyInferenceSample(prev, outcome.sample));
@@ -1254,7 +1254,7 @@ export function App() {
     } finally {
       setMeasuringModelIds((prev) => prev.filter((id) => id !== model.id));
     }
-  }, []);
+  }, [userKeys]);
 
   /**
    * Measure every **free** model that has both a usable format and a configured key.
@@ -1269,7 +1269,7 @@ export function App() {
    * rather than a side effect.
    */
   const handleMeasureAll = useCallback(async () => {
-    const keys = getUserApiKeys();
+    const keys = userKeys;
     const keyedProviders = new Set<ProviderId>([
       ...(Object.keys(keys) as ProviderId[]).filter((id) => (keys[id] ?? '').trim() !== ''),
       // Both server-side stores count, because the service will spend a key from either. This is
@@ -1303,7 +1303,7 @@ export function App() {
       setMeasuringModelIds((prev) => (prev.includes(model.id) ? prev : [...prev, model.id]));
       const apiKey = keys[servingProviderId(model)] ?? '';
       const viaService = await measureModelViaService(model, apiKey);
-      const outcome = viaService ?? (await measureModelWithKey(model));
+      const outcome = viaService ?? (await measureModelWithKey(model, keys));
 
       if (outcome.kind === 'measured') {
         measured += 1;
@@ -1325,7 +1325,7 @@ export function App() {
           ? ` — ${failed} could not be measured${firstFailure ? `. First reason: ${firstFailure.slice(0, 160)}` : '.'}`
           : '.')
     );
-  }, [showToast, localService]);
+  }, [showToast, localService, userKeys]);
 
   /** Total real measurements held, so the header can show they are being kept. */
   const measurementCount = models.reduce(
@@ -1620,6 +1620,7 @@ export function App() {
             <DeferredPanel label="the playground">
               <LivePlayground
                 models={models}
+                userKeys={userKeys}
                 onOpenModelDetail={handleInspectModelById}
                 onOpenApiKeys={() => setIsApiKeyModalOpen(true)}
               />
@@ -1747,6 +1748,7 @@ export function App() {
               selectedFamily.offers.some((offer) => offer.id === id)
             )}
             localServiceAvailable={localService.available}
+            userKeys={userKeys}
             onAskAboutModel={handleAskAboutModel}
           />
         </DeferredPanel>

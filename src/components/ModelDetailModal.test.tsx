@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server';
 
 import { ModelDetailModal } from './ModelDetailModal';
 import { makeModel, makeRegistryModel, makeFamily, makeFamilyOf, makeRttSamples } from '../test/makeModel';
-import { API_KEYS_STORAGE_KEY } from '../services/apiProber';
+import type { UserApiKeys } from '../services/apiProber';
 import { attachProviderSources } from '../services/providerSources';
 import { groupModelsIntoFamilies } from '../services/modelIdentity';
 import { MODELS_DATA } from '../data/modelsData';
@@ -24,6 +24,9 @@ import type { AIModel, ModelFamily } from '../types/model';
 
 const noop = () => {};
 
+/** The key set the app would pass down. `withKey` replaces it for the next render. */
+let userKeys: UserApiKeys = {};
+
 /** React splits adjacent text nodes with `<!-- -->`; strip them before asserting on a sentence. */
 const visibleText = (html: string): string => html.replaceAll('<!-- -->', '');
 
@@ -40,6 +43,7 @@ function renderWith(family: ModelFamily, catalogue: ModelFamily[] = [family]): s
         onMeasureModel={async () => ({ kind: 'no-key', reason: 'not used' })}
         isMeasuring={false}
         localServiceAvailable={false}
+        userKeys={userKeys}
       />
     )
   );
@@ -51,17 +55,12 @@ function render(model: AIModel, catalogue?: ModelFamily[]): string {
 
 /** Pretend a key is saved for exactly one provider. */
 function withKey(providerId: string): void {
-  vi.stubGlobal('localStorage', {
-    getItem: (name: string) =>
-      name === API_KEYS_STORAGE_KEY ? JSON.stringify({ [providerId]: 'test-key' }) : null,
-    setItem: () => {},
-    removeItem: () => {},
-    clear: () => {}
-  });
+  userKeys = { [providerId]: 'test-key' };
 }
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  userKeys = {};
 });
 
 describe('ModelDetailModal — which key a measurement needs', () => {

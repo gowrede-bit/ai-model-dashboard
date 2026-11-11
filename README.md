@@ -71,7 +71,7 @@ mid-audit, add `hold=1` (`/?intro=1&hold=1`) to hold the countdown.
 |---|---|
 | **Model Catalog** | Grid and table views over the catalogue. Filter by provider, free tier, capability and health; sort by recommended/health, measured throughput, gateway RTT or context window. |
 | **Outage & Fallback Router** | Ranks healthy replacements for a degraded model and generates drop-in configs in 7 formats (OpenAI, Cursor, Continue, Cline, Python, cURL, LiteLLM). |
-| **Multi-Model Playground** | Runs one prompt across up to 4 models side-by-side and compares TTFT, throughput and cost. Real measurements need an API key for each provider; without one it streams a local sample and labels the result simulated. |
+| **Multi-Model Playground** | Runs one prompt across up to 4 models side-by-side and compares TTFT, throughput and cost. Real measurements need an API key for each provider; without one the tile reports the block and calls nobody — it never fabricates a response. |
 | **Free Quota & Savings Calculator** | Rate-limit reset windows and a token-workload savings estimate. |
 | **Compare** | Side-by-side comparison of up to four models, with a shareable `/compare/<a>-vs-<b>` page. |
 | **Fastest** | The models with the best observed speed and health, measured from this machine. |
@@ -311,9 +311,10 @@ Consequences worth knowing:
   label still state the true figure. Series are deduplicated by provider first (they are the same
   probe series), and the axis is computed over the whole catalogue rather than the filtered view,
   so it does not shift under the reader when a filter changes.
-- **The playground simulates without a key.** It streams a local sample string and flags the
-  result `simulated: true`, showing an explicit banner. Those timings describe the playback,
-  not the model.
+- **The playground refuses without a key.** It names the missing provider key and calls nobody.
+  It used to stream a canned sample flagged `simulated: true`, but even labelled, a fabricated
+  response in a tool whose point is measured-vs-unknown reads as a staged demo — and the timings
+  described the playback, not the model.
 
 ## The local measurement service
 
@@ -593,7 +594,7 @@ they do today.
 
 | Kept on the account | Never stored |
 |---|---|
-| email, password hash (`scrypt`), display name | **API keys** — they stay in the browser vault |
+| email, password hash (`scrypt`), display name | **API keys** — they stay in browser storage or this machine's local vault |
 | one-time codes, sessions, synced documents | anything the app has not measured |
 | measurements, preferences, profile | |
 

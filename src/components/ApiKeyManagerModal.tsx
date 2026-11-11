@@ -276,6 +276,10 @@ const ApiKeyManagerBody: React.FC<{
       setSaveError(
         'Saved in this browser, but the machine vault could not be written — the local service may have stopped. Other browsers will not see these keys until it is running again and you save once more.'
       );
+      // The browser write did land. Report it to the app even though the vault half failed, or
+      // the header and the playground would keep showing the previous key set while this tab is
+      // demonstrably using the new one.
+      onSaved();
       return;
     }
 
@@ -381,24 +385,37 @@ const ApiKeyManagerBody: React.FC<{
             <span className="mp-trust__icon"><Lock size={16} /></span>
             <div className="mp-trust__body">
               <div className="mp-trust__headline">
-                {serviceAvailable
+                {effectiveMode === 'machine'
                   ? 'Stored on this machine — there is no ModelPulse cloud account.'
-                  : 'Stored in this browser only — the local service is not running.'}
+                  : effectiveMode === 'session'
+                    ? 'Stored for this tab only — closing it clears the keys.'
+                    : 'Stored in this browser only — there is no ModelPulse cloud account.'}
               </div>
               <ul className="mp-trust__list">
                 <li>
-                  {serviceAvailable ? (
+                  {effectiveMode === 'machine' ? (
                     <>
                       Keys are saved to <code>.modelpulse-keys.json</code> on this machine, which
                       is why <strong>every browser on it already has them</strong> — plus a copy in
                       this browser so the app works the moment it loads.
                     </>
+                  ) : effectiveMode === 'session' ? (
+                    <>
+                      Keys live in <code>sessionStorage</code> for this tab and nowhere else.
+                      Closing the tab clears them. <strong>Nothing is written to disk.</strong>
+                    </>
                   ) : (
                     <>
-                      Keys live in <strong>this browser only</strong>: <code>localStorage</code>{' '}
-                      under Persistent, <code>sessionStorage</code> under Session only. Start the
-                      app with <code>npm run dev</code> or <code>npm run serve</code> to share one
-                      key set across every browser on this machine.
+                      Keys live in <strong>this browser only</strong>: <code>localStorage</code>.
+                      Another browser on this machine will not see them.{' '}
+                      {serviceAvailable ? (
+                        <>Switch to This machine above to share one key set across every browser here.</>
+                      ) : (
+                        <>
+                          Start the app with <code>npm run dev</code> or <code>npm run serve</code>{' '}
+                          to share one key set across every browser on this machine.
+                        </>
+                      )}
                     </>
                   )}
                 </li>

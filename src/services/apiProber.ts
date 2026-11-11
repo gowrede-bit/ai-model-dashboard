@@ -628,10 +628,17 @@ export async function probeModelEndpoint(
 export async function runPlaygroundExecution(
   model: AIModel,
   prompt: string,
-  onStreamChunk: (chunk: string, stats: Partial<PlaygroundExecution>) => void
+  onStreamChunk: (chunk: string, stats: Partial<PlaygroundExecution>) => void,
+  /**
+   * The key set to spend, defaulting to storage for callers that have no app state.
+   *
+   * The playground passes App's adopted set so the pre-run block check and the request itself
+   * cannot disagree — a vault key adopted into state but not yet visible to a raw storage read
+   * used to produce "no key" over a run that could have succeeded.
+   */
+  keys: UserApiKeys = getUserApiKeys()
 ): Promise<PlaygroundExecution> {
   const startTime = performance.now();
-  const keys = getUserApiKeys();
   const apiKey = keys[servingProviderId(model)];
 
   // If real user API key exists, stream actual real response from the AI provider!

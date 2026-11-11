@@ -84,6 +84,25 @@ describe('the key panel trust banner', () => {
     expect(html).toContain('npm run dev');
   });
 
+  it('does not claim machine storage when the service is running but the mode is local', () => {
+    // The service existing is not the same as the keys being in its vault. This banner used to
+    // read "Stored on this machine" whenever the service answered, even with "This browser"
+    // selected — the exact confusion that makes a key saved here look shared when it is not.
+    const html = render(true, 'local');
+
+    expect(html).toContain('Stored in this browser only');
+    expect(html).toContain('Another browser on this machine will not see them');
+    expect(html).not.toContain('Stored on this machine');
+  });
+
+  it('does not claim machine storage for a session-only key either', () => {
+    const html = render(true, 'session');
+
+    expect(html).toContain('Stored for this tab only');
+    expect(html).toContain('Nothing is written to disk');
+    expect(html).not.toContain('Stored on this machine');
+  });
+
   it('states that nothing is encrypted, either way', () => {
     // The honest cost. Without it, "stored on this machine" reads as "stored safely".
     expect(render(true, 'machine')).toContain('Nothing here encrypts the key');
