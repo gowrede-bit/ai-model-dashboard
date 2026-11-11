@@ -9,6 +9,7 @@ import {
   SUMMARY_WINDOW_DAYS
 } from '../services/catalogueChangelog';
 import { drifts, FIELD_LABELS, observationDays } from '../services/catalogueObservations';
+import { CATALOGUE_CHECK } from '../data/catalogueCheck';
 
 /**
  * The catalogue changelog: what entered and left the catalogue, and when.
@@ -232,7 +233,8 @@ export const CatalogueChangelog: React.FC<{ now?: Date }> = ({ now: nowProp }) =
       )}
 
       <p style={{ margin: '0.6rem 0 0', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-        Generated {ledger.generatedAt.slice(0, 10)} by{' '}
+        Last catalogue change {groupByDay(ledger.entries)[0]?.day ?? '—'} &middot; checked daily, most
+        recently {CATALOGUE_CHECK.checkedAt.slice(0, 10)} by{' '}
         <code style={{ color: 'var(--text-tertiary)' }}>scripts/catalogue-changelog.mjs</code>. A row
         marked <em>observed</em> predates its commit, so its date is when the file was last written,
         not when the change was decided.

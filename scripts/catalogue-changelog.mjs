@@ -42,6 +42,8 @@ const SOURCE = 'src/data/modelsData.ts';
 // `resolveJsonModule`, and every other data source in this project is a `src/data/*.ts` module.
 // Matching that convention means no tsconfig change and a fully typed import.
 const LEDGER = join(ROOT, 'src', 'data', 'catalogueChangelog.ts');
+// The freshness stamp. Separate file on purpose — see the write below.
+const CHECK = join(ROOT, 'src', 'data', 'catalogueCheck.ts');
 
 /** Fields whose change is worth recording. Values are NOT recorded — only which fields moved. */
 const SPEC_FIELDS = ['contextWindow', 'parameterSize', 'providerId', 'freeTierType'];
@@ -303,6 +305,33 @@ async function main() {
     return;
   }
 
+  // The FRESHNESS stamp, written on EVERY run — including runs that change nothing. "When the
+  // catalogue last changed" and "when we last looked" are different facts, and a page that shows
+  // only the first makes a daily maintenance job look abandoned (which is exactly how the owner
+  // read a changelog frozen at 2026-10-28). It lives in its own file so the ledger keeps its
+  // property above: a diff there means an entry moved, not just that the clock advanced.
+  const checkAt = new Date().toISOString();
+  const checkHeader = [
+    '/**',
+    ' * Catalogue check — GENERATED FILE, do not edit by hand.',
+    ' *',
+    ' * Written by `scripts/catalogue-changelog.mjs` on every run, including runs that change',
+    ' * nothing. The website-keeper runs the catalogue chain once a day, so this is the honest',
+    ' * answer to "is the catalogue still being maintained?" — it moves daily even on a day when',
+    ' * no published value moved.',
+    ' */',
+    '',
+    'export const CATALOGUE_CHECK = ' + JSON.stringify({
+      checkedAt: checkAt,
+      entries: all.length,
+      models: working.size,
+      added: addedIds,
+      removed: removedIds
+    }, null, 2) + ';',
+    ''
+  ].join('\n');
+  await writeFile(CHECK, checkHeader, 'utf8');
+
   // Written only when the ENTRIES change. `generatedAt` moves on every run, so an unconditional
   // write left the file permanently dirty with a one-line diff and no change in meaning — and a
   // diff that is always present is a diff nobody reads.
@@ -310,6 +339,7 @@ async function main() {
     console.log(`catalogue changelog — ${all.length} entries (unchanged, not rewritten)`);
     console.log(`  catalogue now: ${working.size} models`);
     console.log(`  added: ${addedIds}   removed: ${removedIds}`);
+    console.log(`  checked at: ${checkAt}`);
     return;
   }
 
