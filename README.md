@@ -48,7 +48,7 @@ npm run build:price-index          # registry snapshot → the /price-index proj
 sh scripts/price-chain.sh          # all four steps, then commit + push (macOS; refuses a shut lid)
 ```
 
-Set `SITE_ORIGIN=https://sapthagiri.tail8fb3df.ts.net` before building for production. A deploy gate refuses any build whose origin is the placeholder (`https://modelpulse.invalid`), localhost, plain HTTP, or that mixes hosts across sitemap/landing/llms.txt/robots.txt.
+Set `SITE_ORIGIN=https://aimodeldashboard.com` before building for production. That is the domain the site is published under, and the one every canonical, sitemap URL and RSS link must name — the box's Tailscale name (`sapthagiri.tail8fb3df.ts.net`) is the private route *in*, never the canonical origin. A deploy gate refuses any build whose origin is the placeholder (`https://modelpulse.invalid`), localhost, plain HTTP, or that mixes hosts across sitemap/landing/llms.txt/robots.txt.
 
 `npm run dev` and `npm run serve` both expose the [local measurement service](#the-local-measurement-service),
 including the machine key vault — so one key set is shared by every browser on this machine.
