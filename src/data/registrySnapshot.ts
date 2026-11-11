@@ -1592,9 +1592,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "DeepSeek: DeepSeek V4 Pro 0423",
       "context": 1048576,
       "maxOutput": 384000,
-      "input": 0.887226,
-      "output": 1.774452,
-      "cacheRead": 0.073935,
+      "input": 0.875394,
+      "output": 1.750788,
+      "cacheRead": 0.07295,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "deepseek-ai/DeepSeek-V4-Pro",
@@ -19256,6 +19256,30 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "output",
       "from": 0.45,
       "to": 0.35,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-11",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "input",
+      "from": 0.887226,
+      "to": 0.875394,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-11",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "output",
+      "from": 1.774452,
+      "to": 1.750788,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-11",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "cacheRead",
+      "from": 0.073935,
+      "to": 0.07295,
       "source": "openrouter"
     }
   ]
