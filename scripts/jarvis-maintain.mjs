@@ -35,7 +35,7 @@
 import { readFile, writeFile, appendFile, mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const VERIFY_JSON = join(ROOT, '.workbuddy-ai', 'verification', 'latest.json');
@@ -327,7 +327,7 @@ function candidates(source, report) {
 async function researchActions(source) {
   let dossier;
   try {
-    ({ RESEARCH_DOSSIER: dossier } = await import(join(ROOT, 'src', 'data', 'catalogueResearch.ts')));
+    ({ RESEARCH_DOSSIER: dossier } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'catalogueResearch.ts')).href));
   } catch {
     return [];                       // no dossier yet — not an error
   }
@@ -410,7 +410,7 @@ function isResolved(finding, modelsSource, providersSource) {
 async function needsReviewFindings(modelsSource, providersSource) {
   let dossier;
   try {
-    ({ RESEARCH_DOSSIER: dossier } = await import(join(ROOT, 'src', 'data', 'catalogueResearch.ts')));
+    ({ RESEARCH_DOSSIER: dossier } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'catalogueResearch.ts')).href));
   } catch {
     return [];
   }

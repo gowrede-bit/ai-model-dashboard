@@ -66,7 +66,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { EventEmitter } from 'node:events';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Many short-lived AbortControllers trip undici's listener warning. It is noise, and noise in
 // the output of a noise-detector is worse than useless.
@@ -1008,8 +1008,12 @@ async function main() {
     return;
   }
 
-  const { MODELS_DATA } = await import(join(ROOT, 'src', 'data', 'modelsData.ts'));
-  const { PROVIDERS } = await import(join(ROOT, 'src', 'data', 'providersData.ts'));
+  // A source module is imported by URL, never by bare path: on Windows `join(ROOT, ...)` is
+  // `C:\...`, and the default ESM loader reads `c:` as a URL scheme and refuses it
+  // (ERR_UNSUPPORTED_ESM_URL_SCHEME). POSIX paths happen to survive, which is why this only
+  // broke the 24/7 Windows node — and there it silently killed the whole daily catalogue pass.
+  const { MODELS_DATA } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'modelsData.ts')).href);
+  const { PROVIDERS } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'providersData.ts')).href);
 
   const registry = await loadRegistry();
   const providers = await pooled(PROVIDERS, CONCURRENCY, verifyProvider);

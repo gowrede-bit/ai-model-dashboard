@@ -15,7 +15,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { register } from 'node:module';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // The app's modules use bundler-style extensionless relative imports (`./modelLifecycle`), which
 // `--experimental-strip-types` does not resolve. Register the same resolver the prerender script
@@ -46,8 +46,10 @@ async function catalogueIds() {
 
 async function main() {
   const asJson = process.argv.includes('--json');
+  // Import by URL, not by bare path: `C:\...` is read as a `c:` scheme by the ESM loader and
+  // rejected on Windows (ERR_UNSUPPORTED_ESM_URL_SCHEME), which killed the daily pass there.
   const { RESEARCH_DOSSIER: dossier } =
-    await import(join(ROOT, 'src', 'data', 'catalogueResearch.ts'));
+    await import(pathToFileURL(join(ROOT, 'src', 'data', 'catalogueResearch.ts')).href);
   const ids = await catalogueIds();
 
   const problems = [];
