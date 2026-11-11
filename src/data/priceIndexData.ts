@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-10",
+  "generatedAt": "2026-11-11",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 464,
-  "priced": 440,
-  "free": 16,
+  "tracked": 469,
+  "priced": 446,
+  "free": 15,
   "unpriced": 8,
   "medianInput": 0.5,
   "medianOutput": 2,
-  "changes": 371,
-  "up": 186,
-  "down": 185,
-  "modelsChanged": 84,
+  "changes": 380,
+  "up": 189,
+  "down": 191,
+  "modelsChanged": 86,
   "days": [
     {
       "day": "2026-10-09",
@@ -118,6 +118,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-11-10",
       "up": 7,
       "down": 4
+    },
+    {
+      "day": "2026-11-11",
+      "up": 3,
+      "down": 6
     }
   ],
   "rises": [
@@ -322,7 +327,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 1557.1428571428573,
     "delta": 0.0327
   },
-  "spanDays": 32,
+  "spanDays": 33,
   "unlisted": [
     [
       "qwen",
@@ -607,6 +612,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "anthropic",
       "claude-fable-5-2",
+      8,
+      40,
+      "litellm"
+    ],
+    [
+      "anthropic",
+      "claude-mythos-5-2",
       8,
       40,
       "litellm"
@@ -2350,8 +2362,8 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "tencent_hunyuan",
       "hy4",
-      0.834,
-      2.501,
+      0.417,
+      1.2505,
       "litellm"
     ],
     [
@@ -2723,6 +2735,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "deepseek-ai/DeepSeek-V3.1",
       0.6,
       1.7,
+      "litellm"
+    ],
+    [
+      "together",
+      "elorian-labs/glimpse-1.0",
+      0.6,
+      3,
       "litellm"
     ],
     [
