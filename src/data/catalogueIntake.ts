@@ -1,0 +1,4196 @@
+/**
+ * Catalogue intake — GENERATED FILE, do not edit by hand.
+ *
+ * Written by:  node scripts/draft-catalogue-intake.mjs
+ *
+ * Rows drafted from registry listings the curated catalogue does not cover. Every value cites
+ * the registry it was read from; every field the registry published nothing for is named in
+ * `missing` and left out of the row. This is a reading, not a decision — see the file's own
+ * `scope` for the limits.
+ */
+import type { CatalogueIntake } from '../types/catalogue';
+
+export const CATALOGUE_INTAKE: CatalogueIntake = {
+  "scope": "Registry listings (OpenRouter, keyless) the curated catalogue does not already cover, drafted into catalogue rows from the fields the registry published. Every value cites the registry; fields it published nothing for are named in `missing` and omitted. Rate limits and parameter counts are never stated — no registry publishes them. Rows enter only while within 45 days of release, at most 25 per run, and are kept until the curated catalogue covers the model or the registry withdraws it.",
+  "generatedAt": "2026-11-12T16:15:08.042Z",
+  "windowDays": 45,
+  "maxPerRun": 25,
+  "considered": 467,
+  "rejected": {
+    "already-in-catalogue": 50,
+    "price-not-published": 8,
+    "no-identity": 1,
+    "too-old-to-enter": 288
+  },
+  "deferred": 0,
+  "rows": [
+    {
+      "registryId": "baidu/ernie-5.5-flash-preview:free",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-baidu__ernie-5.5-flash-preview",
+        "name": "Baidu: ERNIE-5.5-Flash-Preview (free)",
+        "shortName": "ERNIE-5.5-Flash-Preview (free)",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "ERNIE 5.5 Flash Preview is the latest foundation model in the ERNIE family, with comprehensive improvements in coding, agentic capabilities, knowledge work, and deep research. It has 280 billion total...",
+        "contextWindow": 1024000,
+        "freeTierType": "100% Free",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": true,
+          "freeTierDescription": "No prompt or completion charge in the registry pricing",
+          "inputPerMillion": 0,
+          "outputPerMillion": 0,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "baidu/ernie-5.5-flash-preview:free",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Free tier",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": false,
+        "releaseDate": "2026-11-10",
+        "modality": "text->text",
+        "maxOutputTokens": 921600,
+        "huggingFaceId": "baidu/ERNIE-5.5-Flash-Preview",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "baidu/ernie-light-dt-1.0-intl",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-baidu__ernie-light-dt-1.0-intl",
+        "name": "Baidu: ERNIE-Light-DT-1.0",
+        "shortName": "ERNIE-Light-DT-1.0",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "ERNIE-Light-DT-1.0 is based on open-source GLM models and includes research findings from Baidu Search's Lightning large model. It features Baidu Sparse Attention (BSA), a unique sparse attention mechanism developed by...",
+        "contextWindow": 1024000,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $1.13/1M · Output $3.94/1M, per the registry",
+          "inputPerMillion": 1.13,
+          "outputPerMillion": 3.94,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "baidu/ernie-light-dt-1.0-intl",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-10",
+        "modality": "text->text",
+        "maxOutputTokens": 131072,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "google/gemini-4-carbon",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-google__gemini-4-carbon",
+        "name": "Google: Gemini 4 Carbon",
+        "shortName": "Gemini 4 Carbon",
+        "providerId": "google",
+        "gatewayId": "openrouter",
+        "providerName": "Google",
+        "providerBadgeColor": "#3B82F6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Gemini 4 Carbon is a frontier Gemini 4 model from Google for coding, agentic and complex reasoning work. It takes text, image, audio, video and file input, supports long decode...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $2.00/1M · Output $10.00/1M, per the registry",
+          "inputPerMillion": 2,
+          "outputPerMillion": 10,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "google/gemini-4-carbon",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "Google",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-10",
+        "modality": "text+image+file+audio+video->text",
+        "maxOutputTokens": 943718,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "nex-agi/nex-n2.6",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-nex-agi__nex-n2.6",
+        "name": "Nex AGI: Nex-N2.6",
+        "shortName": "Nex-N2.6",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Nex-N2.6 is an agentic model from Nex AGI, built on [GLM-5.3-Flash](https://huggingface.co/zai-org/GLM-5.3-Flash-BF16) with about 321B parameters. It is suited for computer use, coding, and long-horizon tasks that involve tools. Compared with...",
+        "contextWindow": 262144,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.12/1M · Output $0.40/1M, per the registry",
+          "inputPerMillion": 0.12,
+          "outputPerMillion": 0.4,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "nex-agi/nex-n2.6",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-10",
+        "modality": "text+image->text",
+        "maxOutputTokens": 235929,
+        "huggingFaceId": "nex-agi/Nex-N2.6",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "anthropic/claude-fable-5.2",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-anthropic__claude-fable-5.2",
+        "name": "Anthropic: Claude Fable 5.2",
+        "shortName": "Claude Fable 5.2",
+        "providerId": "anthropic",
+        "gatewayId": "openrouter",
+        "providerName": "Anthropic",
+        "providerBadgeColor": "#D97706",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Claude Fable 5.2 is Anthropic's most capable model for the most demanding technical work, with gains over Fable 5.1 in coding, reasoning, and vision. In prerelease testing it completed otherwise-infeasible...",
+        "contextWindow": 1000000,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $8.00/1M · Output $40.00/1M, per the registry",
+          "inputPerMillion": 8,
+          "outputPerMillion": 40,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "anthropic/claude-fable-5.2",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "Anthropic",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-09",
+        "modality": "text+image+file->text",
+        "maxOutputTokens": 128000,
+        "isModerated": true,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "meta/muse-ember",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-meta__muse-ember",
+        "name": "Meta: Muse Ember",
+        "shortName": "Muse Ember",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Muse Ember is the smallest and most efficient model from Meta that’s designed for complex reasoning execution and the work agents repeat all day: tool calls, coding agent subtasks, routing,...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.10/1M · Output $0.50/1M, per the registry",
+          "inputPerMillion": 0.1,
+          "outputPerMillion": 0.5,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "meta/muse-ember",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-09",
+        "modality": "text+image+file+audio+video->text",
+        "maxOutputTokens": 943718,
+        "isModerated": true,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "thinkingmachines/inkling-2-small:free",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-thinkingmachines__inkling-2-small",
+        "name": "Thinking Machines: Inkling 2 Small (free)",
+        "shortName": "Inkling 2 Small (free)",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Inkling 2 Small is a multimodal mixture-of-experts reasoning model from Thinking Machines Lab, with 17B active parameters out of 594B total. It is the first model in the second Inkling...",
+        "contextWindow": 1048576,
+        "freeTierType": "100% Free",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": true,
+          "freeTierDescription": "No prompt or completion charge in the registry pricing",
+          "inputPerMillion": 0,
+          "outputPerMillion": 0,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "thinkingmachines/inkling-2-small:free",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Free tier",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": false,
+        "releaseDate": "2026-11-09",
+        "modality": "text+image->text",
+        "maxOutputTokens": 131072,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "liquid/lfm-3-1.7b",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-liquid__lfm-3-1.7b",
+        "name": "LiquidAI: LFM3-1.7B",
+        "shortName": "LFM3-1.7B",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "A compact 1.7B-parameter text model with a 256K-token context, post-trained for agents, tool calling, and structured outputs. It reasons before it answers. Prompts and outputs may be retained and used...",
+        "contextWindow": 262144,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.08/1M · Output $0.20/1M, per the registry",
+          "inputPerMillion": 0.08,
+          "outputPerMillion": 0.2,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "liquid/lfm-3-1.7b",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-06",
+        "modality": "text->text",
+        "maxOutputTokens": 8192,
+        "huggingFaceId": "LiquidAI/LFM3-1.7B",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "google/gemini-omni-1.2-flash",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-google__gemini-omni-1.2-flash",
+        "name": "Google: Gemini Omni 1.2 Flash",
+        "shortName": "Gemini Omni 1.2 Flash",
+        "providerId": "google",
+        "gatewayId": "openrouter",
+        "providerName": "Google",
+        "providerBadgeColor": "#3B82F6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Gemini Omni 1.2 Flash is Google's native multimodal video generation and editing model, the successor to Gemini Omni 1.1 Flash. It generates clips up to 15 seconds long with native...",
+        "contextWindow": 131072,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $1.50/1M · Output $9.00/1M, per the registry",
+          "inputPerMillion": 1.5,
+          "outputPerMillion": 9,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "google/gemini-omni-1.2-flash",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "Google",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-05",
+        "modality": "text+image+video->text+video",
+        "maxOutputTokens": 65536,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "kt/midm-k-3.0-pro",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-kt__midm-k-3.0-pro",
+        "name": "KT: Mi:dm K 3.0 Pro",
+        "shortName": "Mi:dm K 3.0 Pro",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "Mi:dm K 3.0 Pro is a Mixture-of-Experts reasoning model from KT, with 120B total and 12B active parameters. It uses a hybrid architecture that mixes Mamba, MoE and attention layers.",
+        "contextWindow": 261795,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.20/1M · Output $0.80/1M, per the registry",
+          "inputPerMillion": 0.2,
+          "outputPerMillion": 0.8,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "kt/midm-k-3.0-pro",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-05",
+        "modality": "text->text",
+        "maxOutputTokens": 235615,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "google/gemini-omni-1.1-flash",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-google__gemini-omni-1.1-flash",
+        "name": "Google: Gemini Omni 1.1 Flash",
+        "shortName": "Gemini Omni 1.1 Flash",
+        "providerId": "google",
+        "gatewayId": "openrouter",
+        "providerName": "Google",
+        "providerBadgeColor": "#3B82F6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Gemini Omni 1.1 Flash is Google's native multimodal video generation and editing model, the generally available successor to Gemini Omni Flash Preview. It is suited for text-to-video, image-to-video, first and...",
+        "contextWindow": 131072,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $1.50/1M · Output $9.00/1M, per the registry",
+          "inputPerMillion": 1.5,
+          "outputPerMillion": 9,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "google/gemini-omni-1.1-flash",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "Google",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-04",
+        "modality": "text+image+video->text+video",
+        "maxOutputTokens": 65536,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "ricursiveai/ripple-65b-preview",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-ricursiveai__ripple-65b-preview",
+        "name": "Ricursive: Ripple 65B Preview",
+        "shortName": "Ripple 65B Preview",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "Ripple-65B-Preview by ricursiveAI, a 65B model with native tool calling, served in BF16.",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.20/1M · Output $0.60/1M, per the registry",
+          "inputPerMillion": 0.2,
+          "outputPerMillion": 0.6,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "ricursiveai/ripple-65b-preview",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-04",
+        "modality": "text->text",
+        "maxOutputTokens": 131072,
+        "huggingFaceId": "ricursiveAI/Ripple-65B-Preview",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "tencent/hy4",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-tencent__hy4",
+        "name": "Tencent: Hy4",
+        "shortName": "Hy4",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "The official release of Hy4 delivers comprehensive and substantial improvements over Hy4 Preview, with particularly strong gains in agentic capabilities and performance across a wide range of long-horizon, real-world productivity...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.42/1M · Output $1.25/1M, per the registry",
+          "inputPerMillion": 0.417,
+          "outputPerMillion": 1.2505,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "tencent/hy4",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-04",
+        "modality": "text+image->text",
+        "maxOutputTokens": 65536,
+        "huggingFaceId": "tencent/Hy4",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "motif-technologies/motif-3",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-motif-technologies__motif-3",
+        "name": "Motif Technologies: Motif 3",
+        "shortName": "Motif 3",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "Motif 3 is a Mixture-of-Experts language model from Motif Technologies, with 314B total and 13.2B active parameters. It is a general-purpose multilingual model for English and Korean, particularly strong at...",
+        "contextWindow": 262144,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.30/1M · Output $1.20/1M, per the registry",
+          "inputPerMillion": 0.3,
+          "outputPerMillion": 1.2,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "motif-technologies/motif-3",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-02",
+        "modality": "text->text",
+        "maxOutputTokens": 235929,
+        "huggingFaceId": "Motif-Technologies/Motif-3",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "z-ai/glm-5.3-flashx-legal",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-z-ai__glm-5.3-flashx-legal",
+        "name": "Z.ai: GLM 5.3 FlashX Legal",
+        "shortName": "GLM 5.3 FlashX Legal",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "GLM-5.3-FlashX-Legal (GLM-Legal) is Z.ai's legal-domain variant of GLM-5.3-FlashX, a native multimodal model that accepts text, image, and video input and produces text. It adds legal-domain mid-training and post-training with reinforcement...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.37/1M · Output $1.25/1M, per the registry",
+          "inputPerMillion": 0.37,
+          "outputPerMillion": 1.25,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "z-ai/glm-5.3-flashx-legal",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-02",
+        "modality": "text+image+video->text",
+        "maxOutputTokens": 131072,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "particle-ai/particle-1",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-particle-ai__particle-1",
+        "name": "Particle AI: Particle-1",
+        "shortName": "Particle-1",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Particle-1 is a token-efficient agentic coding model from Particle AI, post-trained on DeepSeek V4.1 Flash. It is suited for software engineering work such as terminal workflows, codebase changes, and data...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.05/1M · Output $0.50/1M, per the registry",
+          "inputPerMillion": 0.05,
+          "outputPerMillion": 0.5,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "particle-ai/particle-1",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-28",
+        "modality": "text+image->text",
+        "maxOutputTokens": 131072,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "openai/gpt-6.1-terra",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-openai__gpt-6.1-terra",
+        "name": "OpenAI: GPT-6.1 Terra",
+        "shortName": "GPT-6.1 Terra",
+        "providerId": "openai",
+        "gatewayId": "openrouter",
+        "providerName": "OpenAI",
+        "providerBadgeColor": "#10A37F",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "GPT-6.1 Terra is the mid-tier model in OpenAI's GPT-6.1 series, priced below GPT-6.1 Sol. It is suited for everyday agentic, coding, and writing work, is particularly strong at understanding screenshots...",
+        "contextWindow": 1050000,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $1.00/1M · Output $5.00/1M, per the registry",
+          "inputPerMillion": 1,
+          "outputPerMillion": 5,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "openai/gpt-6.1-terra",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenAI",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-26",
+        "modality": "text+image+file->text",
+        "maxOutputTokens": 128000,
+        "isModerated": true,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "openai/gpt-6.1-terra-pro",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-openai__gpt-6.1-terra-pro",
+        "name": "OpenAI: GPT-6.1 Terra Pro",
+        "shortName": "GPT-6.1 Terra Pro",
+        "providerId": "openai",
+        "gatewayId": "openrouter",
+        "providerName": "OpenAI",
+        "providerBadgeColor": "#10A37F",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "GPT-6.1 Terra Pro is the same underlying model as [GPT-6.1 Terra](https://openrouter.ai/openai/gpt-6.1-terra), served with `reasoning.mode` set to `pro` for higher-quality responses on complex tasks. **Cost note:** pro mode spends far more...",
+        "contextWindow": 1050000,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $1.00/1M · Output $5.00/1M, per the registry",
+          "inputPerMillion": 1,
+          "outputPerMillion": 5,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "openai/gpt-6.1-terra-pro",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenAI",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-26",
+        "modality": "text+image+file->text",
+        "maxOutputTokens": 128000,
+        "isModerated": true,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "moonshotai/kimi-k3.1-pro",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-moonshotai__kimi-k3.1-pro",
+        "name": "MoonshotAI: Kimi K3.1 Pro",
+        "shortName": "Kimi K3.1 Pro",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Kimi K3.1 Pro is Moonshot AI's flagship open-weight multimodal reasoning model and a post-trained successor to Kimi K3, with a 1M-token context window. It is built for long-horizon coding, 3D...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $2.00/1M · Output $10.00/1M, per the registry",
+          "inputPerMillion": 2,
+          "outputPerMillion": 10,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "moonshotai/kimi-k3.1-pro",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-23",
+        "modality": "text+image+video->text",
+        "maxOutputTokens": 943718,
+        "huggingFaceId": "moonshotai/Kimi-K3.1-Pro",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "recursive/flint-v1.0:free",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-recursive__flint-v1.0",
+        "name": "Recursive: Flint (free)",
+        "shortName": "Flint (free)",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "Flint is an open-weight mixture-of-experts model from Recursive, with about 2.5B active parameters out of 40B total, built by Recursive's autoresearch system Eureka Machine for coding agents. It is suited...",
+        "contextWindow": 262144,
+        "freeTierType": "100% Free",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": true,
+          "freeTierDescription": "No prompt or completion charge in the registry pricing",
+          "inputPerMillion": 0,
+          "outputPerMillion": 0,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "recursive/flint-v1.0:free",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Free tier",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": false,
+        "releaseDate": "2026-10-21",
+        "modality": "text->text",
+        "maxOutputTokens": 235929,
+        "huggingFaceId": "RecursiveSI/flint",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "minimax/minimax-m3.1-flash",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-minimax__minimax-m3.1-flash",
+        "name": "MiniMax: MiniMax M3.1 Flash",
+        "shortName": "MiniMax M3.1 Flash",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "MiniMax-M3.1-Flash is a multimodal model from MiniMax. Compared with M3, it delivers significant improvements across multiple benchmarks, particularly in complex agentic tasks, coding, and cybersecurity. It is built for complex,...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.15/1M · Output $0.60/1M, per the registry",
+          "inputPerMillion": 0.15,
+          "outputPerMillion": 0.6,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "minimax/minimax-m3.1-flash",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-19",
+        "modality": "text+image+video->text",
+        "maxOutputTokens": 524288,
+        "huggingFaceId": "MiniMaxAI/MiniMax-M3.1-Flash",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "deepseek/deepseek-v4.1-flash-1017",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-deepseek__deepseek-v4.1-flash-1017",
+        "name": "DeepSeek: DeepSeek V4.1 Flash 1017",
+        "shortName": "DeepSeek V4.1 Flash 1017",
+        "providerId": "deepseek",
+        "gatewayId": "openrouter",
+        "providerName": "DeepSeek",
+        "providerBadgeColor": "#06B6D4",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek-flash` API model name. V4.1 Flash is a sparse mixture-of-experts model...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.30/1M · Output $1.20/1M, per the registry",
+          "inputPerMillion": 0.3,
+          "outputPerMillion": 1.2,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "deepseek/deepseek-v4.1-flash-1017",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "DeepSeek",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-17",
+        "modality": "text+image->text",
+        "maxOutputTokens": 393216,
+        "huggingFaceId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "elorian/glimpse",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-elorian__glimpse",
+        "name": "Elorian: Glimpse",
+        "shortName": "Glimpse",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Glimpse is a multimodal visual reasoning model from Elorian, built for visual understanding and complex visual reasoning in the physical world. It reasons directly over images and video rather than...",
+        "contextWindow": 262144,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.60/1M · Output $3.00/1M, per the registry",
+          "inputPerMillion": 0.6,
+          "outputPerMillion": 3,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "elorian/glimpse",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-17",
+        "modality": "text+image+video->text",
+        "maxOutputTokens": 256000,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "prism-ml/ternary-bonsai-2-9b",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-prism-ml__ternary-bonsai-2-9b",
+        "name": "PrismML: Ternary Bonsai 2 9B",
+        "shortName": "Ternary Bonsai 2 9B",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Ternary Bonsai 2 9B is PrismML’s compact, open-weight language model for conversational AI, reasoning, and tool use. Built on Qwen3.5, it uses ternary weights packed into 2 bits for efficient...",
+        "contextWindow": 262144,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.08/1M · Output $0.13/1M, per the registry",
+          "inputPerMillion": 0.08,
+          "outputPerMillion": 0.13,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "prism-ml/ternary-bonsai-2-9b",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-16",
+        "modality": "text+image->text",
+        "maxOutputTokens": 65536,
+        "huggingFaceId": "prism-ml/Ternary-Bonsai-2-9B-gguf",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "reflection/beam-1.0-501b-a23b",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-reflection__beam-1.0-501b-a23b",
+        "name": "Reflection: Beam 1.0 501B A23B",
+        "shortName": "Beam 1.0 501B A23B",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "Beam 1.0 is Reflection's open-weight reasoning model for coding and long-horizon agentic workflows. It uses a sparse mixture-of-experts architecture with 501B total and 23B active parameters per token, and a...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.30/1M · Output $1.00/1M, per the registry",
+          "inputPerMillion": 0.3,
+          "outputPerMillion": 1,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "reflection/beam-1.0-501b-a23b",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-16",
+        "modality": "text->text",
+        "maxOutputTokens": 943718,
+        "knowledgeCutoff": "2026-06-30",
+        "huggingFaceId": "reflection/Beam-1.0-501B-A23B",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "knowledgeCutoff": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — knowledge cutoff",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "meta/muse-spark-open",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-meta__muse-spark-open",
+        "name": "Meta: Muse Spark Open",
+        "shortName": "Muse Spark Open",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Muse Spark Open is a coding-optimized open-weight model. Trained specifically for agentic coding workflows, it delivers higher first-attempt accuracy, reliable tool calling, and deep codebase understanding across the repos developers...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $1.25/1M · Output $4.25/1M, per the registry",
+          "inputPerMillion": 1.25,
+          "outputPerMillion": 4.25,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "meta/muse-spark-open",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-15",
+        "modality": "text+image+file+audio+video->text",
+        "maxOutputTokens": 262144,
+        "huggingFaceId": "meta-models/Muse-Spark-Open-816B-A42B",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "moondream/moondream3-preview",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-moondream__moondream3-preview",
+        "name": "Moondream: Moondream 3 Preview",
+        "shortName": "Moondream 3 Preview",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Moondream 3 Preview is a vision-language model from Moondream with 9B total parameters and 2B active (mixture-of-experts). It handles visual question answering, captioning, OCR, and visual reasoning over images, with...",
+        "contextWindow": 32000,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.30/1M · Output $2.50/1M, per the registry",
+          "inputPerMillion": 0.3,
+          "outputPerMillion": 2.5,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "moondream/moondream3-preview",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-15",
+        "modality": "text+image->text",
+        "maxOutputTokens": 4096,
+        "huggingFaceId": "moondream/moondream3-preview",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "moondream/moondream3.1-9b-a2b",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-moondream__moondream3.1-9b-a2b",
+        "name": "Moondream: Moondream 3.1",
+        "shortName": "Moondream 3.1",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Moondream 3.1 is a vision-language model from Moondream, the successor to Moondream 3 Preview, with 9B total parameters and 2B active (mixture-of-experts). It handles visual question answering, captioning, OCR, and...",
+        "contextWindow": 32000,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.30/1M · Output $2.50/1M, per the registry",
+          "inputPerMillion": 0.3,
+          "outputPerMillion": 2.5,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "moondream/moondream3.1-9b-a2b",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-15",
+        "modality": "text+image->text",
+        "maxOutputTokens": 4096,
+        "huggingFaceId": "moondream/moondream3.1-9B-A2B",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "nvidia/nemotron-3.5-super-vl",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-nvidia__nemotron-3.5-super-vl",
+        "name": "NVIDIA: Nemotron 3.5 Super VL",
+        "shortName": "Nemotron 3.5 Super VL",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "NVIDIA Nemotron 3.5 Super VL is an open multimodal mixture-of-experts model from NVIDIA, with 12B active parameters out of 120B total. It takes text, images, documents, GUI screenshots, and video...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.15/1M · Output $0.47/1M, per the registry",
+          "inputPerMillion": 0.15,
+          "outputPerMillion": 0.47,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "nvidia/nemotron-3.5-super-vl",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-15",
+        "modality": "text+image+video->text",
+        "maxOutputTokens": 943718,
+        "huggingFaceId": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "unbiased/pareto-26.10",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-unbiased__pareto-26.10",
+        "name": "Pareto 26.10",
+        "shortName": "Pareto 26.10",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Pareto is a multimodal composite model built for research, coding, and agentic workflows, while delivering frontier-level performance across a broad range of general-purpose tasks.",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.80/1M · Output $3.20/1M, per the registry",
+          "inputPerMillion": 0.8,
+          "outputPerMillion": 3.2,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "unbiased/pareto-26.10",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-15",
+        "modality": "text+image->text",
+        "maxOutputTokens": 131072,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "~unbiased/pareto-latest",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or--unbiased__pareto-latest",
+        "name": "Pareto Latest",
+        "shortName": "Pareto Latest",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "This model always redirects to the latest model in the Pareto family.",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.80/1M · Output $3.20/1M, per the registry",
+          "inputPerMillion": 0.8,
+          "outputPerMillion": 3.2,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "~unbiased/pareto-latest",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-13",
+        "modality": "text+image->text",
+        "maxOutputTokens": 131072,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "google/gemini-4-argon",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-google__gemini-4-argon",
+        "name": "Google: Gemini 4 Argon",
+        "shortName": "Gemini 4 Argon",
+        "providerId": "google",
+        "gatewayId": "openrouter",
+        "providerName": "Google",
+        "providerBadgeColor": "#3B82F6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Gemini 4 Argon is Google's flagship reasoning model, built for complex software engineering, deep mathematical and scientific problem solving, and autonomous multi-step agents. Google trained it to keep context across...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $2.00/1M · Output $10.00/1M, per the registry",
+          "inputPerMillion": 2,
+          "outputPerMillion": 10,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "google/gemini-4-argon",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "Google",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-13",
+        "modality": "text+image+file+audio+video->text",
+        "maxOutputTokens": 943718,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "liquid/lfm-2.5-24b-a2b",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-liquid__lfm-2.5-24b-a2b",
+        "name": "LiquidAI: LFM2.5-24B-A2B",
+        "shortName": "LFM2.5-24B-A2B",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "LFM2.5-24B-A2B is a mixture-of-experts reasoning model from Liquid AI with 24B total and 2.45B active parameters. It always reasons before answering and is built for agents that call tools. Liquid...",
+        "contextWindow": 128000,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.05/1M · Output $0.70/1M, per the registry",
+          "inputPerMillion": 0.05,
+          "outputPerMillion": 0.7,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "liquid/lfm-2.5-24b-a2b",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-13",
+        "modality": "text->text",
+        "maxOutputTokens": 8192,
+        "huggingFaceId": "LiquidAI/LFM2.5-24B-A2B",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "scaledown/extract",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-scaledown__extract",
+        "name": "ScaleDown: Extract",
+        "shortName": "Extract",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Extract is a description-driven entity extraction model from ScaleDown. Instead of a fixed set of entity types, callers describe the fields they want in plain English through `provider.options.scaledown.entities`, and the...",
+        "contextWindow": 1000000,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.04/1M · Output $0.00/1M, per the registry",
+          "inputPerMillion": 0.04,
+          "outputPerMillion": 0,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "scaledown/extract",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-13",
+        "modality": "text+image+file->text",
+        "maxOutputTokens": 900000,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "scaledown/summarize",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-scaledown__summarize",
+        "name": "ScaleDown: Summarize",
+        "shortName": "Summarize",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Summarize is an abstractive summarization model from ScaleDown. It condenses long text and documents into a fluent, faithful rewrite rather than lifting sentences from the source, and is suited for...",
+        "contextWindow": 1000000,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.04/1M · Output $0.00/1M, per the registry",
+          "inputPerMillion": 0.04,
+          "outputPerMillion": 0,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "scaledown/summarize",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-13",
+        "modality": "text+image+file->text",
+        "maxOutputTokens": 4000,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "unbiased/pareto-26.9",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-unbiased__pareto-26.9",
+        "name": "Pareto 26.9",
+        "shortName": "Pareto 26.9",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Pareto is a multimodal composite model built for research, coding, and agentic workflows, while delivering frontier-level performance across a broad range of general-purpose tasks.",
+        "contextWindow": 262144,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $2.50/1M · Output $7.50/1M, per the registry",
+          "inputPerMillion": 2.5,
+          "outputPerMillion": 7.5,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "unbiased/pareto-26.9",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-13",
+        "modality": "text+image->text",
+        "maxOutputTokens": 131072,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "meta/muse-wonder",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-meta__muse-wonder",
+        "name": "Meta: Muse Wonder",
+        "shortName": "Muse Wonder",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Muse Wonder is a frontier reasoning model from Meta, designed for complex personal and professional agentic tasks. It accepts text, images, video, audio, and PDF documents and returns text, with...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $4.00/1M · Output $20.00/1M, per the registry",
+          "inputPerMillion": 4,
+          "outputPerMillion": 20,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "meta/muse-wonder",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-12",
+        "modality": "text+image+file+audio+video->text",
+        "maxOutputTokens": 943718,
+        "isModerated": true,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "stepfun/step-5-preview",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-stepfun__step-5-preview",
+        "name": "StepFun: Step 5 Preview",
+        "shortName": "Step 5 Preview",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Step 5 Preview is StepFun's flagship model for agentic work, built on a sparse Mixture-of-Experts architecture (27B active / 600B total parameters). It performs strongly in software engineering and professional...",
+        "contextWindow": 1000000,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $1.00/1M · Output $2.70/1M, per the registry",
+          "inputPerMillion": 1,
+          "outputPerMillion": 2.7,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "stepfun/step-5-preview",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-08",
+        "modality": "text+image+video->text",
+        "maxOutputTokens": 64000,
+        "huggingFaceId": "stepfun-ai/Step-5-Preview",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "google/gemini-nano-banana-2.1",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-google__gemini-nano-banana-2.1",
+        "name": "Google: Nano Banana 2.1",
+        "shortName": "Nano Banana 2.1",
+        "providerId": "google",
+        "gatewayId": "openrouter",
+        "providerName": "Google",
+        "providerBadgeColor": "#3B82F6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Nano Banana 2.1 (Gemini Nano Banana 2.1) is Google's image generation and editing model on the Flash tier, succeeding Nano Banana 2 and Nano Banana Pro. It improves product recontextualization,...",
+        "contextWindow": 65536,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $1.50/1M · Output $7.50/1M, per the registry",
+          "inputPerMillion": 1.5,
+          "outputPerMillion": 7.5,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "google/gemini-nano-banana-2.1",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "Google",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-06",
+        "modality": "text+image->text+image",
+        "maxOutputTokens": 58982,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "mistralai/mistral-large-4-0",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-mistralai__mistral-large-4-0",
+        "name": "Mistral: Mistral Large 4",
+        "shortName": "Mistral Large 4",
+        "providerId": "mistral",
+        "gatewayId": "openrouter",
+        "providerName": "Mistral AI",
+        "providerBadgeColor": "#EF4444",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Mistral Large 4 is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads. It offers a 1M-token context window with up...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.70/1M · Output $2.10/1M, per the registry",
+          "inputPerMillion": 0.7,
+          "outputPerMillion": 2.1,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "mistralai/mistral-large-4-0",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "Mistral AI",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-06",
+        "modality": "text+image->text",
+        "maxOutputTokens": 262144,
+        "huggingFaceId": "mistralai/Mistral-Large-4-1T-A52B",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "inclusionai/ling-3.1-flash",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-inclusionai__ling-3.1-flash",
+        "name": "inclusionAI: Ling 3.1 Flash",
+        "shortName": "Ling 3.1 Flash",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "Ling 3.1 Flash is a hybrid reasoning mixture-of-experts model from inclusionAI, with 25B active parameters out of 560B total.",
+        "contextWindow": 1000000,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.04/1M · Output $0.14/1M, per the registry",
+          "inputPerMillion": 0.045,
+          "outputPerMillion": 0.135,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "inclusionai/ling-3.1-flash",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-10-02",
+        "modality": "text->text",
+        "maxOutputTokens": 262144,
+        "huggingFaceId": "inclusionAI/Ling-3.1-flash",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "openai/gpt-6.1-sol",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-openai__gpt-6.1-sol",
+        "name": "OpenAI: GPT-6.1 Sol",
+        "shortName": "GPT-6.1 Sol",
+        "providerId": "openai",
+        "gatewayId": "openrouter",
+        "providerName": "OpenAI",
+        "providerBadgeColor": "#10A37F",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "GPT-6.1 Sol is an upgrade to GPT-6 Sol from OpenAI, positioned below the flagship GPT-6 Astra in the GPT-6 series. It is suited for agentic coding, computer use, document-heavy professional...",
+        "contextWindow": 1050000,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $2.00/1M · Output $10.00/1M, per the registry",
+          "inputPerMillion": 2,
+          "outputPerMillion": 10,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "openai/gpt-6.1-sol",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenAI",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-09-29",
+        "modality": "text+image+file->text",
+        "maxOutputTokens": 128000,
+        "isModerated": true,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "openai/gpt-6.1-sol-pro",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-openai__gpt-6.1-sol-pro",
+        "name": "OpenAI: GPT-6.1 Sol Pro",
+        "shortName": "GPT-6.1 Sol Pro",
+        "providerId": "openai",
+        "gatewayId": "openrouter",
+        "providerName": "OpenAI",
+        "providerBadgeColor": "#10A37F",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "GPT-6.1 Sol Pro is the same underlying model as [GPT-6.1 Sol](https://openrouter.ai/openai/gpt-6.1-sol), served with `reasoning.mode` set to `pro` for higher-quality responses on complex tasks. **Cost note:** pro mode spends far more...",
+        "contextWindow": 1050000,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $2.00/1M · Output $10.00/1M, per the registry",
+          "inputPerMillion": 2,
+          "outputPerMillion": 10,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "openai/gpt-6.1-sol-pro",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenAI",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-09-29",
+        "modality": "text+image+file->text",
+        "maxOutputTokens": 128000,
+        "isModerated": true,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    }
+  ]
+};

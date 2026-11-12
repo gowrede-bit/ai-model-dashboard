@@ -5,6 +5,7 @@
  * describes *what happened to the catalogue*. Keeping it apart also means this feature does not
  * have to edit the provenance types, which are the file most likely to be under active change.
  */
+import type { AIModel } from './model';
 
 /** What happened to one catalogue entry. */
 export type CatalogueChangeKind = 'added' | 'removed' | 'spec-changed';
@@ -102,5 +103,63 @@ export interface ObservationLedger {
   scope: string;
   generatedAt: string;
   observations: Observation[];
+}
+
+// ── Intake ───────────────────────────────────────────────────────────────────────────────
+//
+// A registry listing the catalogue does not already cover, drafted into a catalogue-shaped row
+// **from the fields the registry actually published**. The row is a reading, not a decision:
+// every value it carries cites the registry, and every field the registry published nothing for
+// is named in `missing` rather than filled in. That is the whole difference between this and a
+// curator's row — no rate limit, no free-tier term and no parameter count is ever stated for a
+// listing that did not publish one.
+//
+// Written by `scripts/draft-catalogue-intake.mjs`; see that file for the eligibility rules.
+
+/**
+ * A field the registry published nothing for, so the row states nothing for it.
+ *
+ * Named rather than zeroed. `rateLimits` and `parameterSize` are here because no registry
+ * publishes them at all — they are per-provider facts that need vendor documentation — so their
+ * absence is permanent, while the others are simply unpublished for this listing.
+ */
+export type IntakeMissingField =
+  | 'contextWindow'
+  | 'modality'
+  | 'knowledgeCutoff'
+  | 'huggingFaceId'
+  | 'maxOutputTokens'
+  | 'description'
+  | 'parameterSize'
+  | 'rateLimits';
+
+/** One drafted row: the registry listing it came from, the row, and what was not published. */
+export interface CatalogueIntakeRow {
+  /** The registry id the reading came from, e.g. `qwen/qwen3.6-27b`. */
+  registryId: string;
+  /** `YYYY-MM-DD` — the day the registry reading was taken. */
+  seenAt: string;
+  /** The catalogue-shaped row, built only from published fields. */
+  model: AIModel;
+  /** Fields the registry published nothing for. Named, not zeroed. */
+  missing: IntakeMissingField[];
+}
+
+export interface CatalogueIntake {
+  /** What is and is not covered, stated in the data itself. */
+  scope: string;
+  generatedAt: string;
+  /** How recently a listing must have been released to count as intake. */
+  windowDays: number;
+  /** How many listings are drafted at most per run. */
+  maxPerRun: number;
+  /** Registry listings not already covered by the catalogue. */
+  considered: number;
+  /** Why each discarded listing was discarded. Empty when every one was drafted. */
+  rejected: Record<string, number>;
+  /** Draftable listings held back by the per-run cap, oldest first. */
+  deferred: number;
+  /** Newest first. */
+  rows: CatalogueIntakeRow[];
 }
 

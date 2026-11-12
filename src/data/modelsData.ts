@@ -2,6 +2,10 @@ import type { AIModel } from '../types/model';
 // The assistant-index build imports these seed modules with Node's type stripping, which needs
 // the explicit extension; Vite accepts it because `allowImportingTsExtensions` is on.
 import { applyLifecycles } from './modelLifecycle.ts';
+// Drafted rows for registry listings the curated catalogue does not cover. GENERATED — see
+// `scripts/draft-catalogue-intake.mjs`. Appended below rather than edited in here, so the daily
+// job can grow the catalogue without touching this file.
+import { CATALOGUE_INTAKE } from './catalogueIntake.ts';
 
 /**
  * The two Anthropic pages the Claude entries cite, declared once.
@@ -27,7 +31,7 @@ const ANTHROPIC_RATE_LIMITS = {
   readAt: '2026-10-17'
 };
 
-const CURATED_MODELS: AIModel[] = [
+export const CURATED_MODELS: AIModel[] = [
   // ==================== ANTHROPIC ====================
   //
   // The two Claude 3.5 entries are kept, not deleted, and marked `deprecated` because Anthropic
@@ -2727,5 +2731,14 @@ const CURATED_MODELS: AIModel[] = [
 /**
  * The catalogue as the rest of the app sees it: every curated row has a lifecycle, and retired
  * or deprecated rows carry `status: 'deprecated'` so no status pill can call them operational.
+ *
+ * The generated intake rows are appended AFTER the curated ones. They are `unverified` rows
+ * drafted from registry listings (see `catalogueIntake.ts`), so a model the hand-curated
+ * catalogue has not reached yet still reaches the built pages and the assistant index. A curated
+ * row always wins the family grouping, because `dedupeOffers` prefers the better-documented
+ * offer and a curated row documents more than a registry draft.
  */
-export const MODELS_DATA: AIModel[] = applyLifecycles(CURATED_MODELS);
+export const MODELS_DATA: AIModel[] = applyLifecycles([
+  ...CURATED_MODELS,
+  ...CATALOGUE_INTAKE.rows.map((row) => row.model)
+]);
