@@ -18,7 +18,7 @@ import type { RegistrySnapshot } from '../types/registry';
 export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
   "scope": "Everything the OpenRouter registry publishes about every model it lists, read keyless: price (input, output, cached read), context window, maximum output, modality, knowledge cutoff, Hugging Face id, moderation, release date, expiry, reasoning support and description. This is OpenRouter's listing price, not the publisher's. It does NOT cover rate limits or free-tier terms — no registry publishes those, they are per-provider facts, and they need research against vendor documentation. History begins at the first run and cannot be backfilled.",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 468,
+  "tracked": 475,
   "latest": {
     "~anthropic/claude-fable-latest": {
       "at": "2026-11-12",
@@ -151,9 +151,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "Google: Gemini Flash Latest",
       "context": 1048576,
-      "maxOutput": 65536,
-      "input": 0.75,
-      "output": 3.75,
+      "maxOutput": 943718,
+      "input": 1.5,
+      "output": 7.5,
       "cacheRead": 0.075,
       "modality": "text+image+file+audio+video->text",
       "knowledgeCutoff": null,
@@ -1154,6 +1154,24 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "reasoning": true,
       "description": "Claude Sonnet 5.5 is Anthropic's Sonnet-class model for well-scoped everyday work, succeeding Claude Sonnet 5 as a direct upgrade. It is especially strong at building features, fixing bugs, and producing..."
     },
+    "apodex/apodex-1.1-mini:free": {
+      "at": "2026-11-12",
+      "source": "openrouter",
+      "name": "Apodex: Apodex 1.1 Mini (free)",
+      "context": 262144,
+      "maxOutput": 235929,
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "modality": "text->text",
+      "knowledgeCutoff": null,
+      "huggingFaceId": null,
+      "moderated": false,
+      "released": "2026-10-01",
+      "expires": null,
+      "reasoning": true,
+      "description": "Apodex 1.1 Mini is a reasoning-first model from Apodex, built for complex, long-horizon research and forecasting tasks. It works directly with files, data, code, and tools to produce verifiable results,..."
+    },
     "baidu/ernie-5.5-flash-preview:free": {
       "at": "2026-11-12",
       "source": "openrouter",
@@ -1592,9 +1610,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "DeepSeek: DeepSeek V4 Pro 0423",
       "context": 1048576,
       "maxOutput": 384000,
-      "input": 0.892272,
-      "output": 1.784544,
-      "cacheRead": 0.074356,
+      "input": 0.888966,
+      "output": 1.777932,
+      "cacheRead": 0.074081,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "deepseek-ai/DeepSeek-V4-Pro",
@@ -2324,6 +2342,42 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "reasoning": true,
       "description": "Gemini 4 Carbon is a frontier Gemini 4 model from Google for coding, agentic and complex reasoning work. It takes text, image, audio, video and file input, supports long decode..."
     },
+    "google/gemini-4-hydrogen": {
+      "at": "2026-11-12",
+      "source": "openrouter",
+      "name": "Google: Gemini 4 Hydrogen",
+      "context": 1048576,
+      "maxOutput": 943718,
+      "input": 1.5,
+      "output": 7.5,
+      "cacheRead": 0.075,
+      "modality": "text+image+file+audio+video->text",
+      "knowledgeCutoff": null,
+      "huggingFaceId": null,
+      "moderated": false,
+      "released": "2026-11-12",
+      "expires": null,
+      "reasoning": true,
+      "description": "Gemini 4 Hydrogen is the high-efficiency workhorse model of the Gemini 4 family from Google, built for high-throughput agentic workflows, coding and multi-model routing at lower cost and latency than..."
+    },
+    "google/gemini-4-hydrogen:batch": {
+      "at": "2026-11-12",
+      "source": "openrouter",
+      "name": "Google: Gemini 4 Hydrogen (batch)",
+      "context": 1048576,
+      "maxOutput": 943718,
+      "input": 0.75,
+      "output": 3.75,
+      "cacheRead": 0.0375,
+      "modality": "text+image+file+audio+video->text",
+      "knowledgeCutoff": null,
+      "huggingFaceId": null,
+      "moderated": false,
+      "released": "2026-11-12",
+      "expires": null,
+      "reasoning": true,
+      "description": "Gemini 4 Hydrogen is the high-efficiency workhorse model of the Gemini 4 family from Google, built for high-throughput agentic workflows, coding and multi-model routing at lower cost and latency than..."
+    },
     "google/gemini-nano-banana-2.1": {
       "at": "2026-11-12",
       "source": "openrouter",
@@ -2611,6 +2665,42 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "expires": null,
       "reasoning": true,
       "description": "*Ling-3.0-flash* is a *124B-parameter Mixture-of-Experts (MoE) model*, with approximately *5.1B parameters activated per token*. The model is designed with *token efficiency and production-scale agentic inference* as key priorities, enabling developers..."
+    },
+    "inclusionai/ling-3.0-flash-fin": {
+      "at": "2026-11-12",
+      "source": "openrouter",
+      "name": "inclusionAI: Ling 3.0 Flash Fin",
+      "context": 262144,
+      "maxOutput": 32768,
+      "input": 0.042,
+      "output": 0.1232,
+      "cacheRead": 0.0084,
+      "modality": "text->text",
+      "knowledgeCutoff": null,
+      "huggingFaceId": null,
+      "moderated": false,
+      "released": "2026-08-27",
+      "expires": null,
+      "reasoning": true,
+      "description": "Ling 3.0 Flash Fin is a finance-focused mixture-of-experts model from InclusionAI, built on Ling 3.0 Flash with 5.1B active parameters out of 124B total. It is designed for real-world investment..."
+    },
+    "inclusionai/ling-3.0-flash-sante": {
+      "at": "2026-11-12",
+      "source": "openrouter",
+      "name": "inclusionAI: Ling 3.0 Flash Sante",
+      "context": 262144,
+      "maxOutput": 32768,
+      "input": 0.042,
+      "output": 0.1232,
+      "cacheRead": 0.0084,
+      "modality": "text->text",
+      "knowledgeCutoff": null,
+      "huggingFaceId": null,
+      "moderated": false,
+      "released": "2026-09-04",
+      "expires": null,
+      "reasoning": true,
+      "description": "Ling 3.0 Flash Sante is a health and medicine-focused mixture-of-experts model from InclusionAI, built on Ling 3.0 Flash with 5.1B active parameters out of 124B total. It is designed for..."
     },
     "inclusionai/ling-3.0-flash-vl": {
       "at": "2026-11-12",
@@ -3751,16 +3841,16 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "MoonshotAI: Kimi K2.5",
       "context": 262144,
-      "maxOutput": 65536,
-      "input": 0.532,
-      "output": 3.325,
-      "cacheRead": 0.209,
+      "maxOutput": 235929,
+      "input": 0.5,
+      "output": 2.5,
+      "cacheRead": 0.15,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "moonshotai/Kimi-K2.5",
       "moderated": false,
       "released": "2026-01-27",
-      "expires": "2026-11-18",
+      "expires": null,
       "reasoning": true,
       "description": "Kimi K2.5 is Moonshot AI's native multimodal model, delivering state-of-the-art visual coding capability and a self-directed agent swarm paradigm. Built on Kimi K2 with continued pretraining over approximately 15T mixed..."
     },
@@ -6140,6 +6230,24 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "reasoning": true,
       "description": "Particle-1 is a token-efficient agentic coding model from Particle AI, post-trained on DeepSeek V4.1 Flash. It is suited for software engineering work such as terminal workflows, codebase changes, and data..."
     },
+    "particle-ai/particle-1:free": {
+      "at": "2026-11-12",
+      "source": "openrouter",
+      "name": "Particle AI: Particle-1 (free)",
+      "context": 1048576,
+      "maxOutput": 131072,
+      "input": 0,
+      "output": 0,
+      "cacheRead": null,
+      "modality": "text+image->text",
+      "knowledgeCutoff": null,
+      "huggingFaceId": null,
+      "moderated": false,
+      "released": "2026-10-28",
+      "expires": null,
+      "reasoning": true,
+      "description": "Particle-1 is a token-efficient agentic coding model from Particle AI, post-trained on DeepSeek V4.1 Flash. It is suited for software engineering work such as terminal workflows, codebase changes, and data..."
+    },
     "perceptron/perceptron-mk1": {
       "at": "2026-11-12",
       "source": "openrouter",
@@ -6722,9 +6830,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Qwen: Qwen3.5-9B",
       "context": 262144,
       "maxOutput": 40960,
-      "input": 0.162,
-      "output": 0.238,
-      "cacheRead": 0.146,
+      "input": 0.09,
+      "output": 0.132,
+      "cacheRead": 0.081,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "Qwen/Qwen3.5-9B",
@@ -7616,6 +7724,24 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "reasoning": true,
       "description": "Inkling is an open-weight multimodal mixture-of-experts model from Thinking Machines Lab, with 41B active parameters out of 975B total. It is designed for general-purpose reasoning, coding, agentic and tool-use systems,..."
     },
+    "thinkingmachines/inkling-2-small": {
+      "at": "2026-11-12",
+      "source": "openrouter",
+      "name": "Thinking Machines: Inkling 2 Small",
+      "context": 1048576,
+      "maxOutput": 943718,
+      "input": 0.3,
+      "output": 1,
+      "cacheRead": 0.03,
+      "modality": "text+image->text",
+      "knowledgeCutoff": null,
+      "huggingFaceId": "thinkingmachines/Inkling-2-Small",
+      "moderated": false,
+      "released": "2026-11-09",
+      "expires": null,
+      "reasoning": true,
+      "description": "Inkling 2 Small is an open-weight multimodal mixture-of-experts reasoning model from Thinking Machines Lab, with 17B active parameters out of 594B total. It is the first model in the second..."
+    },
     "thinkingmachines/inkling-2-small:free": {
       "at": "2026-11-12",
       "source": "openrouter",
@@ -7627,12 +7753,12 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "cacheRead": null,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
-      "huggingFaceId": null,
+      "huggingFaceId": "thinkingmachines/Inkling-2-Small",
       "moderated": false,
       "released": "2026-11-09",
       "expires": null,
       "reasoning": true,
-      "description": "Inkling 2 Small is a multimodal mixture-of-experts reasoning model from Thinking Machines Lab, with 17B active parameters out of 594B total. It is the first model in the second Inkling..."
+      "description": "Inkling 2 Small is an open-weight multimodal mixture-of-experts reasoning model from Thinking Machines Lab, with 17B active parameters out of 594B total. It is the first model in the second..."
     },
     "thinkingmachines/inkling-small": {
       "at": "2026-11-12",
@@ -20052,6 +20178,118 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "maxOutput",
       "from": 36864,
       "to": 16384,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-12",
+      "id": "~google/gemini-flash-latest",
+      "field": "input",
+      "from": 0.75,
+      "to": 1.5,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-12",
+      "id": "~google/gemini-flash-latest",
+      "field": "output",
+      "from": 3.75,
+      "to": 7.5,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-12",
+      "id": "~google/gemini-flash-latest",
+      "field": "maxOutput",
+      "from": 65536,
+      "to": 943718,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-12",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "input",
+      "from": 0.892272,
+      "to": 0.888966,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-12",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "output",
+      "from": 1.784544,
+      "to": 1.777932,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-12",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "cacheRead",
+      "from": 0.074356,
+      "to": 0.074081,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-12",
+      "id": "qwen/qwen3.5-9b",
+      "field": "input",
+      "from": 0.162,
+      "to": 0.09,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-12",
+      "id": "qwen/qwen3.5-9b",
+      "field": "output",
+      "from": 0.238,
+      "to": 0.132,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-12",
+      "id": "qwen/qwen3.5-9b",
+      "field": "cacheRead",
+      "from": 0.146,
+      "to": 0.081,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-12",
+      "id": "moonshotai/kimi-k2.5",
+      "field": "input",
+      "from": 0.532,
+      "to": 0.5,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-12",
+      "id": "moonshotai/kimi-k2.5",
+      "field": "output",
+      "from": 3.325,
+      "to": 2.5,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-12",
+      "id": "moonshotai/kimi-k2.5",
+      "field": "cacheRead",
+      "from": 0.209,
+      "to": 0.15,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-12",
+      "id": "moonshotai/kimi-k2.5",
+      "field": "maxOutput",
+      "from": 65536,
+      "to": 235929,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-12",
+      "id": "moonshotai/kimi-k2.5",
+      "field": "expires",
+      "from": "2026-11-18",
+      "to": null,
       "source": "openrouter"
     }
   ]

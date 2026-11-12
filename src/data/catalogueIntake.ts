@@ -12,18 +12,112 @@ import type { CatalogueIntake } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE: CatalogueIntake = {
   "scope": "Registry listings (OpenRouter, keyless) the curated catalogue does not already cover, drafted into catalogue rows from the fields the registry published. Every value cites the registry; fields it published nothing for are named in `missing` and omitted. Rate limits and parameter counts are never stated — no registry publishes them. Rows enter only while within 45 days of release, at most 25 per run, and are kept until the curated catalogue covers the model or the registry withdraws it.",
-  "generatedAt": "2026-11-12T16:47:31.404Z",
+  "generatedAt": "2026-11-12T21:59:01.940Z",
   "windowDays": 45,
   "maxPerRun": 25,
-  "considered": 468,
+  "considered": 475,
   "rejected": {
     "already-in-catalogue": 50,
     "price-not-published": 8,
     "no-identity": 1,
-    "too-old-to-enter": 288
+    "too-old-to-enter": 290
   },
   "deferred": 0,
   "rows": [
+    {
+      "registryId": "google/gemini-4-hydrogen",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-google__gemini-4-hydrogen",
+        "name": "Google: Gemini 4 Hydrogen",
+        "shortName": "Gemini 4 Hydrogen",
+        "providerId": "google",
+        "gatewayId": "openrouter",
+        "providerName": "Google",
+        "providerBadgeColor": "#3B82F6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Gemini 4 Hydrogen is the high-efficiency workhorse model of the Gemini 4 family from Google, built for high-throughput agentic workflows, coding and multi-model routing at lower cost and latency than...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $1.50/1M · Output $7.50/1M, per the registry",
+          "inputPerMillion": 1.5,
+          "outputPerMillion": 7.5,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "google/gemini-4-hydrogen",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "Google",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-12",
+        "modality": "text+image+file+audio+video->text",
+        "maxOutputTokens": 943718,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
     {
       "registryId": "baidu/ernie-5.5-flash-preview:free",
       "seenAt": "2026-11-12",
@@ -601,21 +695,21 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ]
     },
     {
-      "registryId": "thinkingmachines/inkling-2-small:free",
+      "registryId": "thinkingmachines/inkling-2-small",
       "seenAt": "2026-11-12",
       "model": {
         "id": "or-thinkingmachines__inkling-2-small",
-        "name": "Thinking Machines: Inkling 2 Small (free)",
-        "shortName": "Inkling 2 Small (free)",
+        "name": "Thinking Machines: Inkling 2 Small",
+        "shortName": "Inkling 2 Small",
         "providerId": "openrouter",
         "gatewayId": "openrouter",
         "providerName": "OpenRouter Gateway",
         "providerBadgeColor": "#8B5CF6",
         "category": "vision",
         "categoryLabel": "Vision & Multimodal",
-        "description": "Inkling 2 Small is a multimodal mixture-of-experts reasoning model from Thinking Machines Lab, with 17B active parameters out of 594B total. It is the first model in the second Inkling...",
+        "description": "Inkling 2 Small is an open-weight multimodal mixture-of-experts reasoning model from Thinking Machines Lab, with 17B active parameters out of 594B total. It is the first model in the second...",
         "contextWindow": 1048576,
-        "freeTierType": "100% Free",
+        "freeTierType": "Freemium / Paid",
         "status": "operational",
         "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
         "lifecycle": "unverified",
@@ -630,10 +724,10 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "statusVerified": false
         },
         "pricing": {
-          "freeTier": true,
-          "freeTierDescription": "No prompt or completion charge in the registry pricing",
-          "inputPerMillion": 0,
-          "outputPerMillion": 0,
+          "freeTier": false,
+          "freeTierDescription": "Input $0.30/1M · Output $1.00/1M, per the registry",
+          "inputPerMillion": 0.3,
+          "outputPerMillion": 1,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
@@ -646,19 +740,20 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "bestFor": [],
         "recommendedFallbacks": [],
         "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
-        "upstreamModelId": "thinkingmachines/inkling-2-small:free",
+        "upstreamModelId": "thinkingmachines/inkling-2-small",
         "apiFormat": "openai",
         "tags": [
           "OpenRouter",
-          "Free tier",
+          "Paid",
           "OpenRouter Gateway",
           "Discovered"
         ],
         "openCodeCompatible": true,
-        "requiresCreditCard": false,
+        "requiresCreditCard": true,
         "releaseDate": "2026-11-09",
         "modality": "text+image->text",
-        "maxOutputTokens": 131072,
+        "maxOutputTokens": 943718,
+        "huggingFaceId": "thinkingmachines/Inkling-2-Small",
         "isModerated": false,
         "provenance": {
           "contextWindow": {
@@ -671,6 +766,12 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
             "readAt": "2026-11-12"
           },
           "releaseDate": {
@@ -689,7 +790,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       },
       "missing": [
         "knowledgeCutoff",
-        "huggingFaceId",
         "parameterSize",
         "rateLimits"
       ]
@@ -4000,6 +4100,100 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       },
       "missing": [
         "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "apodex/apodex-1.1-mini:free",
+      "seenAt": "2026-11-12",
+      "model": {
+        "id": "or-apodex__apodex-1.1-mini",
+        "name": "Apodex: Apodex 1.1 Mini (free)",
+        "shortName": "Apodex 1.1 Mini (free)",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "Apodex 1.1 Mini is a reasoning-first model from Apodex, built for complex, long-horizon research and forecasting tasks. It works directly with files, data, code, and tools to produce verifiable results,...",
+        "contextWindow": 262144,
+        "freeTierType": "100% Free",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": true,
+          "freeTierDescription": "No prompt or completion charge in the registry pricing",
+          "inputPerMillion": 0,
+          "outputPerMillion": 0,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-11-12",
+            "readAt": "2026-11-12"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "apodex/apodex-1.1-mini:free",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Free tier",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": false,
+        "releaseDate": "2026-10-01",
+        "modality": "text->text",
+        "maxOutputTokens": 235929,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-11-12"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-11-12"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-11-12"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-11-12"
+          }
+        }
+      },
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
         "parameterSize",
         "rateLimits"
       ]
