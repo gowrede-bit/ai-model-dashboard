@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-11-11",
+  "generatedAt": "2026-11-12",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 469,
-  "priced": 446,
-  "free": 15,
+  "tracked": 467,
+  "priced": 443,
+  "free": 16,
   "unpriced": 8,
   "medianInput": 0.5,
   "medianOutput": 2,
-  "changes": 380,
-  "up": 189,
-  "down": 191,
-  "modelsChanged": 86,
+  "changes": 400,
+  "up": 198,
+  "down": 202,
+  "modelsChanged": 89,
   "days": [
     {
       "day": "2026-10-09",
@@ -104,8 +104,13 @@
     },
     {
       "day": "2026-11-11",
-      "up": 3,
-      "down": 6
+      "up": 4,
+      "down": 12
+    },
+    {
+      "day": "2026-11-12",
+      "up": 8,
+      "down": 5
     }
   ],
   "rises": [
@@ -117,6 +122,15 @@
       "to": 0.075,
       "percent": null,
       "delta": 0.075
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "name": "DeepSeek V4.1 Flash 1017",
+      "day": "2026-11-12",
+      "from": 0.006,
+      "to": 0.3,
+      "percent": 4899.999999999999,
+      "delta": 0.294
     },
     {
       "id": "~deepseek/deepseek-flash-latest",
@@ -189,15 +203,6 @@
       "to": 0.15,
       "percent": 525,
       "delta": 0.126
-    },
-    {
-      "id": "qwen/qwen3.8-27b",
-      "name": "Qwen3.8 27B",
-      "day": "2026-10-17",
-      "from": 0.04,
-      "to": 0.24,
-      "percent": 499.9999999999999,
-      "delta": 0.19999999999999998
     }
   ],
   "falls": [
@@ -302,15 +307,15 @@
     "delta": 2
   },
   "largestPercentRise": {
-    "id": "~deepseek/deepseek-flash-latest",
-    "name": "DeepSeek Flash Latest",
-    "day": "2026-10-11",
-    "from": 0.0021,
-    "to": 0.0348,
-    "percent": 1557.1428571428573,
-    "delta": 0.0327
+    "id": "deepseek/deepseek-v4.1-flash-1017",
+    "name": "DeepSeek V4.1 Flash 1017",
+    "day": "2026-11-12",
+    "from": 0.006,
+    "to": 0.3,
+    "percent": 4899.999999999999,
+    "delta": 0.294
   },
-  "spanDays": 33,
+  "spanDays": 34,
   "unlisted": [
     [
       "qwen",
@@ -736,6 +741,13 @@
       "google",
       "learnlm-1.5-pro-experimental",
       0,
+      0,
+      "litellm"
+    ],
+    [
+      "google",
+      "gemini-decision-1",
+      0.1,
       0,
       "litellm"
     ],
