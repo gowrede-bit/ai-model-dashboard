@@ -12,10 +12,10 @@ import type { CatalogueIntake } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE: CatalogueIntake = {
   "scope": "Registry listings (OpenRouter, keyless) the curated catalogue does not already cover, drafted into catalogue rows from the fields the registry published. Every value cites the registry; fields it published nothing for are named in `missing` and omitted. Rate limits and parameter counts are never stated — no registry publishes them. Rows enter only while within 45 days of release, at most 25 per run, and are kept until the curated catalogue covers the model or the registry withdraws it.",
-  "generatedAt": "2026-11-12T16:15:08.042Z",
+  "generatedAt": "2026-11-12T16:47:31.404Z",
   "windowDays": 45,
   "maxPerRun": 25,
-  "considered": 467,
+  "considered": 468,
   "rejected": {
     "already-in-catalogue": 50,
     "price-not-published": 8,
@@ -1783,9 +1783,9 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $2.00/1M · Output $10.00/1M, per the registry",
-          "inputPerMillion": 2,
-          "outputPerMillion": 10,
+          "freeTierDescription": "Input $0.24/1M · Output $8.79/1M, per the registry",
+          "inputPerMillion": 0.2375,
+          "outputPerMillion": 8.7856,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
@@ -1983,9 +1983,9 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.15/1M · Output $0.60/1M, per the registry",
-          "inputPerMillion": 0.15,
-          "outputPerMillion": 0.6,
+          "freeTierDescription": "Input $0.07/1M · Output $0.30/1M, per the registry",
+          "inputPerMillion": 0.075,
+          "outputPerMillion": 0.3,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
@@ -2083,9 +2083,9 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.30/1M · Output $1.20/1M, per the registry",
-          "inputPerMillion": 0.3,
-          "outputPerMillion": 1.2,
+          "freeTierDescription": "Input $0.15/1M · Output $0.60/1M, per the registry",
+          "inputPerMillion": 0.15,
+          "outputPerMillion": 0.6,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
