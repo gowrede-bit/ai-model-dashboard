@@ -11,7 +11,7 @@ import type { ObservationLedger } from '../types/catalogue';
 
 export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
   "scope": "Values observed by scripts/verify-catalogue.mjs from keyless public sources. Only changes are appended, so the ledger begins at its first run and records movement rather than state. openrouterPrice* is OpenRouter's own listing price, not the publisher's.",
-  "generatedAt": "2026-11-12T21:59:02.054Z",
+  "generatedAt": "2026-11-13T21:50:27.448Z",
   "observations": [
     {
       "at": "2026-10-07",
@@ -1180,6 +1180,54 @@ export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
       "value": "0",
       "source": "openrouter:apodex/apodex-1.1-mini:free",
       "catalogue": "0"
+    },
+    {
+      "at": "2026-11-13",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:inclusionai/ling-3.2-flash:free",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-11-13",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:inclusionai/ling-3.2-flash:free",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-11-13",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "field": "openrouterPriceInput",
+      "value": "0",
+      "source": "openrouter:inclusionai/ling-3.2-flash:free",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-11-13",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "field": "openrouterPriceOutput",
+      "value": "0",
+      "source": "openrouter:inclusionai/ling-3.2-flash:free",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-11-13",
+      "modelId": "or-ricursiveai__ripple-65b-preview",
+      "field": "openrouterPriceInput",
+      "value": "0.1",
+      "source": "openrouter:ricursiveai/ripple-65b-preview",
+      "catalogue": "0.1"
+    },
+    {
+      "at": "2026-11-13",
+      "modelId": "or-ricursiveai__ripple-65b-preview",
+      "field": "openrouterPriceOutput",
+      "value": "0.3",
+      "source": "openrouter:ricursiveai/ripple-65b-preview",
+      "catalogue": "0.3"
     }
   ]
 };
