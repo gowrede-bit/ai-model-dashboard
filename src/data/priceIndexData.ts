@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-12",
+  "generatedAt": "2026-11-13",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 467,
-  "priced": 443,
-  "free": 16,
+  "tracked": 475,
+  "priced": 449,
+  "free": 18,
   "unpriced": 8,
   "medianInput": 0.5,
   "medianOutput": 2,
-  "changes": 400,
-  "up": 198,
-  "down": 202,
-  "modelsChanged": 89,
+  "changes": 429,
+  "up": 214,
+  "down": 215,
+  "modelsChanged": 92,
   "days": [
     {
       "day": "2026-10-09",
@@ -126,8 +126,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     },
     {
       "day": "2026-11-12",
-      "up": 8,
-      "down": 5
+      "up": 17,
+      "down": 15
+    },
+    {
+      "day": "2026-11-13",
+      "up": 7,
+      "down": 3
     }
   ],
   "rises": [
@@ -166,6 +171,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.091,
       "percent": 1496.4912280701753,
       "delta": 0.0853
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "day": "2026-11-12",
+      "from": 0.022,
+      "to": 0.3,
+      "percent": 1263.6363636363635,
+      "delta": 0.27799999999999997
     },
     {
       "id": "z-ai/glm-5.2",
@@ -211,15 +225,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.15,
       "percent": 546.551724137931,
       "delta": 0.1268
-    },
-    {
-      "id": "openai/gpt-oss-120b",
-      "name": "OpenAI: gpt-oss-120b",
-      "day": "2026-11-09",
-      "from": 0.024,
-      "to": 0.15,
-      "percent": 525,
-      "delta": 0.126
     }
   ],
   "falls": [
@@ -278,6 +283,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "delta": -0.39292
     },
     {
+      "id": "moonshotai/kimi-k3.1-pro",
+      "name": "MoonshotAI: Kimi K3.1 Pro",
+      "day": "2026-11-12",
+      "from": 2,
+      "to": 0.2375,
+      "percent": -88.125,
+      "delta": -1.7625
+    },
+    {
       "id": "~deepseek/deepseek-flash-latest",
       "name": "DeepSeek Flash Latest",
       "day": "2026-10-10",
@@ -303,15 +317,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.1,
       "percent": -83.05084745762711,
       "delta": -0.49
-    },
-    {
-      "id": "~deepseek/deepseek-flash-latest",
-      "name": "DeepSeek Flash Latest",
-      "day": "2026-11-05",
-      "from": 0.0333,
-      "to": 0.006,
-      "percent": -81.98198198198199,
-      "delta": -0.027300000000000005
     }
   ],
   "largestAbsolute": {
@@ -332,7 +337,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 4899.999999999999,
     "delta": 0.294
   },
-  "spanDays": 34,
+  "spanDays": 35,
   "unlisted": [
     [
       "qwen",
@@ -2677,6 +2682,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "Qwen/Qwen2.5-7B-Instruct-Turbo",
       0.3,
       0.3,
+      "litellm"
+    ],
+    [
+      "together",
+      "thinkingmachines/Inkling-2-Small",
+      0.3,
+      1,
       "litellm"
     ],
     [
