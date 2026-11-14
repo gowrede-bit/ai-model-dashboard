@@ -914,7 +914,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "modality": "text+image+file->text",
       "knowledgeCutoff": null,
       "huggingFaceId": null,
-      "moderated": false,
+      "moderated": true,
       "released": "2026-05-27",
       "expires": null,
       "reasoning": true,
@@ -6758,9 +6758,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Qwen: Qwen3.5-9B",
       "context": 262144,
       "maxOutput": 40960,
-      "input": 0.089,
-      "output": 0.131,
-      "cacheRead": 0.08,
+      "input": 0.083,
+      "output": 0.122,
+      "cacheRead": 0.074,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "Qwen/Qwen3.5-9B",
@@ -21258,6 +21258,38 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "maxOutput",
       "from": 32768,
       "to": 32000,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "anthropic/claude-opus-4.8",
+      "field": "moderated",
+      "from": false,
+      "to": true,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "input",
+      "from": 0.089,
+      "to": 0.083,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "output",
+      "from": 0.131,
+      "to": 0.122,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "cacheRead",
+      "from": 0.08,
+      "to": 0.074,
       "source": "openrouter"
     }
   ]
