@@ -960,7 +960,7 @@ export function applicableFieldsFor(row) {
   return INTRINSIC_FIELDS.filter((field) => !registryPublished(row, field));
 }
 
-/** Does a quote name the model? Used to stop a generic multi-model table being mined blind. */
+/** Whether a quote names the model? Used to stop a generic multi-model table being mined blind. */
 export function quoteNamesModel(quote, modelName, { allowFamily = false } = {}) {
   const wanted = normaliseModelName(stripVariantSuffix(modelName));
   const page = normaliseModelName(quote);
@@ -969,6 +969,157 @@ export function quoteNamesModel(quote, modelName, { allowFamily = false } = {}) 
   if (!allowFamily) return false;
   const family = modelFamilyToken(stripVariantSuffix(modelName));
   return family.length >= 3 && page.includes(family);
+}
+
+// --------------------------------------------------------------------------
+// reading a vendor's price table
+// --------------------------------------------------------------------------
+//
+// A price table is a grid: the page prints a header row and this model's row, and the cells
+// line up. When the quoted passage holds both, the columns can be read without guessing —
+// every label is the page's own wording and every number is the page's own cell. That is how a
+// cache price the extractor skipped is recovered ("5m writes" is a cache write, "Hits and
+// refreshes" is a cache read) and how a price filed under the wrong column is corrected.
+//
+// The rules are deliberately strict, because a wrong pairing would publish a price the page
+// never said:
+//   * only the TRAILING labels are paired with the TRAILING numbers, so a group heading
+//     ("Base tokens", "Start tier") is never mistaken for a value column;
+//   * every paired label must be one this module understands, or nothing is read at all;
+//   * a label that only says "cache" without saying which kind is not read.
+
+/** A money cell: an optional currency, a number, and an optional per-unit suffix. */
+const MONEY_CELL = /^(?:[A-Za-z$€£¥₹]{1,3}\s*)?\d[\d,]*(?:\.\d+)?(?:\s*\/\s*[A-Za-z0-9][A-Za-z0-9 .]*)?$/;
+
+/**
+ * The number in one price cell, or null when the cell is not a price.
+ *
+ * "5m writes" is a label, not the number five — a cell only counts as a price when the number
+ * is the whole cell apart from a currency and a per-unit suffix.
+ */
+export function parseMoneyCell(cell) {
+  const text = squash(cell ?? '');
+  if (!text || !MONEY_CELL.test(text)) return null;
+  const cleaned = text.replace(/[^\d.]/g, '').replace(/,/g, '');
+  if (!cleaned) return null;
+  const value = Number(cleaned);
+  return Number.isFinite(value) ? value : null;
+}
+
+/**
+ * Which kind of cache rate a label names: a read, a write, or neither.
+ *
+ * "5m writes" and "1h writes" are writes; "Cached input", "cache hits" and "Hits and
+ * refreshes" are reads. "Input (uncached)" is not a cache rate at all — the word "uncached"
+ * contains "cache", and a price under that heading is the model's ordinary input price.
+ */
+export function cacheDirection(label) {
+  const text = squash(label ?? '').toLowerCase();
+  if (!text) return null;
+  if (/\buncached\b/.test(text)) return null;
+  if (/write/.test(text)) return 'write';
+  if (/hit|read/.test(text)) return 'read';
+  if (/cach(?:e|ed|es|ing)/.test(text) && /input|token|retriev/.test(text)) return 'read';
+  return null;
+}
+
+/** The price field a table column label names, or null when the label is not understood. */
+export function priceFieldForLabel(label) {
+  const text = squash(label ?? '').toLowerCase();
+  if (!text) return null;
+  if (/\buncached\b/.test(text)) {
+    return /output/.test(text) ? 'outputPerMillion' : 'inputPerMillion';
+  }
+  const direction = cacheDirection(text);
+  if (direction === 'read') return 'cacheReadPerMillion';
+  if (direction === 'write') return 'cacheWritePerMillion';
+  if (/\bcach|hit|write|read/.test(text)) return null;
+  if (/input/.test(text)) return 'inputPerMillion';
+  if (/output/.test(text)) return 'outputPerMillion';
+  return null;
+}
+
+/** The (field, value) pairs one price entry states. */
+export function pricePairs(value) {
+  const pairs = [];
+  for (const field of ['inputPerMillion', 'outputPerMillion', 'cacheReadPerMillion', 'cacheWritePerMillion']) {
+    if (value?.[field] === undefined) continue;
+    pairs.push(`${field}=${value[field]}`);
+  }
+  return pairs;
+}
+
+/**
+ * One entry per price, not one per label.
+ *
+ * A table can name the same number twice: once under its group heading ("Base tokens") and once
+ * under the column under it ("Input"). Both are the page's wording and both are true, but a
+ * reader should see one price, not two. The entry with more fields wins, because the group
+ * heading is the more informative label.
+ */
+export function dedupeVendorPrices(values) {
+  const isSubset = (small, large) => small.length <= large.length
+    && small.every((pair) => large.includes(pair));
+  const unique = [];
+  for (const value of values ?? []) {
+    const pairs = pricePairs(value);
+    const index = unique.findIndex((existing) => existing.sourceUrl === value.sourceUrl
+      && (isSubset(pairs, pricePairs(existing)) || isSubset(pricePairs(existing), pairs)));
+    if (index === -1) {
+      unique.push(value);
+      continue;
+    }
+    if (pairs.length > pricePairs(unique[index]).length) unique[index] = value;
+  }
+  return unique;
+}
+
+/**
+ * Read this model's columns out of one quoted table row.
+ *
+ * Returns `[{ label, field, value }]`, one per price column the page printed, or an empty list
+ * when the passage is not a table row this module can read. Nothing here invents a value: the
+ * label and the number both come from the quoted cells.
+ */
+export function alignPriceColumns(quote, modelName) {
+  const text = String(quote ?? '');
+  if (!text.includes('|')) return [];
+  const cells = text.split('|').map((cell) => cell.trim());
+  const wanted = normaliseModelName(stripVariantSuffix(modelName));
+  if (!wanted) return [];
+
+  const namesModel = (cell) => {
+    const normalised = normaliseModelName(cell);
+    return Boolean(normalised) && normalised.includes(wanted);
+  };
+
+  for (let modelIndex = 0; modelIndex < cells.length; modelIndex += 1) {
+    if (!namesModel(cells[modelIndex])) continue;
+    const values = [];
+    for (let i = modelIndex + 1; i < cells.length; i += 1) {
+      const number = parseMoneyCell(cells[i]);
+      if (number === null) break;
+      values.push(number);
+    }
+    if (values.length === 0) continue;
+    const labels = cells
+      .slice(0, modelIndex)
+      .filter((cell) => cell && parseMoneyCell(cell) === null);
+    if (labels.length < values.length) continue;
+    const paired = labels.slice(-values.length);
+    const columns = [];
+    let understood = true;
+    for (let i = 0; i < paired.length; i += 1) {
+      const field = priceFieldForLabel(paired[i]);
+      if (!field) {
+        understood = false;
+        break;
+      }
+      columns.push({ label: paired[i], field, value: values[i] });
+    }
+    if (understood) return columns;
+  }
+  return [];
 }
 
 /**
@@ -1360,11 +1511,11 @@ export function reconcileResearchRecord({ existing, refreshed, row }) {
     refreshed.vendorRateLimits,
     'tier'
   );
-  const vendorPricing = mergeVendorEntries(
+  const vendorPricing = dedupeVendorPrices(mergeVendorEntries(
     existing.vendorPricing,
     refreshed.vendorPricing,
     'condition'
-  );
+  ));
 
   const existingEvidence = (existing.facts?.length ?? 0)
     + (hasVendorEntries(existing.vendorRateLimits) ? 1 : 0)
@@ -1450,6 +1601,11 @@ export function mergeResearchRecords({ existingRecords = [], rows = [], refreshe
         modelId: row.model.id,
         name: row.model.name
       };
+      // A price stated twice under two labels is one price. Collapsing it here means an older
+      // reading that named the same number twice cannot survive a refresh that named it once.
+      if (updated.vendorPricing?.length) {
+        updated.vendorPricing = dedupeVendorPrices(updated.vendorPricing);
+      }
       updated.gaps = researchGaps(row, updated);
       return updated;
     })

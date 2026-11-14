@@ -1088,7 +1088,7 @@ output cap or a context window — is rejected. So is a quote that only names a 
 Rejections stay in the dossier with their reason, because a clean-looking dossier is not the
 same thing as an honest one.
 
-Three rules keep the dossier honest when the extractor is inconsistent:
+Four rules keep the dossier honest when the extractor is inconsistent:
 
 - **A refresh cannot erase what an earlier reading verified.** The extractor is not
   deterministic: the same page can yield fewer facts on a second pass. The fresh reading wins
@@ -1104,6 +1104,13 @@ Three rules keep the dossier honest when the extractor is inconsistent:
   marker are ignored when comparing names. A page that says only "Beam is a sparse
   mixture-of-experts model" is accepted for the Beam model card only because no other catalogue
   model carries the family name "beam"; a quote that says only "Claude" is not, because many do.
+- **A price table's own columns can be read.** When the quoted passage holds the header row and
+  this model's row, the columns are read from the page: "5m writes" is a cache write, "Hits and
+  refreshes" is a cache read, "Input (uncached)" is the ordinary input price. That recovers a
+  cache price the extractor skipped and corrects one filed under the wrong column. Only the
+  trailing labels are paired with the trailing numbers, and only labels the script understands
+  are read at all — a row with one unfamiliar column is left alone rather than half-read, and a
+  price stated twice under two labels is shown once, under the more informative one.
 
 ```bash
 GEMINI_API_KEY=… node scripts/research-catalogue-intake.mjs --max=6 --pages=3
@@ -1132,7 +1139,9 @@ What it will not do:
   conditions, each is stored separately with the heading it was quoted from; an unlabelled
   figure among several is dropped rather than assigned to a guessed tier. A cache write or a
   cache hit is stored as a cache rate, never as the model's input or output price, and a price
-  condition is kept only when its heading appears in the quote that carries the numbers.
+  condition is kept only when its heading appears in the quote that carries the numbers. The
+  condition also says which kind of cache rate it is: "Cached input" is a read and "5m writes"
+  is a write, so a rate filed under the wrong one is moved to the kind the page names.
 - **It never invents an answer for an unreachable page.** A vendor whose pages time out or cannot
   be found is recorded as `not-found` with the gap named. Without `GEMINI_API_KEY` the script
   reads nothing and re-applies the research already on disk, so rebuilding the intake does not

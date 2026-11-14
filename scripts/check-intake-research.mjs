@@ -27,6 +27,7 @@ import {
   INTRINSIC_FIELDS,
   MAX_VENDOR_ENTRIES,
   PROVENANCED_FIELDS,
+  cacheDirection,
   familyAllowedFor,
   fieldPresent,
   hasVendorEntries,
@@ -389,12 +390,27 @@ async function main() {
         note(`${label}: quote does not name this model`);
       }
       const condition = String(pricing.condition ?? '').toLowerCase();
-      const isCacheCondition = /cache|hit|write|read/.test(condition);
-      if (isCacheCondition && (pricing.inputPerMillion !== undefined || pricing.outputPerMillion !== undefined)) {
+      // "Input (uncached)" is the model's ordinary input price — the word "uncached" contains
+      // "cache", and a price under that heading is not a cache rate.
+      const mentionsCache = /\buncached\b/.test(condition)
+        ? false
+        : /cache|hit|write|read/.test(condition);
+      const direction = cacheDirection(condition);
+      if (mentionsCache && (pricing.inputPerMillion !== undefined || pricing.outputPerMillion !== undefined)) {
         note(`${label}: cache condition stored as an input/output price`);
       }
-      if (!isCacheCondition && (pricing.cacheReadPerMillion !== undefined || pricing.cacheWritePerMillion !== undefined)) {
+      if (!mentionsCache && (pricing.cacheReadPerMillion !== undefined || pricing.cacheWritePerMillion !== undefined)) {
         note(`${label}: cache rate stored under a non-cache condition`);
+      }
+      if (direction === 'read' && pricing.cacheWritePerMillion !== undefined) {
+        note(`${label}: "${pricing.condition}" is a cache read rate, but the price is stored as a cache write`);
+      }
+      if (direction === 'write' && pricing.cacheReadPerMillion !== undefined) {
+        note(`${label}: "${pricing.condition}" is a cache write rate, but the price is stored as a cache read`);
+      }
+      if (mentionsCache && direction === null
+          && (pricing.cacheReadPerMillion !== undefined || pricing.cacheWritePerMillion !== undefined)) {
+        note(`${label}: "${pricing.condition}" does not say whether it is a cache read or a cache write`);
       }
       if (pricing.condition
           && !squash(pricing.quote ?? '').toLowerCase().includes(squash(pricing.condition).toLowerCase())) {

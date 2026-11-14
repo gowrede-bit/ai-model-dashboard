@@ -12,7 +12,7 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-14T15:08:17.946Z",
+  "generatedAt": "2026-11-14T17:01:55.610Z",
   "modelBudget": 6,
   "refreshDays": 30,
   "considered": 45,
@@ -466,7 +466,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         {
           "field": "knowledgeCutoff",
           "value": "2026-06",
-          "quote": "Knowledge cutoff  | Claude Fable 5.2 This model | 1M | 128K | $8 / $40 | Moderate | Adaptive (always on) | high | Jun 2026",
+          "quote": "Reliable knowledge cutoff Jun 2026",
           "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/overview"
         },
         {
@@ -520,6 +520,24 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "inputPerMillion": 8,
           "outputPerMillion": 40,
           "condition": "Base tokens"
+        },
+        {
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "quote": "| Model | Base tokens | Prompt caching | Name | Input | Output | 5m writes | 1h writes | Hits and refreshes | Claude Fable 5.2 For demanding reasoning and long-horizon agentic work | $8 / MTok | $40 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok",
+          "condition": "5m writes",
+          "cacheWritePerMillion": 10
+        },
+        {
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "quote": "| Model | Base tokens | Prompt caching | Name | Input | Output | 5m writes | 1h writes | Hits and refreshes | Claude Fable 5.2 For demanding reasoning and long-horizon agentic work | $8 / MTok | $40 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok",
+          "condition": "1h writes",
+          "cacheWritePerMillion": 16
+        },
+        {
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "quote": "| Model | Base tokens | Prompt caching | Name | Input | Output | 5m writes | 1h writes | Hits and refreshes | Claude Fable 5.2 For demanding reasoning and long-horizon agentic work | $8 / MTok | $40 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok",
+          "condition": "Hits and refreshes",
+          "cacheReadPerMillion": 0.2
         }
       ],
       "rejected": [
@@ -538,13 +556,6 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "maxOutputTokens <- https://platform.claude.com/docs/en/models/fable-5-2/overview: registry or catalogue already states this field"
         },
         {
-          "field": "releaseDate",
-          "value": "2026-11-09",
-          "quote": "Released November 9, 2026",
-          "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
-          "reason": "releaseDate <- https://platform.claude.com/docs/en/models/fable-5-2/overview: registry or catalogue already states this field"
-        },
-        {
           "field": "modality",
           "value": "text+image->text",
           "quote": "Input → output Text and images → text",
@@ -552,38 +563,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "modality <- https://platform.claude.com/docs/en/models/fable-5-2/overview: registry or catalogue already states this field"
         },
         {
-          "field": "pricing",
+          "field": "releaseDate",
+          "value": "2026-11-09",
+          "quote": "Released November 9, 2026",
           "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
-          "reason": "pricing source is vendor/docs, not a vendor pricing page"
-        },
-        {
-          "field": "pricing",
-          "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
-          "reason": "pricing source is vendor/docs, not a vendor pricing page"
-        },
-        {
-          "field": "pricing",
-          "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
-          "reason": "pricing source is vendor/docs, not a vendor pricing page"
-        },
-        {
-          "field": "pricing",
-          "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
-          "reason": "pricing source is vendor/docs, not a vendor pricing page"
-        },
-        {
-          "field": "pricing",
-          "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
-          "reason": "pricing source is vendor/docs, not a vendor pricing page"
-        },
-        {
-          "field": "pricing",
-          "quote": "| Model | Input | Output | Claude Fable 5.2 | $16 USD / MTok",
-          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
-          "reason": "condition label is not in the quote"
+          "reason": "releaseDate <- https://platform.claude.com/docs/en/models/fable-5-2/overview: registry or catalogue already states this field"
         }
       ],
-      "note": "Read 3 page(s): docs, rate-limits, pricing. Extractor: gemini-2.5-flash-lite. 2 fact(s) verified, 10 candidate(s) rejected."
+      "note": "Read 3 page(s): docs, rate-limits, pricing. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 4 candidate(s) rejected."
     },
     {
       "registryId": "meta/muse-ember",
@@ -1229,7 +1216,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "modelId": "or-particle-ai__particle-1",
       "name": "Particle AI: Particle-1",
       "researchedAt": "2026-11-14",
-      "status": "extraction-failed",
+      "status": "researched",
       "sources": [
         {
           "url": "https://docs.particle.ai/models",
@@ -1256,11 +1243,51 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         "knowledgeCutoff",
         "huggingFaceId",
         "officialDocUrl",
-        "vendorRateLimits",
-        "vendorPricing"
+        "vendorRateLimits"
       ],
-      "rejected": [],
-      "note": "Read 2 page(s): docs, pricing. Extractor failed: gemini-3.1-flash-lite-preview: HTTP 503. 0 fact(s) verified, 0 candidate(s) rejected."
+      "vendorPricing": [
+        {
+          "sourceUrl": "https://docs.particle.ai/usage-billing",
+          "quote": "| Model | Input (uncached) | Cached input | Output | particle-1 | $0.25 | $0.03 | $1.00",
+          "condition": "Cached input",
+          "cacheReadPerMillion": 0.03
+        },
+        {
+          "sourceUrl": "https://docs.particle.ai/usage-billing",
+          "quote": "| Model | Input (uncached) | Cached input | Output | particle-1 | $0.25 | $0.03 | $1.00",
+          "condition": "Output",
+          "outputPerMillion": 1
+        },
+        {
+          "sourceUrl": "https://docs.particle.ai/usage-billing",
+          "quote": "| Model | Input (uncached) | Cached input | Output | particle-1 | $0.25 | $0.03 | $1.00",
+          "inputPerMillion": 0.25,
+          "condition": "Input (uncached)"
+        }
+      ],
+      "rejected": [
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "Three production models, all OpenAI-compatible, all with a 1,048,576-token context window.",
+          "sourceUrl": "https://docs.particle.ai/models",
+          "reason": "contextWindow <- https://docs.particle.ai/models: registry or catalogue already states this field"
+        },
+        {
+          "field": "pricing.cacheWritePerMillion",
+          "value": "0.03",
+          "quote": "| Model | Input (uncached) | Cached input | Output | particle-1 | $0.25 | $0.03 | $1.00",
+          "sourceUrl": "https://docs.particle.ai/usage-billing",
+          "reason": "\"Cached input\" is a cache read rate; stored as cacheReadPerMillion"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Model | Input (uncached) | Cached input | Output | particle-1 | $0.25 | $0.03 | $1.00",
+          "sourceUrl": "https://docs.particle.ai/usage-billing",
+          "reason": "pricing quote states no numeric price"
+        }
+      ],
+      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 3 candidate(s) rejected."
     },
     {
       "registryId": "openai/gpt-6.1-terra",
@@ -2169,16 +2196,16 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       ],
       "facts": [
         {
-          "field": "officialDocUrl",
-          "value": "https://moondream.ai/blog/moondream-3-1-beyond-benchmarks",
-          "quote": "Moondream 3.1: Beyond Benchmarks | Moondream",
-          "sourceUrl": "https://moondream.ai/blog/moondream-3-1-beyond-benchmarks"
-        },
-        {
           "field": "parameterSize",
           "value": "9B total (2B active)",
           "quote": "Moondream 3.1 is a vision language model with a mixture-of-experts architecture (9B total parameters, 2B active).",
           "sourceUrl": "https://huggingface.co/moondream/moondream3.1-9B-A2B"
+        },
+        {
+          "field": "officialDocUrl",
+          "value": "https://moondream.ai/blog/moondream-3-1-beyond-benchmarks",
+          "quote": "Moondream 3.1: Beyond Benchmarks | Moondream",
+          "sourceUrl": "https://moondream.ai/blog/moondream-3-1-beyond-benchmarks"
         }
       ],
       "gaps": [
@@ -2720,7 +2747,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "modelId": "or-unbiased__pareto-26.9",
       "name": "Pareto 26.9",
       "researchedAt": "2026-11-14",
-      "status": "extraction-failed",
+      "status": "partial",
       "sources": [
         {
           "url": "https://unbiased.ai/model-card/",
@@ -2750,8 +2777,42 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         "vendorRateLimits",
         "vendorPricing"
       ],
-      "rejected": [],
-      "note": "Read 2 page(s): docs, pricing. Extractor failed: gemini-3.1-flash-lite-preview: HTTP 503. 0 fact(s) verified, 0 candidate(s) rejected."
+      "rejected": [
+        {
+          "field": "rateLimits",
+          "sourceUrl": "https://unbiased.ai/pricing",
+          "reason": "rate-limits source is vendor/pricing, not a vendor rate-limits page"
+        },
+        {
+          "field": "rateLimits",
+          "sourceUrl": "https://unbiased.ai/pricing",
+          "reason": "rate-limits source is vendor/pricing, not a vendor rate-limits page"
+        },
+        {
+          "field": "rateLimits",
+          "sourceUrl": "https://unbiased.ai/pricing",
+          "reason": "rate-limits source is vendor/pricing, not a vendor rate-limits page"
+        },
+        {
+          "field": "pricing",
+          "quote": "Pay-as-you-go usage is billed at these published per-token rates. Input $0.80 / Mtok",
+          "sourceUrl": "https://unbiased.ai/pricing",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Pay-as-you-go usage is billed at these published per-token rates. Input $0.80 / Mtok Cached input $0.03 / Mtok",
+          "sourceUrl": "https://unbiased.ai/pricing",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Pay-as-you-go usage is billed at these published per-token rates. Input $0.80 / Mtok Cached input $0.03 / Mtok Output $3.20 / Mtok",
+          "sourceUrl": "https://unbiased.ai/pricing",
+          "reason": "pricing quote does not name this model"
+        }
+      ],
+      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 6 candidate(s) rejected."
     },
     {
       "registryId": "meta/muse-wonder",
@@ -3269,7 +3330,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "modelId": "or-openai__gpt-6.1-sol-pro",
       "name": "OpenAI: GPT-6.1 Sol Pro",
       "researchedAt": "2026-11-14",
-      "status": "extraction-failed",
+      "status": "partial",
       "sources": [
         {
           "url": "https://developers.openai.com/api/docs/guides/rate-limits",
@@ -3299,8 +3360,51 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         "vendorRateLimits",
         "vendorPricing"
       ],
-      "rejected": [],
-      "note": "Read 2 page(s): rate-limits, pricing. Extractor failed: gemini-3.1-flash-lite-preview: HTTP 503. 0 fact(s) verified, 0 candidate(s) rejected."
+      "rejected": [
+        {
+          "field": "rateLimits",
+          "quote": "| Build | Astra, Sol, Terra | 5,000 | 1,000,000",
+          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
+          "reason": "rate-limits quote does not name this model"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "| Launch | Astra, Sol, Terra | 10,000 | 4,000,000",
+          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
+          "reason": "rate-limits quote does not name this model"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "| Grow | Astra, Sol, Terra | 15,000 | 40,000,000",
+          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
+          "reason": "rate-limits quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $60.00 | $300.00 | $6.00 | $75.00 | $150.00 | gpt-6.1-sol | $12.00 | $60.00 | $0.60 | $15.00 | $30.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not name this model"
+        }
+      ],
+      "note": "Read 2 page(s): rate-limits, pricing. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 7 candidate(s) rejected."
     }
   ],
   "gapRetryDays": 7

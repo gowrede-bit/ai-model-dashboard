@@ -2,8 +2,11 @@ import { describe, it, expect } from 'vitest';
 
 import {
   INTRINSIC_FIELDS,
+  alignPriceColumns,
   applyResearchToRows,
+  cacheDirection,
   dateSupportedByQuote,
+  dedupeVendorPrices,
   familyAllowedFor,
   fieldPresent,
   filterSearchResults,
@@ -19,7 +22,9 @@ import {
   officialDocFact,
   pageHash,
   parameterSupportedByQuote,
+  parseMoneyCell,
   planSourceRequests,
+  priceFieldForLabel,
   profileFor,
   quoteNamesModel,
   researchCandidates,
@@ -800,6 +805,83 @@ describe('naming the model in a quote', () => {
   it('reduces a name to letters and digits when comparing it', () => {
     expect(normaliseModelName('Ling 3.2 Flash (free)')).toBe('ling32flashfree');
     expect(normaliseModelName('Mi:dm K 3.0 Pro')).toBe('midmk30pro');
+  });
+});
+
+describe('reading a price table', () => {
+  it('knows which cell is a price and which is a label', () => {
+    expect(parseMoneyCell('$8 / MTok')).toBe(8);
+    expect(parseMoneyCell('$0.20 / MTok')).toBe(0.2);
+    expect(parseMoneyCell('1,000')).toBe(1000);
+    expect(parseMoneyCell('5m writes')).toBeNull();
+    expect(parseMoneyCell('Input (uncached)')).toBeNull();
+    expect(parseMoneyCell('Hits and refreshes')).toBeNull();
+  });
+
+  it('knows which kind of cache rate a label names', () => {
+    expect(cacheDirection('5m writes')).toBe('write');
+    expect(cacheDirection('1h writes')).toBe('write');
+    expect(cacheDirection('Cached input')).toBe('read');
+    expect(cacheDirection('Hits and refreshes')).toBe('read');
+    // "uncached" contains "cache" but is the model's ordinary input price.
+    expect(cacheDirection('Input (uncached)')).toBeNull();
+    // A label that does not say which kind is not guessed.
+    expect(cacheDirection('Prompt caching')).toBeNull();
+  });
+
+  it('maps a column label to the field it holds', () => {
+    expect(priceFieldForLabel('Input')).toBe('inputPerMillion');
+    expect(priceFieldForLabel('Output')).toBe('outputPerMillion');
+    expect(priceFieldForLabel('Input (uncached)')).toBe('inputPerMillion');
+    expect(priceFieldForLabel('Cached input')).toBe('cacheReadPerMillion');
+    expect(priceFieldForLabel('5m writes')).toBe('cacheWritePerMillion');
+    expect(priceFieldForLabel('Hits and refreshes')).toBe('cacheReadPerMillion');
+    expect(priceFieldForLabel('Prompt caching')).toBeNull();
+  });
+
+  it("reads this model's columns out of a quoted table row", () => {
+    const quote = '| Model | Input (uncached) | Cached input | Output | particle-1 | $0.25 | $0.03 | $1.00';
+    expect(alignPriceColumns(quote, 'Particle-1')).toEqual([
+      { label: 'Input (uncached)', field: 'inputPerMillion', value: 0.25 },
+      { label: 'Cached input', field: 'cacheReadPerMillion', value: 0.03 },
+      { label: 'Output', field: 'outputPerMillion', value: 1 }
+    ]);
+  });
+
+  it('reads the cache columns the extractor skipped', () => {
+    const quote = '| Model | Base tokens | Prompt caching | Name | Input | Output | 5m writes | 1h writes '
+      + '| Hits and refreshes | Claude Fable 5.2 For demanding reasoning | $8 / MTok | $40 / MTok '
+      + '| $10 / MTok | $16 / MTok | $0.20 / MTok';
+    const columns = alignPriceColumns(quote, 'Claude Fable 5.2');
+    expect(columns).toEqual([
+      { label: 'Input', field: 'inputPerMillion', value: 8 },
+      { label: 'Output', field: 'outputPerMillion', value: 40 },
+      { label: '5m writes', field: 'cacheWritePerMillion', value: 10 },
+      { label: '1h writes', field: 'cacheWritePerMillion', value: 16 },
+      { label: 'Hits and refreshes', field: 'cacheReadPerMillion', value: 0.2 }
+    ]);
+  });
+
+  it('reads nothing when the passage is not a table row it understands', () => {
+    expect(alignPriceColumns('Moondream 3.1 9B A2B — Batch $0.15 / 1M input tokens', 'Moondream 3.1')).toEqual([]);
+    // A label it does not understand: the whole row is left alone rather than half-read.
+    const unknown = '| Model | Input | Output | Widgets | particle-1 | $0.25 | $0.03 | $1.00';
+    expect(alignPriceColumns(unknown, 'Particle-1')).toEqual([]);
+    // A row that does not name this model is not this model's row.
+    const other = '| Model | Input | Output | particle-2 | $0.25 | $0.03 | $1.00';
+    expect(alignPriceColumns(other, 'Particle-1')).toEqual([]);
+  });
+
+  it('states one price once when a table names it twice', () => {
+    const entries = [
+      { sourceUrl: 'https://x.test/pricing', condition: 'Input', inputPerMillion: 8 },
+      { sourceUrl: 'https://x.test/pricing', condition: 'Base tokens', inputPerMillion: 8, outputPerMillion: 40 },
+      { sourceUrl: 'https://x.test/pricing', condition: '5m writes', cacheWritePerMillion: 10 }
+    ];
+    const deduped = dedupeVendorPrices(entries);
+    expect(deduped).toHaveLength(2);
+    expect(deduped[0].condition).toBe('Base tokens');
+    expect(deduped[1].condition).toBe('5m writes');
   });
 });
 

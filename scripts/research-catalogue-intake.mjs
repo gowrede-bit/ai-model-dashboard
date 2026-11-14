@@ -37,7 +37,10 @@ import {
   DEFAULT_PAGE_LIMIT,
   DEFAULT_REFRESH_DAYS,
   MAX_VENDOR_ENTRIES,
+  alignPriceColumns,
   applyResearchToRows,
+  cacheDirection,
+  dedupeVendorPrices,
   familyAllowedFor,
   filterSearchResults,
   findQuote,
@@ -605,13 +608,18 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
 
   const value = { sourceUrl: found.sourceUrl, quote: found.quote };
   const condition = squash(entry?.condition ?? '').toLowerCase();
-  const isCacheCondition = /cache|hit|write|read/.test(condition);
+  // "Input (uncached)" is the model's ordinary input price: the word "uncached" contains
+  // "cache", and a price under that heading is not a cache rate.
+  const mentionsCache = /\buncached\b/.test(condition)
+    ? false
+    : /cache|hit|write|read/.test(condition);
+  const direction = cacheDirection(condition);
   const hasInputOutput = entry?.inputPerMillion !== undefined || entry?.outputPerMillion !== undefined;
   const hasCacheRate = entry?.cacheReadPerMillion !== undefined || entry?.cacheWritePerMillion !== undefined;
   // A cache write or cache hit is a rate for a cache operation, not the model's input/output
   // price. Cross-wiring the two would publish "$10 per input token" for a model whose input is
   // $8 and whose 5-minute cache write is $10.
-  if (isCacheCondition && hasInputOutput) {
+  if (mentionsCache && hasInputOutput) {
     rejected.push({
       field: 'pricing',
       quote: found.quote,
@@ -620,12 +628,45 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
     });
     return { value: null, rejected };
   }
-  if (!isCacheCondition && hasCacheRate) {
+  if (!mentionsCache && hasCacheRate) {
     rejected.push({
       field: 'pricing',
       quote: found.quote,
       sourceUrl: found.sourceUrl,
       reason: 'a cache rate needs a cache condition; input/output pricing cannot carry it'
+    });
+    return { value: null, rejected };
+  }
+  // A condition that names a kind of cache rate must use that kind. The page's own words say
+  // which: "Cached input" is a read, "5m writes" is a write. When the extractor filed the
+  // number under the wrong one, the condition — not the extractor's field name — is what the
+  // page supports, so the rate is moved to the kind the page names.
+  if (direction === 'read' && entry?.cacheWritePerMillion !== undefined) {
+    value.cacheReadPerMillion = Number(entry.cacheWritePerMillion);
+    rejected.push({
+      field: 'pricing.cacheWritePerMillion',
+      value: String(entry.cacheWritePerMillion),
+      quote: found.quote,
+      sourceUrl: found.sourceUrl,
+      reason: `"${entry.condition}" is a cache read rate; stored as cacheReadPerMillion`
+    });
+  }
+  if (direction === 'write' && entry?.cacheReadPerMillion !== undefined) {
+    value.cacheWritePerMillion = Number(entry.cacheReadPerMillion);
+    rejected.push({
+      field: 'pricing.cacheReadPerMillion',
+      value: String(entry.cacheReadPerMillion),
+      quote: found.quote,
+      sourceUrl: found.sourceUrl,
+      reason: `"${entry.condition}" is a cache write rate; stored as cacheWritePerMillion`
+    });
+  }
+  if (mentionsCache && direction === null && hasCacheRate) {
+    rejected.push({
+      field: 'pricing',
+      quote: found.quote,
+      sourceUrl: found.sourceUrl,
+      reason: `"${entry.condition}" does not say whether it is a cache read or a cache write`
     });
     return { value: null, rejected };
   }
@@ -642,6 +683,8 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
 
   let count = 0;
   for (const field of ['inputPerMillion', 'outputPerMillion', 'cacheReadPerMillion', 'cacheWritePerMillion']) {
+    if (field === 'cacheReadPerMillion' && direction === 'write') continue;
+    if (field === 'cacheWritePerMillion' && direction === 'read') continue;
     if (entry?.[field] === undefined || entry?.[field] === null) continue;
     const number = Number(entry[field]);
     if (!Number.isFinite(number) || number < 0) continue;
@@ -674,7 +717,37 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
   if (entry?.currency && quotedForLabels.includes(squash(entry.currency).toLowerCase())) {
     value.currency = String(entry.currency);
   }
-  return { value, rejected };
+
+  // The page's own columns can be read from the quoted passage. A price the extractor skipped
+  // (the cache columns) is recovered, and a price filed under the wrong column is corrected,
+  // because the label and the number both come from the page.
+  const extra = [];
+  const aligned = alignPriceColumns(found.quote, modelName);
+  for (const column of aligned) {
+    const sameColumn = Boolean(entry?.condition)
+      && squash(entry.condition).toLowerCase() === column.label.toLowerCase();
+    if (sameColumn) {
+      // The extractor's entry names this column, so the page's column is what it should hold.
+      if (value[column.field] !== column.value) {
+        rejected.push({
+          field: `pricing.${column.field}`,
+          value: String(value[column.field]),
+          quote: found.quote,
+          sourceUrl: found.sourceUrl,
+          reason: `the page's "${column.label}" column states ${column.value}, not ${value[column.field]}`
+        });
+        value[column.field] = column.value;
+      }
+      continue;
+    }
+    extra.push({
+      sourceUrl: found.sourceUrl,
+      quote: found.quote,
+      condition: column.label,
+      [column.field]: column.value
+    });
+  }
+  return { value, extra, rejected };
 }
 
 /** Verify a vendor-direct price answer, one entry per published condition. */
@@ -692,9 +765,22 @@ function verifyVendorPricing({ candidate, pages, modelName, allowFamily = false 
     const verified = verifyVendorPriceEntry({ entry, pages, modelName, allowFamily });
     rejected.push(...verified.rejected);
     if (verified.value) values.push(verified.value);
+    if (verified.extra?.length) values.push(...verified.extra);
   }
-  const labelled = dropAmbiguousVendorEntries({ values, label: 'condition', field: 'pricing', rejected });
-  return { value: labelled.length > 0 ? labelled : null, rejected };
+  const labelled = dropAmbiguousVendorEntries({
+    values: dedupeVendorPrices(values),
+    label: 'condition',
+    field: 'pricing',
+    rejected
+  });
+  if (labelled.length > MAX_VENDOR_ENTRIES) {
+    rejected.push({
+      field: 'pricing',
+      reason: `${labelled.length} price conditions verified; only the first ${MAX_VENDOR_ENTRIES} were kept`
+    });
+  }
+  const capped = labelled.slice(0, MAX_VENDOR_ENTRIES);
+  return { value: capped.length > 0 ? capped : null, rejected };
 }
 
 /** Provider pages from the app's own table, used for the vendor's rate-limit and pricing URLs. */
