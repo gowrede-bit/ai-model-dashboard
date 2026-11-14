@@ -2,17 +2,18 @@
  * Catalogue intake — GENERATED FILE, do not edit by hand.
  *
  * Written by:  node scripts/draft-catalogue-intake.mjs
+ *              node scripts/research-catalogue-intake.mjs
  *
  * Rows drafted from registry listings the curated catalogue does not cover. Every value cites
- * the registry it was read from; every field the registry published nothing for is named in
- * `missing` and left out of the row. This is a reading, not a decision — see the file's own
- * `scope` for the limits.
+ * the registry it was read from; verified vendor research fills only fields the registry left
+ * empty, and every fact carries the exact words it was read from in
+ * `catalogueIntakeResearch.ts`. This is a reading, not a decision.
  */
 import type { CatalogueIntake } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE: CatalogueIntake = {
   "scope": "Registry listings (OpenRouter, keyless) the curated catalogue does not already cover, drafted into catalogue rows from the fields the registry published. Every value cites the registry; fields it published nothing for are named in `missing` and omitted. Vendor research in `catalogueIntakeResearch.ts` fills only fields the registry left empty, and only when its exact quote was verified against a fetched vendor page. Rate limits and prices are never copied from the vendor’s direct API onto a gateway row. Rows enter only while within 45 days of release, at most 25 per run, and are kept until the curated catalogue covers the model or the registry withdraws it.",
-  "generatedAt": "2026-11-14T17:18:27.558Z",
+  "generatedAt": "2026-11-14T19:10:54.347Z",
   "windowDays": 45,
   "maxPerRun": 25,
   "considered": 471,
@@ -1328,8 +1329,16 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "parameterSize": {
+            "url": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
+            "authority": "vendor",
+            "title": "Mi:dm K 3.0 Pro | KT 토큰팩토리",
+            "readAt": "2026-11-14"
           }
-        }
+        },
+        "parameterSize": "120B (활성 12B)",
+        "officialDocUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -1340,7 +1349,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       "missing": [
         "knowledgeCutoff",
         "huggingFaceId",
-        "parameterSize",
         "rateLimits"
       ]
     },

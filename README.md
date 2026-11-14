@@ -1088,7 +1088,7 @@ output cap or a context window — is rejected. So is a quote that only names a 
 Rejections stay in the dossier with their reason, because a clean-looking dossier is not the
 same thing as an honest one.
 
-Five rules keep the dossier honest when the extractor is inconsistent:
+Seven rules keep the dossier honest when the extractor is inconsistent:
 
 - **A refresh cannot erase what an earlier reading verified.** The extractor is not
   deterministic: the same page can yield fewer facts on a second pass. The fresh reading wins
@@ -1119,6 +1119,19 @@ Five rules keep the dossier honest when the extractor is inconsistent:
   quote, not the page, so a column the extractor skipped is recovered on the next merge without
   reading the page again, and a rate the page contradicts is corrected from the words the
   publisher printed.
+- **One page may serve more than one role.** KT's own model page publishes the model's
+  parameters *and* its prices, so the profile names that page as a docs page and as a pricing
+  page: the page is fetched once and carries both kinds, instead of being fetched twice or
+  having one of its claims refused. The stored source records every kind it serves, and the
+  offline validator checks them against the same rule — a price may only be read from a page
+  that is a pricing page, a rate limit only from a rate-limit page, and a page that claims a
+  kind it does not carry fails the check.
+- **A publisher writes its labels in its own language.** KT's page says "컨텍스트 길이" (context
+  length), "파라미터" (parameters), "출시일" (release date), "입력 단가 /1M" (input price per
+  1M) and "캐시 읽기/1M" / "캐시 쓰기/1M" (cache read / cache write). The label vocabulary
+  understands that wording, and a date printed in ISO form ("출시일2026-10-29") is read as
+  stated. The label is still required: a number under someone else's heading is refused in any
+  language, and the stored condition is the page's own words, never a translation.
 
 ```bash
 GEMINI_API_KEY=… node scripts/research-catalogue-intake.mjs --max=6 --pages=3
@@ -1168,7 +1181,8 @@ What it will not do:
 - **It only trusts a domain it has verified.** Each vendor profile names the publisher's own
   domains and, where the publisher has one, its Hugging Face organisation. A publisher with no
   profile is not researched from a guessed site: it is recorded as `not-found` until a human adds
-  the domain.
+  the domain. KT's profile was added only after its own Token Factory, documentation, blog and
+  enterprise pages had been read.
 
 The intake and the research are generated files; promoting a model to a hand-checked row in
 `modelsData.ts` is still a source edit and still a PR.

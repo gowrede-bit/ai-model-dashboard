@@ -19,18 +19,21 @@ import {
   limitFieldForLabel,
   mergeLimitColumns,
   mergeResearchRecords,
+  mentionsCacheCondition,
   modalitySupportedByQuote,
   normaliseModelName,
   normalisePageText,
   numberSupportedByQuote,
   officialDocFact,
   pageHash,
+  pageHasKind,
   parameterSupportedByQuote,
   parseLimitCell,
   parseMoneyCell,
   planSourceRequests,
   priceFieldForLabel,
   profileFor,
+  quoteLabelsField,
   quoteNamesModel,
   researchCandidates,
   researchGaps,
@@ -216,6 +219,55 @@ describe('value support is checked against the quote, not the extractor', () => 
   });
 });
 
+describe('a publisher may write the labels in its own language', () => {
+  // KT's own model page writes "컨텍스트 길이" (context length), "파라미터" (parameters),
+  // "출시일" (release date), "입력" / "출력" (input / output), "캐시 읽기" (cache read) and
+  // "캐시 쓰기" (cache write).
+  it('reads the context length and the release date', () => {
+    expect(quoteLabelsField('contextWindow', '컨텍스트 길이261,795')).toBe(true);
+    expect(quoteLabelsField('releaseDate', '출시일2026-10-29')).toBe(true);
+    expect(quoteLabelsField('parameterSize', '총 120B(활성 12B) 파라미터의 MoE 추론 모델입니다')).toBe(true);
+    expect(quoteLabelsField('modality', '입력: text. 출력: text.')).toBe(true);
+    // A field's own label is still required: a number under someone else's heading is refused.
+    expect(quoteLabelsField('knowledgeCutoff', '출시일2026-10-29')).toBe(false);
+  });
+
+  it('accepts a date the publisher wrote in ISO form', () => {
+    expect(dateSupportedByQuote('2026-10-29', '출시일2026-10-29')).toBe(true);
+    expect(dateSupportedByQuote('2026-10', '출시일2026-10-29')).toBe(true);
+    expect(dateSupportedByQuote('2026-11-09', '출시일2026-10-29')).toBe(false);
+    // The month-name rule still holds for an English date.
+    expect(dateSupportedByQuote('2026-10', 'Released October 2026')).toBe(true);
+  });
+
+  it('tells a cache read from a cache write in Korean', () => {
+    expect(cacheDirection('캐시 읽기/1M')).toBe('read');
+    expect(cacheDirection('캐시 쓰기/1M')).toBe('write');
+    expect(cacheDirection('캐시 미사용')).toBeNull();
+    expect(mentionsCacheCondition('캐시 읽기/1M')).toBe(true);
+    expect(mentionsCacheCondition('캐시 미사용')).toBe(false);
+    expect(mentionsCacheCondition('입력 단가 /1M')).toBe(false);
+  });
+
+  it('reads the Korean price columns', () => {
+    expect(priceFieldForLabel('입력 단가 /1M')).toBe('inputPerMillion');
+    expect(priceFieldForLabel('출력 단가 /1M')).toBe('outputPerMillion');
+    expect(priceFieldForLabel('캐시 읽기/1M')).toBe('cacheReadPerMillion');
+    expect(priceFieldForLabel('캐시 쓰기/1M')).toBe('cacheWritePerMillion');
+    // A column it does not understand is left alone rather than half-read.
+    expect(priceFieldForLabel('할인율')).toBeNull();
+  });
+
+  it('accepts the parameters and the modalities the page states', () => {
+    expect(parameterSupportedByQuote('120B total (12B active)', '총 120B(활성 12B) 파라미터의 MoE 추론 모델입니다')).toBe(true);
+    expect(parameterSupportedByQuote('120B total (12B active)', '총 120B(활성 12B) 파라미터')).toBe(true);
+    // A figure the quote does not state is refused, whichever language the page is written in.
+    expect(parameterSupportedByQuote('120B total (12B active)', '총 120B 파라미터')).toBe(false);
+    expect(parameterSupportedByQuote('70B', '총 120B(활성 12B) 파라미터')).toBe(false);
+    expect(modalitySupportedByQuote('text->text', 'Modalities입력: text. 출력: text.')).toBe(true);
+  });
+});
+
 describe('authority and source planning', () => {
   it('treats the vendor domain as vendor and everything else as secondary', () => {
     const google = profileFor('google/gemini-4-carbon');
@@ -270,6 +322,28 @@ describe('authority and source planning', () => {
       }
     });
     expect(requests.some((request) => request.url.includes('openrouter.ai'))).toBe(false);
+  });
+
+  it('fetches a page that serves two roles once, and records both kinds', () => {
+    // KT's own model page publishes the model's parameters AND its prices.
+    const kt = profileFor('kt/midm-k-3.0-pro');
+    const requests = planSourceRequests({ registryId: 'kt/midm-k-3.0-pro', profile: kt, limit: 5 });
+    expect(requests).toHaveLength(1);
+    expect(requests[0].url).toBe('https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro');
+    expect(requests[0].kind).toBe('docs');
+    expect(requests[0].kinds).toEqual(['docs', 'pricing']);
+    expect(requests[0].authority).toBe('vendor');
+  });
+
+  it('reads a page that carries several kinds', () => {
+    const page = { kind: 'docs', kinds: ['docs', 'pricing'] };
+    expect(pageHasKind(page, 'docs')).toBe(true);
+    expect(pageHasKind(page, 'pricing')).toBe(true);
+    expect(pageHasKind(page, 'rate-limits')).toBe(false);
+    // A page with one kind behaves exactly as before.
+    expect(pageHasKind({ kind: 'pricing' }, 'pricing')).toBe(true);
+    expect(pageHasKind({ kind: 'pricing' }, 'docs')).toBe(false);
+    expect(pageHasKind(null, 'docs')).toBe(false);
   });
 
   it('keeps only vendor results, or Hugging Face for a quote-only reading', () => {

@@ -46,6 +46,7 @@ import {
   familyAllowedFor,
   mergeLimitColumns,
   mergePriceColumns,
+  mentionsCacheCondition,
   filterSearchResults,
   findQuote,
   huggingFaceFact,
@@ -55,6 +56,7 @@ import {
   numberSupportedByQuote,
   officialDocFact,
   pageHash,
+  pageHasKind,
   planSourceRequests,
   profileFor,
   quoteNamesModel,
@@ -281,6 +283,10 @@ Rules:
 - A quote must be one uninterrupted run of the supplied text. Do not add "|", newlines, ellipses or words the page does not print, and do not join a table heading to a cell from a later row when other rows come between them.
 - When the same fact appears in both a prose sentence and a summary table, prefer the prose sentence: it is the easier passage to quote exactly.
 - The quote MUST contain the stated value AND the page's own label for it (for example "Context window", "Maximum output tokens", "Knowledge cutoff", "Released"). A number without its heading is not a fact.
+- The page may be written in a language other than English. Use the page's own words for the label,
+  the condition and the quote, exactly as printed — for example "컨텍스트 길이" (context length),
+  "출시일" (release date), "입력 단가 /1M" (input price per 1M), "캐시 읽기/1M" (cache read).
+  Do not translate a label into English and do not translate a condition.
 - The quote MUST contain the stated value. Do not put the value in the quote if the page does not say it there.
 - If the page does not state a field, omit it. Do not infer, round, or fill from another model.
 - Never take a value from a table row that names a different model.
@@ -304,7 +310,9 @@ Rules:
   example "Base tokens", "Batch processing", "Prompt caching", "Long context", or the column
   label under a group (for example "5m writes", "1h writes", "Hits and refreshes"). Do not use a
   generic word like "Standard" unless the page itself prints it beside this model. The condition
-  label MUST appear in the quote.
+  label MUST appear in the quote. When a cell prints more than one price (for example a discounted
+  price and the list price beside it), quote the whole row so both figures and the discount stay
+  visible, and keep the condition the page's own column label.
   Quote one contiguous passage from the page: the table's header row(s) through this model's
   row, copied without adding or dropping cells. Do not join a header to a cell from a later row
   when other rows come between them, and do not insert separators the page does not print. If
@@ -317,6 +325,12 @@ Rules:
     row:     | Claude Example 5.2 | $8 / MTok | $40 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok
   entries: "Base tokens" input 8 output 40; "5m writes" cacheWrite 10; "1h writes" cacheWrite 16;
            "Hits and refreshes" cacheRead 0.20. Every quote includes the header and the row.
+  The same holds when the table has one price COLUMN per rate. A table headed
+    "입력단가/1M | 출력단가/1M | 캐시 읽기/1M | 캐시 쓰기/1M" has FOUR entries - "입력단가/1M"
+    input, "출력단가/1M" output, "캐시 읽기/1M" cacheRead, "캐시 쓰기/1M" cacheWrite - and each
+    entry carries ONLY its own column's rate, with the column's own label as the condition.
+    Never put two different columns' rates in one entry, and never put a cache rate under a
+    condition that does not name a cache column.
   Fields are inputPerMillion, outputPerMillion, cacheReadPerMillion, cacheWritePerMillion,
   currency, condition, quote, source. A cache hit or cache write is NOT an input or output
   price: put it in cacheReadPerMillion / cacheWritePerMillion and leave input/output absent.
@@ -472,7 +486,7 @@ function vendorQuoteFor({ entry, pages, kind, field, modelName, allowFamily = fa
     rejected.push({ field, sourceUrl, reason: `${kind} source was not fetched` });
     return null;
   }
-  if (page.authority !== 'vendor' || page.kind !== kind) {
+  if (page.authority !== 'vendor' || !pageHasKind(page, kind)) {
     rejected.push({
       field,
       sourceUrl,
@@ -633,10 +647,9 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
   const value = { sourceUrl: found.sourceUrl, quote: found.quote };
   const condition = squash(entry?.condition ?? '').toLowerCase();
   // "Input (uncached)" is the model's ordinary input price: the word "uncached" contains
-  // "cache", and a price under that heading is not a cache rate.
-  const mentionsCache = /\buncached\b/.test(condition)
-    ? false
-    : /cache|hit|write|read/.test(condition);
+  // "cache", and a price under that heading is not a cache rate. The Korean wording is read
+  // the same way ("캐시 미사용" is the ordinary input price).
+  const mentionsCache = mentionsCacheCondition(condition);
   const direction = cacheDirection(condition);
   const hasInputOutput = entry?.inputPerMillion !== undefined || entry?.outputPerMillion !== undefined;
   const hasCacheRate = entry?.cacheReadPerMillion !== undefined || entry?.cacheWritePerMillion !== undefined;
@@ -842,6 +855,7 @@ function sourceRecord(page, readAt) {
     title: page.title,
     readAt,
     kind: page.kind,
+    ...(Array.isArray(page.kinds) && page.kinds.length > 1 ? { kinds: [...page.kinds] } : {}),
     pageHash: page.pageHash,
     pageChars: page.pageChars
   };
@@ -880,10 +894,19 @@ async function researchRow({ row, pageLimit, deadline, apiKey, sharedFamilies = 
       // the planner stated is the more precise one: a pricing page whose URL happens not to say
       // "pricing" is still the pricing page the vendor published.
       const sameUrl = page.url.replace(/\/+$/, '') === url.replace(/\/+$/, '');
+      // A page may serve more than one role (KT's model page is both docs and pricing), so the
+      // planner states every kind it asked for and the page carries them all. After a redirect
+      // the page is a different publisher's page, so its kinds are read from its own URL.
+      const kinds = sameUrl
+        ? (Array.isArray(request.kinds) && request.kinds.length > 0
+          ? request.kinds
+          : [request.kind])
+        : [sourceKindForUrl(page.url, profile)];
       pages.push({
         ...page,
         requestedUrl: url,
         kind: sameUrl ? request.kind : sourceKindForUrl(page.url, profile),
+        kinds,
         authority: finalAuthority,
         modelSpecific: modelName
           ? page.title.toLowerCase().includes(modelName.toLowerCase())

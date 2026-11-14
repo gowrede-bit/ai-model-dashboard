@@ -32,7 +32,9 @@ import {
   familyAllowedFor,
   fieldPresent,
   hasVendorEntries,
+  mentionsCacheCondition,
   numberSupportedByQuote,
+  pageHasKind,
   profileFor,
   quoteNamesModel,
   sharedFamilyTokens,
@@ -232,6 +234,18 @@ async function main() {
       if (!isoDate(source?.readAt)) note(`${label}: readAt is not a readable date`);
       if (!AUTHORITIES.has(source?.authority)) note(`${label}: unknown authority "${source?.authority}"`);
       if (!SOURCE_KINDS.has(source?.kind)) note(`${label}: unknown page kind "${source?.kind}"`);
+      // A page may serve more than one role (KT's model page is both docs and pricing). Every
+      // kind it claims must be one this script knows, and the first kind must still be among
+      // them, so a stored source cannot quietly widen what it is allowed to state.
+      if (Array.isArray(source?.kinds)) {
+        if (source.kinds.length === 0) note(`${label}: kinds is empty`);
+        for (const kind of source.kinds) {
+          if (!SOURCE_KINDS.has(kind)) note(`${label}: unknown page kind "${kind}"`);
+        }
+        if (source.kinds.length > 0 && !source.kinds.includes(source.kind)) {
+          note(`${label}: kind "${source.kind}" is not among the kinds the page carries`);
+        }
+      }
       if (!/^[0-9a-f]{64}$/i.test(String(source?.pageHash ?? ''))) note(`${label}: pageHash is not a SHA-256`);
       if (!Number.isInteger(source?.pageChars) || source.pageChars < 200) note(`${label}: pageChars is implausibly small`);
       if (source?.authority === 'vendor') {
@@ -314,7 +328,7 @@ async function main() {
         if (String(fact.value).replace(/\/+$/, '') !== sourceUrl) {
           note(`${label}: officialDocUrl is not the page that was fetched`);
         }
-        if (!['docs', 'model-card'].includes(source.kind)) {
+        if (!pageHasKind(source, 'docs') && !pageHasKind(source, 'model-card')) {
           note(`${label}: official documentation points at a ${source.kind} page`);
         }
         if (!row.model.officialDocUrl) note(`${label}: row has no officialDocUrl`);
@@ -330,7 +344,7 @@ async function main() {
         note(`${label}: source page was not fetched`);
         continue;
       }
-      if (source.authority !== 'vendor' || source.kind !== 'rate-limits') {
+      if (source.authority !== 'vendor' || !pageHasKind(source, 'rate-limits')) {
         note(`${label}: only a vendor rate-limit page may state a vendor rate limit`);
       }
       if (!Number.isInteger(limits.quote?.length) || limits.quote.length < 20 || limits.quote.length > 600) {
@@ -395,7 +409,7 @@ async function main() {
         note(`${label}: source page was not fetched`);
         continue;
       }
-      if (source.authority !== 'vendor' || source.kind !== 'pricing') {
+      if (source.authority !== 'vendor' || !pageHasKind(source, 'pricing')) {
         note(`${label}: only a vendor pricing page may state a vendor price`);
       }
       if (!Number.isInteger(pricing.quote?.length) || pricing.quote.length < 20 || pricing.quote.length > 600) {
@@ -407,10 +421,9 @@ async function main() {
       }
       const condition = String(pricing.condition ?? '').toLowerCase();
       // "Input (uncached)" is the model's ordinary input price — the word "uncached" contains
-      // "cache", and a price under that heading is not a cache rate.
-      const mentionsCache = /\buncached\b/.test(condition)
-        ? false
-        : /cache|hit|write|read/.test(condition);
+      // "cache", and a price under that heading is not a cache rate. The Korean wording is read
+      // the same way ("캐시 미사용" is the ordinary input price).
+      const mentionsCache = mentionsCacheCondition(condition);
       const direction = cacheDirection(condition);
       if (mentionsCache && (pricing.inputPerMillion !== undefined || pricing.outputPerMillion !== undefined)) {
         note(`${label}: cache condition stored as an input/output price`);

@@ -12,8 +12,8 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-14T18:13:59.296Z",
-  "modelBudget": 6,
+  "generatedAt": "2026-11-14T19:10:54.346Z",
+  "modelBudget": 1,
   "refreshDays": 30,
   "considered": 45,
   "records": [
@@ -881,19 +881,98 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "modelId": "or-kt__midm-k-3.0-pro",
       "name": "KT: Mi:dm K 3.0 Pro",
       "researchedAt": "2026-11-14",
-      "status": "not-found",
-      "sources": [],
-      "facts": [],
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
+          "authority": "vendor",
+          "title": "Mi:dm K 3.0 Pro | KT 토큰팩토리",
+          "readAt": "2026-11-14",
+          "kind": "docs",
+          "kinds": [
+            "docs",
+            "pricing"
+          ],
+          "pageHash": "f2aef07280b25cdacc1ad05fe84aa6a74adc3467d9ef45c52340aa1b8d331ac8",
+          "pageChars": 1354
+        }
+      ],
+      "facts": [
+        {
+          "field": "parameterSize",
+          "value": "120B (활성 12B)",
+          "quote": "총 120B(활성 12B) 파라미터의 MoE 추론 모델입니다(KT 발표 기준).",
+          "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro"
+        },
+        {
+          "field": "officialDocUrl",
+          "value": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
+          "quote": "Mi:dm K 3.0 Pro | KT 토큰팩토리",
+          "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro"
+        }
+      ],
       "gaps": [
-        "parameterSize",
         "knowledgeCutoff",
         "huggingFaceId",
-        "officialDocUrl",
-        "vendorRateLimits",
-        "vendorPricing"
+        "vendorRateLimits"
       ],
-      "rejected": [],
-      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
+      "vendorPricing": [
+        {
+          "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
+          "quote": "| 제공사 | 입력단가/1M | 출력단가/1M | 캐시 읽기/1M | 캐시 쓰기/1M | 할인율 | 응답 완료 시간 | 처리량 | KT 대표 | ₩187 ₩266 $0.14 $0.2",
+          "inputPerMillion": 0.14,
+          "condition": "입력단가/1M"
+        },
+        {
+          "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
+          "quote": "| 제공사 | 입력단가/1M | 출력단가/1M | 캐시 읽기/1M | 캐시 쓰기/1M | 할인율 | 응답 완료 시간 | 처리량 | KT 대표 | ₩187 ₩266 $0.14 $0.2 | ₩746 ₩1,066 $0.56 $0.8",
+          "outputPerMillion": 0.56,
+          "condition": "출력단가/1M"
+        },
+        {
+          "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
+          "quote": "| 제공사 | 입력단가/1M | 출력단가/1M | 캐시 읽기/1M | 캐시 쓰기/1M | 할인율 | 응답 완료 시간 | 처리량 | KT 대표 | ₩187 ₩266 $0.14 $0.2 | ₩746 ₩1,066 $0.56 $0.8 | ₩37 ₩53 $0.03 $0.04",
+          "cacheReadPerMillion": 0.03,
+          "condition": "캐시 읽기/1M"
+        },
+        {
+          "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
+          "quote": "| 제공사 | 입력단가/1M | 출력단가/1M | 캐시 읽기/1M | 캐시 쓰기/1M | 할인율 | 응답 완료 시간 | 처리량 | KT 대표 | ₩187 ₩266 $0.14 $0.2 | ₩746 ₩1,066 $0.56 $0.8 | ₩37 ₩53 $0.03 $0.04 | ₩187 ₩266 $0.14 $0.2",
+          "cacheWritePerMillion": 0.14,
+          "condition": "캐시 쓰기/1M"
+        }
+      ],
+      "rejected": [
+        {
+          "field": "modality",
+          "value": "text->text",
+          "quote": "Modalities\n입력: text . 출력: text .",
+          "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
+          "reason": "modality <- https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro: registry or catalogue already states this field"
+        },
+        {
+          "field": "contextWindow",
+          "value": "261795",
+          "quote": "컨텍스트 길이\n261,795",
+          "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
+          "reason": "contextWindow <- https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro: registry or catalogue already states this field"
+        },
+        {
+          "field": "releaseDate",
+          "value": "2026-10-29",
+          "quote": "출시일\n2026-10-29",
+          "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
+          "reason": "releaseDate <- https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro: registry or catalogue already states this field"
+        },
+        {
+          "field": "huggingFaceId",
+          "value": "kt/midm-k-3.0-pro",
+          "quote": "kt/midm-k-3.0-pro",
+          "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
+          "reason": "huggingFaceId <- https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro: quote is not a contiguous substring of the fetched page"
+        }
+      ],
+      "note": "Read 1 page(s): docs. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 4 candidate(s) rejected."
     },
     {
       "registryId": "google/gemini-omni-1.1-flash",

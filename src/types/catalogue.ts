@@ -230,6 +230,13 @@ export type IntakeResearchSourceKind =
  */
 export interface IntakeResearchSource extends ResearchSource {
   kind: IntakeResearchSourceKind;
+  /**
+   * Every role this page serves, when it serves more than one.
+   *
+   * A publisher's own model page may publish the model's parameters AND its prices; the page is
+   * read as a docs page and as a pricing page at once. `kind` stays the primary role.
+   */
+  kinds?: IntakeResearchSourceKind[];
   /** SHA-256 of the normalised page text at read time. */
   pageHash: string;
   /** Characters of normalised text the quote was searched in. */

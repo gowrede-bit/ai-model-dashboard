@@ -464,6 +464,20 @@ const VENDOR_PROFILES = [
     domains: ['motiftechnologies.com'],
     hfOrgs: ['Motif-Technologies'],
     docs: () => ['https://motiftechnologies.com/']
+  },
+  {
+    // KT (Korea Telecom). Its own Token Factory publishes the model's parameters, its context
+    // length, its release date AND its prices on ONE page, so the profile names that page as
+    // both a docs page and a pricing page: the page is read once and carries both kinds.
+    // The domains were added only after the pages themselves were read.
+    prefixes: ['kt'],
+    providerId: 'kt',
+    vendorProviderId: '',
+    vendorName: 'KT',
+    domains: ['kt.com', 'tokenfactory.kt.com', 'kode.kt.com', 'enterprise.kt.com'],
+    hfOrgs: [],
+    docs: (slug) => [`https://tokenfactory.kt.com/models/kt/${slug}`],
+    pricing: (slug) => [`https://tokenfactory.kt.com/models/kt/${slug}`]
   }
 ];
 
@@ -529,27 +543,42 @@ export function sourceKindForUrl(url, profile) {
 }
 
 /**
+ * Does a fetched page serve this kind?
+ *
+ * A page can serve more than one role: KT's own model page publishes the model's parameters AND
+ * its prices, so it is read as a docs page and as a pricing page at the same time. The planner
+ * records every kind a page was asked for; a claim may be read from the page when the page's
+ * kinds include the kind the claim needs. A page with a single kind behaves exactly as before.
+ */
+export function pageHasKind(page, kind) {
+  if (!page) return false;
+  const kinds = Array.isArray(page.kinds) ? page.kinds.filter(Boolean) : [];
+  if (kinds.length > 0) return kinds.includes(kind);
+  return page.kind === kind;
+}
+
+/**
  * The pages to try for one model, in order of preference.
  *
  * Direct model pages first, then the vendor's rate-limit and price pages (separate goals, and the
  * only pages allowed to state a vendor's own numbers), then a publisher Hugging Face card. The
  * caller caps the list at its page budget; nothing here fetches.
+ *
+ * A page may serve more than one role. KT's own model page publishes the model's parameters AND
+ * its prices, so the profile names it as both a docs page and a pricing page: the page is fetched
+ * once and carries both kinds, rather than being fetched twice or having one of its claims
+ * refused.
  */
 export function planSourceRequests({ registryId, profile, providerPages = {}, limit = DEFAULT_PAGE_LIMIT }) {
   const slug = modelSlug(registryId);
   const dashed = slug.replace(/\./g, '-');
-  const requests = [];
-  const seen = new Set();
+  const kindsByUrl = new Map();
   const add = (url, kind) => {
     const key = String(url).replace(/\/+$/, '');
-    if (!key || seen.has(key)) return;
-    seen.add(key);
-    const authority = sourceAuthorityForUrl(url, profile);
-    requests.push({
-      url: key,
-      kind: kind ?? sourceKindForUrl(url, profile),
-      authority
-    });
+    if (!key) return;
+    const kinds = kindsByUrl.get(key) ?? new Set();
+    kinds.add(kind ?? sourceKindForUrl(key, profile));
+    kindsByUrl.set(key, kinds);
   };
 
   if (profile) {
@@ -571,16 +600,30 @@ export function planSourceRequests({ registryId, profile, providerPages = {}, li
     if (vendorPages.officialPricingUrl) add(vendorPages.officialPricingUrl, 'pricing');
     // A vendor that is not in the provider catalogue can still publish its own rate limits and
     // prices. The profile names those pages, and the kind is stated rather than guessed from
-    // the path, so a pricing page is never mistaken for a model page.
-    for (const url of profile.rateLimits ?? []) add(url, 'rate-limits');
-    for (const url of profile.pricing ?? []) add(url, 'pricing');
+    // the path, so a pricing page is never mistaken for a model page. A profile may name them
+    // as a list or as a function of the model slug, like `docs`.
+    const profileRateLimits = typeof profile.rateLimits === 'function'
+      ? profile.rateLimits(slug, dashed)
+      : (profile.rateLimits ?? []);
+    const profilePricing = typeof profile.pricing === 'function'
+      ? profile.pricing(slug, dashed)
+      : (profile.pricing ?? []);
+    for (const url of profileRateLimits) add(url, 'rate-limits');
+    for (const url of profilePricing) add(url, 'pricing');
     for (const org of profile.hfOrgs) {
       add(`https://huggingface.co/${org}/${slug}`, 'hugging-face');
     }
     for (const url of docs.slice(1)) add(url, 'docs');
   }
 
-  return requests.slice(0, limit);
+  return [...kindsByUrl.entries()]
+    .slice(0, limit)
+    .map(([url, kinds]) => ({
+      url,
+      kind: [...kinds][0],
+      kinds: [...kinds],
+      authority: sourceAuthorityForUrl(url, profile)
+    }));
 }
 
 /**
@@ -804,6 +847,12 @@ export function dateSupportedByQuote(value, quote) {
 
   const text = squash(quote).toLowerCase();
   if (!new RegExp(`\\b${year}\\b`).test(text)) return false;
+  // A publisher may print the date in ISO form — KT's own model page writes "출시일2026-10-29".
+  // The literal date states the month and the year exactly, so it is read as stated.
+  const isoMonth = `${year}-${String(month).padStart(2, '0')}`;
+  const isoDay = `${isoMonth}-${String(day).padStart(2, '0')}`;
+  if (day !== null && text.includes(isoDay)) return true;
+  if (day === null && text.includes(isoMonth)) return true;
   const monthName = MONTHS[month - 1];
   const abbreviation = MONTH_ABBREVIATIONS[month - 1];
   const monthNames = [monthName, abbreviation].filter(Boolean);
@@ -816,13 +865,19 @@ export function dateSupportedByQuote(value, quote) {
   return true;
 }
 
+/**
+ * The modality words a quote may use.
+ *
+ * A publisher writes its modalities in its own language: KT's model page says "입력: text.
+ * 출력: text.", so the Korean word for input and output has to be understood too.
+ */
 const MODALITY_WORDS = {
-  text: ['text', 'string', 'strings', 'language'],
-  image: ['image', 'images', 'vision', 'visual'],
-  audio: ['audio', 'speech', 'sound'],
-  video: ['video', 'videos'],
-  file: ['file', 'files', 'pdf', 'document', 'documents'],
-  code: ['code', 'source code']
+  text: ['text', 'string', 'strings', 'language', '텍스트', '문자열'],
+  image: ['image', 'images', 'vision', 'visual', '이미지', '비전'],
+  audio: ['audio', 'speech', 'sound', '오디오', '음성', '음향'],
+  video: ['video', 'videos', '비디오', '영상'],
+  file: ['file', 'files', 'pdf', 'document', 'documents', '파일', '문서'],
+  code: ['code', 'source code', '코드', '소스코드']
 };
 
 /** Does the quote name every input and output modality in an `inputs->outputs` value? */
@@ -882,14 +937,18 @@ export function numberSupportedByQuote(value, quote) {
  * goes wrong: "Released November 2026" read as a knowledge cutoff, "65,536 output tokens" read
  * as the context window. The label is what tells a human which fact they are looking at, so the
  * quote has to carry it too.
+ *
+ * A publisher may write the label in its own language, so the Korean wording is understood as
+ * well: KT's model page writes "컨텍스트 길이" (context length), "파라미터" (parameters),
+ * "출시일" (release date), "입력" and "출력" (input and output).
  */
 const FIELD_LABEL_WORDS = {
-  contextWindow: /\b(context\w*|window|input token|token limit)\b/i,
-  maxOutputTokens: /\b(output|completion|generation|response)\b/i,
-  knowledgeCutoff: /\b(cut[- ]?off|training data|knowledge)\b/i,
-  releaseDate: /\b(releas|launch|announc|publish|available|debut|introduc)\w*\b/i,
-  parameterSize: /\b(param\w*|weights?|model size)\b/i,
-  modality: /\b(input|output|modality|support)\w*\b/i
+  contextWindow: /\b(context\w*|window|input token|token limit)\b|컨텍스트|입력\s*토큰/i,
+  maxOutputTokens: /\b(output|completion|generation|response)\b|출력|완성|생성/i,
+  knowledgeCutoff: /\b(cut[- ]?off|training data|knowledge)\b|지식|학습\s*데이터/i,
+  releaseDate: /\b(releas|launch|announc|publish|available|debut|introduc)\w*\b|출시|공개/i,
+  parameterSize: /\b(param\w*|weights?|model size)\b|파라미터|가중치/i,
+  modality: /\b(input|output|modality|support)\w*\b|입력|출력|모달리티/i
 };
 
 /** Does the quote name the field it is offered for? */
@@ -1007,35 +1066,59 @@ export function parseMoneyCell(cell) {
 }
 
 /**
+ * Does a price condition name a cache operation at all?
+ *
+ * "Input (uncached)" is the model's ordinary input price — the word "uncached" contains
+ * "cache", and a price under that heading is not a cache rate. The Korean wording is understood
+ * as well: "캐시 미사용" (cache unused) is the ordinary input price, while "캐시 읽기" and
+ * "캐시 쓰기" are cache rates.
+ */
+export function mentionsCacheCondition(condition) {
+  const text = squash(condition ?? '').toLowerCase();
+  if (!text) return false;
+  if (/\buncached\b/.test(text) || /캐시\s*미사용|미캐시/.test(text)) return false;
+  return /cache|hit|write|read/.test(text) || /캐시|적중/.test(text);
+}
+
+/**
  * Which kind of cache rate a label names: a read, a write, or neither.
  *
  * "5m writes" and "1h writes" are writes; "Cached input", "cache hits" and "Hits and
  * refreshes" are reads. "Input (uncached)" is not a cache rate at all — the word "uncached"
  * contains "cache", and a price under that heading is the model's ordinary input price.
+ *
+ * The Korean wording is understood as well: KT's model page prints "캐시 읽기/1M" (cache read)
+ * and "캐시 쓰기/1M" (cache write).
  */
 export function cacheDirection(label) {
   const text = squash(label ?? '').toLowerCase();
   if (!text) return null;
-  if (/\buncached\b/.test(text)) return null;
-  if (/write/.test(text)) return 'write';
-  if (/hit|read/.test(text)) return 'read';
+  if (/\buncached\b/.test(text) || /캐시\s*미사용|미캐시/.test(text)) return null;
+  if (/write/.test(text) || /쓰기/.test(text)) return 'write';
+  if (/hit|read/.test(text) || /읽기|적중/.test(text)) return 'read';
   if (/cach(?:e|ed|es|ing)/.test(text) && /input|token|retriev/.test(text)) return 'read';
+  if (/캐시/.test(text)) return null;
   return null;
 }
 
-/** The price field a table column label names, or null when the label is not understood. */
+/**
+ * The price field a table column label names, or null when the label is not understood.
+ *
+ * The Korean wording is understood as well: "입력 단가 /1M" is the input price, "출력 단가 /1M"
+ * the output price, and "캐시 읽기/1M" / "캐시 쓰기/1M" the two cache rates.
+ */
 export function priceFieldForLabel(label) {
   const text = squash(label ?? '').toLowerCase();
   if (!text) return null;
-  if (/\buncached\b/.test(text)) {
-    return /output/.test(text) ? 'outputPerMillion' : 'inputPerMillion';
+  if (/\buncached\b/.test(text) || /캐시\s*미사용|미캐시/.test(text)) {
+    return /output|출력/.test(text) ? 'outputPerMillion' : 'inputPerMillion';
   }
   const direction = cacheDirection(text);
   if (direction === 'read') return 'cacheReadPerMillion';
   if (direction === 'write') return 'cacheWritePerMillion';
-  if (/\bcach|hit|write|read/.test(text)) return null;
-  if (/input/.test(text)) return 'inputPerMillion';
-  if (/output/.test(text)) return 'outputPerMillion';
+  if (/\bcach|hit|write|read/.test(text) || /캐시|적중/.test(text)) return null;
+  if (/input|입력/.test(text)) return 'inputPerMillion';
+  if (/output|출력/.test(text)) return 'outputPerMillion';
   return null;
 }
 
@@ -1481,7 +1564,7 @@ export function verifyCandidates({ candidates, pages, row, modelName = '', allow
  */
 export function officialDocFact(page, modelName) {
   if (!page || page.authority !== 'vendor') return null;
-  if (!['docs', 'model-card'].includes(page.kind)) return null;
+  if (!pageHasKind(page, 'docs') && !pageHasKind(page, 'model-card')) return null;
   const title = squash(page.title ?? '');
   const name = squash(modelName ?? '');
   const modelNameOnly = squash(name.split(':').pop());
@@ -1497,7 +1580,7 @@ export function officialDocFact(page, modelName) {
 
 /** The Hugging Face id a fetched model card proves, if its URL is a two-part repository. */
 export function huggingFaceFact(page) {
-  if (!page || page.kind !== 'hugging-face' || page.authority !== 'vendor') return null;
+  if (!page || !pageHasKind(page, 'hugging-face') || page.authority !== 'vendor') return null;
   let parsed;
   try {
     parsed = new URL(page.url);
