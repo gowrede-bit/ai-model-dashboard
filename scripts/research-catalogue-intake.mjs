@@ -51,6 +51,8 @@ import {
   researchCandidates,
   researchGaps,
   renderResearchModule,
+  sourceAuthorityForUrl,
+  sourceKindForUrl,
   squash,
   stableResearchPart,
   verifyCandidates
@@ -676,11 +678,16 @@ async function researchRow({ row, pageLimit, deadline, apiKey }) {
     const remaining = Math.max(5_000, Math.min(25_000, deadline - Date.now()));
     try {
       const page = await fetchPage(url, remaining);
+      // A redirect is a new publisher. Authority and kind belong to the page actually read,
+      // not to the URL that asked for it: llama.com redirecting to another host must not lend
+      // that host the vendor's authority. The checker recomputes this offline, so a writer
+      // that trusted the request would disagree with its own validator.
+      const finalAuthority = sourceAuthorityForUrl(page.url, profile);
       pages.push({
         ...page,
         requestedUrl: url,
-        kind: request.kind ?? 'docs',
-        authority: request.authority ?? 'secondary',
+        kind: sourceKindForUrl(page.url, profile),
+        authority: finalAuthority,
         modelSpecific: modelName
           ? page.title.toLowerCase().includes(modelName.toLowerCase())
           : false

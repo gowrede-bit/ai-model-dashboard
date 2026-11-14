@@ -193,6 +193,10 @@ describe('authority and source planning', () => {
     expect(sourceAuthorityForUrl('https://aistudio.google.com/docs/models/gemini-4-carbon', google)).toBe('vendor');
     expect(sourceAuthorityForUrl('https://example.com/gemini', google)).toBe('secondary');
     expect(sourceAuthorityForUrl('https://deepmind.google/models/model-cards/gemini-4-carbon/', google)).toBe('vendor');
+    // Meta's developer site is the publisher's own; llama.com redirects there for some models.
+    const meta = profileFor('meta/muse-ember');
+    expect(sourceAuthorityForUrl('https://dev.meta.ai/models/muse-ember', meta)).toBe('vendor');
+    expect(sourceAuthorityForUrl('https://muse-ember.example/models/muse-ember', meta)).toBe('secondary');
   });
 
   it('only trusts a Hugging Face card under the publisher’s own namespace', () => {
@@ -369,6 +373,21 @@ describe('verifyCandidates — the extractor does not get the last word', () => 
     });
     expect(facts).toEqual([]);
     expect(rejected[0].reason).toMatch(/derived from fetched pages/);
+  });
+
+  it('gives an unlabelled candidate an auditable rejection label', () => {
+    // The extractor sometimes emits a fact it cannot name. It is not a fact, but the rejection
+    // still has to say which field it was offered for, or the dossier validator rejects the
+    // record as malformed and the daily pass fails over a guess that was already discarded.
+    const { facts, rejected } = verifyCandidates({
+      candidates: [{ field: '', value: 'something', quote: 'A sentence long enough to be a quote', source: page().url }],
+      pages: [page()],
+      row: row(),
+      modelName: 'Gemini 4 Carbon'
+    });
+    expect(facts).toEqual([]);
+    expect(rejected[0].field).toBe('unknown');
+    expect(rejected[0].reason).toMatch(/unknown <-/);
   });
 });
 

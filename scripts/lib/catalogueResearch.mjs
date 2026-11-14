@@ -180,7 +180,7 @@ const VENDOR_PROFILES = [
     // provider row to borrow a rate-limit or pricing URL from. The gateway's page is not Meta's.
     vendorProviderId: '',
     vendorName: 'Meta',
-    domains: ['ai.meta.com', 'llama.com', 'about.fb.com'],
+    domains: ['ai.meta.com', 'dev.meta.ai', 'developer.meta.com', 'llama.com', 'about.fb.com'],
     hfOrgs: ['meta-llama', 'facebook'],
     docs: (slug) => [
       `https://www.llama.com/models/${slug}/`,
@@ -756,10 +756,14 @@ export function verifyCandidates({ candidates, pages, row, modelName = '' }) {
     const field = String(candidate?.field ?? '');
     const sourceUrl = String(candidate?.source ?? '').replace(/\/+$/, '');
     const value = candidate?.value;
+    // A candidate with no usable field name is still a rejection worth recording — but it must
+    // carry a label of its own, or the dossier validator cannot tell an unlabelled rejection
+    // from a malformed one and the daily pass fails on a rejected guess.
+    const rejectionField = field || 'unknown';
     const where = `${field || 'unknown'} <- ${sourceUrl || 'unknown source'}`;
 
     if (!INTRINSIC_FIELDS.includes(field)) {
-      rejected.push({ field, value: String(value ?? ''), quote: candidate?.quote, sourceUrl, reason: `${where}: not a model-intrinsic field` });
+      rejected.push({ field: rejectionField, value: String(value ?? ''), quote: candidate?.quote, sourceUrl, reason: `${where}: not a model-intrinsic field` });
       continue;
     }
     if (seen.has(`${field}|${value}`)) continue;

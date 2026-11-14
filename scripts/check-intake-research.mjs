@@ -434,10 +434,15 @@ async function main() {
     }
 
     // ── rejections say why, so they are auditable ────────────────────────────────────────
+    // The field may be empty: the extractor can emit a guess it cannot name, and the writer now
+    // labels those "unknown". What a rejection must always carry is its reason — an unnamed
+    // rejection with no explanation is the one shape that cannot be audited.
     for (const rejection of Array.isArray(record.rejected) ? record.rejected : []) {
-      if (!rejection?.field) note(`${where}: a rejection has no field`);
+      if (rejection?.field !== undefined && typeof rejection.field !== 'string') {
+        note(`${where}: a rejection's field is not a string`);
+      }
       if (!rejection?.reason || String(rejection.reason).length < 12) {
-        note(`${where}: rejection for "${rejection?.field}" has no usable reason`);
+        note(`${where}: rejection for "${rejection?.field || 'unknown'}" has no usable reason`);
       }
     }
   }
