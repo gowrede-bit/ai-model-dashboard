@@ -12,7 +12,7 @@ import type { CatalogueIntake } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE: CatalogueIntake = {
   "scope": "Registry listings (OpenRouter, keyless) the curated catalogue does not already cover, drafted into catalogue rows from the fields the registry published. Every value cites the registry; fields it published nothing for are named in `missing` and omitted. Vendor research in `catalogueIntakeResearch.ts` fills only fields the registry left empty, and only when its exact quote was verified against a fetched vendor page. Rate limits and prices are never copied from the vendor’s direct API onto a gateway row. Rows enter only while within 45 days of release, at most 25 per run, and are kept until the curated catalogue covers the model or the registry withdraws it.",
-  "generatedAt": "2026-11-14T16:01:04.695Z",
+  "generatedAt": "2026-11-14T17:18:27.558Z",
   "windowDays": 45,
   "maxPerRun": 25,
   "considered": 471,
@@ -3347,8 +3347,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "readAt": "2026-11-14"
           }
         },
-        "officialDocUrl": "https://moondream.ai/blog/moondream-3-1-beyond-benchmarks",
-        "parameterSize": "9B total (2B active)"
+        "parameterSize": "9B total (2B active)",
+        "officialDocUrl": "https://moondream.ai/blog/moondream-3-1-beyond-benchmarks"
       },
       "registryMissing": [
         "knowledgeCutoff",

@@ -1447,10 +1447,10 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "DeepSeek: R1 0528",
       "context": 163840,
-      "maxOutput": 32768,
-      "input": 0.5,
-      "output": 2.15,
-      "cacheRead": 0.35,
+      "maxOutput": 32000,
+      "input": 0.571,
+      "output": 2.286,
+      "cacheRead": null,
       "modality": "text->text",
       "knowledgeCutoff": "2025-03-31",
       "huggingFaceId": "deepseek-ai/DeepSeek-R1-0528",
@@ -6758,9 +6758,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Qwen: Qwen3.5-9B",
       "context": 262144,
       "maxOutput": 40960,
-      "input": 0.17,
-      "output": 0.25,
-      "cacheRead": 0.153,
+      "input": 0.089,
+      "output": 0.131,
+      "cacheRead": 0.08,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "Qwen/Qwen3.5-9B",
@@ -7514,9 +7514,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Tencent: Hy3",
       "context": 262144,
       "maxOutput": 128000,
-      "input": 0.132,
-      "output": 0.528,
-      "cacheRead": 0.033,
+      "input": 0.0825,
+      "output": 0.33,
+      "cacheRead": 0.020625,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "tencent/Hy3",
@@ -7568,9 +7568,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Tencent: Hy4 preview",
       "context": 1048576,
       "maxOutput": 64000,
-      "input": 0.834,
-      "output": 2.501,
-      "cacheRead": 0.042,
+      "input": 0.7506,
+      "output": 2.2509,
+      "cacheRead": 0.0378,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "tencent/Hy4-preview",
@@ -8305,7 +8305,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "Z.ai: GLM 5.1",
       "context": 204800,
-      "maxOutput": 131072,
+      "maxOutput": 182476,
       "input": 1.4,
       "output": 4.4,
       "cacheRead": 0.26,
@@ -8314,7 +8314,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "huggingFaceId": "zai-org/GLM-5.1",
       "moderated": false,
       "released": "2026-04-07",
-      "expires": null,
+      "expires": "2026-11-20",
       "reasoning": true,
       "description": "GLM-5.1 delivers a major leap in coding capability, with particularly significant gains in handling long-horizon tasks. Unlike previous models built around minute-level interactions, GLM-5.1 can work independently and continuously on..."
     },
@@ -21138,6 +21138,126 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "cacheRead",
       "from": 0.152,
       "to": 0.153,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "tencent/hy4-preview",
+      "field": "input",
+      "from": 0.834,
+      "to": 0.7506,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "tencent/hy4-preview",
+      "field": "output",
+      "from": 2.501,
+      "to": 2.2509,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "tencent/hy4-preview",
+      "field": "cacheRead",
+      "from": 0.042,
+      "to": 0.0378,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "tencent/hy3",
+      "field": "input",
+      "from": 0.132,
+      "to": 0.0825,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "tencent/hy3",
+      "field": "output",
+      "from": 0.528,
+      "to": 0.33,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "tencent/hy3",
+      "field": "cacheRead",
+      "from": 0.033,
+      "to": 0.020625,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "z-ai/glm-5.1",
+      "field": "maxOutput",
+      "from": 131072,
+      "to": 182476,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "z-ai/glm-5.1",
+      "field": "expires",
+      "from": null,
+      "to": "2026-11-20",
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "input",
+      "from": 0.17,
+      "to": 0.089,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "output",
+      "from": 0.25,
+      "to": 0.131,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "cacheRead",
+      "from": 0.153,
+      "to": 0.08,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "deepseek/deepseek-r1-0528",
+      "field": "input",
+      "from": 0.5,
+      "to": 0.571,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "deepseek/deepseek-r1-0528",
+      "field": "output",
+      "from": 2.15,
+      "to": 2.286,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "deepseek/deepseek-r1-0528",
+      "field": "cacheRead",
+      "from": 0.35,
+      "to": null,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "deepseek/deepseek-r1-0528",
+      "field": "maxOutput",
+      "from": 32768,
+      "to": 32000,
       "source": "openrouter"
     }
   ]
