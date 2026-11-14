@@ -12,11 +12,116 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-14T11:09:09.945Z",
+  "generatedAt": "2026-11-14T11:39:09.922Z",
   "modelBudget": 6,
   "refreshDays": 30,
-  "considered": 43,
+  "considered": 45,
   "records": [
+    {
+      "registryId": "inclusionai/ling-3.2-flash:free",
+      "familyKey": "ling32flash",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "name": "inclusionAI: Ling 3.2 Flash (free)",
+      "researchedAt": "2026-11-14",
+      "status": "not-found",
+      "sources": [],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [],
+      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
+    },
+    {
+      "registryId": "google/gemini-4-hydrogen",
+      "familyKey": "gemini4hydrogen",
+      "modelId": "or-google__gemini-4-hydrogen",
+      "name": "Google: Gemini 4 Hydrogen",
+      "researchedAt": "2026-11-14",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+          "authority": "vendor",
+          "title": "Gemini 4 Hydrogen - Gemini API | Google AI Studio",
+          "readAt": "2026-11-14",
+          "kind": "docs",
+          "pageHash": "c800981e4407db64317c07cd0d8c590782dec40004cb000765f908d6291ef1e5",
+          "pageChars": 4507
+        },
+        {
+          "url": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "authority": "vendor",
+          "title": "Rate limits - Gemini API | Google AI Studio",
+          "readAt": "2026-11-14",
+          "kind": "rate-limits",
+          "pageHash": "f02705383f685e8809f40558a2828c08ac50a0bdc4ced14e172e3744fa7bdfd7",
+          "pageChars": 10690
+        },
+        {
+          "url": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "authority": "vendor",
+          "title": "Gemini Developer API pricing - Gemini API | Google AI Studio",
+          "readAt": "2026-11-14",
+          "kind": "pricing",
+          "pageHash": "3a3d64f5e65eaa2ef66ec19d08d3c97bda19a20d60c7d842886e3c8ffc62cb32",
+          "pageChars": 100621
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+          "quote": "Gemini 4 Hydrogen - Gemini API | Google AI Studio",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-hydrogen"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [
+        {
+          "field": "unknown",
+          "value": "",
+          "quote": "Context window (unified input and output token limit) 1,048,576\n\nMax output 65,536 (default synchronous) / up to 1,048,576 (with [long decode](/docs/long-decode))",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+          "reason": "unknown <- https://aistudio.google.com/docs/models/gemini-4-hydrogen: not a model-intrinsic field"
+        },
+        {
+          "field": "pricing",
+          "quote": "Input price\nFree of charge\n$1.50\n\nOutput price (including thinking tokens)\nFree of charge\n$7.50",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote is not a contiguous substring of the page"
+        },
+        {
+          "field": "pricing",
+          "quote": "Input price\nNot available\n$0.75\n\nOutput price (including thinking tokens)\nNot available\n$3.75",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote is not a contiguous substring of the page"
+        },
+        {
+          "field": "pricing",
+          "quote": "Input price\nNot available\n$0.75\n\nOutput price (including thinking tokens)\nNot available\n$3.75",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote is not a contiguous substring of the page"
+        },
+        {
+          "field": "pricing",
+          "quote": "Input price\nFree of charge\n$2.70\n\nOutput price (including thinking tokens)\nFree of charge\n$13.50",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote is not a contiguous substring of the page"
+        }
+      ],
+      "note": "Read 3 page(s): docs, rate-limits, pricing. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 5 candidate(s) rejected."
+    },
     {
       "registryId": "baidu/ernie-5.5-flash-preview:free",
       "familyKey": "ernie55flash",
@@ -29,6 +134,26 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "gaps": [
         "parameterSize",
         "knowledgeCutoff",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [],
+      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
+    },
+    {
+      "registryId": "baidu/ernie-light-dt-1.0-intl",
+      "familyKey": "ernielightdt10intl",
+      "modelId": "or-baidu__ernie-light-dt-1.0-intl",
+      "name": "Baidu: ERNIE-Light-DT-1.0",
+      "researchedAt": "2026-11-14",
+      "status": "not-found",
+      "sources": [],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
         "officialDocUrl",
         "vendorRateLimits",
         "vendorPricing"
@@ -135,6 +260,25 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         }
       ],
       "note": "Read 3 page(s): docs, rate-limits, pricing. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 7 candidate(s) rejected."
+    },
+    {
+      "registryId": "nex-agi/nex-n2.6",
+      "familyKey": "nexn26",
+      "modelId": "or-nex-agi__nex-n2.6",
+      "name": "Nex AGI: Nex-N2.6",
+      "researchedAt": "2026-11-14",
+      "status": "not-found",
+      "sources": [],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [],
+      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
     },
     {
       "registryId": "anthropic/claude-fable-5.2",
@@ -273,6 +417,87 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         }
       ],
       "note": "Read 3 page(s): docs, rate-limits, pricing. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 8 candidate(s) rejected."
+    },
+    {
+      "registryId": "meta/muse-ember",
+      "familyKey": "museember",
+      "modelId": "or-meta__muse-ember",
+      "name": "Meta: Muse Ember",
+      "researchedAt": "2026-11-14",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://dev.meta.ai/models/muse-ember",
+          "authority": "vendor",
+          "title": "Muse Ember | Meta",
+          "readAt": "2026-11-14",
+          "kind": "docs",
+          "pageHash": "ac21e5ed21808c443cda9ba25e264b01365d29e656a0ef7b2a6fc8779bb3cbb3",
+          "pageChars": 6351
+        },
+        {
+          "url": "https://dev.meta.ai/docs/muse-ember",
+          "authority": "vendor",
+          "title": "Muse Ember - Meta Model API",
+          "readAt": "2026-11-14",
+          "kind": "docs",
+          "pageHash": "48c62e3d2ab7e5e250387a3fd6ffe773e8d0eb0998fe7331b022915806ae755a",
+          "pageChars": 3513
+        },
+        {
+          "url": "https://dev.meta.ai/models/muse-ember",
+          "authority": "vendor",
+          "title": "Muse Ember | Meta",
+          "readAt": "2026-11-14",
+          "kind": "docs",
+          "pageHash": "ac21e5ed21808c443cda9ba25e264b01365d29e656a0ef7b2a6fc8779bb3cbb3",
+          "pageChars": 6351
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://dev.meta.ai/docs/muse-ember",
+          "quote": "Muse Ember - Meta Model API",
+          "sourceUrl": "https://dev.meta.ai/docs/muse-ember"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [
+        {
+          "field": "unknown",
+          "value": "",
+          "quote": "Context window | 1,048,576 tokens\n| Max output | 524,288 tokens",
+          "sourceUrl": "https://dev.meta.ai/docs/muse-ember",
+          "reason": "unknown <- https://dev.meta.ai/docs/muse-ember: not a model-intrinsic field"
+        }
+      ],
+      "note": "Read 3 page(s): docs, docs, docs. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 1 candidate(s) rejected."
+    },
+    {
+      "registryId": "thinkingmachines/inkling-2-small",
+      "familyKey": "inkling2small",
+      "modelId": "or-thinkingmachines__inkling-2-small",
+      "name": "Thinking Machines: Inkling 2 Small",
+      "researchedAt": "2026-11-14",
+      "status": "not-found",
+      "sources": [],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [],
+      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
     }
   ]
 };

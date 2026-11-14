@@ -6758,9 +6758,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Qwen: Qwen3.5-9B",
       "context": 262144,
       "maxOutput": 40960,
-      "input": 0.136,
-      "output": 0.2,
-      "cacheRead": 0.122,
+      "input": 0.169,
+      "output": 0.249,
+      "cacheRead": 0.152,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "Qwen/Qwen3.5-9B",
@@ -21058,6 +21058,30 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "cacheRead",
       "from": 0.15,
       "to": 0.122,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "input",
+      "from": 0.136,
+      "to": 0.169,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "output",
+      "from": 0.2,
+      "to": 0.249,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "cacheRead",
+      "from": 0.122,
+      "to": 0.152,
       "source": "openrouter"
     }
   ]
