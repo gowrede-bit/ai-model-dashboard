@@ -45,7 +45,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "note": "The HF router's published price for the named underlying provider — a pass-through of that provider's own rate, no markup (HF docs), cross-checked against DeepInfra and Novita directly.",
       "readAt": "2026-11-14",
       "ok": true,
-      "listings": 162
+      "listings": 161
     }
   },
   "prices": {
@@ -1918,15 +1918,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "provider": "novita",
       "input": 0.3,
       "output": 1.2,
-      "cacheRead": null,
-      "at": "2026-11-14"
-    },
-    "huggingface:google/gemma-3-12b-it:deepinfra": {
-      "source": "huggingface",
-      "modelId": "google/gemma-3-12b-it",
-      "provider": "deepinfra",
-      "input": 0.05,
-      "output": 0.15,
       "cacheRead": null,
       "at": "2026-11-14"
     },

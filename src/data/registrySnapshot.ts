@@ -6758,9 +6758,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Qwen: Qwen3.5-9B",
       "context": 262144,
       "maxOutput": 40960,
-      "input": 0.083,
-      "output": 0.122,
-      "cacheRead": 0.074,
+      "input": 0.067,
+      "output": 0.098,
+      "cacheRead": 0.06,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "Qwen/Qwen3.5-9B",
@@ -8342,9 +8342,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Z.ai: GLM 5.2 (batch)",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.322,
-      "output": 0.989,
-      "cacheRead": 0.109,
+      "input": 0.347,
+      "output": 1.068,
+      "cacheRead": 0.117,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "zai-org/GLM-5.2",
@@ -21290,6 +21290,54 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "cacheRead",
       "from": 0.08,
       "to": 0.074,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "z-ai/glm-5.2:batch",
+      "field": "input",
+      "from": 0.322,
+      "to": 0.347,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "z-ai/glm-5.2:batch",
+      "field": "output",
+      "from": 0.989,
+      "to": 1.068,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "z-ai/glm-5.2:batch",
+      "field": "cacheRead",
+      "from": 0.109,
+      "to": 0.117,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "input",
+      "from": 0.083,
+      "to": 0.067,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "output",
+      "from": 0.122,
+      "to": 0.098,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "cacheRead",
+      "from": 0.074,
+      "to": 0.06,
       "source": "openrouter"
     }
   ]
