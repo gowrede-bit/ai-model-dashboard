@@ -2,18 +2,17 @@
  * Catalogue intake — GENERATED FILE, do not edit by hand.
  *
  * Written by:  node scripts/draft-catalogue-intake.mjs
- *              node scripts/research-catalogue-intake.mjs
  *
  * Rows drafted from registry listings the curated catalogue does not cover. Every value cites
- * the registry it was read from; verified vendor research fills only fields the registry left
- * empty, and every fact carries the exact words it was read from in
- * `catalogueIntakeResearch.ts`. This is a reading, not a decision.
+ * the registry it was read from; every field the registry published nothing for is named in
+ * `missing` and left out of the row. This is a reading, not a decision — see the file's own
+ * `scope` for the limits.
  */
 import type { CatalogueIntake } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE: CatalogueIntake = {
   "scope": "Registry listings (OpenRouter, keyless) the curated catalogue does not already cover, drafted into catalogue rows from the fields the registry published. Every value cites the registry; fields it published nothing for are named in `missing` and omitted. Vendor research in `catalogueIntakeResearch.ts` fills only fields the registry left empty, and only when its exact quote was verified against a fetched vendor page. Rate limits and prices are never copied from the vendor’s direct API onto a gateway row. Rows enter only while within 45 days of release, at most 25 per run, and are kept until the curated catalogue covers the model or the registry withdraws it.",
-  "generatedAt": "2026-11-14T15:08:17.947Z",
+  "generatedAt": "2026-11-14T16:01:04.695Z",
   "windowDays": 45,
   "maxPerRun": 25,
   "considered": 471,
@@ -1927,8 +1926,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.05/1M · Output $0.50/1M, per the registry",
-          "inputPerMillion": 0.05,
+          "freeTierDescription": "Input $0.06/1M · Output $0.50/1M, per the registry",
+          "inputPerMillion": 0.06,
           "outputPerMillion": 0.5,
           "priceSource": "gateway",
           "source": {
@@ -2061,6 +2060,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "releaseDate": "2026-10-26",
         "modality": "text+image+file->text",
         "maxOutputTokens": 128000,
+        "knowledgeCutoff": "2026-06-01",
         "isModerated": true,
         "provenance": {
           "contextWindow": {
@@ -2100,8 +2100,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "readAt": "2026-11-14"
           }
         },
-        "officialDocUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
-        "knowledgeCutoff": "2026-06-01"
+        "officialDocUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -2481,9 +2480,9 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.15/1M · Output $0.60/1M, per the registry",
-          "inputPerMillion": 0.15,
-          "outputPerMillion": 0.6,
+          "freeTierDescription": "Input $0.07/1M · Output $0.30/1M, per the registry",
+          "inputPerMillion": 0.075,
+          "outputPerMillion": 0.3,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
@@ -4841,6 +4840,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "releaseDate": "2026-09-29",
         "modality": "text+image+file->text",
         "maxOutputTokens": 128000,
+        "knowledgeCutoff": "2026-04-30",
         "isModerated": true,
         "provenance": {
           "contextWindow": {
@@ -4880,8 +4880,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "readAt": "2026-11-14"
           }
         },
-        "officialDocUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
-        "knowledgeCutoff": "2026-04-30"
+        "officialDocUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-sol"
       },
       "registryMissing": [
         "knowledgeCutoff",

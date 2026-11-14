@@ -3284,9 +3284,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MiniMax: MiniMax M3.1 Flash",
       "context": 1048576,
       "maxOutput": 524288,
-      "input": 0.15,
-      "output": 0.6,
-      "cacheRead": 0.015,
+      "input": 0.075,
+      "output": 0.3,
+      "cacheRead": 0.0075,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "MiniMaxAI/MiniMax-M3.1-Flash",
@@ -6146,7 +6146,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Particle AI: Particle-1",
       "context": 1048576,
       "maxOutput": 131072,
-      "input": 0.05,
+      "input": 0.06,
       "output": 0.5,
       "cacheRead": 0.003,
       "modality": "text+image->text",
@@ -6758,9 +6758,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Qwen: Qwen3.5-9B",
       "context": 262144,
       "maxOutput": 40960,
-      "input": 0.169,
-      "output": 0.249,
-      "cacheRead": 0.152,
+      "input": 0.17,
+      "output": 0.25,
+      "cacheRead": 0.153,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "Qwen/Qwen3.5-9B",
@@ -21082,6 +21082,62 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "cacheRead",
       "from": 0.122,
       "to": 0.152,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "particle-ai/particle-1",
+      "field": "input",
+      "from": 0.05,
+      "to": 0.06,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "minimax/minimax-m3.1-flash",
+      "field": "input",
+      "from": 0.15,
+      "to": 0.075,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "minimax/minimax-m3.1-flash",
+      "field": "output",
+      "from": 0.6,
+      "to": 0.3,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "minimax/minimax-m3.1-flash",
+      "field": "cacheRead",
+      "from": 0.015,
+      "to": 0.0075,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "input",
+      "from": 0.169,
+      "to": 0.17,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "output",
+      "from": 0.249,
+      "to": 0.25,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-14",
+      "id": "qwen/qwen3.5-9b",
+      "field": "cacheRead",
+      "from": 0.152,
+      "to": 0.153,
       "source": "openrouter"
     }
   ]
