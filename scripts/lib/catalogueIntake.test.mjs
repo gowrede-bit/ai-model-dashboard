@@ -317,6 +317,16 @@ describe('buildRow — a row built only from published fields', () => {
     expect(row.model.parameterSize).toBeUndefined();
   });
 
+  it('separates what the registry omitted from what is still unknown', () => {
+    // `registryMissing` is a fact about the registry reading and never moves; `missing` is the
+    // live list of fields nobody has established. Research fills a field in the second list and
+    // must not be able to edit the first.
+    expect(row.registryMissing).toContain('parameterSize');
+    expect(row.registryMissing).toContain('rateLimits');
+    expect(row.registryMissing).not.toContain('contextWindow');
+    expect(row.missing).toEqual(row.registryMissing);
+  });
+
   it('cites the registry for every fact it does copy', () => {
     expect(row.model.provenance?.contextWindow?.url).toBe('https://openrouter.ai/api/v1/models');
     expect(row.model.provenance?.modality?.readAt).toBe(TODAY);

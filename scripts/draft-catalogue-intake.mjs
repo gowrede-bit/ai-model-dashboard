@@ -42,14 +42,17 @@ import {
   DEFAULT_WINDOW_DAYS,
   DEFAULT_MAX_PER_RUN
 } from './lib/catalogueIntake.mjs';
+import { applyResearchToRows } from './lib/catalogueResearch.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const OUT = join(ROOT, 'src', 'data', 'catalogueIntake.ts');
+const RESEARCH = join(ROOT, 'src', 'data', 'catalogueIntakeResearch.ts');
 /** The local mirror `snapshot-registry.mjs` writes earlier in the same chain run. */
 const MIRROR = join(ROOT, '.workbuddy-ai', 'registry', 'latest.json');
 const SNAPSHOT = join(ROOT, 'src', 'data', 'registrySnapshot.ts');
 const SNAPSHOT_MARKER = 'export const REGISTRY_SNAPSHOT: RegistrySnapshot = ';
 const OUT_MARKER = 'export const CATALOGUE_INTAKE: CatalogueIntake = ';
+const RESEARCH_MARKER = 'export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = ';
 
 /** The registry readings: the run's own mirror first, the committed snapshot as a fallback. */
 async function loadLatest() {
@@ -74,6 +77,25 @@ async function readExisting() {
     const start = text.indexOf(OUT_MARKER);
     if (start === -1) return null;
     return JSON.parse(text.slice(start + OUT_MARKER.length).trim().replace(/;\s*$/, ''));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The research already on disk.
+ *
+ * A row is rebuilt from the current registry reading on every run, which deliberately drops
+ * every value it cannot re-derive. The citations research added are not re-derivable from the
+ * registry, so they are re-applied here. Without this, one daily pass would silently erase every
+ * vendor-sourced fact and the next research pass would have to buy them again.
+ */
+async function readExistingResearch() {
+  try {
+    const text = await readFile(RESEARCH, 'utf8');
+    const start = text.indexOf(RESEARCH_MARKER);
+    if (start === -1) return null;
+    return JSON.parse(text.slice(start + RESEARCH_MARKER.length).trim().replace(/;\s*$/, ''));
   } catch {
     return null;
   }
@@ -113,7 +135,7 @@ async function main() {
 
   const { rows: eligible, considered, rejected } = selectIntake({ latest, coveredKeys, today });
   const existing = await readExisting();
-  const { rows, added, dropped, deferred } = mergeIntake({
+  const { rows: draftedRows, added, dropped, deferred } = mergeIntake({
     existingRows: existing?.rows ?? [],
     eligibleRows: eligible,
     today,
@@ -121,13 +143,21 @@ async function main() {
     maxNewPerRun
   });
 
+  // Re-apply the vendor research this run did not re-read. The rebuild above is a fresh registry
+  // reading, and research facts are not registry fields — dropping them here would undo the
+  // research pass every day.
+  const research = await readExistingResearch();
+  const rows = applyResearchToRows(draftedRows, research);
+
   const tooOld = eligible.filter((r) => !isNew(r, today, windowDays)).length;
   const intake = {
     scope:
       'Registry listings (OpenRouter, keyless) the curated catalogue does not already cover, '
       + 'drafted into catalogue rows from the fields the registry published. Every value cites the '
-      + 'registry; fields it published nothing for are named in `missing` and omitted. Rate limits '
-      + 'and parameter counts are never stated — no registry publishes them. Rows enter only while '
+      + 'registry; fields it published nothing for are named in `missing` and omitted. Vendor '
+      + 'research in `catalogueIntakeResearch.ts` fills only fields the registry left empty, and '
+      + 'only when its exact quote was verified against a fetched vendor page. Rate limits and '
+      + 'prices are never copied from the vendor’s direct API onto a gateway row. Rows enter only while '
       + `within ${windowDays} days of release, at most ${maxNewPerRun} per run, and are kept until `
       + 'the curated catalogue covers the model or the registry withdraws it.',
     generatedAt: new Date().toISOString(),

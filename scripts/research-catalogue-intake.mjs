@@ -1,0 +1,992 @@
+#!/usr/bin/env node
+/**
+ * Catalogue intake research — read vendor pages, verify exact quotes, enrich the intake.
+ *
+ * Run:  node scripts/research-catalogue-intake.mjs [--max=6] [--pages=3]
+ *                                                 [--budget-ms=300000] [--refresh-days=30]
+ *                                                 [--models=id,id] [--dry-run] [--json]
+ *                                                 [--quiet] [--offline]
+ *
+ * WHAT IT DOES
+ * For each new intake row, tries the vendor's own model page, its published rate-limit and
+ * pricing pages, and a publisher Hugging Face card. The fetched text is sent to an extractor
+ * with one instruction that matters: every fact must come with a verbatim quote. Each quote is
+ * then checked as a contiguous substring of the page, and each value is checked against that
+ * quote. Only facts that pass every check are written to `src/data/catalogueIntakeResearch.ts`
+ * and applied to `src/data/catalogueIntake.ts`.
+ *
+ * WHAT IT WILL NOT DO
+ * It never applies a vendor-direct rate limit or price to a gateway row. Those figures are the
+ * vendor's own API, not OpenRouter's listing, and they stay in the dossier under a label that
+ * says so. It never overwrites a value the registry published, never uses a secondary source to
+ * assert a fact, and never turns an extractor failure into a guess: the record says which fields
+ * remain gaps.
+ *
+ * NO KEY, NO NETWORK
+ * Without `GEMINI_API_KEY` (or with `--offline`) it reads nothing. It still re-applies the
+ * research already on disk to the current intake rows, so a row rebuilt by
+ * `draft-catalogue-intake.mjs` does not lose the citations it had.
+ */
+import { readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import {
+  DEFAULT_MODEL_BUDGET,
+  DEFAULT_PAGE_LIMIT,
+  DEFAULT_REFRESH_DAYS,
+  MAX_VENDOR_ENTRIES,
+  applyResearchToRows,
+  filterSearchResults,
+  findQuote,
+  huggingFaceFact,
+  mergeResearchRecords,
+  normalisePageText,
+  numberSupportedByQuote,
+  officialDocFact,
+  pageHash,
+  planSourceRequests,
+  profileFor,
+  registryPublished,
+  researchCandidates,
+  researchGaps,
+  renderResearchModule,
+  squash,
+  stableResearchPart,
+  verifyCandidates
+} from './lib/catalogueResearch.mjs';
+import { normaliseKey, stablePart } from './lib/catalogueIntake.mjs';
+
+const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const INTAKE = join(ROOT, 'src', 'data', 'catalogueIntake.ts');
+const RESEARCH = join(ROOT, 'src', 'data', 'catalogueIntakeResearch.ts');
+const INTAKE_MARKER = 'export const CATALOGUE_INTAKE: CatalogueIntake = ';
+const RESEARCH_MARKER = 'export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = ';
+
+const USER_AGENT =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
+  + '(KHTML, like Gecko) Chrome/120.0 Safari/537.36';
+
+/** Models tried for extraction, in order. Both are cheap and have independent quotas. */
+const EXTRACTION_MODELS = ['gemini-2.5-flash-lite', 'gemini-3.1-flash-lite-preview'];
+
+/** Read one generated module by its export marker. */
+async function readModule(path, marker) {
+  try {
+    const text = await readFile(path, 'utf8');
+    const start = text.indexOf(marker);
+    if (start === -1) return null;
+    return JSON.parse(text.slice(start + marker.length).trim().replace(/;\s*$/, ''));
+  } catch {
+    return null;
+  }
+}
+
+function flag(name, fallback) {
+  const hit = process.argv.find((arg) => arg.startsWith(`--${name}=`));
+  if (!hit) return fallback;
+  const value = Number(hit.slice(name.length + 3));
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+/** The short model name used to check that a generic table row is about this model. */
+function modelNameOf(row) {
+  return squash(row?.model?.shortName ?? row?.model?.name ?? '');
+}
+
+function quoteNamesModel(quote, modelName) {
+  const name = squash(modelName).toLowerCase();
+  if (!name) return true;
+  return squash(quote).toLowerCase().includes(name);
+}
+
+function decodeEntities(value) {
+  const named = {
+    amp: '&',
+    lt: '<',
+    gt: '>',
+    quot: '"',
+    apos: "'",
+    nbsp: ' ',
+    mdash: '—',
+    ndash: '–',
+    rsquo: '’',
+    lsquo: '‘',
+    ldquo: '“',
+    rdquo: '”',
+    hellip: '…',
+    middot: '·',
+    times: '×'
+  };
+  return String(value ?? '')
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&([a-z]+);/gi, (match, name) => named[name.toLowerCase()] ?? match);
+}
+
+/** HTML to readable text, keeping table rows and headings on their own lines. */
+function htmlToText(html) {
+  let source = String(html ?? '');
+  source = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ');
+  source = source.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+  // `<noscript>` is deliberately KEPT. Google's documentation pages put the whole page inside a
+  // `<noscript><pre>` block precisely so that readers without JavaScript — crawlers, and this
+  // script — still get the real text. Stripping it removed the very facts being researched.
+  source = source.replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, ' ');
+  source = source.replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, ' ');
+  // Documentation sites put the article in <main> or <article>; preferring it removes navigation
+  // chrome and, more importantly, keeps unrelated model tables out of a model page's text.
+  const main = /<main\b[^>]*>([\s\S]*?)<\/main>/i.exec(source)
+    ?? /<article\b[^>]*>([\s\S]*?)<\/article>/i.exec(source);
+  if (main) source = main[1];
+  source = source.replace(/<(br|hr)\s*\/?>/gi, '\n');
+  source = source.replace(/<\/(p|div|li|tr|h[1-6]|section|article|table|thead|tbody|footer|header|blockquote|pre)>/gi, '\n');
+  source = source.replace(/<td\b[^>]*>|<th\b[^>]*>/gi, ' | ');
+  source = source.replace(/<[^>]+>/g, ' ');
+  let text = decodeEntities(source);
+  // Google's crawler-friendly pages are markdown in a `<pre>`, so every line carries a markdown
+  // blockquote marker. Leaving them in would make every quote start with "> " and stop a quote
+  // copied from the rendered page from matching.
+  text = text.replace(/^[ \t]*>[ \t]?/gm, '');
+  // The same pages are markdown, so emphasis and code markers survive into the text. A reader
+  // sees "Context window" and not "**Context window**"; the stored text has to match what the
+  // reader sees or no quote will ever match.
+  text = text.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/\*/g, '');
+  return text;
+}
+
+function extractTitle(html) {
+  const match = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(String(html ?? ''));
+  if (match) return decodeEntities(match[1]).replace(/\s+/g, ' ').trim();
+  const heading = /<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(String(html ?? ''));
+  return heading ? decodeEntities(heading[1]).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : '';
+}
+
+/**
+ * Fetch one page as text.
+ *
+ * PDFs and binaries are rejected rather than half-read: a quote check against an empty text is
+ * worse than a recorded "not found", because it looks like the page was read.
+ */
+async function fetchPage(url, timeoutMs) {
+  const response = await fetch(url, {
+    redirect: 'follow',
+    signal: AbortSignal.timeout(Math.max(5_000, timeoutMs)),
+    headers: {
+      'User-Agent': USER_AGENT,
+      Accept: 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5',
+      'Accept-Language': 'en-US,en;q=0.9'
+    }
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const type = String(response.headers.get('content-type') ?? '').toLowerCase();
+  if (/pdf|octet-stream|image\/|audio\/|video\//.test(type)) {
+    throw new Error(`unsupported content type ${type || 'unknown'}`);
+  }
+  const raw = await response.text();
+  const title = extractTitle(raw);
+  // The title is part of the page a reader sees, and it is often the only place the page names
+  // its own model. It is kept in the text so a quote from it can be verified like any other.
+  const text = normalisePageText(`${title || url}\n${htmlToText(raw)}`);
+  if (text.length < 200) throw new Error(`only ${text.length} characters of text`);
+  return {
+    url: response.url || url,
+    title: title || url,
+    text,
+    pageHash: pageHash(text),
+    pageChars: text.length
+  };
+}
+
+/**
+ * The part of a page that is about this model.
+ *
+ * A vendor's rate-limit or pricing page is a table of dozens of models, and the model this run
+ * cares about may be far down it. Reading a page the way a human would means scrolling to the
+ * model's own section, so the extractor is shown the windows around this model's name rather than
+ * the first few kilobytes of a table it may not appear in.
+ */
+function focusText(text, modelName, limit = 18_000) {
+  const source = String(text ?? '');
+  const needle = String(modelName ?? '').toLowerCase();
+  if (!needle) return source.slice(0, limit);
+  const haystack = source.toLowerCase();
+  const windows = [];
+  let index = haystack.indexOf(needle);
+  while (index !== -1 && windows.length < 4) {
+    windows.push(source.slice(Math.max(0, index - 2_000), Math.min(source.length, index + 4_000)));
+    index = haystack.indexOf(needle, index + needle.length);
+  }
+  if (windows.length === 0) return source.slice(0, limit);
+  return windows.join('\n\n[...]\n\n').slice(0, limit);
+}
+
+/** One DuckDuckGo HTML query. Returns [] when the endpoint rate-limits or returns no results. */
+async function searchDuckDuckGo(query, timeoutMs) {
+  const url = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
+  const response = await fetch(url, {
+    redirect: 'follow',
+    signal: AbortSignal.timeout(Math.max(5_000, timeoutMs)),
+    headers: { 'User-Agent': USER_AGENT, Accept: 'text/html' }
+  });
+  if (!response.ok) return [];
+  const body = await response.text();
+  if (!body.includes('result__a')) return [];
+  const results = [];
+  const pattern = /<a\b[^>]*class="[^"]*result__a[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+  for (const match of body.matchAll(pattern)) {
+    let href = decodeEntities(match[1]);
+    if (href.startsWith('//')) href = `https:${href}`;
+    try {
+      const parsed = new URL(href);
+      if (parsed.hostname.endsWith('duckduckgo.com') && parsed.searchParams.get('uddg')) {
+        href = parsed.searchParams.get('uddg');
+      }
+    } catch {
+      continue;
+    }
+    const title = decodeEntities(match[2].replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+    results.push({ url: href, title });
+  }
+  return results;
+}
+
+const EXTRACTION_SYSTEM = `You extract model facts from vendor web pages. Return STRICT JSON only.
+
+Rules:
+- Use ONLY the page text supplied by the user. Never use outside knowledge.
+- Every fact MUST include a "quote" copied verbatim from the page: one contiguous passage, 20-500 characters, exactly as it appears (whitespace may be collapsed).
+- The quote MUST contain the stated value AND the page's own label for it (for example "Context window", "Maximum output tokens", "Knowledge cutoff", "Released"). A number without its heading is not a fact.
+- The quote MUST contain the stated value. Do not put the value in the quote if the page does not say it there.
+- If the page does not state a field, omit it. Do not infer, round, or fill from another model.
+- Never take a value from a table row that names a different model.
+- Fields and formats:
+  contextWindow: integer token count with digits only ("1M" -> 1048576, "128K" -> 131072)
+  maxOutputTokens: integer token count with digits only
+  modality: lowercase inputs and outputs joined by "->", e.g. "text+image+audio+video+file->text"
+  parameterSize: exactly as stated, e.g. "120B total (12B active)"
+  knowledgeCutoff: YYYY-MM or YYYY-MM-DD, only if a training-data cutoff is stated
+  releaseDate: YYYY-MM-DD, only if an exact date is stated
+  huggingFaceId: owner/name, only if the page states the repository id
+- vendorRateLimits: ONLY when the page is a rate-limit page. Return an ARRAY with one entry per
+  published tier (for example Start, Build, Scale). Each entry may include rpm, rpd, tpm, inputTpm,
+  outputTpm, concurrent, monthlyQuota, tier, notes, quote, source. When the page publishes more
+  than one tier, every entry MUST set "tier" to the page's own tier name and the quote MUST include
+  that name alongside the row — quote the tier heading and the row together. An unlabelled figure
+  among several tiers is omitted. Quote from the row for THIS model, and include the model name in
+  the quote when the page is a multi-model table.
+- vendorPricing: ONLY when the page is a pricing page. Return an ARRAY with one entry per
+  published condition (for example Standard, Batch processing, Long context, Cached input). Each
+  entry may include inputPerMillion, outputPerMillion, currency, condition, quote, source. When
+  the page publishes more than one condition, every entry MUST set "condition" to the page's own
+  label and the quote MUST include that label alongside the row. A price whose condition you
+  cannot quote is omitted. Quote from the row for THIS model. Never merge conditions into a single
+  price.
+- "source" is the supplied label, e.g. "S1".
+- Every numeric value MUST appear in its quote, exactly or as a K/M/B conversion.
+- A tier or condition label is a claim too: it must appear in the same quote as the row it labels.
+  Do not infer a tier from position alone. If the heading is too far away to fit in one 500-char
+  passage with its row, omit that entry rather than storing an unlabelled number.
+
+Example of a well-formed rate-limit entry (the quote runs from the tier heading through the row):
+{"tier":"Start tier","rpm":4000,"inputTpm":500000,"outputTpm":100000,
+ "quote":"Start tier | Model | Maximum requests per minute (RPM) | Maximum input tokens per minute (ITPM) | Maximum output tokens per minute (OTPM) | Claude Fable 5.2 | 4,000 | 500,000 | 100,000",
+ "source":"S2"}
+
+Example of a well-formed price entry (the quote runs from the pricing-table heading through the row):
+{"condition":"Base tokens","inputPerMillion":8,"outputPerMillion":40,"currency":"USD",
+ "quote":"Base tokens | Input | Output | Claude Fable 5.2 | $8 / MTok | $40 / MTok",
+ "source":"S3"}
+
+Return:
+{"facts":[{"field":"...","value":"...","quote":"...","source":"S1"}],
+ "vendorRateLimits":[],
+ "vendorPricing":[]}`;
+
+function extractionPrompt(modelName, vendorName, pages) {
+  const blocks = pages.map((page, index) => {
+    const label = `S${index + 1}`;
+    return `[${label}] ${page.url}\nTITLE: ${page.title}\nTEXT:\n${focusText(page.text, modelName)}`;
+  });
+  return `MODEL: ${modelName}\nVENDOR: ${vendorName || 'the publisher'}\n\n${blocks.join('\n\n')}`;
+}
+
+/**
+ * Which fetched page a candidate came from.
+ *
+ * The extractor is told to answer with the label ("S2"), but it sometimes answers with the URL
+ * it was given, or with the page's original URL before a redirect. All three are resolved here,
+ * because a fact whose source cannot be named is a fact that cannot be checked.
+ */
+function resolveSource(candidate, pages) {
+  const raw = String(candidate?.source ?? '').trim();
+  if (!raw) return '';
+  const label = /^s?(\d+)$/i.exec(raw);
+  if (label) return pages[Number(label[1]) - 1]?.url ?? '';
+  const wanted = raw.replace(/\/+$/, '');
+  const aliases = (page) => [page.url, page.requestedUrl].filter(Boolean).map((url) => url.replace(/\/+$/, ''));
+
+  const exact = pages.find((page) => aliases(page).includes(wanted));
+  if (exact) return exact.url;
+
+  let wantedPath = '';
+  try {
+    wantedPath = new URL(wanted).pathname.replace(/\/+$/, '');
+  } catch {
+    wantedPath = '';
+  }
+  if (wantedPath) {
+    const samePath = pages.find((page) => aliases(page).some((url) => {
+      try {
+        return new URL(url).pathname.replace(/\/+$/, '') === wantedPath;
+      } catch {
+        return false;
+      }
+    }));
+    if (samePath) return samePath.url;
+    // A redirect can change the host or add a path prefix ("/docs/en/api/rate-limits" from
+    // "/en/api/rate-limits"), so the last path segments are compared too.
+    const sameTail = pages.find((page) => aliases(page).some((url) => {
+      try {
+        const path = new URL(url).pathname.replace(/\/+$/, '');
+        return path.endsWith(wantedPath) || wantedPath.endsWith(path);
+      } catch {
+        return false;
+      }
+    }));
+    if (sameTail) return sameTail.url;
+  }
+
+  const loose = pages.find((page) => aliases(page).some((url) => url.includes(wanted) || wanted.includes(url)));
+  return loose?.url ?? '';
+}
+
+function parseExtractorJson(text) {
+  const raw = String(text ?? '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start === -1 || end <= start) throw new Error('no JSON object in extractor output');
+  return JSON.parse(raw.slice(start, end + 1));
+}
+
+/**
+ * Ask the extractor for facts, trying each configured model once.
+ *
+ * A 429 on one model is not a research failure: the models have independent quotas. If every
+ * model fails, the caller records `extraction-failed` rather than inventing a result.
+ */
+async function extract({ modelName, vendorName, pages, apiKey, deadline }) {
+  const key = String(apiKey ?? '');
+  if (!key) throw new Error('GEMINI_API_KEY is not set');
+  const models = [process.env.CATALOGUE_RESEARCH_MODEL, ...EXTRACTION_MODELS].filter(Boolean);
+  const body = {
+    systemInstruction: { parts: [{ text: EXTRACTION_SYSTEM }] },
+    contents: [{ role: 'user', parts: [{ text: extractionPrompt(modelName, vendorName, pages) }] }],
+    generationConfig: {
+      temperature: 0,
+      maxOutputTokens: 8192,
+      responseMimeType: 'application/json'
+    }
+  };
+  let lastError = null;
+  for (const model of [...new Set(models)]) {
+    if (Date.now() >= deadline) throw new Error('research budget exhausted before extraction');
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(Math.max(10_000, deadline - Date.now()))
+      });
+      if (!response.ok) throw new Error(`${model}: HTTP ${response.status}`);
+      const payload = await response.json();
+      const text = payload?.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('') ?? '';
+      return { model, json: parseExtractorJson(text) };
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError ?? new Error('no extraction model was available');
+}
+
+/**
+ * The entries in an extractor answer, whether it returned one object or an array of them.
+ */
+function vendorEntries(candidate) {
+  const entries = Array.isArray(candidate) ? candidate : [candidate];
+  return entries.filter((entry) => entry && typeof entry === 'object').slice(0, MAX_VENDOR_ENTRIES);
+}
+
+/**
+ * The fetched page a vendor-direct entry was read from, and the exact sentence it was read from.
+ *
+ * This is the separation rule made executable: an entry may only be read from a page whose kind
+ * matches (rate-limits or pricing) and whose authority is the vendor, its quote must be a real
+ * substring of that page, and it must name this model unless the page is the model's own page.
+ * Failing any check returns null and records why — nothing is guessed.
+ */
+function vendorQuoteFor({ entry, pages, kind, field, modelName, rejected }) {
+  const sourceUrl = resolveSource(entry, pages).replace(/\/+$/, '');
+  const page = (pages ?? []).find((candidate) => candidate.url.replace(/\/+$/, '') === sourceUrl);
+  if (!page) {
+    rejected.push({ field, sourceUrl, reason: `${kind} source was not fetched` });
+    return null;
+  }
+  if (page.authority !== 'vendor' || page.kind !== kind) {
+    rejected.push({
+      field,
+      sourceUrl,
+      reason: `${kind} source is ${page.authority}/${page.kind}, not a vendor ${kind} page`
+    });
+    return null;
+  }
+  const found = findQuote(entry?.quote, page.text);
+  if (!found) {
+    rejected.push({
+      field,
+      quote: entry?.quote,
+      sourceUrl,
+      reason: `${kind} quote is not a contiguous substring of the page`
+    });
+    return null;
+  }
+  if (!page.modelSpecific && !quoteNamesModel(found.quote, modelName)) {
+    rejected.push({
+      field,
+      quote: found.quote,
+      sourceUrl,
+      reason: `${kind} quote does not name this model`
+    });
+    return null;
+  }
+  return { page, sourceUrl, quote: found.quote };
+}
+
+/** Verify one vendor-direct rate-limit tier. */
+function verifyVendorRateLimitEntry({ entry, pages, modelName }) {
+  const rejected = [];
+  const found = vendorQuoteFor({ entry, pages, kind: 'rate-limits', field: 'rateLimits', modelName, rejected });
+  if (!found) return { value: null, rejected };
+
+  const value = { sourceUrl: found.sourceUrl, quote: found.quote };
+  let count = 0;
+  for (const field of ['rpm', 'rpd', 'tpm', 'inputTpm', 'outputTpm', 'concurrent']) {
+    if (entry?.[field] === undefined || entry?.[field] === null) continue;
+    const number = Number(entry[field]);
+    if (!Number.isFinite(number) || number <= 0) continue;
+    if (!numberSupportedByQuote(number, found.quote)) {
+      rejected.push({
+        field: `rateLimits.${field}`,
+        value: String(number),
+        quote: found.quote,
+        sourceUrl: found.sourceUrl,
+        reason: 'rate-limit quote does not state this number'
+      });
+      continue;
+    }
+    value[field] = number;
+    count += 1;
+  }
+  if (count === 0) {
+    rejected.push({
+      field: 'rateLimits',
+      quote: found.quote,
+      sourceUrl: found.sourceUrl,
+      reason: 'rate-limit quote states no numeric limit'
+    });
+    return { value: null, rejected };
+  }
+  // A tier or note is a claim like any other; it is kept only when the quoted row names it.
+  const quoted = squash(found.quote).toLowerCase();
+  if (entry?.monthlyQuota !== undefined && entry.monthlyQuota !== null && entry.monthlyQuota !== ''
+      && quoted.includes(squash(entry.monthlyQuota).toLowerCase())) {
+    value.monthlyQuota = String(entry.monthlyQuota);
+  }
+  if (entry?.tier && quoted.includes(squash(entry.tier).toLowerCase())) {
+    value.tier = String(entry.tier);
+  }
+  if (entry?.notes && quoted.includes(squash(entry.notes).toLowerCase())) {
+    value.notes = String(entry.notes);
+  }
+  return { value, rejected };
+}
+
+/**
+ * Drop entries that share a page but do not say which tier/condition they belong to.
+ *
+ * A rate-limit page may publish Start/Build/Scale in three near-identical rows. The numbers are
+ * quoted correctly, but without the tier label a reader cannot tell which offer they describe —
+ * so an unlabelled entry is only kept when it is the page's only one.
+ */
+function dropAmbiguousVendorEntries({ values, label, field, rejected }) {
+  const bySource = new Map();
+  for (const value of values) {
+    const siblings = bySource.get(value.sourceUrl) ?? [];
+    siblings.push(value);
+    bySource.set(value.sourceUrl, siblings);
+  }
+  return values.filter((value) => {
+    const siblings = bySource.get(value.sourceUrl);
+    if (siblings.length > 1 && !value[label]) {
+      rejected.push({
+        field,
+        quote: value.quote,
+        sourceUrl: value.sourceUrl,
+        reason: `${siblings.length} entries share this page but this one has no ${label}`
+      });
+      return false;
+    }
+    return true;
+  });
+}
+
+/**
+ * Verify a vendor-direct rate-limit answer, one entry per published tier.
+ *
+ * The entries are stored on the record for display and are never applied to the row.
+ */
+function verifyVendorRateLimits({ candidate, pages, modelName }) {
+  const rejected = [];
+  const values = [];
+  const entries = Array.isArray(candidate) ? candidate : [candidate];
+  if (entries.length > MAX_VENDOR_ENTRIES) {
+    rejected.push({
+      field: 'rateLimits',
+      reason: `${entries.length} tiers offered; only the first ${MAX_VENDOR_ENTRIES} were kept`
+    });
+  }
+  for (const entry of vendorEntries(candidate)) {
+    const verified = verifyVendorRateLimitEntry({ entry, pages, modelName });
+    rejected.push(...verified.rejected);
+    if (verified.value) values.push(verified.value);
+  }
+  const labelled = dropAmbiguousVendorEntries({ values, label: 'tier', field: 'rateLimits', rejected });
+  return { value: labelled.length > 0 ? labelled : null, rejected };
+}
+
+/** Verify one vendor-direct price condition. */
+function verifyVendorPriceEntry({ entry, pages, modelName }) {
+  const rejected = [];
+  const found = vendorQuoteFor({ entry, pages, kind: 'pricing', field: 'pricing', modelName, rejected });
+  if (!found) return { value: null, rejected };
+
+  const value = { sourceUrl: found.sourceUrl, quote: found.quote };
+  let count = 0;
+  for (const field of ['inputPerMillion', 'outputPerMillion']) {
+    if (entry?.[field] === undefined || entry?.[field] === null) continue;
+    const number = Number(entry[field]);
+    if (!Number.isFinite(number) || number < 0) continue;
+    if (!numberSupportedByQuote(number, found.quote)) {
+      rejected.push({
+        field: `pricing.${field}`,
+        value: String(number),
+        quote: found.quote,
+        sourceUrl: found.sourceUrl,
+        reason: 'pricing quote does not state this number'
+      });
+      continue;
+    }
+    value[field] = number;
+    count += 1;
+  }
+  if (count === 0) {
+    rejected.push({
+      field: 'pricing',
+      quote: found.quote,
+      sourceUrl: found.sourceUrl,
+      reason: 'pricing quote states no numeric price'
+    });
+    return { value: null, rejected };
+  }
+  const quoted = squash(found.quote).toLowerCase();
+  if (entry?.condition && quoted.includes(squash(entry.condition).toLowerCase())) {
+    value.condition = String(entry.condition);
+  }
+  if (entry?.currency && quoted.includes(squash(entry.currency).toLowerCase())) {
+    value.currency = String(entry.currency);
+  }
+  return { value, rejected };
+}
+
+/** Verify a vendor-direct price answer, one entry per published condition. */
+function verifyVendorPricing({ candidate, pages, modelName }) {
+  const rejected = [];
+  const values = [];
+  const entries = Array.isArray(candidate) ? candidate : [candidate];
+  if (entries.length > MAX_VENDOR_ENTRIES) {
+    rejected.push({
+      field: 'pricing',
+      reason: `${entries.length} conditions offered; only the first ${MAX_VENDOR_ENTRIES} were kept`
+    });
+  }
+  for (const entry of vendorEntries(candidate)) {
+    const verified = verifyVendorPriceEntry({ entry, pages, modelName });
+    rejected.push(...verified.rejected);
+    if (verified.value) values.push(verified.value);
+  }
+  const labelled = dropAmbiguousVendorEntries({ values, label: 'condition', field: 'pricing', rejected });
+  return { value: labelled.length > 0 ? labelled : null, rejected };
+}
+
+/** Provider pages from the app's own table, used for the vendor's rate-limit and pricing URLs. */
+async function providerPagesFor(providerId) {
+  if (!providerId) return {};
+  const { PROVIDERS } = await import(
+    pathToFileURL(join(ROOT, 'src', 'data', 'providersData.ts')).href
+  );
+  const provider = PROVIDERS.find((entry) => entry.id === providerId);
+  return {
+    providerId,
+    rateLimitsUrl: provider?.rateLimitsUrl,
+    officialPricingUrl: provider?.officialPricingUrl
+  };
+}
+
+/** The public shape stored in the generated module. */
+function sourceRecord(page, readAt) {
+  return {
+    url: page.url,
+    authority: page.authority,
+    title: page.title,
+    readAt,
+    kind: page.kind,
+    pageHash: page.pageHash,
+    pageChars: page.pageChars
+  };
+}
+
+async function researchRow({ row, pageLimit, deadline, apiKey }) {
+  const registryId = row.registryId;
+  const modelName = modelNameOf(row);
+  const profile = profileFor(registryId);
+  const providerId = profile
+    ? profile.vendorProviderId !== undefined ? profile.vendorProviderId : profile.providerId
+    : null;
+  const providerPages = await providerPagesFor(providerId);
+  const requests = planSourceRequests({ registryId, profile, providerPages, limit: pageLimit });
+  const pages = [];
+  const attempted = [];
+  const readAt = new Date().toISOString().slice(0, 10);
+
+  const tryFetch = async (request) => {
+    if (pages.length >= pageLimit || Date.now() >= deadline) return false;
+    const url = String(request.url);
+    if (attempted.some((entry) => entry.url === url)) return false;
+    const remaining = Math.max(5_000, Math.min(25_000, deadline - Date.now()));
+    try {
+      const page = await fetchPage(url, remaining);
+      pages.push({
+        ...page,
+        requestedUrl: url,
+        kind: request.kind ?? 'docs',
+        authority: request.authority ?? 'secondary',
+        modelSpecific: modelName
+          ? page.title.toLowerCase().includes(modelName.toLowerCase())
+          : false
+      });
+      attempted.push({ url, ok: true });
+      return true;
+    } catch (error) {
+      attempted.push({ url, ok: false, error: String(error?.message ?? error) });
+      return false;
+    }
+  };
+
+  for (const request of requests) {
+    if (pages.length >= pageLimit || Date.now() >= deadline) break;
+    await tryFetch(request);
+  }
+
+  // Search is the fallback, not the first move: a guessed official URL is stronger evidence than
+  // a result that has to be classified. One query per model keeps DuckDuckGo from rate-limiting
+  // the daily pass.
+  if (profile && pages.length < 2 && Date.now() < deadline) {
+    const query = `${profile.vendorName} ${modelName} official documentation`;
+    try {
+      const results = await searchDuckDuckGo(query, Math.min(20_000, Math.max(5_000, deadline - Date.now())));
+      for (const result of filterSearchResults(results, profile, 2)) {
+        if (pages.length >= pageLimit || Date.now() >= deadline) break;
+        await tryFetch(result);
+      }
+    } catch {
+      // A search outage is a gap, not a failed run.
+    }
+  }
+
+  let extracted = null;
+  let extractionError = null;
+  if (pages.length > 0 && Date.now() < deadline) {
+    try {
+      extracted = await extract({ modelName, vendorName: profile?.vendorName, pages, apiKey, deadline });
+      // A debugging aid, off by default: the extractor's raw answer, so a rejected candidate can
+      // be traced to the sentence it came from without re-running the whole pass by hand.
+      if (process.env.CATALOGUE_RESEARCH_DEBUG) {
+        console.log(`  [debug] extractor ${extracted.model}: ${JSON.stringify(extracted.json)}`);
+      }
+    } catch (error) {
+      extractionError = String(error?.message ?? error);
+    }
+  }
+
+  const rejected = [];
+  let facts = [];
+
+  if (extracted?.json) {
+    const candidates = (extracted.json.facts ?? [])
+      .filter((candidate) => candidate && typeof candidate === 'object')
+      .map((candidate) => ({ ...candidate, source: resolveSource(candidate, pages) }));
+    const verified = verifyCandidates({ candidates, pages, row, modelName });
+    facts = verified.facts;
+    rejected.push(...verified.rejected);
+  }
+
+  // The page's own title is stronger evidence for its URL than an extractor guess. Add these
+  // after the extracted facts so a real page title wins over a duplicate field candidate.
+  const official = pages
+    .map((page) => officialDocFact(page, modelName))
+    .find(Boolean);
+  if (official && !registryPublished(row, 'officialDocUrl')) facts.unshift(official);
+  const huggingFace = pages.map((page) => huggingFaceFact(page)).find(Boolean);
+  if (huggingFace && !registryPublished(row, 'huggingFaceId')
+      && !facts.some((fact) => fact.field === 'huggingFaceId')) {
+    facts.push(huggingFace);
+  }
+
+  // De-duplicate by field: a model page and a re-print of the same table must not produce two
+  // facts for one field, and the first verified quote is the one kept.
+  const byField = new Map();
+  for (const fact of facts) if (!byField.has(fact.field)) byField.set(fact.field, fact);
+  facts = [...byField.values()];
+
+  let vendorRateLimits = null;
+  let vendorPricing = null;
+  if (extracted?.json?.vendorRateLimits) {
+    const verified = verifyVendorRateLimits({
+      candidate: extracted.json.vendorRateLimits,
+      pages,
+      modelName
+    });
+    vendorRateLimits = verified.value;
+    rejected.push(...verified.rejected);
+  }
+  if (extracted?.json?.vendorPricing) {
+    const verified = verifyVendorPricing({
+      candidate: extracted.json.vendorPricing,
+      pages,
+      modelName
+    });
+    vendorPricing = verified.value;
+    rejected.push(...verified.rejected);
+  }
+
+  const vendorFactCount = (vendorRateLimits?.length ?? 0) + (vendorPricing?.length ?? 0);
+  const status = facts.length > 0 || vendorFactCount > 0
+    ? 'researched'
+    : pages.length === 0
+      ? 'not-found'
+      : extracted
+        ? 'partial'
+        : 'extraction-failed';
+
+  const recordWithoutGaps = {
+    registryId,
+    familyKey: normaliseKey(registryId),
+    modelId: row.model.id,
+    name: row.model.name,
+    researchedAt: readAt,
+    status,
+    sources: pages.map((page) => sourceRecord(page, readAt)),
+    facts,
+    gaps: [],
+    ...(vendorRateLimits ? { vendorRateLimits } : {}),
+    ...(vendorPricing ? { vendorPricing } : {}),
+    rejected,
+    note: [
+      pages.length > 0
+        ? `Read ${pages.length} page(s): ${pages.map((page) => page.kind).join(', ')}.`
+        : 'No fetchable official page was found; nothing is guessed.',
+      extracted ? `Extractor: ${extracted.model}.` : extractionError ? `Extractor failed: ${extractionError}.` : '',
+      `${facts.length} fact(s) verified, ${rejected.length} candidate(s) rejected.`
+    ].filter(Boolean).join(' ')
+  };
+  recordWithoutGaps.gaps = researchGaps(row, recordWithoutGaps);
+  return recordWithoutGaps;
+}
+
+function emptyResearch({ modelBudget, refreshDays, considered }) {
+  return {
+    scope:
+      'Vendor pages read for the automatically drafted intake rows. A fact is kept only when its '
+      + 'quote is a contiguous substring of a fetched page and the quote states the value. Vendor '
+      + 'rate limits and prices are recorded as the vendor-direct API’s, never as the gateway '
+      + 'listing’s. A field not present here is UNKNOWN, not zero and not unchanged.',
+    generatedAt: new Date().toISOString(),
+    modelBudget,
+    refreshDays,
+    considered,
+    records: []
+  };
+}
+
+async function main() {
+  const args = new Set(process.argv.slice(2));
+  const quiet = args.has('--quiet');
+  const dryRun = args.has('--dry-run');
+  const offline = args.has('--offline');
+  const modelBudget = flag('max', DEFAULT_MODEL_BUDGET);
+  const pageLimit = flag('pages', DEFAULT_PAGE_LIMIT);
+  const budgetMs = flag('budget-ms', 300_000);
+  const refreshDays = flag('refresh-days', DEFAULT_REFRESH_DAYS);
+  const today = new Date().toISOString().slice(0, 10);
+  const explicitIds = (process.argv.find((arg) => arg.startsWith('--models=')) ?? '')
+    .slice('--models='.length)
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
+
+  const intake = await readModule(INTAKE, INTAKE_MARKER);
+  if (!intake || !Array.isArray(intake.rows)) {
+    console.error('research-catalogue-intake: no intake rows — run draft-catalogue-intake.mjs first');
+    process.exitCode = 1;
+    return;
+  }
+  const existing = await readModule(RESEARCH, RESEARCH_MARKER)
+    ?? emptyResearch({ modelBudget, refreshDays, considered: intake.rows.length });
+
+  const apiKey = process.env.GEMINI_API_KEY ?? '';
+  const canUseNetwork = !offline && Boolean(apiKey);
+  const deadline = Date.now() + budgetMs;
+
+  // The refusals are stated, not silent. A dossier that looks researched because the run did
+  // nothing is the failure mode this whole feature exists to avoid.
+  if (!canUseNetwork) {
+    if (!quiet) {
+      console.log(offline
+        ? 'research: offline — re-applying the records already on disk; no pages read'
+        : 'research: GEMINI_API_KEY is not set — re-applying the records already on disk; no pages read');
+    }
+  }
+
+  const candidates = canUseNetwork
+    ? researchCandidates({
+        rows: intake.rows,
+        records: existing.records ?? [],
+        today,
+        refreshDays,
+        maxModels: modelBudget,
+        explicitIds
+      })
+    : [];
+
+  const refreshed = [];
+  for (const row of candidates) {
+    if (Date.now() >= deadline) {
+      if (!quiet) console.log('research: budget exhausted — remaining models are left for the next run');
+      break;
+    }
+    if (!quiet) console.log(`research: ${row.registryId} (${modelNameOf(row)})`);
+    let record;
+    try {
+      record = await researchRow({ row, pageLimit, deadline, apiKey });
+    } catch (error) {
+      record = {
+        registryId: row.registryId,
+        familyKey: normaliseKey(row.registryId),
+        modelId: row.model.id,
+        name: row.model.name,
+        researchedAt: today,
+        status: 'partial',
+        sources: [],
+        facts: [],
+        gaps: researchGaps(row, {}),
+        rejected: [],
+        note: `Research failed: ${String(error?.message ?? error)}`
+      };
+    }
+    refreshed.push(record);
+    if (!quiet) {
+      console.log(`  ${record.status}: ${record.facts.length} fact(s), ${record.sources.length} source(s)`
+        + `${record.vendorRateLimits ? ', vendor rate limits' : ''}${record.vendorPricing ? ', vendor pricing' : ''}`);
+    }
+    // Be a good guest on both the vendor and the search endpoint.
+    await new Promise((resolveSleep) => setTimeout(resolveSleep, 750));
+  }
+
+  const records = mergeResearchRecords({
+    existingRecords: existing.records ?? [],
+    rows: intake.rows,
+    refreshedRecords: refreshed
+  });
+  const research = {
+    ...existing,
+    generatedAt: existing.generatedAt ?? new Date().toISOString(),
+    modelBudget,
+    refreshDays,
+    considered: intake.rows.length,
+    records
+  };
+  if (stableResearchPart(existing) !== stableResearchPart(research)) {
+    research.generatedAt = new Date().toISOString();
+  }
+
+  const enrichedRows = applyResearchToRows(intake.rows, research);
+  const enrichedIntake = { ...intake, rows: enrichedRows };
+  if (stablePart(intake) !== stablePart(enrichedIntake)) {
+    enrichedIntake.generatedAt = new Date().toISOString();
+  }
+  const intakeChanged = stablePart(intake) !== stablePart(enrichedIntake);
+  const researchChanged = stableResearchPart(existing) !== stableResearchPart(research);
+
+  if (dryRun) {
+    if (!quiet) {
+      console.log(`research: would ${researchChanged ? 'write' : 'leave'} ${research.records.length} record(s)`
+        + `; intake would ${intakeChanged ? 'gain': 'keep'} ${enrichedIntake.rows.length} row(s) with research applied`);
+    }
+    if (args.has('--json')) console.log(JSON.stringify(research, null, 2));
+    return;
+  }
+
+  if (researchChanged) await writeFile(RESEARCH, renderResearchModule(research), 'utf8');
+  if (intakeChanged) await writeFile(INTAKE, renderIntakeModule(enrichedIntake), 'utf8');
+
+  if (!quiet) {
+    console.log(`catalogue research — ${research.records.length} record(s), ${refreshed.length} refreshed`);
+    console.log(`  sources:   ${research.records.reduce((sum, record) => sum + record.sources.length, 0)} fetched page(s)`);
+    console.log(`  facts:     ${research.records.reduce((sum, record) => sum + record.facts.length, 0)} verified fact(s)`);
+    console.log(`  files:     research ${researchChanged ? 'written' : 'unchanged'}; intake ${intakeChanged ? 'written' : 'unchanged'}`);
+  }
+  if (args.has('--json')) console.log(JSON.stringify(research, null, 2));
+}
+
+/**
+ * The intake module, rendered with the same shape `draft-catalogue-intake.mjs` writes.
+ *
+ * Duplicated rather than imported because the renderer there owns the *drafting* file's header;
+ * this one must not claim the rows were re-drafted when only their research was applied.
+ */
+function renderIntakeModule(intake) {
+  return [
+    '/**',
+    ' * Catalogue intake — GENERATED FILE, do not edit by hand.',
+    ' *',
+    ' * Written by:  node scripts/draft-catalogue-intake.mjs',
+    ' *              node scripts/research-catalogue-intake.mjs',
+    ' *',
+    ' * Rows drafted from registry listings the curated catalogue does not cover. Every value cites',
+    ' * the registry it was read from; verified vendor research fills only fields the registry left',
+    ' * empty, and every fact carries the exact words it was read from in',
+    ' * `catalogueIntakeResearch.ts`. This is a reading, not a decision.',
+    ' */',
+    "import type { CatalogueIntake } from '../types/catalogue';",
+    '',
+    'export const CATALOGUE_INTAKE: CatalogueIntake = '
+      + JSON.stringify(intake, null, 2) + ';',
+    ''
+  ].join('\n');
+}
+
+main().catch((error) => {
+  console.error(`research-catalogue-intake FAILED: ${error?.stack ?? error}`);
+  process.exitCode = 1;
+});

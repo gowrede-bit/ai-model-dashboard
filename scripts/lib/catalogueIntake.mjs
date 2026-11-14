@@ -410,6 +410,7 @@ export function buildRow(registryId, reading, today) {
 
   const facts = {};
   if (reading.context !== null && reading.context !== undefined) facts.contextWindow = provenance('context window');
+  if (reading.maxOutput !== null && reading.maxOutput !== undefined) facts.maxOutputTokens = provenance('max output tokens');
   if (reading.modality) facts.modality = provenance('modality');
   if (reading.knowledgeCutoff) facts.knowledgeCutoff = provenance('knowledge cutoff');
   if (reading.huggingFaceId) facts.huggingFaceId = provenance('Hugging Face id');
@@ -492,7 +493,7 @@ export function buildRow(registryId, reading, today) {
     provenance: facts
   };
 
-  return { registryId, seenAt: today, model, missing };
+  return { registryId, seenAt: today, model, registryMissing: [...missing], missing };
 }
 
 /** The committed module, as text. Deterministic: the caller decides whether it is worth writing. */

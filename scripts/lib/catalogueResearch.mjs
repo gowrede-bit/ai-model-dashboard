@@ -1,0 +1,1029 @@
+/**
+ * Catalogue research — how a vendor page becomes a verified catalogue fact.
+ *
+ * Pure except for `pageHash`, and deliberately so: the verification rules are the honesty
+ * boundary, so they are separated from the network, the extractor and the file writes and pinned
+ * by `catalogueResearch.test.mjs`.
+ *
+ * ## What this is for
+ *
+ * The intake drafts a row from what a registry published. OpenRouter publishes no parameter
+ * count, no training cutoff, and often no exact output cap — and it never publishes the
+ * publisher's own documentation. Those facts exist on the vendor's own pages. This module turns
+ * a fetched page into facts only when the page says them in words that can be quoted back.
+ *
+ * ## What it will not do
+ *
+ * It never trusts the extractor's paraphrase. A candidate is accepted only when its quote is a
+ * contiguous substring of the page text (after whitespace normalisation), when the value is
+ * supported by that quote, and when the field is model-intrinsic and absent from the registry
+ * reading. Anything else is recorded as a rejection with a reason, not asserted.
+ *
+ * Vendor rate limits and prices are kept in a separate part of the record and are never copied
+ * onto a gateway row. The vendor sells its own API; the row is an OpenRouter listing, and its
+ * limits and price are OpenRouter's.
+ */
+import { createHash } from 'node:crypto';
+
+import { daysBetween, normaliseKey } from './catalogueIntake.mjs';
+
+/** The fields research may fill. Server-side only; never a gateway offer term. */
+export const INTRINSIC_FIELDS = [
+  'contextWindow',
+  'maxOutputTokens',
+  'modality',
+  'parameterSize',
+  'knowledgeCutoff',
+  'huggingFaceId',
+  'releaseDate',
+  'officialDocUrl'
+];
+
+/** Fields that can carry a source citation on the catalogue row. `officialDocUrl` is its own. */
+export const PROVENANCED_FIELDS = new Set([
+  'contextWindow',
+  'maxOutputTokens',
+  'modality',
+  'parameterSize',
+  'knowledgeCutoff',
+  'huggingFaceId',
+  'releaseDate'
+]);
+
+/** How a field is named to a reader. */
+export const FIELD_LABELS = {
+  contextWindow: 'Context window',
+  maxOutputTokens: 'Max output tokens',
+  modality: 'Modality',
+  parameterSize: 'Parameters',
+  knowledgeCutoff: 'Knowledge cutoff',
+  huggingFaceId: 'Hugging Face id',
+  releaseDate: 'Release date',
+  officialDocUrl: 'Official documentation',
+  vendorRateLimits: 'Vendor rate limits (direct API)',
+  vendorPricing: 'Vendor price (direct API)'
+};
+
+/** A quote shorter than this is usually a label, not evidence. */
+export const MIN_QUOTE_CHARS = 20;
+
+/** A quote longer than this is a page dump, not a sentence a reader can check. */
+export const MAX_QUOTE_CHARS = 600;
+
+/**
+ * The most vendor-direct tier/condition entries one record may keep.
+ *
+ * A vendor may publish a dozen conditions (standard, batch, cached, long-context, priority) and
+ * the dossier is meant to be readable. The cap keeps one model's table dump from crowding out
+ * every other model's research; entries past it are dropped and the drop is recorded.
+ */
+export const MAX_VENDOR_ENTRIES = 8;
+
+/** Default page budget for one model. */
+export const DEFAULT_PAGE_LIMIT = 3;
+
+/** Default model budget for one run. */
+export const DEFAULT_MODEL_BUDGET = 6;
+
+/** How long a record is trusted before the pages are read again. */
+export const DEFAULT_REFRESH_DAYS = 30;
+
+/**
+ * Vendors whose own pages this module knows how to find.
+ *
+ * `domains` is the authority boundary: a page on any other domain is at best `secondary`, and a
+ * secondary source can never produce an applied fact. `docs` builds model-page candidates from
+ * the registry slug; they are tried before search because a guessable official URL is stronger
+ * evidence than a search result that has to be classified.
+ *
+ * This map is knowingly incomplete. A vendor without a profile gets no guessed domain and no
+ * vendor-authority search result — it is recorded as `not-found` rather than researched from a
+ * site nobody can prove the vendor owns.
+ */
+const VENDOR_PROFILES = [
+  {
+    prefixes: ['google'],
+    providerId: 'google',
+    vendorName: 'Google',
+    domains: ['aistudio.google.com', 'ai.google.dev', 'deepmind.google', 'blog.google', 'cloud.google.com', 'developers.googleblog.com'],
+    hfOrgs: ['google'],
+    docs: (slug, dashed) => [
+      `https://aistudio.google.com/docs/models/${slug}`,
+      `https://deepmind.google/models/model-cards/${slug}/`,
+      `https://deepmind.google/models/model-cards/${dashed}/`
+    ]
+  },
+  {
+    prefixes: ['anthropic'],
+    providerId: 'anthropic',
+    vendorName: 'Anthropic',
+    domains: ['anthropic.com', 'claude.com', 'platform.claude.com', 'docs.anthropic.com'],
+    hfOrgs: [],
+    docs: (slug, dashed) => {
+      const short = slug.replace(/^claude-/, '').replace(/\./g, '-');
+      const shortDashed = dashed.replace(/^claude-/, '');
+      return [
+        `https://platform.claude.com/docs/en/models/${short}/overview`,
+        `https://platform.claude.com/docs/en/models/${shortDashed}/overview`,
+        `https://docs.anthropic.com/en/docs/about-claude/models/overview`
+      ];
+    }
+  },
+  {
+    prefixes: ['openai'],
+    providerId: 'openai',
+    vendorName: 'OpenAI',
+    domains: ['openai.com', 'platform.openai.com', 'help.openai.com'],
+    hfOrgs: [],
+    docs: (slug) => [
+      `https://platform.openai.com/docs/models/${slug}`,
+      `https://openai.com/index/${slug}/`
+    ]
+  },
+  {
+    prefixes: ['deepseek'],
+    providerId: 'deepseek',
+    vendorName: 'DeepSeek',
+    domains: ['deepseek.com', 'api-docs.deepseek.com'],
+    hfOrgs: ['deepseek-ai'],
+    docs: () => [
+      'https://api-docs.deepseek.com/quick_start/pricing',
+      'https://api-docs.deepseek.com/'
+    ]
+  },
+  {
+    prefixes: ['qwen'],
+    providerId: 'qwen',
+    vendorName: 'Alibaba Qwen',
+    domains: ['alibabacloud.com', 'qwen.ai', 'qwenlm.github.io', 'modelscope.cn'],
+    hfOrgs: ['qwen'],
+    docs: () => [
+      'https://www.alibabacloud.com/help/en/model-studio/models',
+      'https://qwen.ai/'
+    ]
+  },
+  {
+    prefixes: ['mistralai', 'mistral'],
+    providerId: 'mistral',
+    vendorName: 'Mistral AI',
+    domains: ['mistral.ai', 'docs.mistral.ai'],
+    hfOrgs: ['mistralai'],
+    docs: () => [
+      'https://docs.mistral.ai/getting-started/models/models_overview/',
+      'https://mistral.ai/technology/'
+    ]
+  },
+  {
+    prefixes: ['meta-llama', 'meta'],
+    providerId: 'openrouter',
+    // Meta publishes weights but does not sell its own hosted API here, so there is no vendor
+    // provider row to borrow a rate-limit or pricing URL from. The gateway's page is not Meta's.
+    vendorProviderId: '',
+    vendorName: 'Meta',
+    domains: ['ai.meta.com', 'llama.com', 'about.fb.com'],
+    hfOrgs: ['meta-llama', 'facebook'],
+    docs: (slug) => [
+      `https://www.llama.com/models/${slug}/`,
+      'https://www.llama.com/'
+    ]
+  },
+  {
+    prefixes: ['x-ai', 'xai'],
+    providerId: 'xai',
+    vendorName: 'xAI',
+    domains: ['x.ai', 'docs.x.ai'],
+    hfOrgs: ['xai-org'],
+    docs: (slug) => [
+      `https://docs.x.ai/docs/models/${slug}`,
+      'https://docs.x.ai/developers/models'
+    ]
+  },
+  {
+    prefixes: ['cohere'],
+    providerId: 'cohere',
+    vendorName: 'Cohere',
+    domains: ['cohere.com', 'docs.cohere.com'],
+    hfOrgs: ['coherelabs', 'cohere'],
+    docs: () => [
+      'https://docs.cohere.com/docs/models',
+      'https://docs.cohere.com/docs/rate-limits'
+    ]
+  },
+  {
+    prefixes: ['microsoft'],
+    providerId: 'microsoft',
+    vendorName: 'Microsoft',
+    domains: ['microsoft.com', 'learn.microsoft.com', 'azure.microsoft.com'],
+    hfOrgs: ['microsoft'],
+    docs: () => [
+      'https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/models-featured',
+      'https://azure.microsoft.com/en-us/products/ai-foundry'
+    ]
+  },
+  {
+    prefixes: ['nvidia'],
+    providerId: 'nvidia_nim',
+    vendorName: 'NVIDIA',
+    domains: ['nvidia.com', 'build.nvidia.com', 'docs.nvidia.com'],
+    hfOrgs: ['nvidia'],
+    docs: (slug) => [
+      `https://build.nvidia.com/${slug}`,
+      'https://docs.nvidia.com/nim/index.html'
+    ]
+  },
+  {
+    prefixes: ['baidu'],
+    providerId: 'baidu_qianfan',
+    vendorName: 'Baidu',
+    domains: ['baidu.com', 'cloud.baidu.com', 'ernie.baidu.com', 'yiyan.baidu.com'],
+    hfOrgs: ['baidu'],
+    docs: () => [
+      'https://cloud.baidu.com/doc/WENXINWORKSHOP/s/Fm2vrveyu',
+      'https://ernie.baidu.com/'
+    ]
+  },
+  {
+    prefixes: ['moonshotai', 'moonshot'],
+    providerId: 'moonshot',
+    vendorName: 'Moonshot AI',
+    domains: ['moonshot.ai', 'moonshot.cn', 'platform.moonshot.ai', 'kimi.com'],
+    hfOrgs: ['moonshotai'],
+    docs: () => [
+      'https://platform.moonshot.ai/docs/pricing/chat',
+      'https://platform.moonshot.ai/docs'
+    ]
+  },
+  {
+    prefixes: ['minimax'],
+    providerId: 'minimax',
+    vendorName: 'MiniMax',
+    domains: ['minimax.io', 'www.minimax.io', 'platform.minimaxi.com'],
+    hfOrgs: ['minimaxai', 'minimax'],
+    docs: () => [
+      'https://www.minimax.io/platform/document/ChatCompletion%20v2',
+      'https://www.minimax.io/'
+    ]
+  },
+  {
+    prefixes: ['z-ai', 'zhipu'],
+    providerId: 'z_ai',
+    vendorName: 'Z.ai',
+    domains: ['z.ai', 'docs.z.ai', 'chat.z.ai', 'zhipuai.cn', 'open.bigmodel.cn'],
+    hfOrgs: ['zai-org', 'thudm'],
+    docs: () => [
+      'https://docs.z.ai/guides/overview/pricing',
+      'https://docs.z.ai/devpack/overview'
+    ]
+  },
+  {
+    prefixes: ['tencent'],
+    providerId: 'tencent_hunyuan',
+    vendorName: 'Tencent',
+    domains: ['tencent.com', 'cloud.tencent.com', 'hunyuan.tencent.com'],
+    hfOrgs: ['tencent'],
+    docs: () => [
+      'https://cloud.tencent.com/document/product/1729',
+      'https://hunyuan.tencent.com/'
+    ]
+  },
+  {
+    prefixes: ['liquid'],
+    providerId: 'openrouter',
+    vendorProviderId: '',
+    vendorName: 'Liquid AI',
+    domains: ['liquid.ai', 'docs.liquid.ai'],
+    hfOrgs: ['liquidai'],
+    docs: () => [
+      'https://docs.liquid.ai/',
+      'https://www.liquid.ai/'
+    ]
+  },
+  {
+    prefixes: ['stepfun'],
+    providerId: 'stepfun',
+    vendorName: 'StepFun',
+    domains: ['stepfun.com', 'platform.stepfun.com'],
+    hfOrgs: ['stepfun-ai'],
+    docs: () => [
+      'https://platform.stepfun.com/docs/overview/concept',
+      'https://www.stepfun.com/'
+    ]
+  },
+  {
+    prefixes: ['baichuan'],
+    providerId: 'baichuan',
+    vendorName: 'Baichuan',
+    domains: ['baichuan-ai.com', 'platform.baichuan-ai.com'],
+    hfOrgs: ['baichuan-inc'],
+    docs: () => [
+      'https://platform.baichuan-ai.com/docs',
+      'https://www.baichuan-ai.com/'
+    ]
+  }
+];
+
+/** The vendor profile for a registry id, or null when the publisher is not known. */
+export function profileFor(registryId) {
+  const prefix = String(registryId ?? '').split('/')[0].toLowerCase();
+  return VENDOR_PROFILES.find((profile) => profile.prefixes.includes(prefix)) ?? null;
+}
+
+/** The model slug part of a registry id, without the `:free` offer suffix. */
+export function modelSlug(registryId) {
+  return String(registryId ?? '')
+    .replace(/^.*\//, '')
+    .replace(/:[a-z0-9-]+$/i, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9.-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * Which authority a URL has, relative to a vendor profile.
+ *
+ * A vendor-country page on the vendor's own domain is `vendor`. A Hugging Face card is `vendor`
+ * only when its namespace is one of the vendor's known organisations; anyone can upload a model
+ * card, so a random Hugging Face repository is not the publisher's statement. Everything else is
+ * `secondary` and can never be applied.
+ */
+export function sourceAuthorityForUrl(url, profile) {
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return 'secondary';
+  }
+  const host = parsed.hostname.toLowerCase();
+  const path = parsed.pathname.replace(/^\/+/, '').split('/');
+  if (profile) {
+    const owned = profile.domains.some((domain) => host === domain || host.endsWith(`.${domain}`));
+    if (owned) return 'vendor';
+    if (host === 'huggingface.co' && path.length >= 2) {
+      const org = path[0].toLowerCase();
+      if (profile.hfOrgs.some((known) => known.toLowerCase() === org)) return 'vendor';
+    }
+  }
+  return 'secondary';
+}
+
+/** What kind of page a URL is, for display and for the rate-limit/price separation rule. */
+export function sourceKindForUrl(url, profile) {
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return 'docs';
+  }
+  const host = parsed.hostname.toLowerCase();
+  const path = parsed.pathname.toLowerCase();
+  if (host === 'huggingface.co') return 'hugging-face';
+  if (profile && (path.includes('rate-limit') || path.includes('rate_limit'))) return 'rate-limits';
+  if (profile && (path.includes('pricing') || path.includes('price'))) return 'pricing';
+  if (path.includes('model-card') || path.includes('model_card')) return 'model-card';
+  return 'docs';
+}
+
+/**
+ * The pages to try for one model, in order of preference.
+ *
+ * Direct model pages first, then the vendor's rate-limit and price pages (separate goals, and the
+ * only pages allowed to state a vendor's own numbers), then a publisher Hugging Face card. The
+ * caller caps the list at its page budget; nothing here fetches.
+ */
+export function planSourceRequests({ registryId, profile, providerPages = {}, limit = DEFAULT_PAGE_LIMIT }) {
+  const slug = modelSlug(registryId);
+  const dashed = slug.replace(/\./g, '-');
+  const requests = [];
+  const seen = new Set();
+  const add = (url, kind) => {
+    const key = String(url).replace(/\/+$/, '');
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    const authority = sourceAuthorityForUrl(url, profile);
+    requests.push({
+      url: key,
+      kind: kind ?? sourceKindForUrl(url, profile),
+      authority
+    });
+  };
+
+  if (profile) {
+    const docs = profile.docs(slug, dashed);
+    // The first model page is the strongest source for intrinsic facts. Rate-limit and price
+    // pages follow because they are separate research goals and the only pages a vendor-direct
+    // number may be read from. Hugging Face comes next; the remaining model-page candidates are
+    // fallbacks if the first URL was a 404.
+    if (docs[0]) add(docs[0], 'docs');
+    // `PROVIDERS` describes the vendor, not the gateway. Never lend a gateway's rate page to a
+    // publisher that merely happens to serve through it.
+    const vendorProviderId = profile.vendorProviderId !== undefined
+      ? profile.vendorProviderId
+      : profile.providerId;
+    const vendorPages = vendorProviderId && providerPages.providerId === vendorProviderId
+      ? providerPages
+      : {};
+    if (vendorPages.rateLimitsUrl) add(vendorPages.rateLimitsUrl, 'rate-limits');
+    if (vendorPages.officialPricingUrl) add(vendorPages.officialPricingUrl, 'pricing');
+    for (const org of profile.hfOrgs) {
+      add(`https://huggingface.co/${org}/${slug}`, 'hugging-face');
+    }
+    for (const url of docs.slice(1)) add(url, 'docs');
+  }
+
+  return requests.slice(0, limit);
+}
+
+/**
+ * Search results that are worth fetching.
+ *
+ * A result is kept only when its authority is not `secondary`, or when it is a Hugging Face URL
+ * at all — that one is fetched and stored as `secondary` only if the model card itself is needed
+ * for a quote, never used to apply a fact.
+ */
+export function filterSearchResults(results, profile, limit = 2) {
+  const kept = [];
+  const seen = new Set();
+  for (const result of results ?? []) {
+    const url = String(result?.url ?? '');
+    if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
+    seen.add(url);
+    const authority = sourceAuthorityForUrl(url, profile);
+    if (authority !== 'vendor' && !/^https?:\/\/huggingface\.co\//i.test(url)) continue;
+    kept.push({
+      url,
+      title: result.title ?? '',
+      kind: sourceKindForUrl(url, profile),
+      authority
+    });
+    if (kept.length >= limit) break;
+  }
+  return kept;
+}
+
+/** Whitespace-normalised page text. Every quote check runs against this form. */
+export function normalisePageText(raw) {
+  return String(raw ?? '')
+    .replace(/\u00a0/g, ' ')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t\f\v]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/** One-line form used for quote search, so a line break cannot hide a real quotation. */
+export function squash(text) {
+  return String(text ?? '').replace(/\s+/g, ' ').trim();
+}
+
+/** A SHA-256 of the normalised page text, for reproducibility. */
+export function pageHash(text) {
+  return createHash('sha256').update(String(text ?? ''), 'utf8').digest('hex');
+}
+
+function stripWrappingQuotes(text) {
+  return String(text ?? '')
+    .replace(/^[\s"'`“”‘’]+/, '')
+    .replace(/[\s"'`“”‘’]+$/, '');
+}
+
+/**
+ * Find a candidate quote in the page, as a contiguous substring.
+ *
+ * The returned string is the PAGE's text, not the extractor's, so the stored quote is exactly
+ * what a reader will see. Case-insensitive matching still returns the page's casing. A quote that
+ * only matches after paraphrasing, reordering or correcting a number returns null.
+ */
+export function findQuote(candidate, pageText, { minChars = MIN_QUOTE_CHARS, maxChars = MAX_QUOTE_CHARS } = {}) {
+  const needle = squash(stripWrappingQuotes(candidate));
+  if (needle.length < minChars) return null;
+  const haystack = squash(pageText);
+  if (haystack.length === 0) return null;
+
+  let index = haystack.indexOf(needle);
+  if (index === -1) index = haystack.toLowerCase().indexOf(needle.toLowerCase());
+  if (index === -1) return null;
+
+  const quote = haystack.slice(index, index + needle.length);
+  if (quote.length < minChars || quote.length > maxChars) return null;
+  return { quote, index };
+}
+
+/** Token counts a page text states, with K/M/B and their word forms. */
+export function tokenCandidates(text) {
+  const values = new Set();
+  const source = squash(text).replace(/[,_]/g, '');
+  const units = {
+    k: 1e3,
+    thousand: 1e3,
+    m: 1e6,
+    million: 1e6,
+    b: 1e9,
+    billion: 1e9
+  };
+  for (const match of source.matchAll(/(\d+(?:\.\d+)?)\s*(k|m|b|thousand|million|billion)\b/gi)) {
+    values.add(Math.round(Number(match[1]) * units[match[2].toLowerCase()]));
+  }
+  // Plain counts, but not years or version fragments: the caller only asks about token values,
+  // which are all well above 1,000. The regex still records them so an exact "1048576" works.
+  for (const match of source.matchAll(/\b(\d{3,})\b/g)) {
+    values.add(Number(match[1]));
+  }
+  return values;
+}
+
+/**
+ * Does the quote support a token count?
+ *
+ * Exact counts are exact. A rounded K/M/B figure also supports its binary equivalent, because
+ * vendor pages routinely write 1M where the API reports 1,048,576 — a conversion, not a new
+ * number. Nothing else is accepted.
+ */
+export function tokenCountSupportedByQuote(value, quote) {
+  const target = Number(value);
+  if (!Number.isFinite(target) || target <= 0) return false;
+  const candidates = tokenCandidates(quote);
+  if (candidates.has(target)) return true;
+  for (const candidate of candidates) {
+    for (const [power, unit] of [[1, 1024], [2, 1024 ** 2], [3, 1024 ** 3]]) {
+      if (candidate % (power === 1 ? 1e3 : power === 2 ? 1e6 : 1e9) !== 0) continue;
+      const rounded = candidate / (power === 1 ? 1e3 : power === 2 ? 1e6 : 1e9);
+      if (rounded === Math.round(rounded) && target === rounded * unit) return true;
+    }
+  }
+  return false;
+}
+
+const MONTHS = [
+  'january', 'february', 'march', 'april', 'may', 'june',
+  'july', 'august', 'september', 'october', 'november', 'december'
+];
+const MONTH_ABBREVIATIONS = [
+  'jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec'
+];
+
+/** Does the quote state this `YYYY-MM` or `YYYY-MM-DD` date? */
+export function dateSupportedByQuote(value, quote) {
+  const match = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(String(value ?? ''));
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = match[3] ? Number(match[3]) : null;
+  if (month < 1 || month > 12) return false;
+
+  const text = squash(quote).toLowerCase();
+  if (!new RegExp(`\\b${year}\\b`).test(text)) return false;
+  const monthName = MONTHS[month - 1];
+  const abbreviation = MONTH_ABBREVIATIONS[month - 1];
+  const monthNames = [monthName, abbreviation].filter(Boolean);
+  const hasMonth = monthNames.some((name) => new RegExp(`\\b${name}\\b`).test(text));
+  if (!hasMonth) return false;
+  if (day !== null) {
+    return new RegExp(`\\b0?${day}(?:st|nd|rd|th)?\\b`).test(text)
+      || new RegExp(`\\b${year}-0?${month}-0?${day}\\b`).test(text);
+  }
+  return true;
+}
+
+const MODALITY_WORDS = {
+  text: ['text', 'string', 'strings', 'language'],
+  image: ['image', 'images', 'vision', 'visual'],
+  audio: ['audio', 'speech', 'sound'],
+  video: ['video', 'videos'],
+  file: ['file', 'files', 'pdf', 'document', 'documents'],
+  code: ['code', 'source code']
+};
+
+/** Does the quote name every input and output modality in an `inputs->outputs` value? */
+export function modalitySupportedByQuote(value, quote) {
+  const parts = String(value ?? '').toLowerCase().split('->');
+  if (parts.length !== 2) return false;
+  const text = squash(quote).toLowerCase();
+  return parts.every((side) => {
+    const tokens = side.split('+').map((token) => token.trim()).filter(Boolean);
+    if (tokens.length === 0) return false;
+    return tokens.every((token) => {
+      const words = MODALITY_WORDS[token] ?? [token];
+      return words.some((word) => text.includes(word));
+    });
+  });
+}
+
+/** Does the quote state each parameter count in a value such as "120B total (12B active)"? */
+export function parameterSupportedByQuote(value, quote) {
+  const numbers = tokenCandidates(value);
+  if (numbers.size === 0) return false;
+  const quoted = tokenCandidates(quote);
+  for (const number of numbers) {
+    if (!quoted.has(number)) {
+      // A parameter count written as a decimal ("1.7B") still has to match its own figure.
+      const decimals = Number(String(number));
+      if (![...quoted].some((candidate) => candidate === decimals)) return false;
+    }
+  }
+  return true;
+}
+
+/** Does the quote contain a Hugging Face repository id, with or without its URL? */
+export function hfIdSupportedByQuote(value, quote) {
+  const id = String(value ?? '')
+    .toLowerCase()
+    .replace(/^https?:\/\/huggingface\.co\//, '')
+    .replace(/\/+$/, '');
+  if (!id.includes('/')) return false;
+  const text = squash(quote).toLowerCase();
+  return text.includes(id);
+}
+
+/** Does a numeric quantity (RPM, TPM, USD) appear in the quote exactly? */
+export function numberSupportedByQuote(value, quote) {
+  const target = Number(value);
+  if (!Number.isFinite(target)) return false;
+  const quoted = squash(quote).replace(/[,_]/g, '');
+  const candidates = [...quoted.matchAll(/\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
+  return candidates.some((candidate) => candidate === target);
+}
+
+/**
+ * Words a quote must contain for the field it is offered for.
+ *
+ * A quote that states the right number for the wrong field is the most common way a reading
+ * goes wrong: "Released November 2026" read as a knowledge cutoff, "65,536 output tokens" read
+ * as the context window. The label is what tells a human which fact they are looking at, so the
+ * quote has to carry it too.
+ */
+const FIELD_LABEL_WORDS = {
+  contextWindow: /\b(context\w*|window|input token|token limit)\b/i,
+  maxOutputTokens: /\b(output|completion|generation|response)\b/i,
+  knowledgeCutoff: /\b(cut[- ]?off|training data|knowledge)\b/i,
+  releaseDate: /\b(releas|launch|announc|publish|available|debut|introduc)\w*\b/i,
+  parameterSize: /\b(param\w*|weights?|model size)\b/i,
+  modality: /\b(input|output|modality|support)\w*\b/i
+};
+
+/** Does the quote name the field it is offered for? */
+export function quoteLabelsField(field, quote) {
+  const pattern = FIELD_LABEL_WORDS[field];
+  if (!pattern) return true;
+  return pattern.test(String(quote ?? ''));
+}
+
+/**
+ * Is this value supported by this quote for this field?
+ *
+ * This is the gate the extractor cannot talk its way past. The extractor may convert "1M" to
+ * 1048576 and "Jun 2026" to 2026-06; that is representation. It may not supply a number the page
+ * does not contain, a date it does not state, a modality it does not name, or a value under the
+ * wrong heading.
+ */
+export function valueSupportedByQuote(field, value, quote) {
+  if (!quoteLabelsField(field, quote)) return false;
+  switch (field) {
+    case 'contextWindow':
+    case 'maxOutputTokens':
+      return tokenCountSupportedByQuote(value, quote);
+    case 'knowledgeCutoff':
+    case 'releaseDate':
+      return dateSupportedByQuote(value, quote);
+    case 'modality':
+      return modalitySupportedByQuote(value, quote);
+    case 'parameterSize':
+      return parameterSupportedByQuote(value, quote);
+    case 'huggingFaceId':
+      return hfIdSupportedByQuote(value, quote);
+    case 'officialDocUrl':
+      return /^https?:\/\//i.test(String(value ?? ''));
+    default:
+      return false;
+  }
+}
+
+/** Is this field already stated by the row, so research must not overwrite it? */
+export function fieldPresent(model, field) {
+  if (field === 'officialDocUrl') return typeof model?.officialDocUrl === 'string' && model.officialDocUrl !== '';
+  const value = model?.[field];
+  return value !== undefined && value !== null && value !== '';
+}
+
+/**
+ * Did the REGISTRY publish this field?
+ *
+ * The answer comes from `registryMissing`, not from the row's current values. The row changes —
+ * research fills fields in it — while the registry reading does not, and the rule "research may
+ * only fill what the registry left empty" is about the reading. Reading the row instead would
+ * make a second pass treat its own earlier work as a registry value and drop the citation that
+ * produced it.
+ */
+export function registryPublished(row, field) {
+  const registryMissing = row?.registryMissing;
+  if (!Array.isArray(registryMissing)) {
+    // An older row without the split: fall back to what the row states.
+    return fieldPresent(row?.model, field);
+  }
+  if (field === 'officialDocUrl') return false;
+  return !registryMissing.includes(field);
+}
+
+/** Fields research may apply to this row: intrinsic, and not already published by the registry. */
+export function applicableFieldsFor(row) {
+  return INTRINSIC_FIELDS.filter((field) => !registryPublished(row, field));
+}
+
+/** Does a quote name the model? Used to stop a generic multi-model table being mined blind. */
+export function quoteNamesModel(quote, modelName) {
+  const name = squash(modelName).toLowerCase();
+  if (!name) return true;
+  return squash(quote).toLowerCase().includes(name);
+}
+
+/**
+ * Verify extractor candidates against the pages they claim to quote.
+ *
+ * @param {object} input
+ * @param {Array<{field:string,value:string|number,quote:string,source:string}>} input.candidates
+ * @param {Array<{url:string,text:string,authority:string,modelSpecific?:boolean}>} input.pages
+ * @param {object} input.row - the intake row the facts would be applied to
+ * @param {string} [input.modelName] - the model's short name, for generic pages
+ * @returns {{facts:any[], rejected:any[]}}
+ */
+export function verifyCandidates({ candidates, pages, row, modelName = '' }) {
+  const byUrl = new Map((pages ?? []).map((page) => [String(page.url).replace(/\/+$/, ''), page]));
+  const facts = [];
+  const rejected = [];
+  const seen = new Set();
+
+  for (const candidate of candidates ?? []) {
+    const field = String(candidate?.field ?? '');
+    const sourceUrl = String(candidate?.source ?? '').replace(/\/+$/, '');
+    const value = candidate?.value;
+    const where = `${field || 'unknown'} <- ${sourceUrl || 'unknown source'}`;
+
+    if (!INTRINSIC_FIELDS.includes(field)) {
+      rejected.push({ field, value: String(value ?? ''), quote: candidate?.quote, sourceUrl, reason: `${where}: not a model-intrinsic field` });
+      continue;
+    }
+    if (seen.has(`${field}|${value}`)) continue;
+    const page = byUrl.get(sourceUrl);
+    if (!page) {
+      rejected.push({ field, value: String(value ?? ''), quote: candidate?.quote, sourceUrl, reason: `${where}: source was not fetched` });
+      continue;
+    }
+    if (page.authority !== 'vendor') {
+      rejected.push({ field, value: String(value ?? ''), quote: candidate?.quote, sourceUrl, reason: `${where}: source is ${page.authority}, not the vendor` });
+      continue;
+    }
+    if (registryPublished(row, field)) {
+      rejected.push({ field, value: String(value ?? ''), quote: candidate?.quote, sourceUrl, reason: `${where}: registry or catalogue already states this field` });
+      continue;
+    }
+
+    // `officialDocUrl` is not a quote from the page — the page itself is the evidence. It is
+    // handled separately by the caller and never accepted from the extractor, which could invent
+    // a URL that was never fetched.
+    if (field === 'officialDocUrl') {
+      rejected.push({ field, value: String(value ?? ''), quote: candidate?.quote, sourceUrl, reason: `${where}: official URLs are derived from fetched pages, not extracted as facts` });
+      continue;
+    }
+
+    const found = findQuote(candidate?.quote, page.text);
+    if (!found) {
+      rejected.push({ field, value: String(value ?? ''), quote: candidate?.quote, sourceUrl, reason: `${where}: quote is not a contiguous substring of the fetched page` });
+      continue;
+    }
+    // A vendor's rate table can list a dozen models. If the page itself is not about this model,
+    // the quote has to name it, or a row from a sibling model becomes this model's fact.
+    if (page.modelSpecific === false && !quoteNamesModel(found.quote, modelName)) {
+      rejected.push({ field, value: String(value ?? ''), quote: found.quote, sourceUrl, reason: `${where}: generic page quote does not name this model` });
+      continue;
+    }
+    if (!valueSupportedByQuote(field, value, found.quote)) {
+      rejected.push({ field, value: String(value ?? ''), quote: found.quote, sourceUrl, reason: `${where}: quote does not state the value` });
+      continue;
+    }
+
+    seen.add(`${field}|${value}`);
+    facts.push({
+      field,
+      value: field === 'contextWindow' || field === 'maxOutputTokens' ? Number(value) : String(value),
+      quote: found.quote,
+      sourceUrl
+    });
+  }
+
+  return { facts, rejected };
+}
+
+/**
+ * The official-documentation fact for a fetched page.
+ *
+ * The page's own title is the quote: it has to name the model, so a generic "Models — Anthropic"
+ * index cannot become a model's documentation link. `officialDocUrl` is only ever the URL that
+ * was actually fetched, never one the extractor proposed.
+ */
+export function officialDocFact(page, modelName) {
+  if (!page || page.authority !== 'vendor') return null;
+  if (!['docs', 'model-card'].includes(page.kind)) return null;
+  const title = squash(page.title ?? '');
+  const name = squash(modelName ?? '');
+  const modelNameOnly = squash(name.split(':').pop());
+  if (!title || title.length < MIN_QUOTE_CHARS) return null;
+  // A title may write "Gemini 4 Carbon" where the row says "Google: Gemini 4 Carbon"; the model
+  // part has to match, not the vendor prefix. A generic "Models — Anthropic" index cannot become
+  // one model's documentation link.
+  if (modelNameOnly && !title.toLowerCase().includes(modelNameOnly.toLowerCase())) return null;
+  const quote = findQuote(title, page.text, { minChars: 12 });
+  if (!quote) return null;
+  return { field: 'officialDocUrl', value: page.url, quote: quote.quote, sourceUrl: page.url };
+}
+
+/** The Hugging Face id a fetched model card proves, if its URL is a two-part repository. */
+export function huggingFaceFact(page) {
+  if (!page || page.kind !== 'hugging-face' || page.authority !== 'vendor') return null;
+  let parsed;
+  try {
+    parsed = new URL(page.url);
+  } catch {
+    return null;
+  }
+  const parts = parsed.pathname.replace(/^\/+/, '').split('/').filter(Boolean);
+  if (parts.length < 2) return null;
+  const id = `${parts[0]}/${parts[1]}`;
+  const title = squash(page.title ?? '');
+  if (!title || !title.toLowerCase().includes(parts[1].toLowerCase())) return null;
+  const quote = findQuote(title, page.text, { minChars: 12 });
+  if (!quote) return null;
+  return { field: 'huggingFaceId', value: id, quote: quote.quote, sourceUrl: page.url };
+}
+
+/**
+ * Apply a verified record to the intake row.
+ *
+ * Only absent fields are written. A fact and its citation move together, so a value can never
+ * look like it was always there. `officialDocUrl` carries itself as its source: a provenance
+ * entry pointing a URL at the same URL would be circular.
+ */
+export function applyResearchToRows(rows, research) {
+  const byKey = new Map((research?.records ?? []).map((record) => [record.familyKey, record]));
+  return (rows ?? []).map((row) => {
+    const record = byKey.get(normaliseKey(row.registryId));
+    if (!record) return row;
+    const model = {
+      ...row.model,
+      pricing: row.model.pricing ? { ...row.model.pricing } : row.model.pricing,
+      rateLimits: row.model.rateLimits ? { ...row.model.rateLimits } : row.model.rateLimits,
+      metrics: row.model.metrics ? { ...row.model.metrics } : row.model.metrics,
+      provenance: { ...(row.model.provenance ?? {}) }
+    };
+    const missing = new Set(row.missing ?? []);
+    let changed = false;
+
+    for (const fact of record.facts ?? []) {
+      if (!INTRINSIC_FIELDS.includes(fact.field)) continue;
+      // Never overwrite a value the registry published. A value research itself wrote earlier is
+      // not a registry value, so re-applying it (and refreshing its citation) is allowed.
+      if (registryPublished(row, fact.field)) continue;
+      const source = (record.sources ?? []).find(
+        (entry) => entry.url.replace(/\/+$/, '') === String(fact.sourceUrl).replace(/\/+$/, '')
+      );
+      if (!source) continue;
+
+      if (fact.field === 'officialDocUrl') {
+        model.officialDocUrl = String(fact.value);
+      } else if (fact.field === 'contextWindow' || fact.field === 'maxOutputTokens') {
+        model[fact.field] = Number(fact.value);
+      } else {
+        model[fact.field] = String(fact.value);
+      }
+
+      if (PROVENANCED_FIELDS.has(fact.field)) {
+        model.provenance[fact.field] = {
+          url: source.url,
+          authority: source.authority,
+          title: source.title ?? `${FIELD_LABELS[fact.field]} — ${source.url}`,
+          readAt: source.readAt
+        };
+      }
+      missing.delete(fact.field);
+      changed = true;
+    }
+
+    return changed ? { ...row, model, missing: [...missing] } : row;
+  });
+}
+
+/**
+ * Did the dossier establish at least one vendor-direct rate-limit tier / price condition?
+ *
+ * A record stores arrays now, one entry per published tier or condition. An empty array means
+ * the extractor found nothing, which is a gap, not evidence.
+ */
+export function hasVendorEntries(value) {
+  return Array.isArray(value) ? value.length > 0 : Boolean(value);
+}
+
+/** What is still unknown for a row after its research record was applied. */
+export function researchGaps(row, record) {
+  const gaps = [];
+  for (const field of applicableFieldsFor(row)) {
+    if (!(record?.facts ?? []).some((fact) => fact.field === field)) gaps.push(field);
+  }
+  if (!hasVendorEntries(record?.vendorRateLimits)) gaps.push('vendorRateLimits');
+  if (!hasVendorEntries(record?.vendorPricing)) gaps.push('vendorPricing');
+  return gaps;
+}
+
+/** The fields still nobody has established, on a row research has been applied to. */
+export function stillMissing(row, record) {
+  const facts = new Set((record?.facts ?? []).map((fact) => fact.field));
+  return (row?.registryMissing ?? row?.missing ?? []).filter((field) => !facts.has(field));
+}
+
+/**
+ * Which intake rows deserve a research pass now.
+ *
+ * Fresh records are left alone; stale ones are re-read. `explicitIds` lets a human force one
+ * model without waiting for the refresh clock. Rows keep the intake's order (newest first).
+ */
+export function researchCandidates({
+  rows = [],
+  records = [],
+  today,
+  refreshDays = DEFAULT_REFRESH_DAYS,
+  maxModels = DEFAULT_MODEL_BUDGET,
+  explicitIds = []
+}) {
+  const byKey = new Map((records ?? []).map((record) => [record.familyKey, record]));
+  const explicit = new Set((explicitIds ?? []).map((id) => normaliseKey(id)));
+  return (rows ?? [])
+    .filter((row) => {
+      const key = normaliseKey(row.registryId);
+      if (explicit.size > 0) return explicit.has(key);
+      const record = byKey.get(key);
+      if (!record) return true;
+      return daysBetween(record.researchedAt, today) >= refreshDays;
+    })
+    .slice(0, maxModels);
+}
+
+/**
+ * Merge the records already on disk with the ones this run refreshed.
+ *
+ * A record survives only while its row is in the intake — the same lifetime rule the row itself
+ * follows. Surviving records adopt the row's current registry id and catalogue id, so a
+ * `:free`/paid variant swap does not orphan the research.
+ */
+export function mergeResearchRecords({ existingRecords = [], rows = [], refreshedRecords = [] }) {
+  const rowByKey = new Map((rows ?? []).map((row) => [normaliseKey(row.registryId), row]));
+  const byKey = new Map();
+  for (const record of existingRecords ?? []) {
+    if (rowByKey.has(record.familyKey)) byKey.set(record.familyKey, record);
+  }
+  for (const record of refreshedRecords ?? []) {
+    if (rowByKey.has(record.familyKey)) byKey.set(record.familyKey, record);
+  }
+
+  const order = new Map((rows ?? []).map((row, index) => [normaliseKey(row.registryId), index]));
+  return [...byKey.values()]
+    .map((record) => {
+      const row = rowByKey.get(record.familyKey);
+      return {
+        ...record,
+        registryId: row.registryId,
+        modelId: row.model.id,
+        name: row.model.name
+      };
+    })
+    .sort((a, b) => (order.get(a.familyKey) ?? 0) - (order.get(b.familyKey) ?? 0));
+}
+
+/** The committed research module, as deterministic text. */
+export function renderResearchModule(research) {
+  return [
+    '/**',
+    ' * Catalogue intake research — GENERATED FILE, do not edit by hand.',
+    ' *',
+    ' * Written by:  node scripts/research-catalogue-intake.mjs',
+    ' *',
+    ' * Vendor pages read for the intake rows, the exact words each fact was read from, and what',
+    ' * remained unknown. A fact is only here after its quote was found as a contiguous substring',
+    ' * of a fetched page. Vendor rate limits and prices are the vendor-direct API’s, not the',
+    ' * gateway listing’s, and are never copied onto a catalogue row.',
+    ' */',
+    "import type { CatalogueIntakeResearch } from '../types/catalogue';",
+    '',
+    'export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = '
+      + JSON.stringify(research, null, 2) + ';',
+    ''
+  ].join('\n');
+}
+
+/** The part of a research payload that does not move on its own, for "did anything change?". */
+export function stableResearchPart(research) {
+  const { generatedAt: _generatedAt, ...rest } = research ?? {};
+  return JSON.stringify(rest);
+}
+
+/** Find the record for a catalogue model id. */
+export function researchForModel(research, modelId) {
+  return (research?.records ?? []).find((record) => record.modelId === modelId) ?? null;
+}

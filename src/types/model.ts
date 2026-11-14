@@ -43,6 +43,7 @@ export type SourceRef = ResearchSource;
  */
 export type ProvenancedField =
   | 'contextWindow'
+  | 'maxOutputTokens'
   | 'parameterSize'
   | 'releaseDate'
   | 'modality'

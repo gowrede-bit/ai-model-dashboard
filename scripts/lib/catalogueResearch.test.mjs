@@ -1,0 +1,617 @@
+import { describe, it, expect } from 'vitest';
+
+import {
+  INTRINSIC_FIELDS,
+  applyResearchToRows,
+  dateSupportedByQuote,
+  fieldPresent,
+  filterSearchResults,
+  findQuote,
+  hasVendorEntries,
+  hfIdSupportedByQuote,
+  huggingFaceFact,
+  mergeResearchRecords,
+  modalitySupportedByQuote,
+  normalisePageText,
+  numberSupportedByQuote,
+  officialDocFact,
+  pageHash,
+  parameterSupportedByQuote,
+  planSourceRequests,
+  profileFor,
+  researchCandidates,
+  researchGaps,
+  sourceAuthorityForUrl,
+  tokenCountSupportedByQuote,
+  verifyCandidates
+} from './catalogueResearch.mjs';
+import { buildRow } from './catalogueIntake.mjs';
+
+const TODAY = '2026-11-12';
+
+function reading(overrides = {}) {
+  return {
+    at: TODAY,
+    source: 'openrouter',
+    name: 'Google: Gemini 4 Carbon',
+    context: 1048576,
+    maxOutput: 943718,
+    input: 2,
+    output: 10,
+    cacheRead: null,
+    modality: 'text+image+file+audio+video->text',
+    knowledgeCutoff: null,
+    huggingFaceId: null,
+    moderated: false,
+    released: '2026-11-10',
+    expires: null,
+    reasoning: true,
+    description: 'A frontier model.',
+    ...overrides
+  };
+}
+
+function row(overrides = {}) {
+  return buildRow('google/gemini-4-carbon', reading(overrides), TODAY);
+}
+
+const PAGE_TEXT = normalisePageText(`
+  Gemini 4 Carbon - Gemini API | Google AI Studio
+
+  Gemini 4 Carbon (gemini-4-carbon) is our most capable reasoning model.
+  Supported data types
+  Inputs Text, Image, Video, Audio and PDF files
+  Outputs Text
+  Context window 1,048,576 tokens
+  Maximum output 65,536 tokens
+  Published 10 November 2026
+  Knowledge cutoff June 2026
+  Parameters 120B total (12B active)
+`);
+
+function page(overrides = {}) {
+  return {
+    url: 'https://aistudio.google.com/docs/models/gemini-4-carbon',
+    title: 'Gemini 4 Carbon - Gemini API | Google AI Studio',
+    text: PAGE_TEXT,
+    authority: 'vendor',
+    kind: 'docs',
+    modelSpecific: true,
+    ...overrides
+  };
+}
+
+function fact(overrides = {}) {
+  return {
+    field: 'parameterSize',
+    value: '120B total (12B active)',
+    quote: 'Parameters 120B total (12B active)',
+    sourceUrl: page().url,
+    ...overrides
+  };
+}
+
+function record(overrides = {}) {
+  return {
+    registryId: 'google/gemini-4-carbon',
+    familyKey: 'gemini4carbon',
+    modelId: 'or-google__gemini-4-carbon',
+    name: 'Google: Gemini 4 Carbon',
+    researchedAt: TODAY,
+    status: 'researched',
+    sources: [
+      {
+        url: page().url,
+        authority: 'vendor',
+        title: page().title,
+        readAt: TODAY,
+        kind: 'docs',
+        pageHash: pageHash(PAGE_TEXT),
+        pageChars: PAGE_TEXT.length
+      }
+    ],
+    facts: [fact()],
+    gaps: [],
+    rejected: [],
+    ...overrides
+  };
+}
+
+describe('page text and quote matching', () => {
+  it('normalises whitespace but keeps the words', () => {
+    expect(normalisePageText('  a\t\tb\r\n\r\n\r\nc  ')).toBe('a b\n\nc');
+  });
+
+  it('accepts a contiguous quote, including across collapsed whitespace', () => {
+    const found = findQuote('Inputs Text, Image,   Video, Audio and PDF files', PAGE_TEXT);
+    expect(found?.quote).toContain('Inputs Text, Image, Video, Audio and PDF files');
+  });
+
+  it('returns the page casing, not the extractor casing', () => {
+    const found = findQuote('inputs text, image, video, audio and pdf files', PAGE_TEXT);
+    expect(found?.quote.startsWith('Inputs')).toBe(true);
+  });
+
+  it('refuses a paraphrase and a quote that is too short', () => {
+    expect(findQuote('Inputs can include images and video', PAGE_TEXT)).toBeNull();
+    expect(findQuote('Inputs Text', PAGE_TEXT)).toBeNull();
+  });
+});
+
+describe('value support is checked against the quote, not the extractor', () => {
+  it('accepts exact token counts and the standard K/M conversion', () => {
+    expect(tokenCountSupportedByQuote(1048576, 'Context window 1,048,576 tokens')).toBe(true);
+    expect(tokenCountSupportedByQuote(1048576, 'a context window of 1M tokens')).toBe(true);
+    expect(tokenCountSupportedByQuote(131072, 'a 128K window')).toBe(true);
+    expect(tokenCountSupportedByQuote(65536, 'Maximum output 64K')).toBe(true);
+  });
+
+  it('refuses a number the quote does not contain', () => {
+    expect(tokenCountSupportedByQuote(200000, 'a 128K window')).toBe(false);
+    expect(tokenCountSupportedByQuote(1048576, 'a 2M window')).toBe(false);
+  });
+
+  it('requires a stated month and year for a cutoff', () => {
+    expect(dateSupportedByQuote('2026-06', 'Knowledge cutoff June 2026')).toBe(true);
+    expect(dateSupportedByQuote('2026-06', 'Knowledge cutoff Jun 2026')).toBe(true);
+    expect(dateSupportedByQuote('2026-11-09', 'Released November 9, 2026')).toBe(true);
+    expect(dateSupportedByQuote('2025-06', 'Knowledge cutoff June 2026')).toBe(false);
+    expect(dateSupportedByQuote('2026-07', 'Knowledge cutoff June 2026')).toBe(false);
+  });
+
+  it('requires every modality to be named', () => {
+    const quote = 'Inputs Text, Image, Video, Audio and PDF files. Outputs Text.';
+    expect(modalitySupportedByQuote('text+image+video+audio+file->text', quote)).toBe(true);
+    expect(modalitySupportedByQuote('text+image+video+audio->text', quote)).toBe(true);
+    expect(modalitySupportedByQuote('text+image+video+audio+video->text', quote)).toBe(true);
+    expect(modalitySupportedByQuote('text+image->text', quote)).toBe(true);
+    expect(modalitySupportedByQuote('text+image+speech->text', quote)).toBe(false);
+  });
+
+  it('requires each parameter figure, not just one of them', () => {
+    expect(parameterSupportedByQuote('120B total (12B active)', 'Parameters: 120B total (12B active)')).toBe(true);
+    expect(parameterSupportedByQuote('120B total (12B active)', 'Parameters: 120B total')).toBe(false);
+    expect(parameterSupportedByQuote('7B', 'a 70B model')).toBe(false);
+    expect(parameterSupportedByQuote('MoE', 'a mixture of experts')).toBe(false);
+  });
+
+  it('requires the Hugging Face repository id itself', () => {
+    expect(hfIdSupportedByQuote('meta-llama/Llama-3.3-70B-Instruct', 'Model card: meta-llama/Llama-3.3-70B-Instruct')).toBe(true);
+    expect(hfIdSupportedByQuote('meta-llama/Llama-3.3-70B-Instruct', 'meta-llama/Llama-3-70B')).toBe(false);
+  });
+
+  it('checks vendor numbers with the same exactness', () => {
+    expect(numberSupportedByQuote(4000, '4,000 RPM')).toBe(true);
+    expect(numberSupportedByQuote(500000, '500,000 input tokens per minute')).toBe(true);
+    expect(numberSupportedByQuote(10000, '4,000 RPM')).toBe(false);
+  });
+});
+
+describe('authority and source planning', () => {
+  it('treats the vendor domain as vendor and everything else as secondary', () => {
+    const google = profileFor('google/gemini-4-carbon');
+    expect(sourceAuthorityForUrl('https://aistudio.google.com/docs/models/gemini-4-carbon', google)).toBe('vendor');
+    expect(sourceAuthorityForUrl('https://example.com/gemini', google)).toBe('secondary');
+    expect(sourceAuthorityForUrl('https://deepmind.google/models/model-cards/gemini-4-carbon/', google)).toBe('vendor');
+  });
+
+  it('only trusts a Hugging Face card under the publisher’s own namespace', () => {
+    const meta = profileFor('meta-llama/llama-4');
+    const mistral = profileFor('mistralai/mistral-large');
+    expect(sourceAuthorityForUrl('https://huggingface.co/meta-llama/Llama-4', meta)).toBe('vendor');
+    expect(sourceAuthorityForUrl('https://huggingface.co/random/Llama-4', meta)).toBe('secondary');
+    expect(sourceAuthorityForUrl('https://huggingface.co/mistralai/Mistral-Large', mistral)).toBe('vendor');
+  });
+
+  it('has no guessed domain for a vendor it does not know', () => {
+    expect(profileFor('nobody/new-model')).toBeNull();
+    expect(planSourceRequests({ registryId: 'nobody/new-model', profile: null })).toEqual([]);
+  });
+
+  it('plans a model page, then the vendor rate and price pages', () => {
+    const anthropic = profileFor('anthropic/claude-fable-5.2');
+    const requests = planSourceRequests({
+      registryId: 'anthropic/claude-fable-5.2',
+      profile: anthropic,
+      providerPages: {
+        providerId: 'anthropic',
+        rateLimitsUrl: 'https://docs.claude.com/en/api/rate-limits',
+        officialPricingUrl: 'https://docs.claude.com/en/about-claude/pricing'
+      },
+      limit: 3
+    });
+    expect(requests[0].url).toContain('platform.claude.com/docs/en/models/fable-5-2/overview');
+    expect(requests.some((request) => request.kind === 'rate-limits')).toBe(true);
+    expect(requests.some((request) => request.kind === 'pricing')).toBe(true);
+  });
+
+  it('never lends a gateway rate page to a publisher', () => {
+    const meta = profileFor('meta-llama/llama-4');
+    const requests = planSourceRequests({
+      registryId: 'meta-llama/llama-4',
+      profile: meta,
+      providerPages: {
+        providerId: 'openrouter',
+        rateLimitsUrl: 'https://openrouter.ai/docs/api-reference/limits',
+        officialPricingUrl: 'https://openrouter.ai/pricing'
+      }
+    });
+    expect(requests.some((request) => request.url.includes('openrouter.ai'))).toBe(false);
+  });
+
+  it('keeps only vendor results, or Hugging Face for a quote-only reading', () => {
+    const google = profileFor('google/gemini-4-carbon');
+    const kept = filterSearchResults([
+      { url: 'https://aistudio.google.com/docs/models/gemini-4-carbon', title: 'Gemini 4 Carbon' },
+      { url: 'https://randomblog.example/gemini-4-carbon', title: 'A blog' },
+      { url: 'https://huggingface.co/google/gemini-4-carbon', title: 'Gemini 4 Carbon' }
+    ], google, 2);
+    expect(kept.map((result) => result.url)).toEqual([
+      'https://aistudio.google.com/docs/models/gemini-4-carbon',
+      'https://huggingface.co/google/gemini-4-carbon'
+    ]);
+    expect(kept[1].authority).toBe('vendor');
+  });
+});
+
+describe('verifyCandidates — the extractor does not get the last word', () => {
+  it('accepts a candidate whose quote and value are both on the page', () => {
+    const { facts, rejected } = verifyCandidates({
+      candidates: [{
+        field: 'maxOutputTokens',
+        value: 65536,
+        quote: 'Maximum output 65,536 tokens',
+        source: page().url
+      }],
+      pages: [page()],
+      row: row({ maxOutput: null }),
+      modelName: 'Gemini 4 Carbon'
+    });
+    expect(facts).toHaveLength(1);
+    expect(facts[0].value).toBe(65536);
+    expect(facts[0].quote).toBe('Maximum output 65,536 tokens');
+    expect(rejected).toEqual([]);
+  });
+
+  it('rejects a quote that was paraphrased, even when the value is right', () => {
+    const { facts, rejected } = verifyCandidates({
+      candidates: [{
+        field: 'maxOutputTokens',
+        value: 65536,
+        quote: 'The model can produce up to 65,536 tokens',
+        source: page().url
+      }],
+      pages: [page()],
+      row: row({ maxOutput: null }),
+      modelName: 'Gemini 4 Carbon'
+    });
+    expect(facts).toEqual([]);
+    expect(rejected[0].reason).toMatch(/not a contiguous substring/);
+  });
+
+  it('rejects a value the quote does not state', () => {
+    const { facts, rejected } = verifyCandidates({
+      candidates: [{
+        field: 'maxOutputTokens',
+        value: 943718,
+        quote: 'Maximum output 65,536 tokens',
+        source: page().url
+      }],
+      pages: [page()],
+      row: row({ maxOutput: null }),
+      modelName: 'Gemini 4 Carbon'
+    });
+    expect(facts).toEqual([]);
+    expect(rejected[0].reason).toMatch(/does not state the value/);
+  });
+
+  it('refuses to overwrite a registry reading', () => {
+    const { facts, rejected } = verifyCandidates({
+      candidates: [{
+        field: 'contextWindow',
+        value: 1048576,
+        quote: 'Context window 1,048,576 tokens',
+        source: page().url
+      }],
+      pages: [page()],
+      row: row(),
+      modelName: 'Gemini 4 Carbon'
+    });
+    expect(facts).toEqual([]);
+    expect(rejected[0].reason).toMatch(/already states/);
+  });
+
+  it('refuses a secondary source', () => {
+    const secondary = page({ url: 'https://example.com/gemini', authority: 'secondary' });
+    const { facts, rejected } = verifyCandidates({
+      candidates: [{
+        field: 'maxOutputTokens',
+        value: 65536,
+        quote: 'Maximum output 65,536 tokens',
+        source: secondary.url
+      }],
+      pages: [secondary],
+      row: row({ maxOutput: null }),
+      modelName: 'Gemini 4 Carbon'
+    });
+    expect(facts).toEqual([]);
+    expect(rejected[0].reason).toMatch(/not the vendor/);
+  });
+
+  it('refuses a generic table quote that does not name the model', () => {
+    const generic = page({ title: 'Models overview', modelSpecific: false });
+    const { facts, rejected } = verifyCandidates({
+      candidates: [{
+        field: 'maxOutputTokens',
+        value: 65536,
+        quote: 'Maximum output 65,536 tokens',
+        source: generic.url
+      }],
+      pages: [generic],
+      row: row({ maxOutput: null }),
+      modelName: 'Gemini 4 Carbon'
+    });
+    expect(facts).toEqual([]);
+    expect(rejected[0].reason).toMatch(/does not name this model/);
+  });
+
+  it('never accepts officialDocUrl from the extractor', () => {
+    const { facts, rejected } = verifyCandidates({
+      candidates: [{
+        field: 'officialDocUrl',
+        value: 'https://invented.example/model',
+        quote: 'Gemini 4 Carbon is our most capable reasoning model.',
+        source: page().url
+      }],
+      pages: [page()],
+      row: row(),
+      modelName: 'Gemini 4 Carbon'
+    });
+    expect(facts).toEqual([]);
+    expect(rejected[0].reason).toMatch(/derived from fetched pages/);
+  });
+});
+
+describe('official docs and Hugging Face facts come from fetched URLs', () => {
+  it('accepts a page title that names the model and rejects a generic title', () => {
+    const good = officialDocFact(page(), 'Gemini 4 Carbon');
+    expect(good?.value).toBe(page().url);
+    expect(good?.quote).toContain('Gemini 4 Carbon');
+    expect(officialDocFact(page({ title: 'Gemini API | Google AI Studio' }), 'Gemini 4 Carbon')).toBeNull();
+  });
+
+  it('accepts a Hugging Face card under the vendor org and records its id', () => {
+    const card = page({
+      url: 'https://huggingface.co/google/gemini-4-carbon',
+      title: 'google/gemini-4-carbon · Hugging Face',
+      text: normalisePageText('google/gemini-4-carbon · Hugging Face — model card. Gemini 4 Carbon weights.'),
+      kind: 'hugging-face'
+    });
+    const fact = huggingFaceFact(card);
+    expect(fact?.value).toBe('google/gemini-4-carbon');
+    expect(huggingFaceFact(page({ kind: 'docs' }))).toBeNull();
+  });
+});
+
+describe('applying research to a row', () => {
+  it('fills only absent, model-intrinsic fields and cites each fact', () => {
+    const intake = row({ maxOutput: null, knowledgeCutoff: null });
+    const research = {
+      records: [record({
+        facts: [
+          fact({ field: 'parameterSize', value: '120B', quote: 'Parameters 120B total' }),
+          fact({ field: 'knowledgeCutoff', value: '2026-06', quote: 'Knowledge cutoff June 2026' })
+        ]
+      })]
+    };
+    const [enriched] = applyResearchToRows([intake], research);
+    expect(enriched.model.parameterSize).toBe('120B');
+    expect(enriched.model.knowledgeCutoff).toBe('2026-06');
+    expect(enriched.missing).not.toContain('parameterSize');
+    expect(enriched.missing).not.toContain('knowledgeCutoff');
+    // Registry facts stay exactly as read; research does not overwrite them.
+    expect(enriched.model.contextWindow).toBe(1048576);
+    expect(enriched.model.maxOutputTokens).toBeUndefined();
+    expect(enriched.model.provenance?.parameterSize?.authority).toBe('vendor');
+    expect(enriched.model.provenance?.parameterSize?.url).toBe(page().url);
+    expect(enriched.model.provenance?.knowledgeCutoff?.readAt).toBe(TODAY);
+  });
+
+  it('applies officialDocUrl without a circular provenance entry', () => {
+    const intake = row();
+    const [enriched] = applyResearchToRows([intake], {
+      records: [record({
+        facts: [
+          fact({
+            field: 'officialDocUrl',
+            value: page().url,
+            quote: page().title,
+            sourceUrl: page().url
+          })
+        ]
+      })]
+    });
+    expect(enriched.model.officialDocUrl).toBe(page().url);
+    expect(enriched.model.provenance?.officialDocUrl).toBeUndefined();
+  });
+
+  it('keeps a research-written fact applicable on the next pass', () => {
+    // The rule is "the registry published nothing for this field", not "the row says nothing".
+    // Reading the row would make the second pass treat its own earlier work as a registry value
+    // and throw away the citation that produced it.
+    const intake = row();
+    const [enriched] = applyResearchToRows([intake], {
+      records: [record({ facts: [fact({ field: 'parameterSize', value: '120B', quote: 'Parameters 120B total' })] })]
+    });
+    expect(enriched.model.parameterSize).toBe('120B');
+    const again = verifyCandidates({
+      candidates: [{
+        field: 'parameterSize',
+        value: '120B',
+        quote: 'Parameters 120B total',
+        source: page().url
+      }],
+      pages: [page()],
+      row: enriched,
+      modelName: 'Gemini 4 Carbon'
+    });
+    expect(again.facts).toHaveLength(1);
+    expect(again.rejected).toEqual([]);
+  });
+
+  it('never copies vendor rate limits or prices onto the gateway row', () => {
+    const intake = row();
+    const research = {
+      records: [record({
+        // One entry per published tier/condition. A vendor that publishes Start/Build/Scale
+        // gets three entries; collapsing them into one number would invent a limit.
+        vendorRateLimits: [
+          {
+            tier: 'Start',
+            rpm: 4000,
+            inputTpm: 500000,
+            outputTpm: 100000,
+            quote: 'Gemini 4 Carbon 4,000 500,000 100,000',
+            sourceUrl: 'https://ai.google.dev/gemini-api/docs/rate-limits'
+          },
+          {
+            tier: 'Build',
+            rpm: 10000,
+            inputTpm: 1500000,
+            outputTpm: 300000,
+            quote: 'Gemini 4 Carbon 10,000 1,500,000 300,000',
+            sourceUrl: 'https://ai.google.dev/gemini-api/docs/rate-limits'
+          }
+        ],
+        vendorPricing: [{
+          inputPerMillion: 1.25,
+          outputPerMillion: 10,
+          quote: 'Gemini 4 Carbon $1.25 $10.00',
+          sourceUrl: 'https://ai.google.dev/pricing'
+        }]
+      })]
+    };
+    const [enriched] = applyResearchToRows([intake], research);
+    expect(enriched.model.rateLimits).toEqual({});
+    expect(enriched.model.pricing.priceSource).toBe('gateway');
+    expect(enriched.model.pricing.source?.url).toBe('https://openrouter.ai/api/v1/models');
+    expect(enriched.model.pricing.inputPerMillion).toBe(2);
+  });
+
+  it('survives a row id whose family key matches but whose registry variant changed', () => {
+    const free = buildRow('google/gemini-4-carbon:free', reading({ input: 0, output: 0 }), TODAY);
+    const research = { records: [record({ registryId: 'google/gemini-4-carbon', modelId: 'or-google__gemini-4-carbon' })] };
+    const [enriched] = applyResearchToRows([free], research);
+    expect(enriched.registryId).toBe('google/gemini-4-carbon:free');
+    expect(enriched.model.parameterSize).toBe('120B total (12B active)');
+  });
+});
+
+describe('record lifetime and candidate selection', () => {
+  it('drops research when its row is no longer in the intake', () => {
+    const kept = mergeResearchRecords({ existingRecords: [record()], rows: [row()], refreshedRecords: [] });
+    expect(kept).toHaveLength(1);
+    const dropped = mergeResearchRecords({ existingRecords: [record()], rows: [], refreshedRecords: [] });
+    expect(dropped).toEqual([]);
+  });
+
+  it('adopts the current row id after a variant swap', () => {
+    const current = buildRow('google/gemini-4-carbon:free', reading({ input: 0, output: 0 }), TODAY);
+    const [updated] = mergeResearchRecords({
+      existingRecords: [record()],
+      rows: [current],
+      refreshedRecords: []
+    });
+    expect(updated.registryId).toBe('google/gemini-4-carbon:free');
+    expect(updated.modelId).toBe('or-google__gemini-4-carbon');
+    expect(updated.familyKey).toBe('gemini4carbon');
+  });
+
+  it('refreshes only missing or stale records, within the run budget', () => {
+    const rows = [
+      row(),
+      buildRow('anthropic/claude-fable-5.2', reading({ name: 'Anthropic: Claude Fable 5.2' }), TODAY),
+      buildRow('openai/gpt-6.1-terra', reading({ name: 'OpenAI: GPT-6.1 Terra' }), TODAY)
+    ];
+    const fresh = record({ researchedAt: TODAY });
+    const stale = record({
+      registryId: 'anthropic/claude-fable-5.2',
+      familyKey: 'claudefable52',
+      modelId: 'or-anthropic__claude-fable-5-2',
+      name: 'Anthropic: Claude Fable 5.2',
+      researchedAt: '2026-01-01'
+    });
+    const candidates = researchCandidates({
+      rows,
+      records: [fresh, stale],
+      today: TODAY,
+      refreshDays: 30,
+      maxModels: 6
+    });
+    expect(candidates.map((candidate) => candidate.registryId)).toEqual([
+      'anthropic/claude-fable-5.2',
+      'openai/gpt-6.1-terra'
+    ]);
+  });
+
+  it('lets a human force one model and ignores the refresh clock', () => {
+    const rows = [row(), buildRow('openai/gpt-6.1-terra', reading({ name: 'OpenAI: GPT-6.1 Terra' }), TODAY)];
+    const candidates = researchCandidates({
+      rows,
+      records: [record({ researchedAt: TODAY })],
+      today: TODAY,
+      refreshDays: 30,
+      explicitIds: ['google/gemini-4-carbon']
+    });
+    expect(candidates.map((candidate) => candidate.registryId)).toEqual(['google/gemini-4-carbon']);
+  });
+
+  it('names every still-unknown field, including the vendor-direct gaps', () => {
+    const gaps = researchGaps(row({ parameterSize: undefined }), { facts: [] });
+    expect(gaps).toContain('parameterSize');
+    expect(gaps).toContain('vendorRateLimits');
+    expect(gaps).toContain('vendorPricing');
+    expect(gaps).not.toContain('contextWindow');
+    expect(gaps).not.toContain('releaseDate');
+  });
+
+  it('stops naming a vendor gap once at least one tier or condition is recorded', () => {
+    const gaps = researchGaps(row(), {
+      facts: [],
+      vendorRateLimits: [{ rpm: 4000, quote: 'a quote long enough to be real', sourceUrl: 'https://x.test' }],
+      vendorPricing: [{ inputPerMillion: 8, quote: 'another quote long enough to be real', sourceUrl: 'https://x.test' }]
+    });
+    expect(gaps).not.toContain('vendorRateLimits');
+    expect(gaps).not.toContain('vendorPricing');
+  });
+
+  it('treats an empty vendor list as a gap, not as evidence', () => {
+    expect(hasVendorEntries([])).toBe(false);
+    expect(hasVendorEntries(undefined)).toBe(false);
+    expect(hasVendorEntries([{ rpm: 4000 }])).toBe(true);
+    const gaps = researchGaps(row(), { facts: [], vendorRateLimits: [], vendorPricing: [] });
+    expect(gaps).toContain('vendorRateLimits');
+    expect(gaps).toContain('vendorPricing');
+  });
+});
+
+describe('the field vocabulary is closed', () => {
+  it('is exactly the intrinsic fields the writer and checker share', () => {
+    expect(INTRINSIC_FIELDS).toEqual([
+      'contextWindow',
+      'maxOutputTokens',
+      'modality',
+      'parameterSize',
+      'knowledgeCutoff',
+      'huggingFaceId',
+      'releaseDate',
+      'officialDocUrl'
+    ]);
+  });
+
+  it('treats a zero or empty string as present when the field is numeric/string', () => {
+    expect(fieldPresent({ contextWindow: 0 }, 'contextWindow')).toBe(true);
+    expect(fieldPresent({ parameterSize: '' }, 'parameterSize')).toBe(false);
+    expect(fieldPresent({}, 'officialDocUrl')).toBe(false);
+  });
+});

@@ -46,6 +46,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 register('./lib/ts-resolve.mjs', import.meta.url);
 
 import { isPlaceholderOrigin, resolveSiteOrigin } from '../shared/site.mjs';
+import { FIELD_LABELS } from './lib/catalogueResearch.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const DIST = join(ROOT, 'dist');
@@ -113,6 +114,7 @@ const { API_AUTH, API_ENDPOINTS, API_KEY_NOTE, API_LIMITS, API_NOT_PLANNED, apiP
 );
 const { AUDIT_REPORT } = await import(src('data/auditReport.ts'));
 const { PRICE_INDEX_DATA } = await import(src('data/priceIndexData.ts'));
+const { CATALOGUE_INTAKE_RESEARCH } = await import(src('data/catalogueIntakeResearch.ts'));
 const { CATALOGUE_NAME, catalogueProviderName } = await import(
   src('services/catalogueOnly.ts')
 );
@@ -183,7 +185,7 @@ function specRows(model) {
     'The date a human last checked this entry against the provider’s own sources.'
   ]);
   rows.push(['API format', esc(model.apiFormat), '']);
-  rows.push(['Modality', model.modality ? esc(model.modality) : dash, '']);
+  rows.push(['Modality', model.modality ? sourced('modality', model.modality) : dash, '']);
   rows.push(['Free tier', esc(model.freeTierType), '']);
   rows.push([
     'Price per 1M tokens',
@@ -208,11 +210,25 @@ function specRows(model) {
   rows.push(['Context window', sourced('contextWindow', contextWindowLabel(model, 'exact')), '']);
   rows.push([
     'Max output tokens',
-    typeof model.maxOutputTokens === 'number' ? esc(model.maxOutputTokens.toLocaleString('en-US')) : dash,
+    typeof model.maxOutputTokens === 'number'
+      ? sourced('maxOutputTokens', model.maxOutputTokens.toLocaleString('en-US'))
+      : dash,
     ''
   ]);
   rows.push(['Parameters', model.parameterSize ? sourced('parameterSize', model.parameterSize) : dash, '']);
-  rows.push(['Knowledge cutoff', model.knowledgeCutoff ? esc(model.knowledgeCutoff) : dash, '']);
+  rows.push(['Knowledge cutoff', model.knowledgeCutoff ? sourced('knowledgeCutoff', model.knowledgeCutoff) : dash, '']);
+  rows.push([
+    'Released',
+    model.releaseDate ? sourced('releaseDate', model.releaseDate) : dash,
+    ''
+  ]);
+  rows.push([
+    'Official docs',
+    model.officialDocUrl
+      ? `<a href="${esc(model.officialDocUrl)}" rel="noreferrer">${esc(model.officialDocUrl)}</a>`
+      : dash,
+    ''
+  ]);
   rows.push([
     'Rate limits',
     `${esc(rateLimitLabel(model))}${sourceLink(model.rateLimits.source)}`,
@@ -246,6 +262,79 @@ function benchmarkBlock(model) {
   return `<ul class="pr-bench">${items}</ul>`;
 }
 
+/**
+ * The research block: what was read from the publisher's own pages, in the publisher's words.
+ *
+ * Every fact carries the quote it was read from and a link to the page, so a reader can click
+ * through and check the sentence for themselves. The vendor's direct rate limits and prices are
+ * shown here and labelled as the vendor's own API — they are not this listing's terms, because
+ * this listing is a gateway offer and the gateway sets its own.
+ */
+function researchBlock(model) {
+  const record = (CATALOGUE_INTAKE_RESEARCH?.records ?? []).find((entry) => entry.modelId === model.id);
+  if (!record) return '';
+
+  const sourceByUrl = new Map(
+    (record.sources ?? []).map((source) => [String(source.url).replace(/\/+$/, ''), source])
+  );
+  const link = (url) => {
+    const source = sourceByUrl.get(String(url ?? '').replace(/\/+$/, ''));
+    const label = source?.title ? String(source.title).split('|')[0].trim() : String(url ?? '');
+    return `<a class="pr-src" href="${esc(url)}" rel="noreferrer">${esc(label || 'vendor page')}</a>`;
+  };
+
+  const facts = (record.facts ?? []).map((fact) => {
+    const value = typeof fact.value === 'number' ? fact.value.toLocaleString('en-US') : fact.value;
+    return `<li><strong>${esc(FIELD_LABELS[fact.field] ?? fact.field)}</strong> ${esc(value)}
+      ${link(fact.sourceUrl)}
+      <blockquote>${esc(fact.quote)}</blockquote></li>`;
+  });
+
+  const gaps = (record.gaps ?? [])
+    .map((gap) => FIELD_LABELS[gap] ?? gap)
+    .filter(Boolean);
+
+  const vendor = [];
+  for (const limits of record.vendorRateLimits ?? []) {
+    const parts = [];
+    if (limits.tier) parts.push(esc(limits.tier));
+    if (limits.rpm) parts.push(`${limits.rpm.toLocaleString('en-US')} RPM`);
+    if (limits.rpd) parts.push(`${limits.rpd.toLocaleString('en-US')} requests/day`);
+    if (limits.tpm) parts.push(`${limits.tpm.toLocaleString('en-US')} tokens/min`);
+    if (limits.inputTpm) parts.push(`${limits.inputTpm.toLocaleString('en-US')} input tokens/min`);
+    if (limits.outputTpm) parts.push(`${limits.outputTpm.toLocaleString('en-US')} output tokens/min`);
+    if (limits.concurrent) parts.push(`${limits.concurrent} concurrent`);
+    if (limits.monthlyQuota) parts.push(esc(limits.monthlyQuota));
+    vendor.push(`<li><strong>${esc(FIELD_LABELS.vendorRateLimits)}</strong> ${parts.join(' · ') || esc(limits.notes ?? 'as published')}
+      ${link(limits.sourceUrl)}
+      <blockquote>${esc(limits.quote)}</blockquote></li>`);
+  }
+  for (const pricing of record.vendorPricing ?? []) {
+    const parts = [];
+    if (pricing.inputPerMillion !== undefined) parts.push(`${esc(formatMoney(pricing.inputPerMillion))} input`);
+    if (pricing.outputPerMillion !== undefined) parts.push(`${esc(formatMoney(pricing.outputPerMillion))} output`);
+    vendor.push(`<li><strong>${esc(FIELD_LABELS.vendorPricing)}</strong> ${parts.join(' · ') || 'as published'}
+      ${pricing.condition ? `<span class="pr-muted">— ${esc(pricing.condition)}</span>` : ''}
+      ${link(pricing.sourceUrl)}
+      <blockquote>${esc(pricing.quote)}</blockquote></li>`);
+  }
+  const vendorCount = (record.vendorRateLimits?.length ?? 0) + (record.vendorPricing?.length ?? 0);
+
+  return `<h2>Researched from vendor documentation</h2>
+  <p class="pr-muted">Read ${esc(record.researchedAt)} · ${(record.sources ?? []).length} publisher
+    page(s) · ${(record.facts ?? []).length} verified fact(s)${
+      vendorCount > 0 ? ` and ${vendorCount} vendor-direct figure(s)` : ''
+    }. Each fact below is a verbatim quote from the publisher’s own page, so every claim can be
+    checked at the source.</p>
+  ${facts.length > 0 ? `<ul class="pr-research">${facts.join('')}</ul>` : ''}
+  ${gaps.length > 0 ? `<p class="pr-absent-line">Not established from the publisher’s pages:
+    ${esc(gaps.join(', '))}. An unknown field is unknown — it is never a zero.</p>` : ''}
+  ${vendor.length > 0 ? `<h3>The publisher’s direct API</h3>
+    <p class="pr-muted">These are the publisher’s own numbers for its own API. This listing is sold
+    by a gateway, whose price and limits are its own.</p>
+    <ul class="pr-research pr-research--vendor">${vendor.join('')}</ul>` : ''}`;
+}
+
 function table(rows) {
   return `<table class="pr-table"><tbody>${rows
     .map(
@@ -276,6 +365,12 @@ const PAGE_STYLE = `
   .pr-absent-line{font-size:14px;max-width:640px}
   .pr-bench{padding-left:18px;font-size:14px}
   .pr-bench li{margin-bottom:6px}
+  .pr-research{list-style:none;padding-left:0;margin:0 0 18px;font-size:14px}
+  .pr-research li{border:1px solid #1d2432;border-radius:10px;padding:11px 13px;margin-bottom:9px;background:#0f1420}
+  .pr-research strong{color:#e8ecf4}
+  .pr-research blockquote{margin:8px 0 0;padding:8px 11px;border-left:3px solid #2a3346;background:#0b0f17;color:#c6cddb;font-size:13px;line-height:1.6}
+  .pr-research--vendor li{border-color:#3a2f52;background:#12101c}
+  .pr-research--vendor blockquote{border-left-color:#6b5a9a}
   .pr-muted{color:#7d8798}
   .pr-src{font-size:12px;margin-left:4px}
   .pr-foot{margin-top:34px;padding-top:16px;border-top:1px solid #1d2432;font-size:12px;color:#7d8798}
@@ -415,6 +510,7 @@ function modelBody(model) {
   ${description}
   <h2>Specifications</h2>
   ${table(specRows(model))}
+  ${researchBlock(model)}
   <h2>Benchmarks</h2>
   ${benchmarkBlock(model)}
   <div class="pr-foot">

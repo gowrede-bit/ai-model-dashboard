@@ -1071,6 +1071,52 @@ The rule the pass follows: a provider that publishes no figure is reported as *p
 figure*, never as *has no free tier*. Those are different claims, and only the second one is an
 accusation.
 
+### Vendor research is quoted, not recalled
+
+The registry publishes an id, a price and a context window, and often nothing else. The intake
+rows in `src/data/catalogueIntake.ts` therefore name their unknowns in `missing[]` instead of
+filling them with plausible numbers. `scripts/research-catalogue-intake.mjs` is the step that
+tries to establish some of those unknowns from the publisher's own pages.
+
+It reads, in order, the vendor's model page by a direct URL template, the publisher's Hugging
+Face card when the organisation is known, and only then a search result from the vendor's own
+domain. Each page is fetched as text, and an extractor is asked for strict JSON with one rule
+that matters: every fact must carry a verbatim quote. The script then checks that the quote is a
+contiguous substring of the fetched page, that the value appears in that quote, and that the
+quote carries the field's own label. A number without its heading — a `65,536` that could be an
+output cap or a context window — is rejected. So is a quote that only names a sibling model.
+Rejections stay in the dossier with their reason, because a clean-looking dossier is not the
+same thing as an honest one.
+
+```bash
+GEMINI_API_KEY=… node scripts/research-catalogue-intake.mjs --max=6 --pages=3
+node scripts/check-intake-research.mjs
+```
+
+Research writes `src/data/catalogueIntakeResearch.ts`: the pages read, their SHA-256 and size,
+the exact quote for each fact, the day it was read, the fields still unknown, and every rejected
+candidate. The static model page renders that block with the quote and a link to the source, so
+a reader can click through and find the sentence for themselves.
+
+What it will not do:
+
+- **It never overwrites a registry value.** A fact is applied only to a field the registry left
+  empty, and only when the field describes the model itself — context window, max output,
+  modality, parameter count, knowledge cutoff, release date, Hugging Face id, official docs.
+- **It never puts a vendor's direct rate limit or price on a gateway row.** Anthropic's own
+  `$8 / MTok` is Anthropic's price for Anthropic's API; the row is an OpenRouter listing with
+  OpenRouter's price and OpenRouter's limits. Vendor figures live in the dossier under a heading
+  that says they are the publisher's direct API. Where a page publishes several tiers or price
+  conditions, each is stored separately with the heading it was quoted from; an unlabelled
+  figure among several is dropped rather than assigned to a guessed tier.
+- **It never invents an answer for an unreachable page.** A vendor whose pages time out or cannot
+  be found is recorded as `not-found` with the gap named. Without `GEMINI_API_KEY` the script
+  reads nothing and re-applies the research already on disk, so rebuilding the intake does not
+  erase citations.
+
+The intake and the research are generated files; promoting a model to a hand-checked row in
+`modelsData.ts` is still a source edit and still a PR.
+
 - **OpenRouter** is the registry merge. `MAX_LIVE_MODELS` was 120, which silently withheld roughly
   340 listings with no indication anything had been dropped. Measured: 500 cards cost ~110ms to
   render, so the ceiling now takes the whole registry.
