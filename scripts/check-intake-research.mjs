@@ -27,6 +27,7 @@ import {
   INTRINSIC_FIELDS,
   MAX_VENDOR_ENTRIES,
   PROVENANCED_FIELDS,
+  alignLimitColumns,
   cacheDirection,
   familyAllowedFor,
   fieldPresent,
@@ -343,6 +344,21 @@ async function main() {
         if (limits[field] === undefined) continue;
         if (!numeric(limits[field]) || !numberSupportedByQuote(limits[field], limits.quote ?? '')) {
           note(`${label}.${field}: number is not supported by the quote`);
+        }
+      }
+      // When the quote is a table row this script can read, the page's own columns say what
+      // each rate is: a rate filed under the wrong column, or a column the extractor skipped,
+      // is caught here rather than shown to a reader.
+      const columns = alignLimitColumns(limits.quote ?? '', modelName, { allowFamily });
+      if (columns.length > 0) {
+        for (const column of columns) {
+          if (limits[column.field] === undefined) {
+            note(`${label}: the page's "${column.label}" column states ${column.value}, but no ${column.field} rate is stored`);
+            continue;
+          }
+          if (limits[column.field] !== column.value) {
+            note(`${label}.${column.field}: the page's "${column.label}" column states ${column.value}, not ${limits[column.field]}`);
+          }
         }
       }
     }

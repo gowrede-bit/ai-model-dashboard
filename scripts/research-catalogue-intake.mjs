@@ -36,12 +36,16 @@ import {
   DEFAULT_MODEL_BUDGET,
   DEFAULT_PAGE_LIMIT,
   DEFAULT_REFRESH_DAYS,
+  LIMIT_FIELDS,
   MAX_VENDOR_ENTRIES,
+  alignLimitColumns,
   alignPriceColumns,
   applyResearchToRows,
   cacheDirection,
   dedupeVendorPrices,
   familyAllowedFor,
+  mergeLimitColumns,
+  mergePriceColumns,
   filterSearchResults,
   findQuote,
   huggingFaceFact,
@@ -506,7 +510,7 @@ function verifyVendorRateLimitEntry({ entry, pages, modelName, allowFamily = fal
 
   const value = { sourceUrl: found.sourceUrl, quote: found.quote };
   let count = 0;
-  for (const field of ['rpm', 'rpd', 'tpm', 'inputTpm', 'outputTpm', 'concurrent']) {
+  for (const field of LIMIT_FIELDS) {
     if (entry?.[field] === undefined || entry?.[field] === null) continue;
     const number = Number(entry[field]);
     if (!Number.isFinite(number) || number <= 0) continue;
@@ -523,6 +527,26 @@ function verifyVendorRateLimitEntry({ entry, pages, modelName, allowFamily = fal
     value[field] = number;
     count += 1;
   }
+
+  // The page's own columns can be read from the quoted passage. A rate-limit table's columns
+  // are dimensions of the SAME tier — requests per minute, input tokens per minute, output
+  // tokens per minute — so a column the extractor skipped is added to this tier, and a rate
+  // filed under the wrong column is corrected, because the label and the number both come
+  // from the page.
+  const aligned = alignLimitColumns(found.quote, modelName, { allowFamily });
+  const merged = mergeLimitColumns(value, aligned);
+  for (const correction of merged.corrections) {
+    rejected.push({
+      field: correction.field,
+      value: String(correction.from),
+      quote: found.quote,
+      sourceUrl: found.sourceUrl,
+      reason: correction.reason
+    });
+  }
+  Object.assign(value, merged.value);
+  count = Object.keys(value).filter((field) => LIMIT_FIELDS.includes(field)).length;
+
   if (count === 0) {
     rejected.push({
       field: 'rateLimits',
@@ -701,6 +725,26 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
     value[field] = number;
     count += 1;
   }
+
+  // The page's own columns can be read from the quoted passage. A price the extractor skipped
+  // (the cache columns) is recovered, and a price filed under the wrong column is corrected,
+  // because the label and the number both come from the page.
+  const aligned = alignPriceColumns(found.quote, modelName, { allowFamily });
+  const merged = mergePriceColumns(value, aligned);
+  for (const correction of merged.corrections) {
+    rejected.push({
+      field: correction.field,
+      value: String(correction.from),
+      quote: found.quote,
+      sourceUrl: found.sourceUrl,
+      reason: correction.reason
+    });
+  }
+  Object.assign(value, merged.value);
+  count = Object.keys(value)
+    .filter((field) => ['inputPerMillion', 'outputPerMillion', 'cacheReadPerMillion', 'cacheWritePerMillion'].includes(field))
+    .length;
+
   if (count === 0) {
     rejected.push({
       field: 'pricing',
@@ -718,36 +762,7 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
     value.currency = String(entry.currency);
   }
 
-  // The page's own columns can be read from the quoted passage. A price the extractor skipped
-  // (the cache columns) is recovered, and a price filed under the wrong column is corrected,
-  // because the label and the number both come from the page.
-  const extra = [];
-  const aligned = alignPriceColumns(found.quote, modelName);
-  for (const column of aligned) {
-    const sameColumn = Boolean(entry?.condition)
-      && squash(entry.condition).toLowerCase() === column.label.toLowerCase();
-    if (sameColumn) {
-      // The extractor's entry names this column, so the page's column is what it should hold.
-      if (value[column.field] !== column.value) {
-        rejected.push({
-          field: `pricing.${column.field}`,
-          value: String(value[column.field]),
-          quote: found.quote,
-          sourceUrl: found.sourceUrl,
-          reason: `the page's "${column.label}" column states ${column.value}, not ${value[column.field]}`
-        });
-        value[column.field] = column.value;
-      }
-      continue;
-    }
-    extra.push({
-      sourceUrl: found.sourceUrl,
-      quote: found.quote,
-      condition: column.label,
-      [column.field]: column.value
-    });
-  }
-  return { value, extra, rejected };
+  return { value, extra: merged.extras, rejected };
 }
 
 /** Verify a vendor-direct price answer, one entry per published condition. */

@@ -2,9 +2,11 @@ import { describe, it, expect } from 'vitest';
 
 import {
   INTRINSIC_FIELDS,
+  alignLimitColumns,
   alignPriceColumns,
   applyResearchToRows,
   cacheDirection,
+  completeVendorLimitEntry,
   dateSupportedByQuote,
   dedupeVendorPrices,
   familyAllowedFor,
@@ -14,6 +16,8 @@ import {
   hasVendorEntries,
   hfIdSupportedByQuote,
   huggingFaceFact,
+  limitFieldForLabel,
+  mergeLimitColumns,
   mergeResearchRecords,
   modalitySupportedByQuote,
   normaliseModelName,
@@ -22,6 +26,7 @@ import {
   officialDocFact,
   pageHash,
   parameterSupportedByQuote,
+  parseLimitCell,
   parseMoneyCell,
   planSourceRequests,
   priceFieldForLabel,
@@ -882,6 +887,74 @@ describe('reading a price table', () => {
     expect(deduped).toHaveLength(2);
     expect(deduped[0].condition).toBe('Base tokens');
     expect(deduped[1].condition).toBe('5m writes');
+  });
+});
+
+describe('reading a rate-limit table', () => {
+  const QUOTE = 'Start tier | Model | Maximum requests per minute (RPM) | Maximum input tokens '
+    + 'per minute (ITPM) | Maximum output tokens per minute (OTPM) | Claude Fable 5.2 '
+    + '| 4,000 | 500,000 | 100,000';
+
+  it('knows which cell is a limit and which is a label', () => {
+    expect(parseLimitCell('4,000')).toBe(4000);
+    expect(parseLimitCell('500,000')).toBe(500000);
+    expect(parseLimitCell('1.5M')).toBe(1_500_000);
+    expect(parseLimitCell('Maximum requests per minute (RPM)')).toBeNull();
+    expect(parseLimitCell('Start tier')).toBeNull();
+  });
+
+  it('knows which limit a column label names', () => {
+    expect(limitFieldForLabel('Maximum requests per minute (RPM)')).toBe('rpm');
+    expect(limitFieldForLabel('Maximum requests per day (RPD)')).toBe('rpd');
+    expect(limitFieldForLabel('Maximum input tokens per minute (ITPM)')).toBe('inputTpm');
+    expect(limitFieldForLabel('Maximum output tokens per minute (OTPM)')).toBe('outputTpm');
+    expect(limitFieldForLabel('Tokens per minute (TPM)')).toBe('tpm');
+    expect(limitFieldForLabel('Concurrent requests')).toBe('concurrent');
+    expect(limitFieldForLabel('Batch size')).toBeNull();
+  });
+
+  it("reads this model's limit columns out of a quoted table row", () => {
+    expect(alignLimitColumns(QUOTE, 'Claude Fable 5.2')).toEqual([
+      { label: 'Maximum requests per minute (RPM)', field: 'rpm', value: 4000 },
+      { label: 'Maximum input tokens per minute (ITPM)', field: 'inputTpm', value: 500000 },
+      { label: 'Maximum output tokens per minute (OTPM)', field: 'outputTpm', value: 100000 }
+    ]);
+  });
+
+  it('reads nothing when the passage is not a row it understands', () => {
+    // Another model's row is not this model's row.
+    const other = 'Model | Maximum requests per minute (RPM) | Claude Fable 5.1 | 4,000';
+    expect(alignLimitColumns(other, 'Claude Fable 5.2')).toEqual([]);
+    // A label it does not understand: the whole row is left alone rather than half-read.
+    const unknown = 'Model | Maximum requests per minute (RPM) | Batch size | Claude Fable 5.2 | 4,000 | 8';
+    expect(alignLimitColumns(unknown, 'Claude Fable 5.2')).toEqual([]);
+    // A prose sentence is not a table.
+    expect(alignLimitColumns('Claude Fable 5.2 allows 4,000 requests per minute.', 'Claude Fable 5.2')).toEqual([]);
+  });
+
+  it('corrects a rate filed under the wrong column and adds a skipped one', () => {
+    const merged = mergeLimitColumns(
+      { rpm: 500_000 },
+      alignLimitColumns(QUOTE, 'Claude Fable 5.2')
+    );
+    expect(merged.value).toEqual({ rpm: 4000, inputTpm: 500_000, outputTpm: 100_000 });
+    expect(merged.corrections).toHaveLength(1);
+    expect(merged.corrections[0].reason).toContain('Maximum requests per minute (RPM)');
+  });
+
+  it('completes a stored entry from its own quote, without reading the page again', () => {
+    const completed = completeVendorLimitEntry(
+      { sourceUrl: 'https://x.test/limits', quote: QUOTE, tier: 'Start tier', rpm: 4000 },
+      'Claude Fable 5.2'
+    );
+    expect(completed).toEqual({
+      sourceUrl: 'https://x.test/limits',
+      quote: QUOTE,
+      tier: 'Start tier',
+      rpm: 4000,
+      inputTpm: 500_000,
+      outputTpm: 100_000
+    });
   });
 });
 

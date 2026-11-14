@@ -1075,42 +1075,61 @@ export function dedupeVendorPrices(values) {
 }
 
 /**
- * Read this model's columns out of one quoted table row.
+ * Read a quoted table row's columns.
  *
- * Returns `[{ label, field, value }]`, one per price column the page printed, or an empty list
- * when the passage is not a table row this module can read. Nothing here invents a value: the
- * label and the number both come from the quoted cells.
+ * A table is a grid: the page prints a header row and this model's row, and the cells line up.
+ * When the quoted passage holds both, the columns can be read without guessing — every label is
+ * the page's own wording and every number is the page's own cell.
+ *
+ * Returns `[{ label, field, value }]`, one per column the page printed, or an empty list when
+ * the passage is not a table row this module can read. The rules are deliberately strict,
+ * because a wrong pairing would publish a number the page never printed for that column:
+ *
+ *   * the labels are the run of non-value cells immediately before the model's row, so a group
+ *     heading ("Base tokens", "Start tier") is never mistaken for a value column, and a table
+ *     with another model's row before this one is not misread as this model's;
+ *   * only the TRAILING labels are paired with the numbers, because those are the headers the
+ *     numbers sit under;
+ *   * every paired label must be one this module understands, or nothing is read at all — a row
+ *     with one unfamiliar column is left alone rather than half-read.
  */
-export function alignPriceColumns(quote, modelName) {
+function alignTableColumns(quote, modelName, { isValue, fieldForLabel, allowFamily = false }) {
   const text = String(quote ?? '');
   if (!text.includes('|')) return [];
   const cells = text.split('|').map((cell) => cell.trim());
   const wanted = normaliseModelName(stripVariantSuffix(modelName));
   if (!wanted) return [];
+  const family = modelFamilyToken(stripVariantSuffix(modelName));
 
   const namesModel = (cell) => {
     const normalised = normaliseModelName(cell);
-    return Boolean(normalised) && normalised.includes(wanted);
+    if (!normalised) return false;
+    if (normalised.includes(wanted)) return true;
+    return Boolean(allowFamily) && family.length >= 3 && normalised === family;
   };
 
   for (let modelIndex = 0; modelIndex < cells.length; modelIndex += 1) {
     if (!namesModel(cells[modelIndex])) continue;
     const values = [];
     for (let i = modelIndex + 1; i < cells.length; i += 1) {
-      const number = parseMoneyCell(cells[i]);
-      if (number === null) break;
+      const number = isValue(cells[i]);
+      if (number === null || number === undefined) break;
       values.push(number);
     }
     if (values.length === 0) continue;
-    const labels = cells
-      .slice(0, modelIndex)
-      .filter((cell) => cell && parseMoneyCell(cell) === null);
+    // The headers are the run of non-value cells immediately before this model's row.
+    const labels = [];
+    for (let i = modelIndex - 1; i >= 0; i -= 1) {
+      const number = isValue(cells[i]);
+      if (number !== null && number !== undefined) break;
+      if (cells[i]) labels.unshift(cells[i]);
+    }
     if (labels.length < values.length) continue;
     const paired = labels.slice(-values.length);
     const columns = [];
     let understood = true;
     for (let i = 0; i < paired.length; i += 1) {
-      const field = priceFieldForLabel(paired[i]);
+      const field = fieldForLabel(paired[i]);
       if (!field) {
         understood = false;
         break;
@@ -1120,6 +1139,196 @@ export function alignPriceColumns(quote, modelName) {
     if (understood) return columns;
   }
   return [];
+}
+
+/**
+ * Read this model's price columns out of one quoted table row.
+ *
+ * A price table's columns are different prices — input, output, a cache read, a cache write —
+ * so each column becomes its own entry with the column's own label as the condition.
+ */
+export function alignPriceColumns(quote, modelName, { allowFamily = false } = {}) {
+  return alignTableColumns(quote, modelName, {
+    isValue: parseMoneyCell,
+    fieldForLabel: priceFieldForLabel,
+    allowFamily
+  });
+}
+
+/** A limit cell: a number, optionally with a K/M/B suffix. "4,000" and "1.5M" are limits. */
+const LIMIT_CELL = /^(\d[\d,]*(?:\.\d+)?)\s*([KMB])?$/i;
+
+/**
+ * The number in one rate-limit cell, or null when the cell is not a limit.
+ *
+ * "Maximum requests per minute (RPM)" is a label, not a number — a cell only counts as a limit
+ * when the number is the whole cell apart from an optional magnitude suffix.
+ */
+export function parseLimitCell(cell) {
+  const text = squash(cell ?? '');
+  if (!text) return null;
+  const match = text.match(LIMIT_CELL);
+  if (!match) return null;
+  const value = Number(match[1].replace(/,/g, ''));
+  if (!Number.isFinite(value)) return null;
+  const suffix = (match[2] ?? '').toUpperCase();
+  if (suffix === 'K') return value * 1_000;
+  if (suffix === 'M') return value * 1_000_000;
+  if (suffix === 'B') return value * 1_000_000_000;
+  return value;
+}
+
+/**
+ * The limit field a table column label names, or null when the label is not understood.
+ *
+ * The order matters: "Maximum input tokens per minute (ITPM)" also contains "tokens per
+ * minute", so the input and output columns are recognised before the generic token rate.
+ */
+export function limitFieldForLabel(label) {
+  const text = squash(label ?? '').toLowerCase();
+  if (!text) return null;
+  if (/\bconcurrent\b/.test(text)) return 'concurrent';
+  if (/\brpm\b|requests per minute/.test(text)) return 'rpm';
+  if (/\brpd\b|requests per day/.test(text)) return 'rpd';
+  if (/\bitpm\b|input tokens per/.test(text)) return 'inputTpm';
+  if (/\botpm\b|output tokens per/.test(text)) return 'outputTpm';
+  if (/\btpm\b|tokens per minute/.test(text)) return 'tpm';
+  return null;
+}
+
+/**
+ * Read this model's limit columns out of one quoted table row.
+ *
+ * A rate-limit table's columns are dimensions of the SAME tier — requests per minute, input
+ * tokens per minute, output tokens per minute — so they belong to one entry, not to several.
+ */
+export function alignLimitColumns(quote, modelName, { allowFamily = false } = {}) {
+  return alignTableColumns(quote, modelName, {
+    isValue: parseLimitCell,
+    fieldForLabel: limitFieldForLabel,
+    allowFamily
+  });
+}
+
+/** The limit fields one entry states, in the order the page lists them. */
+export const LIMIT_FIELDS = ['rpm', 'rpd', 'tpm', 'inputTpm', 'outputTpm', 'concurrent'];
+
+/**
+ * Fold a table's own columns into one rate-limit entry.
+ *
+ * A rate-limit table's columns are dimensions of the SAME tier, so they belong to one entry: a
+ * column the extractor skipped is added, and a rate filed under the wrong column is corrected,
+ * because the label and the number both come from the page.
+ */
+export function mergeLimitColumns(entry, columns) {
+  const value = { ...entry };
+  const corrections = [];
+  const alignedFields = new Set(columns.map((column) => column.field));
+  for (const column of columns) {
+    if (value[column.field] === undefined) {
+      value[column.field] = column.value;
+      continue;
+    }
+    if (value[column.field] === column.value) continue;
+    corrections.push({
+      field: `rateLimits.${column.field}`,
+      from: value[column.field],
+      to: column.value,
+      reason: `the page's "${column.label}" column states ${column.value}, not ${value[column.field]}`
+    });
+    value[column.field] = column.value;
+  }
+  // A rate the page's columns place in a different column is not a rate of its own: the table
+  // says what each column holds, so a generic "tokens per minute" that is really the input
+  // column is dropped rather than published twice.
+  for (const field of LIMIT_FIELDS) {
+    if (value[field] === undefined || alignedFields.has(field)) continue;
+    const clash = columns.find((column) => column.value === value[field]);
+    if (!clash) continue;
+    corrections.push({
+      field: `rateLimits.${field}`,
+      from: value[field],
+      to: null,
+      reason: `the page's "${clash.label}" column states ${clash.value}; it is not a ${field} rate`
+    });
+    delete value[field];
+  }
+  return { value, corrections };
+}
+
+/**
+ * Fold a table's own columns into one price entry.
+ *
+ * A price table's columns are different prices — input, output, a cache read, a cache write —
+ * so a column the extractor skipped becomes its own entry with the column's own label as the
+ * condition, and a price filed under the wrong column is corrected.
+ */
+export function mergePriceColumns(entry, columns) {
+  const value = { ...entry };
+  const extras = [];
+  const corrections = [];
+  const stated = new Set();
+  for (const column of columns) {
+    if (value[column.field] === undefined) continue;
+    stated.add(column.field);
+    if (value[column.field] === column.value) continue;
+    corrections.push({
+      field: `pricing.${column.field}`,
+      from: value[column.field],
+      to: column.value,
+      reason: `the page's "${column.label}" column states ${column.value}, not ${value[column.field]}`
+    });
+    value[column.field] = column.value;
+  }
+  for (const column of columns) {
+    if (stated.has(column.field)) continue;
+    extras.push({
+      sourceUrl: entry.sourceUrl,
+      quote: entry.quote,
+      condition: column.label,
+      currency: entry.currency,
+      [column.field]: column.value
+    });
+  }
+  return { value, extras, corrections };
+}
+
+/**
+ * Complete a stored rate-limit entry from its own quote.
+ *
+ * The quote is the evidence and it is already on disk, so a column the extractor skipped can be
+ * read from it later without reading the page again. A number the page's column contradicts is
+ * replaced by the page's number: the quote is what the publisher printed.
+ */
+export function completeVendorLimitEntry(entry, modelName, { allowFamily = false } = {}) {
+  if (!entry?.quote) return entry;
+  const columns = alignLimitColumns(entry.quote, modelName, { allowFamily });
+  if (columns.length === 0) return entry;
+  return mergeLimitColumns(entry, columns).value;
+}
+
+/**
+ * Complete stored price entries from their own quotes.
+ *
+ * A price table's columns are different prices, so a column the extractor skipped becomes its
+ * own entry with the column's own label as the condition — exactly as a fresh reading would
+ * have stored it.
+ */
+export function completeVendorPricingEntries(entries, modelName, { allowFamily = false } = {}) {
+  const completed = [];
+  for (const entry of entries ?? []) {
+    const columns = entry?.quote
+      ? alignPriceColumns(entry.quote, modelName, { allowFamily })
+      : [];
+    if (columns.length === 0) {
+      completed.push(entry);
+      continue;
+    }
+    const merged = mergePriceColumns(entry, columns);
+    completed.push(merged.value);
+    completed.push(...merged.extras);
+  }
+  return dedupeVendorPrices(completed);
 }
 
 /**
@@ -1479,9 +1688,12 @@ function mergeVendorEntries(existing = [], refreshed = [], labelField) {
  * retained fact can still be traced, and gaps are recomputed from the combined evidence rather
  * than copied from either reading.
  */
-export function reconcileResearchRecord({ existing, refreshed, row }) {
+export function reconcileResearchRecord({ existing, refreshed, row, sharedFamilies }) {
   if (!existing) return refreshed;
   if (!refreshed) return existing;
+
+  const modelName = row?.model?.shortName ?? row?.model?.name ?? '';
+  const allowFamily = familyAllowedFor(modelName, sharedFamilies ?? new Set());
 
   const existingSources = Array.isArray(existing.sources) ? existing.sources : [];
   const refreshedSources = Array.isArray(refreshed.sources) ? refreshed.sources : [];
@@ -1510,12 +1722,12 @@ export function reconcileResearchRecord({ existing, refreshed, row }) {
     existing.vendorRateLimits,
     refreshed.vendorRateLimits,
     'tier'
+  ).map((entry) => completeVendorLimitEntry(entry, modelName, { allowFamily }));
+  const vendorPricing = completeVendorPricingEntries(
+    mergeVendorEntries(existing.vendorPricing, refreshed.vendorPricing, 'condition'),
+    modelName,
+    { allowFamily }
   );
-  const vendorPricing = dedupeVendorPrices(mergeVendorEntries(
-    existing.vendorPricing,
-    refreshed.vendorPricing,
-    'condition'
-  ));
 
   const existingEvidence = (existing.facts?.length ?? 0)
     + (hasVendorEntries(existing.vendorRateLimits) ? 1 : 0)
@@ -1577,6 +1789,11 @@ export function reconcileResearchRecord({ existing, refreshed, row }) {
  */
 export function mergeResearchRecords({ existingRecords = [], rows = [], refreshedRecords = [] }) {
   const rowByKey = new Map((rows ?? []).map((row) => [normaliseKey(row.registryId), row]));
+  // The family rule is computed from the same catalogue the writer used, so the two cannot
+  // disagree about whether a page naming only "Beam" is about this model.
+  const sharedFamilies = sharedFamilyTokens(
+    (rows ?? []).map((row) => row?.model?.shortName ?? row?.model?.name ?? '')
+  );
   const byKey = new Map();
   for (const record of existingRecords ?? []) {
     if (rowByKey.has(record.familyKey)) byKey.set(record.familyKey, record);
@@ -1587,7 +1804,8 @@ export function mergeResearchRecords({ existingRecords = [], rows = [], refreshe
     byKey.set(record.familyKey, reconcileResearchRecord({
       existing: byKey.get(record.familyKey),
       refreshed: record,
-      row
+      row,
+      sharedFamilies
     }));
   }
 
@@ -1601,10 +1819,21 @@ export function mergeResearchRecords({ existingRecords = [], rows = [], refreshe
         modelId: row.model.id,
         name: row.model.name
       };
-      // A price stated twice under two labels is one price. Collapsing it here means an older
-      // reading that named the same number twice cannot survive a refresh that named it once.
+      const modelName = row.model.shortName ?? row.model.name ?? '';
+      const allowFamily = familyAllowedFor(modelName, sharedFamilies);
+      // A table's columns can be read from the quote already on disk, so a column the extractor
+      // skipped is recovered without reading the page again, and a price stated twice under two
+      // labels is shown once.
+      if (updated.vendorRateLimits?.length) {
+        updated.vendorRateLimits = updated.vendorRateLimits
+          .map((entry) => completeVendorLimitEntry(entry, modelName, { allowFamily }));
+      }
       if (updated.vendorPricing?.length) {
-        updated.vendorPricing = dedupeVendorPrices(updated.vendorPricing);
+        updated.vendorPricing = completeVendorPricingEntries(
+          updated.vendorPricing,
+          modelName,
+          { allowFamily }
+        );
       }
       updated.gaps = researchGaps(row, updated);
       return updated;

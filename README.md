@@ -1088,7 +1088,7 @@ output cap or a context window — is rejected. So is a quote that only names a 
 Rejections stay in the dossier with their reason, because a clean-looking dossier is not the
 same thing as an honest one.
 
-Four rules keep the dossier honest when the extractor is inconsistent:
+Five rules keep the dossier honest when the extractor is inconsistent:
 
 - **A refresh cannot erase what an earlier reading verified.** The extractor is not
   deterministic: the same page can yield fewer facts on a second pass. The fresh reading wins
@@ -1104,18 +1104,30 @@ Four rules keep the dossier honest when the extractor is inconsistent:
   marker are ignored when comparing names. A page that says only "Beam is a sparse
   mixture-of-experts model" is accepted for the Beam model card only because no other catalogue
   model carries the family name "beam"; a quote that says only "Claude" is not, because many do.
-- **A price table's own columns can be read.** When the quoted passage holds the header row and
-  this model's row, the columns are read from the page: "5m writes" is a cache write, "Hits and
-  refreshes" is a cache read, "Input (uncached)" is the ordinary input price. That recovers a
-  cache price the extractor skipped and corrects one filed under the wrong column. Only the
-  trailing labels are paired with the trailing numbers, and only labels the script understands
-  are read at all — a row with one unfamiliar column is left alone rather than half-read, and a
-  price stated twice under two labels is shown once, under the more informative one.
+- **A table's own columns can be read.** When the quoted passage holds the header row and this
+  model's row, the columns are read from the page: "5m writes" is a cache write, "Hits and
+  refreshes" is a cache read, "Input (uncached)" is the ordinary input price, "Maximum input
+  tokens per minute (ITPM)" is the input-token rate. That recovers a column the extractor
+  skipped and corrects one filed under the wrong column — including a rate-limit table whose
+  "5m writes" and "1h writes" rates arrived swapped. Only the trailing labels are paired with
+  the trailing numbers, only labels the script understands are read at all — a row with one
+  unfamiliar column is left alone rather than half-read — and a price stated twice under two
+  labels is shown once, under the more informative one. A price table's columns are different
+  prices, so each becomes its own entry; a rate-limit table's columns are dimensions of the
+  same tier, so they belong to one entry.
+- **A quote already on disk is enough to finish the job.** The column reading needs only the
+  quote, not the page, so a column the extractor skipped is recovered on the next merge without
+  reading the page again, and a rate the page contradicts is corrected from the words the
+  publisher printed.
 
 ```bash
 GEMINI_API_KEY=… node scripts/research-catalogue-intake.mjs --max=6 --pages=3
 node scripts/check-intake-research.mjs
 ```
+
+The validator applies the same column rules offline: a stored rate that disagrees with the page's
+own column, or a column the page states and the dossier does not, fails the check rather than
+reaching a reader.
 
 Research writes `src/data/catalogueIntakeResearch.ts`: the pages read, their SHA-256 and size,
 the exact quote for each fact, the day it was read, the fields still unknown, and every rejected
@@ -1141,7 +1153,9 @@ What it will not do:
   cache hit is stored as a cache rate, never as the model's input or output price, and a price
   condition is kept only when its heading appears in the quote that carries the numbers. The
   condition also says which kind of cache rate it is: "Cached input" is a read and "5m writes"
-  is a write, so a rate filed under the wrong one is moved to the kind the page names.
+  is a write, so a rate filed under the wrong one is moved to the kind the page names. A rate
+  limit is read the same way: the page's column says whether a number is requests per minute,
+  input tokens per minute or output tokens per minute.
 - **It never invents an answer for an unreachable page.** A vendor whose pages time out or cannot
   be found is recorded as `not-found` with the gap named. Without `GEMINI_API_KEY` the script
   reads nothing and re-applies the research already on disk, so rebuilding the intake does not

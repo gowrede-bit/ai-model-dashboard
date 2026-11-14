@@ -12,8 +12,8 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-14T17:01:55.610Z",
-  "modelBudget": 6,
+  "generatedAt": "2026-11-14T18:00:16.770Z",
+  "modelBudget": 2,
   "refreshDays": 30,
   "considered": 45,
   "records": [
@@ -568,9 +568,30 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "quote": "Released November 9, 2026",
           "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
           "reason": "releaseDate <- https://platform.claude.com/docs/en/models/fable-5-2/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "pricing.cacheWritePerMillion",
+          "value": "10",
+          "quote": "| Model | Base tokens | Prompt caching | Name | Input | Output | 5m writes | 1h writes | Hits and refreshes | Claude Fable 5.2 For demanding reasoning and long-horizon agentic work | $8 / MTok | $40 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "the page's \"1h writes\" column states 16, not 10"
+        },
+        {
+          "field": "pricing.cacheWritePerMillion",
+          "value": "16",
+          "quote": "| Model | Base tokens | Prompt caching | Name | Input | Output | 5m writes | 1h writes | Hits and refreshes | Claude Fable 5.2 For demanding reasoning and long-horizon agentic work | $8 / MTok | $40 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "the page's \"5m writes\" column states 10, not 16"
+        },
+        {
+          "field": "pricing.cacheWritePerMillion",
+          "value": "10",
+          "quote": "| Model | Base tokens | Prompt caching | Name | Input | Output | 5m writes | 1h writes | Hits and refreshes | Claude Fable 5.2 For demanding reasoning and long-horizon agentic work | $8 / MTok | $40 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "the page's \"1h writes\" column states 16, not 10"
         }
       ],
-      "note": "Read 3 page(s): docs, rate-limits, pricing. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 4 candidate(s) rejected."
+      "note": "Read 3 page(s): docs, rate-limits, pricing. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 7 candidate(s) rejected."
     },
     {
       "registryId": "meta/muse-ember",
@@ -1255,14 +1276,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         {
           "sourceUrl": "https://docs.particle.ai/usage-billing",
           "quote": "| Model | Input (uncached) | Cached input | Output | particle-1 | $0.25 | $0.03 | $1.00",
-          "condition": "Output",
-          "outputPerMillion": 1
+          "condition": "Input (uncached)",
+          "inputPerMillion": 0.25
         },
         {
           "sourceUrl": "https://docs.particle.ai/usage-billing",
           "quote": "| Model | Input (uncached) | Cached input | Output | particle-1 | $0.25 | $0.03 | $1.00",
-          "inputPerMillion": 0.25,
-          "condition": "Input (uncached)"
+          "condition": "Output",
+          "outputPerMillion": 1
         }
       ],
       "rejected": [
@@ -1279,15 +1300,9 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "quote": "| Model | Input (uncached) | Cached input | Output | particle-1 | $0.25 | $0.03 | $1.00",
           "sourceUrl": "https://docs.particle.ai/usage-billing",
           "reason": "\"Cached input\" is a cache read rate; stored as cacheReadPerMillion"
-        },
-        {
-          "field": "pricing",
-          "quote": "| Model | Input (uncached) | Cached input | Output | particle-1 | $0.25 | $0.03 | $1.00",
-          "sourceUrl": "https://docs.particle.ai/usage-billing",
-          "reason": "pricing quote states no numeric price"
         }
       ],
-      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 3 candidate(s) rejected."
+      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 2 candidate(s) rejected."
     },
     {
       "registryId": "openai/gpt-6.1-terra",
