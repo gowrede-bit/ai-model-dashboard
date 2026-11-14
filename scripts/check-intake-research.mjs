@@ -27,12 +27,16 @@ import {
   INTRINSIC_FIELDS,
   MAX_VENDOR_ENTRIES,
   PROVENANCED_FIELDS,
+  familyAllowedFor,
   fieldPresent,
   hasVendorEntries,
   numberSupportedByQuote,
   profileFor,
   quoteNamesModel,
+  sharedFamilyTokens,
   sourceAuthorityForUrl,
+  squash,
+  stripVariantSuffix,
   valueSupportedByQuote
 } from './lib/catalogueResearch.mjs';
 import { normaliseKey } from './lib/catalogueIntake.mjs';
@@ -61,7 +65,7 @@ function isoDate(value) {
 }
 
 function shortModelName(name) {
-  return String(name ?? '').split(':').pop().trim();
+  return stripVariantSuffix(String(name ?? '').split(':').pop().trim());
 }
 
 function numeric(value) {
@@ -122,6 +126,19 @@ async function main() {
   const rowByModel = new Map(rows.map((row) => [row.model.id, row]));
   const problems = [];
   const note = (message) => problems.push(message);
+
+  // The same family rule the writer used: a family name only one catalogue model carries may
+  // stand in for the model's own name in a quote; a shared one may not.
+  const catalogueNames = rows.map((row) => row?.model?.shortName ?? row?.model?.name ?? '');
+  try {
+    const { MODELS_DATA } = await import(
+      pathToFileURL(join(ROOT, 'src', 'data', 'modelsData.ts')).href
+    );
+    for (const model of MODELS_DATA ?? []) catalogueNames.push(model?.shortName ?? model?.name ?? '');
+  } catch {
+    note('research: the curated catalogue could not be read — family names were checked against the intake rows alone');
+  }
+  const sharedFamilies = sharedFamilyTokens(catalogueNames);
 
   // ── the dossier's own shape ─────────────────────────────────────────────────────────────
   if (typeof research?.scope !== 'string' || research.scope.trim().length < 40) {
@@ -227,6 +244,11 @@ async function main() {
 
     const facts = Array.isArray(record.facts) ? record.facts : [];
     const factFields = new Set();
+    // A page that is not about this model cannot state this model's facts. The page title says
+    // whether it is; when it is not, the quote itself has to name the model.
+    const modelName = shortModelName(row.model?.shortName ?? record.name);
+    const allowFamily = familyAllowedFor(modelName, sharedFamilies);
+    const namesModel = (text) => quoteNamesModel(text ?? '', modelName, { allowFamily });
     for (const fact of facts) {
       const label = `${where} · fact ${fact?.field ?? 'unknown'}`;
       if (!INTRINSIC_FIELDS.includes(fact?.field)) {
@@ -252,6 +274,11 @@ async function main() {
       }
       if (!Number.isInteger(fact?.quote?.length) || fact.quote.length < 20 || fact.quote.length > 600) {
         note(`${label}: quote must be 20–600 characters, quoted exactly from the page`);
+      }
+      if (fact.field !== 'officialDocUrl'
+          && !namesModel(source.title)
+          && !namesModel(fact.quote)) {
+        note(`${label}: neither the page nor the quote names this model`);
       }
       if (fact.field !== 'officialDocUrl') {
         if (!valueSupportedByQuote(fact.field, fact.value, fact.quote ?? '')) {
@@ -307,8 +334,8 @@ async function main() {
       if (!Number.isInteger(limits.quote?.length) || limits.quote.length < 20 || limits.quote.length > 600) {
         note(`${label}: quote must be 20–600 characters`);
       }
-      if (!quoteNamesModel(limits.quote ?? '', shortModelName(record.name))
-          && !quoteNamesModel(source.title ?? '', shortModelName(record.name))) {
+      if (!quoteNamesModel(limits.quote ?? '', modelName, { allowFamily })
+          && !namesModel(source.title)) {
         note(`${label}: quote does not name this model, so the row could belong to a sibling`);
       }
       for (const field of ['rpm', 'rpd', 'tpm', 'inputTpm', 'outputTpm', 'concurrent']) {
@@ -357,11 +384,23 @@ async function main() {
       if (!Number.isInteger(pricing.quote?.length) || pricing.quote.length < 20 || pricing.quote.length > 600) {
         note(`${label}: quote must be 20–600 characters`);
       }
-      if (!quoteNamesModel(pricing.quote ?? '', shortModelName(record.name))
-          && !quoteNamesModel(source.title ?? '', shortModelName(record.name))) {
+      if (!quoteNamesModel(pricing.quote ?? '', modelName, { allowFamily })
+          && !namesModel(source.title)) {
         note(`${label}: quote does not name this model`);
       }
-      for (const field of ['inputPerMillion', 'outputPerMillion']) {
+      const condition = String(pricing.condition ?? '').toLowerCase();
+      const isCacheCondition = /cache|hit|write|read/.test(condition);
+      if (isCacheCondition && (pricing.inputPerMillion !== undefined || pricing.outputPerMillion !== undefined)) {
+        note(`${label}: cache condition stored as an input/output price`);
+      }
+      if (!isCacheCondition && (pricing.cacheReadPerMillion !== undefined || pricing.cacheWritePerMillion !== undefined)) {
+        note(`${label}: cache rate stored under a non-cache condition`);
+      }
+      if (pricing.condition
+          && !squash(pricing.quote ?? '').toLowerCase().includes(squash(pricing.condition).toLowerCase())) {
+        note(`${label}: condition label is not in the quote`);
+      }
+      for (const field of ['inputPerMillion', 'outputPerMillion', 'cacheReadPerMillion', 'cacheWritePerMillion']) {
         if (pricing[field] === undefined) continue;
         if (!positiveOrZero(pricing[field]) || !numberSupportedByQuote(pricing[field], pricing.quote ?? '')) {
           note(`${label}.${field}: number is not supported by the quote`);

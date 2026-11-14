@@ -309,10 +309,35 @@ function researchBlock(model) {
       ${link(limits.sourceUrl)}
       <blockquote>${esc(limits.quote)}</blockquote></li>`);
   }
+  /**
+   * A vendor's own price, in the currency the publisher printed.
+   *
+   * The catalogue's own prices are USD, so `formatMoney` may print a dollar sign. A publisher's
+   * direct price may not be in dollars — a Chinese publisher quotes yuan — and the currency is
+   * only stored when the page's own quote contains it, so it can be shown without guessing.
+   */
+  const vendorMoney = (amount, currency) => {
+    const code = String(currency ?? '').trim().toUpperCase();
+    const value = Number(amount);
+    if (!Number.isFinite(value)) return '—';
+    if (!code || code === 'USD') return formatMoney(value);
+    return `${Number(value.toFixed(4))} ${code}`;
+  };
+
   for (const pricing of record.vendorPricing ?? []) {
     const parts = [];
-    if (pricing.inputPerMillion !== undefined) parts.push(`${esc(formatMoney(pricing.inputPerMillion))} input`);
-    if (pricing.outputPerMillion !== undefined) parts.push(`${esc(formatMoney(pricing.outputPerMillion))} output`);
+    if (pricing.inputPerMillion !== undefined) {
+      parts.push(`${esc(vendorMoney(pricing.inputPerMillion, pricing.currency))} per 1M input tokens`);
+    }
+    if (pricing.outputPerMillion !== undefined) {
+      parts.push(`${esc(vendorMoney(pricing.outputPerMillion, pricing.currency))} per 1M output tokens`);
+    }
+    if (pricing.cacheReadPerMillion !== undefined) {
+      parts.push(`${esc(vendorMoney(pricing.cacheReadPerMillion, pricing.currency))} per 1M cache-read tokens`);
+    }
+    if (pricing.cacheWritePerMillion !== undefined) {
+      parts.push(`${esc(vendorMoney(pricing.cacheWritePerMillion, pricing.currency))} per 1M cache-write tokens`);
+    }
     vendor.push(`<li><strong>${esc(FIELD_LABELS.vendorPricing)}</strong> ${parts.join(' · ') || 'as published'}
       ${pricing.condition ? `<span class="pr-muted">— ${esc(pricing.condition)}</span>` : ''}
       ${link(pricing.sourceUrl)}

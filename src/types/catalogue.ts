@@ -295,6 +295,13 @@ export interface IntakeVendorRateLimit {
 export interface IntakeVendorPrice {
   inputPerMillion?: number;
   outputPerMillion?: number;
+  /**
+   * Cache-specific rates are not input/output prices. A page that charges $10/MTok for a 5-minute
+   * cache write and $0.20/MTok for a cache hit is publishing two separate rates; storing either
+   * as `inputPerMillion` would tell a reader the model costs that per input token, which is false.
+   */
+  cacheReadPerMillion?: number;
+  cacheWritePerMillion?: number;
   currency?: string;
   condition?: string;
   quote: string;
@@ -344,6 +351,8 @@ export interface CatalogueIntakeResearch {
   modelBudget: number;
   /** How long a record is trusted before it is read again. */
   refreshDays: number;
+  /** How soon a record that is still missing something is offered another reading. */
+  gapRetryDays?: number;
   /** How many intake rows existed when the dossier was last written. */
   considered: number;
   /** Research is kept only for rows still in the intake. Newest first, like the rows. */

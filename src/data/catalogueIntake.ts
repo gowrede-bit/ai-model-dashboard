@@ -13,7 +13,7 @@ import type { CatalogueIntake } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE: CatalogueIntake = {
   "scope": "Registry listings (OpenRouter, keyless) the curated catalogue does not already cover, drafted into catalogue rows from the fields the registry published. Every value cites the registry; fields it published nothing for are named in `missing` and omitted. Vendor research in `catalogueIntakeResearch.ts` fills only fields the registry left empty, and only when its exact quote was verified against a fetched vendor page. Rate limits and prices are never copied from the vendor’s direct API onto a gateway row. Rows enter only while within 45 days of release, at most 25 per run, and are kept until the curated catalogue covers the model or the registry withdraws it.",
-  "generatedAt": "2026-11-14T11:39:09.926Z",
+  "generatedAt": "2026-11-14T15:08:17.947Z",
   "windowDays": 45,
   "maxPerRun": 25,
   "considered": 471,
@@ -122,8 +122,15 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "parameterSize": {
+            "url": "https://developer.ant-ling.com/en/docs/models/ling",
+            "authority": "vendor",
+            "title": "Ling",
+            "readAt": "2026-11-14"
           }
-        }
+        },
+        "parameterSize": "560B total (25B activated)"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -132,7 +139,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ],
       "missing": [
         "knowledgeCutoff",
-        "parameterSize",
         "rateLimits"
       ]
     },
@@ -995,8 +1001,16 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "parameterSize": {
+            "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+            "authority": "vendor",
+            "title": "Introducing Inkling 2 Small - Thinking Machines Lab",
+            "readAt": "2026-11-14"
           }
-        }
+        },
+        "parameterSize": "594B total (17B active)",
+        "officialDocUrl": "https://thinkingmachines.ai/news/inkling-2-small/"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -1005,7 +1019,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ],
       "missing": [
         "knowledgeCutoff",
-        "parameterSize",
         "rateLimits"
       ]
     },
@@ -1535,8 +1548,15 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "parameterSize": {
+            "url": "https://huggingface.co/ricursiveAI/Ripple-65B-Preview",
+            "authority": "vendor",
+            "title": "ricursiveAI/Ripple-65B-Preview · Hugging Face",
+            "readAt": "2026-11-14"
           }
-        }
+        },
+        "parameterSize": "65B"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -1545,7 +1565,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ],
       "missing": [
         "knowledgeCutoff",
-        "parameterSize",
         "rateLimits"
       ]
     },
@@ -2073,8 +2092,16 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "knowledgeCutoff": {
+            "url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+            "authority": "vendor",
+            "title": "GPT-6.1 Terra Model | OpenAI API",
+            "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+        "knowledgeCutoff": "2026-06-01"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -2083,7 +2110,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "rateLimits"
       ],
       "missing": [
-        "knowledgeCutoff",
         "huggingFaceId",
         "parameterSize",
         "rateLimits"
@@ -2403,8 +2429,16 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "parameterSize": {
+            "url": "https://recursive.com/updates/introducing-recursive-flint",
+            "authority": "vendor",
+            "title": "Introducing Flint - Recursive",
+            "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://recursive.com/updates/introducing-recursive-flint",
+        "parameterSize": "40 billion total parameters"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -2413,7 +2447,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ],
       "missing": [
         "knowledgeCutoff",
-        "parameterSize",
         "rateLimits"
       ]
     },
@@ -2730,7 +2763,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://elorian.ai/blog/introducing-glimpse"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -2843,7 +2877,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://docs.prismml.com/models/bonsai-2-9b"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -2960,15 +2995,21 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "parameterSize": {
+            "url": "https://reflection.ai/beam-model-card",
+            "authority": "vendor",
+            "title": "Beam Model Card — Reflection",
+            "readAt": "2026-11-14"
           }
-        }
+        },
+        "parameterSize": "501B total (23B active)"
       },
       "registryMissing": [
         "parameterSize",
         "rateLimits"
       ],
       "missing": [
-        "parameterSize",
         "rateLimits"
       ]
     },
@@ -3070,7 +3111,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://dev.meta.ai/models/muse-spark-open"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -3180,8 +3222,16 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "parameterSize": {
+            "url": "https://moondream.ai/blog/moondream-3-preview",
+            "authority": "vendor",
+            "title": "Moondream 3 Preview: Frontier-level reasoning at a blazing speed | Moondream",
+            "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://moondream.ai/blog/moondream-3-preview",
+        "parameterSize": "9B MoE, 2B active"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -3190,7 +3240,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ],
       "missing": [
         "knowledgeCutoff",
-        "parameterSize",
         "rateLimits"
       ]
     },
@@ -3291,8 +3340,16 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "parameterSize": {
+            "url": "https://huggingface.co/moondream/moondream3.1-9B-A2B",
+            "authority": "vendor",
+            "title": "moondream/moondream3.1-9B-A2B · Hugging Face",
+            "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://moondream.ai/blog/moondream-3-1-beyond-benchmarks",
+        "parameterSize": "9B total (2B active)"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -3301,7 +3358,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ],
       "missing": [
         "knowledgeCutoff",
-        "parameterSize",
         "rateLimits"
       ]
     },
@@ -3402,8 +3458,16 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "parameterSize": {
+            "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-super-vl-powers-specialized-agents-with-multimodal-reasoning/",
+            "authority": "vendor",
+            "title": "NVIDIA Nemotron 3.5 Super VL Powers Specialized Agents with Multimodal Reasoning | NVIDIA Technical Blog",
+            "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://docs.nvidia.com/dynamo/dev/recipes/nemotron-3-5-super-vl",
+        "parameterSize": "120B total (12B active)"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -3412,7 +3476,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ],
       "missing": [
         "knowledgeCutoff",
-        "parameterSize",
         "rateLimits"
       ]
     },
@@ -3507,7 +3570,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://unbiased.ai/model-card/"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -3719,7 +3783,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://aistudio.google.com/docs/models/gemini-4-argon"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -4254,7 +4319,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://dev.meta.ai/docs/muse-wonder"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -4366,8 +4432,16 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "parameterSize": {
+            "url": "https://huggingface.co/stepfun-ai/Step-5-Preview",
+            "authority": "vendor",
+            "title": "stepfun-ai/Step-5-Preview · Hugging Face",
+            "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://platform.stepfun.com/docs/zh/guides/models/step-5-preview",
+        "parameterSize": "600B total parameters · 27B active parameters"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -4376,7 +4450,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ],
       "missing": [
         "knowledgeCutoff",
-        "parameterSize",
         "rateLimits"
       ]
     },
@@ -4471,7 +4544,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://aistudio.google.com/docs/models/gemini-nano-banana-2.1"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -4798,8 +4872,16 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "knowledgeCutoff": {
+            "url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+            "authority": "vendor",
+            "title": "GPT-6.1 Sol Model | OpenAI API",
+            "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+        "knowledgeCutoff": "2026-04-30"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -4808,7 +4890,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "rateLimits"
       ],
       "missing": [
-        "knowledgeCutoff",
         "huggingFaceId",
         "parameterSize",
         "rateLimits"

@@ -4,6 +4,7 @@ import {
   INTRINSIC_FIELDS,
   applyResearchToRows,
   dateSupportedByQuote,
+  familyAllowedFor,
   fieldPresent,
   filterSearchResults,
   findQuote,
@@ -12,6 +13,7 @@ import {
   huggingFaceFact,
   mergeResearchRecords,
   modalitySupportedByQuote,
+  normaliseModelName,
   normalisePageText,
   numberSupportedByQuote,
   officialDocFact,
@@ -19,9 +21,12 @@ import {
   parameterSupportedByQuote,
   planSourceRequests,
   profileFor,
+  quoteNamesModel,
   researchCandidates,
   researchGaps,
+  sharedFamilyTokens,
   sourceAuthorityForUrl,
+  stripVariantSuffix,
   tokenCountSupportedByQuote,
   verifyCandidates
 } from './catalogueResearch.mjs';
@@ -130,6 +135,20 @@ describe('page text and quote matching', () => {
   it('returns the page casing, not the extractor casing', () => {
     const found = findQuote('inputs text, image, video, audio and pdf files', PAGE_TEXT);
     expect(found?.quote.startsWith('Inputs')).toBe(true);
+  });
+
+  it('rebuilds an abbreviated table quote from its real opening and closing words', () => {
+    const table = normalisePageText(`
+      | Model | Base tokens | Prompt caching | Name | Input | Output | 5m writes | 1h writes |
+      | Claude Example 5.2 | $8 / MTok | $40 / MTok | $10 / MTok | $16 / MTok |
+    `);
+    const abbreviated = 'Model | Base tokens | Claude Example 5.2 | $8 / MTok | $40 / MTok | $10 / MTok | $16 / MTok';
+    expect(findQuote(abbreviated, table)).toBeNull();
+    const expanded = findQuote(abbreviated, table, { expand: true, modelName: 'Claude Example 5.2' });
+    expect(expanded.quote).toContain('Prompt caching');
+    expect(expanded.quote).toContain('$10 / MTok');
+    expect(expanded.quote).toContain('$16 / MTok');
+    expect(expanded.quote.length).toBeLessThanOrEqual(600);
   });
 
   it('refuses a paraphrase and a quote that is too short', () => {
@@ -546,6 +565,101 @@ describe('record lifetime and candidate selection', () => {
     expect(updated.familyKey).toBe('gemini4carbon');
   });
 
+  it('keeps an earlier verified fact that a later reading did not reproduce', () => {
+    const old = record({
+      facts: [
+        fact(),
+        fact({
+          field: 'knowledgeCutoff',
+          value: '2026-06',
+          quote: 'Knowledge cutoff June 2026'
+        })
+      ]
+    });
+    const fresh = record({
+      researchedAt: '2026-11-13',
+      facts: [fact()],
+      sources: old.sources
+    });
+    const [merged] = mergeResearchRecords({
+      existingRecords: [old],
+      rows: [row()],
+      refreshedRecords: [fresh]
+    });
+    expect(merged.facts.map((entry) => entry.field)).toEqual(['parameterSize', 'knowledgeCutoff']);
+    expect(merged.facts.find((entry) => entry.field === 'knowledgeCutoff')?.value).toBe('2026-06');
+    expect(merged.gaps).not.toContain('knowledgeCutoff');
+    expect(merged.researchedAt).toBe('2026-11-13');
+    expect(merged.status).toBe('researched');
+  });
+
+  it('does not let a failed refresh erase a researched record or move its clock', () => {
+    const old = record();
+    const failed = record({
+      researchedAt: '2026-11-13',
+      status: 'not-found',
+      sources: [],
+      facts: [],
+      rejected: []
+    });
+    const [merged] = mergeResearchRecords({
+      existingRecords: [old],
+      rows: [row()],
+      refreshedRecords: [failed]
+    });
+    expect(merged.status).toBe('researched');
+    expect(merged.facts).toHaveLength(1);
+    expect(merged.sources).toHaveLength(1);
+    expect(merged.researchedAt).toBe(TODAY);
+    expect(merged.note).toContain('Earlier verified evidence');
+  });
+
+  it('lets a re-verified fact replace the earlier value', () => {
+    const old = record();
+    const fresh = record({
+      researchedAt: '2026-11-13',
+      facts: [fact({ value: '130B total (13B active)', quote: 'Parameters 130B total (13B active)' })]
+    });
+    const [merged] = mergeResearchRecords({
+      existingRecords: [old],
+      rows: [row()],
+      refreshedRecords: [fresh]
+    });
+    expect(merged.facts.find((entry) => entry.field === 'parameterSize')?.value)
+      .toBe('130B total (13B active)');
+  });
+
+  it('merges vendor tiers and price conditions instead of dropping unseen ones', () => {
+    const source = page().url;
+    const old = record({
+      vendorRateLimits: [
+        { tier: 'Start', rpm: 4000, quote: 'Start tier Gemini 4 Carbon 4,000', sourceUrl: source },
+        { tier: 'Scale', rpm: 13000, quote: 'Scale tier Gemini 4 Carbon 13,000', sourceUrl: source }
+      ],
+      vendorPricing: [
+        { condition: 'Base tokens', inputPerMillion: 8, outputPerMillion: 40, quote: 'Base tokens Gemini 4 Carbon $8 $40', sourceUrl: source },
+        { condition: 'Cache read', cacheReadPerMillion: 0.2, quote: 'Cache read Gemini 4 Carbon $0.20', sourceUrl: source }
+      ]
+    });
+    const fresh = record({
+      vendorRateLimits: [
+        { tier: 'Start', rpm: 4500, quote: 'Start tier Gemini 4 Carbon 4,500', sourceUrl: source }
+      ],
+      vendorPricing: [
+        { condition: 'Base tokens', inputPerMillion: 9, outputPerMillion: 45, quote: 'Base tokens Gemini 4 Carbon $9 $45', sourceUrl: source }
+      ]
+    });
+    const [merged] = mergeResearchRecords({
+      existingRecords: [old],
+      rows: [row()],
+      refreshedRecords: [fresh]
+    });
+    expect(merged.vendorRateLimits.map((entry) => entry.tier)).toEqual(['Start', 'Scale']);
+    expect(merged.vendorRateLimits.find((entry) => entry.tier === 'Start')?.rpm).toBe(4500);
+    expect(merged.vendorPricing.map((entry) => entry.condition)).toEqual(['Base tokens', 'Cache read']);
+    expect(merged.vendorPricing.find((entry) => entry.condition === 'Base tokens')?.inputPerMillion).toBe(9);
+  });
+
   it('refreshes only missing or stale records, within the run budget', () => {
     const rows = [
       row(),
@@ -568,9 +682,50 @@ describe('record lifetime and candidate selection', () => {
       maxModels: 6
     });
     expect(candidates.map((candidate) => candidate.registryId)).toEqual([
-      'anthropic/claude-fable-5.2',
-      'openai/gpt-6.1-terra'
+      'openai/gpt-6.1-terra',
+      'anthropic/claude-fable-5.2'
     ]);
+  });
+
+  it('offers a record with a gap again sooner than the full refresh clock', () => {
+    const rows = [
+      row(),
+      buildRow('openai/gpt-6.1-terra', reading({ name: 'OpenAI: GPT-6.1 Terra' }), TODAY)
+    ];
+    const gapped = record({
+      researchedAt: '2026-11-05',
+      gaps: ['parameterSize', 'vendorPricing']
+    });
+    const candidates = researchCandidates({
+      rows,
+      records: [gapped],
+      today: TODAY,
+      refreshDays: 30,
+      gapRetryDays: 7,
+      maxModels: 6
+    });
+    // Nine days old, far inside the 30-day refresh clock, but still missing something.
+    expect(candidates.map((candidate) => candidate.registryId)).toContain('google/gemini-4-carbon');
+  });
+
+  it('researches rows with no record before rows that only need a gap filled', () => {
+    const rows = [
+      row(),
+      buildRow('openai/gpt-6.1-terra', reading({ name: 'OpenAI: GPT-6.1 Terra' }), TODAY)
+    ];
+    const gapped = record({
+      researchedAt: '2026-11-05',
+      gaps: ['vendorPricing']
+    });
+    const candidates = researchCandidates({
+      rows,
+      records: [gapped],
+      today: TODAY,
+      refreshDays: 30,
+      gapRetryDays: 7,
+      maxModels: 1
+    });
+    expect(candidates.map((candidate) => candidate.registryId)).toEqual(['openai/gpt-6.1-terra']);
   });
 
   it('lets a human force one model and ignores the refresh clock', () => {
@@ -614,8 +769,41 @@ describe('record lifetime and candidate selection', () => {
   });
 });
 
-describe('the field vocabulary is closed', () => {
-  it('is exactly the intrinsic fields the writer and checker share', () => {
+describe('naming the model in a quote', () => {
+  it('ignores the punctuation a publisher uses for its own model name', () => {
+    expect(quoteNamesModel('Ling-3.2-flash is the latest model', 'Ling 3.2 Flash')).toBe(true);
+    expect(quoteNamesModel('Claude-Fable-5-2 overview', 'Claude Fable 5.2')).toBe(true);
+  });
+
+  it('ignores the offer marker the registry adds', () => {
+    expect(stripVariantSuffix('Ling 3.2 Flash (free)')).toBe('Ling 3.2 Flash');
+    expect(quoteNamesModel('Ling 3.2 Flash has 560B parameters', 'Ling 3.2 Flash (free)')).toBe(true);
+  });
+
+  it('does not match a different model', () => {
+    expect(quoteNamesModel('Ling 3.1-flash has 560B parameters', 'Ling 3.2 Flash')).toBe(false);
+    expect(quoteNamesModel('Gemini 4 Carbon context window', 'Claude Fable 5.2')).toBe(false);
+  });
+
+  it('lets a family name stand in only when no other model carries it', () => {
+    const names = ['Beam 1.0 501B A23B', 'Muse Ember', 'Muse Spark Open'];
+    const shared = sharedFamilyTokens(names);
+    expect(shared.has('muse')).toBe(true);
+    expect(shared.has('beam')).toBe(false);
+    expect(familyAllowedFor('Beam 1.0 501B A23B', shared)).toBe(true);
+    expect(familyAllowedFor('Muse Ember', shared)).toBe(false);
+    expect(quoteNamesModel('Beam is a sparse Mixture-of-Experts model', 'Beam 1.0 501B A23B')).toBe(false);
+    expect(quoteNamesModel('Beam is a sparse Mixture-of-Experts model', 'Beam 1.0 501B A23B', { allowFamily: true }))
+      .toBe(true);
+  });
+
+  it('reduces a name to letters and digits when comparing it', () => {
+    expect(normaliseModelName('Ling 3.2 Flash (free)')).toBe('ling32flashfree');
+    expect(normaliseModelName('Mi:dm K 3.0 Pro')).toBe('midmk30pro');
+  });
+});
+
+describe('the field vocabulary is closed', () => {  it('is exactly the intrinsic fields the writer and checker share', () => {
     expect(INTRINSIC_FIELDS).toEqual([
       'contextWindow',
       'maxOutputTokens',

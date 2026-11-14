@@ -32,29 +32,35 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import {
+  DEFAULT_GAP_RETRY_DAYS,
   DEFAULT_MODEL_BUDGET,
   DEFAULT_PAGE_LIMIT,
   DEFAULT_REFRESH_DAYS,
   MAX_VENDOR_ENTRIES,
   applyResearchToRows,
+  familyAllowedFor,
   filterSearchResults,
   findQuote,
   huggingFaceFact,
   mergeResearchRecords,
+  modelFamilyToken,
   normalisePageText,
   numberSupportedByQuote,
   officialDocFact,
   pageHash,
   planSourceRequests,
   profileFor,
+  quoteNamesModel,
   registryPublished,
   researchCandidates,
   researchGaps,
   renderResearchModule,
+  sharedFamilyTokens,
   sourceAuthorityForUrl,
   sourceKindForUrl,
   squash,
   stableResearchPart,
+  stripVariantSuffix,
   verifyCandidates
 } from './lib/catalogueResearch.mjs';
 import { normaliseKey, stablePart } from './lib/catalogueIntake.mjs';
@@ -93,13 +99,7 @@ function flag(name, fallback) {
 
 /** The short model name used to check that a generic table row is about this model. */
 function modelNameOf(row) {
-  return squash(row?.model?.shortName ?? row?.model?.name ?? '');
-}
-
-function quoteNamesModel(quote, modelName) {
-  const name = squash(modelName).toLowerCase();
-  if (!name) return true;
-  return squash(quote).toLowerCase().includes(name);
+  return stripVariantSuffix(squash(row?.model?.shortName ?? row?.model?.name ?? ''));
 }
 
 function decodeEntities(value) {
@@ -208,16 +208,29 @@ async function fetchPage(url, timeoutMs) {
  * model's own section, so the extractor is shown the windows around this model's name rather than
  * the first few kilobytes of a table it may not appear in.
  */
-function focusText(text, modelName, limit = 18_000) {
-  const source = String(text ?? '');
-  const needle = String(modelName ?? '').toLowerCase();
-  if (!needle) return source.slice(0, limit);
+function focusWindows(source, needle) {
   const haystack = source.toLowerCase();
   const windows = [];
   let index = haystack.indexOf(needle);
   while (index !== -1 && windows.length < 4) {
     windows.push(source.slice(Math.max(0, index - 2_000), Math.min(source.length, index + 4_000)));
     index = haystack.indexOf(needle, index + needle.length);
+  }
+  return windows;
+}
+
+function focusText(text, modelName, limit = 18_000) {
+  const source = String(text ?? '');
+  const needle = String(modelName ?? '').toLowerCase();
+  if (!needle) return source.slice(0, limit);
+  let windows = focusWindows(source, needle);
+  if (windows.length === 0) {
+    // A publisher may write only the family's name ("Ling 2.0 is ..."). The window around the
+    // family mention is the closest a reader would get to the model's own section, so it is
+    // shown instead of the first kilobytes of a page the model never appears in. Whether the
+    // family name may stand in for the model is decided later, by the verifier.
+    const family = modelFamilyToken(modelName);
+    if (family.length >= 3) windows = focusWindows(source, family);
   }
   if (windows.length === 0) return source.slice(0, limit);
   return windows.join('\n\n[...]\n\n').slice(0, limit);
@@ -258,6 +271,8 @@ const EXTRACTION_SYSTEM = `You extract model facts from vendor web pages. Return
 Rules:
 - Use ONLY the page text supplied by the user. Never use outside knowledge.
 - Every fact MUST include a "quote" copied verbatim from the page: one contiguous passage, 20-500 characters, exactly as it appears (whitespace may be collapsed).
+- A quote must be one uninterrupted run of the supplied text. Do not add "|", newlines, ellipses or words the page does not print, and do not join a table heading to a cell from a later row when other rows come between them.
+- When the same fact appears in both a prose sentence and a summary table, prefer the prose sentence: it is the easier passage to quote exactly.
 - The quote MUST contain the stated value AND the page's own label for it (for example "Context window", "Maximum output tokens", "Knowledge cutoff", "Released"). A number without its heading is not a fact.
 - The quote MUST contain the stated value. Do not put the value in the quote if the page does not say it there.
 - If the page does not state a field, omit it. Do not infer, round, or fill from another model.
@@ -278,12 +293,27 @@ Rules:
   among several tiers is omitted. Quote from the row for THIS model, and include the model name in
   the quote when the page is a multi-model table.
 - vendorPricing: ONLY when the page is a pricing page. Return an ARRAY with one entry per
-  published condition (for example Standard, Batch processing, Long context, Cached input). Each
-  entry may include inputPerMillion, outputPerMillion, currency, condition, quote, source. When
-  the page publishes more than one condition, every entry MUST set "condition" to the page's own
-  label and the quote MUST include that label alongside the row. A price whose condition you
-  cannot quote is omitted. Quote from the row for THIS model. Never merge conditions into a single
-  price.
+  published price group. The "condition" MUST be the page's own heading for that group — for
+  example "Base tokens", "Batch processing", "Prompt caching", "Long context", or the column
+  label under a group (for example "5m writes", "1h writes", "Hits and refreshes"). Do not use a
+  generic word like "Standard" unless the page itself prints it beside this model. The condition
+  label MUST appear in the quote.
+  Quote one contiguous passage from the page: the table's header row(s) through this model's
+  row, copied without adding or dropping cells. Do not join a header to a cell from a later row
+  when other rows come between them, and do not insert separators the page does not print. If
+  the heading is too far from the row to fit in one 500-character passage, omit the entry rather
+  than guess. A page that prints exactly one price for the model and no heading may omit
+  "condition".
+  If one row holds several price groups, return one entry per group, each reusing the same
+  contiguous quote and carrying only that group's rates:
+    header:  | Model | Base tokens | Prompt caching | Name | Input | Output | 5m writes | 1h writes | Hits and refreshes
+    row:     | Claude Example 5.2 | $8 / MTok | $40 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok
+  entries: "Base tokens" input 8 output 40; "5m writes" cacheWrite 10; "1h writes" cacheWrite 16;
+           "Hits and refreshes" cacheRead 0.20. Every quote includes the header and the row.
+  Fields are inputPerMillion, outputPerMillion, cacheReadPerMillion, cacheWritePerMillion,
+  currency, condition, quote, source. A cache hit or cache write is NOT an input or output
+  price: put it in cacheReadPerMillion / cacheWritePerMillion and leave input/output absent.
+  Never merge groups into a single price.
 - "source" is the supplied label, e.g. "S1".
 - Every numeric value MUST appear in its quote, exactly or as a K/M/B conversion.
 - A tier or condition label is a claim too: it must appear in the same quote as the row it labels.
@@ -428,7 +458,7 @@ function vendorEntries(candidate) {
  * substring of that page, and it must name this model unless the page is the model's own page.
  * Failing any check returns null and records why — nothing is guessed.
  */
-function vendorQuoteFor({ entry, pages, kind, field, modelName, rejected }) {
+function vendorQuoteFor({ entry, pages, kind, field, modelName, allowFamily = false, rejected }) {
   const sourceUrl = resolveSource(entry, pages).replace(/\/+$/, '');
   const page = (pages ?? []).find((candidate) => candidate.url.replace(/\/+$/, '') === sourceUrl);
   if (!page) {
@@ -443,7 +473,7 @@ function vendorQuoteFor({ entry, pages, kind, field, modelName, rejected }) {
     });
     return null;
   }
-  const found = findQuote(entry?.quote, page.text);
+  const found = findQuote(entry?.quote, page.text, { expand: true, modelName });
   if (!found) {
     rejected.push({
       field,
@@ -453,7 +483,7 @@ function vendorQuoteFor({ entry, pages, kind, field, modelName, rejected }) {
     });
     return null;
   }
-  if (!page.modelSpecific && !quoteNamesModel(found.quote, modelName)) {
+  if (!page.modelSpecific && !quoteNamesModel(found.quote, modelName, { allowFamily })) {
     rejected.push({
       field,
       quote: found.quote,
@@ -466,9 +496,9 @@ function vendorQuoteFor({ entry, pages, kind, field, modelName, rejected }) {
 }
 
 /** Verify one vendor-direct rate-limit tier. */
-function verifyVendorRateLimitEntry({ entry, pages, modelName }) {
+function verifyVendorRateLimitEntry({ entry, pages, modelName, allowFamily = false }) {
   const rejected = [];
-  const found = vendorQuoteFor({ entry, pages, kind: 'rate-limits', field: 'rateLimits', modelName, rejected });
+  const found = vendorQuoteFor({ entry, pages, kind: 'rate-limits', field: 'rateLimits', modelName, allowFamily, rejected });
   if (!found) return { value: null, rejected };
 
   const value = { sourceUrl: found.sourceUrl, quote: found.quote };
@@ -548,7 +578,7 @@ function dropAmbiguousVendorEntries({ values, label, field, rejected }) {
  *
  * The entries are stored on the record for display and are never applied to the row.
  */
-function verifyVendorRateLimits({ candidate, pages, modelName }) {
+function verifyVendorRateLimits({ candidate, pages, modelName, allowFamily = false }) {
   const rejected = [];
   const values = [];
   const entries = Array.isArray(candidate) ? candidate : [candidate];
@@ -559,7 +589,7 @@ function verifyVendorRateLimits({ candidate, pages, modelName }) {
     });
   }
   for (const entry of vendorEntries(candidate)) {
-    const verified = verifyVendorRateLimitEntry({ entry, pages, modelName });
+    const verified = verifyVendorRateLimitEntry({ entry, pages, modelName, allowFamily });
     rejected.push(...verified.rejected);
     if (verified.value) values.push(verified.value);
   }
@@ -568,14 +598,50 @@ function verifyVendorRateLimits({ candidate, pages, modelName }) {
 }
 
 /** Verify one vendor-direct price condition. */
-function verifyVendorPriceEntry({ entry, pages, modelName }) {
+function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }) {
   const rejected = [];
-  const found = vendorQuoteFor({ entry, pages, kind: 'pricing', field: 'pricing', modelName, rejected });
+  const found = vendorQuoteFor({ entry, pages, kind: 'pricing', field: 'pricing', modelName, allowFamily, rejected });
   if (!found) return { value: null, rejected };
 
   const value = { sourceUrl: found.sourceUrl, quote: found.quote };
+  const condition = squash(entry?.condition ?? '').toLowerCase();
+  const isCacheCondition = /cache|hit|write|read/.test(condition);
+  const hasInputOutput = entry?.inputPerMillion !== undefined || entry?.outputPerMillion !== undefined;
+  const hasCacheRate = entry?.cacheReadPerMillion !== undefined || entry?.cacheWritePerMillion !== undefined;
+  // A cache write or cache hit is a rate for a cache operation, not the model's input/output
+  // price. Cross-wiring the two would publish "$10 per input token" for a model whose input is
+  // $8 and whose 5-minute cache write is $10.
+  if (isCacheCondition && hasInputOutput) {
+    rejected.push({
+      field: 'pricing',
+      quote: found.quote,
+      sourceUrl: found.sourceUrl,
+      reason: 'cache condition must use cacheReadPerMillion or cacheWritePerMillion, not input/output'
+    });
+    return { value: null, rejected };
+  }
+  if (!isCacheCondition && hasCacheRate) {
+    rejected.push({
+      field: 'pricing',
+      quote: found.quote,
+      sourceUrl: found.sourceUrl,
+      reason: 'a cache rate needs a cache condition; input/output pricing cannot carry it'
+    });
+    return { value: null, rejected };
+  }
+  const quoted = squash(found.quote).toLowerCase();
+  if (entry?.condition && !quoted.includes(squash(entry.condition).toLowerCase())) {
+    rejected.push({
+      field: 'pricing',
+      quote: found.quote,
+      sourceUrl: found.sourceUrl,
+      reason: 'condition label is not in the quote'
+    });
+    return { value: null, rejected };
+  }
+
   let count = 0;
-  for (const field of ['inputPerMillion', 'outputPerMillion']) {
+  for (const field of ['inputPerMillion', 'outputPerMillion', 'cacheReadPerMillion', 'cacheWritePerMillion']) {
     if (entry?.[field] === undefined || entry?.[field] === null) continue;
     const number = Number(entry[field]);
     if (!Number.isFinite(number) || number < 0) continue;
@@ -601,18 +667,18 @@ function verifyVendorPriceEntry({ entry, pages, modelName }) {
     });
     return { value: null, rejected };
   }
-  const quoted = squash(found.quote).toLowerCase();
-  if (entry?.condition && quoted.includes(squash(entry.condition).toLowerCase())) {
+  const quotedForLabels = squash(found.quote).toLowerCase();
+  if (value.condition === undefined && entry?.condition && quotedForLabels.includes(squash(entry.condition).toLowerCase())) {
     value.condition = String(entry.condition);
   }
-  if (entry?.currency && quoted.includes(squash(entry.currency).toLowerCase())) {
+  if (entry?.currency && quotedForLabels.includes(squash(entry.currency).toLowerCase())) {
     value.currency = String(entry.currency);
   }
   return { value, rejected };
 }
 
 /** Verify a vendor-direct price answer, one entry per published condition. */
-function verifyVendorPricing({ candidate, pages, modelName }) {
+function verifyVendorPricing({ candidate, pages, modelName, allowFamily = false }) {
   const rejected = [];
   const values = [];
   const entries = Array.isArray(candidate) ? candidate : [candidate];
@@ -623,7 +689,7 @@ function verifyVendorPricing({ candidate, pages, modelName }) {
     });
   }
   for (const entry of vendorEntries(candidate)) {
-    const verified = verifyVendorPriceEntry({ entry, pages, modelName });
+    const verified = verifyVendorPriceEntry({ entry, pages, modelName, allowFamily });
     rejected.push(...verified.rejected);
     if (verified.value) values.push(verified.value);
   }
@@ -645,6 +711,28 @@ async function providerPagesFor(providerId) {
   };
 }
 
+/**
+ * The family names more than one catalogue model carries.
+ *
+ * Both the drafted intake rows and the hand-checked catalogue count: a quote that says only
+ * "Claude" is about one of many Claude models, and a quote that says only "Beam" is about the
+ * one Beam there is. The rule is computed from the whole catalogue, so both the writer and the
+ * offline validator reach the same answer.
+ */
+export async function sharedFamiliesFor(intakeRows = []) {
+  const names = intakeRows.map((row) => row?.model?.shortName ?? row?.model?.name ?? '');
+  try {
+    const { MODELS_DATA } = await import(
+      pathToFileURL(join(ROOT, 'src', 'data', 'modelsData.ts')).href
+    );
+    for (const model of MODELS_DATA ?? []) names.push(model?.shortName ?? model?.name ?? '');
+  } catch {
+    // Without the curated list the intake names alone are used, which can only make the rule
+    // more permissive — so a failure here is reported by the validator, not hidden.
+  }
+  return sharedFamilyTokens(names);
+}
+
 /** The public shape stored in the generated module. */
 function sourceRecord(page, readAt) {
   return {
@@ -658,9 +746,13 @@ function sourceRecord(page, readAt) {
   };
 }
 
-async function researchRow({ row, pageLimit, deadline, apiKey }) {
+async function researchRow({ row, pageLimit, deadline, apiKey, sharedFamilies = new Set() }) {
   const registryId = row.registryId;
   const modelName = modelNameOf(row);
+  // A publisher may write only the family's name ("Beam is a sparse MoE model") on a page that
+  // is about this exact model. That is only safe when no other catalogue model carries the same
+  // family name, so the shared families decide it.
+  const allowFamily = familyAllowedFor(modelName, sharedFamilies);
   const profile = profileFor(registryId);
   const providerId = profile
     ? profile.vendorProviderId !== undefined ? profile.vendorProviderId : profile.providerId
@@ -683,10 +775,14 @@ async function researchRow({ row, pageLimit, deadline, apiKey }) {
       // that host the vendor's authority. The checker recomputes this offline, so a writer
       // that trusted the request would disagree with its own validator.
       const finalAuthority = sourceAuthorityForUrl(page.url, profile);
+      // The page kind is recomputed for a redirect too — but when nothing redirected, the kind
+      // the planner stated is the more precise one: a pricing page whose URL happens not to say
+      // "pricing" is still the pricing page the vendor published.
+      const sameUrl = page.url.replace(/\/+$/, '') === url.replace(/\/+$/, '');
       pages.push({
         ...page,
         requestedUrl: url,
-        kind: sourceKindForUrl(page.url, profile),
+        kind: sameUrl ? request.kind : sourceKindForUrl(page.url, profile),
         authority: finalAuthority,
         modelSpecific: modelName
           ? page.title.toLowerCase().includes(modelName.toLowerCase())
@@ -743,7 +839,7 @@ async function researchRow({ row, pageLimit, deadline, apiKey }) {
     const candidates = (extracted.json.facts ?? [])
       .filter((candidate) => candidate && typeof candidate === 'object')
       .map((candidate) => ({ ...candidate, source: resolveSource(candidate, pages) }));
-    const verified = verifyCandidates({ candidates, pages, row, modelName });
+    const verified = verifyCandidates({ candidates, pages, row, modelName, allowFamily });
     facts = verified.facts;
     rejected.push(...verified.rejected);
   }
@@ -772,7 +868,8 @@ async function researchRow({ row, pageLimit, deadline, apiKey }) {
     const verified = verifyVendorRateLimits({
       candidate: extracted.json.vendorRateLimits,
       pages,
-      modelName
+      modelName,
+      allowFamily
     });
     vendorRateLimits = verified.value;
     rejected.push(...verified.rejected);
@@ -781,7 +878,8 @@ async function researchRow({ row, pageLimit, deadline, apiKey }) {
     const verified = verifyVendorPricing({
       candidate: extracted.json.vendorPricing,
       pages,
-      modelName
+      modelName,
+      allowFamily
     });
     vendorPricing = verified.value;
     rejected.push(...verified.rejected);
@@ -821,7 +919,7 @@ async function researchRow({ row, pageLimit, deadline, apiKey }) {
   return recordWithoutGaps;
 }
 
-function emptyResearch({ modelBudget, refreshDays, considered }) {
+function emptyResearch({ modelBudget, refreshDays, gapRetryDays, considered }) {
   return {
     scope:
       'Vendor pages read for the automatically drafted intake rows. A fact is kept only when its '
@@ -831,6 +929,7 @@ function emptyResearch({ modelBudget, refreshDays, considered }) {
     generatedAt: new Date().toISOString(),
     modelBudget,
     refreshDays,
+    gapRetryDays,
     considered,
     records: []
   };
@@ -845,6 +944,7 @@ async function main() {
   const pageLimit = flag('pages', DEFAULT_PAGE_LIMIT);
   const budgetMs = flag('budget-ms', 300_000);
   const refreshDays = flag('refresh-days', DEFAULT_REFRESH_DAYS);
+  const gapRetryDays = flag('gap-retry-days', DEFAULT_GAP_RETRY_DAYS);
   const today = new Date().toISOString().slice(0, 10);
   const explicitIds = (process.argv.find((arg) => arg.startsWith('--models=')) ?? '')
     .slice('--models='.length)
@@ -859,7 +959,7 @@ async function main() {
     return;
   }
   const existing = await readModule(RESEARCH, RESEARCH_MARKER)
-    ?? emptyResearch({ modelBudget, refreshDays, considered: intake.rows.length });
+    ?? emptyResearch({ modelBudget, refreshDays, gapRetryDays, considered: intake.rows.length });
 
   const apiKey = process.env.GEMINI_API_KEY ?? '';
   const canUseNetwork = !offline && Boolean(apiKey);
@@ -881,10 +981,13 @@ async function main() {
         records: existing.records ?? [],
         today,
         refreshDays,
+        gapRetryDays,
         maxModels: modelBudget,
         explicitIds
       })
     : [];
+
+  const sharedFamilies = await sharedFamiliesFor(intake.rows);
 
   const refreshed = [];
   for (const row of candidates) {
@@ -895,7 +998,7 @@ async function main() {
     if (!quiet) console.log(`research: ${row.registryId} (${modelNameOf(row)})`);
     let record;
     try {
-      record = await researchRow({ row, pageLimit, deadline, apiKey });
+      record = await researchRow({ row, pageLimit, deadline, apiKey, sharedFamilies });
     } catch (error) {
       record = {
         registryId: row.registryId,
@@ -930,6 +1033,7 @@ async function main() {
     generatedAt: existing.generatedAt ?? new Date().toISOString(),
     modelBudget,
     refreshDays,
+    gapRetryDays,
     considered: intake.rows.length,
     records
   };

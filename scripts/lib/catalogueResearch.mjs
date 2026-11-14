@@ -88,6 +88,9 @@ export const DEFAULT_MODEL_BUDGET = 6;
 /** How long a record is trusted before the pages are read again. */
 export const DEFAULT_REFRESH_DAYS = 30;
 
+/** How soon a record that is still missing something is offered another reading. */
+export const DEFAULT_GAP_RETRY_DAYS = 7;
+
 /**
  * Vendors whose own pages this module knows how to find.
  *
@@ -319,6 +322,148 @@ const VENDOR_PROFILES = [
       'https://platform.baichuan-ai.com/docs',
       'https://www.baichuan-ai.com/'
     ]
+  },
+  {
+    prefixes: ['inclusionai', 'inclusion'],
+    providerId: 'inclusionai',
+    vendorProviderId: '',
+    vendorName: 'inclusionAI (Ant Ling)',
+    domains: ['ant-ling.com', 'antgroup.com'],
+    hfOrgs: ['inclusionAI'],
+    docs: () => ['https://developer.ant-ling.com/en/docs/models/ling/'],
+    pricing: ['https://developer.ant-ling.com/en/docs/models/price/']
+  },
+  {
+    prefixes: ['moondream'],
+    providerId: 'moondream',
+    vendorProviderId: '',
+    vendorName: 'Moondream',
+    domains: ['moondream.ai', 'm87labs.com'],
+    hfOrgs: ['moondream'],
+    docs: (slug) => [
+      slug.startsWith('moondream3.1')
+        ? 'https://moondream.ai/blog/moondream-3-1-beyond-benchmarks'
+        : 'https://moondream.ai/blog/moondream-3-preview'
+    ],
+    pricing: ['https://moondream.ai/pricing']
+  },
+  {
+    prefixes: ['thinkingmachines'],
+    providerId: 'thinkingmachines',
+    vendorProviderId: '',
+    vendorName: 'Thinking Machines Lab',
+    domains: ['thinkingmachines.ai'],
+    hfOrgs: ['thinkingmachines'],
+    docs: (slug) => [
+      slug.startsWith('inkling-2')
+        ? 'https://thinkingmachines.ai/news/inkling-2-small/'
+        : 'https://thinkingmachines.ai/inkling/'
+    ]
+  },
+  {
+    prefixes: ['reflection'],
+    providerId: 'reflection',
+    vendorProviderId: '',
+    vendorName: 'Reflection AI',
+    domains: ['reflection.ai', 'developers.reflection.ai'],
+    hfOrgs: ['reflection'],
+    docs: (slug) => [
+      slug.startsWith('beam')
+        ? 'https://reflection.ai/beam-model-card'
+        : 'https://reflection.ai/'
+    ]
+  },
+  {
+    prefixes: ['nex-agi', 'nexagi'],
+    providerId: 'nex-agi',
+    vendorProviderId: '',
+    vendorName: 'Nex AGI',
+    domains: ['nex-agi.com'],
+    hfOrgs: ['nex-agi'],
+    docs: () => ['https://nex-agi.com/']
+  },
+  {
+    prefixes: ['prism-ml', 'prismml'],
+    providerId: 'prism-ml',
+    vendorProviderId: '',
+    vendorName: 'PrismML',
+    domains: ['prismml.com', 'docs.prismml.com'],
+    hfOrgs: ['prism-ml'],
+    docs: (slug) => [
+      slug.includes('9b')
+        ? 'https://docs.prismml.com/models/bonsai-2-9b'
+        : 'https://docs.prismml.com/get-started/introduction'
+    ]
+  },
+  {
+    prefixes: ['ricursiveai'],
+    providerId: 'ricursiveai',
+    vendorProviderId: '',
+    vendorName: 'Ricursive Intelligence',
+    domains: ['ricursive.com'],
+    hfOrgs: ['ricursiveAI'],
+    docs: () => ['https://www.ricursive.com/']
+  },
+  {
+    prefixes: ['recursive'],
+    providerId: 'recursive',
+    vendorProviderId: '',
+    vendorName: 'Recursive',
+    domains: ['recursive.com', 'docs.recursive.com'],
+    hfOrgs: ['RecursiveSI'],
+    docs: () => ['https://recursive.com/updates/introducing-recursive-flint']
+  },
+  {
+    prefixes: ['elorian'],
+    providerId: 'elorian',
+    vendorProviderId: '',
+    vendorName: 'Elorian',
+    domains: ['elorian.ai', 'platform.elorian.ai'],
+    hfOrgs: [],
+    docs: () => ['https://elorian.ai/blog/introducing-glimpse']
+  },
+  {
+    prefixes: ['particle-ai', 'particleai'],
+    providerId: 'particle',
+    vendorProviderId: '',
+    vendorName: 'Particle AI',
+    domains: ['particle.ai', 'docs.particle.ai', 'status.particle.ai'],
+    hfOrgs: [],
+    docs: () => ['https://docs.particle.ai/models'],
+    pricing: ['https://docs.particle.ai/usage-billing']
+  },
+  {
+    prefixes: ['scaledown'],
+    providerId: 'scaledown',
+    vendorProviderId: '',
+    vendorName: 'ScaleDown',
+    domains: ['scaledown.ai', 'docs.scaledown.ai'],
+    hfOrgs: [],
+    docs: (slug) => [
+      slug.startsWith('summarize')
+        ? 'https://docs.scaledown.ai/api-reference/summarize-overview'
+        : 'https://docs.scaledown.ai/api-reference/extract-overview'
+    ],
+    pricing: ['https://scaledown.ai/']
+  },
+  {
+    prefixes: ['unbiased', '~unbiased'],
+    providerId: 'unbiased',
+    vendorProviderId: '',
+    vendorName: 'Unbiased',
+    domains: ['unbiased.ai', 'api.unbiased.ai'],
+    hfOrgs: [],
+    docs: () => ['https://unbiased.ai/model-card/'],
+    pricing: ['https://unbiased.ai/pricing/']
+  },
+  {
+    prefixes: ['motif-technologies', 'motif'],
+    providerId: 'motif',
+    vendorProviderId: '',
+    vendorName: 'Motif Technologies',
+    domains: ['motiftechnologies.com'],
+    hfOrgs: ['Motif-Technologies'],
+    docs: () => ['https://motiftechnologies.com/']
   }
 ];
 
@@ -424,6 +569,11 @@ export function planSourceRequests({ registryId, profile, providerPages = {}, li
       : {};
     if (vendorPages.rateLimitsUrl) add(vendorPages.rateLimitsUrl, 'rate-limits');
     if (vendorPages.officialPricingUrl) add(vendorPages.officialPricingUrl, 'pricing');
+    // A vendor that is not in the provider catalogue can still publish its own rate limits and
+    // prices. The profile names those pages, and the kind is stated rather than guessed from
+    // the path, so a pricing page is never mistaken for a model page.
+    for (const url of profile.rateLimits ?? []) add(url, 'rate-limits');
+    for (const url of profile.pricing ?? []) add(url, 'pricing');
     for (const org of profile.hfOrgs) {
       add(`https://huggingface.co/${org}/${slug}`, 'hugging-face');
     }
@@ -494,7 +644,12 @@ function stripWrappingQuotes(text) {
  * what a reader will see. Case-insensitive matching still returns the page's casing. A quote that
  * only matches after paraphrasing, reordering or correcting a number returns null.
  */
-export function findQuote(candidate, pageText, { minChars = MIN_QUOTE_CHARS, maxChars = MAX_QUOTE_CHARS } = {}) {
+export function findQuote(candidate, pageText, {
+  minChars = MIN_QUOTE_CHARS,
+  maxChars = MAX_QUOTE_CHARS,
+  expand = false,
+  modelName = ''
+} = {}) {
   const needle = squash(stripWrappingQuotes(candidate));
   if (needle.length < minChars) return null;
   const haystack = squash(pageText);
@@ -502,11 +657,87 @@ export function findQuote(candidate, pageText, { minChars = MIN_QUOTE_CHARS, max
 
   let index = haystack.indexOf(needle);
   if (index === -1) index = haystack.toLowerCase().indexOf(needle.toLowerCase());
-  if (index === -1) return null;
+  if (index === -1) {
+    return expand ? expandQuoteSpan(needle, haystack, { minChars, maxChars, modelName }) : null;
+  }
 
   const quote = haystack.slice(index, index + needle.length);
   if (quote.length < minChars || quote.length > maxChars) return null;
   return { quote, index };
+}
+
+function allIndexes(haystack, needle, limit = 24) {
+  const found = [];
+  if (!needle) return found;
+  let index = haystack.indexOf(needle);
+  while (index !== -1 && found.length < limit) {
+    found.push(index);
+    index = haystack.indexOf(needle, index + 1);
+  }
+  return found;
+}
+
+/**
+ * Rebuild a quote the extractor abbreviated.
+ *
+ * An extractor often returns the first and last cells of a table passage and silently drops a
+ * column heading in between (for example "Base tokens" without "Prompt caching"). That quote is
+ * not a substring, but the passage the model meant is: anchor its opening and closing words in
+ * the page and return the real text between them. The result is still an exact page substring —
+ * nothing is synthesized — and it is capped at the same 600 characters the validator enforces.
+ * A span that never names the model is rejected by the caller on a multi-model page, so this
+ * cannot silently lend one model's row to another.
+ */
+export function expandQuoteSpan(candidate, pageText, {
+  minChars = MIN_QUOTE_CHARS,
+  maxChars = MAX_QUOTE_CHARS,
+  modelName = ''
+} = {}) {
+  const haystack = squash(pageText);
+  const needle = squash(stripWrappingQuotes(candidate));
+  if (needle.length < minChars || haystack.length === 0) return null;
+
+  const words = needle.split(' ');
+  const anchors = [];
+  for (const count of [8, 5, 3]) {
+    if (words.length < count * 2) continue;
+    anchors.push({
+      head: words.slice(0, count).join(' '),
+      tail: words.slice(-count).join(' ')
+    });
+  }
+  if (anchors.length === 0) {
+    const half = Math.max(1, Math.floor(words.length / 2));
+    anchors.push({
+      head: words.slice(0, half).join(' '),
+      tail: words.slice(-half).join(' ')
+    });
+  }
+
+  const lower = haystack.toLowerCase();
+  const name = squash(modelName).toLowerCase();
+  let best = null;
+  for (const { head, tail } of anchors) {
+    const headNeedle = head.toLowerCase();
+    const tailNeedle = tail.toLowerCase();
+    if (!headNeedle || !tailNeedle || headNeedle === tailNeedle) continue;
+    const starts = allIndexes(lower, headNeedle);
+    const ends = allIndexes(lower, tailNeedle);
+    for (const start of starts) {
+      for (const end of ends) {
+        if (end < start) continue;
+        const stop = end + tailNeedle.length;
+        const length = stop - start;
+        if (length < minChars || length > maxChars) continue;
+        const quote = haystack.slice(start, stop).trim();
+        if (quote.length < minChars || quote.length > maxChars) continue;
+        const unnamed = name && !quote.toLowerCase().includes(name) ? 1 : 0;
+        const score = unnamed * 1e9 + quote.length;
+        if (!best || score < best.score) best = { quote, index: start, score };
+      }
+    }
+  }
+  return best ? { quote: best.quote, index: best.index } : null;
 }
 
 /** Token counts a page text states, with K/M/B and their word forms. */
@@ -730,10 +961,74 @@ export function applicableFieldsFor(row) {
 }
 
 /** Does a quote name the model? Used to stop a generic multi-model table being mined blind. */
-export function quoteNamesModel(quote, modelName) {
-  const name = squash(modelName).toLowerCase();
-  if (!name) return true;
-  return squash(quote).toLowerCase().includes(name);
+export function quoteNamesModel(quote, modelName, { allowFamily = false } = {}) {
+  const wanted = normaliseModelName(stripVariantSuffix(modelName));
+  const page = normaliseModelName(quote);
+  if (!wanted) return true;
+  if (page.includes(wanted)) return true;
+  if (!allowFamily) return false;
+  const family = modelFamilyToken(stripVariantSuffix(modelName));
+  return family.length >= 3 && page.includes(family);
+}
+
+/**
+ * The model name as letters and digits only.
+ *
+ * Publishers punctuate their own models differently from the registry: "Ling 3.2 Flash" is
+ * "Ling-3.2-flash" on Ant Ling's page and "Claude Fable 5.2" is "Claude-Fable-5.2" on a
+ * changelog. Comparing the squashed names would reject a quote that is plainly about this model,
+ * so punctuation is ignored — but nothing else is: reordering, paraphrasing or dropping a
+ * version number still fails to match.
+ */
+export function normaliseModelName(value) {
+  return String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
+/** The family token: the leading word of a model name, lowercased. */
+export function modelFamilyToken(modelName) {
+  const match = squash(modelName ?? '').match(/^[A-Za-z]{3,}/);
+  return match ? match[0].toLowerCase() : '';
+}
+
+/**
+ * The model name without the offer variant the registry adds.
+ *
+ * "Ling 3.2 Flash (free)" is the same model as "Ling 3.2 Flash"; only the offer differs, and a
+ * vendor's page never prints the offer marker. Keeping it would make every quote look like it
+ * was about a different model.
+ */
+export function stripVariantSuffix(modelName) {
+  return String(modelName ?? '')
+    .replace(/\s*[([]\s*(free|paid)\s*[)\]]\s*$/i, '')
+    .trim();
+}
+
+/**
+ * Family tokens that more than one catalogue model carries.
+ *
+ * "muse", "claude", "pareto" and "ling" are shared: a quote naming only that word could be about
+ * any sibling, so those quotes have to name the whole model. A token one model carries — "beam",
+ * "glimpse", "flint", "motif" — is unambiguous, and a model card that just says "Beam is a sparse
+ * MoE model" is still plainly about that one model.
+ */
+export function sharedFamilyTokens(modelNames) {
+  const byToken = new Map();
+  for (const name of modelNames ?? []) {
+    const token = modelFamilyToken(stripVariantSuffix(name));
+    if (!token) continue;
+    const models = byToken.get(token) ?? new Set();
+    models.add(normaliseModelName(stripVariantSuffix(name)));
+    byToken.set(token, models);
+  }
+  return new Set(
+    [...byToken].filter(([, models]) => models.size > 1).map(([token]) => token)
+  );
+}
+
+/** Whether a quote naming this model's family is allowed to stand for the model's own name. */
+export function familyAllowedFor(modelName, sharedTokens) {
+  const token = modelFamilyToken(stripVariantSuffix(modelName));
+  return token.length >= 3 && !sharedTokens.has(token);
 }
 
 /**
@@ -746,7 +1041,7 @@ export function quoteNamesModel(quote, modelName) {
  * @param {string} [input.modelName] - the model's short name, for generic pages
  * @returns {{facts:any[], rejected:any[]}}
  */
-export function verifyCandidates({ candidates, pages, row, modelName = '' }) {
+export function verifyCandidates({ candidates, pages, row, modelName = '', allowFamily = false }) {
   const byUrl = new Map((pages ?? []).map((page) => [String(page.url).replace(/\/+$/, ''), page]));
   const facts = [];
   const rejected = [];
@@ -789,14 +1084,14 @@ export function verifyCandidates({ candidates, pages, row, modelName = '' }) {
       continue;
     }
 
-    const found = findQuote(candidate?.quote, page.text);
+    const found = findQuote(candidate?.quote, page.text, { expand: true, modelName });
     if (!found) {
       rejected.push({ field, value: String(value ?? ''), quote: candidate?.quote, sourceUrl, reason: `${where}: quote is not a contiguous substring of the fetched page` });
       continue;
     }
     // A vendor's rate table can list a dozen models. If the page itself is not about this model,
     // the quote has to name it, or a row from a sibling model becomes this model's fact.
-    if (page.modelSpecific === false && !quoteNamesModel(found.quote, modelName)) {
+    if (page.modelSpecific === false && !quoteNamesModel(found.quote, modelName, { allowFamily })) {
       rejected.push({ field, value: String(value ?? ''), quote: found.quote, sourceUrl, reason: `${where}: generic page quote does not name this model` });
       continue;
     }
@@ -947,26 +1242,179 @@ export function stillMissing(row, record) {
  *
  * Fresh records are left alone; stale ones are re-read. `explicitIds` lets a human force one
  * model without waiting for the refresh clock. Rows keep the intake's order (newest first).
+ *
+ * A record that is still missing something is offered again sooner than the full refresh
+ * clock: a vendor page that publishes a price or a limit rarely goes quiet, and a gap that is
+ * only revisited every 30 days stays a gap for a month. Rows with no record at all come first,
+ * then records with gaps, then stale records — the daily budget goes where it can still learn
+ * something.
  */
 export function researchCandidates({
   rows = [],
   records = [],
   today,
   refreshDays = DEFAULT_REFRESH_DAYS,
+  gapRetryDays = DEFAULT_GAP_RETRY_DAYS,
   maxModels = DEFAULT_MODEL_BUDGET,
   explicitIds = []
 }) {
   const byKey = new Map((records ?? []).map((record) => [record.familyKey, record]));
   const explicit = new Set((explicitIds ?? []).map((id) => normaliseKey(id)));
-  return (rows ?? [])
-    .filter((row) => {
+  const scored = (rows ?? [])
+    .map((row, index) => {
       const key = normaliseKey(row.registryId);
-      if (explicit.size > 0) return explicit.has(key);
       const record = byKey.get(key);
-      if (!record) return true;
-      return daysBetween(record.researchedAt, today) >= refreshDays;
+      if (explicit.size > 0) {
+        return explicit.has(key) ? { row, index, priority: 0, gap: false } : null;
+      }
+      if (!record) return { row, index, priority: 0, gap: false };
+      const age = daysBetween(record.researchedAt, today);
+      const gap = hasVendorEntries(record.vendorRateLimits) === false
+        || hasVendorEntries(record.vendorPricing) === false
+        || (record.gaps ?? []).length > 0;
+      if (gap && age >= gapRetryDays) return { row, index, priority: 1, gap: true };
+      if (age >= refreshDays) return { row, index, priority: 2, gap };
+      return null;
     })
-    .slice(0, maxModels);
+    .filter(Boolean)
+    .sort((a, b) => (a.priority - b.priority) || (a.index - b.index));
+  return scored.slice(0, maxModels).map((entry) => entry.row);
+}
+
+function urlKey(url) {
+  return String(url ?? '').replace(/\/+$/, '');
+}
+
+function entryKey(entry, labelField) {
+  const label = squash(entry?.[labelField] ?? '').toLowerCase();
+  return `${urlKey(entry?.sourceUrl)}::${label || squash(entry?.quote ?? '')}`;
+}
+
+/**
+ * Keep earlier verified vendor entries that a refresh did not reproduce.
+ *
+ * A refresh is a new reading, not a correction. If the extractor finds two of three published
+ * tiers, the third tier is still verified: its quote and source hash are on disk. Dropping it
+ * because a later model was less thorough would make the dossier flicker with extractor luck.
+ * Refreshed entries win when they describe the same tier/condition; untouched earlier entries
+ * survive beside them.
+ */
+function mergeVendorEntries(existing = [], refreshed = [], labelField) {
+  const current = Array.isArray(existing) ? existing : [];
+  const fresh = Array.isArray(refreshed) ? refreshed : [];
+  if (current.length === 0) return fresh;
+  if (fresh.length === 0) return current;
+
+  const byKey = new Map();
+  const order = [];
+  for (const entry of current) {
+    const key = entryKey(entry, labelField);
+    if (!byKey.has(key)) order.push(key);
+    byKey.set(key, entry);
+  }
+  for (const entry of fresh) {
+    const key = entryKey(entry, labelField);
+    if (!byKey.has(key)) order.push(key);
+    byKey.set(key, entry);
+  }
+  return order.map((key) => byKey.get(key));
+}
+
+/**
+ * Fold one fresh reading into the record already on disk.
+ *
+ * The fresh reading wins per fact field. A field it did not verify keeps the earlier fact, whose
+ * quote and page hash are still on disk and still checkable. Sources are merged by URL so a
+ * retained fact can still be traced, and gaps are recomputed from the combined evidence rather
+ * than copied from either reading.
+ */
+export function reconcileResearchRecord({ existing, refreshed, row }) {
+  if (!existing) return refreshed;
+  if (!refreshed) return existing;
+
+  const existingSources = Array.isArray(existing.sources) ? existing.sources : [];
+  const refreshedSources = Array.isArray(refreshed.sources) ? refreshed.sources : [];
+  const sourceByUrl = new Map();
+  for (const source of existingSources) {
+    if (source?.url) sourceByUrl.set(urlKey(source.url), source);
+  }
+  for (const source of refreshedSources) {
+    if (source?.url) sourceByUrl.set(urlKey(source.url), source);
+  }
+  const hasSource = (url) => sourceByUrl.has(urlKey(url));
+
+  const refreshedFacts = (refreshed.facts ?? []).filter((fact) => hasSource(fact?.sourceUrl));
+  const byField = new Map(refreshedFacts.map((fact) => [fact.field, fact]));
+  let retainedFacts = 0;
+  for (const fact of existing.facts ?? []) {
+    if (!fact?.field || byField.has(fact.field) || !hasSource(fact.sourceUrl)) continue;
+    byField.set(fact.field, fact);
+    retainedFacts += 1;
+  }
+  const facts = INTRINSIC_FIELDS
+    .map((field) => byField.get(field))
+    .filter(Boolean);
+
+  const vendorRateLimits = mergeVendorEntries(
+    existing.vendorRateLimits,
+    refreshed.vendorRateLimits,
+    'tier'
+  );
+  const vendorPricing = mergeVendorEntries(
+    existing.vendorPricing,
+    refreshed.vendorPricing,
+    'condition'
+  );
+
+  const existingEvidence = (existing.facts?.length ?? 0)
+    + (hasVendorEntries(existing.vendorRateLimits) ? 1 : 0)
+    + (hasVendorEntries(existing.vendorPricing) ? 1 : 0);
+  const refreshedEvidence = (refreshed.facts?.length ?? 0)
+    + (hasVendorEntries(refreshed.vendorRateLimits) ? 1 : 0)
+    + (hasVendorEntries(refreshed.vendorPricing) ? 1 : 0);
+  const keptEarlier = retainedFacts > 0
+    || (!hasVendorEntries(refreshed.vendorRateLimits) && hasVendorEntries(vendorRateLimits))
+    || (!hasVendorEntries(refreshed.vendorPricing) && hasVendorEntries(vendorPricing));
+
+  const merged = {
+    ...refreshed,
+    // A reading that found nothing new must not move the clock: leaving the old date makes the
+    // record stale again, so the next daily pass retries instead of waiting a month.
+    researchedAt: refreshedEvidence > 0 || existingEvidence === 0
+      ? refreshed.researchedAt
+      : existing.researchedAt,
+    facts,
+    ...(hasVendorEntries(vendorRateLimits) ? { vendorRateLimits } : {}),
+    ...(hasVendorEntries(vendorPricing) ? { vendorPricing } : {}),
+    note: [
+      refreshed.note,
+      keptEarlier ? 'Earlier verified evidence this refresh did not reproduce is retained.' : ''
+    ].filter(Boolean).join(' ')
+  };
+  merged.status = facts.length > 0
+    || hasVendorEntries(vendorRateLimits)
+    || hasVendorEntries(vendorPricing)
+    ? 'researched'
+    : refreshed.status;
+
+  const referenced = new Set([
+    ...facts.map((fact) => urlKey(fact.sourceUrl)),
+    ...(vendorRateLimits ?? []).map((entry) => urlKey(entry.sourceUrl)),
+    ...(vendorPricing ?? []).map((entry) => urlKey(entry.sourceUrl))
+  ]);
+  const sources = new Map();
+  for (const source of refreshedSources) {
+    if (source?.url) sources.set(urlKey(source.url), source);
+  }
+  for (const source of existingSources) {
+    const key = urlKey(source?.url);
+    if (key && referenced.has(key) && !sources.has(key)) sources.set(key, source);
+  }
+  merged.sources = [...sources.values()];
+
+  if (!merged.gaps) merged.gaps = [];
+  merged.gaps = row ? researchGaps(row, merged) : merged.gaps;
+  return merged;
 }
 
 /**
@@ -983,19 +1431,27 @@ export function mergeResearchRecords({ existingRecords = [], rows = [], refreshe
     if (rowByKey.has(record.familyKey)) byKey.set(record.familyKey, record);
   }
   for (const record of refreshedRecords ?? []) {
-    if (rowByKey.has(record.familyKey)) byKey.set(record.familyKey, record);
+    if (!rowByKey.has(record.familyKey)) continue;
+    const row = rowByKey.get(record.familyKey);
+    byKey.set(record.familyKey, reconcileResearchRecord({
+      existing: byKey.get(record.familyKey),
+      refreshed: record,
+      row
+    }));
   }
 
   const order = new Map((rows ?? []).map((row, index) => [normaliseKey(row.registryId), index]));
   return [...byKey.values()]
     .map((record) => {
       const row = rowByKey.get(record.familyKey);
-      return {
+      const updated = {
         ...record,
         registryId: row.registryId,
         modelId: row.model.id,
         name: row.model.name
       };
+      updated.gaps = researchGaps(row, updated);
+      return updated;
     })
     .sort((a, b) => (order.get(a.familyKey) ?? 0) - (order.get(b.familyKey) ?? 0));
 }

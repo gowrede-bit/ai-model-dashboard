@@ -1088,6 +1088,23 @@ output cap or a context window — is rejected. So is a quote that only names a 
 Rejections stay in the dossier with their reason, because a clean-looking dossier is not the
 same thing as an honest one.
 
+Three rules keep the dossier honest when the extractor is inconsistent:
+
+- **A refresh cannot erase what an earlier reading verified.** The extractor is not
+  deterministic: the same page can yield fewer facts on a second pass. The fresh reading wins
+  per field, and a field it did not reproduce keeps the earlier fact, whose quote and page hash
+  are still on disk. The same holds for vendor tiers and price conditions. A reading that
+  verified nothing new leaves the record's date alone, so the next daily pass retries it.
+- **A quote may be rebuilt from the page, never invented.** When an extractor returns the first
+  and last cells of a table passage and drops a heading in between, the script anchors the
+  opening and closing words in the fetched text and stores the real passage between them. The
+  stored quote is still an exact substring of the page; nothing is synthesised.
+- **A family name may stand in for the model name only when it is unambiguous.** "Ling-3.2-flash"
+  is the same model as the registry's "Ling 3.2 Flash (free)", so punctuation and the offer
+  marker are ignored when comparing names. A page that says only "Beam is a sparse
+  mixture-of-experts model" is accepted for the Beam model card only because no other catalogue
+  model carries the family name "beam"; a quote that says only "Claude" is not, because many do.
+
 ```bash
 GEMINI_API_KEY=… node scripts/research-catalogue-intake.mjs --max=6 --pages=3
 node scripts/check-intake-research.mjs
@@ -1097,6 +1114,11 @@ Research writes `src/data/catalogueIntakeResearch.ts`: the pages read, their SHA
 the exact quote for each fact, the day it was read, the fields still unknown, and every rejected
 candidate. The static model page renders that block with the quote and a link to the source, so
 a reader can click through and find the sentence for themselves.
+
+The daily pass picks its work by what is still missing: rows with no record first, then records
+that are still missing something (offered again after seven days rather than the full
+30-day refresh clock), then stale records. Vendor pages publish prices and limits often enough
+that a gap left behind on Monday should not wait until the next month to be tried again.
 
 What it will not do:
 
@@ -1108,7 +1130,9 @@ What it will not do:
   OpenRouter's price and OpenRouter's limits. Vendor figures live in the dossier under a heading
   that says they are the publisher's direct API. Where a page publishes several tiers or price
   conditions, each is stored separately with the heading it was quoted from; an unlabelled
-  figure among several is dropped rather than assigned to a guessed tier.
+  figure among several is dropped rather than assigned to a guessed tier. A cache write or a
+  cache hit is stored as a cache rate, never as the model's input or output price, and a price
+  condition is kept only when its heading appears in the quote that carries the numbers.
 - **It never invents an answer for an unreachable page.** A vendor whose pages time out or cannot
   be found is recorded as `not-found` with the gap named. Without `GEMINI_API_KEY` the script
   reads nothing and re-applies the research already on disk, so rebuilding the intake does not
@@ -1116,10 +1140,19 @@ What it will not do:
 - **It judges a page by the URL it finally came from.** A vendor domain that redirects elsewhere
   does not lend the destination its authority: source authority and kind are recomputed from the
   final response URL, so a page that leaves the publisher's domain is secondary and can never
-  produce an applied fact.
+  produce an applied fact. When nothing redirected, the kind the planner stated is kept — a
+  pricing page is still the pricing page the publisher put there.
+- **It only trusts a domain it has verified.** Each vendor profile names the publisher's own
+  domains and, where the publisher has one, its Hugging Face organisation. A publisher with no
+  profile is not researched from a guessed site: it is recorded as `not-found` until a human adds
+  the domain.
 
 The intake and the research are generated files; promoting a model to a hand-checked row in
 `modelsData.ts` is still a source edit and still a PR.
+
+A publisher's direct price is rendered in the currency the page published and per 1M tokens. A
+dollar sign the page never printed would be a claim the page does not support, and "8" without
+a unit is not a price.
 
 - **OpenRouter** is the registry merge. `MAX_LIVE_MODELS` was 120, which silently withheld roughly
   340 listings with no indication anything had been dropped. Measured: 500 cards cost ~110ms to
