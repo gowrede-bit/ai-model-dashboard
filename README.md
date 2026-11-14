@@ -1113,6 +1113,10 @@ What it will not do:
   be found is recorded as `not-found` with the gap named. Without `GEMINI_API_KEY` the script
   reads nothing and re-applies the research already on disk, so rebuilding the intake does not
   erase citations.
+- **It judges a page by the URL it finally came from.** A vendor domain that redirects elsewhere
+  does not lend the destination its authority: source authority and kind are recomputed from the
+  final response URL, so a page that leaves the publisher's domain is secondary and can never
+  produce an applied fact.
 
 The intake and the research are generated files; promoting a model to a hand-checked row in
 `modelsData.ts` is still a source edit and still a PR.
