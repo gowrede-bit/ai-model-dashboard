@@ -243,6 +243,13 @@ export interface IntakeResearchSource extends ResearchSource {
   pageChars: number;
 }
 
+/** A page that was planned but could not be read, and why. */
+export interface IntakeResearchFailedPage {
+  url: string;
+  /** The fetch library's own words, kept so a 404 is distinguishable from a client-rendered page. */
+  error: string;
+}
+
 /** One accepted fact, with the page's own words that state it. */
 export interface IntakeResearchFact {
   field: IntakeResearchField;
@@ -345,6 +352,15 @@ export interface CatalogueIntakeResearchRecord {
   vendorRateLimits?: IntakeVendorRateLimit[];
   /** The vendor's own direct prices, one entry per published condition. Display only. */
   vendorPricing?: IntakeVendorPrice[];
+  /**
+   * Pages that were tried and could not be read, in the order they were tried.
+   *
+   * A guessed model URL can legitimately be a 404, and some documentation sites are rendered by a
+   * client that this script does not run. Recording the attempt means the next run can tell "no
+   * page exists" from "the page exists but the tooling cannot read it", and a reader can see what
+   * was ruled out instead of trusting a silent gap.
+   */
+  failedPages?: IntakeResearchFailedPage[];
   rejected: IntakeResearchRejection[];
   /** A short account of what happened, for a reader and for the next run. */
   note?: string;

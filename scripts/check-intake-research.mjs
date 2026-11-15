@@ -28,6 +28,7 @@ import {
   MAX_VENDOR_ENTRIES,
   PROVENANCED_FIELDS,
   alignLimitColumns,
+  alignPriceColumns,
   cacheDirection,
   familyAllowedFor,
   fieldPresent,
@@ -35,12 +36,15 @@ import {
   mentionsCacheCondition,
   numberSupportedByQuote,
   pageHasKind,
+  pricePairs,
   profileFor,
   quoteNamesModel,
   sharedFamilyTokens,
   sourceAuthorityForUrl,
   squash,
   stripVariantSuffix,
+  tableRowHasUnexplainedFigures,
+  tableRowIsTruncated,
   valueSupportedByQuote
 } from './lib/catalogueResearch.mjs';
 import { normaliseKey } from './lib/catalogueIntake.mjs';
@@ -258,6 +262,23 @@ async function main() {
       if (source?.url) sourceByUrl.set(source.url.replace(/\/+$/, ''), source);
     }
 
+    // A page that could not be read is recorded, not hidden. The record may name it, but it may
+    // not claim to have read it, and it must say why it failed.
+    if (record.failedPages !== undefined) {
+      if (!Array.isArray(record.failedPages)) {
+        note(`${where}: failedPages is not a list`);
+      } else {
+        for (const failed of record.failedPages) {
+          const label = `${where} · failed page ${failed?.url ?? 'unknown'}`;
+          if (!failed?.url || !/^https?:\/\//i.test(failed.url)) note(`${label}: no usable https URL`);
+          if (!String(failed?.error ?? '').trim()) note(`${label}: no reason recorded`);
+          if (failed?.url && sourceByUrl.has(failed.url.replace(/\/+$/, ''))) {
+            note(`${label}: is recorded both as read and as unreadable`);
+          }
+        }
+      }
+    }
+
     const facts = Array.isArray(record.facts) ? record.facts : [];
     const factFields = new Set();
     // A page that is not about this model cannot state this model's facts. The page title says
@@ -418,6 +439,23 @@ async function main() {
       if (!quoteNamesModel(pricing.quote ?? '', modelName, { allowFamily })
           && !namesModel(source.title)) {
         note(`${label}: quote does not name this model`);
+      }
+      // A quote that stops in the middle of its table row holds the row's first numbers but the
+      // last headings. No column pairing is possible, so no price may be filed from it.
+      if (tableRowIsTruncated(pricing.quote ?? '', modelName, { allowFamily })) {
+        note(`${label}: quote stops in the middle of the table row`);
+      }
+      if (tableRowHasUnexplainedFigures(pricing.quote ?? '', modelName, { allowFamily })) {
+        note(`${label}: the table row prints several figures for one column and does not say which applies`);
+      }
+      // When the page's own columns are readable they are the authority: a price the page never
+      // printed under this row is a misreading, even if the number appears elsewhere in the row.
+      const priceColumns = alignPriceColumns(pricing.quote ?? '', modelName, { allowFamily });
+      if (priceColumns.length > 0) {
+        const stated = new Set(priceColumns.map((column) => `${column.field}=${column.value}`));
+        for (const pair of pricePairs(pricing)) {
+          if (!stated.has(pair)) note(`${label}: the page's columns do not state ${pair} for this row`);
+        }
       }
       const condition = String(pricing.condition ?? '').toLowerCase();
       // "Input (uncached)" is the model's ordinary input price — the word "uncached" contains

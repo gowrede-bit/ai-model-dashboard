@@ -13,7 +13,7 @@ import type { CatalogueIntake } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE: CatalogueIntake = {
   "scope": "Registry listings (OpenRouter, keyless) the curated catalogue does not already cover, drafted into catalogue rows from the fields the registry published. Every value cites the registry; fields it published nothing for are named in `missing` and omitted. Vendor research in `catalogueIntakeResearch.ts` fills only fields the registry left empty, and only when its exact quote was verified against a fetched vendor page. Rate limits and prices are never copied from the vendor’s direct API onto a gateway row. Rows enter only while within 45 days of release, at most 25 per run, and are kept until the curated catalogue covers the model or the registry withdraws it.",
-  "generatedAt": "2026-11-14T19:10:54.347Z",
+  "generatedAt": "2026-11-15T05:43:08.428Z",
   "windowDays": 45,
   "maxPerRun": 25,
   "considered": 471,
@@ -127,10 +127,10 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://developer.ant-ling.com/en/docs/models/ling",
             "authority": "vendor",
             "title": "Ling",
-            "readAt": "2026-11-14"
+            "readAt": "2026-11-15"
           }
         },
-        "parameterSize": "560B total (25B activated)"
+        "parameterSize": "560B total (25B active)"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -780,7 +780,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
             "authority": "vendor",
             "title": "Claude Fable 5.2 - Claude Platform Docs",
-            "readAt": "2026-11-14"
+            "readAt": "2026-11-15"
           }
         },
         "officialDocUrl": "https://platform.claude.com/docs/en/models/fable-5-2/overview"
@@ -1006,7 +1006,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://thinkingmachines.ai/news/inkling-2-small/",
             "authority": "vendor",
             "title": "Introducing Inkling 2 Small - Thinking Machines Lab",
-            "readAt": "2026-11-14"
+            "readAt": "2026-11-15"
           }
         },
         "parameterSize": "594B total (17B active)",
@@ -1119,8 +1119,16 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "parameterSize": {
+            "url": "https://docs.liquid.ai/lfm/models/lfm3-1.7b",
+            "authority": "vendor",
+            "title": "LFM3-1.7B - Liquid AI Docs",
+            "readAt": "2026-11-15"
           }
-        }
+        },
+        "officialDocUrl": "https://docs.liquid.ai/lfm/models/lfm3-1.7b",
+        "parameterSize": "1.73B"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -1129,7 +1137,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ],
       "missing": [
         "knowledgeCutoff",
-        "parameterSize",
         "rateLimits"
       ]
     },
@@ -1334,7 +1341,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
             "authority": "vendor",
             "title": "Mi:dm K 3.0 Pro | KT 토큰팩토리",
-            "readAt": "2026-11-14"
+            "readAt": "2026-11-15"
           }
         },
         "parameterSize": "120B (활성 12B)",
@@ -1560,7 +1567,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://huggingface.co/ricursiveAI/Ripple-65B-Preview",
             "authority": "vendor",
             "title": "ricursiveAI/Ripple-65B-Preview · Hugging Face",
-            "readAt": "2026-11-14"
+            "readAt": "2026-11-15"
           }
         },
         "parameterSize": "65B"
@@ -2105,7 +2112,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
             "authority": "vendor",
             "title": "GPT-6.1 Terra Model | OpenAI API",
-            "readAt": "2026-11-14"
+            "readAt": "2026-11-15"
           }
         },
         "officialDocUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra"
@@ -2326,7 +2333,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
           }
-        }
+        },
+        "officialDocUrl": "https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -2441,7 +2449,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://recursive.com/updates/introducing-recursive-flint",
             "authority": "vendor",
             "title": "Introducing Flint - Recursive",
-            "readAt": "2026-11-14"
+            "readAt": "2026-11-15"
           }
         },
         "officialDocUrl": "https://recursive.com/updates/introducing-recursive-flint",
@@ -2883,9 +2891,16 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "parameterSize": {
+            "url": "https://docs.prismml.com/models/bonsai-2-9b",
+            "authority": "vendor",
+            "title": "Ternary Bonsai 2 9B - Bonsai",
+            "readAt": "2026-11-15"
           }
         },
-        "officialDocUrl": "https://docs.prismml.com/models/bonsai-2-9b"
+        "officialDocUrl": "https://docs.prismml.com/models/bonsai-2-9b",
+        "parameterSize": "~8.95B language model (32 blocks, hidden 4096, separate embedding and LM head) + ~0.46B (27 blocks) vision tower"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -2894,7 +2909,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ],
       "missing": [
         "knowledgeCutoff",
-        "parameterSize",
         "rateLimits"
       ]
     },
@@ -3007,7 +3021,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://reflection.ai/beam-model-card",
             "authority": "vendor",
             "title": "Beam Model Card — Reflection",
-            "readAt": "2026-11-14"
+            "readAt": "2026-11-15"
           }
         },
         "parameterSize": "501B total (23B active)"
@@ -3231,14 +3245,14 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "readAt": "2026-11-14"
           },
           "parameterSize": {
-            "url": "https://moondream.ai/blog/moondream-3-preview",
+            "url": "https://huggingface.co/moondream/moondream3-preview",
             "authority": "vendor",
-            "title": "Moondream 3 Preview: Frontier-level reasoning at a blazing speed | Moondream",
-            "readAt": "2026-11-14"
+            "title": "moondream/moondream3-preview · Hugging Face",
+            "readAt": "2026-11-15"
           }
         },
         "officialDocUrl": "https://moondream.ai/blog/moondream-3-preview",
-        "parameterSize": "9B MoE, 2B active"
+        "parameterSize": "9B total (2B active)"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -3352,7 +3366,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://huggingface.co/moondream/moondream3.1-9B-A2B",
             "authority": "vendor",
             "title": "moondream/moondream3.1-9B-A2B · Hugging Face",
-            "readAt": "2026-11-14"
+            "readAt": "2026-11-15"
           }
         },
         "parameterSize": "9B total (2B active)",
@@ -3903,8 +3917,16 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "parameterSize": {
+            "url": "https://docs.liquid.ai/lfm/models/lfm25-24b-a2b",
+            "authority": "vendor",
+            "title": "LFM2.5-24B-A2B - Liquid AI Docs",
+            "readAt": "2026-11-15"
           }
-        }
+        },
+        "parameterSize": "24B (2B active)",
+        "officialDocUrl": "https://docs.liquid.ai/lfm/models/lfm25-24b-a2b"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -3913,7 +3935,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ],
       "missing": [
         "knowledgeCutoff",
-        "parameterSize",
         "rateLimits"
       ]
     },
@@ -4444,7 +4465,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://huggingface.co/stepfun-ai/Step-5-Preview",
             "authority": "vendor",
             "title": "stepfun-ai/Step-5-Preview · Hugging Face",
-            "readAt": "2026-11-14"
+            "readAt": "2026-11-15"
           }
         },
         "officialDocUrl": "https://platform.stepfun.com/docs/zh/guides/models/step-5-preview",
@@ -4664,8 +4685,16 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-14"
+          },
+          "parameterSize": {
+            "url": "https://docs.mistral.ai/models/mistral-large-4-0",
+            "authority": "vendor",
+            "title": "Mistral Large 4 - Mistral AI | Mistral Docs",
+            "readAt": "2026-11-15"
           }
-        }
+        },
+        "parameterSize": "52B active parameters and 1.05T total parameters",
+        "officialDocUrl": "https://docs.mistral.ai/models/mistral-large-4-0"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -4674,7 +4703,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ],
       "missing": [
         "knowledgeCutoff",
-        "parameterSize",
         "rateLimits"
       ]
     },
@@ -4885,7 +4913,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
             "authority": "vendor",
             "title": "GPT-6.1 Sol Model | OpenAI API",
-            "readAt": "2026-11-14"
+            "readAt": "2026-11-15"
           }
         },
         "officialDocUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-sol"

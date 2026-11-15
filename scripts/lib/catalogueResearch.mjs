@@ -79,8 +79,17 @@ export const MAX_QUOTE_CHARS = 600;
  */
 export const MAX_VENDOR_ENTRIES = 8;
 
-/** Default page budget for one model. */
+/** Default page budget for one model (how many pages are actually fetched). */
 export const DEFAULT_PAGE_LIMIT = 3;
+
+/**
+ * How many candidate URLs are planned for one model.
+ *
+ * This is deliberately larger than the page budget: a candidate can fail to fetch (a 404, a
+ * client-rendered app shell), and a plan truncated at the budget would never reach the pages
+ * behind it. Nothing beyond the page budget is fetched.
+ */
+export const DEFAULT_PLAN_LIMIT = 8;
 
 /** Default model budget for one run. */
 export const DEFAULT_MODEL_BUDGET = 6;
@@ -127,10 +136,10 @@ const VENDOR_PROFILES = [
       const shortDashed = dashed.replace(/^claude-/, '');
       return [
         `https://platform.claude.com/docs/en/models/${short}/overview`,
-        `https://platform.claude.com/docs/en/models/${shortDashed}/overview`,
-        `https://docs.anthropic.com/en/docs/about-claude/models/overview`
+        `https://platform.claude.com/docs/en/models/${shortDashed}/overview`
       ];
-    }
+    },
+    fallbacks: () => ['https://docs.anthropic.com/en/docs/about-claude/models/overview']
   },
   {
     prefixes: ['openai'],
@@ -139,7 +148,7 @@ const VENDOR_PROFILES = [
     domains: ['openai.com', 'platform.openai.com', 'help.openai.com'],
     hfOrgs: [],
     docs: (slug) => [
-      `https://platform.openai.com/docs/models/${slug}`,
+      `https://developers.openai.com/api/docs/models/${slug}`,
       `https://openai.com/index/${slug}/`
     ]
   },
@@ -149,10 +158,9 @@ const VENDOR_PROFILES = [
     vendorName: 'DeepSeek',
     domains: ['deepseek.com', 'api-docs.deepseek.com'],
     hfOrgs: ['deepseek-ai'],
-    docs: () => [
-      'https://api-docs.deepseek.com/quick_start/pricing',
-      'https://api-docs.deepseek.com/'
-    ]
+    docs: () => [],
+    pricing: ['https://api-docs.deepseek.com/quick_start/pricing'],
+    fallbacks: () => ['https://api-docs.deepseek.com/']
   },
   {
     prefixes: ['qwen'],
@@ -160,7 +168,8 @@ const VENDOR_PROFILES = [
     vendorName: 'Alibaba Qwen',
     domains: ['alibabacloud.com', 'qwen.ai', 'qwenlm.github.io', 'modelscope.cn'],
     hfOrgs: ['qwen'],
-    docs: () => [
+    docs: () => [],
+    fallbacks: () => [
       'https://www.alibabacloud.com/help/en/model-studio/models',
       'https://qwen.ai/'
     ]
@@ -171,7 +180,10 @@ const VENDOR_PROFILES = [
     vendorName: 'Mistral AI',
     domains: ['mistral.ai', 'docs.mistral.ai'],
     hfOrgs: ['mistralai'],
-    docs: () => [
+    // The model pages follow the registry slug exactly: docs.mistral.ai/models/mistral-large-4-0
+    // is Mistral Large 4's own page.
+    docs: (slug) => [`https://docs.mistral.ai/models/${slug}`],
+    fallbacks: () => [
       'https://docs.mistral.ai/getting-started/models/models_overview/',
       'https://mistral.ai/technology/'
     ]
@@ -185,10 +197,8 @@ const VENDOR_PROFILES = [
     vendorName: 'Meta',
     domains: ['ai.meta.com', 'dev.meta.ai', 'developer.meta.com', 'llama.com', 'about.fb.com'],
     hfOrgs: ['meta-llama', 'facebook'],
-    docs: (slug) => [
-      `https://www.llama.com/models/${slug}/`,
-      'https://www.llama.com/'
-    ]
+    docs: (slug) => [`https://www.llama.com/models/${slug}/`],
+    fallbacks: () => ['https://www.llama.com/']
   },
   {
     prefixes: ['x-ai', 'xai'],
@@ -196,10 +206,8 @@ const VENDOR_PROFILES = [
     vendorName: 'xAI',
     domains: ['x.ai', 'docs.x.ai'],
     hfOrgs: ['xai-org'],
-    docs: (slug) => [
-      `https://docs.x.ai/docs/models/${slug}`,
-      'https://docs.x.ai/developers/models'
-    ]
+    docs: (slug) => [`https://docs.x.ai/docs/models/${slug}`],
+    fallbacks: () => ['https://docs.x.ai/developers/models']
   },
   {
     prefixes: ['cohere'],
@@ -207,10 +215,9 @@ const VENDOR_PROFILES = [
     vendorName: 'Cohere',
     domains: ['cohere.com', 'docs.cohere.com'],
     hfOrgs: ['coherelabs', 'cohere'],
-    docs: () => [
-      'https://docs.cohere.com/docs/models',
-      'https://docs.cohere.com/docs/rate-limits'
-    ]
+    docs: () => [],
+    rateLimits: ['https://docs.cohere.com/docs/rate-limits'],
+    fallbacks: () => ['https://docs.cohere.com/docs/models']
   },
   {
     prefixes: ['microsoft'],
@@ -218,7 +225,8 @@ const VENDOR_PROFILES = [
     vendorName: 'Microsoft',
     domains: ['microsoft.com', 'learn.microsoft.com', 'azure.microsoft.com'],
     hfOrgs: ['microsoft'],
-    docs: () => [
+    docs: () => [],
+    fallbacks: () => [
       'https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/models-featured',
       'https://azure.microsoft.com/en-us/products/ai-foundry'
     ]
@@ -229,10 +237,8 @@ const VENDOR_PROFILES = [
     vendorName: 'NVIDIA',
     domains: ['nvidia.com', 'build.nvidia.com', 'docs.nvidia.com'],
     hfOrgs: ['nvidia'],
-    docs: (slug) => [
-      `https://build.nvidia.com/${slug}`,
-      'https://docs.nvidia.com/nim/index.html'
-    ]
+    docs: (slug) => [`https://build.nvidia.com/${slug}`],
+    fallbacks: () => ['https://docs.nvidia.com/nim/index.html']
   },
   {
     prefixes: ['baidu'],
@@ -240,7 +246,10 @@ const VENDOR_PROFILES = [
     vendorName: 'Baidu',
     domains: ['baidu.com', 'cloud.baidu.com', 'ernie.baidu.com', 'yiyan.baidu.com'],
     hfOrgs: ['baidu'],
-    docs: () => [
+    // ERNIE's documentation is served from a region-gated console; no model page has been read
+    // that could be trusted as this model's own, so the generic pages are last, not first.
+    docs: () => [],
+    fallbacks: () => [
       'https://cloud.baidu.com/doc/WENXINWORKSHOP/s/Fm2vrveyu',
       'https://ernie.baidu.com/'
     ]
@@ -249,9 +258,12 @@ const VENDOR_PROFILES = [
     prefixes: ['moonshotai', 'moonshot'],
     providerId: 'moonshot',
     vendorName: 'Moonshot AI',
-    domains: ['moonshot.ai', 'moonshot.cn', 'platform.moonshot.ai', 'kimi.com'],
+    domains: ['moonshot.ai', 'moonshot.cn', 'platform.moonshot.ai', 'kimi.com', 'platform.kimi.ai', 'kimi.ai'],
     hfOrgs: ['moonshotai'],
-    docs: () => [
+    // Kimi's own platform publishes a quickstart page per model:
+    // platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart. The page names itself after the model.
+    docs: (slug, dashed) => [`https://platform.kimi.ai/docs/guide/${dashed}-quickstart`],
+    fallbacks: () => [
       'https://platform.moonshot.ai/docs/pricing/chat',
       'https://platform.moonshot.ai/docs'
     ]
@@ -260,10 +272,12 @@ const VENDOR_PROFILES = [
     prefixes: ['minimax'],
     providerId: 'minimax',
     vendorName: 'MiniMax',
-    domains: ['minimax.io', 'www.minimax.io', 'platform.minimaxi.com'],
+    domains: ['minimax.io', 'www.minimax.io', 'platform.minimaxi.com', 'minimax.cn', 'platform.minimax.cn'],
     hfOrgs: ['minimaxai', 'minimax'],
-    docs: () => [
-      'https://www.minimax.io/platform/document/ChatCompletion%20v2',
+    docs: () => [],
+    pricing: ['https://platform.minimax.cn/docs/pricing/overview'],
+    fallbacks: () => [
+      'https://platform.minimax.cn/docs/faq/models',
       'https://www.minimax.io/'
     ]
   },
@@ -273,7 +287,18 @@ const VENDOR_PROFILES = [
     vendorName: 'Z.ai',
     domains: ['z.ai', 'docs.z.ai', 'chat.z.ai', 'zhipuai.cn', 'open.bigmodel.cn'],
     hfOrgs: ['zai-org', 'thudm'],
-    docs: () => [
+    // Z.ai keeps a guide per model, under a path that follows the model's kind: GLM-5.3-Flash
+    // lives under /guides/vlm/, GLM-5.3 under /guides/llm/. A registry listing that appends a
+    // legal-variant marker ("...-legal") names no page of its own, so the base model's page is
+    // planned as well and the quote still has to name the model before a fact is applied.
+    docs: (slug) => {
+      const variants = [slug];
+      if (slug.endsWith('-legal')) variants.push(slug.slice(0, -'-legal'.length));
+      return variants.map((variant) => (variant.includes('flash')
+        ? `https://docs.z.ai/guides/vlm/${variant}`
+        : `https://docs.z.ai/guides/llm/${variant}`));
+    },
+    fallbacks: () => [
       'https://docs.z.ai/guides/overview/pricing',
       'https://docs.z.ai/devpack/overview'
     ]
@@ -284,7 +309,8 @@ const VENDOR_PROFILES = [
     vendorName: 'Tencent',
     domains: ['tencent.com', 'cloud.tencent.com', 'hunyuan.tencent.com'],
     hfOrgs: ['tencent'],
-    docs: () => [
+    docs: () => [],
+    fallbacks: () => [
       'https://cloud.tencent.com/document/product/1729',
       'https://hunyuan.tencent.com/'
     ]
@@ -296,8 +322,20 @@ const VENDOR_PROFILES = [
     vendorName: 'Liquid AI',
     domains: ['liquid.ai', 'docs.liquid.ai'],
     hfOrgs: ['liquidai'],
-    docs: () => [
-      'https://docs.liquid.ai/',
+    // Liquid writes its model pages without the hyphen after "lfm". The version's dot is not
+    // consistent between pages (lfm3-1.7b keeps it, lfm25-24b-a2b drops it), so both spellings
+    // are planned; only one of them exists. Its Hugging Face repositories use the same name in
+    // upper case and keep the dot: LiquidAI/LFM3-1.7B, LiquidAI/LFM2.5-24B-A2B.
+    docs: (slug) => {
+      const base = slug.replace(/^lfm-/, 'lfm');
+      return [
+        `https://docs.liquid.ai/lfm/models/${base}`,
+        `https://docs.liquid.ai/lfm/models/${base.replace(/\./g, '')}`
+      ];
+    },
+    hfRepos: (slug) => [`liquidai/${slug.replace(/^lfm-/, 'LFM').toUpperCase()}`],
+    fallbacks: () => [
+      'https://docs.liquid.ai/lfm/models/complete-library',
       'https://www.liquid.ai/'
     ]
   },
@@ -307,7 +345,8 @@ const VENDOR_PROFILES = [
     vendorName: 'StepFun',
     domains: ['stepfun.com', 'platform.stepfun.com'],
     hfOrgs: ['stepfun-ai'],
-    docs: () => [
+    docs: () => [],
+    fallbacks: () => [
       'https://platform.stepfun.com/docs/overview/concept',
       'https://www.stepfun.com/'
     ]
@@ -318,7 +357,8 @@ const VENDOR_PROFILES = [
     vendorName: 'Baichuan',
     domains: ['baichuan-ai.com', 'platform.baichuan-ai.com'],
     hfOrgs: ['baichuan-inc'],
-    docs: () => [
+    docs: () => [],
+    fallbacks: () => [
       'https://platform.baichuan-ai.com/docs',
       'https://www.baichuan-ai.com/'
     ]
@@ -330,7 +370,10 @@ const VENDOR_PROFILES = [
     vendorName: 'inclusionAI (Ant Ling)',
     domains: ['ant-ling.com', 'antgroup.com'],
     hfOrgs: ['inclusionAI'],
-    docs: () => ['https://developer.ant-ling.com/en/docs/models/ling/'],
+    // One page covers every Ling model, each under its own anchor:
+    // developer.ant-ling.com/en/docs/models/ling#ling-31-flash (the dot in the version is dropped
+    // in the anchor). A fragment is not sent to the server, so this is the same page either way.
+    docs: (slug) => [`https://developer.ant-ling.com/en/docs/models/ling#${slug.replace(/\./g, '')}`],
     pricing: ['https://developer.ant-ling.com/en/docs/models/price/']
   },
   {
@@ -557,19 +600,33 @@ export function pageHasKind(page, kind) {
   return page.kind === kind;
 }
 
+/** A profile list that may be written as a plain array or as a function of the model slug. */
+function profilePages(value, slug, dashed) {
+  if (typeof value === 'function') return value(slug, dashed) ?? [];
+  return Array.isArray(value) ? value : [];
+}
+
 /**
  * The pages to try for one model, in order of preference.
  *
- * Direct model pages first, then the vendor's rate-limit and price pages (separate goals, and the
- * only pages allowed to state a vendor's own numbers), then a publisher Hugging Face card. The
- * caller caps the list at its page budget; nothing here fetches.
+ * The ordering follows what each page can establish. Every model-page candidate comes first,
+ * because a page about this exact model is the strongest source for its intrinsic facts and a
+ * guessed URL can legitimately be a 404. The publisher's Hugging Face card comes next, then the
+ * vendor's rate-limit and price pages (separate goals, and the only pages allowed to state a
+ * vendor's own numbers), and only then the vendor's generic pages, which may mention the model
+ * but say little that is specific to it.
+ *
+ * `limit` is the size of the PLAN, not the page budget. The research run fetches its page budget
+ * from this list, so a candidate that cannot be read (a 404, a client-rendered app shell) must
+ * not stop the candidates behind it from being tried — and a generic page that succeeds must not
+ * crowd out the model's own page.
  *
  * A page may serve more than one role. KT's own model page publishes the model's parameters AND
  * its prices, so the profile names it as both a docs page and a pricing page: the page is fetched
  * once and carries both kinds, rather than being fetched twice or having one of its claims
  * refused.
  */
-export function planSourceRequests({ registryId, profile, providerPages = {}, limit = DEFAULT_PAGE_LIMIT }) {
+export function planSourceRequests({ registryId, profile, providerPages = {}, limit = DEFAULT_PLAN_LIMIT }) {
   const slug = modelSlug(registryId);
   const dashed = slug.replace(/\./g, '-');
   const kindsByUrl = new Map();
@@ -580,14 +637,20 @@ export function planSourceRequests({ registryId, profile, providerPages = {}, li
     kinds.add(kind ?? sourceKindForUrl(key, profile));
     kindsByUrl.set(key, kinds);
   };
+  const addAll = (urls, kind) => {
+    for (const url of urls ?? []) add(url, kind);
+  };
 
   if (profile) {
-    const docs = profile.docs(slug, dashed);
-    // The first model page is the strongest source for intrinsic facts. Rate-limit and price
-    // pages follow because they are separate research goals and the only pages a vendor-direct
-    // number may be read from. Hugging Face comes next; the remaining model-page candidates are
-    // fallbacks if the first URL was a 404.
-    if (docs[0]) add(docs[0], 'docs');
+    // 1. The model's own page(s). A profile may list several candidates because the publisher
+    //    renames its model pages (a dotted slug, a dashed model card) or keeps an older path.
+    addAll(profilePages(profile.docs, slug, dashed), 'docs');
+    // 2. The publisher's own Hugging Face card. A profile may name its repositories explicitly
+    //    when the publisher's repo name is not the registry slug (Liquid writes LFM3-1.7B).
+    const repos = typeof profile.hfRepos === 'function'
+      ? profile.hfRepos(slug, dashed)
+      : profile.hfOrgs.map((org) => `${org}/${slug}`);
+    for (const repo of repos ?? []) add(`https://huggingface.co/${repo}`, 'hugging-face');
     // `PROVIDERS` describes the vendor, not the gateway. Never lend a gateway's rate page to a
     // publisher that merely happens to serve through it.
     const vendorProviderId = profile.vendorProviderId !== undefined
@@ -596,24 +659,16 @@ export function planSourceRequests({ registryId, profile, providerPages = {}, li
     const vendorPages = vendorProviderId && providerPages.providerId === vendorProviderId
       ? providerPages
       : {};
+    // 3. Rate limits. A vendor that is not in the provider catalogue can still publish its own,
+    //    and the kind is stated rather than guessed from the path.
     if (vendorPages.rateLimitsUrl) add(vendorPages.rateLimitsUrl, 'rate-limits');
+    addAll(profilePages(profile.rateLimits, slug, dashed), 'rate-limits');
+    // 4. Prices, the only pages a vendor-direct price may be read from.
     if (vendorPages.officialPricingUrl) add(vendorPages.officialPricingUrl, 'pricing');
-    // A vendor that is not in the provider catalogue can still publish its own rate limits and
-    // prices. The profile names those pages, and the kind is stated rather than guessed from
-    // the path, so a pricing page is never mistaken for a model page. A profile may name them
-    // as a list or as a function of the model slug, like `docs`.
-    const profileRateLimits = typeof profile.rateLimits === 'function'
-      ? profile.rateLimits(slug, dashed)
-      : (profile.rateLimits ?? []);
-    const profilePricing = typeof profile.pricing === 'function'
-      ? profile.pricing(slug, dashed)
-      : (profile.pricing ?? []);
-    for (const url of profileRateLimits) add(url, 'rate-limits');
-    for (const url of profilePricing) add(url, 'pricing');
-    for (const org of profile.hfOrgs) {
-      add(`https://huggingface.co/${org}/${slug}`, 'hugging-face');
-    }
-    for (const url of docs.slice(1)) add(url, 'docs');
+    addAll(profilePages(profile.pricing, slug, dashed), 'pricing');
+    // 5. The vendor's generic pages, last: they may mention the family but rarely state the
+    //    model's own numbers, and their kind is guessed from the URL.
+    addAll(profilePages(profile.fallbacks, slug, dashed));
   }
 
   return [...kindsByUrl.entries()]
@@ -1113,6 +1168,10 @@ export function priceFieldForLabel(label) {
   if (/\buncached\b/.test(text) || /캐시\s*미사용|미캐시/.test(text)) {
     return /output|출력/.test(text) ? 'outputPerMillion' : 'inputPerMillion';
   }
+  // "Cached input storage" is a fee for holding a cache, not a per-token read or write. This
+  // catalogue has no field for it, so the column is left unfamiliar: a row that carries one is
+  // read as a whole or not at all, never with the storage column quietly mistaken for a read.
+  if (/storage|저장/.test(text)) return null;
   const direction = cacheDirection(text);
   if (direction === 'read') return 'cacheReadPerMillion';
   if (direction === 'write') return 'cacheWritePerMillion';
@@ -1158,6 +1217,105 @@ export function dedupeVendorPrices(values) {
 }
 
 /**
+ * A predicate for "this table cell names the model".
+ *
+ * The catalogue's display name may prefix the publisher, and a publisher's table may name only
+ * the model part; both are compared. The family fallback is only for a cell that is exactly the
+ * family word, and only when the caller has established that the word identifies one model.
+ */
+function modelCellMatcher(modelName, allowFamily) {
+  const candidates = modelNameCandidates(stripVariantSuffix(modelName));
+  if (candidates.length === 0) return null;
+  const family = modelFamilyToken(stripVariantSuffix(modelName));
+  return (cell) => {
+    const normalised = normaliseModelName(cell);
+    if (!normalised) return false;
+    if (candidates.some((candidate) => normalised.includes(candidate))) return true;
+    return Boolean(allowFamily) && family.length >= 3 && normalised === family;
+  };
+}
+
+/**
+ * Does a quoted table row stop in the middle of its numbers?
+ *
+ * A price table's row is "| Model | …headings… | <this model> | $a | $b | $c". A quote that
+ * stops early holds the FIRST numbers but the LAST headings, so any column pairing is a guess.
+ * The signal is a non-empty cell after the run of numbers: a complete row ends with its last
+ * value, while a truncated one is followed by more of the page ("| Limit…").
+ *
+ * A quote that is not a table row, or that names no number after the model, is not truncated —
+ * it is simply read a different way, and the caller's other checks apply.
+ */
+export function tableRowIsTruncated(quote, modelName, { allowFamily = false } = {}) {
+  const text = String(quote ?? '');
+  if (!text.includes('|')) return false;
+  const cells = text.split('|').map((cell) => cell.trim());
+  const namesModel = modelCellMatcher(modelName, allowFamily);
+  if (!namesModel) return false;
+  for (let modelIndex = 0; modelIndex < cells.length; modelIndex += 1) {
+    if (!namesModel(cells[modelIndex])) continue;
+    let last = modelIndex;
+    while (last + 1 < cells.length && parseMoneyCell(cells[last + 1]) !== null) {
+      last += 1;
+    }
+    if (last === modelIndex) continue;
+    return last + 1 < cells.length && Boolean(cells[last + 1]);
+  }
+  return false;
+}
+
+/**
+ * Every money amount in a cell, with the currency marker printed in front of it.
+ *
+ * A page may price a model in more than one currency in the same cell ("₩187 … $0.14"), so the
+ * marker is kept. A bare number has an empty marker.
+ */
+export function moneyAmountsInCell(cell) {
+  const text = String(cell ?? '');
+  const amounts = [];
+  const pattern = /(?:([$€£¥₹₩]|[A-Z]{3})\s*)?(\d[\d,]*(?:\.\d+)?)/g;
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
+    amounts.push({
+      currency: (match[1] ?? '').toUpperCase(),
+      value: Number(match[2].replace(/,/g, ''))
+    });
+  }
+  return amounts;
+}
+
+/**
+ * Does a quoted price row print several figures for one column, with nothing saying which applies?
+ *
+ * Ling's page prints "¥2.00 ¥0.50" in one cell — a list price and a promotional price, but the
+ * quoted row never says which is which, so picking either is a guess. A row that does explain its
+ * pairs is readable: KT prints two figures per currency per column and a discount column ("30 %")
+ * in the same row, so the pair is a list price and its discounted price, not two unknown prices.
+ *
+ * The check is per cell: a number alone, or one figure per currency, is unambiguous.
+ */
+export function tableRowHasUnexplainedFigures(quote, modelName, { allowFamily = false } = {}) {
+  const text = String(quote ?? '');
+  if (!text.includes('|')) return false;
+  const cells = text.split('|').map((cell) => cell.trim());
+  const namesModel = modelCellMatcher(modelName, allowFamily);
+  if (!namesModel) return false;
+  const explained = /할인|discount|정가|list price|\boff\b/i.test(text);
+  for (let modelIndex = 0; modelIndex < cells.length; modelIndex += 1) {
+    if (!namesModel(cells[modelIndex])) continue;
+    for (let i = modelIndex + 1; i < cells.length; i += 1) {
+      const perCurrency = new Map();
+      for (const amount of moneyAmountsInCell(cells[i])) {
+        perCurrency.set(amount.currency, (perCurrency.get(amount.currency) ?? 0) + 1);
+      }
+      if ([...perCurrency.values()].some((count) => count >= 2) && !explained) return true;
+    }
+    return false;
+  }
+  return false;
+}
+
+/**
  * Read a quoted table row's columns.
  *
  * A table is a grid: the page prints a header row and this model's row, and the cells line up.
@@ -1180,16 +1338,8 @@ function alignTableColumns(quote, modelName, { isValue, fieldForLabel, allowFami
   const text = String(quote ?? '');
   if (!text.includes('|')) return [];
   const cells = text.split('|').map((cell) => cell.trim());
-  const wanted = normaliseModelName(stripVariantSuffix(modelName));
-  if (!wanted) return [];
-  const family = modelFamilyToken(stripVariantSuffix(modelName));
-
-  const namesModel = (cell) => {
-    const normalised = normaliseModelName(cell);
-    if (!normalised) return false;
-    if (normalised.includes(wanted)) return true;
-    return Boolean(allowFamily) && family.length >= 3 && normalised === family;
-  };
+  const namesModel = modelCellMatcher(modelName, allowFamily);
+  if (!namesModel) return [];
 
   for (let modelIndex = 0; modelIndex < cells.length; modelIndex += 1) {
     if (!namesModel(cells[modelIndex])) continue;
@@ -1208,6 +1358,12 @@ function alignTableColumns(quote, modelName, { isValue, fieldForLabel, allowFami
       if (cells[i]) labels.unshift(cells[i]);
     }
     if (labels.length < values.length) continue;
+    // The numbers have to reach the end of the row. A quote that stops in the middle of a row
+    // ("| $0.37 | $0.075 | Limited-time ...") holds the FIRST numbers of the row, while the labels
+    // read backwards are the LAST headings — pairing them would publish a price under a column the
+    // page never put it in. A complete row holds one number per value column the header names.
+    const valueColumns = labels.filter((label) => fieldForLabel(label)).length;
+    if (values.length !== valueColumns) continue;
     const paired = labels.slice(-values.length);
     const columns = [];
     let understood = true;
@@ -1351,9 +1507,21 @@ export function mergePriceColumns(entry, columns) {
   const extras = [];
   const corrections = [];
   const stated = new Set();
+  // A field can have more than one column: a page may print a 5-minute and a 1-hour cache write,
+  // and both are cache writes. Two columns for one field are two different prices, not a
+  // disagreement about one price, so an entry may only be corrected by the column it is
+  // labelled with — never by a sibling column that happens to hold the same field.
+  const fieldsPerColumn = new Map();
+  for (const column of columns) {
+    fieldsPerColumn.set(column.field, (fieldsPerColumn.get(column.field) ?? 0) + 1);
+  }
+  const condition = squash(entry.condition ?? '').toLowerCase();
+  const namedByCondition = (column) => condition
+    && squash(column.label ?? '').toLowerCase() === condition;
   for (const column of columns) {
     if (value[column.field] === undefined) continue;
     stated.add(column.field);
+    if (fieldsPerColumn.get(column.field) > 1 && !namedByCondition(column)) continue;
     if (value[column.field] === column.value) continue;
     corrections.push({
       field: `pricing.${column.field}`,
@@ -1363,8 +1531,14 @@ export function mergePriceColumns(entry, columns) {
     });
     value[column.field] = column.value;
   }
+  // An unstated field becomes one extra per named column, so a table with two cache-write
+  // columns keeps both prices, each under the page's own label, instead of silently dropping one.
+  const added = new Set();
   for (const column of columns) {
     if (stated.has(column.field)) continue;
+    const key = `${column.field}|${squash(column.label ?? '').toLowerCase()}`;
+    if (added.has(key)) continue;
+    added.add(key);
     extras.push({
       sourceUrl: entry.sourceUrl,
       quote: entry.quote,
@@ -1400,13 +1574,22 @@ export function completeVendorLimitEntry(entry, modelName, { allowFamily = false
 export function completeVendorPricingEntries(entries, modelName, { allowFamily = false } = {}) {
   const completed = [];
   for (const entry of entries ?? []) {
-    const columns = entry?.quote
-      ? alignPriceColumns(entry.quote, modelName, { allowFamily })
-      : [];
+    const quote = entry?.quote ?? '';
+    // A row that stops in the middle of its numbers cannot prove which column a number sits
+    // under, so it proves nothing about the entry and the entry is dropped.
+    if (quote && tableRowIsTruncated(quote, modelName, { allowFamily })) continue;
+    // Several figures for one column, with nothing in the row saying which applies, is a choice
+    // the page never made; the entry is a guess and is dropped.
+    if (quote && tableRowHasUnexplainedFigures(quote, modelName, { allowFamily })) continue;
+    const columns = quote ? alignPriceColumns(quote, modelName, { allowFamily }) : [];
     if (columns.length === 0) {
       completed.push(entry);
       continue;
     }
+    // When the page's columns are readable they are the authority: a price the entry files
+    // under a column the page never printed is a misreading, not evidence.
+    const stated = new Set(columns.map((column) => `${column.field}=${column.value}`));
+    if (pricePairs(entry).some((pair) => !stated.has(pair))) continue;
     const merged = mergePriceColumns(entry, columns);
     completed.push(merged.value);
     completed.push(...merged.extras);
@@ -1425,6 +1608,21 @@ export function completeVendorPricingEntries(entries, modelName, { allowFamily =
  */
 export function normaliseModelName(value) {
   return String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
+/**
+ * The names a page may use for this model.
+ *
+ * The catalogue's display name prefixes the publisher ("Anthropic: Claude Fable 5.2"), while the
+ * publisher's own table names only the model ("Claude Fable 5.2"). Both are the same model, so a
+ * cell is compared against the whole display name AND against the part after the publisher
+ * prefix. The prefix is a colon followed by whitespace on purpose: "KT: Mi:dm K 3.0 Pro" keeps
+ * the colon inside the model's own name, where it is not a prefix at all.
+ */
+export function modelNameCandidates(modelName) {
+  const whole = squash(modelName ?? '');
+  const modelOnly = whole.replace(/^[^:]+:\s*/, '');
+  return [...new Set([whole, modelOnly].map(normaliseModelName).filter(Boolean))];
 }
 
 /** The family token: the leading word of a model name, lowercased. */
@@ -1911,12 +2109,20 @@ export function mergeResearchRecords({ existingRecords = [], rows = [], refreshe
         updated.vendorRateLimits = updated.vendorRateLimits
           .map((entry) => completeVendorLimitEntry(entry, modelName, { allowFamily }));
       }
-      if (updated.vendorPricing?.length) {
-        updated.vendorPricing = completeVendorPricingEntries(
-          updated.vendorPricing,
-          modelName,
-          { allowFamily }
-        );
+      if (Array.isArray(updated.vendorPricing)) {
+        const completed = updated.vendorPricing.length
+          ? completeVendorPricingEntries(updated.vendorPricing, modelName, { allowFamily })
+          : [];
+        // A price whose quote was a truncated table row proves nothing; when that was the record's
+        // only evidence, the field is gone rather than left as an empty list.
+        if (completed.length > 0) updated.vendorPricing = completed;
+        else delete updated.vendorPricing;
+      }
+      if (!updated.facts?.length
+          && !updated.vendorRateLimits?.length
+          && !updated.vendorPricing?.length
+          && updated.status === 'researched') {
+        updated.status = 'partial';
       }
       updated.gaps = researchGaps(row, updated);
       return updated;

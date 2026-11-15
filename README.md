@@ -1078,17 +1078,29 @@ rows in `src/data/catalogueIntake.ts` therefore name their unknowns in `missing[
 filling them with plausible numbers. `scripts/research-catalogue-intake.mjs` is the step that
 tries to establish some of those unknowns from the publisher's own pages.
 
-It reads, in order, the vendor's model page by a direct URL template, the publisher's Hugging
-Face card when the organisation is known, and only then a search result from the vendor's own
-domain. Each page is fetched as text, and an extractor is asked for strict JSON with one rule
-that matters: every fact must carry a verbatim quote. The script then checks that the quote is a
-contiguous substring of the fetched page, that the value appears in that quote, and that the
-quote carries the field's own label. A number without its heading — a `65,536` that could be an
-output cap or a context window — is rejected. So is a quote that only names a sibling model.
-Rejections stay in the dossier with their reason, because a clean-looking dossier is not the
-same thing as an honest one.
+It reads the publisher's own model page by a direct URL template (every candidate the profile
+names, since a guessed URL can legitimately be a 404), then the publisher's Hugging Face card,
+then the vendor's published rate-limit and price pages, then any generic vendor page, and only
+then a search result from the vendor's own domain. Each page is fetched as text, and an extractor
+is asked for strict JSON with one rule that matters: every fact must carry a verbatim quote. The
+script then checks that the quote is a contiguous substring of the fetched page, that the value
+appears in that quote, and that the quote carries the field's own label. A number without its
+heading — a `65,536` that could be an output cap or a context window — is rejected. So is a quote
+that only names a sibling model. Rejections stay in the dossier with their reason, because a
+clean-looking dossier is not the same thing as an honest one.
 
-Seven rules keep the dossier honest when the extractor is inconsistent:
+Nine rules keep the dossier honest when the extractor is inconsistent:
+
+- **The plan is longer than the page budget.** The budget is three fetched pages per model, but a
+  plan can hold more candidates than that. A candidate that cannot be read (a 404, a
+  client-rendered app shell) consumes no part of the budget, because the next candidate is only
+  tried after the failure is known; a plan truncated at the budget would never reach it. The
+  model's own page and every spelling of it come first, so a generic vendor page that succeeds
+  cannot crowd out the page about the model itself.
+- **A page that could not be read is recorded, not hidden.** Each failed URL and the fetch
+  library's own reason are stored in `failedPages`. A reader can see what was ruled out, the next
+  run can tell "no page exists" from "the tooling cannot render this page", and a failure never
+  becomes a console line that disappears with the terminal.
 
 - **A refresh cannot erase what an earlier reading verified.** The extractor is not
   deterministic: the same page can yield fewer facts on a second pass. The fresh reading wins
@@ -1101,7 +1113,10 @@ Seven rules keep the dossier honest when the extractor is inconsistent:
   stored quote is still an exact substring of the page; nothing is synthesised.
 - **A family name may stand in for the model name only when it is unambiguous.** "Ling-3.2-flash"
   is the same model as the registry's "Ling 3.2 Flash (free)", so punctuation and the offer
-  marker are ignored when comparing names. A page that says only "Beam is a sparse
+  marker are ignored when comparing names. The catalogue's display name prefixes the publisher
+  ("Anthropic: Claude Fable 5.2") while the publisher's table names only the model; both are
+  compared, and the prefix is a colon followed by a space, so "KT: Mi:dm K 3.0 Pro" keeps the
+  colon that belongs to the model's own name. A page that says only "Beam is a sparse
   mixture-of-experts model" is accepted for the Beam model card only because no other catalogue
   model carries the family name "beam"; a quote that says only "Claude" is not, because many do.
 - **A table's own columns can be read.** When the quoted passage holds the header row and this
@@ -1110,11 +1125,15 @@ Seven rules keep the dossier honest when the extractor is inconsistent:
   tokens per minute (ITPM)" is the input-token rate. That recovers a column the extractor
   skipped and corrects one filed under the wrong column — including a rate-limit table whose
   "5m writes" and "1h writes" rates arrived swapped. Only the trailing labels are paired with
-  the trailing numbers, only labels the script understands are read at all — a row with one
-  unfamiliar column is left alone rather than half-read — and a price stated twice under two
-  labels is shown once, under the more informative one. A price table's columns are different
-  prices, so each becomes its own entry; a rate-limit table's columns are dimensions of the
-  same tier, so they belong to one entry.
+  the trailing numbers, and the row has to be complete: the numbers must reach the end of the
+  quoted row and each value column must be one the script understands, or nothing is read at
+  all. A quote that stops in the middle of a row holds the row's *first* numbers under the
+  *last* headings (Z.ai's "… | $0.37 | $0.075 | Cached Input Storage | Output" would have filed
+  $0.075 as the output price), so it is refused rather than guessed. Two columns may hold the
+  same field — a five-minute and a one-hour cache write are both writes — and each keeps its
+  own label; neither can overwrite the other. A price table's columns are different prices, so
+  each becomes its own entry; a rate-limit table's columns are dimensions of the same tier, so
+  they belong to one entry.
 - **A quote already on disk is enough to finish the job.** The column reading needs only the
   quote, not the page, so a column the extractor skipped is recovered on the next merge without
   reading the page again, and a rate the page contradicts is corrected from the words the
@@ -1139,8 +1158,8 @@ node scripts/check-intake-research.mjs
 ```
 
 The validator applies the same column rules offline: a stored rate that disagrees with the page's
-own column, or a column the page states and the dossier does not, fails the check rather than
-reaching a reader.
+own column, a price the page's columns do not state for that row, or a quote that stops in the
+middle of its table row fails the check rather than reaching a reader.
 
 Research writes `src/data/catalogueIntakeResearch.ts`: the pages read, their SHA-256 and size,
 the exact quote for each fact, the day it was read, the fields still unknown, and every rejected

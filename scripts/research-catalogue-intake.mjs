@@ -58,6 +58,7 @@ import {
   pageHash,
   pageHasKind,
   planSourceRequests,
+  pricePairs,
   profileFor,
   quoteNamesModel,
   registryPublished,
@@ -68,6 +69,8 @@ import {
   sourceAuthorityForUrl,
   sourceKindForUrl,
   squash,
+  tableRowHasUnexplainedFigures,
+  tableRowIsTruncated,
   stableResearchPart,
   stripVariantSuffix,
   verifyCandidates
@@ -644,6 +647,30 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
   const found = vendorQuoteFor({ entry, pages, kind: 'pricing', field: 'pricing', modelName, allowFamily, rejected });
   if (!found) return { value: null, rejected };
 
+  // A quote that stops in the middle of the table row holds the row's FIRST numbers but the
+  // LAST headings. No column can be trusted, so the extractor's pairing — however plausible —
+  // is a guess and the entry is refused.
+  if (tableRowIsTruncated(found.quote, modelName, { allowFamily })) {
+    rejected.push({
+      field: 'pricing',
+      quote: found.quote,
+      sourceUrl: found.sourceUrl,
+      reason: 'quote stops in the middle of the table row; its columns cannot be paired'
+    });
+    return { value: null, rejected };
+  }
+  // A column that prints several figures ("¥2.00 ¥0.50") leaves the choice between them to the
+  // reader. Unless the row explains the pair (a discount column does), the entry is a guess.
+  if (tableRowHasUnexplainedFigures(found.quote, modelName, { allowFamily })) {
+    rejected.push({
+      field: 'pricing',
+      quote: found.quote,
+      sourceUrl: found.sourceUrl,
+      reason: 'the table row prints several figures for one column and does not say which applies'
+    });
+    return { value: null, rejected };
+  }
+
   const value = { sourceUrl: found.sourceUrl, quote: found.quote };
   const condition = squash(entry?.condition ?? '').toLowerCase();
   // "Input (uncached)" is the model's ordinary input price: the word "uncached" contains
@@ -754,6 +781,21 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
     });
   }
   Object.assign(value, merged.value);
+  // The page's columns are the authority. When the row is readable, every price the entry states
+  // must be one of those columns; a field the page never printed for this row is a misreading.
+  if (aligned.length > 0) {
+    const stated = new Set(aligned.map((column) => `${column.field}=${column.value}`));
+    const unsupported = pricePairs(value).filter((pair) => !stated.has(pair));
+    if (unsupported.length > 0) {
+      rejected.push({
+        field: 'pricing',
+        quote: found.quote,
+        sourceUrl: found.sourceUrl,
+        reason: `the page's columns do not state ${unsupported.join(', ')} for this row`
+      });
+      return { value: null, rejected };
+    }
+  }
   count = Object.keys(value)
     .filter((field) => ['inputPerMillion', 'outputPerMillion', 'cacheReadPerMillion', 'cacheWritePerMillion'].includes(field))
     .length;
@@ -873,9 +915,13 @@ async function researchRow({ row, pageLimit, deadline, apiKey, sharedFamilies = 
     ? profile.vendorProviderId !== undefined ? profile.vendorProviderId : profile.providerId
     : null;
   const providerPages = await providerPagesFor(providerId);
-  const requests = planSourceRequests({ registryId, profile, providerPages, limit: pageLimit });
+  // The plan may be longer than the page budget: a candidate that cannot be read (a 404, a
+  // client-rendered app shell) must not stop the candidates behind it from being tried. The
+  // fetch loop below stops at the page budget; the plan does not.
+  const requests = planSourceRequests({ registryId, profile, providerPages });
   const pages = [];
   const attempted = [];
+  const failedPages = [];
   const readAt = new Date().toISOString().slice(0, 10);
 
   const tryFetch = async (request) => {
@@ -915,7 +961,12 @@ async function researchRow({ row, pageLimit, deadline, apiKey, sharedFamilies = 
       attempted.push({ url, ok: true });
       return true;
     } catch (error) {
-      attempted.push({ url, ok: false, error: String(error?.message ?? error) });
+      const reason = String(error?.message ?? error);
+      attempted.push({ url, ok: false, error: reason });
+      // A page that could not be read is part of the record, not a console line: a reader has to
+      // be able to see which of the publisher's pages were ruled out and why, and the next run
+      // can tell a 404 from an app shell that will never render without a browser.
+      failedPages.push({ url, error: reason });
       return false;
     }
   };
@@ -1028,6 +1079,7 @@ async function researchRow({ row, pageLimit, deadline, apiKey, sharedFamilies = 
     sources: pages.map((page) => sourceRecord(page, readAt)),
     facts,
     gaps: [],
+    ...(failedPages.length > 0 ? { failedPages } : {}),
     ...(vendorRateLimits ? { vendorRateLimits } : {}),
     ...(vendorPricing ? { vendorPricing } : {}),
     rejected,
@@ -1035,6 +1087,9 @@ async function researchRow({ row, pageLimit, deadline, apiKey, sharedFamilies = 
       pages.length > 0
         ? `Read ${pages.length} page(s): ${pages.map((page) => page.kind).join(', ')}.`
         : 'No fetchable official page was found; nothing is guessed.',
+      failedPages.length > 0
+        ? `${failedPages.length} page(s) could not be read: ${failedPages.map((page) => page.url).join(', ')}.`
+        : '',
       extracted ? `Extractor: ${extracted.model}.` : extractionError ? `Extractor failed: ${extractionError}.` : '',
       `${facts.length} fact(s) verified, ${rejected.length} candidate(s) rejected.`
     ].filter(Boolean).join(' ')

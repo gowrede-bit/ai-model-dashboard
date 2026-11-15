@@ -1,12 +1,15 @@
 import { describe, it, expect } from 'vitest';
 
 import {
+  DEFAULT_PAGE_LIMIT,
+  DEFAULT_PLAN_LIMIT,
   INTRINSIC_FIELDS,
   alignLimitColumns,
   alignPriceColumns,
   applyResearchToRows,
   cacheDirection,
   completeVendorLimitEntry,
+  completeVendorPricingEntries,
   dateSupportedByQuote,
   dedupeVendorPrices,
   familyAllowedFor,
@@ -18,9 +21,12 @@ import {
   huggingFaceFact,
   limitFieldForLabel,
   mergeLimitColumns,
+  mergePriceColumns,
   mergeResearchRecords,
   mentionsCacheCondition,
   modalitySupportedByQuote,
+  modelNameCandidates,
+  moneyAmountsInCell,
   normaliseModelName,
   normalisePageText,
   numberSupportedByQuote,
@@ -40,6 +46,7 @@ import {
   sharedFamilyTokens,
   sourceAuthorityForUrl,
   stripVariantSuffix,
+  tableRowHasUnexplainedFigures,
   tokenCountSupportedByQuote,
   verifyCandidates
 } from './catalogueResearch.mjs';
@@ -293,7 +300,7 @@ describe('authority and source planning', () => {
     expect(planSourceRequests({ registryId: 'nobody/new-model', profile: null })).toEqual([]);
   });
 
-  it('plans a model page, then the vendor rate and price pages', () => {
+  it('plans every model page before the vendor rate and price pages', () => {
     const anthropic = profileFor('anthropic/claude-fable-5.2');
     const requests = planSourceRequests({
       registryId: 'anthropic/claude-fable-5.2',
@@ -302,12 +309,56 @@ describe('authority and source planning', () => {
         providerId: 'anthropic',
         rateLimitsUrl: 'https://docs.claude.com/en/api/rate-limits',
         officialPricingUrl: 'https://docs.claude.com/en/about-claude/pricing'
-      },
-      limit: 3
+      }
     });
+    const kindIndex = (kind) => requests.findIndex((request) => request.kind === kind);
     expect(requests[0].url).toContain('platform.claude.com/docs/en/models/fable-5-2/overview');
-    expect(requests.some((request) => request.kind === 'rate-limits')).toBe(true);
-    expect(requests.some((request) => request.kind === 'pricing')).toBe(true);
+    expect(kindIndex('docs')).toBe(0);
+    expect(kindIndex('rate-limits')).toBeGreaterThan(kindIndex('docs'));
+    expect(kindIndex('pricing')).toBeGreaterThan(kindIndex('rate-limits'));
+  });
+
+  it('plans past the page budget, so a page that cannot be read hides nothing', () => {
+    // The page budget is 3, but the plan is longer: a 404 or a client-rendered app shell must not
+    // consume the budget before the pages behind it are even tried.
+    const google = profileFor('google/gemini-omni-1.2-flash');
+    expect(DEFAULT_PAGE_LIMIT).toBeLessThan(DEFAULT_PLAN_LIMIT);
+    const requests = planSourceRequests({
+      registryId: 'google/gemini-omni-1.2-flash',
+      profile: google,
+      providerPages: {
+        providerId: 'google',
+        rateLimitsUrl: 'https://aistudio.google.com/docs/rate-limits',
+        officialPricingUrl: 'https://aistudio.google.com/docs/pricing'
+      }
+    });
+    expect(requests.length).toBeGreaterThan(DEFAULT_PAGE_LIMIT);
+    // Both spellings of the DeepMind card are planned: the dotted slug 404s, the dashed one works.
+    expect(requests.some((request) => request.url === 'https://deepmind.google/models/model-cards/gemini-omni-1-2-flash')).toBe(true);
+  });
+
+  it('puts the vendor’s generic pages last', () => {
+    const mistral = profileFor('mistralai/mistral-large-4-0');
+    const requests = planSourceRequests({ registryId: 'mistralai/mistral-large-4-0', profile: mistral });
+    expect(requests[0].url).toBe('https://docs.mistral.ai/models/mistral-large-4-0');
+    const fallback = requests.findIndex((request) => request.url.includes('models_overview'));
+    expect(fallback).toBeGreaterThan(0);
+    expect(requests[fallback].kind).toBe('docs');
+  });
+
+  it('builds the publisher’s own model-page URL from the registry slug', () => {
+    const kimi = profileFor('moonshotai/kimi-k3.1-pro');
+    expect(planSourceRequests({ registryId: 'moonshotai/kimi-k3.1-pro', profile: kimi })[0].url)
+      .toBe('https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart');
+    const liquid = profileFor('liquid/lfm-2.5-24b-a2b');
+    const liquidPlan = planSourceRequests({ registryId: 'liquid/lfm-2.5-24b-a2b', profile: liquid });
+    expect(liquidPlan.slice(0, 2).map((request) => request.url)).toEqual([
+      'https://docs.liquid.ai/lfm/models/lfm2.5-24b-a2b',
+      'https://docs.liquid.ai/lfm/models/lfm25-24b-a2b'
+    ]);
+    // The publisher's Hugging Face repository is not always the registry slug.
+    expect(liquidPlan.find((request) => request.kind === 'hugging-face').url)
+      .toBe('https://huggingface.co/liquidai/LFM2.5-24B-A2B');
   });
 
   it('never lends a gateway rate page to a publisher', () => {
@@ -949,6 +1000,104 @@ describe('reading a price table', () => {
     // A row that does not name this model is not this model's row.
     const other = '| Model | Input | Output | particle-2 | $0.25 | $0.03 | $1.00';
     expect(alignPriceColumns(other, 'Particle-1')).toEqual([]);
+  });
+
+  it('matches a row that names the model without the catalogue’s publisher prefix', () => {
+    // The catalogue's display name is "Anthropic: Claude Fable 5.2"; the publisher's own table
+    // names only the model, so the part after the prefix is the name the row has to match.
+    const quote = '| Model | Input | Output | Claude Fable 5.2 | $8 / MTok | $40 / MTok';
+    expect(alignPriceColumns(quote, 'Anthropic: Claude Fable 5.2')).toEqual([
+      { label: 'Input', field: 'inputPerMillion', value: 8 },
+      { label: 'Output', field: 'outputPerMillion', value: 40 }
+    ]);
+    // The prefix is a colon followed by a space on purpose: KT's model is called "Mi:dm K 3.0
+    // Pro", and that colon belongs to the model's own name, not to a publisher prefix.
+    expect(modelNameCandidates('KT: Mi:dm K 3.0 Pro')).toContain('midmk30pro');
+  });
+
+  it('refuses a row whose quote stops before the row does', () => {
+    // Z.ai's quote names four value columns but stops after the second number: the labels read
+    // backwards are the LAST headings, the numbers are the FIRST cells, and pairing them would
+    // file $0.37 as a cache-storage fee and $0.075 as the output price.
+    const truncated = '| Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.3-FlashX-Legal | $0.37 | $0.075 | Limit';
+    expect(alignPriceColumns(truncated, 'Z.ai: GLM 5.3 FlashX Legal')).toEqual([]);
+    expect(priceFieldForLabel('Cached Input Storage')).toBeNull();
+  });
+
+  it('keeps both cache-write columns and never corrects one with the other', () => {
+    // "5m writes" and "1h writes" are two prices for the same field. They are not a
+    // disagreement about one price, so neither may overwrite the other.
+    const columns = [
+      { label: 'Input', field: 'inputPerMillion', value: 8 },
+      { label: 'Output', field: 'outputPerMillion', value: 40 },
+      { label: '5m writes', field: 'cacheWritePerMillion', value: 10 },
+      { label: '1h writes', field: 'cacheWritePerMillion', value: 16 },
+      { label: 'Hits and refreshes', field: 'cacheReadPerMillion', value: 0.2 }
+    ];
+    const fiveMinutes = mergePriceColumns(
+      { sourceUrl: 'https://x.test/pricing', quote: 'q', condition: '5m writes', cacheWritePerMillion: 10 },
+      columns
+    );
+    expect(fiveMinutes.value.cacheWritePerMillion).toBe(10);
+    expect(fiveMinutes.corrections).toEqual([]);
+
+    const base = mergePriceColumns(
+      { sourceUrl: 'https://x.test/pricing', quote: 'q', condition: 'Base tokens', inputPerMillion: 8, outputPerMillion: 40 },
+      columns
+    );
+    expect(base.extras
+      .filter((extra) => extra.cacheWritePerMillion !== undefined)
+      .map((extra) => [extra.condition, extra.cacheWritePerMillion]))
+      .toEqual([['5m writes', 10], ['1h writes', 16]]);
+  });
+
+  it('refuses a cell that prints several prices for one column', () => {
+    // Ling prints a list price and a promotional price in the same cell; the quoted row never
+    // says which applies, so choosing one is a guess.
+    const ling = '| Model | Input (per 1M tokens) | Output (per 1M tokens) | Ling-3.1-flash '
+      + '| $0.30 $0.075 | $0.90 $0.225';
+    expect(moneyAmountsInCell('$0.30 $0.075')).toEqual([
+      { currency: '$', value: 0.3 },
+      { currency: '$', value: 0.075 }
+    ]);
+    expect(tableRowHasUnexplainedFigures(ling, 'Ling 3.1 Flash')).toBe(true);
+    expect(completeVendorPricingEntries([
+      { sourceUrl: 'https://x.test/pricing', quote: ling, condition: 'Input (per 1M tokens)', inputPerMillion: 0.075 }
+    ], 'Ling 3.1 Flash')).toEqual([]);
+
+    // KT also prints two figures per currency, but its row has a discount column ("30 %"), so
+    // the pair is a list price and its discounted price — a relation the row itself states.
+    const kt = '| 제공사 | 입력단가/1M | 출력단가/1M | 할인율 | KT 대표 | ₩187 ₩266 $0.14 $0.2';
+    expect(tableRowHasUnexplainedFigures(kt, 'KT: Mi:dm K 3.0 Pro', { allowFamily: true })).toBe(false);
+  });
+
+  it('drops a price read from a row that stops mid-way', () => {
+    const zai = {
+      sourceUrl: 'https://docs.z.ai/pricing',
+      quote: '| Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.3-FlashX-Legal | $0.37 | $0.075 | Limit',
+      condition: 'Cached Input Storage',
+      cacheReadPerMillion: 0.37
+    };
+    expect(completeVendorPricingEntries([zai], 'Z.ai: GLM 5.3 FlashX Legal', { allowFamily: true })).toEqual([]);
+
+    // A readable row is the authority: a price the page never printed for this row is dropped.
+    const particle = {
+      sourceUrl: 'https://particle.test/pricing',
+      quote: '| Model | Input | Output | Particle-1 | $0.25 | $1.00',
+      condition: 'Cached input',
+      cacheReadPerMillion: 0.03
+    };
+    expect(completeVendorPricingEntries([particle], 'Particle AI: Particle-1')).toEqual([]);
+
+    // KT's cells hold several currencies ("₩187 ₩266 $0.14 $0.2"), so the row cannot be read as
+    // one number per column — but it is not truncated, and the entry's quote still stands.
+    const kt = {
+      sourceUrl: 'https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro',
+      quote: '| 제공사 | 입력단가/1M | 출력단가/1M | 캐시 읽기/1M | 캐시 쓰기/1M | KT 대표 | ₩187 ₩266 $0.14 $0.2',
+      condition: '입력단가/1M',
+      inputPerMillion: 0.14
+    };
+    expect(completeVendorPricingEntries([kt], 'KT: Mi:dm K 3.0 Pro', { allowFamily: true })).toHaveLength(1);
   });
 
   it('states one price once when a table names it twice', () => {
