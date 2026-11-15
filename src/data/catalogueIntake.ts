@@ -12,15 +12,15 @@ import type { CatalogueIntake } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE: CatalogueIntake = {
   "scope": "Registry listings (OpenRouter, keyless) the curated catalogue does not already cover, drafted into catalogue rows from the fields the registry published. Every value cites the registry; fields it published nothing for are named in `missing` and omitted. Vendor research in `catalogueIntakeResearch.ts` fills only fields the registry left empty, and only when its exact quote was verified against a fetched vendor page. Rate limits and prices are never copied from the vendor’s direct API onto a gateway row. Rows enter only while within 45 days of release, at most 25 per run, and are kept until the curated catalogue covers the model or the registry withdraws it.",
-  "generatedAt": "2026-11-15T05:48:22.123Z",
+  "generatedAt": "2026-11-15T21:30:09.701Z",
   "windowDays": 45,
   "maxPerRun": 25,
-  "considered": 470,
+  "considered": 467,
   "rejected": {
     "already-in-catalogue": 50,
     "price-not-published": 8,
     "no-identity": 1,
-    "too-old-to-enter": 289
+    "too-old-to-enter": 286
   },
   "deferred": 0,
   "rows": [
@@ -2265,9 +2265,9 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.24/1M · Output $8.41/1M, per the registry",
-          "inputPerMillion": 0.2375,
-          "outputPerMillion": 8.4114,
+          "freeTierDescription": "Input $2.00/1M · Output $10.00/1M, per the registry",
+          "inputPerMillion": 2,
+          "outputPerMillion": 10,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
@@ -2495,9 +2495,9 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.15/1M · Output $0.60/1M, per the registry",
-          "inputPerMillion": 0.15,
-          "outputPerMillion": 0.6,
+          "freeTierDescription": "Input $0.07/1M · Output $0.30/1M, per the registry",
+          "inputPerMillion": 0.075,
+          "outputPerMillion": 0.3,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
@@ -2606,9 +2606,9 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.04/1M · Output $0.50/1M, per the registry",
-          "inputPerMillion": 0.038,
-          "outputPerMillion": 0.5,
+          "freeTierDescription": "Input $0.02/1M · Output $0.11/1M, per the registry",
+          "inputPerMillion": 0.02,
+          "outputPerMillion": 0.108,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
@@ -2633,7 +2633,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "requiresCreditCard": true,
         "releaseDate": "2026-10-17",
         "modality": "text+image->text",
-        "maxOutputTokens": 943718,
+        "maxOutputTokens": 384000,
         "huggingFaceId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
         "isModerated": false,
         "provenance": {
@@ -3412,9 +3412,9 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.15/1M · Output $0.47/1M, per the registry",
+          "freeTierDescription": "Input $0.15/1M · Output $0.50/1M, per the registry",
           "inputPerMillion": 0.15,
-          "outputPerMillion": 0.47,
+          "outputPerMillion": 0.5,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
@@ -3439,7 +3439,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "requiresCreditCard": true,
         "releaseDate": "2026-10-15",
         "modality": "text+image+video->text",
-        "maxOutputTokens": 943718,
+        "maxOutputTokens": 235929,
         "huggingFaceId": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
         "isModerated": false,
         "provenance": {
