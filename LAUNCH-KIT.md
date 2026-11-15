@@ -31,6 +31,44 @@ blurs it is how a launch slips a week.
 | Ops | `scripts\restart-site.bat` (WMI, survives the SSH session), `scripts\start-tunnel.bat`, `cloudflared 2026.10.7` installed, `deploy.bat` builds the assistant digest and can no longer fail its own Node check. The box's own `scripts\redeploy.ps1` and the daily `scripts\price-chain.ps1` build with the deploy origin — both used to canonicalise to the box's Tailscale name, which told crawlers the real site was elsewhere. Both are now **in git** (with `certs\kaspersky-root.pem` and the supervisor's `NODE_EXTRA_CA_CERTS` block), so a keeper `git clean` cannot take them: without that root, every `fetch()` fails `SELF_SIGNED_CERT_IN_CHAIN` and the assistant's provider calls go down while `curl` keeps working |
 | Source | every change is committed and pushed to `github.com:gowrede-bit/ai-model-dashboard`; the box is reset to `origin/main` and rebuilt from it |
 
+**Where the new-model rows come from — the four stages, and who pays for each**
+
+1. **Registry read (keyless, public).** `scripts/snapshot-registry.mjs` GETs `https://openrouter.ai/api/v1/models`
+   with no key. That document carries, per listing: id, name, description, input/output/cached-read
+   price, `context_length`, `top_provider.max_completion_tokens`, `architecture.modality`, knowledge
+   cutoff, Hugging Face id, moderation flag, `created` (release date) and expiry. The snapshot keeps
+   one reading per model and records only values that **moved**.
+2. **Drafting (rules only, no network).** `scripts/draft-catalogue-intake.mjs` compares that reading
+   with the curated catalogue's covered family keys and drafts a row for every listing the catalogue
+   does not already cover, subject to the gates: released inside the 45-day window (registry
+   `created`), price published, identity resolvable, at most **25 new rows per run**. A field the
+   registry did not publish is named in the row's `missing` and omitted — `rateLimits` and
+   `parameterSize` are never stated. Every row is `unverified`, with empty metrics.
+3. **Vendor research (the only step that spends an API key).** `scripts/research-catalogue-intake.mjs`
+   builds candidate URLs from a per-publisher table (Google AI Studio, Anthropic platform, OpenAI
+   developers, DeepSeek, Alibaba, Mistral, Meta, xAI, Cohere, Azure, NVIDIA, Baidu, Kimi, MiniMax,
+   Z.ai, Tencent, Liquid, StepFun, inclusionAI, Moondream …), fetches up to 3 pages per model, and
+   asks Gemini (`generativelanguage.googleapis.com/v1beta/models/…:generateContent`) to extract facts
+   **with a verbatim quote**. Every quote is then checked against the page, not against the model:
+   it must be a contiguous substring of the fetched text (20–600 chars), the value must be supported
+   by that quote, and the field must be model-intrinsic and not already published by the registry.
+   Failures are recorded as rejections with a reason. Each fetched page is stored with its URL,
+   authority, title, read date, page hash and char count. Vendor-direct rate limits and prices stay
+   in a separate labelled section and are never copied onto a gateway row. Budget: 7 models per run,
+   refreshed every 30 days; with no key or `--offline` it reads nothing and re-applies the dossier
+   already on disk.
+4. **Gates and publication.** `verify-catalogue.mjs --record`, `check-research.mjs` and
+   `check-intake-research.mjs` are hard failures (source authority, quote contiguity, value support,
+   applied provenance, registry-empty gaps, no vendor price on a gateway row); `catalogue-changelog.mjs`
+   stamps the freshness time; `jarvis-maintain.mjs --apply` runs lint + test + build and reverts on
+   failure. Only the generated data files are pushed to the base branch. `src/data/modelsData.ts`
+   appends the rows to `MODELS_DATA`, the build prerenders the pages, and each row shows an
+   "Unverified listing" pill until a vendor page proves the field.
+
+**The honest limit:** the *existence* of a new model comes from a gateway registry, and only the
+vendor's own page can upgrade it to a checked fact. That is why the rows are unverified, and why a
+model OpenRouter does not list never reaches the site by itself.
+
 **Blocked on the owner — nothing in the repository can move these:**
 
 1. Register `aimodeldashboard.com` and point its nameservers at Cloudflare.
