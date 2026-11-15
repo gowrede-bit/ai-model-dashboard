@@ -76,8 +76,13 @@ export const MAX_QUOTE_CHARS = 600;
  * A vendor may publish a dozen conditions (standard, batch, cached, long-context, priority) and
  * the dossier is meant to be readable. The cap keeps one model's table dump from crowding out
  * every other model's research; entries past it are dropped and the drop is recorded.
+ *
+ * The cap is sixteen because a page may publish four price GROUPS with five columns each
+ * (OpenAI prints Standard, Batch, Fast and Ultrafast, each with input, output and three cache
+ * columns). A cap of eight would have kept the first two groups and thrown the rest away
+ * without saying which — a reader would have seen a table that looked complete and was not.
  */
-export const MAX_VENDOR_ENTRIES = 8;
+export const MAX_VENDOR_ENTRIES = 16;
 
 /** Default page budget for one model (how many pages are actually fetched). */
 export const DEFAULT_PAGE_LIMIT = 3;
@@ -119,11 +124,20 @@ const VENDOR_PROFILES = [
     vendorName: 'Google',
     domains: ['aistudio.google.com', 'ai.google.dev', 'deepmind.google', 'blog.google', 'cloud.google.com', 'developers.googleblog.com'],
     hfOrgs: ['google'],
-    docs: (slug, dashed) => [
-      `https://aistudio.google.com/docs/models/${slug}`,
-      `https://deepmind.google/models/model-cards/${slug}/`,
-      `https://deepmind.google/models/model-cards/${dashed}/`
-    ]
+    docs: (slug, dashed) => {
+      const urls = [
+        `https://aistudio.google.com/docs/models/${slug}`,
+        `https://deepmind.google/models/model-cards/${slug}/`,
+        `https://deepmind.google/models/model-cards/${dashed}/`
+      ];
+      // Google names a model page by its FAMILY and puts the version in the page's own text:
+      // the registry's "gemini-omni-1.2-flash" is documented as "gemini-omni-flash" in AI
+      // Studio and as "Gemini Omni 1.2 Flash" on the DeepMind card. The versionless spelling
+      // is worth one fetch; a quote still has to name the model before a fact is applied.
+      const versionless = slug.replace(/-\d+\.\d+-/g, '-');
+      if (versionless !== slug) urls.push(`https://aistudio.google.com/docs/models/${versionless}`);
+      return urls;
+    }
   },
   {
     prefixes: ['anthropic'],
@@ -158,6 +172,10 @@ const VENDOR_PROFILES = [
     vendorName: 'DeepSeek',
     domains: ['deepseek.com', 'api-docs.deepseek.com'],
     hfOrgs: ['deepseek-ai'],
+    // DeepSeek's card is named for the model family, not for the registry slug
+    // ("DeepSeek-V4.1-Flash" for "deepseek-v4.1-flash-1017"), and the card is where the
+    // architecture and the parameter counts are stated.
+    hfRepos: () => ['deepseek-ai/DeepSeek-V4.1-Flash'],
     docs: () => [],
     pricing: ['https://api-docs.deepseek.com/quick_start/pricing'],
     fallbacks: () => ['https://api-docs.deepseek.com/']
@@ -274,7 +292,9 @@ const VENDOR_PROFILES = [
     vendorName: 'MiniMax',
     domains: ['minimax.io', 'www.minimax.io', 'platform.minimaxi.com', 'minimax.cn', 'platform.minimax.cn'],
     hfOrgs: ['minimaxai', 'minimax'],
-    docs: () => [],
+    // The text-generation guide names the model ("MiniMax-M3.1-Flash") and prints its context
+    // window; the FAQ page lists the models without naming one in a sentence.
+    docs: () => ['https://platform.minimax.cn/docs/guides/text-generation'],
     pricing: ['https://platform.minimax.cn/docs/pricing/overview'],
     fallbacks: () => [
       'https://platform.minimax.cn/docs/faq/models',
@@ -309,7 +329,9 @@ const VENDOR_PROFILES = [
     vendorName: 'Tencent',
     domains: ['tencent.com', 'cloud.tencent.com', 'hunyuan.tencent.com'],
     hfOrgs: ['tencent'],
-    docs: () => [],
+    // The Hunyuan product page names the model ("Tencent Hy4 preview"); the document index does
+    // not, and neither does the product home page.
+    docs: () => ['https://cloud.tencent.com/product/tclm'],
     fallbacks: () => [
       'https://cloud.tencent.com/document/product/1729',
       'https://hunyuan.tencent.com/'
@@ -838,6 +860,267 @@ export function expandQuoteSpan(candidate, pageText, {
   return best ? { quote: best.quote, index: best.index } : null;
 }
 
+/**
+ * The money values a passage prints, in the page's own order.
+ *
+ * A table line is read cell by cell, so a column that holds words instead of a price ("Limited-
+ * time Free") contributes nothing. A line of prose contributes only the amounts it prints with
+ * a currency marker, so a sentence that says "Prices per 1M tokens" does not add a number.
+ */
+export function quoteMoneyValues(text) {
+  const values = [];
+  for (const line of String(text ?? '').split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    if (trimmed.includes('|')) {
+      for (const cell of trimmed.split('|').map((part) => part.trim())) {
+        const money = parseMoneyCell(cell);
+        if (money !== null) values.push(money);
+      }
+      continue;
+    }
+    for (const match of trimmed.matchAll(/(?:[$€£¥₹]|\b(?:USD|EUR|GBP|JPY|KRW|CNY|RMB)\s)\s*(\d[\d,]*(?:\.\d+)?)/g)) {
+      values.push(Number(match[1].replace(/,/g, '')));
+    }
+  }
+  return values;
+}
+
+/**
+ * The prices one table row prints, in the page's own order.
+ *
+ * A cell that holds words instead of a price is skipped, so the row's numbers stay in the order
+ * the columns printed them.
+ */
+function rowMoneyValues(line, modelName, { allowFamily = false } = {}) {
+  const cells = String(line ?? '').split('|').map((cell) => cell.trim());
+  const namesModel = modelCellMatcher(modelName, allowFamily);
+  if (!namesModel) return [];
+  for (let index = 0; index < cells.length; index += 1) {
+    if (!namesModel(cells[index])) continue;
+    const values = [];
+    for (const cell of cells.slice(index + 1)) {
+      const money = parseMoneyCell(cell);
+      if (money !== null) values.push(money);
+    }
+    return values;
+  }
+  return [];
+}
+
+/**
+ * How many of a row's leading prices a passage's trailing prices agree with.
+ *
+ * A passage that quotes a row ends with that row's numbers, and a row begins with its own
+ * first number, so the two line up from the end of the passage to the start of the row. The
+ * longest such run is the length of the agreement.
+ */
+function trailingOverlap(quoteValues, rowValues) {
+  const max = Math.min(quoteValues.length, rowValues.length);
+  for (let count = max; count > 0; count -= 1) {
+    const tail = quoteValues.slice(-count);
+    const head = rowValues.slice(0, count);
+    if (tail.every((value, index) => value === head[index])) return count;
+  }
+  return 0;
+}
+
+/**
+ * This model's own row in the page's own table, with the header that labels it.
+ *
+ * A quote that stops in the middle of a row (the extractor cut it) or that leaves out the
+ * heading that names the price group cannot be paired with the table's columns. The page still
+ * has the row: it is read again from the page's own lines — the header row above it, the row
+ * itself, and the heading above the header when the entry needs it.
+ *
+ * The row is chosen by the page's own numbers, never by the extractor's reading of them: a
+ * pricing page prints the same model in several tables (OpenAI prints Standard, Batch, Fast and
+ * Ultrafast), and only the numbers say which table the entry is about. The quoted passage's own
+ * trailing prices are matched against a candidate row's leading prices, so a row is found even
+ * when the extractor misread the numbers (a passage that says "$2.00 $10.00" is still the
+ * Standard row). Two rows that agree equally are ambiguous, and then nothing is returned — a
+ * wrong row is worse than no row.
+ */
+export function tableQuoteFromPage(pageText, modelName, {
+  condition = '',
+  values = [],
+  quote = '',
+  allowFamily = false
+} = {}) {
+  const lines = String(pageText ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const namesModel = modelCellMatcher(modelName, allowFamily);
+  if (!namesModel || lines.length === 0) return null;
+
+  const rows = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (!line.includes('|')) continue;
+    const cells = line.split('|').map((cell) => cell.trim());
+    if (!cells.some((cell) => namesModel(cell))) continue;
+    rows.push({ index, line });
+  }
+  if (rows.length === 0) return null;
+
+  const wanted = (values ?? [])
+    .map((value) => Number(value))
+    .filter((value) => Number.isFinite(value));
+  const quoted = quoteMoneyValues(quote);
+  const scored = rows.map((row) => ({
+    row,
+    // The extractor's own numbers, when they are the page's numbers.
+    stated: wanted.length > 0 && wanted.every((value) => numberSupportedByQuote(value, row.line)),
+    // The page's own numbers, read from the passage and from the row.
+    agreement: trailingOverlap(quoted, rowMoneyValues(row.line, modelName, { allowFamily }))
+  }));
+  const best = Math.max(...scored.map((candidate) => candidate.agreement));
+  let chosen = null;
+  if (best > 0) {
+    const top = scored.filter((candidate) => candidate.agreement === best);
+    if (top.length === 1) chosen = top[0].row;
+    else {
+      // The passage cannot separate the rows; the extractor's numbers may.
+      const exact = top.filter((candidate) => candidate.stated);
+      if (exact.length === 1) chosen = exact[0].row;
+    }
+  } else {
+    const exact = scored.filter((candidate) => candidate.stated);
+    if (exact.length === 1) chosen = exact[0].row;
+  }
+  if (!chosen) return null;
+
+  // The header: the nearest table line above the row that holds no prices and no limits — a
+  // heading row, not another model's row.
+  let headerIndex = -1;
+  for (let index = chosen.index - 1; index >= 0 && index >= chosen.index - 40; index -= 1) {
+    const line = lines[index];
+    if (!line.includes('|')) continue;
+    const cells = line.split('|').map((cell) => cell.trim()).filter(Boolean);
+    if (cells.length === 0) continue;
+    const holdsNumbers = cells.some((cell) => parseMoneyCell(cell) !== null || parseLimitCell(cell) !== null);
+    if (holdsNumbers) continue;
+    headerIndex = index;
+    break;
+  }
+
+  // The heading: the price group's own name, as the page prints it above the header. The
+  // condition may name it ("Standard"); when it does not, the page's own heading is read — a
+  // short line above the header that is not a sentence. A compound condition ("Standard ·
+  // Cached input") names the group in its first part, so every part is looked for and the
+  // page's own line is what decides.
+  let headingIndex = -1;
+  const labels = conditionParts(condition).map((part) => part.toLowerCase());
+  const from = headerIndex >= 0 ? headerIndex : chosen.index;
+  if (labels.length > 0) {
+    for (const label of labels) {
+      for (let index = from - 1; index >= 0 && index >= chosen.index - 60; index -= 1) {
+        if (squash(lines[index]).toLowerCase() === label) {
+          headingIndex = index;
+          break;
+        }
+      }
+      if (headingIndex >= 0) break;
+    }
+  }
+  if (headingIndex < 0) {
+    for (let index = from - 1; index >= 0 && index >= chosen.index - 60; index -= 1) {
+      const line = lines[index];
+      if (line.includes('|')) continue;
+      if (!isHeadingLine(line)) continue;
+      headingIndex = index;
+      break;
+    }
+  }
+
+  const start = headingIndex >= 0 ? headingIndex : (headerIndex >= 0 ? headerIndex : chosen.index);
+  const passage = squash(lines.slice(start, chosen.index + 1).join(' '));
+  return {
+    quote: passage,
+    row: chosen.line,
+    header: headerIndex >= 0 ? lines[headerIndex] : '',
+    heading: headingIndex >= 0 ? lines[headingIndex] : ''
+  };
+}
+
+/**
+ * Is this line a price group's own heading?
+ *
+ * A heading is short and is not a sentence: the caption under it ("Prices per 1M tokens.") ends
+ * with a full stop, and the page's own navigation ("Copy page") is not a heading at all.
+ */
+function isHeadingLine(line) {
+  const text = squash(line ?? '');
+  if (!text || text.length > 40) return false;
+  if (text.endsWith('.')) return false;
+  if (/https?:\/\//.test(text)) return false;
+  if (/^(copy|edit|share|print|search|menu|skip|back|next|previous|toggle)\b/i.test(text)) return false;
+  return true;
+}
+
+/**
+ * The price group's name, when the quote carries it.
+ *
+ * A quote that was read from the page starts with the heading the page printed above the
+ * table's header ("Standard", "Text Models"), so the group a rate belongs to travels with the
+ * quote itself — and a reader can check it without trusting the script. A passage that is not a
+ * table names no group: its first words are a sentence, not a heading.
+ */
+export function quoteHeading(quote) {
+  const text = String(quote ?? '');
+  if (!text.includes('|')) return '';
+  const first = text.split('|')[0]?.trim() ?? '';
+  return isHeadingLine(first) ? first : '';
+}
+
+/**
+ * The labels a price condition names.
+ *
+ * A condition may name more than one label the page prints — a price group ("Standard") and the
+ * column inside it ("Cached input"). Every part is the page's own word.
+ */
+export function conditionParts(condition) {
+  return String(condition ?? '')
+    .split('·')
+    .map((part) => squash(part))
+    .filter(Boolean);
+}
+
+/**
+ * Is a price condition supported by the quote that carries it?
+ *
+ * Every label the condition names must be in the quote, so a reader can check the label without
+ * trusting the script. A compound condition ("Standard · Cached input") is supported when both
+ * of the page's own words are in the quote.
+ */
+export function conditionInQuote(condition, quote) {
+  const parts = conditionParts(condition);
+  if (parts.length === 0) return true;
+  const haystack = squash(quote).toLowerCase();
+  return parts.every((part) => haystack.includes(part.toLowerCase()));
+}
+
+/**
+ * How often a column label appears on the page.
+ *
+ * A label the page prints once names one column. A label it prints under several price groups
+ * ("Cached input" under Standard, Batch, Fast and Ultrafast) does not say on its own which
+ * group a number belongs to, so the group's heading has to travel with the label.
+ */
+export function labelOccurrences(pageText, label) {
+  const needle = squash(label ?? '').toLowerCase();
+  if (!needle) return 0;
+  const haystack = squash(pageText).toLowerCase();
+  let count = 0;
+  let index = haystack.indexOf(needle);
+  while (index !== -1) {
+    count += 1;
+    index = haystack.indexOf(needle, index + needle.length);
+  }
+  return count;
+}
+
 /** Token counts a page text states, with K/M/B and their word forms. */
 export function tokenCandidates(text) {
   const values = new Set();
@@ -1197,21 +1480,41 @@ export function pricePairs(value) {
  * A table can name the same number twice: once under its group heading ("Base tokens") and once
  * under the column under it ("Input"). Both are the page's wording and both are true, but a
  * reader should see one price, not two. The entry with more fields wins, because the group
- * heading is the more informative label.
+ * heading is the more informative label; when the fields are the same, the entry whose label
+ * names more of the page's own words wins ("Standard · Cached input" over "Cached input"),
+ * because that is the label that says which table the price belongs to.
+ *
+ * Only entries read from the SAME passage are compared: a page may print the same number under
+ * two different tables (OpenAI's Standard 30-minute write and its Batch 12-hour write are both
+ * $2.50), and those are two prices, not one price stated twice.
  */
 export function dedupeVendorPrices(values) {
   const isSubset = (small, large) => small.length <= large.length
     && small.every((pair) => large.includes(pair));
+  const moreSpecific = (left, right) => {
+    const leftParts = conditionParts(left?.condition).length;
+    const rightParts = conditionParts(right?.condition).length;
+    if (leftParts !== rightParts) return leftParts > rightParts;
+    return String(left?.condition ?? '').length > String(right?.condition ?? '').length;
+  };
   const unique = [];
   for (const value of values ?? []) {
     const pairs = pricePairs(value);
     const index = unique.findIndex((existing) => existing.sourceUrl === value.sourceUrl
+      && String(existing.quote ?? '') === String(value.quote ?? '')
       && (isSubset(pairs, pricePairs(existing)) || isSubset(pricePairs(existing), pairs)));
     if (index === -1) {
       unique.push(value);
       continue;
     }
-    if (pairs.length > pricePairs(unique[index]).length) unique[index] = value;
+    const existing = unique[index];
+    if (pairs.length > pricePairs(existing).length) {
+      unique[index] = value;
+      continue;
+    }
+    if (pairs.length === pricePairs(existing).length && moreSpecific(value, existing)) {
+      unique[index] = value;
+    }
   }
   return unique;
 }
@@ -1243,6 +1546,12 @@ function modelCellMatcher(modelName, allowFamily) {
  * The signal is a non-empty cell after the run of numbers: a complete row ends with its last
  * value, while a truncated one is followed by more of the page ("| Limit…").
  *
+ * A cell that is not a number is only the END of the row when nothing numeric follows it. A
+ * table may have a column that holds words — Z.ai's "Cached Input Storage" column says
+ * "Limited-time Free" — and the row continues past it, so that cell is INSIDE the row and the
+ * row is complete. A quote that stops at that cell has lost the rest of the row, and pairing
+ * would put the row's first numbers under its last headings.
+ *
  * A quote that is not a table row, or that names no number after the model, is not truncated —
  * it is simply read a different way, and the caller's other checks apply.
  */
@@ -1259,7 +1568,14 @@ export function tableRowIsTruncated(quote, modelName, { allowFamily = false } = 
       last += 1;
     }
     if (last === modelIndex) continue;
-    return last + 1 < cells.length && Boolean(cells[last + 1]);
+    // A word after the numbers only ends the row when no number follows it.
+    let sawWord = false;
+    for (let i = last + 1; i < cells.length; i += 1) {
+      if (!cells[i]) continue;
+      if (parseMoneyCell(cells[i]) !== null) return false;
+      sawWord = true;
+    }
+    return sawWord;
   }
   return false;
 }
@@ -1316,6 +1632,45 @@ export function tableRowHasUnexplainedFigures(quote, modelName, { allowFamily = 
 }
 
 /**
+ * The run of label cells that heads the table this model's row belongs to.
+ *
+ * The header may be several rows above this one: OpenAI's pricing page prints the header row,
+ * then another model's row, then this model's row. So the walk goes back over the rows in
+ * between, and each row's NAME cell is recognised by what follows it: a name cell is followed
+ * (on its right) by that row's numbers, while a heading is followed by the next heading or by
+ * the table's first row. The walk stops at the first name cell that is not followed by numbers,
+ * because that is the header's last cell.
+ *
+ * The walk stops at the first number it meets after the header, so a table's group heading
+ * ("Base tokens", "Start tier") is never paired with another table's numbers.
+ */
+function headerRunBefore(cells, modelIndex, isValue) {
+  let index = modelIndex - 1;
+  // Walk back over the rows above this one: their numbers, then their name.
+  for (;;) {
+    while (index >= 0) {
+      const number = isValue(cells[index]);
+      if (number === null || number === undefined) break;
+      index -= 1;
+    }
+    if (index < 0) break;
+    // The cell that ends the run of numbers is a row's NAME when a number follows it on the
+    // right — that is the row's own first price. A heading is never followed by a number.
+    const right = index + 1 < cells.length ? isValue(cells[index + 1]) : null;
+    if (right === null || right === undefined) break;
+    index -= 1;
+  }
+  const labels = [];
+  while (index >= 0) {
+    const number = isValue(cells[index]);
+    if (number !== null && number !== undefined) break;
+    labels.unshift(cells[index]);
+    index -= 1;
+  }
+  return labels;
+}
+
+/**
  * Read a quoted table row's columns.
  *
  * A table is a grid: the page prints a header row and this model's row, and the cells line up.
@@ -1326,13 +1681,20 @@ export function tableRowHasUnexplainedFigures(quote, modelName, { allowFamily = 
  * the passage is not a table row this module can read. The rules are deliberately strict,
  * because a wrong pairing would publish a number the page never printed for that column:
  *
- *   * the labels are the run of non-value cells immediately before the model's row, so a group
- *     heading ("Base tokens", "Start tier") is never mistaken for a value column, and a table
- *     with another model's row before this one is not misread as this model's;
- *   * only the TRAILING labels are paired with the numbers, because those are the headers the
- *     numbers sit under;
- *   * every paired label must be one this module understands, or nothing is read at all — a row
- *     with one unfamiliar column is left alone rather than half-read.
+ *   * the header is the run of label cells that ends the table's header row, so a group heading
+ *     ("Base tokens", "Start tier") is never mistaken for a value column. The header may be
+ *     several ROWS above this model's row — OpenAI's pricing page prints the header, then
+ *     another model's row, then this model's row — so the walk skips the numbers of the row in
+ *     between and the name cell those numbers follow;
+ *   * the row's own cells are paired with the header BY POSITION — the last N header cells with
+ *     the N cells of this model's row — because that is how the page printed them. A column may
+ *     hold words instead of a price ("Limited-time Free" under "Cached Input Storage"), and such
+ *     a column simply has no price;
+ *   * a NUMBER under a header this module does not understand refuses the whole row: the page
+ *     printed a number there, and without knowing the column's meaning there is no way to say
+ *     which price it is. A row is read as a whole or not at all;
+ *   * the row must hold at least as many cells as the header has understood columns, so a row
+ *     that lost cells to a truncated quote is refused rather than paired with shifted headings.
  */
 function alignTableColumns(quote, modelName, { isValue, fieldForLabel, allowFamily = false }) {
   const text = String(quote ?? '');
@@ -1343,39 +1705,31 @@ function alignTableColumns(quote, modelName, { isValue, fieldForLabel, allowFami
 
   for (let modelIndex = 0; modelIndex < cells.length; modelIndex += 1) {
     if (!namesModel(cells[modelIndex])) continue;
-    const values = [];
-    for (let i = modelIndex + 1; i < cells.length; i += 1) {
-      const number = isValue(cells[i]);
-      if (number === null || number === undefined) break;
-      values.push(number);
-    }
-    if (values.length === 0) continue;
-    // The headers are the run of non-value cells immediately before this model's row.
-    const labels = [];
-    for (let i = modelIndex - 1; i >= 0; i -= 1) {
-      const number = isValue(cells[i]);
-      if (number !== null && number !== undefined) break;
-      if (cells[i]) labels.unshift(cells[i]);
-    }
-    if (labels.length < values.length) continue;
-    // The numbers have to reach the end of the row. A quote that stops in the middle of a row
-    // ("| $0.37 | $0.075 | Limited-time ...") holds the FIRST numbers of the row, while the labels
-    // read backwards are the LAST headings — pairing them would publish a price under a column the
-    // page never put it in. A complete row holds one number per value column the header names.
-    const valueColumns = labels.filter((label) => fieldForLabel(label)).length;
-    if (values.length !== valueColumns) continue;
-    const paired = labels.slice(-values.length);
+    // The header: the run of label cells that heads the table this row belongs to.
+    const labels = headerRunBefore(cells, modelIndex, isValue);
+    if (labels.length === 0) continue;
+    // The row's own cells: what follows this model's cell, up to as many cells as the header
+    // has — a row never has more columns than the header names, so a row that follows another
+    // one in the same quote cannot spill into it.
+    const rowCells = cells.slice(modelIndex + 1, modelIndex + 1 + labels.length);
+    while (rowCells.length > 0 && rowCells[rowCells.length - 1] === '') rowCells.pop();
+    if (rowCells.length === 0) continue;
+    // A row that lost cells cannot be paired with the header: the understood columns it should
+    // have carried would be shifted, and every number would land under the wrong heading.
+    const understoodColumns = labels.filter((label) => fieldForLabel(label)).length;
+    if (understoodColumns > rowCells.length) continue;
+    const headers = labels.slice(-rowCells.length);
     const columns = [];
-    let understood = true;
-    for (let i = 0; i < paired.length; i += 1) {
-      const field = fieldForLabel(paired[i]);
-      if (!field) {
-        understood = false;
-        break;
-      }
-      columns.push({ label: paired[i], field, value: values[i] });
+    for (let i = 0; i < headers.length; i += 1) {
+      const value = isValue(rowCells[i]);
+      if (value === null || value === undefined) continue;
+      const field = fieldForLabel(headers[i]);
+      // A number under a header this module does not understand: the page printed a price there
+      // and there is no honest way to say what it prices. The whole row is refused.
+      if (!field) return [];
+      columns.push({ label: headers[i], field, value });
     }
-    if (understood) return columns;
+    if (columns.length > 0) return columns;
   }
   return [];
 }
@@ -1498,15 +1852,14 @@ export function mergeLimitColumns(entry, columns) {
 /**
  * Fold a table's own columns into one price entry.
  *
- * A price table's columns are different prices — input, output, a cache read, a cache write —
- * so a column the extractor skipped becomes its own entry with the column's own label as the
- * condition, and a price filed under the wrong column is corrected.
+ * A price filed under the wrong column is corrected: the page's column states what the column
+ * holds, and the page's number is the number. A column the entry does not mention is left to
+ * the caller — the entries of one table are read together, so only the caller knows which
+ * column another entry already covers.
  */
 export function mergePriceColumns(entry, columns) {
   const value = { ...entry };
-  const extras = [];
   const corrections = [];
-  const stated = new Set();
   // A field can have more than one column: a page may print a 5-minute and a 1-hour cache write,
   // and both are cache writes. Two columns for one field are two different prices, not a
   // disagreement about one price, so an entry may only be corrected by the column it is
@@ -1520,7 +1873,6 @@ export function mergePriceColumns(entry, columns) {
     && squash(column.label ?? '').toLowerCase() === condition;
   for (const column of columns) {
     if (value[column.field] === undefined) continue;
-    stated.add(column.field);
     if (fieldsPerColumn.get(column.field) > 1 && !namedByCondition(column)) continue;
     if (value[column.field] === column.value) continue;
     corrections.push({
@@ -1531,23 +1883,7 @@ export function mergePriceColumns(entry, columns) {
     });
     value[column.field] = column.value;
   }
-  // An unstated field becomes one extra per named column, so a table with two cache-write
-  // columns keeps both prices, each under the page's own label, instead of silently dropping one.
-  const added = new Set();
-  for (const column of columns) {
-    if (stated.has(column.field)) continue;
-    const key = `${column.field}|${squash(column.label ?? '').toLowerCase()}`;
-    if (added.has(key)) continue;
-    added.add(key);
-    extras.push({
-      sourceUrl: entry.sourceUrl,
-      quote: entry.quote,
-      condition: column.label,
-      currency: entry.currency,
-      [column.field]: column.value
-    });
-  }
-  return { value, extras, corrections };
+  return { value, corrections };
 }
 
 /**
@@ -1570,9 +1906,14 @@ export function completeVendorLimitEntry(entry, modelName, { allowFamily = false
  * A price table's columns are different prices, so a column the extractor skipped becomes its
  * own entry with the column's own label as the condition — exactly as a fresh reading would
  * have stored it.
+ *
+ * The entries of one table are read together: a table is one passage, and its columns belong to
+ * it. So a column is only added when no entry of that passage states it, which keeps one price
+ * from being published twice — once under the group's name and once under the column's.
  */
 export function completeVendorPricingEntries(entries, modelName, { allowFamily = false } = {}) {
-  const completed = [];
+  const loose = [];
+  const groups = new Map();
   for (const entry of entries ?? []) {
     const quote = entry?.quote ?? '';
     // A row that stops in the middle of its numbers cannot prove which column a number sits
@@ -1583,16 +1924,44 @@ export function completeVendorPricingEntries(entries, modelName, { allowFamily =
     if (quote && tableRowHasUnexplainedFigures(quote, modelName, { allowFamily })) continue;
     const columns = quote ? alignPriceColumns(quote, modelName, { allowFamily }) : [];
     if (columns.length === 0) {
-      completed.push(entry);
+      loose.push(entry);
       continue;
     }
     // When the page's columns are readable they are the authority: a price the entry files
     // under a column the page never printed is a misreading, not evidence.
     const stated = new Set(columns.map((column) => `${column.field}=${column.value}`));
     if (pricePairs(entry).some((pair) => !stated.has(pair))) continue;
-    const merged = mergePriceColumns(entry, columns);
-    completed.push(merged.value);
-    completed.push(...merged.extras);
+    const key = `${entry.sourceUrl ?? ''}|${quote}`;
+    const group = groups.get(key) ?? {
+      sourceUrl: entry.sourceUrl,
+      quote,
+      currency: entry.currency,
+      columns,
+      entries: []
+    };
+    group.entries.push(entry);
+    groups.set(key, group);
+  }
+
+  const completed = [...loose];
+  for (const group of groups.values()) {
+    const covered = new Set();
+    for (const entry of group.entries) {
+      for (const pair of pricePairs(entry)) covered.add(pair);
+      completed.push(mergePriceColumns(entry, group.columns).value);
+    }
+    // A column no entry of this passage states is a price the page published and the extractor
+    // skipped. It becomes its own entry under the column's own label.
+    for (const column of group.columns) {
+      if (covered.has(`${column.field}=${column.value}`)) continue;
+      completed.push({
+        sourceUrl: group.sourceUrl,
+        quote: group.quote,
+        condition: column.label,
+        ...(group.currency ? { currency: group.currency } : {}),
+        [column.field]: column.value
+      });
+    }
   }
   return dedupeVendorPrices(completed);
 }
@@ -1939,26 +2308,40 @@ function entryKey(entry, labelField) {
  * because a later model was less thorough would make the dossier flicker with extractor luck.
  * Refreshed entries win when they describe the same tier/condition; untouched earlier entries
  * survive beside them.
+ *
+ * A price table may print the same condition in several groups ("Cached input" under Standard
+ * and under Batch), so a price is identified by its group as well as its condition: the group
+ * is the price table's own heading, which the quote carries. The heading stays the same when the
+ * publisher changes a price, so a changed price replaces the old one instead of sitting beside
+ * it.
  */
-function mergeVendorEntries(existing = [], refreshed = [], labelField) {
+function mergeVendorEntries(existing = [], refreshed = [], labelField, keyOf = null) {
   const current = Array.isArray(existing) ? existing : [];
   const fresh = Array.isArray(refreshed) ? refreshed : [];
   if (current.length === 0) return fresh;
   if (fresh.length === 0) return current;
 
+  const keyFor = (entry) => (keyOf ? keyOf(entry) : entryKey(entry, labelField));
   const byKey = new Map();
   const order = [];
   for (const entry of current) {
-    const key = entryKey(entry, labelField);
+    const key = keyFor(entry);
     if (!byKey.has(key)) order.push(key);
     byKey.set(key, entry);
   }
   for (const entry of fresh) {
-    const key = entryKey(entry, labelField);
+    const key = keyFor(entry);
     if (!byKey.has(key)) order.push(key);
     byKey.set(key, entry);
   }
   return order.map((key) => byKey.get(key));
+}
+
+/** The key a vendor price is stored under: its page, its group and its condition. */
+function pricingEntryKey(entry) {
+  const label = squash(entry?.condition ?? '').toLowerCase();
+  const group = squash(quoteHeading(entry?.quote)).toLowerCase();
+  return `${urlKey(entry?.sourceUrl)}::${group}::${label || group}`;
 }
 
 /**
@@ -2005,7 +2388,7 @@ export function reconcileResearchRecord({ existing, refreshed, row, sharedFamili
     'tier'
   ).map((entry) => completeVendorLimitEntry(entry, modelName, { allowFamily }));
   const vendorPricing = completeVendorPricingEntries(
-    mergeVendorEntries(existing.vendorPricing, refreshed.vendorPricing, 'condition'),
+    mergeVendorEntries(existing.vendorPricing, refreshed.vendorPricing, 'condition', pricingEntryKey),
     modelName,
     { allowFamily }
   );

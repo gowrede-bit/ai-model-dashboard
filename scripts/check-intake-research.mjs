@@ -30,6 +30,7 @@ import {
   alignLimitColumns,
   alignPriceColumns,
   cacheDirection,
+  conditionInQuote,
   familyAllowedFor,
   fieldPresent,
   hasVendorEntries,
@@ -41,7 +42,6 @@ import {
   quoteNamesModel,
   sharedFamilyTokens,
   sourceAuthorityForUrl,
-  squash,
   stripVariantSuffix,
   tableRowHasUnexplainedFigures,
   tableRowIsTruncated,
@@ -480,7 +480,7 @@ async function main() {
         note(`${label}: "${pricing.condition}" does not say whether it is a cache read or a cache write`);
       }
       if (pricing.condition
-          && !squash(pricing.quote ?? '').toLowerCase().includes(squash(pricing.condition).toLowerCase())) {
+          && !conditionInQuote(pricing.condition, pricing.quote ?? '')) {
         note(`${label}: condition label is not in the quote`);
       }
       for (const field of ['inputPerMillion', 'outputPerMillion', 'cacheReadPerMillion', 'cacheWritePerMillion']) {
@@ -503,6 +503,21 @@ async function main() {
             note(`${where} · vendorPricing: ${entries.length} conditions share ${url} but one entry has no condition label`);
           }
         }
+      }
+      // Two entries that share a label and state different rates leave the reader no way to tell
+      // them apart, so neither may be published.
+      const byLabel = new Map();
+      for (const pricing of priceEntries) {
+        const label = String(pricing.condition ?? '').trim().toLowerCase();
+        if (!label) continue;
+        const key = `${String(pricing.sourceUrl ?? '').replace(/\/+$/, '')}|${label}`;
+        byLabel.set(key, [...(byLabel.get(key) ?? []), pricing]);
+      }
+      for (const [, entries] of byLabel) {
+        if (entries.length < 2) continue;
+        const rates = new Set(entries.map((pricing) => pricePairs(pricing).join('|')));
+        if (rates.size < 2) continue;
+        note(`${where} · vendorPricing: ${entries.length} entries share the label "${entries[0].condition}" and state different rates`);
       }
       if (row.model.pricing?.priceSource !== 'gateway') {
         note(`${where}: intake row price is not marked as a gateway listing`);

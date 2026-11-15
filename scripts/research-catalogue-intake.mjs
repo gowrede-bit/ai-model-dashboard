@@ -37,15 +37,17 @@ import {
   DEFAULT_PAGE_LIMIT,
   DEFAULT_REFRESH_DAYS,
   LIMIT_FIELDS,
+  MAX_QUOTE_CHARS,
   MAX_VENDOR_ENTRIES,
   alignLimitColumns,
   alignPriceColumns,
   applyResearchToRows,
   cacheDirection,
+  conditionInQuote,
   dedupeVendorPrices,
   familyAllowedFor,
+  labelOccurrences,
   mergeLimitColumns,
-  mergePriceColumns,
   mentionsCacheCondition,
   filterSearchResults,
   findQuote,
@@ -58,9 +60,9 @@ import {
   pageHash,
   pageHasKind,
   planSourceRequests,
-  pricePairs,
   profileFor,
   quoteNamesModel,
+  quoteHeading,
   registryPublished,
   researchCandidates,
   researchGaps,
@@ -69,6 +71,7 @@ import {
   sourceAuthorityForUrl,
   sourceKindForUrl,
   squash,
+  tableQuoteFromPage,
   tableRowHasUnexplainedFigures,
   tableRowIsTruncated,
   stableResearchPart,
@@ -475,12 +478,35 @@ function vendorEntries(candidate) {
 }
 
 /**
+ * The numbers one extractor entry states.
+ *
+ * They are what identifies the row on a page that prints the same model in several tables.
+ */
+function numericValuesOf(entry) {
+  const fields = [
+    'inputPerMillion', 'outputPerMillion', 'cacheReadPerMillion', 'cacheWritePerMillion',
+    ...LIMIT_FIELDS
+  ];
+  const values = [];
+  for (const field of fields) {
+    const value = Number(entry?.[field]);
+    if (Number.isFinite(value) && value >= 0) values.push(value);
+  }
+  return values;
+}
+
+/**
  * The fetched page a vendor-direct entry was read from, and the exact sentence it was read from.
  *
  * This is the separation rule made executable: an entry may only be read from a page whose kind
  * matches (rate-limits or pricing) and whose authority is the vendor, its quote must be a real
  * substring of that page, and it must name this model unless the page is the model's own page.
  * Failing any check returns null and records why — nothing is guessed.
+ *
+ * The page's own row wins over the extractor's arrangement of it. An extractor often cuts a table
+ * row short, or quotes the row without the heading that names the price group; the page still
+ * has the whole row, and the row is read again from the page's own lines when the passage in
+ * hand cannot stand on its own.
  */
 function vendorQuoteFor({ entry, pages, kind, field, modelName, allowFamily = false, rejected }) {
   const sourceUrl = resolveSource(entry, pages).replace(/\/+$/, '');
@@ -507,16 +533,40 @@ function vendorQuoteFor({ entry, pages, kind, field, modelName, allowFamily = fa
     });
     return null;
   }
-  if (!page.modelSpecific && !quoteNamesModel(found.quote, modelName, { allowFamily })) {
+  let quote = found.quote;
+  const label = entry?.condition ?? entry?.tier ?? '';
+  const rebuilt = tableQuoteFromPage(page.text, modelName, {
+    condition: label,
+    values: numericValuesOf(entry),
+    quote,
+    allowFamily
+  });
+  let heading = '';
+  if (rebuilt && rebuilt.quote.length <= MAX_QUOTE_CHARS) {
+    const truncated = tableRowIsTruncated(quote, modelName, { allowFamily });
+    const headingMissing = Boolean(label) && !conditionInQuote(label, quote);
+    const numbersMissing = numericValuesOf(entry)
+      .some((value) => !numberSupportedByQuote(value, quote));
+    // The page's own table is the better evidence whenever it can be read as a grid: it carries
+    // the header, the row and the price group's heading, so the columns can be paired and the
+    // group can be named. Otherwise the extractor's passage stands unless it is cut short, loses
+    // the heading it names, or states numbers the page does not.
+    const readable = alignPriceColumns(rebuilt.quote, modelName, { allowFamily }).length > 0;
+    if (truncated || headingMissing || numbersMissing || readable) {
+      quote = rebuilt.quote;
+      heading = rebuilt.heading ?? '';
+    }
+  }
+  if (!page.modelSpecific && !quoteNamesModel(quote, modelName, { allowFamily })) {
     rejected.push({
       field,
-      quote: found.quote,
+      quote,
       sourceUrl,
       reason: `${kind} quote does not name this model`
     });
     return null;
   }
-  return { page, sourceUrl, quote: found.quote };
+  return { page, sourceUrl, quote, heading };
 }
 
 /** Verify one vendor-direct rate-limit tier. */
@@ -641,19 +691,57 @@ function verifyVendorRateLimits({ candidate, pages, modelName, allowFamily = fal
   return { value: labelled.length > 0 ? labelled : null, rejected };
 }
 
+/** The price fields one entry may state. */
+const PRICE_FIELDS = ['inputPerMillion', 'outputPerMillion', 'cacheReadPerMillion', 'cacheWritePerMillion'];
+
+/**
+ * The column of a price table that states one rate.
+ *
+ * A field may have more than one column — a page may print a 5-minute and a 1-hour cache write,
+ * and both are cache writes. The rate itself says which one it is when only one of them states
+ * it; when two state the same rate, the condition has to name the column, and when neither does,
+ * the rate is ambiguous and is dropped rather than guessed.
+ */
+function columnForRate(group, number, conditionKey) {
+  if (group.length === 0) return null;
+  if (group.length === 1) return group[0];
+  const matches = group.filter((column) => column.value === number);
+  if (matches.length === 1) return matches[0];
+  return group.find((column) => squash(column.label ?? '').toLowerCase() === conditionKey) ?? null;
+}
+
+/**
+ * The label a rate is filed under when the page's column names it.
+ *
+ * A label the page prints once stands alone. A label it prints under several price groups
+ * ("Cached input" under Standard, Batch, Fast and Ultrafast) does not say on its own which
+ * group a number belongs to, so the group's heading travels with it — and both words are the
+ * page's own, so a reader can check the label in the quote.
+ */
+function columnCondition(label, pageText, heading) {
+  const name = squash(label ?? '');
+  if (!name) return '';
+  if (labelOccurrences(pageText, name) <= 1 || !heading) return name;
+  return `${squash(heading)} · ${name}`;
+}
+
 /** Verify one vendor-direct price condition. */
 function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }) {
   const rejected = [];
   const found = vendorQuoteFor({ entry, pages, kind: 'pricing', field: 'pricing', modelName, allowFamily, rejected });
   if (!found) return { value: null, rejected };
+  const quote = found.quote;
+  if (process.env.CATALOGUE_RESEARCH_DEBUG) {
+    console.log(`  [debug] price "${squash(entry?.condition ?? '')}" quote=${JSON.stringify(quote.slice(0, 260))}`);
+  }
 
   // A quote that stops in the middle of the table row holds the row's FIRST numbers but the
   // LAST headings. No column can be trusted, so the extractor's pairing — however plausible —
   // is a guess and the entry is refused.
-  if (tableRowIsTruncated(found.quote, modelName, { allowFamily })) {
+  if (tableRowIsTruncated(quote, modelName, { allowFamily })) {
     rejected.push({
       field: 'pricing',
-      quote: found.quote,
+      quote,
       sourceUrl: found.sourceUrl,
       reason: 'quote stops in the middle of the table row; its columns cannot be paired'
     });
@@ -661,23 +749,100 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
   }
   // A column that prints several figures ("¥2.00 ¥0.50") leaves the choice between them to the
   // reader. Unless the row explains the pair (a discount column does), the entry is a guess.
-  if (tableRowHasUnexplainedFigures(found.quote, modelName, { allowFamily })) {
+  if (tableRowHasUnexplainedFigures(quote, modelName, { allowFamily })) {
     rejected.push({
       field: 'pricing',
-      quote: found.quote,
+      quote,
       sourceUrl: found.sourceUrl,
       reason: 'the table row prints several figures for one column and does not say which applies'
     });
     return { value: null, rejected };
   }
 
-  const value = { sourceUrl: found.sourceUrl, quote: found.quote };
-  const condition = squash(entry?.condition ?? '').toLowerCase();
+  const condition = squash(entry?.condition ?? '');
+  const conditionKey = condition.toLowerCase();
   // "Input (uncached)" is the model's ordinary input price: the word "uncached" contains
   // "cache", and a price under that heading is not a cache rate. The Korean wording is read
   // the same way ("캐시 미사용" is the ordinary input price).
   const mentionsCache = mentionsCacheCondition(condition);
   const direction = cacheDirection(condition);
+  // The page's own columns, read from the row this quote carries.
+  const columns = alignPriceColumns(quote, modelName, { allowFamily });
+
+  // The numbers the entry states, and whether the quote states them.
+  const stated = [];
+  for (const field of PRICE_FIELDS) {
+    const raw = entry?.[field];
+    if (raw === undefined || raw === null) continue;
+    const number = Number(raw);
+    if (!Number.isFinite(number) || number < 0) continue;
+    if (!numberSupportedByQuote(number, quote)) {
+      rejected.push({
+        field: `pricing.${field}`,
+        value: String(number),
+        quote,
+        sourceUrl: found.sourceUrl,
+        reason: 'pricing quote does not state this number'
+      });
+      continue;
+    }
+    stated.push({ field, number });
+  }
+
+  const shared = {
+    quote,
+    sourceUrl: found.sourceUrl,
+    page: found.page,
+    currency: entry?.currency,
+    columns
+  };
+
+  if (columns.length > 0) {
+    // THE PAGE'S COLUMNS HAVE THE LAST WORD. The row is a grid, and the grid says which number
+    // sits under which heading. The extractor's numbers are cross-checks: a number the quote does
+    // not state is a misreading, and a number the column contradicts is the column's number.
+    const columnsByField = new Map();
+    for (const column of columns) {
+      const list = columnsByField.get(column.field) ?? [];
+      list.push(column);
+      columnsByField.set(column.field, list);
+    }
+    for (const item of stated) {
+      const group = columnsByField.get(item.field) ?? [];
+      const column = columnForRate(group, item.number, conditionKey);
+      if (!column) {
+        rejected.push({
+          field: `pricing.${item.field}`,
+          value: String(item.number),
+          quote,
+          sourceUrl: found.sourceUrl,
+          reason: group.length > 1
+            ? `the page prints ${group.length} "${item.field}" columns (${group.map((candidate) => candidate.label).join(', ')}) and the entry does not say which one it means`
+            : `the page's columns do not state ${item.field}=${item.number} for this row`
+        });
+        continue;
+      }
+      if (column.value !== item.number) {
+        rejected.push({
+          field: `pricing.${item.field}`,
+          value: String(item.number),
+          quote,
+          sourceUrl: found.sourceUrl,
+          reason: `the page's "${column.label}" column states ${column.value}, not ${item.number}`
+        });
+      }
+    }
+    // The price group's heading: the page's own line above the table's header, which the quote
+    // carries. It travels with a column label that the page prints under more than one group,
+    // so a reader can tell which group's number they are looking at.
+    const heading = found.heading && conditionInQuote(found.heading, quote)
+      ? found.heading
+      : quoteHeading(quote);
+    return { value: null, rejected, heading, ...shared };
+  }
+
+  // The row cannot be read as a grid, so the extractor's own pairing stands — with the cache
+  // rules applied to it.
   const hasInputOutput = entry?.inputPerMillion !== undefined || entry?.outputPerMillion !== undefined;
   const hasCacheRate = entry?.cacheReadPerMillion !== undefined || entry?.cacheWritePerMillion !== undefined;
   // A cache write or cache hit is a rate for a cache operation, not the model's input/output
@@ -686,7 +851,7 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
   if (mentionsCache && hasInputOutput) {
     rejected.push({
       field: 'pricing',
-      quote: found.quote,
+      quote,
       sourceUrl: found.sourceUrl,
       reason: 'cache condition must use cacheReadPerMillion or cacheWritePerMillion, not input/output'
     });
@@ -695,12 +860,13 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
   if (!mentionsCache && hasCacheRate) {
     rejected.push({
       field: 'pricing',
-      quote: found.quote,
+      quote,
       sourceUrl: found.sourceUrl,
       reason: 'a cache rate needs a cache condition; input/output pricing cannot carry it'
     });
     return { value: null, rejected };
   }
+  const value = { sourceUrl: found.sourceUrl, quote };
   // A condition that names a kind of cache rate must use that kind. The page's own words say
   // which: "Cached input" is a read, "5m writes" is a write. When the extractor filed the
   // number under the wrong one, the condition — not the extractor's field name — is what the
@@ -710,7 +876,7 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
     rejected.push({
       field: 'pricing.cacheWritePerMillion',
       value: String(entry.cacheWritePerMillion),
-      quote: found.quote,
+      quote,
       sourceUrl: found.sourceUrl,
       reason: `"${entry.condition}" is a cache read rate; stored as cacheReadPerMillion`
     });
@@ -720,7 +886,7 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
     rejected.push({
       field: 'pricing.cacheReadPerMillion',
       value: String(entry.cacheReadPerMillion),
-      quote: found.quote,
+      quote,
       sourceUrl: found.sourceUrl,
       reason: `"${entry.condition}" is a cache write rate; stored as cacheWritePerMillion`
     });
@@ -728,99 +894,56 @@ function verifyVendorPriceEntry({ entry, pages, modelName, allowFamily = false }
   if (mentionsCache && direction === null && hasCacheRate) {
     rejected.push({
       field: 'pricing',
-      quote: found.quote,
+      quote,
       sourceUrl: found.sourceUrl,
       reason: `"${entry.condition}" does not say whether it is a cache read or a cache write`
     });
     return { value: null, rejected };
   }
-  const quoted = squash(found.quote).toLowerCase();
-  if (entry?.condition && !quoted.includes(squash(entry.condition).toLowerCase())) {
+  // A condition is a claim too: every label it names must be in the quote that carries it.
+  if (condition && !conditionInQuote(condition, quote)) {
     rejected.push({
       field: 'pricing',
-      quote: found.quote,
+      quote,
       sourceUrl: found.sourceUrl,
       reason: 'condition label is not in the quote'
     });
     return { value: null, rejected };
   }
-
+  for (const item of stated) {
+    if (item.field === 'cacheReadPerMillion' && direction === 'write') continue;
+    if (item.field === 'cacheWritePerMillion' && direction === 'read') continue;
+    value[item.field] = item.number;
+  }
   let count = 0;
-  for (const field of ['inputPerMillion', 'outputPerMillion', 'cacheReadPerMillion', 'cacheWritePerMillion']) {
-    if (field === 'cacheReadPerMillion' && direction === 'write') continue;
-    if (field === 'cacheWritePerMillion' && direction === 'read') continue;
-    if (entry?.[field] === undefined || entry?.[field] === null) continue;
-    const number = Number(entry[field]);
-    if (!Number.isFinite(number) || number < 0) continue;
-    if (!numberSupportedByQuote(number, found.quote)) {
-      rejected.push({
-        field: `pricing.${field}`,
-        value: String(number),
-        quote: found.quote,
-        sourceUrl: found.sourceUrl,
-        reason: 'pricing quote does not state this number'
-      });
-      continue;
-    }
-    value[field] = number;
+  for (const field of PRICE_FIELDS) {
+    if (value[field] === undefined) continue;
     count += 1;
   }
-
-  // The page's own columns can be read from the quoted passage. A price the extractor skipped
-  // (the cache columns) is recovered, and a price filed under the wrong column is corrected,
-  // because the label and the number both come from the page.
-  const aligned = alignPriceColumns(found.quote, modelName, { allowFamily });
-  const merged = mergePriceColumns(value, aligned);
-  for (const correction of merged.corrections) {
-    rejected.push({
-      field: correction.field,
-      value: String(correction.from),
-      quote: found.quote,
-      sourceUrl: found.sourceUrl,
-      reason: correction.reason
-    });
-  }
-  Object.assign(value, merged.value);
-  // The page's columns are the authority. When the row is readable, every price the entry states
-  // must be one of those columns; a field the page never printed for this row is a misreading.
-  if (aligned.length > 0) {
-    const stated = new Set(aligned.map((column) => `${column.field}=${column.value}`));
-    const unsupported = pricePairs(value).filter((pair) => !stated.has(pair));
-    if (unsupported.length > 0) {
-      rejected.push({
-        field: 'pricing',
-        quote: found.quote,
-        sourceUrl: found.sourceUrl,
-        reason: `the page's columns do not state ${unsupported.join(', ')} for this row`
-      });
-      return { value: null, rejected };
-    }
-  }
-  count = Object.keys(value)
-    .filter((field) => ['inputPerMillion', 'outputPerMillion', 'cacheReadPerMillion', 'cacheWritePerMillion'].includes(field))
-    .length;
-
   if (count === 0) {
     rejected.push({
       field: 'pricing',
-      quote: found.quote,
+      quote,
       sourceUrl: found.sourceUrl,
       reason: 'pricing quote states no numeric price'
     });
     return { value: null, rejected };
   }
-  const quotedForLabels = squash(found.quote).toLowerCase();
-  if (value.condition === undefined && entry?.condition && quotedForLabels.includes(squash(entry.condition).toLowerCase())) {
-    value.condition = String(entry.condition);
-  }
+  if (condition) value.condition = String(entry.condition);
+  const quotedForLabels = squash(quote).toLowerCase();
   if (entry?.currency && quotedForLabels.includes(squash(entry.currency).toLowerCase())) {
     value.currency = String(entry.currency);
   }
-
-  return { value, extra: merged.extras, rejected };
+  return { value, rejected, heading: '', ...shared };
 }
 
-/** Verify a vendor-direct price answer, one entry per published condition. */
+/**
+ * Verify a vendor-direct price answer, one entry per published condition.
+ *
+ * The page's own columns have the last word. A rate the extractor skipped becomes its own entry
+ * with the column's label as the condition; a rate the extractor filed under a price group that
+ * does not say which kind of cache rate it is is filed under the column that does.
+ */
 function verifyVendorPricing({ candidate, pages, modelName, allowFamily = false }) {
   const rejected = [];
   const values = [];
@@ -831,14 +954,88 @@ function verifyVendorPricing({ candidate, pages, modelName, allowFamily = false 
       reason: `${entries.length} conditions offered; only the first ${MAX_VENDOR_ENTRIES} were kept`
     });
   }
+
+  // The entries are grouped by the passage they were read from: a table is one passage, and its
+  // columns belong to it.
+  const groups = new Map();
   for (const entry of vendorEntries(candidate)) {
-    const verified = verifyVendorPriceEntry({ entry, pages, modelName, allowFamily });
-    rejected.push(...verified.rejected);
-    if (verified.value) values.push(verified.value);
-    if (verified.extra?.length) values.push(...verified.extra);
+    const result = verifyVendorPriceEntry({ entry, pages, modelName, allowFamily });
+    rejected.push(...result.rejected);
+    if (!result.quote) continue;
+    const key = `${result.sourceUrl}|${result.quote}`;
+    const group = groups.get(key) ?? {
+      sourceUrl: result.sourceUrl,
+      quote: result.quote,
+      page: result.page,
+      heading: '',
+      currency: '',
+      entries: []
+    };
+    if (!group.heading && result.heading) group.heading = result.heading;
+    if (!group.currency && result.currency) group.currency = result.currency;
+    if (result.value) group.entries.push(result.value);
+    groups.set(key, group);
   }
+
+  for (const group of groups.values()) {
+    const columns = group.columns?.length ? group.columns : alignPriceColumns(group.quote, modelName, { allowFamily });
+    if (columns.length === 0) {
+      // The passage is not a grid, so the extractor's own reading stands.
+      values.push(...group.entries);
+      continue;
+    }
+    const pageText = group.page?.text ?? '';
+    const quoted = squash(group.quote).toLowerCase();
+    const currency = group.currency && quoted.includes(squash(group.currency).toLowerCase())
+      ? group.currency
+      : '';
+    // The price group's own entry: the input and output columns belong to the group, and the
+    // cache columns are rates of their own — each under the column's own label.
+    const groupEntry = { sourceUrl: group.sourceUrl, quote: group.quote };
+    if (group.heading) groupEntry.condition = group.heading;
+    if (currency) groupEntry.currency = currency;
+    let groupFields = 0;
+    for (const column of columns) {
+      if (group.heading && (column.field === 'inputPerMillion' || column.field === 'outputPerMillion')) {
+        groupEntry[column.field] = column.value;
+        groupFields += 1;
+        continue;
+      }
+      values.push({
+        sourceUrl: group.sourceUrl,
+        quote: group.quote,
+        condition: columnCondition(column.label, pageText, group.heading),
+        ...(currency ? { currency } : {}),
+        [column.field]: column.value
+      });
+    }
+    if (groupFields > 0) values.push(groupEntry);
+  }
+
+  // Two entries that share a label and state different rates leave the reader no way to tell
+  // them apart, so neither is published.
+  const byLabel = new Map();
+  for (const value of values) {
+    const key = `${value.sourceUrl}|${squash(value.condition ?? '').toLowerCase()}`;
+    byLabel.set(key, [...(byLabel.get(key) ?? []), value]);
+  }
+  const ambiguous = new Set();
+  for (const group of byLabel.values()) {
+    if (group.length < 2) continue;
+    const rates = new Set(group.map((value) => pricePairs(value).join('|')));
+    if (rates.size < 2) continue;
+    for (const value of group) ambiguous.add(value);
+    rejected.push({
+      field: 'pricing',
+      quote: group[0].quote,
+      sourceUrl: group[0].sourceUrl,
+      reason: `${group.length} entries share the label "${group[0].condition ?? ''}" and state different rates; the page does not say which is which`
+    });
+  }
+  const kept = values.filter((value) => !ambiguous.has(value));
+
   const labelled = dropAmbiguousVendorEntries({
-    values: dedupeVendorPrices(values),
+    values: dedupeVendorPrices(kept),
     label: 'condition',
     field: 'pricing',
     rejected

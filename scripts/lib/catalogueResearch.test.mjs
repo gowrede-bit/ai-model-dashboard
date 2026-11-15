@@ -10,6 +10,8 @@ import {
   cacheDirection,
   completeVendorLimitEntry,
   completeVendorPricingEntries,
+  conditionInQuote,
+  conditionParts,
   dateSupportedByQuote,
   dedupeVendorPrices,
   familyAllowedFor,
@@ -19,6 +21,7 @@ import {
   hasVendorEntries,
   hfIdSupportedByQuote,
   huggingFaceFact,
+  labelOccurrences,
   limitFieldForLabel,
   mergeLimitColumns,
   mergePriceColumns,
@@ -39,13 +42,16 @@ import {
   planSourceRequests,
   priceFieldForLabel,
   profileFor,
+  quoteHeading,
   quoteLabelsField,
   quoteNamesModel,
+  quoteMoneyValues,
   researchCandidates,
   researchGaps,
   sharedFamilyTokens,
   sourceAuthorityForUrl,
   stripVariantSuffix,
+  tableQuoteFromPage,
   tableRowHasUnexplainedFigures,
   tokenCountSupportedByQuote,
   verifyCandidates
@@ -1024,6 +1030,106 @@ describe('reading a price table', () => {
     expect(priceFieldForLabel('Cached Input Storage')).toBeNull();
   });
 
+  it('finds the header across the rows that sit between it and this model', () => {
+    // OpenAI's pricing page prints the header, then another model's row, then this model's row.
+    // The header is still the header, so the row's numbers are still read under it.
+    const quote = '| Model | Input | Output | Cached input | 30m write | 12h write '
+      + '| gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 '
+      + '| gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00';
+    expect(alignPriceColumns(quote, 'GPT-6.1 Sol')).toEqual([
+      { label: 'Input', field: 'inputPerMillion', value: 2 },
+      { label: 'Output', field: 'outputPerMillion', value: 10 },
+      { label: 'Cached input', field: 'cacheReadPerMillion', value: 0.1 },
+      { label: '30m write', field: 'cacheWritePerMillion', value: 2.5 },
+      { label: '12h write', field: 'cacheWritePerMillion', value: 5 }
+    ]);
+
+    // Two rows in between: the walk goes back over both of them.
+    const deeper = quote + ' | gpt-6.1-terra | $1.00 | $5.00 | $0.05 | $1.25 | $2.50';
+    expect(alignPriceColumns(deeper, 'GPT-6.1 Terra')).toEqual([
+      { label: 'Input', field: 'inputPerMillion', value: 1 },
+      { label: 'Output', field: 'outputPerMillion', value: 5 },
+      { label: 'Cached input', field: 'cacheReadPerMillion', value: 0.05 },
+      { label: '30m write', field: 'cacheWritePerMillion', value: 1.25 },
+      { label: '12h write', field: 'cacheWritePerMillion', value: 2.5 }
+    ]);
+  });
+
+  it('reads a column that holds words as a column with no price', () => {
+    // Z.ai's "Cached Input Storage" column says "Limited-time Free" — a column the page prints
+    // but this catalogue has no field for. The row is still read, and the column is left alone.
+    const quote = '| Model | Input | Cached Input | Cached Input Storage | Output '
+      + '| GLM-5.3-FlashX-Legal | $0.37 | $0.075 | Limited-time Free | $1.25';
+    expect(alignPriceColumns(quote, 'Z.ai: GLM 5.3 FlashX Legal')).toEqual([
+      { label: 'Input', field: 'inputPerMillion', value: 0.37 },
+      { label: 'Cached Input', field: 'cacheReadPerMillion', value: 0.075 },
+      { label: 'Output', field: 'outputPerMillion', value: 1.25 }
+    ]);
+  });
+
+  it('names a price group with both of the page’s own words', () => {
+    // "Cached input" is printed under Standard, Batch, Fast and Ultrafast, so the label alone
+    // does not say which group's number it is. The group's heading travels with it.
+    expect(conditionParts('Standard · Cached input')).toEqual(['Standard', 'Cached input']);
+    expect(conditionInQuote('Standard · Cached input', 'Standard | Model | Cached input | $0.10')).toBe(true);
+    expect(conditionInQuote('Standard · Cached input', 'Batch | Model | Cached input | $0.05')).toBe(false);
+    // A label the page prints once stands alone.
+    expect(labelOccurrences('| Model | 5m writes | Hits and refreshes |', '5m writes')).toBe(1);
+  });
+
+  it('reads the price group’s name out of the quote itself', () => {
+    expect(quoteHeading('Standard | Model | Input | Output | gpt-6.1-sol | $2.00')).toBe('Standard');
+    // A quote that starts with the table itself names no group.
+    expect(quoteHeading('| Model | Input | Output | gpt-6.1-sol | $2.00')).toBe('');
+    // A caption is not a heading.
+    expect(quoteHeading('Prices per 1M tokens. | Model | Input | gpt-6.1-sol | $2.00')).toBe('');
+    // A passage that is not a table names no group either: its first words are a sentence.
+    expect(quoteHeading('Base tokens Gemini 4 Carbon $8 $40')).toBe('');
+  });
+
+  it('finds the row by the page’s own numbers when the extractor misread them', () => {
+    // OpenAI prints the same model in four tables. The extractor once read the Standard row as
+    // $200 and $1000; the quote still says $2.00 and $10.00, so the row is found by the page.
+    const page = [
+      'Standard',
+      '| Model | Input | Output | Cached input | 30m write | 12h write',
+      '| gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00',
+      '| gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00',
+      'Batch',
+      '| Model | Input | Output | Cached input | 30m write | 12h write',
+      '| gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50',
+      '| gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50'
+    ].join('\n');
+    const quote = '| Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00';
+    const rebuilt = tableQuoteFromPage(page, 'GPT-6.1 Sol', {
+      condition: 'Standard',
+      values: [200, 1000, 10, 250],
+      quote
+    });
+    expect(rebuilt?.heading).toBe('Standard');
+    expect(rebuilt?.row).toContain('$2.00');
+    expect(rebuilt?.row).not.toContain('$1.00');
+    expect(rebuilt?.quote).toContain('Standard');
+    expect(rebuilt?.quote).toContain('$2.00');
+
+    // The same row is not found twice over: the Batch table's numbers are different.
+    const batch = tableQuoteFromPage(page, 'GPT-6.1 Sol', {
+      condition: 'Batch',
+      values: [1, 5, 0.05, 1.25, 2.5],
+      quote: '| Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50'
+    });
+    expect(batch?.heading).toBe('Batch');
+    expect(batch?.row).toContain('$1.00');
+  });
+
+  it('reads the prices a passage prints and nothing else', () => {
+    expect(quoteMoneyValues('| Model | Input | gpt-6.1-sol | $2.00 | $10.00')).toEqual([2, 10]);
+    // A caption that mentions a unit is not a price.
+    expect(quoteMoneyValues('Prices per 1M tokens.')).toEqual([]);
+    // A sentence that states an amount with its currency is one.
+    expect(quoteMoneyValues('The input price is $2 per 1M tokens.')).toEqual([2]);
+  });
+
   it('keeps both cache-write columns and never corrects one with the other', () => {
     // "5m writes" and "1h writes" are two prices for the same field. They are not a
     // disagreement about one price, so neither may overwrite the other.
@@ -1041,14 +1147,28 @@ describe('reading a price table', () => {
     expect(fiveMinutes.value.cacheWritePerMillion).toBe(10);
     expect(fiveMinutes.corrections).toEqual([]);
 
-    const base = mergePriceColumns(
-      { sourceUrl: 'https://x.test/pricing', quote: 'q', condition: 'Base tokens', inputPerMillion: 8, outputPerMillion: 40 },
-      columns
-    );
-    expect(base.extras
-      .filter((extra) => extra.cacheWritePerMillion !== undefined)
-      .map((extra) => [extra.condition, extra.cacheWritePerMillion]))
-      .toEqual([['5m writes', 10], ['1h writes', 16]]);
+    // The columns the extractor skipped become their own entries — once the table's entries are
+    // read together, so one price is never published twice.
+    const quote = '| Model | Input | Output | 5m writes | 1h writes | Hits and refreshes '
+      + '| Claude Fable 5.2 | $8 | $40 | $10 | $16 | $0.20';
+    const completed = completeVendorPricingEntries([
+      {
+        sourceUrl: 'https://x.test/pricing',
+        quote,
+        condition: 'Base tokens',
+        inputPerMillion: 8,
+        outputPerMillion: 40
+      }
+    ], 'Claude Fable 5.2');
+    expect(completed.map((entry) => [
+      entry.condition,
+      entry.cacheWritePerMillion ?? entry.cacheReadPerMillion
+    ])).toEqual([
+      ['Base tokens', undefined],
+      ['5m writes', 10],
+      ['1h writes', 16],
+      ['Hits and refreshes', 0.2]
+    ]);
   });
 
   it('refuses a cell that prints several prices for one column', () => {

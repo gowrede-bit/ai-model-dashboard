@@ -12,7 +12,7 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-15T05:48:22.392Z",
+  "generatedAt": "2026-11-15T14:16:09.535Z",
   "modelBudget": 6,
   "refreshDays": 30,
   "considered": 45,
@@ -269,16 +269,16 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "error": "fetch failed"
         },
         {
-          "url": "https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en",
+          "url": "https://ernie.baidu.com/",
           "error": "fetch failed"
         },
         {
-          "url": "https://ernie.baidu.com/blog/posts/ernie-5.1-0508-release/",
+          "url": "https://cloud.baidu.com/doc/qianfan/s/rmh4stp0j",
           "error": "fetch failed"
         }
       ],
       "rejected": [],
-      "note": "No fetchable official page was found; nothing is guessed. 6 page(s) could not be read: https://huggingface.co/baidu/ernie-light-dt-1.0-intl, https://cloud.baidu.com/doc/qianfan/s/wmh4sv6ya, https://cloud.baidu.com/doc/WENXINWORKSHOP/s/Fm2vrveyu, https://ernie.baidu.com, https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en, https://ernie.baidu.com/blog/posts/ernie-5.1-0508-release/. 0 fact(s) verified, 0 candidate(s) rejected."
+      "note": "No fetchable official page was found; nothing is guessed. 6 page(s) could not be read: https://huggingface.co/baidu/ernie-light-dt-1.0-intl, https://cloud.baidu.com/doc/qianfan/s/wmh4sv6ya, https://cloud.baidu.com/doc/WENXINWORKSHOP/s/Fm2vrveyu, https://ernie.baidu.com, https://ernie.baidu.com/, https://cloud.baidu.com/doc/qianfan/s/rmh4stp0j. 0 fact(s) verified, 0 candidate(s) rejected."
     },
     {
       "registryId": "google/gemini-4-carbon",
@@ -826,6 +826,15 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "pageChars": 5470
         },
         {
+          "url": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "authority": "vendor",
+          "title": "Gemini Omni Flash - Gemini API | Google AI Studio",
+          "readAt": "2026-11-15",
+          "kind": "docs",
+          "pageHash": "11e300725118b97188eefb6fc32c0a2fb1fe59c01ea17cc6792f9449796be96b",
+          "pageChars": 3562
+        },
+        {
           "url": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
           "authority": "vendor",
           "title": "Rate limits - Gemini API | Google AI Studio",
@@ -833,15 +842,6 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "kind": "rate-limits",
           "pageHash": "f02705383f685e8809f40558a2828c08ac50a0bdc4ced14e172e3744fa7bdfd7",
           "pageChars": 10690
-        },
-        {
-          "url": "https://aistudio.google.com/docs/pricing?auto_signin=false",
-          "authority": "vendor",
-          "title": "Gemini Developer API pricing - Gemini API | Google AI Studio",
-          "readAt": "2026-11-15",
-          "kind": "pricing",
-          "pageHash": "3a3d64f5e65eaa2ef66ec19d08d3c97bda19a20d60c7d842886e3c8ffc62cb32",
-          "pageChars": 100621
         }
       ],
       "facts": [],
@@ -876,43 +876,52 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "releaseDate <- https://deepmind.google/models/model-cards/gemini-omni-1-2-flash: registry or catalogue already states this field"
         },
         {
-          "field": "rateLimits",
-          "quote": "Gemini Omni Flash rate limits | Usage tier | Requests per minute (RPM) | Requests per day (RPD) | Tier 1 | 8 | 40",
-          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
-          "reason": "rate-limits quote is not a contiguous substring of the page"
+          "field": "modality",
+          "value": "text+image+video+audio->video+text",
+          "quote": "Inputs\nText strings (e.g., a question, a prompt), images, audio, and video files.\n\nOutputs\nHigh-quality, high-resolution video with audio.",
+          "sourceUrl": "https://deepmind.google/models/model-cards/gemini-omni-1-2-flash",
+          "reason": "modality <- https://deepmind.google/models/model-cards/gemini-omni-1-2-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "contextWindow",
+          "value": "131072",
+          "quote": "Input token limit 131,072 tokens",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "contextWindow <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "65536",
+          "quote": "Output token limit 65,536 tokens",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "maxOutputTokens <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
         },
         {
           "field": "rateLimits",
-          "quote": "Gemini Omni Flash rate limits | Usage tier | Requests per minute (RPM) | Requests per day (RPD) | Tier 2 | 16 | 200",
+          "quote": "Usage tier Requests per minute (RPM) Requests per day (RPD) --- Free Not supported Not supported",
           "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
-          "reason": "rate-limits quote is not a contiguous substring of the page"
+          "reason": "rate-limits quote does not name this model"
         },
         {
           "field": "rateLimits",
-          "quote": "Gemini Omni Flash rate limits | Usage tier | Requests per minute (RPM) | Requests per day (RPD) | Tier 3 | 40 | 2,000",
+          "quote": "Usage tier Requests per minute (RPM) Requests per day (RPD) --- Free Not supported Not supported --- Tier 1 8 40",
           "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
-          "reason": "rate-limits quote is not a contiguous substring of the page"
+          "reason": "rate-limits quote does not name this model"
         },
         {
-          "field": "pricing",
-          "quote": "Feature | Free Tier | Paid Tier, per 1M tokens in USD | Input price | Not available | $1.50 (text / image / video)",
-          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
-          "reason": "pricing quote is not a contiguous substring of the page"
+          "field": "rateLimits",
+          "quote": "Usage tier Requests per minute (RPM) Requests per day (RPD) --- Free Not supported Not supported --- Tier 1 8 40 --- Tier 2 16 200",
+          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "reason": "rate-limits quote does not name this model"
         },
         {
-          "field": "pricing",
-          "quote": "Feature | Free Tier | Paid Tier, per 1M tokens in USD | Output price (including thinking tokens) | Not available | $9.00 (text) | $12.00 (video)",
-          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Feature | Free Tier | Paid Tier, per 1M tokens in USD | Output price (including thinking tokens) | Not available | $9.00 (text) | $12.00 (video)",
-          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
-          "reason": "pricing quote is not a contiguous substring of the page"
+          "field": "rateLimits",
+          "quote": "Usage tier Requests per minute (RPM) Requests per day (RPD) --- Free Not supported Not supported --- Tier 1 8 40 --- Tier 2 16 200 --- Tier 3 40 2,000",
+          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "reason": "rate-limits quote does not name this model"
         }
       ],
-      "note": "Read 3 page(s): docs, rate-limits, pricing. 3 page(s) could not be read: https://aistudio.google.com/docs/models/gemini-omni-1.2-flash, https://deepmind.google/models/model-cards/gemini-omni-1.2-flash, https://huggingface.co/google/gemini-omni-1.2-flash. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 7 candidate(s) rejected."
+      "note": "Read 3 page(s): docs, docs, rate-limits. 3 page(s) could not be read: https://aistudio.google.com/docs/models/gemini-omni-1.2-flash, https://deepmind.google/models/model-cards/gemini-omni-1.2-flash, https://huggingface.co/google/gemini-omni-1.2-flash. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 8 candidate(s) rejected."
     },
     {
       "registryId": "kt/midm-k-3.0-pro",
@@ -1022,6 +1031,15 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "status": "partial",
       "sources": [
         {
+          "url": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "authority": "vendor",
+          "title": "Gemini Omni Flash - Gemini API | Google AI Studio",
+          "readAt": "2026-11-15",
+          "kind": "docs",
+          "pageHash": "11e300725118b97188eefb6fc32c0a2fb1fe59c01ea17cc6792f9449796be96b",
+          "pageChars": 3562
+        },
+        {
           "url": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
           "authority": "vendor",
           "title": "Rate limits - Gemini API | Google AI Studio",
@@ -1069,19 +1087,161 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       ],
       "rejected": [
         {
-          "field": "pricing",
-          "quote": "Feature | Free Tier | Paid Tier, per 1M tokens in USD\n\n---\n\nInput price\nNot available\n$1.50 (text / image / video)",
-          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
-          "reason": "pricing quote is not a contiguous substring of the page"
+          "field": "contextWindow",
+          "value": "131072",
+          "quote": "Input token limit 131,072 tokens",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "contextWindow <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "contextWindow",
+          "value": "131072",
+          "quote": "Input token limit 131,072 tokens",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "contextWindow <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "contextWindow",
+          "value": "131072",
+          "quote": "Input token limit 131,072 tokens",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "contextWindow <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "contextWindow",
+          "value": "131072",
+          "quote": "Input token limit 131,072 tokens",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "contextWindow <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "65536",
+          "quote": "Output token limit 65,536 tokens",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "maxOutputTokens <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "65536",
+          "quote": "Output token limit 65,536 tokens",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "maxOutputTokens <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "65536",
+          "quote": "Output token limit 65,536 tokens",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "maxOutputTokens <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "65536",
+          "quote": "Output token limit 65,536 tokens",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "maxOutputTokens <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image+video->video",
+          "quote": "Input Text, Image, Video (up to 15s for editing and 10s lookback for extension)\n\nOutput Video with native Audio, Text",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "modality <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image+video->video",
+          "quote": "Input Text, Image, Video (up to 10s for editing and extension)\n\nOutput Video",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "modality <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image+video->video",
+          "quote": "Input Text, Image, Video (up to 15s for editing and 10s lookback for extension)\n\nOutput Video with native Audio, Text",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "modality <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image+video->video",
+          "quote": "Input Text, Image, Video (up to 10s for editing and extension)\n\nOutput Video",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "modality <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "releaseDate",
+          "value": "2026-12-03",
+          "quote": "Stable: gemini-omni-1.1-flash (routes to gemini-omni-1.2-flash on December 3, 2026)",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "releaseDate <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "releaseDate",
+          "value": "2026-12-03",
+          "quote": "Stable: gemini-omni-1.1-flash (routes to gemini-omni-1.2-flash on December 3, 2026)",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "releaseDate <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "releaseDate",
+          "value": "2026-12-03",
+          "quote": "Stable: gemini-omni-1.1-flash (routes to gemini-omni-1.2-flash on December 3, 2026)",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "releaseDate <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "releaseDate",
+          "value": "2026-12-03",
+          "quote": "Stable: gemini-omni-1.1-flash (routes to gemini-omni-1.2-flash on December 3, 2026)",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+          "reason": "releaseDate <- https://aistudio.google.com/docs/models/gemini-omni-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Usage tier Requests per minute (RPM) Requests per day (RPD) --- Free Not supported Not supported",
+          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "reason": "rate-limits quote does not name this model"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Usage tier Requests per minute (RPM) Requests per day (RPD) --- Free Not supported Not supported --- Tier 1 8 40",
+          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "reason": "rate-limits quote does not name this model"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Usage tier Requests per minute (RPM) Requests per day (RPD) --- Free Not supported Not supported --- Tier 1 8 40 --- Tier 2 16 200",
+          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "reason": "rate-limits quote does not name this model"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Usage tier Requests per minute (RPM) Requests per day (RPD) --- Free Not supported Not supported --- Tier 1 8 40 --- Tier 2 16 200 --- Tier 3 40 2,000",
+          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "reason": "rate-limits quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "Feature | Free Tier | Paid Tier, per 1M tokens in USD\n\n---\n\nOutput price (including thinking tokens)\nNot available\n$9.00 (text)\n$17.50 (video)",
+          "quote": "Feature Free Tier Paid Tier, per 1M tokens in USD --- Input price Not available $1.50 (text / image / video)",
           "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
-          "reason": "pricing quote is not a contiguous substring of the page"
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Feature Free Tier Paid Tier, per 1M tokens in USD --- Input price Not available $1.50 (text / image / video) --- Output price (including thinking tokens) Not available $9.00 (text) $12.00 (video)",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Feature Free Tier Paid Tier, per 1M tokens in USD --- Input price Not available $1.50 (text / image / video) --- Output price (including thinking tokens) Not available $9.00 (text) $17.50 (video)",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 2 page(s): rate-limits, pricing. 4 page(s) could not be read: https://aistudio.google.com/docs/models/gemini-omni-1.1-flash, https://deepmind.google/models/model-cards/gemini-omni-1.1-flash, https://deepmind.google/models/model-cards/gemini-omni-1-1-flash, https://huggingface.co/google/gemini-omni-1.1-flash. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 2 candidate(s) rejected."
+      "note": "Read 3 page(s): docs, rate-limits, pricing. 4 page(s) could not be read: https://aistudio.google.com/docs/models/gemini-omni-1.1-flash, https://deepmind.google/models/model-cards/gemini-omni-1.1-flash, https://deepmind.google/models/model-cards/gemini-omni-1-1-flash, https://huggingface.co/google/gemini-omni-1.1-flash. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 23 candidate(s) rejected."
     },
     {
       "registryId": "ricursiveai/ripple-65b-preview",
@@ -1179,6 +1339,10 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       ],
       "failedPages": [
         {
+          "url": "https://cloud.tencent.com/product/tclm",
+          "error": "only 58 characters of text"
+        },
+        {
           "url": "https://huggingface.co/tencent/hy4",
           "error": "HTTP 401"
         },
@@ -1187,8 +1351,68 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "error": "only 9 characters of text"
         }
       ],
-      "rejected": [],
-      "note": "Read 2 page(s): pricing, docs. 2 page(s) could not be read: https://huggingface.co/tencent/hy4, https://hunyuan.tencent.com. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 0 candidate(s) rejected."
+      "rejected": [
+        {
+          "field": "knowledgeCutoff",
+          "value": "2026-06-26",
+          "quote": "最近更新时间： 2026-06-26 10:56:00",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "knowledgeCutoff <- https://cloud.tencent.com/document/product/1729/97731: generic page quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "reason": "10 conditions offered; only the first 8 were kept"
+        },
+        {
+          "field": "pricing",
+          "quote": "输入：0.5元\n输出：2元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote is not a contiguous substring of the page"
+        },
+        {
+          "field": "pricing",
+          "quote": "输入：2.4元\n输出：9.6元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote is not a contiguous substring of the page"
+        },
+        {
+          "field": "pricing",
+          "quote": "输入：1.2元\n输出：3.6元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote is not a contiguous substring of the page"
+        },
+        {
+          "field": "pricing",
+          "quote": "输入：1元\n输出：3元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote is not a contiguous substring of the page"
+        },
+        {
+          "field": "pricing",
+          "quote": "输入：3元\n输出：9元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote is not a contiguous substring of the page"
+        },
+        {
+          "field": "pricing",
+          "quote": "输入：3元\n输出：9元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote is not a contiguous substring of the page"
+        },
+        {
+          "field": "pricing",
+          "quote": "输入：3元\n输出：9元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote is not a contiguous substring of the page"
+        },
+        {
+          "field": "pricing",
+          "quote": "输入：3元\n输出：9元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote is not a contiguous substring of the page"
+        }
+      ],
+      "note": "Read 2 page(s): pricing, docs. 3 page(s) could not be read: https://cloud.tencent.com/product/tclm, https://huggingface.co/tencent/hy4, https://hunyuan.tencent.com. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 10 candidate(s) rejected."
     },
     {
       "registryId": "motif-technologies/motif-3",
@@ -1240,7 +1464,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "modelId": "or-z-ai__glm-5.3-flashx-legal",
       "name": "Z.ai: GLM 5.3 FlashX Legal",
       "researchedAt": "2026-11-15",
-      "status": "partial",
+      "status": "researched",
       "sources": [
         {
           "url": "https://z.ai/model-api",
@@ -1276,8 +1500,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         "knowledgeCutoff",
         "huggingFaceId",
         "officialDocUrl",
-        "vendorRateLimits",
-        "vendorPricing"
+        "vendorRateLimits"
       ],
       "failedPages": [
         {
@@ -1297,27 +1520,52 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "error": "HTTP 401"
         }
       ],
-      "rejected": [
+      "vendorPricing": [
         {
-          "field": "pricing",
-          "quote": "| Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.3-FlashX-Legal | $0.37 | $0.075 | Limited-time Free | $1.25",
           "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
-          "reason": "quote stops in the middle of the table row; its columns cannot be paired"
+          "quote": "Text Models Prices per 1M tokens. | Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.3-FlashX-Legal | $0.37 | $0.075 | Limited-time Free | $1.25",
+          "condition": "Text Models",
+          "inputPerMillion": 0.37,
+          "outputPerMillion": 1.25
         },
         {
-          "field": "pricing",
-          "quote": "| Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.3-FlashX-Legal | $0.37 | $0.075 | Limited-time Free | $1.25",
           "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
-          "reason": "quote stops in the middle of the table row; its columns cannot be paired"
-        },
-        {
-          "field": "pricing",
-          "quote": "| Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.3-FlashX-Legal | $0.37 | $0.075 | Limited-time Free | $1.25",
-          "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
-          "reason": "quote stops in the middle of the table row; its columns cannot be paired"
+          "quote": "Text Models Prices per 1M tokens. | Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.3-FlashX-Legal | $0.37 | $0.075 | Limited-time Free | $1.25",
+          "condition": "Text Models · Cached Input",
+          "cacheReadPerMillion": 0.075
         }
       ],
-      "note": "Read 3 page(s): pricing, pricing, docs. 4 page(s) could not be read: https://docs.z.ai/guides/vlm/glm-5.3-flashx-legal, https://docs.z.ai/guides/vlm/glm-5.3-flashx, https://huggingface.co/zai-org/glm-5.3-flashx-legal, https://huggingface.co/thudm/glm-5.3-flashx-legal. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 3 candidate(s) rejected."
+      "rejected": [
+        {
+          "field": "modality",
+          "value": "image+video+file->text",
+          "quote": "Vision Understanding\nImage · Video · File",
+          "sourceUrl": "https://z.ai/model-api",
+          "reason": "modality <- https://z.ai/model-api: registry or catalogue already states this field"
+        },
+        {
+          "field": "pricing.inputPerMillion",
+          "value": "370",
+          "quote": "Text Models Prices per 1M tokens. | Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.3-FlashX-Legal | $0.37 | $0.075 | Limited-time Free | $1.25",
+          "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.cacheReadPerMillion",
+          "value": "75",
+          "quote": "Text Models Prices per 1M tokens. | Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.3-FlashX-Legal | $0.37 | $0.075 | Limited-time Free | $1.25",
+          "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.outputPerMillion",
+          "value": "1250",
+          "quote": "Text Models Prices per 1M tokens. | Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.3-FlashX-Legal | $0.37 | $0.075 | Limited-time Free | $1.25",
+          "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
+          "reason": "pricing quote does not state this number"
+        }
+      ],
+      "note": "Read 3 page(s): pricing, pricing, docs. 4 page(s) could not be read: https://docs.z.ai/guides/vlm/glm-5.3-flashx-legal, https://docs.z.ai/guides/vlm/glm-5.3-flashx, https://huggingface.co/zai-org/glm-5.3-flashx-legal, https://huggingface.co/thudm/glm-5.3-flashx-legal. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 4 candidate(s) rejected."
     },
     {
       "registryId": "particle-ai/particle-1",
@@ -1445,13 +1693,89 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "gaps": [
         "parameterSize",
         "huggingFaceId",
-        "vendorRateLimits",
-        "vendorPricing"
+        "vendorRateLimits"
       ],
       "failedPages": [
         {
           "url": "https://openai.com/index/gpt-6.1-terra",
           "error": "HTTP 404"
+        }
+      ],
+      "vendorPricing": [
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 | gpt-6.1-terra | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "condition": "Standard · Cached input",
+          "cacheReadPerMillion": 0.05
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 | gpt-6.1-terra | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "condition": "Standard · 30m write",
+          "cacheWritePerMillion": 1.25
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 | gpt-6.1-terra | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "condition": "Standard · 12h write",
+          "cacheWritePerMillion": 2.5
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 | gpt-6.1-terra | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "condition": "Standard",
+          "inputPerMillion": 1,
+          "outputPerMillion": 5
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25",
+          "condition": "Batch · Cached input",
+          "cacheReadPerMillion": 0.025
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25",
+          "condition": "Batch · 30m write",
+          "cacheWritePerMillion": 0.625
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25",
+          "condition": "Batch",
+          "inputPerMillion": 0.5,
+          "outputPerMillion": 2.5
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25",
+          "condition": "Batch · 12h write",
+          "cacheWritePerMillion": 1.25
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00 | gpt-6.1-terra | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "condition": "Fast · Cached input",
+          "cacheReadPerMillion": 0.1
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00 | gpt-6.1-terra | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "condition": "Fast · 12h write",
+          "cacheWritePerMillion": 5
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00 | gpt-6.1-terra | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "condition": "Fast",
+          "inputPerMillion": 2,
+          "outputPerMillion": 10
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00 | gpt-6.1-terra | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "condition": "Fast · 30m write",
+          "cacheWritePerMillion": 2.5
         }
       ],
       "rejected": [
@@ -1472,48 +1796,116 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         {
           "field": "modality",
           "value": "text+image->text",
-          "quote": "Input\nText, Image\nOutput\nText",
+          "quote": "Input\n\nText, Image\n\nOutput\n\nText",
           "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
           "reason": "modality <- https://developers.openai.com/api/docs/models/gpt-6.1-terra: registry or catalogue already states this field"
         },
         {
           "field": "rateLimits",
-          "quote": "| Build | Astra, Sol, Terra | 5,000 | 1,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote does not name this model"
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+          "reason": "rate-limits source is vendor/docs, not a vendor rate-limits page"
         },
         {
           "field": "rateLimits",
-          "quote": "| Launch | Astra, Sol, Terra | 10,000 | 4,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote does not name this model"
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+          "reason": "rate-limits source is vendor/docs, not a vendor rate-limits page"
         },
         {
           "field": "rateLimits",
-          "quote": "| Grow | Astra, Sol, Terra | 15,000 | 40,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote does not name this model"
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+          "reason": "rate-limits source is vendor/docs, not a vendor rate-limits page"
         },
         {
-          "field": "pricing",
-          "quote": "| Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 | gpt-6.1-terra | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "condition label is not in the quote"
+          "field": "rateLimits",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+          "reason": "rate-limits source is vendor/docs, not a vendor rate-limits page"
         },
         {
-          "field": "pricing",
-          "quote": "| Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25",
+          "field": "pricing.inputPerMillion",
+          "value": "100",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 | gpt-6.1-terra | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "condition label is not in the quote"
+          "reason": "pricing quote does not state this number"
         },
         {
-          "field": "pricing",
-          "quote": "| Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00 | gpt-6.1-terra | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "field": "pricing.outputPerMillion",
+          "value": "500",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 | gpt-6.1-terra | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "condition label is not in the quote"
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.cacheWritePerMillion",
+          "value": "125",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 | gpt-6.1-terra | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.cacheReadPerMillion",
+          "value": "5",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 | gpt-6.1-terra | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "the page's \"Cached input\" column states 0.05, not 5"
+        },
+        {
+          "field": "pricing.inputPerMillion",
+          "value": "50",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.outputPerMillion",
+          "value": "250",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.cacheWritePerMillion",
+          "value": "62.5",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.cacheReadPerMillion",
+          "value": "2.5",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "the page's \"Cached input\" column states 0.025, not 2.5"
+        },
+        {
+          "field": "pricing.inputPerMillion",
+          "value": "200",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00 | gpt-6.1-terra | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.outputPerMillion",
+          "value": "1000",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00 | gpt-6.1-terra | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.cacheWritePerMillion",
+          "value": "250",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00 | gpt-6.1-terra | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.cacheReadPerMillion",
+          "value": "10",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00 | gpt-6.1-terra | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "the page's \"Cached input\" column states 0.1, not 10"
         }
       ],
-      "note": "Read 3 page(s): docs, rate-limits, pricing. 1 page(s) could not be read: https://openai.com/index/gpt-6.1-terra. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 9 candidate(s) rejected."
+      "note": "Read 3 page(s): docs, rate-limits, pricing. 1 page(s) could not be read: https://openai.com/index/gpt-6.1-terra. Extractor: gemini-2.5-flash-lite. 2 fact(s) verified, 19 candidate(s) rejected."
     },
     {
       "registryId": "openai/gpt-6.1-terra-pro",
@@ -1755,6 +2147,15 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "status": "partial",
       "sources": [
         {
+          "url": "https://platform.minimax.cn/docs/guides/text-generation",
+          "authority": "vendor",
+          "title": "模型调用 - MiniMax 开放平台文档中心",
+          "readAt": "2026-11-15",
+          "kind": "docs",
+          "pageHash": "dbf7d9e5ccd3c23c2a2bda5fbbe601e2e194b4c1716a9c9bd926204d8b02d3f6",
+          "pageChars": 5405
+        },
+        {
           "url": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
           "authority": "vendor",
           "title": "MiniMaxAI/MiniMax-M3.1-Flash · Hugging Face",
@@ -1791,9 +2192,16 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         {
           "field": "contextWindow",
           "value": "1000000",
-          "quote": "Context window: Up to 1,000,000 tokens",
+          "quote": "| MiniMax-M3.1-Flash | 1,000,000 | 原生多模态、1M 上下文的 Frontier Coding 模型，思考深度可调 。一个面向真实工作的日常高效主力模型。",
+          "sourceUrl": "https://platform.minimax.cn/docs/guides/text-generation",
+          "reason": "contextWindow <- https://platform.minimax.cn/docs/guides/text-generation: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image+video->text",
+          "quote": "MiniMax-M3.1-Flash is a native multimodal mixture-of-experts model for coding, agentic workflows, computer use, and cybersecurity. It supports text, image, and video inputs with a context window of up to 1M tokens .",
           "sourceUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
-          "reason": "contextWindow <- https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash: registry or catalogue already states this field"
+          "reason": "modality <- https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash: registry or catalogue already states this field"
         },
         {
           "field": "parameterSize",
@@ -1803,20 +2211,20 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "parameterSize <- https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash: generic page quote does not name this model"
         },
         {
-          "field": "modality",
-          "value": "text+image+video->text",
-          "quote": "Inputs / output: Text, image, and video inputs; text output",
+          "field": "huggingFaceId",
+          "value": "MiniMaxAI/MiniMax-M3.1-Flash",
+          "quote": "MiniMaxAI/MiniMax-M3.1-Flash · Hugging Face",
           "sourceUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
-          "reason": "modality <- https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash: registry or catalogue already states this field"
+          "reason": "huggingFaceId <- https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash: registry or catalogue already states this field"
         },
         {
           "field": "pricing",
-          "quote": "语言模型 立即充值 | 模型 | 输入价格 元/百万 tokens | 输出价格 元/百万 tokens | 缓存读取 元/百万 tokens | MiniMax-M3.1-Flash | 1.00 | 4.00 | 0.10",
+          "quote": "| 模型 | 输入价格 元/百万 tokens | 输出价格 元/百万 tokens | 缓存读取 元/百万 tokens | MiniMax-M3.1-Flash | 1.00 | 4.00 | 0.10",
           "sourceUrl": "https://platform.minimax.cn/docs/pricing/overview",
           "reason": "a cache rate needs a cache condition; input/output pricing cannot carry it"
         }
       ],
-      "note": "Read 3 page(s): hugging-face, pricing, pricing. 1 page(s) could not be read: https://huggingface.co/minimax/minimax-m3.1-flash. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 4 candidate(s) rejected."
+      "note": "Read 3 page(s): docs, hugging-face, pricing. 1 page(s) could not be read: https://huggingface.co/minimax/minimax-m3.1-flash. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 5 candidate(s) rejected."
     },
     {
       "registryId": "deepseek/deepseek-v4.1-flash-1017",
@@ -1827,13 +2235,13 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "status": "partial",
       "sources": [
         {
-          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
           "authority": "vendor",
-          "title": "deepseek-ai/DeepSeek-V4.1-Flash-1017 · Hugging Face",
+          "title": "deepseek-ai/DeepSeek-V4.1-Flash · Hugging Face",
           "readAt": "2026-11-15",
           "kind": "hugging-face",
-          "pageHash": "6789634d10ebbab61d413fcfc1eb277636d4be711c7a4074d15df7c5203034c8",
-          "pageChars": 112283
+          "pageHash": "22f861787404ec8b81883643f492df10852942bba9b6c69e4e13468f84cd3c65",
+          "pageChars": 146538
         },
         {
           "url": "https://api-docs.deepseek.com/quick_start/rate_limit/",
@@ -1866,14 +2274,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         {
           "field": "contextWindow",
           "value": "1048576",
-          "quote": "| CONTEXT LENGTH | 1M",
+          "quote": "CONTEXT LENGTH | 1M",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "contextWindow <- https://api-docs.deepseek.com/quick_start/pricing: registry or catalogue already states this field"
         },
         {
           "field": "maxOutputTokens",
-          "value": "393216",
-          "quote": "| MAX OUTPUT | MAXIMUM: 384K",
+          "value": "397312",
+          "quote": "MAX OUTPUT | MAXIMUM: 384K",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "maxOutputTokens <- https://api-docs.deepseek.com/quick_start/pricing: registry or catalogue already states this field"
         },
@@ -1884,43 +2292,49 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "rate-limits quote does not name this model"
         },
         {
+          "field": "rateLimits",
+          "quote": "For each user_id , the concurrency limit for deepseek-flash is 2500, and for deepseek-v4-pro it is 500.",
+          "sourceUrl": "https://api-docs.deepseek.com/quick_start/rate_limit",
+          "reason": "rate-limits quote does not name this model"
+        },
+        {
           "field": "pricing",
-          "quote": "| PRICING (2) | 1M INPUT TOKENS (CACHE HIT) | OFF-PEAK | $0.003 | $0.022 | PEAK | $0.006 | $0.044",
+          "quote": "| PRICING (2) | 1M INPUT TOKENS (CACHE HIT) | OFF-PEAK | $0.003 | $0.022",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| PRICING (2) | 1M INPUT TOKENS (CACHE HIT) | OFF-PEAK | $0.003 | $0.022 | PEAK | $0.006 | $0.044",
+          "quote": "| PEAK | $0.006 | $0.044",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| 1M INPUT TOKENS (CACHE MISS) | OFF-PEAK | $0.15 | $0.66 | PEAK | $0.3 | $1.32",
+          "quote": "| 1M INPUT TOKENS (CACHE MISS) | OFF-PEAK | $0.15 | $0.66",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| 1M INPUT TOKENS (CACHE MISS) | OFF-PEAK | $0.15 | $0.66 | PEAK | $0.3 | $1.32",
+          "quote": "| PEAK | $0.3 | $1.32",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| 1M OUTPUT TOKENS | OFF-PEAK | $0.6 | $1.98 | PEAK | $1.2 | $3.96",
+          "quote": "| 1M OUTPUT TOKENS | OFF-PEAK | $0.6 | $1.98",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| 1M OUTPUT TOKENS | OFF-PEAK | $0.6 | $1.98 | PEAK | $1.2 | $3.96",
+          "quote": "| PEAK | $1.2 | $3.96",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 3 page(s): hugging-face, rate-limits, pricing. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 9 candidate(s) rejected."
+      "note": "Read 3 page(s): hugging-face, rate-limits, pricing. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 10 candidate(s) rejected."
     },
     {
       "registryId": "elorian/glimpse",
@@ -2785,6 +3199,13 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       ],
       "rejected": [
         {
+          "field": "modality",
+          "value": "text->text",
+          "quote": "The extract model, called through the OpenAI-compatible POST /v1/chat/completions endpoint, runs Named Entity Recognition (NER) over arbitrary text - but instead of a fixed set of entity types (person, place, organization), you define exactly what you’re looking for in plain English.",
+          "sourceUrl": "https://docs.scaledown.ai/api-reference/extract-overview",
+          "reason": "modality <- https://docs.scaledown.ai/api-reference/extract-overview: registry or catalogue already states this field"
+        },
+        {
           "field": "contextWindow",
           "value": "1048576",
           "quote": "1M context window, unlimited compression",
@@ -2793,12 +3214,12 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         },
         {
           "field": "pricing",
-          "quote": "Pricing API: $0.05 per 1M tokens",
+          "quote": "API: $0.05 per 1M tokens 50M free tokens to start, no credit card needed All four models included",
           "sourceUrl": "https://scaledown.ai",
           "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 2 candidate(s) rejected."
+      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 3 candidate(s) rejected."
     },
     {
       "registryId": "scaledown/summarize",
@@ -2838,6 +3259,13 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       ],
       "rejected": [
         {
+          "field": "modality",
+          "value": "text->text",
+          "quote": "The summarize model, called through the OpenAI-compatible POST /v1/chat/completions endpoint, condenses text into a shorter, fluent rewrite in the model’s own words.",
+          "sourceUrl": "https://docs.scaledown.ai/api-reference/summarize-overview",
+          "reason": "modality <- https://docs.scaledown.ai/api-reference/summarize-overview: registry or catalogue already states this field"
+        },
+        {
           "field": "contextWindow",
           "value": "1048576",
           "quote": "1M context window, unlimited compression",
@@ -2846,12 +3274,12 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         },
         {
           "field": "pricing",
-          "quote": "Pricing API: $0.05 per 1M tokens",
+          "quote": "API: $0.05 per 1M tokens",
           "sourceUrl": "https://scaledown.ai",
           "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 2 candidate(s) rejected."
+      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 3 candidate(s) rejected."
     },
     {
       "registryId": "unbiased/pareto-26.9",
@@ -3340,7 +3768,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "title": "inclusionAI/Ling-3.1-flash · Hugging Face",
           "readAt": "2026-11-15",
           "kind": "hugging-face",
-          "pageHash": "f8b74ddf1d1baed3a6b14d9059e9d1f1ce7c84d29ce8ae2d16ce12f10179db1f",
+          "pageHash": "715f88b22809ca269f99853ad9592fb1effc05a4368870f353e61c6bd0c40943",
           "pageChars": 48885
         },
         {
@@ -3371,20 +3799,38 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         },
         {
           "field": "parameterSize",
-          "value": "560B total (25B active)",
-          "quote": "| Ling-3.1-flash | New-generation hybrid reasoning model, purpose-built for everyday office work, long-horizon software development, and complex Agent tasks | 1M | 560B | 25B",
+          "value": "560B total (25B activated)",
+          "quote": "Ling-3.1-flash | New-generation hybrid reasoning model, purpose-built for everyday office work, long-horizon software development, and complex Agent tasks | 1M | 560B | 25B",
           "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling",
           "reason": "parameterSize <- https://developer.ant-ling.com/en/docs/models/ling: quote does not state the value"
         },
         {
-          "field": "huggingFaceId",
-          "value": "inclusionAI/Ling-3.1-flash",
-          "quote": "inclusionAI/Ling-3.1-flash · Hugging Face",
-          "sourceUrl": "https://huggingface.co/inclusionAI/Ling-3.1-flash",
-          "reason": "huggingFaceId <- https://huggingface.co/inclusionAI/Ling-3.1-flash: registry or catalogue already states this field"
+          "field": "modality",
+          "value": "image+text+video->text",
+          "quote": "Native support for image, text, and video input : Goes beyond simple image captioning — multimodal information serves as a foundational input for reasoning, enabling deeper cross-modal understanding.",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling",
+          "reason": "modality <- https://developer.ant-ling.com/en/docs/models/ling: registry or catalogue already states this field"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.1-flash | $0.30 $0.075 | $0.90 $0.225 | $0.06 $0.015",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "the table row prints several figures for one column and does not say which applies"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.1-flash | $0.30 $0.075 | $0.90 $0.225 | $0.06 $0.015",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "the table row prints several figures for one column and does not say which applies"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.1-flash | $0.30 $0.075 | $0.90 $0.225 | $0.06 $0.015",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "the table row prints several figures for one column and does not say which applies"
         }
       ],
-      "note": "Read 3 page(s): docs, hugging-face, pricing. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 3 candidate(s) rejected."
+      "note": "Read 3 page(s): docs, hugging-face, pricing. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 6 candidate(s) rejected."
     },
     {
       "registryId": "openai/gpt-6.1-sol",
@@ -3439,13 +3885,114 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "gaps": [
         "parameterSize",
         "huggingFaceId",
-        "vendorRateLimits",
-        "vendorPricing"
+        "vendorRateLimits"
       ],
       "failedPages": [
         {
           "url": "https://openai.com/index/gpt-6.1-sol",
           "error": "HTTP 404"
+        }
+      ],
+      "vendorPricing": [
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "condition": "Standard · Cached input",
+          "cacheReadPerMillion": 0.1
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "condition": "Standard",
+          "inputPerMillion": 2,
+          "outputPerMillion": 10
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "condition": "Standard · 30m write",
+          "cacheWritePerMillion": 2.5
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "condition": "Standard · 12h write",
+          "cacheWritePerMillion": 5
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Ultrafast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $60.00 | $300.00 | $6.00 | $75.00 | $150.00 | gpt-6.1-sol | $12.00 | $60.00 | $0.60 | $15.00 | $30.00",
+          "condition": "Ultrafast",
+          "inputPerMillion": 12,
+          "outputPerMillion": 60
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Ultrafast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $60.00 | $300.00 | $6.00 | $75.00 | $150.00 | gpt-6.1-sol | $12.00 | $60.00 | $0.60 | $15.00 | $30.00",
+          "condition": "Ultrafast · 30m write",
+          "cacheWritePerMillion": 15
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Ultrafast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $60.00 | $300.00 | $6.00 | $75.00 | $150.00 | gpt-6.1-sol | $12.00 | $60.00 | $0.60 | $15.00 | $30.00",
+          "condition": "Ultrafast · 12h write",
+          "cacheWritePerMillion": 30
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Ultrafast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $60.00 | $300.00 | $6.00 | $75.00 | $150.00 | gpt-6.1-sol | $12.00 | $60.00 | $0.60 | $15.00 | $30.00",
+          "condition": "Ultrafast · Cached input",
+          "cacheReadPerMillion": 0.6
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "condition": "Batch · Cached input",
+          "cacheReadPerMillion": 0.05
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "condition": "Batch",
+          "inputPerMillion": 1,
+          "outputPerMillion": 5
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "condition": "Batch · 30m write",
+          "cacheWritePerMillion": 1.25
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "condition": "Batch · 12h write",
+          "cacheWritePerMillion": 2.5
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "condition": "Fast · Cached input",
+          "cacheReadPerMillion": 0.2
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "condition": "Fast",
+          "inputPerMillion": 4,
+          "outputPerMillion": 20
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "condition": "Fast · 12h write",
+          "cacheWritePerMillion": 10
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "condition": "Fast · 30m write",
+          "cacheWritePerMillion": 5
         }
       ],
       "rejected": [
@@ -3466,54 +4013,139 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         {
           "field": "modality",
           "value": "text+image->text",
-          "quote": "Input\nText, Image\nOutput\nText",
+          "quote": "Input\n\nText, Image\n\nOutput\n\nText",
           "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
           "reason": "modality <- https://developers.openai.com/api/docs/models/gpt-6.1-sol: registry or catalogue already states this field"
         },
         {
           "field": "rateLimits",
-          "quote": "| Build | Astra, Sol, Terra | 5,000 | 1,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote does not name this model"
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+          "reason": "rate-limits source is vendor/docs, not a vendor rate-limits page"
         },
         {
           "field": "rateLimits",
-          "quote": "| Launch | Astra, Sol, Terra | 10,000 | 4,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote does not name this model"
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+          "reason": "rate-limits source is vendor/docs, not a vendor rate-limits page"
         },
         {
           "field": "rateLimits",
-          "quote": "| Grow | Astra, Sol, Terra | 15,000 | 40,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote does not name this model"
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+          "reason": "rate-limits source is vendor/docs, not a vendor rate-limits page"
         },
         {
-          "field": "pricing",
-          "quote": "| Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "field": "pricing.inputPerMillion",
+          "value": "200",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "a cache rate needs a cache condition; input/output pricing cannot carry it"
+          "reason": "pricing quote does not state this number"
         },
         {
-          "field": "pricing",
-          "quote": "| Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "field": "pricing.outputPerMillion",
+          "value": "1000",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "a cache rate needs a cache condition; input/output pricing cannot carry it"
+          "reason": "pricing quote does not state this number"
         },
         {
-          "field": "pricing",
-          "quote": "| Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "field": "pricing.cacheWritePerMillion",
+          "value": "250",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "a cache rate needs a cache condition; input/output pricing cannot carry it"
+          "reason": "pricing quote does not state this number"
         },
         {
-          "field": "pricing",
-          "quote": "| Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $60.00 | $300.00 | $6.00 | $75.00 | $150.00 | gpt-6.1-sol | $12.00 | $60.00 | $0.60 | $15.00 | $30.00",
+          "field": "pricing.cacheReadPerMillion",
+          "value": "10",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "a cache rate needs a cache condition; input/output pricing cannot carry it"
+          "reason": "the page's \"Cached input\" column states 0.1, not 10"
+        },
+        {
+          "field": "pricing.inputPerMillion",
+          "value": "100",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.outputPerMillion",
+          "value": "500",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.cacheWritePerMillion",
+          "value": "125",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.cacheReadPerMillion",
+          "value": "5",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "the page's \"Cached input\" column states 0.05, not 5"
+        },
+        {
+          "field": "pricing.inputPerMillion",
+          "value": "400",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.outputPerMillion",
+          "value": "2000",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.cacheWritePerMillion",
+          "value": "500",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.cacheReadPerMillion",
+          "value": "20",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "the page's \"Cached input\" column states 0.2, not 20"
+        },
+        {
+          "field": "pricing.inputPerMillion",
+          "value": "1200",
+          "quote": "Ultrafast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $60.00 | $300.00 | $6.00 | $75.00 | $150.00 | gpt-6.1-sol | $12.00 | $60.00 | $0.60 | $15.00 | $30.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.outputPerMillion",
+          "value": "6000",
+          "quote": "Ultrafast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $60.00 | $300.00 | $6.00 | $75.00 | $150.00 | gpt-6.1-sol | $12.00 | $60.00 | $0.60 | $15.00 | $30.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.cacheWritePerMillion",
+          "value": "1500",
+          "quote": "Ultrafast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $60.00 | $300.00 | $6.00 | $75.00 | $150.00 | gpt-6.1-sol | $12.00 | $60.00 | $0.60 | $15.00 | $30.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.cacheReadPerMillion",
+          "value": "60",
+          "quote": "Ultrafast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $60.00 | $300.00 | $6.00 | $75.00 | $150.00 | gpt-6.1-sol | $12.00 | $60.00 | $0.60 | $15.00 | $30.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "the page's \"Cached input\" column states 0.6, not 60"
         }
       ],
-      "note": "Read 3 page(s): docs, rate-limits, pricing. 1 page(s) could not be read: https://openai.com/index/gpt-6.1-sol. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 10 candidate(s) rejected."
+      "note": "Read 3 page(s): docs, rate-limits, pricing. 1 page(s) could not be read: https://openai.com/index/gpt-6.1-sol. Extractor: gemini-2.5-flash-lite. 2 fact(s) verified, 22 candidate(s) rejected."
     },
     {
       "registryId": "openai/gpt-6.1-sol-pro",

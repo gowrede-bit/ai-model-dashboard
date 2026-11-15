@@ -1089,7 +1089,7 @@ heading — a `65,536` that could be an output cap or a context window — is re
 that only names a sibling model. Rejections stay in the dossier with their reason, because a
 clean-looking dossier is not the same thing as an honest one.
 
-Nine rules keep the dossier honest when the extractor is inconsistent:
+Eleven rules keep the dossier honest when the extractor is inconsistent:
 
 - **The plan is longer than the page budget.** The budget is three fetched pages per model, but a
   plan can hold more candidates than that. A candidate that cannot be read (a 404, a
@@ -1124,16 +1124,40 @@ Nine rules keep the dossier honest when the extractor is inconsistent:
   refreshes" is a cache read, "Input (uncached)" is the ordinary input price, "Maximum input
   tokens per minute (ITPM)" is the input-token rate. That recovers a column the extractor
   skipped and corrects one filed under the wrong column — including a rate-limit table whose
-  "5m writes" and "1h writes" rates arrived swapped. Only the trailing labels are paired with
-  the trailing numbers, and the row has to be complete: the numbers must reach the end of the
-  quoted row and each value column must be one the script understands, or nothing is read at
-  all. A quote that stops in the middle of a row holds the row's *first* numbers under the
-  *last* headings (Z.ai's "… | $0.37 | $0.075 | Cached Input Storage | Output" would have filed
-  $0.075 as the output price), so it is refused rather than guessed. Two columns may hold the
-  same field — a five-minute and a one-hour cache write are both writes — and each keeps its
-  own label; neither can overwrite the other. A price table's columns are different prices, so
-  each becomes its own entry; a rate-limit table's columns are dimensions of the same tier, so
-  they belong to one entry.
+  "5m writes" and "1h writes" rates arrived swapped. The header is the run of label cells that
+  heads the table, and it may be several rows above this one: OpenAI's pricing page prints the
+  header, then one model's row, then this model's row, and the walk back over the rows in
+  between recognises each row's name cell by the numbers that follow it. The header's cells and
+  the row's cells are then paired **by position** — the last N header cells with the N cells of
+  this model's row — because that is how the page printed them. A column may hold words instead
+  of a price (Z.ai's "Cached Input Storage" column says "Limited-time Free"), and such a column
+  simply has no price. Only the trailing labels are paired with the trailing numbers, and the
+  row has to be complete: the numbers must reach the end of the quoted row and each value
+  column must be one the script understands, or nothing is read at all. A quote that stops in
+  the middle of a row holds the row's *first* numbers under the *last* headings (Z.ai's
+  "… | $0.37 | $0.075 | Cached Input Storage | Output" would have filed $0.075 as the output
+  price), so it is refused rather than guessed. Two columns may hold the same field — a
+  five-minute and a one-hour cache write are both writes — and each keeps its own label;
+  neither can overwrite the other. A price table's columns are different prices, so each
+  becomes its own entry; a rate-limit table's columns are dimensions of the same tier, so they
+  belong to one entry.
+- **The page's own numbers find the row.** A pricing page prints the same model in several
+  tables — OpenAI prints Standard, Batch, Fast and Ultrafast — and only the numbers say which
+  table an entry is about. The quoted passage's own trailing prices are matched against a
+  candidate row's leading prices, so the row is found even when the extractor misread the
+  numbers: one reading returned $200 and $1,000 for a row the page prints as $2.00 and $10.00,
+  and the page's numbers still found the Standard row. The extractor's numbers are a
+  cross-check, never the authority; two rows that agree equally are ambiguous, and then nothing
+  is returned — a wrong row is worse than no row.
+- **A price group is part of the price.** "Cached input" is printed under Standard, Batch, Fast
+  and Ultrafast, so the label alone does not say which group's number it is. The group's own
+  heading — the line the publisher printed above that table — travels with the label
+  ("Standard · Cached input"), and both words are in the quote, so a reader can check the label
+  without trusting the script. The heading is read from the page, not from the extractor: the
+  quote itself carries it. Two entries that share a label and state different rates leave the
+  reader no way to tell them apart, so neither is published. The same number under two different
+  groups is two prices, not one price stated twice, so the de-duplication compares prices within
+  one passage only.
 - **A quote already on disk is enough to finish the job.** The column reading needs only the
   quote, not the page, so a column the extractor skipped is recovered on the next merge without
   reading the page again, and a rate the page contradicts is corrected from the words the
@@ -2079,6 +2103,13 @@ the keydown listener is actually attached and that focus is restored on close.
 
 ## Known gaps
 
+- **A price table that puts the models in columns is not read yet.** DeepSeek's pricing page
+  prints one column per model — "| MODEL | deepseek-flash (1) | deepseek-v4-pro" — and names the
+  snapshot in a separate row ("MODEL VERSION | DeepSeek-V4.1-Flash-1017"). The column reading
+  reads a model per *row*, so DeepSeek's rates stay unestablished and the dossier says so
+  instead of guessing. Reading a model's column needs the same discipline as reading a model's
+  row: the column that names this model, the row that says which price it is, and a quote that
+  carries both.
 - **Roughly 75 models have no published price anywhere** — 71 of NVIDIA's 85 NIM models, four
   Google preview models, and a tail at Groq. Their cards read "Not published". This was verified
   against the providers' APIs, their documentation, their rendered pages, both third-party
