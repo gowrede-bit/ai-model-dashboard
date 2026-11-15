@@ -1663,10 +1663,10 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "DeepSeek: DeepSeek V4.1 Flash 1017 (batch)",
       "context": 1048576,
-      "maxOutput": 384000,
-      "input": 0.05,
-      "output": 0.15,
-      "cacheRead": 0.004,
+      "maxOutput": 943718,
+      "input": 0.045,
+      "output": 0.25,
+      "cacheRead": 0.002,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
@@ -3860,8 +3860,8 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MoonshotAI: Kimi K3.1 Pro",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 2,
-      "output": 10,
+      "input": 0.2375,
+      "output": 8.4114,
       "cacheRead": 0.2,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
@@ -3878,9 +3878,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MoonshotAI: Kimi K3.1 Pro (batch)",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.7,
-      "output": 6,
-      "cacheRead": 0.1,
+      "input": 0.346,
+      "output": 4.41,
+      "cacheRead": 0.111,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "moonshotai/Kimi-K3.1-Pro",
@@ -6758,9 +6758,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Qwen: Qwen3.5-9B",
       "context": 262144,
       "maxOutput": 40960,
-      "input": 0.095,
-      "output": 0.139,
-      "cacheRead": 0.085,
+      "input": 0.169,
+      "output": 0.249,
+      "cacheRead": 0.152,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "Qwen/Qwen3.5-9B",
@@ -8449,10 +8449,10 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "Z.ai: GLM 5.3 (batch)",
       "context": 1048576,
-      "maxOutput": 131072,
-      "input": 0.45,
-      "output": 2,
-      "cacheRead": 0.1,
+      "maxOutput": 943718,
+      "input": 0.347,
+      "output": 1.068,
+      "cacheRead": 0.117,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "zai-org/GLM-5.3",
@@ -21536,6 +21536,134 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "cacheRead",
       "from": 0.11,
       "to": 0.08,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "moonshotai/kimi-k3.1-pro",
+      "field": "input",
+      "from": 2,
+      "to": 0.2375,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "moonshotai/kimi-k3.1-pro",
+      "field": "output",
+      "from": 10,
+      "to": 8.4114,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "moonshotai/kimi-k3.1-pro:batch",
+      "field": "input",
+      "from": 0.7,
+      "to": 0.346,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "moonshotai/kimi-k3.1-pro:batch",
+      "field": "output",
+      "from": 6,
+      "to": 4.41,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "moonshotai/kimi-k3.1-pro:batch",
+      "field": "cacheRead",
+      "from": 0.1,
+      "to": 0.111,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "deepseek/deepseek-v4.1-flash-1017:batch",
+      "field": "input",
+      "from": 0.05,
+      "to": 0.045,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "deepseek/deepseek-v4.1-flash-1017:batch",
+      "field": "output",
+      "from": 0.15,
+      "to": 0.25,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "deepseek/deepseek-v4.1-flash-1017:batch",
+      "field": "cacheRead",
+      "from": 0.004,
+      "to": 0.002,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "deepseek/deepseek-v4.1-flash-1017:batch",
+      "field": "maxOutput",
+      "from": 384000,
+      "to": 943718,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "z-ai/glm-5.3:batch",
+      "field": "input",
+      "from": 0.45,
+      "to": 0.347,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "z-ai/glm-5.3:batch",
+      "field": "output",
+      "from": 2,
+      "to": 1.068,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "z-ai/glm-5.3:batch",
+      "field": "cacheRead",
+      "from": 0.1,
+      "to": 0.117,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "z-ai/glm-5.3:batch",
+      "field": "maxOutput",
+      "from": 131072,
+      "to": 943718,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "qwen/qwen3.5-9b",
+      "field": "input",
+      "from": 0.095,
+      "to": 0.169,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "qwen/qwen3.5-9b",
+      "field": "output",
+      "from": 0.139,
+      "to": 0.249,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-15",
+      "id": "qwen/qwen3.5-9b",
+      "field": "cacheRead",
+      "from": 0.085,
+      "to": 0.152,
       "source": "openrouter"
     }
   ]
