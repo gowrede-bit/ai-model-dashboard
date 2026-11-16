@@ -69,6 +69,27 @@ blurs it is how a launch slips a week.
 vendor's own page can upgrade it to a checked fact. That is why the rows are unverified, and why a
 model OpenRouter does not list never reaches the site by itself.
 
+**What gets removed, and how much.** An intake row drops out only when the registry stops listing
+that family or a curator covers it by hand; the recency window never evicts a row that is already
+in. Measured from the 13 committed versions of `src/data/catalogueIntake.ts` (2026-11-12 → 11-16):
+**8 row removals in total, 0 in the last two days** — and every one of the 8 was a **variant swap**
+(the paid listing replacing the `:free` listing or the reverse, e.g. `thinkingmachines/inkling-2-small`
+→ `…:free` and back), not a model withdrawn from OpenRouter. Rows are matched by family, so the
+model itself never left the catalogue; only its registry id changed. Two expired listings were also
+refused outright on 2026-11-14 (`self-contradictory:expired`). The hand-curated file has removed
+**6 rows in its lifetime** (all in the 2026-10-10 provenance rework: Gemini 1.5/2.0 Flash free rows,
+OpenRouter DeepSeek-R1 / Llama 3.3 70B / Qwen 2.5 Coder free rows) against 56 additions and 13
+spec changes; retired models are normally **kept** with a `deprecated`/`retired` status instead of
+being deleted, so a dead integration stays explainable. The gate refuses **345 of 467** listings
+ outright (50 already covered by hand, 286 older than the 45-day window, 8 with no published price,
+1 with no identity). A dry run on the box at 2026-11-16 reads `46 intake row(s), +1 new, -0 dropped,
+0 deferred` — one row waiting for the next pass.
+
+**One mislabel to fix:** `tools/price_history.py` writes the source's **total movement count** into
+`collect_runs.delisted` (`delisted=after["changes"]`), so a run note like "delisted 1077" means 1,077
+movements, not 1,077 withdrawn models. The ledger itself keeps every model it ever saw; a real
+delisting shows up as a listing that stops appearing, and nothing currently counts that.
+
 **Blocked on the owner — nothing in the repository can move these:**
 
 1. Register `aimodeldashboard.com` and point its nameservers at Cloudflare.
