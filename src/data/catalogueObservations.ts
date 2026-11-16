@@ -11,7 +11,7 @@ import type { ObservationLedger } from '../types/catalogue';
 
 export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
   "scope": "Values observed by scripts/verify-catalogue.mjs from keyless public sources. Only changes are appended, so the ledger begins at its first run and records movement rather than state. openrouterPrice* is OpenRouter's own listing price, not the publisher's.",
-  "generatedAt": "2026-11-15T21:30:10.085Z",
+  "generatedAt": "2026-11-16T22:24:17.964Z",
   "observations": [
     {
       "at": "2026-10-07",
@@ -1292,6 +1292,70 @@ export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
       "value": "0.3",
       "source": "openrouter:minimax/minimax-m3.1-flash",
       "catalogue": "0.3"
+    },
+    {
+      "at": "2026-11-16",
+      "modelId": "or-qwen__qwen4-max",
+      "field": "contextWindow",
+      "value": "1000000",
+      "source": "openrouter:qwen/qwen4-max",
+      "catalogue": "1000000"
+    },
+    {
+      "at": "2026-11-16",
+      "modelId": "or-qwen__qwen4-max",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:qwen/qwen4-max",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-11-16",
+      "modelId": "or-qwen__qwen4-max",
+      "field": "openrouterPriceInput",
+      "value": "1.425",
+      "source": "openrouter:qwen/qwen4-max",
+      "catalogue": "1.425"
+    },
+    {
+      "at": "2026-11-16",
+      "modelId": "or-qwen__qwen4-max",
+      "field": "openrouterPriceOutput",
+      "value": "4.275",
+      "source": "openrouter:qwen/qwen4-max",
+      "catalogue": "4.275"
+    },
+    {
+      "at": "2026-11-16",
+      "modelId": "or-tencent__hy4-flash",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:tencent/hy4-flash",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-11-16",
+      "modelId": "or-tencent__hy4-flash",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:tencent/hy4-flash",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-11-16",
+      "modelId": "or-tencent__hy4-flash",
+      "field": "openrouterPriceInput",
+      "value": "0.035",
+      "source": "openrouter:tencent/hy4-flash",
+      "catalogue": "0.035"
+    },
+    {
+      "at": "2026-11-16",
+      "modelId": "or-tencent__hy4-flash",
+      "field": "openrouterPriceOutput",
+      "value": "0.1405",
+      "source": "openrouter:tencent/hy4-flash",
+      "catalogue": "0.1405"
     }
   ]
 };

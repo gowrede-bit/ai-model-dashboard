@@ -12,11 +12,250 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-15T14:16:09.535Z",
+  "generatedAt": "2026-11-16T22:24:17.836Z",
   "modelBudget": 6,
   "refreshDays": 30,
-  "considered": 45,
+  "considered": 47,
   "records": [
+    {
+      "registryId": "qwen/qwen4-max",
+      "familyKey": "qwen4max",
+      "modelId": "or-qwen__qwen4-max",
+      "name": "Qwen: Qwen4 Max",
+      "researchedAt": "2026-11-16",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "authority": "vendor",
+          "title": "Rate limiting - Alibaba Cloud Model Studio - Alibaba Cloud Documentation Center",
+          "readAt": "2026-11-16",
+          "kind": "rate-limits",
+          "pageHash": "79c5bec39679f2cd2dbb0aad1b688d8257fea6802b980b7ca9a71dd28072685d",
+          "pageChars": 78415
+        },
+        {
+          "url": "https://www.alibabacloud.com/help/en/model-studio/models",
+          "authority": "vendor",
+          "title": "Supported Models and Capabilities Overview - Model Studio - Alibaba Cloud_Alibaba Cloud Model Studio(Model Studio) - Alibaba Cloud Model Studio - Alibaba Cloud Documentation Center",
+          "readAt": "2026-11-16",
+          "kind": "docs",
+          "pageHash": "425f3bb4ebbc47a2c0907907fd757823fb6a4bed767ed0b0846c05848b3ba12b",
+          "pageChars": 3606
+        }
+      ],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "officialDocUrl",
+        "vendorPricing"
+      ],
+      "failedPages": [
+        {
+          "url": "https://huggingface.co/qwen/qwen4-max",
+          "error": "HTTP 401"
+        },
+        {
+          "url": "https://www.alibabacloud.com/help/en/model-studio/getting-started/billing-description",
+          "error": "only 27 characters of text"
+        },
+        {
+          "url": "https://qwen.ai",
+          "error": "only 10 characters of text"
+        }
+      ],
+      "vendorRateLimits": [
+        {
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "quote": "Singapore | Bailian platform monthly consumption: | Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tiers | qwen4-max | 5,000,000",
+          "tpm": 5000000,
+          "tier": "Tier 1 (current) ≤$8,000"
+        },
+        {
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "quote": "Singapore | Bailian platform monthly consumption: | Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tiers | qwen4-max | 5,000,000 | 10,000,000",
+          "tpm": 10000000,
+          "tier": "Tier 2 $8,000~$140,000"
+        },
+        {
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "quote": "Singapore | Bailian platform monthly consumption: | Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tiers | qwen4-max | 5,000,000 | 10,000,000 | 20,000,000",
+          "tpm": 20000000,
+          "tier": "Tier 3 >$140,000"
+        },
+        {
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "quote": "China (Beijing) | Bailian platform monthly consumption: | Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tiers | qwen4-max | 5,000,000",
+          "tpm": 5000000,
+          "tier": "Tier 1 (current) ≤$8,000"
+        },
+        {
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "quote": "China (Beijing) | Bailian platform monthly consumption: | Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tiers | qwen4-max | 5,000,000 | 10,000,000",
+          "tpm": 10000000,
+          "tier": "Tier 2 $8,000~$140,000"
+        },
+        {
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "quote": "China (Beijing) | Bailian platform monthly consumption: | Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tiers | qwen4-max | 5,000,000 | 10,000,000 | 20,000,000",
+          "tpm": 20000000,
+          "tier": "Tier 3 >$140,000"
+        }
+      ],
+      "rejected": [
+        {
+          "field": "modality",
+          "value": "text->text",
+          "quote": "Text generation\n\nqwen4-max Complex reasoning and coding",
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/models",
+          "reason": "modality <- https://www.alibabacloud.com/help/en/model-studio/models: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "image->text",
+          "quote": "Visual understanding\n\nExtract text descriptions or structured data from images and videos\n\nqwen4-max Visual understanding",
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/models",
+          "reason": "modality <- https://www.alibabacloud.com/help/en/model-studio/models: registry or catalogue already states this field"
+        },
+        {
+          "field": "rateLimits.tpm",
+          "value": "1000000",
+          "quote": "Text generation Qwen Language Model Singapore | Model | Service Deployment Scope | Rate limit conditions (triggered when any value is exceeded) The following are per-minute rate limit conditions; the service may also limit by RPS (RPM/60) and TPS (TPM/60) | Calls per minute (RPM) | Tokens consumed per minute (TPM) Including Input and Output Token | qwen4-max | International | Dynamic Rate Limiting",
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "reason": "rate-limit quote does not state this number"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Text generation Qwen Language Model Singapore | Model | Service Deployment Scope | Rate limit conditions (triggered when any value is exceeded) The following are per-minute rate limit conditions; the service may also limit by RPS (RPM/60) and TPS (TPM/60) | Calls per minute (RPM) | Tokens consumed per minute (TPM) Including Input and Output Token | qwen4-max | International | Dynamic Rate Limiting",
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "reason": "rate-limit quote states no numeric limit"
+        }
+      ],
+      "note": "Read 2 page(s): rate-limits, docs. 3 page(s) could not be read: https://huggingface.co/qwen/qwen4-max, https://www.alibabacloud.com/help/en/model-studio/getting-started/billing-description, https://qwen.ai. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 4 candidate(s) rejected."
+    },
+    {
+      "registryId": "tencent/hy4-flash",
+      "familyKey": "hy4flash",
+      "modelId": "or-tencent__hy4-flash",
+      "name": "Tencent: Hy4 flash",
+      "researchedAt": "2026-11-16",
+      "status": "partial",
+      "sources": [
+        {
+          "url": "https://cloud.tencent.com/document/product/1729/97731",
+          "authority": "vendor",
+          "title": "腾讯混元大模型 混元生文计费概述_腾讯云",
+          "readAt": "2026-11-16",
+          "kind": "pricing",
+          "pageHash": "46396512169283e913190ff4dc1a0fc4deea9eb46c4fc4f77c5536b1904bf843",
+          "pageChars": 2559
+        },
+        {
+          "url": "https://cloud.tencent.com/document/product/1729",
+          "authority": "vendor",
+          "title": "腾讯混元大模型简介_腾讯混元大模型购买指南_腾讯混元大模型操作指南-腾讯云",
+          "readAt": "2026-11-16",
+          "kind": "docs",
+          "pageHash": "b64a2603d66b9eb7001cad9d8fc12d9478ee29874b66a30eb6a3ed38d8f0de80",
+          "pageChars": 914
+        }
+      ],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "failedPages": [
+        {
+          "url": "https://cloud.tencent.com/product/tclm",
+          "error": "only 58 characters of text"
+        },
+        {
+          "url": "https://huggingface.co/tencent/hy4-flash",
+          "error": "HTTP 401"
+        },
+        {
+          "url": "https://hunyuan.tencent.com",
+          "error": "only 9 characters of text"
+        }
+      ],
+      "rejected": [
+        {
+          "field": "knowledgeCutoff",
+          "value": "2026-06-26",
+          "quote": "最近更新时间： 2026-06-26 10:56:00",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "knowledgeCutoff <- https://cloud.tencent.com/document/product/1729/97731: generic page quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "产品名 | 刊例价（每 百万 tokens） | Hunyuan-a13b | 输入：0.5元 输出：2元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Hunyuan-role-latest | 输入：2.4元 输出：9.6元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Hunyuan-translation | 输入：1.2元 输出：3.6元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Hunyuan-translation-lite | 输入：1元 输出：3元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Tencent HY Vision 1.5 Instruct | 输入：3元 输出：9元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Hunyuan-turbos-vision | 输入：3元 输出：9元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Hunyuan-t1-vision | 输入：3元 输出：9元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Hunyuan-turbos-vision-video | 输入：3元 输出：9元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Hunyuan-embedding | 输入：0.7元 输出：0.7元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "| 腾讯元器 | 输入：100元 输出：100元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote does not name this model"
+        }
+      ],
+      "note": "Read 2 page(s): pricing, docs. 3 page(s) could not be read: https://cloud.tencent.com/product/tclm, https://huggingface.co/tencent/hy4-flash, https://hunyuan.tencent.com. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 11 candidate(s) rejected."
+    },
     {
       "registryId": "inclusionai/ling-3.2-flash:free",
       "familyKey": "ling32flash",
