@@ -36,7 +36,7 @@ npm run dev      # dev server with HMR, measurement service included
 npm run build    # tsc -b && vite build && prerender + verify:deploy-origin
 npm run preview  # serve the production build (no measurement service)
 npm run serve    # serve dist + the measurement service on one origin
-npm run serve:public   # same, but bound to the network — for a machine that IS the server
+npm run serve:public   # same, but bound to all network interfaces (0.0.0.0) — for a machine that IS the server
 npm start        # build, then serve
 npm run lint     # oxlint
 npm run verify:deploy-origin   # refuses a build whose origin is the placeholder, localhost or plain HTTP
