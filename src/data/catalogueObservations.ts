@@ -11,7 +11,7 @@ import type { ObservationLedger } from '../types/catalogue';
 
 export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
   "scope": "Values observed by scripts/verify-catalogue.mjs from keyless public sources. Only changes are appended, so the ledger begins at its first run and records movement rather than state. openrouterPrice* is OpenRouter's own listing price, not the publisher's.",
-  "generatedAt": "2026-11-16T22:24:17.964Z",
+  "generatedAt": "2026-11-17T22:27:21.822Z",
   "observations": [
     {
       "at": "2026-10-07",
@@ -1356,6 +1356,134 @@ export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
       "value": "0.1405",
       "source": "openrouter:tencent/hy4-flash",
       "catalogue": "0.1405"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-astra",
+      "field": "contextWindow",
+      "value": "1050000",
+      "source": "openrouter:openai/gpt-6.2-astra",
+      "catalogue": "1050000"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-astra",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:openai/gpt-6.2-astra",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-astra",
+      "field": "openrouterPriceInput",
+      "value": "8",
+      "source": "openrouter:openai/gpt-6.2-astra",
+      "catalogue": "8"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-astra",
+      "field": "openrouterPriceOutput",
+      "value": "40",
+      "source": "openrouter:openai/gpt-6.2-astra",
+      "catalogue": "40"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-astra-pro",
+      "field": "contextWindow",
+      "value": "1050000",
+      "source": "openrouter:openai/gpt-6.2-astra-pro",
+      "catalogue": "1050000"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-astra-pro",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:openai/gpt-6.2-astra-pro",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-astra-pro",
+      "field": "openrouterPriceInput",
+      "value": "8",
+      "source": "openrouter:openai/gpt-6.2-astra-pro",
+      "catalogue": "8"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-astra-pro",
+      "field": "openrouterPriceOutput",
+      "value": "40",
+      "source": "openrouter:openai/gpt-6.2-astra-pro",
+      "catalogue": "40"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-sol",
+      "field": "contextWindow",
+      "value": "1050000",
+      "source": "openrouter:openai/gpt-6.2-sol",
+      "catalogue": "1050000"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-sol",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:openai/gpt-6.2-sol",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-sol",
+      "field": "openrouterPriceInput",
+      "value": "2",
+      "source": "openrouter:openai/gpt-6.2-sol",
+      "catalogue": "2"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-sol",
+      "field": "openrouterPriceOutput",
+      "value": "10",
+      "source": "openrouter:openai/gpt-6.2-sol",
+      "catalogue": "10"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-sol-pro",
+      "field": "contextWindow",
+      "value": "1050000",
+      "source": "openrouter:openai/gpt-6.2-sol-pro",
+      "catalogue": "1050000"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-sol-pro",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:openai/gpt-6.2-sol-pro",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-sol-pro",
+      "field": "openrouterPriceInput",
+      "value": "2",
+      "source": "openrouter:openai/gpt-6.2-sol-pro",
+      "catalogue": "2"
+    },
+    {
+      "at": "2026-11-17",
+      "modelId": "or-openai__gpt-6.2-sol-pro",
+      "field": "openrouterPriceOutput",
+      "value": "10",
+      "source": "openrouter:openai/gpt-6.2-sol-pro",
+      "catalogue": "10"
     }
   ]
 };
