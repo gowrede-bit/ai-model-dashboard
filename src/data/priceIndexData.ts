@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-17",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 468,
-  "priced": 443,
+  "tracked": 470,
+  "priced": 445,
   "free": 17,
   "unpriced": 8,
   "medianInput": 0.5,
-  "medianOutput": 2.08,
-  "changes": 500,
-  "up": 248,
-  "down": 252,
-  "modelsChanged": 95,
+  "medianOutput": 2,
+  "changes": 521,
+  "up": 254,
+  "down": 267,
+  "modelsChanged": 98,
   "days": [
     {
       "day": "2026-10-09",
@@ -146,8 +146,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     },
     {
       "day": "2026-11-16",
-      "up": 10,
-      "down": 5
+      "up": 12,
+      "down": 13
+    },
+    {
+      "day": "2026-11-17",
+      "up": 4,
+      "down": 7
     }
   ],
   "rises": [
@@ -352,7 +357,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 4899.999999999999,
     "delta": 0.294
   },
-  "spanDays": 38,
+  "spanDays": 39,
   "unlisted": [
     [
       "qwen",
@@ -1703,6 +1708,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "nvidia/Nemotron-3.5-Super-VL",
       0.3,
       0.9,
+      "litellm"
+    ],
+    [
+      "nebius",
+      "thinkingmachines/Inkling-2-Small",
+      0.3,
+      1,
       "litellm"
     ],
     [
