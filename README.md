@@ -1089,7 +1089,7 @@ heading — a `65,536` that could be an output cap or a context window — is re
 that only names a sibling model. Rejections stay in the dossier with their reason, because a
 clean-looking dossier is not the same thing as an honest one.
 
-Eleven rules keep the dossier honest when the extractor is inconsistent:
+Fifteen rules keep the dossier honest when the extractor is inconsistent:
 
 - **The plan is longer than the page budget.** The budget is three fetched pages per model, but a
   plan can hold more candidates than that. A candidate that cannot be read (a 404, a
@@ -1175,6 +1175,40 @@ Eleven rules keep the dossier honest when the extractor is inconsistent:
   understands that wording, and a date printed in ISO form ("출시일2026-10-29") is read as
   stated. The label is still required: a number under someone else's heading is refused in any
   language, and the stored condition is the page's own words, never a translation.
+- **A table that puts the models in columns is read by position.** DeepSeek's pricing page
+  prints one column per model — "| MODEL | deepseek-flash (1) | deepseek-v4-pro" — and names
+  the snapshot in a separate row ("MODEL VERSION | DeepSeek-V4.1-Flash-1017"). The anchor must
+  be a row that says it names models ("MODEL", "MODEL VERSION"), the model must be the FIRST
+  column after that label unless the label says "version", and there must be at least two model
+  columns — one model's column is an ordinary table, and reading it as a table of models would
+  lend a model's row to a sibling. The values are read from the right, because a row with fewer
+  cells than the table has columns is a row whose cells span two of them. A line that does not
+  start with "|" continues the cell above, so a label printed on two lines ("1M INPUT TOKENS" +
+  "(CACHE HIT)") is one label. A row that names a limit is a limit, not a price, and a limit
+  row is never read as one. The quote keeps the page's line breaks, because the lines are what
+  say which cells belong to which row — a reader checks the same thing, and so does the offline
+  validator, which reads the stored quote back as the table it came from. A passage longer than
+  the 600-character limit is not quoted at all, so that price stays a gap.
+- **A cell that prints the price on sale is read by arithmetic.** Ling's page prints "¥2.00
+  ¥0.50" — the list price and the price on sale — and the publisher's own sentence says which is
+  which: "Ling-3.1-flash 75% off …". The percentage is taken from the sentence next to THIS
+  model, not a sibling's, and the pair is confirmed by arithmetic (¥2.00 with 75% off is ¥0.50)
+  before either figure is filed. Both figures are kept, each labelled with the page's own words
+  ("Input Price · 75% off", "Input Price · original"), and the sentence travels with the entry as
+  `discount`, so a reader can check the pair instead of trusting the script. A page's reprint of
+  the publisher's table — a "Third-Party Platforms" section — is skipped by its own heading, and
+  a sentence that merely mentions a platform is not a heading.
+- **A page that gives each version its own section is quoted from that section.** Google's model
+  page prints a heading per version ("## gemini-omni-1.2-flash"), and the same sentence appears
+  under every version on the page. A quote that does not name the model is widened to the
+  section heading above it that does — so a page can be this model's documentation when the
+  page's own section names this model, and a fact is never taken from the section above a
+  different version.
+- **A busy publisher is worth another try.** A 5xx, a 429 or a network error is the publisher
+  saying "not now": Motif's model card answered 503 and Nex's page answered 502 on days both
+  were perfectly readable. The fetch and the extraction are each tried three times, with a short
+  wait between tries, inside the run's budget. A 404 is not retried — that page does not exist —
+  and a page that keeps failing is still recorded as a failure, so the gap stays honest.
 
 ```bash
 GEMINI_API_KEY=… node scripts/research-catalogue-intake.mjs --max=6 --pages=3
@@ -1194,6 +1228,15 @@ The daily pass picks its work by what is still missing: rows with no record firs
 that are still missing something (offered again after seven days rather than the full
 30-day refresh clock), then stale records. Vendor pages publish prices and limits often enough
 that a gap left behind on Monday should not wait until the next month to be tried again.
+
+**Where the dossier stands on 2026-11-17:** 47 records for 47 intake rows — 36 `researched`,
+9 `partial`, 2 `not-found` (Baidu's own pages and its Hugging Face card are unreachable from
+here, so those two rows carry no evidence and say so). 44 verified facts and 56 vendor prices
+from 111 fetched pages, plus 9 rate-limit tiers. The fields still missing are
+`knowledgeCutoff` (43 rows), `vendorRateLimits` (45), `vendorPricing` (36), `parameterSize` (32),
+`huggingFaceId` (25) and `officialDocUrl` (21). Most of those are publishers who publish
+nothing about them: a knowledge cutoff that no page states stays a gap, because a gap is the
+truthful answer and a plausible number is not.
 
 What it will not do:
 
@@ -2103,13 +2146,13 @@ the keydown listener is actually attached and that focus is restored on close.
 
 ## Known gaps
 
-- **A price table that puts the models in columns is not read yet.** DeepSeek's pricing page
-  prints one column per model — "| MODEL | deepseek-flash (1) | deepseek-v4-pro" — and names the
-  snapshot in a separate row ("MODEL VERSION | DeepSeek-V4.1-Flash-1017"). The column reading
-  reads a model per *row*, so DeepSeek's rates stay unestablished and the dossier says so
-  instead of guessing. Reading a model's column needs the same discipline as reading a model's
-  row: the column that names this model, the row that says which price it is, and a quote that
-  carries both.
+- **Some prices are a passage too long to quote.** A price is published only with its evidence, and
+  the evidence has to fit in 600 characters. DeepSeek's cache-miss and output rows sit far enough
+  below the row that names the model that the passage from that row to those rows is longer than
+  the limit, so those rates stay gaps. Google's Omni pricing is the same shape: the page's own
+  section heading to the rate is 838 characters. Both are read by the script and then declined —
+  the price is on the page, and the dossier still says "not established" rather than carrying a
+  quote a reader cannot check.
 - **Roughly 75 models have no published price anywhere** — 71 of NVIDIA's 85 NIM models, four
   Google preview models, and a tail at Groq. Their cards read "Not published". This was verified
   against the providers' APIs, their documentation, their rendered pages, both third-party

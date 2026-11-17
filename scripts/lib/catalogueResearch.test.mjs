@@ -14,6 +14,9 @@ import {
   conditionParts,
   dateSupportedByQuote,
   dedupeVendorPrices,
+  discountOfferFromPage,
+  discountPairAgrees,
+  discountVendorPricing,
   familyAllowedFor,
   fieldPresent,
   filterSearchResults,
@@ -21,6 +24,7 @@ import {
   hasVendorEntries,
   hfIdSupportedByQuote,
   huggingFaceFact,
+  isTransientFailure,
   labelOccurrences,
   limitFieldForLabel,
   mergeLimitColumns,
@@ -48,12 +52,15 @@ import {
   quoteMoneyValues,
   researchCandidates,
   researchGaps,
+  sectionQuoteFor,
   sharedFamilyTokens,
   sourceAuthorityForUrl,
   stripVariantSuffix,
   tableQuoteFromPage,
   tableRowHasUnexplainedFigures,
   tokenCountSupportedByQuote,
+  transposedTableFromPage,
+  transposedVendorPricing,
   verifyCandidates
 } from './catalogueResearch.mjs';
 import { buildRow } from './catalogueIntake.mjs';
@@ -1318,5 +1325,252 @@ describe('the field vocabulary is closed', () => {  it('is exactly the intrinsic
     expect(fieldPresent({ contextWindow: 0 }, 'contextWindow')).toBe(true);
     expect(fieldPresent({ parameterSize: '' }, 'parameterSize')).toBe(false);
     expect(fieldPresent({}, 'officialDocUrl')).toBe(false);
+  });
+});
+
+/* ── Round 8: the shapes that were still gaps ────────────────────────────────────────────────── */
+
+const DEEPSEEK_PAGE = [
+  'Models & Pricing | DeepSeek API Docs',
+  '',
+  'Model Details ​',
+  '',
+  '| MODEL | deepseek-flash (1) | deepseek-v4-pro',
+  '| MODEL VERSION | DeepSeek-V4.1-Flash-1017 | DeepSeek-V4-Pro-0813',
+  '| CONTEXT LENGTH | 1M',
+  '| MAX OUTPUT | MAXIMUM: 384K',
+  '| PRICING (2) | 1M INPUT TOKENS',
+  '(CACHE HIT) | OFF-PEAK | $0.003 | $0.022',
+  '| PEAK | $0.006 | $0.044',
+  '| Concurrency Limit (3) | 2500 | 500'
+].join('\n');
+
+const LING_PAGE = [
+  'Pricing',
+  '',
+  'Limited-Time Benefits :',
+  '',
+  'Ling-3.1-flash 75% off, Ling-3.0-flash 72% off — on sale now! Original prices will gradually resume after the promotional period ends.',
+  '',
+  'Model Pricing',
+  '',
+  'All prices below are in CNY.',
+  '',
+  '| Model | Use Case | Input Price | Unit | Output Price | Unit | Cache Read | Unit',
+  '',
+  '| Ling-3.1-flash | New long-horizon | ¥2.00 ¥0.50 | 1M tokens | ¥6.00 ¥1.50 | 1M tokens | ¥0.40 ¥0.10 | 1M tokens',
+  '',
+  'Third-Party Platforms',
+  '',
+  'All prices below are in USD.',
+  '',
+  'OpenRouter',
+  '',
+  '| Model | Input (per 1M tokens) | Output (per 1M tokens) | Cache Read (per 1M tokens)',
+  '',
+  '| Ling-3.1-flash | $0.30 $0.075 | $0.90 $0.225 | $0.06 $0.015'
+].join('\n');
+
+const GOOGLE_STUDIO_PAGE = [
+  'Gemini Omni Flash - Gemini API | Google AI Studio',
+  '',
+  '## gemini-omni-1.2-flash {% id="gemini-omni-1.2-flash" %}',
+  '',
+  'Model code',
+  '',
+  'Gemini API',
+  'gemini-omni-1.2-flash',
+  '',
+  'Input token limit 131,072 tokens',
+  '',
+  '## gemini-omni-1.1-flash {% id="gemini-omni-1.1-flash" %}',
+  '',
+  'Input token limit 131,072 tokens'
+].join('\n');
+
+describe('reading a table that prints the models as columns', () => {
+  it('reads this model’s column out of a transposed table', () => {
+    const entries = transposedVendorPricing(DEEPSEEK_PAGE, 'DeepSeek V4.1 Flash 1017');
+    expect(entries).toHaveLength(2);
+    expect(entries[0]).toMatchObject({
+      condition: '1M INPUT TOKENS (CACHE HIT) · OFF-PEAK',
+      cacheReadPerMillion: 0.003
+    });
+    expect(entries[1]).toMatchObject({
+      condition: '1M INPUT TOKENS (CACHE HIT) · PEAK',
+      cacheReadPerMillion: 0.006
+    });
+  });
+
+  it('quotes the row it read, from the row that names the model to the row that prices it', () => {
+    const [entry] = transposedVendorPricing(DEEPSEEK_PAGE, 'DeepSeek V4.1 Flash 1017');
+    const flat = entry.quote.replace(/\s+/g, ' ');
+    expect(entry.quote).toContain('DeepSeek-V4.1-Flash-1017');
+    expect(flat).toContain('1M INPUT TOKENS (CACHE HIT)');
+    expect(entry.quote).toContain('$0.003');
+    expect(entry.quote.length).toBeLessThanOrEqual(600);
+    expect(conditionInQuote(entry.condition, entry.quote)).toBe(true);
+  });
+
+  it('reads the other model’s column as the other model’s price', () => {
+    const entries = transposedVendorPricing(DEEPSEEK_PAGE, 'DeepSeek V4 Pro');
+    expect(entries).toHaveLength(2);
+    expect(entries[0].cacheReadPerMillion).toBe(0.022);
+    expect(entries[1].cacheReadPerMillion).toBe(0.044);
+  });
+
+  it('never reads a limit row as a price', () => {
+    // "Concurrency Limit | 2500 | 500" is two limits, not two prices.
+    const entries = transposedVendorPricing(DEEPSEEK_PAGE, 'DeepSeek V4.1 Flash 1017');
+    expect(entries.every((entry) => entry.inputPerMillion === undefined
+      && entry.outputPerMillion === undefined)).toBe(true);
+  });
+
+  it('reads nothing out of an ordinary table', () => {
+    const ordinary = [
+      '| Model | Input | Output',
+      '| Claude Fable 5.2 | $8 | $40'
+    ].join('\n');
+    expect(transposedVendorPricing(ordinary, 'Claude Fable 5.2')).toEqual([]);
+    expect(transposedTableFromPage(ordinary, 'Claude Fable 5.2')).toBeNull();
+  });
+
+  it('keeps a price whose passage would be too long to check out of the dossier', () => {
+    // The later rows of DeepSeek’s table sit more than 600 characters below the row that names
+    // the model. A quote that cannot be checked is not a quote, so the price stays a gap.
+    const filler = [
+      '| Long context | Supports both non-thinking and thinking (default) modes with a long explanation the publisher printed inside the cell | ✓ | ✓',
+      '| Long output | Supports both non-thinking and thinking (default) modes with a long explanation the publisher printed inside the cell | ✓ | ✓',
+      '| Long input | Supports both non-thinking and thinking (default) modes with a long explanation the publisher printed inside the cell | ✓ | ✓',
+      '| Long tools | Supports both non-thinking and thinking (default) modes with a long explanation the publisher printed inside the cell | ✓ | ✓'
+    ].join('\n');
+    const padded = [
+      DEEPSEEK_PAGE,
+      filler,
+      '| 1M INPUT TOKENS',
+      '(CACHE MISS) | OFF-PEAK | $0.15 | $0.66',
+      '| PEAK | $0.3 | $1.32',
+      '| 1M OUTPUT TOKENS | OFF-PEAK | $0.6 | $1.98',
+      '| PEAK | $1.2 | $3.96'
+    ].join('\n');
+    const entries = transposedVendorPricing(padded, 'DeepSeek V4.1 Flash 1017');
+    expect(entries.map((entry) => entry.condition)).toEqual([
+      '1M INPUT TOKENS (CACHE HIT) · OFF-PEAK',
+      '1M INPUT TOKENS (CACHE HIT) · PEAK'
+    ]);
+  });
+});
+
+describe('reading a price that is on sale', () => {
+  it('finds the discount the publisher states for this model', () => {
+    const offer = discountOfferFromPage(LING_PAGE, 'Ling 3.1 Flash');
+    expect(offer.percent).toBe(75);
+    expect(offer.quote).toContain('Ling-3.1-flash 75% off');
+    expect(offer.quote).toContain('Original prices');
+  });
+
+  it('takes the percentage printed next to this model, not a sibling’s', () => {
+    expect(discountOfferFromPage(LING_PAGE, 'Ling 3.0 Flash').percent).toBe(72);
+  });
+
+  it('reads both the list price and the price on sale, labelled with the publisher’s words', () => {
+    const entries = discountVendorPricing(LING_PAGE, 'Ling 3.1 Flash');
+    const byCondition = Object.fromEntries(entries.map((entry) => [entry.condition, entry]));
+    expect(Object.keys(byCondition).sort()).toEqual([
+      'Cache Read · 75% off',
+      'Cache Read · original',
+      'Input Price · 75% off',
+      'Input Price · original',
+      'Output Price · 75% off',
+      'Output Price · original'
+    ]);
+    expect(byCondition['Input Price · 75% off'].inputPerMillion).toBe(0.5);
+    expect(byCondition['Input Price · original'].inputPerMillion).toBe(2);
+    expect(byCondition['Output Price · 75% off'].outputPerMillion).toBe(1.5);
+    expect(byCondition['Output Price · original'].outputPerMillion).toBe(6);
+    expect(byCondition['Cache Read · 75% off'].cacheReadPerMillion).toBe(0.1);
+    expect(byCondition['Cache Read · original'].cacheReadPerMillion).toBe(0.4);
+  });
+
+  it('keeps the publisher’s sentence with the price, so the pair can be checked', () => {
+    const [entry] = discountVendorPricing(LING_PAGE, 'Ling 3.1 Flash');
+    expect(entry.discount.percent).toBe(75);
+    expect(entry.discount.quote).toContain('75% off');
+    expect(entry.quote).toContain('¥2.00 ¥0.50');
+    expect(discountPairAgrees(entry, entry.discount.percent)).toBe(true);
+  });
+
+  it('accepts a condition the publisher’s own sentence carries', () => {
+    const [entry] = discountVendorPricing(LING_PAGE, 'Ling 3.1 Flash');
+    expect(conditionInQuote(entry.condition, entry.quote)).toBe(false);
+    expect(conditionInQuote(entry.condition, entry.quote, { also: [entry.discount.quote] })).toBe(true);
+  });
+
+  it('does not read a platform’s reprint of the table as the publisher’s own price', () => {
+    const entries = discountVendorPricing(LING_PAGE, 'Ling 3.1 Flash');
+    expect(entries.some((entry) => entry.inputPerMillion === 0.075)).toBe(false);
+    expect(entries.some((entry) => entry.currency === 'USD')).toBe(false);
+  });
+
+  it('refuses a pair that does not fit the publisher’s percentage', () => {
+    // The input column now prints two figures that are not 75% apart, so that column is not
+    // read — the other columns still are.
+    const page = LING_PAGE.replace('¥2.00 ¥0.50', '¥2.00 ¥1.90');
+    const entries = discountVendorPricing(page, 'Ling 3.1 Flash');
+    expect(entries.some((entry) => entry.condition.startsWith('Input Price'))).toBe(false);
+    expect(entries.some((entry) => entry.condition === 'Output Price · 75% off')).toBe(true);
+  });
+});
+
+describe('reading a page that gives each version its own section', () => {
+  it('widens a quote to the section that names this model', () => {
+    const quote = sectionQuoteFor(GOOGLE_STUDIO_PAGE, 'Gemini Omni 1.2 Flash', 'Input token limit 131,072 tokens');
+    expect(quote).toContain('gemini-omni-1.2-flash');
+    expect(quote).toContain('131,072');
+    expect(quoteNamesModel(quote, 'Gemini Omni 1.2 Flash')).toBe(true);
+  });
+
+  it('widens to the section that names THIS version, not the one above it', () => {
+    const quote = sectionQuoteFor(GOOGLE_STUDIO_PAGE, 'Gemini Omni 1.1 Flash', 'Input token limit 131,072 tokens');
+    expect(quote).toContain('gemini-omni-1.1-flash');
+    expect(quote).not.toContain('gemini-omni-1.2-flash');
+  });
+
+  it('accepts a family page as a model’s documentation when a section names the model', () => {
+    const fact = officialDocFact({
+      url: 'https://aistudio.google.com/docs/models/gemini-omni-flash',
+      authority: 'vendor',
+      kind: 'docs',
+      title: 'Gemini Omni Flash - Gemini API | Google AI Studio',
+      text: GOOGLE_STUDIO_PAGE
+    }, 'Gemini Omni 1.2 Flash');
+    expect(fact).not.toBeNull();
+    expect(fact.value).toBe('https://aistudio.google.com/docs/models/gemini-omni-flash');
+    expect(fact.quote).toContain('gemini-omni-1.2-flash');
+  });
+
+  it('still refuses a page that never names the model', () => {
+    const fact = officialDocFact({
+      url: 'https://aistudio.google.com/docs/models',
+      authority: 'vendor',
+      kind: 'docs',
+      title: 'Models - Gemini API | Google AI Studio',
+      text: 'Gemini Omni Flash - Gemini API | Google AI Studio\n\nA list of models.'
+    }, 'Gemini Omni 1.2 Flash');
+    expect(fact).toBeNull();
+  });
+});
+
+describe('a busy publisher is worth another try', () => {
+  it('retries a server that is answering 5xx or 429', () => {
+    expect(isTransientFailure(new Error('gemini-2.5-flash-lite: HTTP 503'))).toBe(true);
+    expect(isTransientFailure(new Error('gemini-2.5-flash-lite: HTTP 502'))).toBe(true);
+    expect(isTransientFailure(new Error('HTTP 429'))).toBe(true);
+    expect(isTransientFailure(new Error('fetch failed'))).toBe(true);
+  });
+
+  it('does not retry a page that does not exist', () => {
+    expect(isTransientFailure(new Error('HTTP 404'))).toBe(false);
+    expect(isTransientFailure(new Error('HTTP 401'))).toBe(false);
   });
 });

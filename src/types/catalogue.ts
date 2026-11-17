@@ -318,6 +318,19 @@ export interface IntakeVendorPrice {
   cacheWritePerMillion?: number;
   currency?: string;
   condition?: string;
+  /**
+   * A discount the publisher states for this price.
+   *
+   * A cell that prints two figures ("¥2.00 ¥0.50") is a list price and the price on sale, and
+   * only the publisher's own sentence says which is which. The percentage and that sentence are
+   * kept with the entry, so a reader can check the pair instead of taking it on trust.
+   */
+  discount?: {
+    /** The percentage the publisher states, as a number ("75% off" → 75). */
+    percent: number;
+    /** The publisher's own sentence that states the discount. */
+    quote: string;
+  };
   quote: string;
   sourceUrl: string;
 }

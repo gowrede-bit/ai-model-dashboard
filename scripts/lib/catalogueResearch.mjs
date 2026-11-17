@@ -1094,11 +1094,14 @@ export function conditionParts(condition) {
  * trusting the script. A compound condition ("Standard · Cached input") is supported when both
  * of the page's own words are in the quote.
  */
-export function conditionInQuote(condition, quote) {
+export function conditionInQuote(condition, quote, { also = [] } = {}) {
   const parts = conditionParts(condition);
   if (parts.length === 0) return true;
-  const haystack = squash(quote).toLowerCase();
-  return parts.every((part) => haystack.includes(part.toLowerCase()));
+  const haystacks = [quote, ...(also ?? [])]
+    .map((text) => squash(text).toLowerCase())
+    .filter(Boolean);
+  if (haystacks.length === 0) return false;
+  return parts.every((part) => haystacks.some((haystack) => haystack.includes(part.toLowerCase())));
 }
 
 /**
@@ -1609,14 +1612,19 @@ export function moneyAmountsInCell(cell) {
  * in the same row, so the pair is a list price and its discounted price, not two unknown prices.
  *
  * The check is per cell: a number alone, or one figure per currency, is unambiguous.
+ *
+ * A row the publisher explains OFF the row — Ling's page states the discount in a sentence above
+ * the table — is explained too, when the caller says so: the page's own sentence and its
+ * arithmetic decide which figure is the price on sale.
  */
-export function tableRowHasUnexplainedFigures(quote, modelName, { allowFamily = false } = {}) {
+export function tableRowHasUnexplainedFigures(quote, modelName, { allowFamily = false, explained = false } = {}) {
+  if (explained) return false;
   const text = String(quote ?? '');
   if (!text.includes('|')) return false;
   const cells = text.split('|').map((cell) => cell.trim());
   const namesModel = modelCellMatcher(modelName, allowFamily);
   if (!namesModel) return false;
-  const explained = /할인|discount|정가|list price|\boff\b/i.test(text);
+  const explainedInRow = /할인|discount|정가|list price|\boff\b/i.test(text);
   for (let modelIndex = 0; modelIndex < cells.length; modelIndex += 1) {
     if (!namesModel(cells[modelIndex])) continue;
     for (let i = modelIndex + 1; i < cells.length; i += 1) {
@@ -1624,7 +1632,7 @@ export function tableRowHasUnexplainedFigures(quote, modelName, { allowFamily = 
       for (const amount of moneyAmountsInCell(cells[i])) {
         perCurrency.set(amount.currency, (perCurrency.get(amount.currency) ?? 0) + 1);
       }
-      if ([...perCurrency.values()].some((count) => count >= 2) && !explained) return true;
+      if ([...perCurrency.values()].some((count) => count >= 2) && !explainedInRow) return true;
     }
     return false;
   }
@@ -1780,7 +1788,7 @@ export function parseLimitCell(cell) {
 export function limitFieldForLabel(label) {
   const text = squash(label ?? '').toLowerCase();
   if (!text) return null;
-  if (/\bconcurrent\b/.test(text)) return 'concurrent';
+  if (/\bconcurren(?:t|cy)\b/.test(text)) return 'concurrent';
   if (/\brpm\b|requests per minute/.test(text)) return 'rpm';
   if (/\brpd\b|requests per day/.test(text)) return 'rpd';
   if (/\bitpm\b|input tokens per/.test(text)) return 'inputTpm';
@@ -1920,8 +1928,9 @@ export function completeVendorPricingEntries(entries, modelName, { allowFamily =
     // under, so it proves nothing about the entry and the entry is dropped.
     if (quote && tableRowIsTruncated(quote, modelName, { allowFamily })) continue;
     // Several figures for one column, with nothing in the row saying which applies, is a choice
-    // the page never made; the entry is a guess and is dropped.
-    if (quote && tableRowHasUnexplainedFigures(quote, modelName, { allowFamily })) continue;
+    // the page never made; the entry is a guess and is dropped. A row the publisher explains off
+    // the row — with the page's own discount sentence — is explained, and the entry stands.
+    if (quote && tableRowHasUnexplainedFigures(quote, modelName, { allowFamily, explained: Boolean(entry.discount) })) continue;
     const columns = quote ? alignPriceColumns(quote, modelName, { allowFamily }) : [];
     if (columns.length === 0) {
       loose.push(entry);
@@ -1977,6 +1986,21 @@ export function completeVendorPricingEntries(entries, modelName, { allowFamily =
  */
 export function normaliseModelName(value) {
   return String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
+/**
+ * Is this failure worth another try?
+ *
+ * A 5xx or a 429 is the publisher's server saying "not now", not "not ever": Motif's model card
+ * answered 503 and Nex's page answered 502 on a day both pages were perfectly readable. A network
+ * error is the same kind of news. A 404 is not: that page does not exist, and trying again only
+ * wastes the budget.
+ */
+export function isTransientFailure(error) {
+  const text = String(error?.message ?? error ?? '');
+  if (/HTTP (429|5\d\d)/i.test(text)) return true;
+  if (/fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|ECONNREFUSED|socket hang up|network/i.test(text)) return true;
+  return false;
 }
 
 /**
@@ -2041,6 +2065,557 @@ export function familyAllowedFor(modelName, sharedTokens) {
   return token.length >= 3 && !sharedTokens.has(token);
 }
 
+/* ── Round 8: the shapes round 7 could not read ────────────────────────────────────────────────
+ *
+ * Three publisher layouts were still gaps after round 7, and each one had a page that said
+ * everything the catalogue needed:
+ *
+ *   * a table that prints the MODELS as columns (DeepSeek prices every model side by side);
+ *   * a cell that prints the list price and the price on sale in one cell (Ling), which only
+ *     the page's own "75% off" sentence can tell apart;
+ *   * a page that documents one family and gives each version its own section (Google), where
+ *     the fact belongs to the section and the quote has to name it.
+ *
+ * The readers below are page-driven: they read what the page prints, they never ask the
+ * extractor what it thinks, and they refuse anything they cannot pair with the page's own
+ * words. The offline validator runs the same readers, so a stored entry is checked against the
+ * quote it carries, not against the writer's memory.
+ */
+
+/**
+ * Is this line a section heading the publisher printed?
+ *
+ * A documentation page served as markdown keeps its heading markers ("## gemini-omni-1.2-flash"),
+ * and that marker is the publisher saying "everything below this line is about this model". Only
+ * those markers count: a short line in an HTML page may be a list item, a breadcrumb or a table
+ * cell, and attaching a fact to one of those would put it in the wrong section.
+ */
+export function isSectionHeading(line) {
+  return /^\s*#{1,6}\s/.test(String(line ?? ''));
+}
+
+/**
+ * The page's own lines that name this model.
+ *
+ * A line names the model when the model's own name appears in it, however the publisher
+ * punctuated it. The `heading` flag says the line is a section heading, which is what lets a
+ * fact or a price be tied to one version of a family page.
+ */
+export function modelNamingLines(pageText, modelName, { allowFamily = false } = {}) {
+  const lines = String(pageText ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const found = [];
+  lines.forEach((line, index) => {
+    if (!quoteNamesModel(line, modelName, { allowFamily })) return;
+    found.push({ index, line, heading: isSectionHeading(line) });
+  });
+  return found;
+}
+
+/**
+ * The quote, widened to the section heading that names this model.
+ *
+ * A page that documents a family gives each version its own section, and a fact read from one
+ * section is about that version alone: the same sentence ("Input token limit 131,072 tokens")
+ * appears under every version on the page. A quote that does not name the model cannot be
+ * checked against it, so the section heading is added to the quote when — and only when — the
+ * result is still a passage a reader can check.
+ *
+ * The heading must be a heading the publisher marked as one, and it must sit above the quoted
+ * passage; a line further up the page belongs to a different section.
+ */
+export function sectionQuoteFor(pageText, modelName, quote, { allowFamily = false } = {}) {
+  const found = findQuote(quote, pageText, {
+    minChars: MIN_QUOTE_CHARS,
+    maxChars: MAX_QUOTE_CHARS,
+    expand: true,
+    modelName
+  });
+  if (!found) return null;
+  const haystack = squash(pageText);
+  const needle = found.quote;
+  if (quoteNamesModel(needle, modelName, { allowFamily })) return needle;
+
+  // The page's own section headings, with where each one starts in the page.
+  const headings = [];
+  for (const raw of String(pageText ?? '').split('\n')) {
+    if (!isSectionHeading(raw)) continue;
+    const text = squash(raw);
+    if (!text) continue;
+    let at = haystack.indexOf(text);
+    while (at !== -1) {
+      headings.push({ index: at, text });
+      at = haystack.indexOf(text, at + text.length);
+    }
+  }
+  headings.sort((left, right) => left.index - right.index);
+
+  // The same sentence appears under every version on the page, so every occurrence is tried and
+  // the one whose own section names this model wins.
+  let at = haystack.indexOf(needle);
+  while (at !== -1) {
+    let heading = null;
+    for (const candidate of headings) {
+      if (candidate.index >= at) break;
+      if (!quoteNamesModel(candidate.text, modelName, { allowFamily })) continue;
+      heading = candidate;
+    }
+    if (heading) {
+      const span = haystack.slice(heading.index, at + needle.length).trim();
+      if (span.length >= MIN_QUOTE_CHARS && span.length <= MAX_QUOTE_CHARS) return span;
+    }
+    at = haystack.indexOf(needle, at + needle.length);
+  }
+  return null;
+}
+
+/**
+ * The price field a transposed row's own labels name.
+ *
+ * A transposed table's rows are the price dimensions ("1M INPUT TOKENS (CACHE HIT)", "1M OUTPUT
+ * TOKENS") and the columns are the models, so the FIELD comes from the row's words rather than
+ * from a column heading. The most specific word wins: a cache hit is a cache read even though
+ * the row also says "input", and a cache miss is the ordinary input price.
+ */
+export function priceFieldForPath(path) {
+  const text = squash(Array.isArray(path) ? path.join(' ') : path).toLowerCase();
+  if (!text) return null;
+  if (/cache\s*(hit|hits)|cache\s*read|캐시\s*읽기|적중/.test(text)) return 'cacheReadPerMillion';
+  if (/cache\s*(write|writes)|캐시\s*쓰기/.test(text)) return 'cacheWritePerMillion';
+  if (/cache\s*miss/.test(text)) return 'inputPerMillion';
+  if (/output|출력/.test(text)) return 'outputPerMillion';
+  if (/input|입력/.test(text)) return 'inputPerMillion';
+  return null;
+}
+
+/**
+ * A table that prints the MODELS as columns.
+ *
+ * DeepSeek's pricing page lists the models across the top ("MODEL | deepseek-flash |
+ * deepseek-v4-pro") and every fact below as a row ("MODEL VERSION | DeepSeek-V4.1-Flash-1017 |
+ * DeepSeek-V4-Pro-0813"). A reader that expects the model in a row cannot see this shape at all.
+ *
+ * What makes a table transposed, and what keeps the reader from mistaking an ordinary table for
+ * one:
+ *
+ *   * the model must be named in a cell that is NOT the row's own label — the label column comes
+ *     first ("MODEL VERSION"), so a model in the first cell is an ordinary row;
+ *   * the naming row must say it is a model row ("MODEL", "MODEL VERSION"), because a row that
+ *     happens to print a model name in a second column is not a table of models;
+ *   * the model must be the FIRST column after that label, unless the label names versions
+ *     ("MODEL VERSION"). An ordinary table heads its columns with labels and puts the model in a
+ *     "Name" column further along; reading that as a table of models would lend a model's row
+ *     to a sibling;
+ *   * there must be at least two model columns — one model's column is an ordinary table;
+ *   * the values are read by position from the RIGHT, because the model columns are the last
+ *     columns of the table. A row that prints fewer values than there are model columns shares
+ *     one value across all of them: the page merged those cells, and one cell is one value for
+ *     every model.
+ *
+ * The rows' own labels form a path. A row that prints fewer labels than the row above it
+ * continues the row above (the page merged those cells too), so "PEAK" under "1M INPUT TOKENS
+ * (CACHE HIT)" is a peak rate of that same price, not a price of its own.
+ */
+export function transposedTableFromPage(pageText, modelName, { allowFamily = false } = {}) {
+  const namesModel = modelCellMatcher(modelName, allowFamily);
+  if (!namesModel) return null;
+  const lines = String(pageText ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  let anchor = null;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (!line.includes('|')) continue;
+    const cells = line.split('|').map((cell) => cell.trim()).filter(Boolean);
+    if (cells.length < 3) continue;
+    if (!/model|version/i.test(cells[0])) continue;
+    const modelCells = cells.slice(1);
+    if (modelCells.length < 2) continue;
+    const modelColumn = modelCells.findIndex((cell) => namesModel(cell));
+    if (modelColumn < 0) continue;
+    // The model must be the first column after the label, unless the label names versions: a
+    // row whose cells are "Model | Batch tokens | Name | Input | Output | <model> | …" is an
+    // ordinary table, and reading it as a table of models would lend a model's row to a sibling.
+    if (modelColumn !== 0 && !/version/i.test(cells[0])) continue;
+    anchor = { index, line, columnCount: modelCells.length, modelColumn };
+    break;
+  }
+  if (!anchor) return null;
+
+  const rows = [];
+  let previousLabels = [];
+  let previousLastCell = '';
+  // The table continues for as long as the page prints rows in this shape. The window is bounded
+  // so a later, unrelated table on the same page cannot join this one; the price-dimension
+  // wording filters the rest.
+  for (let index = anchor.index; index < lines.length && index < anchor.index + 80; index += 1) {
+    const line = lines[index];
+    if (!line.includes('|')) continue;
+    // A line that does not open with the table's own "|" continues the cell above it.
+    const continues = !line.startsWith('|');
+    const cells = line.split('|').map((cell) => cell.trim()).filter(Boolean);
+    if (cells.length === 0) continue;
+    let labels;
+    let values;
+    let merged = false;
+    if (cells.length > anchor.columnCount) {
+      labels = cells.slice(0, cells.length - anchor.columnCount);
+      values = cells.slice(-anchor.columnCount);
+    } else {
+      // One merged value: the page printed one cell across the model columns.
+      labels = cells.slice(0, -1);
+      values = [cells[cells.length - 1]];
+      merged = true;
+    }
+    const own = labels;
+    let path;
+    if (merged || previousLabels.length === 0 || own.length > previousLabels.length) path = own;
+    else path = previousLabels.slice(0, previousLabels.length - own.length).concat(own);
+    // A cell whose text runs over two lines is printed as two lines, and the second line does
+    // not open with the table's own "|" — the cell is still open. The two halves are one label:
+    // "1M INPUT TOKENS" and "(CACHE HIT)" are the price dimension, not two dimensions.
+    if (
+      continues
+      && previousLastCell
+      && parseMoneyCell(previousLastCell) === null
+      && own.length > 0
+    ) {
+      const joined = `${squash(previousLastCell)} ${squash(own[0])}`;
+      path = previousLabels.concat([joined], own.slice(1));
+    }
+    previousLabels = path;
+    previousLastCell = cells[cells.length - 1];
+    const value = values.length === anchor.columnCount ? values[anchor.modelColumn] : values[0];
+    rows.push({ index, line, labels: own, path, values, value, merged });
+  }
+
+  return {
+    anchorIndex: anchor.index,
+    anchorLine: anchor.line,
+    columnCount: anchor.columnCount,
+    modelColumn: anchor.modelColumn,
+    rows
+  };
+}
+
+/**
+ * The price conditions a transposed row's labels name.
+ *
+ * The labels are the page's own words, so the condition is made of them: "1M INPUT TOKENS (CACHE
+ * HIT) · OFF-PEAK". A leading caption ("PRICING (2)") is dropped when other labels follow it,
+ * because it names the table rather than the price.
+ */
+export function transposedCondition(path) {
+  const parts = (path ?? []).map((part) => squash(part)).filter(Boolean);
+  const kept = parts.length > 1 && /^(pricing|price|rates?)\b/i.test(parts[0]) ? parts.slice(1) : parts;
+  return kept.join(' · ');
+}
+
+/**
+ * The vendor prices a transposed table states for this model.
+ *
+ * Every entry carries the page's own passage: from the row that names the model (so the quote
+ * says which column is this model) through the row that states the price (so the quote says
+ * which numbers are this model's). The passage keeps the page's line breaks, because the lines
+ * are what say which cells belong to which row — a reader checks the same thing, and so does the
+ * offline validator, which reads the stored quote back as the table it came from.
+ *
+ * A passage that does not fit in the quote limit is not quoted at all — the price stays a gap
+ * rather than being published without its evidence.
+ */
+export function transposedVendorPricing(pageText, modelName, { allowFamily = false } = {}) {
+  const table = transposedTableFromPage(pageText, modelName, { allowFamily });
+  if (!table) return [];
+  const lines = String(pageText ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const entries = [];
+  for (const row of table.rows) {
+    // A row that names a limit is a limit, not a price: "Concurrency Limit | 2500 | 500" is two
+    // numbers the page prints as limits, and reading them as prices would publish a rate that
+    // the page never priced.
+    if (limitFieldForLabel(row.labels.join(' '))) continue;
+    // The row's own words come first; the row above only supplies the dimension when this row
+    // does not name one itself ("PEAK" under "1M INPUT TOKENS (CACHE HIT)").
+    const field = priceFieldForPath(row.labels) ?? priceFieldForPath(row.path);
+    if (!field) continue;
+    const amount = parseMoneyCell(row.value);
+    if (amount === null) continue;
+    const condition = transposedCondition(row.path);
+    if (!condition) continue;
+    const quote = lines.slice(table.anchorIndex, row.index + 1).join('\n');
+    if (quote.length < MIN_QUOTE_CHARS || quote.length > MAX_QUOTE_CHARS) continue;
+    if (!quoteNamesModel(quote, modelName, { allowFamily })) continue;
+    if (!conditionInQuote(condition, quote)) continue;
+    entries.push({ condition, quote, [field]: amount });
+  }
+  return entries;
+}
+
+/**
+ * The discount a publisher states for this model, in the publisher's own words.
+ *
+ * A publisher that sells a model on sale says so: "Ling-3.1-flash 75% off …". The percentage is
+ * the one printed next to THIS model's name, because one sentence may offer several models at
+ * several percentages. The quote is the publisher's own sentence, so a reader can check both the
+ * percentage and the words that say which price is the one on sale.
+ */
+export function discountOfferFromPage(pageText, modelName, { allowFamily = false } = {}) {
+  if (!modelName) return null;
+  const lines = String(pageText ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  for (const line of lines) {
+    if (!quoteNamesModel(line, modelName, { allowFamily })) continue;
+    const at = modelNamePosition(line, modelName);
+    if (at < 0) continue;
+    const rest = line.slice(at);
+    const match = /(\d{1,3})\s*%\s*(?:off|discount)/i.exec(rest);
+    if (!match) continue;
+    const percent = Number(match[1]);
+    if (!Number.isFinite(percent) || percent <= 0 || percent >= 100) continue;
+    const quote = line.length <= MAX_QUOTE_CHARS
+      ? line
+      : line.slice(0, MAX_QUOTE_CHARS).trim();
+    if (quote.length < MIN_QUOTE_CHARS) continue;
+    return { percent, quote, label: match[0].trim() };
+  }
+  return null;
+}
+
+/**
+ * Where the model's own name starts in a line, whatever punctuation the publisher used.
+ *
+ * "Ling 3.1 Flash" is printed "Ling-3.1-flash", so the parts are matched with a small gap
+ * between them. The first match wins, which is the publisher's own order.
+ */
+function modelNamePosition(line, modelName) {
+  const text = String(line ?? '');
+  const raw = String(modelName ?? '').split(':').pop().trim();
+  const parts = raw.split(/[^a-z0-9]+/i).filter(Boolean);
+  if (parts.length === 0) return -1;
+  const pattern = new RegExp(parts.join('[^a-z0-9]{0,2}'), 'i');
+  const match = pattern.exec(text);
+  return match ? match.index : -1;
+}
+
+/**
+ * Do two figures in one cell agree with the page's own discount?
+ *
+ * A cell that prints "¥2.00 ¥0.50" holds a list price and the price on sale. Which is which is
+ * decided by arithmetic against the page's own percentage: 0.50 is 2.00 with 75% off, so 2.00 is
+ * the list price and 0.50 is the price on sale. A pair that does not fit the percentage is not
+ * read at all.
+ */
+export function discountExplainsPair(list, sale, percent) {
+  const from = Number(list);
+  const to = Number(sale);
+  if (!Number.isFinite(from) || !Number.isFinite(to)) return false;
+  if (from <= to) return false;
+  const expected = from * (1 - percent / 100);
+  const tolerance = Math.max(0.005, Math.abs(expected) * 0.01);
+  return Math.abs(expected - to) <= tolerance;
+}
+
+/**
+ * Does a stored price entry agree with the discount it carries?
+ *
+ * The entry's rate must be one of the two figures in the quote, and the other figure must be the
+ * list price the stated percentage turns into it. That is the whole claim a discount entry makes,
+ * so it is the whole claim the validator checks.
+ */
+export function discountPairAgrees(entry, percent) {
+  const quote = String(entry?.quote ?? '');
+  const rate = Number(
+    entry?.inputPerMillion
+    ?? entry?.outputPerMillion
+    ?? entry?.cacheReadPerMillion
+    ?? entry?.cacheWritePerMillion
+  );
+  const off = Number(percent);
+  if (!Number.isFinite(rate) || !Number.isFinite(off) || off <= 0 || off >= 100) return false;
+  for (const cell of quote.split('|')) {
+    const byCurrency = new Map();
+    for (const amount of moneyAmountsInCell(cell)) {
+      byCurrency.set(amount.currency, [...(byCurrency.get(amount.currency) ?? []), amount]);
+    }
+    for (const group of byCurrency.values()) {
+      if (group.length !== 2) continue;
+      const [first, second] = group;
+      // The rate is one of the two figures; the other is the list price it was made from, or
+      // the price on sale it was made into. Either way the two figures have to fit the
+      // percentage the publisher stated.
+      if (first.value === rate) {
+        if (discountExplainsPair(first.value, second.value, off)) return true;
+        if (discountExplainsPair(second.value, first.value, off)) return true;
+      }
+      if (second.value === rate) {
+        if (discountExplainsPair(second.value, first.value, off)) return true;
+        if (discountExplainsPair(first.value, second.value, off)) return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * The prices a table cell that prints a list price and a sale price states.
+ *
+ * The cell's own currency marker is kept, and the two figures are labelled by what the page
+ * says about them: the price on sale is the one the discount applies to, and the list price is
+ * the one the page calls original. A page that does not say which is which keeps only the price
+ * on sale — the other figure would be a guess.
+ */
+export function discountPriceValues(cell, percent, { label = '', original = false } = {}) {
+  const amounts = moneyAmountsInCell(cell);
+  const byCurrency = new Map();
+  for (const amount of amounts) {
+    const list = byCurrency.get(amount.currency) ?? [];
+    list.push(amount);
+    byCurrency.set(amount.currency, list);
+  }
+  const values = [];
+  for (const [currency, group] of byCurrency) {
+    if (group.length !== 2) continue;
+    const [first, second] = group;
+    if (discountExplainsPair(first.value, second.value, percent)) {
+      values.push({ currency, value: second.value, role: 'sale', label });
+      values.push({ currency, value: first.value, role: 'list', label });
+      continue;
+    }
+    if (discountExplainsPair(second.value, first.value, percent)) {
+      values.push({ currency, value: first.value, role: 'sale', label });
+      values.push({ currency, value: second.value, role: 'list', label });
+      continue;
+    }
+  }
+  if (!original) return values.filter((value) => value.role === 'sale');
+  return values;
+}
+
+/**
+ * The vendor prices a table prints as a list price and a price on sale.
+ *
+ * Ling's page prints both figures in one cell ("¥2.00 ¥0.50") and explains them in a sentence
+ * far above the table ("Ling-3.1-flash 75% off"). The row on its own cannot be read: a cell
+ * with two figures and no explanation is a choice the publisher did not make, and round 7
+ * refused it. With the page's own sentence the pair is readable, and each price is published
+ * under a label the page itself uses.
+ *
+ * The table must be the publisher's own: a page may print the same model again under a
+ * "Third-Party Platforms" heading, and those are the platform's prices, not the vendor's.
+ */
+export function discountVendorPricing(pageText, modelName, { allowFamily = false } = {}) {
+  const offer = discountOfferFromPage(pageText, modelName, { allowFamily });
+  if (!offer) return [];
+  const lines = String(pageText ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const namesModel = modelCellMatcher(modelName, allowFamily);
+  if (!namesModel) return [];
+
+  const entries = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (!line.includes('|')) continue;
+    const cells = line.split('|').map((cell) => cell.trim()).filter(Boolean);
+    if (cells.length < 2) continue;
+    if (!namesModel(cells[0])) continue;
+
+    // The header: the nearest table line above this row that prints no price.
+    let headerIndex = -1;
+    for (let above = index - 1; above >= 0 && above >= index - 40; above -= 1) {
+      const candidate = lines[above];
+      if (!candidate.includes('|')) continue;
+      const headerCells = candidate.split('|').map((cell) => cell.trim()).filter(Boolean);
+      if (headerCells.length === 0) continue;
+      if (headerCells.some((cell) => parseMoneyCell(cell) !== null)) continue;
+      headerIndex = above;
+      break;
+    }
+    if (headerIndex < 0) continue;
+
+    // The publisher's own table, not a platform's reprint of it. Only the table's own HEADINGS
+    // count: a page may mention a platform in a sentence ("the same models on OpenRouter and
+    // ZenMux are also discounted") and still print the publisher's own prices below it.
+    const headings = lines.slice(Math.max(0, headerIndex - 8), headerIndex)
+      .filter((candidate) => isHeadingLine(candidate));
+    if (headings.some((heading) => /third[-\s]?party|openrouter|zenmux/i.test(heading))) continue;
+
+    const headerCells = lines[headerIndex].split('|').map((cell) => cell.trim()).filter(Boolean);
+    const rowCells = cells.slice(1);
+    if (rowCells.length === 0) continue;
+    const headers = headerCells.slice(-rowCells.length);
+    if (headers.length < rowCells.length) continue;
+
+    // The currency the page states for this table ("All prices below are in CNY.").
+    const currencyLine = lines.slice(Math.max(0, headerIndex - 8), headerIndex)
+      .reverse()
+      .find((candidate) => /\b(?:USD|EUR|GBP|JPY|KRW|CNY|RMB)\b/.test(candidate));
+
+    for (let position = 0; position < rowCells.length; position += 1) {
+      const header = headers[position];
+      const field = priceFieldForLabel(header);
+      if (!field) continue;
+      const amounts = moneyAmountsInCell(rowCells[position]);
+      const byCurrency = new Map();
+      for (const amount of amounts) {
+        byCurrency.set(amount.currency, [...(byCurrency.get(amount.currency) ?? []), amount]);
+      }
+      const pairs = [...byCurrency.values()].filter((group) => group.length === 2);
+      if (pairs.length === 0) continue;
+
+      const start = currencyLine ? lines.indexOf(currencyLine) : headerIndex;
+      const quote = squash(lines.slice(Math.min(start, headerIndex), index + 1).join(' '));
+      if (quote.length < MIN_QUOTE_CHARS || quote.length > MAX_QUOTE_CHARS) continue;
+      if (!quoteNamesModel(quote, modelName, { allowFamily })) continue;
+
+      for (const [first, second] of pairs) {
+        const sale = discountExplainsPair(first.value, second.value, percentOf(offer))
+          ? { list: first, sale: second }
+          : discountExplainsPair(second.value, first.value, percentOf(offer))
+            ? { list: second, sale: first }
+            : null;
+        if (!sale) continue;
+        // The currency the page states for this table ("All prices below are in CNY.").
+        const currency = /\b(USD|EUR|GBP|JPY|KRW|CNY|RMB)\b/.exec(quote)?.[1] ?? '';
+        const saleLabel = offer.label;
+        const saleCondition = `${squash(header)} · ${saleLabel}`;
+        if (!conditionInQuote(saleCondition, quote, { also: [offer.quote] })) continue;
+        entries.push({
+          condition: saleCondition,
+          quote,
+          ...(currency ? { currency } : {}),
+          [field]: sale.sale.value,
+          discount: { percent: offer.percent, quote: offer.quote }
+        });
+        const originalCondition = `${squash(header)} · original`;
+        if (!conditionInQuote(originalCondition, quote, { also: [offer.quote] })) continue;
+        entries.push({
+          condition: originalCondition,
+          quote,
+          ...(currency ? { currency } : {}),
+          [field]: sale.list.value,
+          discount: { percent: offer.percent, quote: offer.quote }
+        });
+      }
+    }
+  }
+  return entries;
+}
+
+/** The discount's percentage. */
+function percentOf(offer) {
+  return Number(offer?.percent ?? 0);
+}
+
 /**
  * Verify extractor candidates against the pages they claim to quote.
  *
@@ -2100,10 +2675,16 @@ export function verifyCandidates({ candidates, pages, row, modelName = '', allow
       continue;
     }
     // A vendor's rate table can list a dozen models. If the page itself is not about this model,
-    // the quote has to name it, or a row from a sibling model becomes this model's fact.
+    // the quote has to name it, or a row from a sibling model becomes this model's fact. A page
+    // that gives each version its own section says which version the passage belongs to, so the
+    // quote is widened to that section's heading when the publisher marked one.
     if (page.modelSpecific === false && !quoteNamesModel(found.quote, modelName, { allowFamily })) {
-      rejected.push({ field, value: String(value ?? ''), quote: found.quote, sourceUrl, reason: `${where}: generic page quote does not name this model` });
-      continue;
+      const section = sectionQuoteFor(page.text, modelName, found.quote, { allowFamily });
+      if (!section) {
+        rejected.push({ field, value: String(value ?? ''), quote: found.quote, sourceUrl, reason: `${where}: generic page quote does not name this model` });
+        continue;
+      }
+      found.quote = section;
     }
     if (!valueSupportedByQuote(field, value, found.quote)) {
       rejected.push({ field, value: String(value ?? ''), quote: found.quote, sourceUrl, reason: `${where}: quote does not state the value` });
@@ -2128,6 +2709,12 @@ export function verifyCandidates({ candidates, pages, row, modelName = '', allow
  * The page's own title is the quote: it has to name the model, so a generic "Models — Anthropic"
  * index cannot become a model's documentation link. `officialDocUrl` is only ever the URL that
  * was actually fetched, never one the extractor proposed.
+ *
+ * A page that documents a family may not name the model in its title and still be this model's
+ * documentation: Google gives "gemini-omni-1.2-flash" and "gemini-omni-1.1-flash" a section each
+ * on one page. The section heading is then the quote — the publisher's own words, naming this
+ * version — and the page is this model's documentation because the publisher put this version on
+ * it.
  */
 export function officialDocFact(page, modelName) {
   if (!page || page.authority !== 'vendor') return null;
@@ -2135,6 +2722,14 @@ export function officialDocFact(page, modelName) {
   const title = squash(page.title ?? '');
   const name = squash(modelName ?? '');
   const modelNameOnly = squash(name.split(':').pop());
+  if (modelNameOnly && !title.toLowerCase().includes(modelNameOnly.toLowerCase())) {
+    const section = modelNamingLines(page.text, modelName)
+      .find((entry) => entry.heading);
+    if (!section) return null;
+    const quote = findQuote(section.line, page.text, { minChars: 12 });
+    if (!quote) return null;
+    return { field: 'officialDocUrl', value: page.url, quote: quote.quote, sourceUrl: page.url };
+  }
   if (!title || title.length < MIN_QUOTE_CHARS) return null;
   // A title may write "Gemini 4 Carbon" where the row says "Google: Gemini 4 Carbon"; the model
   // part has to match, not the vendor prefix. A generic "Models — Anthropic" index cannot become

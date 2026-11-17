@@ -45,6 +45,7 @@ import {
   cacheDirection,
   conditionInQuote,
   dedupeVendorPrices,
+  discountVendorPricing,
   familyAllowedFor,
   labelOccurrences,
   mergeLimitColumns,
@@ -52,6 +53,7 @@ import {
   filterSearchResults,
   findQuote,
   huggingFaceFact,
+  isTransientFailure,
   mergeResearchRecords,
   modelFamilyToken,
   normalisePageText,
@@ -76,6 +78,7 @@ import {
   tableRowIsTruncated,
   stableResearchPart,
   stripVariantSuffix,
+  transposedVendorPricing,
   verifyCandidates
 } from './lib/catalogueResearch.mjs';
 import { normaliseKey, stablePart } from './lib/catalogueIntake.mjs';
@@ -180,12 +183,46 @@ function extractTitle(html) {
 }
 
 /**
- * Fetch one page as text.
+ * Wait a moment before trying again.
+ *
+ * The wait is short and the caller keeps the deadline in hand, so a retry never eats the run's
+ * budget: a publisher that is busy gets one more chance, and a publisher that is gone does not
+ * get the pass held up.
+ */
+function sleep(ms) {
+  return new Promise((resolve) => { setTimeout(resolve, ms); });
+}
+
+/**
+ * Fetch a page, retrying a busy or broken server.
+ *
+ * The retry is not politeness: a transient 5xx was the reason a whole model stayed an
+ * `extraction-failed` gap on a day the publisher's page was perfectly readable. The attempt is
+ * recorded either way, and a page that keeps failing is still a recorded failure — a gap, never
+ * a guess.
+ */
+async function fetchPage(url, timeoutMs) {
+  const attempts = 3;
+  let lastError = null;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await fetchPageOnce(url, timeoutMs);
+    } catch (error) {
+      lastError = error;
+      if (attempt === attempts || !isTransientFailure(error)) break;
+      await sleep(Math.min(4_000, 800 * attempt));
+    }
+  }
+  throw lastError ?? new Error(`could not read ${url}`);
+}
+
+/**
+ * One attempt at reading a page.
  *
  * PDFs and binaries are rejected rather than half-read: a quote check against an empty text is
  * worse than a recorded "not found", because it looks like the page was read.
  */
-async function fetchPage(url, timeoutMs) {
+async function fetchPageOnce(url, timeoutMs) {
   const response = await fetch(url, {
     redirect: 'follow',
     signal: AbortSignal.timeout(Math.max(5_000, timeoutMs)),
@@ -429,10 +466,13 @@ function parseExtractorJson(text) {
 }
 
 /**
- * Ask the extractor for facts, trying each configured model once.
+ * Ask the extractor for facts, trying each configured model.
  *
- * A 429 on one model is not a research failure: the models have independent quotas. If every
- * model fails, the caller records `extraction-failed` rather than inventing a result.
+ * A 429 on one model is not a research failure: the models have independent quotas. A 503 is the
+ * same kind of news for the same reason — the service was busy for a moment — and Motif's model
+ * card stayed an `extraction-failed` gap on a day the card itself was readable. A busy service is
+ * therefore tried again before the next model is blamed. If every model fails, the caller records
+ * `extraction-failed` rather than inventing a result.
  */
 async function extract({ modelName, vendorName, pages, apiKey, deadline }) {
   const key = String(apiKey ?? '');
@@ -449,21 +489,26 @@ async function extract({ modelName, vendorName, pages, apiKey, deadline }) {
   };
   let lastError = null;
   for (const model of [...new Set(models)]) {
-    if (Date.now() >= deadline) throw new Error('research budget exhausted before extraction');
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(Math.max(10_000, deadline - Date.now()))
-      });
-      if (!response.ok) throw new Error(`${model}: HTTP ${response.status}`);
-      const payload = await response.json();
-      const text = payload?.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('') ?? '';
-      return { model, json: parseExtractorJson(text) };
-    } catch (error) {
-      lastError = error;
+    const attempts = 3;
+    for (let attempt = 1; attempt <= attempts; attempt += 1) {
+      if (Date.now() >= deadline) throw new Error('research budget exhausted before extraction');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(Math.max(10_000, deadline - Date.now()))
+        });
+        if (!response.ok) throw new Error(`${model}: HTTP ${response.status}`);
+        const payload = await response.json();
+        const text = payload?.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('') ?? '';
+        return { model, json: parseExtractorJson(text) };
+      } catch (error) {
+        lastError = error;
+        if (attempt === attempts || !isTransientFailure(error)) break;
+        await sleep(Math.min(4_000, 800 * attempt));
+      }
     }
   }
   throw lastError ?? new Error('no extraction model was available');
@@ -983,8 +1028,7 @@ function verifyVendorPricing({ candidate, pages, modelName, allowFamily = false 
       // The passage is not a grid, so the extractor's own reading stands.
       values.push(...group.entries);
       continue;
-    }
-    const pageText = group.page?.text ?? '';
+    }    const pageText = group.page?.text ?? '';
     const quoted = squash(group.quote).toLowerCase();
     const currency = group.currency && quoted.includes(squash(group.currency).toLowerCase())
       ? group.currency
@@ -1010,6 +1054,21 @@ function verifyVendorPricing({ candidate, pages, modelName, allowFamily = false 
       });
     }
     if (groupFields > 0) values.push(groupEntry);
+  }
+
+  // THE PAGE'S OWN TABLES, READ DIRECTLY. Two shapes cannot be handed over by the extractor
+  // because they are not a list of prices: a table that prints the MODELS as columns (DeepSeek
+  // prices every model side by side) and a cell that prints the list price beside the price on
+  // sale (Ling). Both are read from the page's own lines here, with the page's own quote.
+  for (const page of pages ?? []) {
+    if (page.authority !== 'vendor' || !pageHasKind(page, 'pricing')) continue;
+    const sourceUrl = String(page.url ?? '').replace(/\/+$/, '');
+    if (!sourceUrl) continue;
+    const direct = [
+      ...transposedVendorPricing(page.text, modelName, { allowFamily }),
+      ...discountVendorPricing(page.text, modelName, { allowFamily })
+    ];
+    for (const entry of direct) values.push({ ...entry, sourceUrl });
   }
 
   // Two entries that share a label and state different rates leave the reader no way to tell

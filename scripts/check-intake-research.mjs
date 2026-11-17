@@ -31,12 +31,15 @@ import {
   alignPriceColumns,
   cacheDirection,
   conditionInQuote,
+  discountPairAgrees,
   familyAllowedFor,
   fieldPresent,
   hasVendorEntries,
   mentionsCacheCondition,
   numberSupportedByQuote,
   pageHasKind,
+  parseMoneyCell,
+  priceFieldForPath,
   pricePairs,
   profileFor,
   quoteNamesModel,
@@ -45,6 +48,7 @@ import {
   stripVariantSuffix,
   tableRowHasUnexplainedFigures,
   tableRowIsTruncated,
+  transposedTableFromPage,
   valueSupportedByQuote
 } from './lib/catalogueResearch.mjs';
 import { normaliseKey } from './lib/catalogueIntake.mjs';
@@ -445,7 +449,32 @@ async function main() {
       if (tableRowIsTruncated(pricing.quote ?? '', modelName, { allowFamily })) {
         note(`${label}: quote stops in the middle of the table row`);
       }
-      if (tableRowHasUnexplainedFigures(pricing.quote ?? '', modelName, { allowFamily })) {
+      // A discount record explains a cell that prints two figures: the publisher's own sentence
+      // says which of them is the price on sale, and the arithmetic has to agree with it.
+      const discount = pricing.discount;
+      if (discount !== undefined) {
+        if (!discount || typeof discount !== 'object') {
+          note(`${label}: discount must be an object with a percent and the publisher's sentence`);
+        } else {
+          if (!Number.isFinite(Number(discount.percent)) || Number(discount.percent) <= 0) {
+            note(`${label}: discount percent must be a positive number`);
+          }
+          if (typeof discount.quote !== 'string' || discount.quote.length < 20 || discount.quote.length > 600) {
+            note(`${label}: discount quote must be 20–600 characters`);
+          } else {
+            if (!quoteNamesModel(discount.quote, modelName, { allowFamily })) {
+              note(`${label}: discount quote does not name this model`);
+            }
+            if (!new RegExp(`${Number(discount.percent)}\\s*%`, 'i').test(discount.quote)) {
+              note(`${label}: discount quote does not state ${discount.percent}%`);
+            }
+            if (!discountPairAgrees(pricing, discount.percent)) {
+              note(`${label}: the quoted figures do not match the stated discount`);
+            }
+          }
+        }
+      }
+      if (tableRowHasUnexplainedFigures(pricing.quote ?? '', modelName, { allowFamily, explained: Boolean(discount) })) {
         note(`${label}: the table row prints several figures for one column and does not say which applies`);
       }
       // When the page's own columns are readable they are the authority: a price the page never
@@ -455,6 +484,18 @@ async function main() {
         const stated = new Set(priceColumns.map((column) => `${column.field}=${column.value}`));
         for (const pair of pricePairs(pricing)) {
           if (!stated.has(pair)) note(`${label}: the page's columns do not state ${pair} for this row`);
+        }
+      }
+      // A table that prints the models as columns is read by position: the price has to be the
+      // one this model's column holds.
+      const transposed = transposedTableFromPage(pricing.quote ?? '', modelName, { allowFamily });
+      if (transposed) {
+        for (const pair of pricePairs(pricing)) {
+          const [field, raw] = pair.split('=');
+          const row = transposed.rows.find((candidate) => candidate.value !== undefined
+            && parseMoneyCell(candidate.value) === Number(raw)
+            && priceFieldForPath(candidate.path) === field);
+          if (!row) note(`${label}: the page's columns do not state ${pair} for this model`);
         }
       }
       const condition = String(pricing.condition ?? '').toLowerCase();
@@ -480,7 +521,9 @@ async function main() {
         note(`${label}: "${pricing.condition}" does not say whether it is a cache read or a cache write`);
       }
       if (pricing.condition
-          && !conditionInQuote(pricing.condition, pricing.quote ?? '')) {
+          && !conditionInQuote(pricing.condition, pricing.quote ?? '', {
+            also: pricing.discount?.quote ? [pricing.discount.quote] : []
+          })) {
         note(`${label}: condition label is not in the quote`);
       }
       for (const field of ['inputPerMillion', 'outputPerMillion', 'cacheReadPerMillion', 'cacheWritePerMillion']) {
