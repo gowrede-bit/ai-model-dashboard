@@ -85,10 +85,23 @@ being deleted, so a dead integration stays explainable. The gate refuses **345 o
 1 with no identity). A dry run on the box at 2026-11-16 reads `46 intake row(s), +1 new, -0 dropped,
 0 deferred` — one row waiting for the next pass.
 
-**One mislabel to fix:** `tools/price_history.py` writes the source's **total movement count** into
-`collect_runs.delisted` (`delisted=after["changes"]`), so a run note like "delisted 1077" means 1,077
-movements, not 1,077 withdrawn models. The ledger itself keeps every model it ever saw; a real
-delisting shows up as a listing that stops appearing, and nothing currently counts that.
+**The delisting count — fixed 2026-11-16/17, on the box.** `tools/price_history.py` used to write
+the source's **total movement count** into `collect_runs.delisted`, so a LiteLLM run reported
+"14,667 delisted" when the ledger held 14,667 movements of every kind and only **1,428** models had
+actually stopped being listed; the withdrawals themselves were also dated to the source's latest
+reading, so a model that vanished in August was reported as withdrawn "today". Fixed and verified on
+the box: the column now holds the number of models the source has stopped listing (openrouter **34**,
+litellm **1,428**, modelsdev **388**, modelsdev-history **3,806**), the per-run delta moved into the
+run's note ("N withdrawn since the previous reading"), and a withdrawal is dated to **the first day
+we read the source without the model** — so the LiteLLM withdrawals now spread over 2025-08 → 2026-10
+instead of all landing on one day. The **60 mislabelled run rows were recomputed from the snapshots**
+(`price_history.py repair-delisted`, a derivation rather than an edit, with the repair stated in each
+row's note) and every source's ledger re-derived from its snapshots (`price_history.py rebuild`). New
+commands: `delistings` (what stopped being listed, with the day each was last read and first
+observed missing), `repair-delisted`, `rebuild`. Coverage: `tests/audit_price_history_delisted_test.py`
+(21 checks) in the blocking CI set, green on the Mac and the box. **The site's published figures never
+moved** — the price index reads only the `input`/`output` movements, so a withdrawal is never
+published as a price move.
 
 **Blocked on the owner — nothing in the repository can move these:**
 
