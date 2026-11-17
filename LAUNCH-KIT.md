@@ -89,18 +89,40 @@ being deleted, so a dead integration stays explainable. The gate refuses **345 o
 the source's **total movement count** into `collect_runs.delisted`, so a LiteLLM run reported
 "14,667 delisted" when the ledger held 14,667 movements of every kind and only **1,428** models had
 actually stopped being listed; the withdrawals themselves were also dated to the source's latest
-reading, so a model that vanished in August was reported as withdrawn "today". Fixed and verified on
-the box: the column now holds the number of models the source has stopped listing (openrouter **34**,
-litellm **1,428**, modelsdev **388**, modelsdev-history **3,806**), the per-run delta moved into the
-run's note ("N withdrawn since the previous reading"), and a withdrawal is dated to **the first day
-we read the source without the model** — so the LiteLLM withdrawals now spread over 2025-08 → 2026-10
-instead of all landing on one day. The **60 mislabelled run rows were recomputed from the snapshots**
-(`price_history.py repair-delisted`, a derivation rather than an edit, with the repair stated in each
-row's note) and every source's ledger re-derived from its snapshots (`price_history.py rebuild`). New
-commands: `delistings` (what stopped being listed, with the day each was last read and first
-observed missing), `repair-delisted`, `rebuild`. Coverage: `tests/audit_price_history_delisted_test.py`
-(21 checks) in the blocking CI set, green on the Mac and the box. **The site's published figures never
-moved** — the price index reads only the `input`/`output` movements, so a withdrawal is never
+reading, so a model that vanished in August was reported as withdrawn "today". **All of that is
+fixed and measured on the box**, and two further defects surfaced while fixing it:
+
+* **The count.** The column now holds the number of **confirmed** withdrawals — the count
+  `rebuild_changes` derives from the snapshots — and the per-run observation (models in the previous
+  reading and absent from this one) moved into the run's note, where it says what that run saw.
+  Every mislabelled run row was recomputed from the snapshots (`price_history.py repair-delisted`, a
+  derivation rather than an edit, with the repair stated in each row's note) and every source's
+  ledger re-derived from its snapshots (`price_history.py rebuild`). **Confirmed withdrawals on the
+  box now: openrouter 33, litellm 1,428, modelsdev 388, modelsdev-history 3,805,
+  openrouter-archive 730, wayback 13.**
+* **The date.** A withdrawal is dated to **the first day we read the source without the model** — so
+  the LiteLLM withdrawals now spread over 2023-09 → 2026-11 instead of all landing on one day, and
+  the date does not move when the ledger is rebuilt.
+* **A withdrawal needs a second reading to agree.** The 06:20 OpenRouter read on 2026-11-17 listed
+  **435** models where the day's later read listed **470**: the short read alone made **35** models
+  look withdrawn, and a run row carried that number as fact. A model is now recorded as withdrawn
+  only when it is absent from **two consecutive readings**, dated to the first of those days; a model
+  absent from the latest reading only is **pending** — missing, not yet withdrawn — and is counted
+  and named as such (modelsdev: 29 pending). One missing reading is an anomaly; two are a fact.
+* **A long-lived daemon runs the code it imported, not the code on disk.** The daily collection runs
+  inside the scheduler daemon, and Python imports a module once — so the 2026-11-17 06:20 run used
+  the OLD code even though the fix was on disk, and put the movement count back (litellm 14,718
+  again). `price_collect`, `price_backfill` and `price_densify` now compare the copy in memory with
+  the file on disk **by content** and hand the work to a fresh process when they differ; the output
+  says it ran the code on disk. Verified on the box: a deliberately stale process handed over, and
+  the run it produced recorded 33 confirmed withdrawals and 0 pending.
+
+New commands: `delistings` (what stopped being listed, with the day each was last read, the day it
+was first observed missing, how many readings have gone without it, and whether it is confirmed),
+`repair-delisted`, `rebuild`. Coverage: `tests/audit_price_history_delisted_test.py` (35 checks) and
+`tests/audit_price_history_freshness_test.py` (12 checks), both in the blocking CI set, green on the
+Mac and the box. **The site's published figures never moved** — the price index reads only the
+`input`/`output` movements (box 21,131 rows; Mac 17,842 rows, unchanged), so a withdrawal is never
 published as a price move.
 
 **Blocked on the owner — nothing in the repository can move these:**
