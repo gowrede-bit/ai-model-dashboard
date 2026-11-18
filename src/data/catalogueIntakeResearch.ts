@@ -12,11 +12,187 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-17T22:27:21.676Z",
+  "generatedAt": "2026-11-18T21:35:37.930Z",
   "modelBudget": 6,
   "refreshDays": 30,
-  "considered": 51,
+  "considered": 52,
   "records": [
+    {
+      "registryId": "google/gemini-4-neon",
+      "familyKey": "gemini4neon",
+      "modelId": "or-google__gemini-4-neon",
+      "name": "Google: Gemini 4 Neon",
+      "researchedAt": "2026-11-18",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://aistudio.google.com/docs/models/gemini-4-neon",
+          "authority": "vendor",
+          "title": "Gemini 4 Neon - Gemini API | Google AI Studio",
+          "readAt": "2026-11-18",
+          "kind": "docs",
+          "pageHash": "402e52379cb553d89441caf1723b02535a333859465105f8a9b80eb7d2358da2",
+          "pageChars": 4581
+        },
+        {
+          "url": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "authority": "vendor",
+          "title": "Rate limits - Gemini API | Google AI Studio",
+          "readAt": "2026-11-18",
+          "kind": "rate-limits",
+          "pageHash": "c3cb4d1a89aa44b5295719e96f4eb58e8a2c1cadada32441dd5f65519c5a0069",
+          "pageChars": 10800
+        },
+        {
+          "url": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "authority": "vendor",
+          "title": "Gemini Developer API pricing - Gemini API | Google AI Studio",
+          "readAt": "2026-11-18",
+          "kind": "pricing",
+          "pageHash": "ae8dadc8d63a8ff963cf3aac3a58fa674c2c8f7d6cbe0fe54890b4d439f231d8",
+          "pageChars": 104481
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://aistudio.google.com/docs/models/gemini-4-neon",
+          "quote": "Gemini 4 Neon - Gemini API | Google AI Studio",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-neon"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "failedPages": [
+        {
+          "url": "https://deepmind.google/models/model-cards/gemini-4-neon",
+          "error": "HTTP 404"
+        },
+        {
+          "url": "https://huggingface.co/google/gemini-4-neon",
+          "error": "HTTP 401"
+        }
+      ],
+      "rejected": [
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "Context window (unified input and output token limit) 1,048,576",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-neon",
+          "reason": "contextWindow <- https://aistudio.google.com/docs/models/gemini-4-neon: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "1048576",
+          "quote": "Max output 65,536 (default synchronous) / up to 1,048,576 (with [long decode](/docs/long-decode))",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-neon",
+          "reason": "maxOutputTokens <- https://aistudio.google.com/docs/models/gemini-4-neon: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image+video+audio+file->text",
+          "quote": "Inputs Text, Image, Video, Audio, and PDF\n\nOutput Text",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-neon",
+          "reason": "modality <- https://aistudio.google.com/docs/models/gemini-4-neon: registry or catalogue already states this field"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Gemini 4 Neon 5,000,000",
+          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "reason": "rate-limit quote states no numeric limit"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Gemini 4 Neon 500,000,000",
+          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "reason": "rate-limit quote states no numeric limit"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Gemini 4 Neon 1,000,000,000",
+          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "reason": "rate-limit quote states no numeric limit"
+        },
+        {
+          "field": "pricing",
+          "quote": "Input price Not available $3.00",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Output price (including thinking tokens) Not available $15.00",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Context caching price Not available $0.15 Implicit caching only (explicit caching is not supported).",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Input price Not available $1.50",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Output price (including thinking tokens) Not available $7.50",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Context caching price Not available $0.075 Implicit caching only (explicit caching is not supported).",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Input price Not available $1.50",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Output price (including thinking tokens) Not available $7.50",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Context caching price Not available $0.075 Implicit caching only (explicit caching is not supported).",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Input price Not available $5.40",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Output price (including thinking tokens) Not available $27.00",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Context caching price Not available $0.27 Implicit caching only (explicit caching is not supported).",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        }
+      ],
+      "note": "Read 3 page(s): docs, rate-limits, pricing. 2 page(s) could not be read: https://deepmind.google/models/model-cards/gemini-4-neon, https://huggingface.co/google/gemini-4-neon. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 18 candidate(s) rejected."
+    },
     {
       "registryId": "openai/gpt-6.2-astra",
       "familyKey": "gpt62astra",
@@ -939,7 +1115,6 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "gaps": [
         "parameterSize",
         "knowledgeCutoff",
-        "huggingFaceId",
         "officialDocUrl",
         "vendorRateLimits",
         "vendorPricing"
