@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-17",
+  "generatedAt": "2026-11-18",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 470,
-  "priced": 445,
+  "tracked": 478,
+  "priced": 453,
   "free": 17,
   "unpriced": 8,
   "medianInput": 0.5,
-  "medianOutput": 2,
-  "changes": 521,
-  "up": 254,
-  "down": 267,
-  "modelsChanged": 98,
+  "medianOutput": 2.2,
+  "changes": 540,
+  "up": 265,
+  "down": 275,
+  "modelsChanged": 101,
   "days": [
     {
       "day": "2026-10-09",
@@ -151,8 +151,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     },
     {
       "day": "2026-11-17",
-      "up": 4,
-      "down": 7
+      "up": 9,
+      "down": 13
+    },
+    {
+      "day": "2026-11-18",
+      "up": 6,
+      "down": 2
     }
   ],
   "rises": [
@@ -357,7 +362,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 4899.999999999999,
     "delta": 0.294
   },
-  "spanDays": 39,
+  "spanDays": 40,
   "unlisted": [
     [
       "qwen",
@@ -2219,6 +2224,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "gpt-rosalind-research",
       5,
       25,
+      "litellm"
+    ],
+    [
+      "openai",
+      "gpt-6.2-astra-law",
+      8,
+      40,
       "litellm"
     ],
     [
