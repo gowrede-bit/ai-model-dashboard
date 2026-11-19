@@ -13,7 +13,7 @@ import type { CatalogueIntake } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE: CatalogueIntake = {
   "scope": "Registry listings (OpenRouter, keyless) the curated catalogue does not already cover, drafted into catalogue rows from the fields the registry published. Every value cites the registry; fields it published nothing for are named in `missing` and omitted. Vendor research in `catalogueIntakeResearch.ts` fills only fields the registry left empty, and only when its exact quote was verified against a fetched vendor page. Rate limits and prices are never copied from the vendor’s direct API onto a gateway row. Rows enter only while within 45 days of release, at most 25 per run, and are kept until the curated catalogue covers the model or the registry withdraws it.",
-  "generatedAt": "2026-11-18T21:35:37.933Z",
+  "generatedAt": "2026-11-19T12:45:22.737Z",
   "windowDays": 45,
   "maxPerRun": 25,
   "considered": 480,
@@ -661,7 +661,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-18"
           }
-        }
+        },
+        "officialDocUrl": "https://www.alibabacloud.com/help/en/model-studio/models"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -773,8 +774,16 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "authority": "registry",
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-18"
+          },
+          "parameterSize": {
+            "url": "https://huggingface.co/tencent/Hy4-flash",
+            "authority": "vendor",
+            "title": "tencent/Hy4-flash · Hugging Face",
+            "readAt": "2026-11-19"
           }
-        }
+        },
+        "parameterSize": "220B total (12B active)",
+        "officialDocUrl": "https://huggingface.co/tencent/Hy4-flash"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -783,7 +792,6 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ],
       "missing": [
         "knowledgeCutoff",
-        "parameterSize",
         "rateLimits"
       ]
     },
@@ -889,10 +897,11 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://developer.ant-ling.com/en/docs/models/ling",
             "authority": "vendor",
             "title": "Ling",
-            "readAt": "2026-11-15"
+            "readAt": "2026-11-19"
           }
         },
-        "parameterSize": "560B total (25B active)"
+        "parameterSize": "560B total (25B active)",
+        "officialDocUrl": "https://developer.ant-ling.com/en/docs/models/ling"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -1437,10 +1446,11 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://nex-agi.com/",
             "authority": "vendor",
             "title": "Nex-N2.5 · 所见，即行动",
-            "readAt": "2026-11-17"
+            "readAt": "2026-11-19"
           }
         },
-        "parameterSize": "321B"
+        "parameterSize": "321B",
+        "officialDocUrl": "https://huggingface.co/nex-agi/Nex-N2.6"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -2337,10 +2347,11 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://huggingface.co/ricursiveAI/Ripple-65B-Preview",
             "authority": "vendor",
             "title": "ricursiveAI/Ripple-65B-Preview · Hugging Face",
-            "readAt": "2026-11-15"
+            "readAt": "2026-11-19"
           }
         },
-        "parameterSize": "65B"
+        "parameterSize": "65B",
+        "officialDocUrl": "https://huggingface.co/ricursiveAI/Ripple-65B-Preview"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -2561,7 +2572,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-18"
           }
-        }
+        },
+        "officialDocUrl": "https://huggingface.co/Motif-Technologies/Motif-3"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -2771,7 +2783,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-18"
           }
-        }
+        },
+        "officialDocUrl": "https://docs.particle.ai/models"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -3333,7 +3346,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-18"
           }
-        }
+        },
+        "officialDocUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -3791,10 +3805,11 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://reflection.ai/beam-model-card",
             "authority": "vendor",
             "title": "Beam Model Card — Reflection",
-            "readAt": "2026-11-15"
+            "readAt": "2026-11-19"
           }
         },
-        "parameterSize": "501B total (23B active)"
+        "parameterSize": "501B total (23B active)",
+        "officialDocUrl": "https://reflection.ai/beam-model-card"
       },
       "registryMissing": [
         "parameterSize",
@@ -4799,7 +4814,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-18"
           }
-        }
+        },
+        "officialDocUrl": "https://docs.scaledown.ai/api-reference/extract-overview"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -4905,7 +4921,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-18"
           }
-        }
+        },
+        "officialDocUrl": "https://docs.scaledown.ai/api-reference/summarize-overview"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -5574,7 +5591,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "title": "OpenRouter registry — description",
             "readAt": "2026-11-18"
           }
-        }
+        },
+        "officialDocUrl": "https://huggingface.co/inclusionAI/Ling-3.1-flash"
       },
       "registryMissing": [
         "knowledgeCutoff",

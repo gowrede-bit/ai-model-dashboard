@@ -35,6 +35,7 @@ import {
   familyAllowedFor,
   fieldPresent,
   hasVendorEntries,
+  isPublisherModelCard,
   mentionsCacheCondition,
   numberSupportedByQuote,
   pageHasKind,
@@ -353,10 +354,18 @@ async function main() {
         if (String(fact.value).replace(/\/+$/, '') !== sourceUrl) {
           note(`${label}: officialDocUrl is not the page that was fetched`);
         }
-        if (!pageHasKind(source, 'docs') && !pageHasKind(source, 'model-card')) {
+        // The documentation link has to be the publisher's own page about this model: a
+        // documentation page, a model-card page, or the publisher's own model card whose
+        // repository name names this model. Nothing else may stand for it.
+        const card = isPublisherModelCard(source, modelName, { slug: row?.registryId });
+        if (!pageHasKind(source, 'docs') && !pageHasKind(source, 'model-card') && !card) {
           note(`${label}: official documentation points at a ${source.kind} page`);
         }
         if (!row.model.officialDocUrl) note(`${label}: row has no officialDocUrl`);
+        // The quote is what makes the link checkable: it has to name the model whose page this is.
+        if (!namesModel(fact.quote ?? '')) {
+          note(`${label}: the quote does not name this model`);
+        }
       }
     }
 

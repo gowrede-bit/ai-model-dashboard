@@ -12,8 +12,8 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-18T21:35:37.930Z",
-  "modelBudget": 6,
+  "generatedAt": "2026-11-19T12:45:22.736Z",
+  "modelBudget": 15,
   "refreshDays": 30,
   "considered": 52,
   "records": [
@@ -971,34 +971,40 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "qwen4max",
       "modelId": "or-qwen__qwen4-max",
       "name": "Qwen: Qwen4 Max",
-      "researchedAt": "2026-11-16",
+      "researchedAt": "2026-11-19",
       "status": "researched",
       "sources": [
         {
           "url": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
           "authority": "vendor",
           "title": "Rate limiting - Alibaba Cloud Model Studio - Alibaba Cloud Documentation Center",
-          "readAt": "2026-11-16",
+          "readAt": "2026-11-19",
           "kind": "rate-limits",
-          "pageHash": "79c5bec39679f2cd2dbb0aad1b688d8257fea6802b980b7ca9a71dd28072685d",
-          "pageChars": 78415
+          "pageHash": "cb311062a8c0455c16f3f82fae8d60a9cbb6bae8d3b13de3d5819998b3bb2710",
+          "pageChars": 78419
         },
         {
           "url": "https://www.alibabacloud.com/help/en/model-studio/models",
           "authority": "vendor",
           "title": "Supported Models and Capabilities Overview - Model Studio - Alibaba Cloud_Alibaba Cloud Model Studio(Model Studio) - Alibaba Cloud Model Studio - Alibaba Cloud Documentation Center",
-          "readAt": "2026-11-16",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "425f3bb4ebbc47a2c0907907fd757823fb6a4bed767ed0b0846c05848b3ba12b",
           "pageChars": 3606
         }
       ],
-      "facts": [],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://www.alibabacloud.com/help/en/model-studio/models",
+          "quote": "qwen4-max Complex reasoning and coding",
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/models"
+        }
+      ],
       "gaps": [
         "parameterSize",
         "knowledgeCutoff",
         "huggingFaceId",
-        "officialDocUrl",
         "vendorPricing"
       ],
       "failedPages": [
@@ -1015,25 +1021,28 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "error": "only 10 characters of text"
         }
       ],
+      "rejected": [
+        {
+          "field": "rateLimits",
+          "quote": "| Supported models | TPM rate limit tiers | qwen4-max | 5,000,000 | 10,000,000 | 20,000,000",
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "reason": "3 entries share this page but this one has no tier"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "| Supported models | TPM rate limit tiers | qwen4-max | 5,000,000 | 10,000,000 | 20,000,000",
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "reason": "3 entries share this page but this one has no tier"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "| Supported models | TPM rate limit tiers | qwen4-max | 5,000,000 | 10,000,000 | 20,000,000",
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "reason": "3 entries share this page but this one has no tier"
+        }
+      ],
+      "note": "Read 2 page(s): rate-limits, docs. 3 page(s) could not be read: https://huggingface.co/qwen/qwen4-max, https://www.alibabacloud.com/help/en/model-studio/getting-started/billing-description, https://qwen.ai. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 3 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained.",
       "vendorRateLimits": [
-        {
-          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
-          "quote": "Singapore | Bailian platform monthly consumption: | Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tiers | qwen4-max | 5,000,000",
-          "tpm": 5000000,
-          "tier": "Tier 1 (current) ≤$8,000"
-        },
-        {
-          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
-          "quote": "Singapore | Bailian platform monthly consumption: | Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tiers | qwen4-max | 5,000,000 | 10,000,000",
-          "tpm": 10000000,
-          "tier": "Tier 2 $8,000~$140,000"
-        },
-        {
-          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
-          "quote": "Singapore | Bailian platform monthly consumption: | Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tiers | qwen4-max | 5,000,000 | 10,000,000 | 20,000,000",
-          "tpm": 20000000,
-          "tier": "Tier 3 >$140,000"
-        },
         {
           "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
           "quote": "China (Beijing) | Bailian platform monthly consumption: | Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tiers | qwen4-max | 5,000,000",
@@ -1052,51 +1061,30 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "tpm": 20000000,
           "tier": "Tier 3 >$140,000"
         }
-      ],
-      "rejected": [
-        {
-          "field": "modality",
-          "value": "text->text",
-          "quote": "Text generation\n\nqwen4-max Complex reasoning and coding",
-          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/models",
-          "reason": "modality <- https://www.alibabacloud.com/help/en/model-studio/models: registry or catalogue already states this field"
-        },
-        {
-          "field": "modality",
-          "value": "image->text",
-          "quote": "Visual understanding\n\nExtract text descriptions or structured data from images and videos\n\nqwen4-max Visual understanding",
-          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/models",
-          "reason": "modality <- https://www.alibabacloud.com/help/en/model-studio/models: registry or catalogue already states this field"
-        },
-        {
-          "field": "rateLimits.tpm",
-          "value": "1000000",
-          "quote": "Text generation Qwen Language Model Singapore | Model | Service Deployment Scope | Rate limit conditions (triggered when any value is exceeded) The following are per-minute rate limit conditions; the service may also limit by RPS (RPM/60) and TPS (TPM/60) | Calls per minute (RPM) | Tokens consumed per minute (TPM) Including Input and Output Token | qwen4-max | International | Dynamic Rate Limiting",
-          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
-          "reason": "rate-limit quote does not state this number"
-        },
-        {
-          "field": "rateLimits",
-          "quote": "Text generation Qwen Language Model Singapore | Model | Service Deployment Scope | Rate limit conditions (triggered when any value is exceeded) The following are per-minute rate limit conditions; the service may also limit by RPS (RPM/60) and TPS (TPM/60) | Calls per minute (RPM) | Tokens consumed per minute (TPM) Including Input and Output Token | qwen4-max | International | Dynamic Rate Limiting",
-          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
-          "reason": "rate-limit quote states no numeric limit"
-        }
-      ],
-      "note": "Read 2 page(s): rate-limits, docs. 3 page(s) could not be read: https://huggingface.co/qwen/qwen4-max, https://www.alibabacloud.com/help/en/model-studio/getting-started/billing-description, https://qwen.ai. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 4 candidate(s) rejected."
+      ]
     },
     {
       "registryId": "tencent/hy4-flash",
       "familyKey": "hy4flash",
       "modelId": "or-tencent__hy4-flash",
       "name": "Tencent: Hy4 flash",
-      "researchedAt": "2026-11-16",
-      "status": "partial",
+      "researchedAt": "2026-11-19",
+      "status": "researched",
       "sources": [
+        {
+          "url": "https://huggingface.co/tencent/Hy4-flash",
+          "authority": "vendor",
+          "title": "tencent/Hy4-flash · Hugging Face",
+          "readAt": "2026-11-19",
+          "kind": "hugging-face",
+          "pageHash": "5e44498bf223b080ef8fc5f9d9c10f580c69571c919c7c123efa060228b8d7c2",
+          "pageChars": 94036
+        },
         {
           "url": "https://cloud.tencent.com/document/product/1729/97731",
           "authority": "vendor",
           "title": "腾讯混元大模型 混元生文计费概述_腾讯云",
-          "readAt": "2026-11-16",
+          "readAt": "2026-11-19",
           "kind": "pricing",
           "pageHash": "46396512169283e913190ff4dc1a0fc4deea9eb46c4fc4f77c5536b1904bf843",
           "pageChars": 2559
@@ -1105,17 +1093,28 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://cloud.tencent.com/document/product/1729",
           "authority": "vendor",
           "title": "腾讯混元大模型简介_腾讯混元大模型购买指南_腾讯混元大模型操作指南-腾讯云",
-          "readAt": "2026-11-16",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "b64a2603d66b9eb7001cad9d8fc12d9478ee29874b66a30eb6a3ed38d8f0de80",
           "pageChars": 914
         }
       ],
-      "facts": [],
+      "facts": [
+        {
+          "field": "parameterSize",
+          "value": "220B total (12B active)",
+          "quote": "Hy4 flash is our most cost-effective Hy model to date, featuring 220B total parameters (including 64B Engram parameters) with just 12B active parameters per token.",
+          "sourceUrl": "https://huggingface.co/tencent/Hy4-flash"
+        },
+        {
+          "field": "officialDocUrl",
+          "value": "https://huggingface.co/tencent/Hy4-flash",
+          "quote": "tencent/Hy4-flash · Hugging Face",
+          "sourceUrl": "https://huggingface.co/tencent/Hy4-flash"
+        }
+      ],
       "gaps": [
-        "parameterSize",
         "knowledgeCutoff",
-        "officialDocUrl",
         "vendorRateLimits",
         "vendorPricing"
       ],
@@ -1123,100 +1122,99 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         {
           "url": "https://cloud.tencent.com/product/tclm",
           "error": "only 58 characters of text"
-        },
-        {
-          "url": "https://huggingface.co/tencent/hy4-flash",
-          "error": "HTTP 401"
-        },
-        {
-          "url": "https://hunyuan.tencent.com",
-          "error": "only 9 characters of text"
         }
       ],
       "rejected": [
         {
-          "field": "knowledgeCutoff",
-          "value": "2026-06-26",
-          "quote": "最近更新时间： 2026-06-26 10:56:00",
-          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
-          "reason": "knowledgeCutoff <- https://cloud.tencent.com/document/product/1729/97731: generic page quote does not name this model"
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "It natively accepts text and image inputs, generates text, and supports a context window of up to 1M tokens.",
+          "sourceUrl": "https://huggingface.co/tencent/Hy4-flash",
+          "reason": "contextWindow <- https://huggingface.co/tencent/Hy4-flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image->text",
+          "quote": "It natively accepts text and image inputs, generates text, and supports a context window of up to 1M tokens.",
+          "sourceUrl": "https://huggingface.co/tencent/Hy4-flash",
+          "reason": "modality <- https://huggingface.co/tencent/Hy4-flash: registry or catalogue already states this field"
         },
         {
           "field": "pricing",
-          "quote": "产品名 | 刊例价（每 百万 tokens） | Hunyuan-a13b | 输入：0.5元 输出：2元",
-          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
-          "reason": "pricing quote does not name this model"
-        },
-        {
-          "field": "pricing",
-          "quote": "| Hunyuan-role-latest | 输入：2.4元 输出：9.6元",
-          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
-          "reason": "pricing quote does not name this model"
-        },
-        {
-          "field": "pricing",
-          "quote": "| Hunyuan-translation | 输入：1.2元 输出：3.6元",
+          "quote": "Hunyuan-a13b | 输入：0.5元 输出：2元",
           "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| Hunyuan-translation-lite | 输入：1元 输出：3元",
+          "quote": "Hunyuan-role-latest | 输入：2.4元 输出：9.6元",
           "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| Tencent HY Vision 1.5 Instruct | 输入：3元 输出：9元",
+          "quote": "Hunyuan-translation | 输入：1.2元 输出：3.6元",
           "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| Hunyuan-turbos-vision | 输入：3元 输出：9元",
+          "quote": "Hunyuan-translation-lite | 输入：1元 输出：3元",
           "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| Hunyuan-t1-vision | 输入：3元 输出：9元",
+          "quote": "Tencent HY Vision 1.5 Instruct | 输入：3元 输出：9元",
           "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| Hunyuan-turbos-vision-video | 输入：3元 输出：9元",
+          "quote": "Hunyuan-turbos-vision | 输入：3元 输出：9元",
           "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| Hunyuan-embedding | 输入：0.7元 输出：0.7元",
+          "quote": "Hunyuan-t1-vision | 输入：3元 输出：9元",
           "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| 腾讯元器 | 输入：100元 输出：100元",
+          "quote": "Hunyuan-turbos-vision-video | 输入：3元 输出：9元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Hunyuan-embedding | 输入：0.7元 输出：0.7元",
+          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "腾讯元器 | 输入：100元 输出：100元",
           "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
           "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 2 page(s): pricing, docs. 3 page(s) could not be read: https://cloud.tencent.com/product/tclm, https://huggingface.co/tencent/hy4-flash, https://hunyuan.tencent.com. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 11 candidate(s) rejected."
+      "note": "Read 3 page(s): hugging-face, pricing, docs. 1 page(s) could not be read: https://cloud.tencent.com/product/tclm. Extractor: gemini-2.5-flash-lite. 2 fact(s) verified, 12 candidate(s) rejected."
     },
     {
       "registryId": "inclusionai/ling-3.2-flash:free",
       "familyKey": "ling32flash",
       "modelId": "or-inclusionai__ling-3.2-flash",
       "name": "inclusionAI: Ling 3.2 Flash (free)",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-19",
       "status": "researched",
       "sources": [
         {
           "url": "https://developer.ant-ling.com/en/docs/models/ling",
           "authority": "vendor",
           "title": "Ling",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "9135340ac28152c14ce75cf8a3d49b0b7b8c243db4aa0be0643ea8cd277a4cec",
           "pageChars": 18373
@@ -1225,7 +1223,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://developer.ant-ling.com/en/docs/models/price",
           "authority": "vendor",
           "title": "Pricing",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "pricing",
           "pageHash": "64cfb38af200e60bee9f3429720025fad33fe6179a4f820faaadf9bf0473b42f",
           "pageChars": 3518
@@ -1237,11 +1235,16 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "value": "560B total (25B active)",
           "quote": "The latest-generation native multimodal model in the Ling series, Ling-3.2-flash , is now released. With 560B total parameters and 25B activated parameters",
           "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling"
+        },
+        {
+          "field": "officialDocUrl",
+          "value": "https://developer.ant-ling.com/en/docs/models/ling",
+          "quote": "Ling-3.2-flash : Context window up to 1M , with native multimodal understanding.",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling"
         }
       ],
       "gaps": [
         "knowledgeCutoff",
-        "officialDocUrl",
         "vendorRateLimits",
         "vendorPricing"
       ],
@@ -1267,7 +1270,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "modality <- https://developer.ant-ling.com/en/docs/models/ling: registry or catalogue already states this field"
         }
       ],
-      "note": "Read 2 page(s): docs, pricing. 1 page(s) could not be read: https://huggingface.co/inclusionAI/ling-3.2-flash. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 2 candidate(s) rejected."
+      "note": "Read 2 page(s): docs, pricing. 1 page(s) could not be read: https://huggingface.co/inclusionAI/ling-3.2-flash. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 2 candidate(s) rejected."
     },
     {
       "registryId": "google/gemini-4-hydrogen",
@@ -1579,14 +1582,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "nexn26",
       "modelId": "or-nex-agi__nex-n2.6",
       "name": "Nex AGI: Nex-N2.6",
-      "researchedAt": "2026-11-17",
+      "researchedAt": "2026-11-19",
       "status": "researched",
       "sources": [
         {
           "url": "https://nex-agi.com/",
           "authority": "vendor",
           "title": "Nex-N2.5 · 所见，即行动",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "6051bdd52fb8233ecc515c0647c6b6c74791280bcdbeae96c1f4a31c87e9a723",
           "pageChars": 5916
@@ -1595,10 +1598,10 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://huggingface.co/nex-agi/Nex-N2.6",
           "authority": "vendor",
           "title": "nex-agi/Nex-N2.6 · Hugging Face",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "hugging-face",
-          "pageHash": "0e6b239bc3405415d3dc967ccbda54cd31be148bb59263dc765e13e202e9c426",
-          "pageChars": 54330
+          "pageHash": "b127b2e9a4189c059ca6a104c611683f957197a823c6965e264146428d50cdaa",
+          "pageChars": 54325
         }
       ],
       "facts": [
@@ -1607,11 +1610,16 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "value": "321B",
           "quote": "Nex-N2.6 is our latest agentic model, built on GLM-5.3-Flash with about 321B parameters for computer use, coding, and long-horizon tool use.",
           "sourceUrl": "https://nex-agi.com"
+        },
+        {
+          "field": "officialDocUrl",
+          "value": "https://huggingface.co/nex-agi/Nex-N2.6",
+          "quote": "nex-agi/Nex-N2.6 · Hugging Face",
+          "sourceUrl": "https://huggingface.co/nex-agi/Nex-N2.6"
         }
       ],
       "gaps": [
         "knowledgeCutoff",
-        "officialDocUrl",
         "vendorRateLimits",
         "vendorPricing"
       ],
@@ -1624,28 +1632,21 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "parameterSize <- https://nex-agi.com: quote does not state the value"
         },
         {
-          "field": "parameterSize",
-          "value": "1.6T",
-          "quote": "Max builds on DeepSeek-V4-Pro-Base, a 1.6-trillion-parameter, text-only MoE base .",
-          "sourceUrl": "https://nex-agi.com",
-          "reason": "parameterSize <- https://nex-agi.com: generic page quote does not name this model"
-        },
-        {
           "field": "modality",
-          "value": "image->text",
-          "quote": "pipeline_tag:image-text-to-text",
+          "value": "image+text->text",
+          "quote": "Image-Text-to-Text",
           "sourceUrl": "https://huggingface.co/nex-agi/Nex-N2.6",
           "reason": "modality <- https://huggingface.co/nex-agi/Nex-N2.6: registry or catalogue already states this field"
         },
         {
-          "field": "modality",
-          "value": "image->text",
-          "quote": "transformersInfo:{\"auto_model\":\"AutoModelForMultimodalLM\",\"pipeline_tag\":\"image-text-to-text\",\"processor\":\"AutoProcessor\"}",
+          "field": "huggingFaceId",
+          "value": "nex-agi/Nex-N2.6",
+          "quote": "nex-agi/Nex-N2.6 · Hugging Face",
           "sourceUrl": "https://huggingface.co/nex-agi/Nex-N2.6",
-          "reason": "modality <- https://huggingface.co/nex-agi/Nex-N2.6: registry or catalogue already states this field"
+          "reason": "huggingFaceId <- https://huggingface.co/nex-agi/Nex-N2.6: registry or catalogue already states this field"
         }
       ],
-      "note": "Read 2 page(s): docs, hugging-face. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 4 candidate(s) rejected."
+      "note": "Read 2 page(s): docs, hugging-face. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 3 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained."
     },
     {
       "registryId": "anthropic/claude-fable-5.2",
@@ -2496,14 +2497,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "ripple65b",
       "modelId": "or-ricursiveai__ripple-65b-preview",
       "name": "Ricursive: Ripple 65B Preview",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-19",
       "status": "researched",
       "sources": [
         {
           "url": "https://www.ricursive.com/",
           "authority": "vendor",
           "title": "Recursive Self-Improvement via AI for Chip Design & Chip Design for AI - Ricursive Intelligence",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "8abfe33100e662d2e53a92cd2c5ad11730ed4c098d91b3be859a217d7009d4ed",
           "pageChars": 1379
@@ -2512,10 +2513,10 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://huggingface.co/ricursiveAI/Ripple-65B-Preview",
           "authority": "vendor",
           "title": "ricursiveAI/Ripple-65B-Preview · Hugging Face",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "hugging-face",
-          "pageHash": "a155440afa0812c6228f75dc74bf393e3cddcf438216729f6fe775fa062f1af7",
-          "pageChars": 27299
+          "pageHash": "2ce596758b807c35d978a298eab56046ef7e5b092cb509a7b06fb398effdc5f7",
+          "pageChars": 28126
         }
       ],
       "facts": [
@@ -2524,11 +2525,16 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "value": "65B",
           "quote": "Ricursive Intelligence introduces Ripple-65B Preview , a 65B parameter dense Transformer model pretrained on 12 trillion tokens with support for up to 1Mi (1,048,576 tokens) of context.",
           "sourceUrl": "https://huggingface.co/ricursiveAI/Ripple-65B-Preview"
+        },
+        {
+          "field": "officialDocUrl",
+          "value": "https://huggingface.co/ricursiveAI/Ripple-65B-Preview",
+          "quote": "ricursiveAI/Ripple-65B-Preview · Hugging Face",
+          "sourceUrl": "https://huggingface.co/ricursiveAI/Ripple-65B-Preview"
         }
       ],
       "gaps": [
         "knowledgeCutoff",
-        "officialDocUrl",
         "vendorRateLimits",
         "vendorPricing"
       ],
@@ -2543,26 +2549,26 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         {
           "field": "huggingFaceId",
           "value": "ricursiveAI/Ripple-65B-Preview",
-          "quote": "ricursiveAI/Ripple-65B-Preview · Hugging Face",
+          "quote": "id\":\"ricursiveAI/Ripple-65B-Preview\"",
           "sourceUrl": "https://huggingface.co/ricursiveAI/Ripple-65B-Preview",
           "reason": "huggingFaceId <- https://huggingface.co/ricursiveAI/Ripple-65B-Preview: registry or catalogue already states this field"
         }
       ],
-      "note": "Read 2 page(s): docs, hugging-face. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 2 candidate(s) rejected."
+      "note": "Read 2 page(s): docs, hugging-face. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 2 candidate(s) rejected."
     },
     {
       "registryId": "tencent/hy4",
       "familyKey": "hy4",
       "modelId": "or-tencent__hy4",
       "name": "Tencent: Hy4",
-      "researchedAt": "2026-11-17",
+      "researchedAt": "2026-11-19",
       "status": "partial",
       "sources": [
         {
           "url": "https://cloud.tencent.com/document/product/1729/97731",
           "authority": "vendor",
           "title": "腾讯混元大模型 混元生文计费概述_腾讯云",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "pricing",
           "pageHash": "46396512169283e913190ff4dc1a0fc4deea9eb46c4fc4f77c5536b1904bf843",
           "pageChars": 2559
@@ -2571,7 +2577,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://cloud.tencent.com/document/product/1729",
           "authority": "vendor",
           "title": "腾讯混元大模型简介_腾讯混元大模型购买指南_腾讯混元大模型操作指南-腾讯云",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "b64a2603d66b9eb7001cad9d8fc12d9478ee29874b66a30eb6a3ed38d8f0de80",
           "pageChars": 914
@@ -2599,109 +2605,47 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "error": "only 9 characters of text"
         }
       ],
-      "rejected": [
-        {
-          "field": "knowledgeCutoff",
-          "value": "2026-06-26",
-          "quote": "最近更新时间： 2026-06-26 10:56:00",
-          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
-          "reason": "knowledgeCutoff <- https://cloud.tencent.com/document/product/1729/97731: generic page quote does not name this model"
-        },
-        {
-          "field": "pricing",
-          "quote": "输入：0.5元\n输出：2元",
-          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "输入：2.4元\n输出：9.6元",
-          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "输入：1.2元\n输出：3.6元",
-          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "输入：1元\n输出：3元",
-          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "输入：3元\n输出：9元",
-          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "输入：3元\n输出：9元",
-          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "输入：3元\n输出：9元",
-          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "输入：3元\n输出：9元",
-          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "输入：0.7元\n输出：0.7元",
-          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "输入：100元\n输出：100元",
-          "sourceUrl": "https://cloud.tencent.com/document/product/1729/97731",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        }
-      ],
-      "note": "Read 2 page(s): pricing, docs. 3 page(s) could not be read: https://cloud.tencent.com/product/tclm, https://huggingface.co/tencent/hy4, https://hunyuan.tencent.com. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 11 candidate(s) rejected."
+      "rejected": [],
+      "note": "Read 2 page(s): pricing, docs. 3 page(s) could not be read: https://cloud.tencent.com/product/tclm, https://huggingface.co/tencent/hy4, https://hunyuan.tencent.com. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 0 candidate(s) rejected."
     },
     {
       "registryId": "motif-technologies/motif-3",
       "familyKey": "motif3",
       "modelId": "or-motif-technologies__motif-3",
       "name": "Motif Technologies: Motif 3",
-      "researchedAt": "2026-11-17",
-      "status": "partial",
+      "researchedAt": "2026-11-19",
+      "status": "researched",
       "sources": [
         {
           "url": "https://huggingface.co/Motif-Technologies/Motif-3",
           "authority": "vendor",
           "title": "Motif-Technologies/Motif-3 · Hugging Face",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "hugging-face",
-          "pageHash": "c372406324e6d3bb2c9b8d7f5d2787dd468325a430c41f94b113343142a1829b",
-          "pageChars": 56985
+          "pageHash": "8d51a0b361cc52c31e962550e7607c3cbcd3398c6b2936d51239227f71278e07",
+          "pageChars": 56980
         },
         {
           "url": "https://huggingface.co/Motif-Technologies/Motif-3/blob/main/README.md",
           "authority": "vendor",
           "title": "README.md · Motif-Technologies/Motif-3 at main",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "hugging-face",
-          "pageHash": "3c5cc8781e31c76d43c6262b9e3c12fd70f882b87bb84fb24098117983d4c16d",
-          "pageChars": 23684
+          "pageHash": "6e2bef07b03714ff00b2d9d478a9e44e32f636a87da0f8b4bc5802e226399a64",
+          "pageChars": 23679
         }
       ],
-      "facts": [],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://huggingface.co/Motif-Technologies/Motif-3",
+          "quote": "Motif-Technologies/Motif-3 · Hugging Face",
+          "sourceUrl": "https://huggingface.co/Motif-Technologies/Motif-3"
+        }
+      ],
       "gaps": [
         "parameterSize",
         "knowledgeCutoff",
-        "officialDocUrl",
         "vendorRateLimits",
         "vendorPricing"
       ],
@@ -2713,28 +2657,35 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       ],
       "rejected": [
         {
-          "field": "huggingFaceId",
-          "value": "Motif-Technologies/Motif-3",
-          "quote": "id\":\"Motif-Technologies/Motif-3",
+          "field": "contextWindow",
+          "value": "262144",
+          "quote": "Card-wide sampling settings: temperature=1.0, top_p=0.95, max sequence length=262144.",
           "sourceUrl": "https://huggingface.co/Motif-Technologies/Motif-3",
-          "reason": "huggingFaceId <- https://huggingface.co/Motif-Technologies/Motif-3: registry or catalogue already states this field"
+          "reason": "contextWindow <- https://huggingface.co/Motif-Technologies/Motif-3: registry or catalogue already states this field"
+        },
+        {
+          "field": "releaseDate",
+          "value": "2026-08-07",
+          "quote": "\"createdAt\":\"2026-08-07T05:28:34.000Z\"",
+          "sourceUrl": "https://huggingface.co/Motif-Technologies/Motif-3",
+          "reason": "releaseDate <- https://huggingface.co/Motif-Technologies/Motif-3: registry or catalogue already states this field"
         }
       ],
-      "note": "Read 3 page(s): hugging-face, hugging-face, hugging-face. 1 page(s) could not be read: https://motiftechnologies.com. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 1 candidate(s) rejected."
+      "note": "Read 3 page(s): hugging-face, hugging-face, hugging-face. 1 page(s) could not be read: https://motiftechnologies.com. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 2 candidate(s) rejected."
     },
     {
       "registryId": "z-ai/glm-5.3-flashx-legal",
       "familyKey": "glm53flashxlegal",
       "modelId": "or-z-ai__glm-5.3-flashx-legal",
       "name": "Z.ai: GLM 5.3 FlashX Legal",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-19",
       "status": "researched",
       "sources": [
         {
           "url": "https://z.ai/model-api",
           "authority": "vendor",
           "title": "Z.ai API Platform — Start building with GLM-5.3",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "pricing",
           "pageHash": "b0452cafcc96d15204bb34917cc2cf9f8605ae35b8409c51fcb1bc5137c0736f",
           "pageChars": 2391
@@ -2743,7 +2694,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://docs.z.ai/guides/overview/pricing",
           "authority": "vendor",
           "title": "Pricing - Overview - Z.AI DEVELOPER DOCUMENT",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "pricing",
           "pageHash": "205fbfe5f4b3d50f2e047119535e16bc4b4ad8d7a0a49a68864e33779ed391c1",
           "pageChars": 2642
@@ -2752,7 +2703,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://docs.z.ai/devpack/overview",
           "authority": "vendor",
           "title": "Overview - Overview - Z.AI DEVELOPER DOCUMENT",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "00b91616f5d43e965802c7428803c8fcf0c3d48301c9bfb9db0b9bbc0f9baf87",
           "pageChars": 5847
@@ -2799,51 +2750,22 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "cacheReadPerMillion": 0.075
         }
       ],
-      "rejected": [
-        {
-          "field": "modality",
-          "value": "image+video+file->text",
-          "quote": "Vision Understanding\nImage · Video · File",
-          "sourceUrl": "https://z.ai/model-api",
-          "reason": "modality <- https://z.ai/model-api: registry or catalogue already states this field"
-        },
-        {
-          "field": "pricing.inputPerMillion",
-          "value": "370",
-          "quote": "Text Models Prices per 1M tokens. | Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.3-FlashX-Legal | $0.37 | $0.075 | Limited-time Free | $1.25",
-          "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
-          "reason": "pricing quote does not state this number"
-        },
-        {
-          "field": "pricing.cacheReadPerMillion",
-          "value": "75",
-          "quote": "Text Models Prices per 1M tokens. | Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.3-FlashX-Legal | $0.37 | $0.075 | Limited-time Free | $1.25",
-          "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
-          "reason": "pricing quote does not state this number"
-        },
-        {
-          "field": "pricing.outputPerMillion",
-          "value": "1250",
-          "quote": "Text Models Prices per 1M tokens. | Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.3-FlashX-Legal | $0.37 | $0.075 | Limited-time Free | $1.25",
-          "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
-          "reason": "pricing quote does not state this number"
-        }
-      ],
-      "note": "Read 3 page(s): pricing, pricing, docs. 4 page(s) could not be read: https://docs.z.ai/guides/vlm/glm-5.3-flashx-legal, https://docs.z.ai/guides/vlm/glm-5.3-flashx, https://huggingface.co/zai-org/glm-5.3-flashx-legal, https://huggingface.co/thudm/glm-5.3-flashx-legal. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 4 candidate(s) rejected."
+      "rejected": [],
+      "note": "Read 3 page(s): pricing, pricing, docs. 4 page(s) could not be read: https://docs.z.ai/guides/vlm/glm-5.3-flashx-legal, https://docs.z.ai/guides/vlm/glm-5.3-flashx, https://huggingface.co/zai-org/glm-5.3-flashx-legal, https://huggingface.co/thudm/glm-5.3-flashx-legal. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 0 candidate(s) rejected."
     },
     {
       "registryId": "particle-ai/particle-1",
       "familyKey": "particle1",
       "modelId": "or-particle-ai__particle-1",
       "name": "Particle AI: Particle-1",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-19",
       "status": "researched",
       "sources": [
         {
           "url": "https://docs.particle.ai/models",
           "authority": "vendor",
           "title": "Model catalog - Particle API",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "9735a690c92337006e70fcfab69d1469a2d3bd9b0eadb879930fb5273d5cf0e0",
           "pageChars": 5196
@@ -2852,18 +2774,24 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://docs.particle.ai/usage-billing",
           "authority": "vendor",
           "title": "Usage & billing - Particle API",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "pricing",
           "pageHash": "104ac7c182d1bf2184e254469451fe4a343eeeba6775f55d6c4b35955875de97",
           "pageChars": 8334
         }
       ],
-      "facts": [],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://docs.particle.ai/models",
+          "quote": "Model catalog - Particle API",
+          "sourceUrl": "https://docs.particle.ai/models"
+        }
+      ],
       "gaps": [
         "parameterSize",
         "knowledgeCutoff",
         "huggingFaceId",
-        "officialDocUrl",
         "vendorRateLimits"
       ],
       "vendorPricing": [
@@ -2884,6 +2812,21 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "quote": "| Model | Input (uncached) | Cached input | Output | particle-1 | $0.25 | $0.03 | $1.00",
           "condition": "Output",
           "outputPerMillion": 1
+        },
+        {
+          "sourceUrl": "https://docs.particle.ai/usage-billing",
+          "quote": "Prices Default prices in USD per million tokens (account-specific overrides may apply; the Billing page always shows your effective prices): | Model | Input (uncached) | Cached input | Output | particle-1 | $0.25 | $0.03 | $1.00",
+          "condition": "Prices · Cached input",
+          "currency": "USD",
+          "cacheReadPerMillion": 0.03
+        },
+        {
+          "sourceUrl": "https://docs.particle.ai/usage-billing",
+          "quote": "Prices Default prices in USD per million tokens (account-specific overrides may apply; the Billing page always shows your effective prices): | Model | Input (uncached) | Cached input | Output | particle-1 | $0.25 | $0.03 | $1.00",
+          "condition": "Prices",
+          "currency": "USD",
+          "inputPerMillion": 0.25,
+          "outputPerMillion": 1
         }
       ],
       "rejected": [
@@ -2902,7 +2845,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "modality <- https://docs.particle.ai/models: registry or catalogue already states this field"
         }
       ],
-      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 2 candidate(s) rejected."
+      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 2 candidate(s) rejected."
     },
     {
       "registryId": "openai/gpt-6.1-terra",
@@ -3407,14 +3350,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "minimaxm31flash",
       "modelId": "or-minimax__minimax-m3.1-flash",
       "name": "MiniMax: MiniMax M3.1 Flash",
-      "researchedAt": "2026-11-17",
+      "researchedAt": "2026-11-19",
       "status": "researched",
       "sources": [
         {
           "url": "https://platform.minimax.cn/docs/guides/text-generation",
           "authority": "vendor",
           "title": "模型调用 - MiniMax 开放平台文档中心",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "dbf7d9e5ccd3c23c2a2bda5fbbe601e2e194b4c1716a9c9bd926204d8b02d3f6",
           "pageChars": 5405
@@ -3423,26 +3366,32 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
           "authority": "vendor",
           "title": "MiniMaxAI/MiniMax-M3.1-Flash · Hugging Face",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "hugging-face",
-          "pageHash": "c58734fe53d4efffd9f1e2898ab2af3999eb17e2eb173472e23e81ec8c13ed81",
-          "pageChars": 87489
+          "pageHash": "a820b92caa5015463256269203dec43852cf37ab4d426d5c0f5096d502f9d9d3",
+          "pageChars": 87353
         },
         {
           "url": "https://platform.minimax.cn/docs/pricing/overview",
           "authority": "vendor",
           "title": "定价概览 - MiniMax 开放平台文档中心",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "pricing",
-          "pageHash": "0bfa07705511741129bf6c484281da5e3b77e1092e4df7f4a92053e5665255b5",
-          "pageChars": 9099
+          "pageHash": "8a4cfedb71e128f748442566db325a37ef9b2bb586114543b709bee5ae4466fb",
+          "pageChars": 8884
         }
       ],
-      "facts": [],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
+          "quote": "MiniMaxAI/MiniMax-M3.1-Flash · Hugging Face",
+          "sourceUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash"
+        }
+      ],
       "gaps": [
         "parameterSize",
         "knowledgeCutoff",
-        "officialDocUrl",
         "vendorRateLimits"
       ],
       "failedPages": [
@@ -3451,6 +3400,36 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "error": "HTTP 401"
         }
       ],
+      "rejected": [
+        {
+          "field": "contextWindow",
+          "value": "1000000",
+          "quote": "| MiniMax-M3.1-Flash | 1,000,000 | 原生多模态、1M 上下文的 Frontier Coding 模型，思考深度可调 。一个面向真实工作的日常高效主力模型。",
+          "sourceUrl": "https://platform.minimax.cn/docs/guides/text-generation",
+          "reason": "contextWindow <- https://platform.minimax.cn/docs/guides/text-generation: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image+video->text",
+          "quote": "MiniMax-M3.1-Flash is a native multimodal mixture-of-experts model for coding, agentic workflows, computer use, and cybersecurity. It supports text, image, and video inputs with a context window of up to 1M tokens .",
+          "sourceUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
+          "reason": "modality <- https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash: registry or catalogue already states this field"
+        },
+        {
+          "field": "parameterSize",
+          "value": "428B total (23B active)",
+          "quote": "Parameters: Approximately 428B total; 23B activated per token",
+          "sourceUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
+          "reason": "parameterSize <- https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash: generic page quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "语言模型 立即充值 | 模型 | 输入价格 元/百万 tokens | 输出价格 元/百万 tokens | 缓存读取 元/百万 tokens | MiniMax-M3.1-Flash | 1.00 | 4.00 | 0.10",
+          "sourceUrl": "https://platform.minimax.cn/docs/pricing/overview",
+          "reason": "a cache rate needs a cache condition; input/output pricing cannot carry it"
+        }
+      ],
+      "note": "Read 3 page(s): docs, hugging-face, pricing. 1 page(s) could not be read: https://huggingface.co/minimax/minimax-m3.1-flash. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 4 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained.",
       "vendorPricing": [
         {
           "sourceUrl": "https://platform.minimax.cn/docs/pricing/overview",
@@ -3465,68 +3444,45 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "outputPerMillion": 4,
           "condition": "输出价格 元/百万 tokens",
           "currency": "元"
-        }
-      ],
-      "rejected": [
-        {
-          "field": "contextWindow",
-          "value": "1000000",
-          "quote": "MiniMax-M3.1-Flash | 1,000,000 | 原生多模态、1M 上下文的 Frontier Coding 模型，思考深度可调 。一个面向真实工作的日常高效主力模型。",
-          "sourceUrl": "https://platform.minimax.cn/docs/guides/text-generation",
-          "reason": "contextWindow <- https://platform.minimax.cn/docs/guides/text-generation: registry or catalogue already states this field"
         },
         {
-          "field": "contextWindow",
-          "value": "1000000",
-          "quote": "Context window: Up to 1,000,000 tokens",
-          "sourceUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
-          "reason": "contextWindow <- https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash: registry or catalogue already states this field"
-        },
-        {
-          "field": "parameterSize",
-          "value": "428B total; 23B activated per token",
-          "quote": "Parameters: Approximately 428B total; 23B activated per token",
-          "sourceUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
-          "reason": "parameterSize <- https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash: generic page quote does not name this model"
-        },
-        {
-          "field": "modality",
-          "value": "text+image+video->text",
-          "quote": "Inputs / output: Text, image, and video inputs; text output",
-          "sourceUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
-          "reason": "modality <- https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash: registry or catalogue already states this field"
-        },
-        {
-          "field": "pricing",
-          "quote": "立即充值 | 模型 | 输入价格 元/百万 tokens | 输出价格 元/百万 tokens | 缓存读取 元/百万 tokens | MiniMax-M3.1-Flash | 1.00 | 4.00 | 0.10",
           "sourceUrl": "https://platform.minimax.cn/docs/pricing/overview",
-          "reason": "a cache rate needs a cache condition; input/output pricing cannot carry it"
+          "quote": "语言模型 立即充值 | 模型 | 输入价格 元/百万 tokens | 输出价格 元/百万 tokens | 缓存读取 元/百万 tokens | MiniMax-M3.1-Flash | 1.00 | 4.00 | 0.10",
+          "inputPerMillion": 1,
+          "condition": "输入价格",
+          "currency": "元"
+        },
+        {
+          "sourceUrl": "https://platform.minimax.cn/docs/pricing/overview",
+          "quote": "语言模型 立即充值 | 模型 | 输入价格 元/百万 tokens | 输出价格 元/百万 tokens | 缓存读取 元/百万 tokens | MiniMax-M3.1-Flash | 1.00 | 4.00 | 0.10",
+          "outputPerMillion": 4,
+          "condition": "输出价格",
+          "currency": "元"
         }
-      ],
-      "note": "Read 3 page(s): docs, hugging-face, pricing. 1 page(s) could not be read: https://huggingface.co/minimax/minimax-m3.1-flash. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 5 candidate(s) rejected."
+      ]
     },
     {
       "registryId": "deepseek/deepseek-v4.1-flash-1017",
       "familyKey": "deepseekv41flash1017",
       "modelId": "or-deepseek__deepseek-v4.1-flash-1017",
       "name": "DeepSeek: DeepSeek V4.1 Flash 1017",
-      "researchedAt": "2026-11-17",
+      "researchedAt": "2026-11-19",
       "status": "researched",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
           "authority": "vendor",
           "title": "deepseek-ai/DeepSeek-V4.1-Flash · Hugging Face",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "hugging-face",
-          "pageHash": "1b3da9f3988f3f81f4fe266de41b199974c73c6f808272a1b2f82ea45f089d0a",
-          "pageChars": 164792
+          "pageHash": "ec54e29da252f47cff444d741886d283f88644bf8cb765ab3c1710991a6fb41e",
+          "pageChars": 166453
         },
         {
           "url": "https://api-docs.deepseek.com/quick_start/rate_limit/",
           "authority": "vendor",
           "title": "Rate Limit & Isolation | DeepSeek API Docs",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "rate-limits",
           "pageHash": "827fc1d1d6bbfcef73fd75a8498cb30cf11cae7cd69050b3611e82af32d99258",
           "pageChars": 4040
@@ -3535,10 +3491,10 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://api-docs.deepseek.com/quick_start/pricing/",
           "authority": "vendor",
           "title": "Models & Pricing | DeepSeek API Docs",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "pricing",
-          "pageHash": "9fcbd6af0654fb6d3b6b338a5e1e8fe7dd9e3a884acbaa67e1e7ddef91984aee",
-          "pageChars": 3293
+          "pageHash": "5d2a1da9d828fc3e97ae834de9f770ccf506ec0cb6e24cd6d21f0219d2315ea4",
+          "pageChars": 3575
         }
       ],
       "facts": [],
@@ -3566,14 +3522,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         {
           "field": "contextWindow",
           "value": "1048576",
-          "quote": "CONTEXT LENGTH | 1M",
+          "quote": "| CONTEXT LENGTH | 1M",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "contextWindow <- https://api-docs.deepseek.com/quick_start/pricing: registry or catalogue already states this field"
         },
         {
           "field": "maxOutputTokens",
-          "value": "397312",
-          "quote": "MAX OUTPUT | MAXIMUM: 384K",
+          "value": "393216",
+          "quote": "| MAX OUTPUT | MAXIMUM: 384K",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "maxOutputTokens <- https://api-docs.deepseek.com/quick_start/pricing: registry or catalogue already states this field"
         },
@@ -3584,49 +3540,43 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "rate-limits quote does not name this model"
         },
         {
-          "field": "rateLimits",
-          "quote": "For each user_id , the concurrency limit for deepseek-flash is 2500, and for deepseek-v4-pro it is 500.",
-          "sourceUrl": "https://api-docs.deepseek.com/quick_start/rate_limit",
-          "reason": "rate-limits quote does not name this model"
-        },
-        {
           "field": "pricing",
-          "quote": "| PRICING (2) | 1M INPUT TOKENS (CACHE HIT) | OFF-PEAK | $0.003 | $0.022",
+          "quote": "| PRICING (2) | 1M INPUT TOKENS (CACHE HIT) | OFF-PEAK | $0.003 | $0.022 | PEAK | $0.006 | $0.044",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| PEAK | $0.006 | $0.044",
+          "quote": "| PRICING (2) | 1M INPUT TOKENS (CACHE HIT) | OFF-PEAK | $0.003 | $0.022 | PEAK | $0.006 | $0.044",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| 1M INPUT TOKENS (CACHE MISS) | OFF-PEAK | $0.15 | $0.66",
+          "quote": "| 1M INPUT TOKENS (CACHE MISS) | OFF-PEAK | $0.15 | $0.66 | PEAK | $0.3 | $1.32",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| PEAK | $0.3 | $1.32",
+          "quote": "| 1M INPUT TOKENS (CACHE MISS) | OFF-PEAK | $0.15 | $0.66 | PEAK | $0.3 | $1.32",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| 1M OUTPUT TOKENS | OFF-PEAK | $0.6 | $1.98",
+          "quote": "| 1M OUTPUT TOKENS | OFF-PEAK | $0.6 | $1.98 | PEAK | $1.2 | $3.96",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "| PEAK | $1.2 | $3.96",
+          "quote": "| 1M OUTPUT TOKENS | OFF-PEAK | $0.6 | $1.98 | PEAK | $1.2 | $3.96",
           "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
           "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 3 page(s): hugging-face, rate-limits, pricing. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 10 candidate(s) rejected."
+      "note": "Read 3 page(s): hugging-face, rate-limits, pricing. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 9 candidate(s) rejected."
     },
     {
       "registryId": "elorian/glimpse",
@@ -3756,14 +3706,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "beam10501ba23b",
       "modelId": "or-reflection__beam-1.0-501b-a23b",
       "name": "Reflection: Beam 1.0 501B A23B",
-      "researchedAt": "2026-11-14",
+      "researchedAt": "2026-11-19",
       "status": "researched",
       "sources": [
         {
           "url": "https://reflection.ai/beam-model-card",
           "authority": "vendor",
           "title": "Beam Model Card — Reflection",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "0f20f7f795659375dca01d7612eab0d01be5eb86f474ccc162c649084da3abf1",
           "pageChars": 7640
@@ -3772,27 +3722,61 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://huggingface.co/reflection/Beam-1.0-501B-A23B",
           "authority": "vendor",
           "title": "reflection/Beam-1.0-501B-A23B · Hugging Face",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "hugging-face",
-          "pageHash": "63f9d26e4fc841d30e5e35e4097aa0775113d250e2cd7d15331d5811592a10d9",
-          "pageChars": 129643
+          "pageHash": "32ae573dcedd0d3b94b6fb5707f732ab87ef75b8923222cfb8c2d724f186eb35",
+          "pageChars": 140258
         }
       ],
       "facts": [
         {
           "field": "parameterSize",
           "value": "501B total (23B active)",
-          "quote": "Beam is a sparse Mixture-of-Experts model with 501 billion total parameters, 23 billion active, built for coding, reasoning, and agentic workloads.",
+          "quote": "Beam uses a sparse mixture-of-experts (MoE) architecture with 501B total parameters and 23B active parameters.",
+          "sourceUrl": "https://reflection.ai/beam-model-card"
+        },
+        {
+          "field": "officialDocUrl",
+          "value": "https://reflection.ai/beam-model-card",
+          "quote": "Beam Model Card — Reflection",
           "sourceUrl": "https://reflection.ai/beam-model-card"
         }
       ],
       "gaps": [
-        "officialDocUrl",
         "vendorRateLimits",
         "vendorPricing"
       ],
-      "rejected": [],
-      "note": "Read 2 page(s): docs, hugging-face. Extractor failed: fetch failed. 0 fact(s) verified, 0 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained."
+      "rejected": [
+        {
+          "field": "contextWindow",
+          "value": "1000000",
+          "quote": "It supports a context window of 1M tokens and was developed predominantly for English.",
+          "sourceUrl": "https://reflection.ai/beam-model-card",
+          "reason": "contextWindow <- https://reflection.ai/beam-model-card: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text->text",
+          "quote": "Beam takes text as input and generates text as output.",
+          "sourceUrl": "https://reflection.ai/beam-model-card",
+          "reason": "modality <- https://reflection.ai/beam-model-card: registry or catalogue already states this field"
+        },
+        {
+          "field": "knowledgeCutoff",
+          "value": "2026-06-30",
+          "quote": "Knowledge cutoff | June 30, 2026",
+          "sourceUrl": "https://reflection.ai/beam-model-card",
+          "reason": "knowledgeCutoff <- https://reflection.ai/beam-model-card: registry or catalogue already states this field"
+        },
+        {
+          "field": "huggingFaceId",
+          "value": "reflection/Beam-1.0-501B-A23B",
+          "quote": "reflection/Beam-1.0-501B-A23B · Hugging Face",
+          "sourceUrl": "https://huggingface.co/reflection/Beam-1.0-501B-A23B",
+          "reason": "huggingFaceId <- https://huggingface.co/reflection/Beam-1.0-501B-A23B: registry or catalogue already states this field"
+        }
+      ],
+      "note": "Read 2 page(s): docs, hugging-face. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 4 candidate(s) rejected."
     },
     {
       "registryId": "meta/muse-spark-open",
@@ -4458,14 +4442,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "extract",
       "modelId": "or-scaledown__extract",
       "name": "ScaleDown: Extract",
-      "researchedAt": "2026-11-15",
-      "status": "partial",
+      "researchedAt": "2026-11-19",
+      "status": "researched",
       "sources": [
         {
           "url": "https://docs.scaledown.ai/api-reference/extract-overview",
           "authority": "vendor",
           "title": "Overview - ScaleDown",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "e1c3d8859849aa3442b69575c1169470579156bca08ea2fbccb7d0f52472e01d",
           "pageChars": 5784
@@ -4474,29 +4458,28 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://scaledown.ai/",
           "authority": "vendor",
           "title": "ScaleDown AI | Task-specific SLMs",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "pricing",
           "pageHash": "2b418918e725f4f7efb9de03d044cbe4479a0cdc17708e781510bc895dbf09e5",
           "pageChars": 562
         }
       ],
-      "facts": [],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://docs.scaledown.ai/api-reference/extract-overview",
+          "quote": "The extract model, called through the OpenAI-compatible POST /v1/chat/completions endpoint, runs Named Entity Recognition (NER) over arbitrary text - but instead of a fixed set of entity types (person, place, organization), you define exactly what you’re looking for in plain English. The model interprets your descriptions and finds matching spans in the text, returning each one with a confidence score, character offsets, and surrounding context.",
+          "sourceUrl": "https://docs.scaledown.ai/api-reference/extract-overview"
+        }
+      ],
       "gaps": [
         "parameterSize",
         "knowledgeCutoff",
         "huggingFaceId",
-        "officialDocUrl",
         "vendorRateLimits",
         "vendorPricing"
       ],
       "rejected": [
-        {
-          "field": "modality",
-          "value": "text->text",
-          "quote": "The extract model, called through the OpenAI-compatible POST /v1/chat/completions endpoint, runs Named Entity Recognition (NER) over arbitrary text - but instead of a fixed set of entity types (person, place, organization), you define exactly what you’re looking for in plain English.",
-          "sourceUrl": "https://docs.scaledown.ai/api-reference/extract-overview",
-          "reason": "modality <- https://docs.scaledown.ai/api-reference/extract-overview: registry or catalogue already states this field"
-        },
         {
           "field": "contextWindow",
           "value": "1048576",
@@ -4506,26 +4489,26 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         },
         {
           "field": "pricing",
-          "quote": "API: $0.05 per 1M tokens 50M free tokens to start, no credit card needed All four models included",
+          "quote": "Pricing API: $0.05 per 1M tokens",
           "sourceUrl": "https://scaledown.ai",
           "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 3 candidate(s) rejected."
+      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 2 candidate(s) rejected."
     },
     {
       "registryId": "scaledown/summarize",
       "familyKey": "summarize",
       "modelId": "or-scaledown__summarize",
       "name": "ScaleDown: Summarize",
-      "researchedAt": "2026-11-15",
-      "status": "partial",
+      "researchedAt": "2026-11-19",
+      "status": "researched",
       "sources": [
         {
           "url": "https://docs.scaledown.ai/api-reference/summarize-overview",
           "authority": "vendor",
           "title": "Overview - ScaleDown",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "e2a09f1e70414733ca91b1bed122de0d435bda0b6f840c0dee24283d68a58128",
           "pageChars": 2902
@@ -4534,29 +4517,28 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://scaledown.ai/",
           "authority": "vendor",
           "title": "ScaleDown AI | Task-specific SLMs",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "pricing",
           "pageHash": "2b418918e725f4f7efb9de03d044cbe4479a0cdc17708e781510bc895dbf09e5",
           "pageChars": 562
         }
       ],
-      "facts": [],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://docs.scaledown.ai/api-reference/summarize-overview",
+          "quote": "The summarize model, called through the OpenAI-compatible POST /v1/chat/completions endpoint, condenses text into a shorter, fluent rewrite in the model’s own words. Unlike extractive summarization - which lifts sentences directly from the source - abstractive summarization produces a coherent output that captures the key information without being constrained to the original phrasing.",
+          "sourceUrl": "https://docs.scaledown.ai/api-reference/summarize-overview"
+        }
+      ],
       "gaps": [
         "parameterSize",
         "knowledgeCutoff",
         "huggingFaceId",
-        "officialDocUrl",
         "vendorRateLimits",
         "vendorPricing"
       ],
       "rejected": [
-        {
-          "field": "modality",
-          "value": "text->text",
-          "quote": "The summarize model, called through the OpenAI-compatible POST /v1/chat/completions endpoint, condenses text into a shorter, fluent rewrite in the model’s own words.",
-          "sourceUrl": "https://docs.scaledown.ai/api-reference/summarize-overview",
-          "reason": "modality <- https://docs.scaledown.ai/api-reference/summarize-overview: registry or catalogue already states this field"
-        },
         {
           "field": "contextWindow",
           "value": "1048576",
@@ -4566,12 +4548,12 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         },
         {
           "field": "pricing",
-          "quote": "API: $0.05 per 1M tokens",
+          "quote": "Pricing API: $0.05 per 1M tokens",
           "sourceUrl": "https://scaledown.ai",
           "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 3 candidate(s) rejected."
+      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 2 candidate(s) rejected."
     },
     {
       "registryId": "unbiased/pareto-26.9",
@@ -5042,14 +5024,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "ling31flash",
       "modelId": "or-inclusionai__ling-3.1-flash",
       "name": "inclusionAI: Ling 3.1 Flash",
-      "researchedAt": "2026-11-17",
+      "researchedAt": "2026-11-19",
       "status": "researched",
       "sources": [
         {
           "url": "https://developer.ant-ling.com/en/docs/models/ling",
           "authority": "vendor",
           "title": "Ling",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "9135340ac28152c14ce75cf8a3d49b0b7b8c243db4aa0be0643ea8cd277a4cec",
           "pageChars": 18373
@@ -5058,26 +5040,32 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://huggingface.co/inclusionAI/Ling-3.1-flash",
           "authority": "vendor",
           "title": "inclusionAI/Ling-3.1-flash · Hugging Face",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "hugging-face",
-          "pageHash": "4c18c600474a3c2e941daf84233e7ffb14dbdcc42c978a24bc7a851df4464515",
-          "pageChars": 53225
+          "pageHash": "371579379714f6e757252c224b401df84e47c01cc81c34234f3d0436c05f56dd",
+          "pageChars": 53134
         },
         {
           "url": "https://developer.ant-ling.com/en/docs/models/price",
           "authority": "vendor",
           "title": "Pricing",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "pricing",
           "pageHash": "64cfb38af200e60bee9f3429720025fad33fe6179a4f820faaadf9bf0473b42f",
           "pageChars": 3518
         }
       ],
-      "facts": [],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://huggingface.co/inclusionAI/Ling-3.1-flash",
+          "quote": "inclusionAI/Ling-3.1-flash · Hugging Face",
+          "sourceUrl": "https://huggingface.co/inclusionAI/Ling-3.1-flash"
+        }
+      ],
       "gaps": [
         "parameterSize",
         "knowledgeCutoff",
-        "officialDocUrl",
         "vendorRateLimits"
       ],
       "vendorPricing": [
@@ -5151,63 +5139,63 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "rejected": [
         {
           "field": "contextWindow",
-          "value": "1048576",
+          "value": "1000000",
           "quote": "Ling-3.1-flash : Context window up to 1M .",
           "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling",
           "reason": "contextWindow <- https://developer.ant-ling.com/en/docs/models/ling: registry or catalogue already states this field"
         },
         {
           "field": "parameterSize",
-          "value": "560B total (25B activated)",
-          "quote": "Ling-3.1-flash | New-generation hybrid reasoning model, purpose-built for everyday office work, long-horizon software development, and complex Agent tasks | 1M | 560B | 25B",
+          "value": "560B total (25B active)",
+          "quote": "| Ling-3.1-flash | New-generation hybrid reasoning model, purpose-built for everyday office work, long-horizon software development, and complex Agent tasks | 1M | 560B | 25B",
           "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling",
           "reason": "parameterSize <- https://developer.ant-ling.com/en/docs/models/ling: quote does not state the value"
         },
         {
-          "field": "modality",
-          "value": "image+text+video->text",
-          "quote": "Native support for image, text, and video input : Goes beyond simple image captioning — multimodal information serves as a foundational input for reasoning, enabling deeper cross-modal understanding.",
-          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling",
-          "reason": "modality <- https://developer.ant-ling.com/en/docs/models/ling: registry or catalogue already states this field"
+          "field": "huggingFaceId",
+          "value": "inclusionAI/Ling-3.1-flash",
+          "quote": "inclusionAI/Ling-3.1-flash · Hugging Face",
+          "sourceUrl": "https://huggingface.co/inclusionAI/Ling-3.1-flash",
+          "reason": "huggingFaceId <- https://huggingface.co/inclusionAI/Ling-3.1-flash: registry or catalogue already states this field"
         },
         {
           "field": "pricing",
-          "quote": "Ling-3.1-flash | New long-horizon | ¥2.00 ¥0.50 | 1M tokens | ¥6.00 ¥1.50 | 1M tokens | ¥0.40 ¥0.10 | 1M tokens",
+          "quote": "| Model | Use Case | Input Price | Unit | Output Price | Unit | Cache Read | Unit | Ling-3.1-flash | New long-horizon | ¥2.00 ¥0.50 | 1M tokens | ¥6.00 ¥1.50 | 1M tokens | ¥0.40 ¥0.10 | 1M tokens",
           "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
           "reason": "the table row prints several figures for one column and does not say which applies"
         },
         {
           "field": "pricing",
-          "quote": "Ling-3.1-flash | New long-horizon | ¥2.00 ¥0.50 | 1M tokens | ¥6.00 ¥1.50 | 1M tokens | ¥0.40 ¥0.10 | 1M tokens",
+          "quote": "| Model | Use Case | Input Price | Unit | Output Price | Unit | Cache Read | Unit | Ling-3.1-flash | New long-horizon | ¥2.00 ¥0.50 | 1M tokens | ¥6.00 ¥1.50 | 1M tokens | ¥0.40 ¥0.10 | 1M tokens",
           "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
           "reason": "the table row prints several figures for one column and does not say which applies"
         },
         {
           "field": "pricing",
-          "quote": "Ling-3.1-flash | New long-horizon | ¥2.00 ¥0.50 | 1M tokens | ¥6.00 ¥1.50 | 1M tokens | ¥0.40 ¥0.10 | 1M tokens",
+          "quote": "| Model | Use Case | Input Price | Unit | Output Price | Unit | Cache Read | Unit | Ling-3.1-flash | New long-horizon | ¥2.00 ¥0.50 | 1M tokens | ¥6.00 ¥1.50 | 1M tokens | ¥0.40 ¥0.10 | 1M tokens",
           "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
           "reason": "the table row prints several figures for one column and does not say which applies"
         },
         {
           "field": "pricing",
-          "quote": "Ling-3.1-flash | $0.30 $0.075 | $0.90 $0.225 | $0.06 $0.015",
+          "quote": "| Model | Input (per 1M tokens) | Output (per 1M tokens) | Cache Read (per 1M tokens) | Ling-3.1-flash | $0.30 $0.075 | $0.90 $0.225 | $0.06 $0.015",
           "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
           "reason": "the table row prints several figures for one column and does not say which applies"
         },
         {
           "field": "pricing",
-          "quote": "Ling-3.1-flash | $0.30 $0.075 | $0.90 $0.225 | $0.06 $0.015",
+          "quote": "| Model | Input (per 1M tokens) | Output (per 1M tokens) | Cache Read (per 1M tokens) | Ling-3.1-flash | $0.30 $0.075 | $0.90 $0.225 | $0.06 $0.015",
           "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
           "reason": "the table row prints several figures for one column and does not say which applies"
         },
         {
           "field": "pricing",
-          "quote": "Ling-3.1-flash | $0.30 $0.075 | $0.90 $0.225 | $0.06 $0.015",
+          "quote": "| Model | Input (per 1M tokens) | Output (per 1M tokens) | Cache Read (per 1M tokens) | Ling-3.1-flash | $0.30 $0.075 | $0.90 $0.225 | $0.06 $0.015",
           "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
           "reason": "the table row prints several figures for one column and does not say which applies"
         }
       ],
-      "note": "Read 3 page(s): docs, hugging-face, pricing. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 9 candidate(s) rejected."
+      "note": "Read 3 page(s): docs, hugging-face, pricing. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 9 candidate(s) rejected."
     },
     {
       "registryId": "openai/gpt-6.1-sol",

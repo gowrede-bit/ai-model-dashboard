@@ -817,14 +817,42 @@ export function expandQuoteSpan(candidate, pageText, {
   const needle = squash(stripWrappingQuotes(candidate));
   if (needle.length < minChars || haystack.length === 0) return null;
 
-  const words = needle.split(' ');
+  const words = squash(stripWrappingQuotes(candidate)).split(' ').filter(Boolean);
+  // A table's delimiter is not part of the words a reader would use to find the passage. The
+  // page prints the row's own "|" where the extractor wrote one, and the line break beside it
+  // puts another "|" next to it, so a delimiter-only edge word is dropped from an anchor rather
+  // than allowed to hide the row the quote came from.
+  const isDelimiter = (word) => /^\|{1,2}$/.test(word);
+  const trimEdges = (list) => {
+    const out = [...list];
+    while (out.length && isDelimiter(out[0])) out.shift();
+    while (out.length && isDelimiter(out[out.length - 1])) out.pop();
+    return out;
+  };
   const anchors = [];
-  for (const count of [8, 5, 3]) {
-    if (words.length < count * 2) continue;
-    anchors.push({
-      head: words.slice(0, count).join(' '),
-      tail: words.slice(-count).join(' ')
-    });
+  for (const count of [8, 5, 3, 2]) {
+    if (words.length < count) continue;
+    const headWords = trimEdges(words.slice(0, count));
+    const tailWords = trimEdges(words.slice(-count));
+    if (!headWords.length || !tailWords.length) continue;
+    const head = headWords.join(' ');
+    const tail = tailWords.join(' ');
+    if (head === tail) continue;
+    anchors.push({ head, tail });
+  }
+  if (anchors.length === 0) {
+    // A quote written without spaces — Chinese, Japanese, Korean — has one "word", so the word
+    // anchors above cannot be built from it. Anchor by CHARACTERS instead: the opening and
+    // closing characters of the quote are just as good a place to start looking for it, and the
+    // result is still the page's own text between two anchors.
+    const chars = [...needle];
+    for (const count of [16, 10, 6]) {
+      if (chars.length < count * 2) continue;
+      anchors.push({
+        head: chars.slice(0, count).join(''),
+        tail: chars.slice(-count).join('')
+      });
+    }
   }
   if (anchors.length === 0) {
     const half = Math.max(1, Math.floor(words.length / 2));
@@ -836,13 +864,16 @@ export function expandQuoteSpan(candidate, pageText, {
 
   const lower = haystack.toLowerCase();
   const name = squash(modelName).toLowerCase();
-  let best = null;
+  // The longest anchors are tried first: a passage that carries more of the quote's own words is
+  // the passage the quote meant. Within one pair, the shortest span that still names the model is
+  // kept.
   for (const { head, tail } of anchors) {
     const headNeedle = head.toLowerCase();
     const tailNeedle = tail.toLowerCase();
     if (!headNeedle || !tailNeedle || headNeedle === tailNeedle) continue;
     const starts = allIndexes(lower, headNeedle);
     const ends = allIndexes(lower, tailNeedle);
+    let best = null;
     for (const start of starts) {
       for (const end of ends) {
         if (end < start) continue;
@@ -856,8 +887,9 @@ export function expandQuoteSpan(candidate, pageText, {
         if (!best || score < best.score) best = { quote, index: start, score };
       }
     }
+    if (best) return { quote: best.quote, index: best.index };
   }
-  return best ? { quote: best.quote, index: best.index } : null;
+  return null;
 }
 
 /**
@@ -1360,6 +1392,46 @@ export function applicableFieldsFor(row) {
   return INTRINSIC_FIELDS.filter((field) => !registryPublished(row, field));
 }
 
+/**
+ * The version each mention of a family word carries.
+ *
+ * "Nex-N2.6" carries "n2.6" after "Nex"; "Ling 3.1 Flash" carries "3.1" after "Ling"; "Beam"
+ * carries nothing at all. Only the piece immediately after the family word is read, so a number
+ * that belongs to something else in the sentence ("Beam reads 128K tokens") is never mistaken
+ * for a version, and a family word inside a longer word ("Nexus") is not a mention at all.
+ */
+function versionsAfterFamily(text, family) {
+  const pattern = new RegExp(
+    `(?<![A-Za-z0-9])(${family})(?![A-Za-z0-9])[\\s\\-_:.·]*([A-Za-z]?\\d+(?:[.\\-]\\d+)*)?`,
+    'gi'
+  );
+  const found = [];
+  let match = pattern.exec(String(text ?? ''));
+  while (match !== null) {
+    found.push(String(match[2] ?? '').toLowerCase());
+    match = pattern.exec(String(text ?? ''));
+  }
+  return found;
+}
+
+/**
+ * Does the quote name a SIBLING version of this model?
+ *
+ * "Nex-N2.5" and "Nex-N2.6" share the family word "Nex" and nothing else. A family word on its
+ * own may stand in for the model's name when only one catalogue model carries that family — but
+ * not when the quote's own version is a different one, because then the quote is about another
+ * model entirely.
+ */
+function namesDifferentVersion(quote, modelName, family) {
+  const wanted = versionsAfterFamily(modelName, family).filter(Boolean);
+  if (!wanted.length) return false;
+  const seen = versionsAfterFamily(quote, family);
+  if (!seen.length) return false;
+  // Every mention of the family in the quote carries a version, and none of them is this model's
+  // version: the quote speaks for a sibling.
+  return seen.every((version) => version && version !== wanted[0]);
+}
+
 /** Whether a quote names the model? Used to stop a generic multi-model table being mined blind. */
 export function quoteNamesModel(quote, modelName, { allowFamily = false } = {}) {
   const wanted = normaliseModelName(stripVariantSuffix(modelName));
@@ -1368,7 +1440,9 @@ export function quoteNamesModel(quote, modelName, { allowFamily = false } = {}) 
   if (page.includes(wanted)) return true;
   if (!allowFamily) return false;
   const family = modelFamilyToken(stripVariantSuffix(modelName));
-  return family.length >= 3 && page.includes(family);
+  if (family.length < 3 || !page.includes(family)) return false;
+  if (namesDifferentVersion(quote, stripVariantSuffix(modelName), family)) return false;
+  return true;
 }
 
 // --------------------------------------------------------------------------
@@ -2704,40 +2778,129 @@ export function verifyCandidates({ candidates, pages, row, modelName = '', allow
 }
 
 /**
+ * Is this the publisher's own model card for this model?
+ *
+ * A Hugging Face card on the publisher's own organisation is the publisher's own page for the
+ * model — it is where they publish the card — so it may stand as the model's documentation when
+ * no documentation page could be read. The card must name the model twice over: in its
+ * repository name and in its title.
+ *
+ * The repository name must be the model, not a relative of it. "Motif-3" is the card for "Motif
+ * 3"; "Motif-3-mini" is a different model, and a card that only *contains* the model's name is
+ * a card for a sibling. The registry's own slug is accepted as well, because a registry listing
+ * carries the version the catalogue's short name drops ("flint-v1.0:free" is "Flint (free)").
+ */
+export function isPublisherModelCard(page, modelName, { slug = '' } = {}) {
+  if (!page || page.authority !== 'vendor') return false;
+  if (!pageHasKind(page, 'hugging-face')) return false;
+  let parsed;
+  try {
+    parsed = new URL(page.url);
+  } catch {
+    return false;
+  }
+  const parts = parsed.pathname.replace(/^\/+/, '').split('/').filter(Boolean);
+  if (parts.length < 2) return false;
+  const repo = parts[1];
+  const wanted = [
+    normaliseModelName(stripVariantSuffix(modelName)),
+    normaliseModelName(stripVariantSuffix(String(slug ?? '').replace(/^.*\//, '')).replace(/:\w+$/, ''))
+  ].filter(Boolean);
+  if (!wanted.includes(normaliseModelName(repo))) return false;
+  const title = squash(page.title ?? '');
+  if (!title || !title.toLowerCase().includes(repo.toLowerCase())) return false;
+  return true;
+}
+
+/**
  * The official-documentation fact for a fetched page.
  *
- * The page's own title is the quote: it has to name the model, so a generic "Models — Anthropic"
- * index cannot become a model's documentation link. `officialDocUrl` is only ever the URL that
- * was actually fetched, never one the extractor proposed.
+ * The page's own words are the quote, and they have to name the model, so a generic "Models —
+ * Anthropic" index cannot become a model's documentation link. `officialDocUrl` is only ever the
+ * URL that was actually fetched, never one the extractor proposed.
  *
- * A page that documents a family may not name the model in its title and still be this model's
- * documentation: Google gives "gemini-omni-1.2-flash" and "gemini-omni-1.1-flash" a section each
- * on one page. The section heading is then the quote — the publisher's own words, naming this
- * version — and the page is this model's documentation because the publisher put this version on
- * it.
+ * There are four ways a publisher's own page can name the model, and they are tried in the order
+ * a reader would prefer:
+ *
+ *   1. the page's title ("Claude Fable 5.2 - Claude Platform Docs");
+ *   2. a section heading on the page — Google gives "gemini-omni-1.2-flash" and
+ *      "gemini-omni-1.1-flash" a section each on one page, and the section is this version's;
+ *   3. the publisher's own model card, whose repository name names this model;
+ *   4. the page's own text — a documentation page that lists this model in its body is this
+ *      model's documentation, because the publisher put the model on the page.
+ *
+ * The family name is never enough on its own for (1) or (3): "Pareto" is carried by three
+ * catalogue rows, so a page that says only "Pareto" cannot answer for any one of them.
  */
-export function officialDocFact(page, modelName) {
+export function officialDocFact(page, modelName, { allowFamily = false, slug = '' } = {}) {
   if (!page || page.authority !== 'vendor') return null;
-  if (!pageHasKind(page, 'docs') && !pageHasKind(page, 'model-card')) return null;
+  const isDocs = pageHasKind(page, 'docs') || pageHasKind(page, 'model-card');
+  const isCard = isPublisherModelCard(page, modelName, { slug });
+  if (!isDocs && !isCard) return null;
   const title = squash(page.title ?? '');
-  const name = squash(modelName ?? '');
-  const modelNameOnly = squash(name.split(':').pop());
-  if (modelNameOnly && !title.toLowerCase().includes(modelNameOnly.toLowerCase())) {
-    const section = modelNamingLines(page.text, modelName)
-      .find((entry) => entry.heading);
-    if (!section) return null;
-    const quote = findQuote(section.line, page.text, { minChars: 12 });
-    if (!quote) return null;
-    return { field: 'officialDocUrl', value: page.url, quote: quote.quote, sourceUrl: page.url };
+
+  // A stored quote has to be long enough for a reader to check (the validator wants 20 characters
+  // or more), so a name the page prints in fewer characters than that cannot itself be the quote.
+  const quoteFor = (needle) => {
+    const found = findQuote(needle, page.text, { minChars: MIN_QUOTE_CHARS });
+    return found ? found.quote : null;
+  };
+
+  // 1. The title names the model.
+  if (title && quoteNamesModel(title, modelName, { allowFamily })) {
+    const quote = quoteFor(title);
+    if (quote) {
+      return { field: 'officialDocUrl', value: page.url, quote, sourceUrl: page.url };
+    }
   }
-  if (!title || title.length < MIN_QUOTE_CHARS) return null;
-  // A title may write "Gemini 4 Carbon" where the row says "Google: Gemini 4 Carbon"; the model
-  // part has to match, not the vendor prefix. A generic "Models — Anthropic" index cannot become
-  // one model's documentation link.
-  if (modelNameOnly && !title.toLowerCase().includes(modelNameOnly.toLowerCase())) return null;
-  const quote = findQuote(title, page.text, { minChars: 12 });
-  if (!quote) return null;
-  return { field: 'officialDocUrl', value: page.url, quote: quote.quote, sourceUrl: page.url };
+
+  const named = modelNamingLines(page.text, modelName, { allowFamily });
+
+  // 2. A section heading names the model.
+  for (const entry of named.filter((candidate) => candidate.heading)) {
+    const quote = quoteFor(entry.line);
+    if (quote) {
+      return { field: 'officialDocUrl', value: page.url, quote, sourceUrl: page.url };
+    }
+  }
+
+  // 3. The publisher's own model card.
+  if (isCard) {
+    const quote = quoteFor(title);
+    if (quote) {
+      return { field: 'officialDocUrl', value: page.url, quote, sourceUrl: page.url };
+    }
+  }
+
+  // 4. The page's own text names the model. The family name is not enough here: a page that says
+  // only "Pareto" is a page about the family, not about this row of it. Every naming line is
+  // tried, because the first one may be the model's name on its own ("Nex-N2.6" as a heading) and
+  // a quote that short cannot be checked.
+  for (const entry of named.filter((candidate) => !candidate.heading)) {
+    const quote = quoteFor(entry.line);
+    if (quote) {
+      return { field: 'officialDocUrl', value: page.url, quote, sourceUrl: page.url };
+    }
+  }
+  return null;
+}
+
+/**
+ * Which page is the model's own documentation?
+ *
+ * A page whose title names the model is the publisher's page for this one model, and it comes
+ * first ("LFM3-1.7B - Liquid AI Docs"). The publisher's own model card comes next: it is the
+ * publisher's page for exactly this model too, even though its title reads like a repository
+ * path. Anything else is a page that names the model in a heading or in its text, and it is the
+ * last choice. The rank is what makes the choice the same on every run, instead of whichever
+ * page happened to be fetched first.
+ */
+export function officialDocRank(page, modelName, { allowFamily = false, slug = '' } = {}) {
+  if (!page || page.authority !== 'vendor') return 99;
+  if (isPublisherModelCard(page, modelName, { slug })) return 1;
+  const title = squash(page.title ?? '');
+  if (title && quoteNamesModel(title, modelName, { allowFamily })) return 0;
+  return 2;
 }
 
 /** The Hugging Face id a fetched model card proves, if its URL is a two-part repository. */

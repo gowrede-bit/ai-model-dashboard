@@ -17,6 +17,7 @@ import {
   discountOfferFromPage,
   discountPairAgrees,
   discountVendorPricing,
+  expandQuoteSpan,
   familyAllowedFor,
   fieldPresent,
   filterSearchResults,
@@ -24,6 +25,7 @@ import {
   hasVendorEntries,
   hfIdSupportedByQuote,
   huggingFaceFact,
+  isPublisherModelCard,
   isTransientFailure,
   labelOccurrences,
   limitFieldForLabel,
@@ -38,6 +40,7 @@ import {
   normalisePageText,
   numberSupportedByQuote,
   officialDocFact,
+  officialDocRank,
   pageHash,
   pageHasKind,
   parameterSupportedByQuote,
@@ -559,11 +562,16 @@ describe('verifyCandidates — the extractor does not get the last word', () => 
 });
 
 describe('official docs and Hugging Face facts come from fetched URLs', () => {
-  it('accepts a page title that names the model and rejects a generic title', () => {
+  it('accepts a page title that names the model and rejects a generic one', () => {
     const good = officialDocFact(page(), 'Gemini 4 Carbon');
     expect(good?.value).toBe(page().url);
     expect(good?.quote).toContain('Gemini 4 Carbon');
-    expect(officialDocFact(page({ title: 'Gemini API | Google AI Studio' }), 'Gemini 4 Carbon')).toBeNull();
+    // A generic title is refused when the page's own text does not name the model either.
+    const generic = page({
+      title: 'Gemini API | Google AI Studio',
+      text: 'Gemini API | Google AI Studio\n\nA list of models.'
+    });
+    expect(officialDocFact(generic, 'Gemini 4 Carbon')).toBeNull();
   });
 
   it('accepts a Hugging Face card under the vendor org and records its id', () => {
@@ -1572,5 +1580,241 @@ describe('a busy publisher is worth another try', () => {
   it('does not retry a page that does not exist', () => {
     expect(isTransientFailure(new Error('HTTP 404'))).toBe(false);
     expect(isTransientFailure(new Error('HTTP 401'))).toBe(false);
+  });
+});
+
+/* ── Round 9: the pages that name the model without saying so in the title ───────────────────── */
+
+const LING_DOCS_PAGE = [
+  'Ling',
+  '',
+  'Ling is a series of models from inclusionAI. The models below are documented on this page.',
+  '',
+  '| Model | Context | Release |',
+  '| Ling-3.1-flash | 128K | 2026-09-01 |',
+  '| Ling-3.2-flash | 256K | 2026-10-20 |',
+  '',
+  'See the pricing page for the rates.'
+].join('\n');
+
+describe('a documentation page that names the model in its own text', () => {
+  it('is the model’s documentation, and the quote says so', () => {
+    const fact = officialDocFact({
+      url: 'https://developer.ant-ling.com/en/docs/models/ling',
+      authority: 'vendor',
+      kind: 'docs',
+      title: 'Ling',
+      text: LING_DOCS_PAGE
+    }, 'Ling 3.1 Flash');
+    expect(fact).not.toBeNull();
+    expect(fact.value).toBe('https://developer.ant-ling.com/en/docs/models/ling');
+    expect(fact.quote).toContain('Ling-3.1-flash');
+    expect(quoteNamesModel(fact.quote, 'Ling 3.1 Flash')).toBe(true);
+  });
+
+  it('does not lend the page to a model the page never names', () => {
+    const fact = officialDocFact({
+      url: 'https://developer.ant-ling.com/en/docs/models/ling',
+      authority: 'vendor',
+      kind: 'docs',
+      title: 'Ling',
+      text: LING_DOCS_PAGE
+    }, 'Ling 3.0 Flash');
+    expect(fact).toBeNull();
+  });
+
+  it('does not accept a family name that several catalogue models carry', () => {
+    // "Pareto" is carried by three rows, so a page that says only "Pareto" answers for none of
+    // them: the page names "Pareto 26.10", which is a different row.
+    const fact = officialDocFact({
+      url: 'https://unbiased.ai/model-card/',
+      authority: 'vendor',
+      kind: 'docs',
+      title: 'Pareto 26.10 Model Card | Unbiased',
+      text: 'Pareto 26.10 Model Card\n\nPareto is a family of models. The 26.10 release is described here.'
+    }, 'Pareto Latest');
+    expect(fact).toBeNull();
+  });
+
+  it('refuses a page that is not documentation', () => {
+    const fact = officialDocFact({
+      url: 'https://developer.ant-ling.com/en/docs/models/price',
+      authority: 'vendor',
+      kind: 'pricing',
+      title: 'Pricing',
+      text: 'Pricing\n\nLing-3.1-flash costs ¥2.00 per 1M input tokens on this page.'
+    }, 'Ling 3.1 Flash');
+    expect(fact).toBeNull();
+  });
+});
+
+const MOTIF_CARD = [
+  'Motif-Technologies/Motif-3 · Hugging Face',
+  '',
+  'Motif-3 is a mixture-of-experts model published by Motif Technologies.'
+].join('\n');
+
+describe('the publisher’s own model card', () => {
+  it('may stand as the model’s documentation', () => {
+    const page = {
+      url: 'https://huggingface.co/Motif-Technologies/Motif-3',
+      authority: 'vendor',
+      kind: 'hugging-face',
+      title: 'Motif-Technologies/Motif-3 · Hugging Face',
+      text: MOTIF_CARD
+    };
+    expect(isPublisherModelCard(page, 'Motif 3')).toBe(true);
+    const fact = officialDocFact(page, 'Motif 3');
+    expect(fact).not.toBeNull();
+    expect(fact.value).toBe('https://huggingface.co/Motif-Technologies/Motif-3');
+    expect(fact.quote).toContain('Motif-3');
+  });
+
+  it('does not answer for a sibling the card does not name', () => {
+    const page = {
+      url: 'https://huggingface.co/Motif-Technologies/Motif-3-mini',
+      authority: 'vendor',
+      kind: 'hugging-face',
+      title: 'Motif-Technologies/Motif-3-mini · Hugging Face',
+      text: 'Motif-Technologies/Motif-3-mini · Hugging Face\n\nA smaller card.'
+    };
+    expect(isPublisherModelCard(page, 'Motif 3')).toBe(false);
+    expect(officialDocFact(page, 'Motif 3')).toBeNull();
+  });
+
+  it('is not a card from the publisher when the organisation is somebody else’s', () => {
+    const page = {
+      url: 'https://huggingface.co/someone-else/Motif-3',
+      authority: 'secondary',
+      kind: 'hugging-face',
+      title: 'someone-else/Motif-3 · Hugging Face',
+      text: 'someone-else/Motif-3 · Hugging Face\n\nNot the publisher’s card.'
+    };
+    expect(isPublisherModelCard(page, 'Motif 3')).toBe(false);
+    expect(officialDocFact(page, 'Motif 3')).toBeNull();
+  });
+});
+
+describe('a quote written without spaces', () => {
+  it('is still rebuilt from the page, by its own characters', () => {
+    const page = [
+      '腾讯混元大模型计费说明',
+      '',
+      '| 模型 | 输入价格 | 输出价格 |',
+      '| 混元 hy4 | 输入价格 ¥1.00 | 输出价格 ¥4.00 |',
+      '',
+      '计费说明结束'
+    ].join('\n');
+    // The extractor returned the row's two prices but dropped the headings between them.
+    const rebuilt = expandQuoteSpan('| 混元 hy4 | ¥1.00 | ¥4.00 |', page, { minChars: 12 });
+    expect(rebuilt).not.toBeNull();
+    expect(rebuilt.quote).toContain('输入价格');
+    expect(rebuilt.quote).toContain('¥1.00');
+    expect(rebuilt.quote.length).toBeLessThanOrEqual(600);
+  });
+});
+
+/* ── Round 10: a sibling version is not this model, and a short name is not a quote ───────────── */
+
+describe('a sibling version', () => {
+  it('does not speak for this model when only the family name is shared', () => {
+    // "Nex" is carried by one catalogue row, so the family name may stand in for the model — but
+    // "Nex-N2.5" is a different release of it.
+    expect(quoteNamesModel('Nex-N2.5 · 所见，即行动', 'Nex-N2.6', { allowFamily: true })).toBe(false);
+    expect(quoteNamesModel('Nex-N2.6 is our latest agentic model.', 'Nex-N2.6', { allowFamily: true })).toBe(true);
+  });
+
+  it('still lets the family name stand when the quote carries no version', () => {
+    expect(quoteNamesModel('Nex is a model for computer use.', 'Nex-N2.6', { allowFamily: true })).toBe(true);
+    expect(quoteNamesModel('Nex-N2.6 is built on GLM-5.3-Flash.', 'Nex-N2.6', { allowFamily: true })).toBe(true);
+  });
+
+  it('does not read a number from elsewhere in the sentence as a version', () => {
+    expect(quoteNamesModel('Nex reads 128K tokens of context.', 'Nex-N2.6', { allowFamily: true })).toBe(true);
+  });
+
+  it('keeps a page that names the sibling out of the model’s documentation', () => {
+    const fact = officialDocFact({
+      url: 'https://nex-agi.com/',
+      authority: 'vendor',
+      kind: 'docs',
+      title: 'Nex-N2.5 · 所见，即行动',
+      text: [
+        'Nex-N2.5 · 所见，即行动',
+        '',
+        'Nex-N2.5 is our latest agentic model, built on GLM-5.3-Flash with about 295B parameters.'
+      ].join('\n')
+    }, 'Nex-N2.6', { allowFamily: true });
+    expect(fact).toBeNull();
+  });
+});
+
+describe('a documentation quote', () => {
+  it('is never shorter than a reader can check', () => {
+    const fact = officialDocFact({
+      url: 'https://nex-agi.com/',
+      authority: 'vendor',
+      kind: 'docs',
+      title: 'Nex-N2.6',
+      text: [
+        'Nex-N2.6',
+        '',
+        'Nex-N2.6 is our latest agentic model, built on GLM-5.3-Flash with about 321B parameters.'
+      ].join('\n')
+    }, 'Nex-N2.6');
+    expect(fact).not.toBeNull();
+    expect(fact.quote.length).toBeGreaterThanOrEqual(20);
+    expect(fact.quote).toContain('Nex-N2.6 is our latest agentic model');
+  });
+
+  it('skips a name printed on its own and takes the sentence that names the model', () => {
+    const fact = officialDocFact({
+      url: 'https://nex-agi.com/',
+      authority: 'vendor',
+      kind: 'docs',
+      title: 'Nex',
+      text: [
+        'Nex-N2.6',
+        '',
+        'Nex-N2.6 is our latest agentic model, built on GLM-5.3-Flash with about 321B parameters.'
+      ].join('\n')
+    }, 'Nex-N2.6');
+    expect(fact).not.toBeNull();
+    expect(fact.quote).toContain('is our latest agentic model');
+  });
+});
+
+describe('the page that stands as the documentation', () => {
+  const docsPage = {
+    url: 'https://docs.liquid.ai/lfm/models/lfm3-1.7b',
+    authority: 'vendor',
+    kind: 'docs',
+    title: 'LFM3-1.7B - Liquid AI Docs',
+    text: 'LFM3-1.7B - Liquid AI Docs'
+  };
+  const cardPage = {
+    url: 'https://huggingface.co/LiquidAI/LFM3-1.7B',
+    authority: 'vendor',
+    kind: 'hugging-face',
+    title: 'LiquidAI/LFM3-1.7B · Hugging Face',
+    text: 'LiquidAI/LFM3-1.7B · Hugging Face'
+  };
+  const familyPage = {
+    url: 'https://developer.ant-ling.com/en/docs/models/ling',
+    authority: 'vendor',
+    kind: 'docs',
+    title: 'Ling',
+    text: 'Ling\n\nLing-3.1-flash : Context window up to 1M .'
+  };
+
+  it('prefers a page titled with the model’s name, then the publisher’s card', () => {
+    expect(officialDocRank(docsPage, 'LFM3-1.7B')).toBe(0);
+    expect(officialDocRank(cardPage, 'LFM3-1.7B')).toBe(1);
+    expect(officialDocRank(familyPage, 'Ling 3.1 Flash')).toBe(2);
+  });
+
+  it('does not promote a page that belongs to somebody else', () => {
+    const secondary = { ...cardPage, authority: 'secondary' };
+    expect(officialDocRank(secondary, 'LFM3-1.7B')).toBe(99);
   });
 });

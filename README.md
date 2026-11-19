@@ -1089,7 +1089,7 @@ heading — a `65,536` that could be an output cap or a context window — is re
 that only names a sibling model. Rejections stay in the dossier with their reason, because a
 clean-looking dossier is not the same thing as an honest one.
 
-Fifteen rules keep the dossier honest when the extractor is inconsistent:
+Twenty rules keep the dossier honest when the extractor is inconsistent:
 
 - **The plan is longer than the page budget.** The budget is three fetched pages per model, but a
   plan can hold more candidates than that. A candidate that cannot be read (a 404, a
@@ -1209,6 +1209,40 @@ Fifteen rules keep the dossier honest when the extractor is inconsistent:
   were perfectly readable. The fetch and the extraction are each tried three times, with a short
   wait between tries, inside the run's budget. A 404 is not retried — that page does not exist —
   and a page that keeps failing is still recorded as a failure, so the gap stays honest.
+- **A page that names the model in its own text may be that model's documentation.** The
+  documentation link is only ever a URL that was actually fetched, and the quote that proves it
+  comes from the page itself. Four places on a publisher's page can name the model, and they are
+  tried in the order a reader would prefer: the page's title ("Claude Fable 5.2 - Claude Platform
+  Docs"), a section heading (Google gives "gemini-omni-1.2-flash" and "gemini-omni-1.1-flash" a
+  section each on one page), the publisher's own model card, and finally the page's own text — a
+  documentation page that lists this model in its body is this model's documentation, because the
+  publisher put the model on the page. A generic index ("Models — Anthropic") is refused unless
+  the page's body names this model.
+- **The publisher's own model card may stand as the documentation.** A Hugging Face card on the
+  publisher's own organisation is the publisher's own page for that model, so it can be the
+  model's documentation when no documentation page could be read. The card must name the model
+  twice over: its repository name and its title. "Motif-3" answers for "Motif 3"; "Motif-3-mini"
+  is a different model, and a card that only *contains* the model's name is a card for a sibling.
+- **The documentation page is chosen by rank, not by fetch order.** A page whose title names the
+  model is the publisher's page for this one model and comes first; the publisher's own model
+  card comes next; a page that names the model only in a heading or in its text comes last. The
+  rank makes the choice the same on every run, instead of whichever page happened to be fetched
+  first.
+- **A sibling version is not this model.** The family word may stand in for the model's name when
+  only one catalogue row carries that family — but not when the quote's own version is a
+  different one. "Nex-N2.5" does not name "Nex-N2.6" even though both carry the family word
+  "Nex", and a page that only prints the older release cannot become the newer one's
+  documentation.
+- **A quote has to be long enough to check.** The stored quote is 20 to 600 characters: shorter
+  than that and a reader cannot tell which sentence was meant, longer than that and it is a
+  passage rather than a quote. A name the page prints on its own ("Nex-N2.6" as a heading) is
+  therefore not the quote; the sentence around it is.
+- **A quote written without spaces is still rebuilt from the page.** A Chinese, Japanese or Korean
+  passage has no word boundaries, so its opening and closing characters anchor the search instead
+  of its first and last words, and the stored quote is still the page's own text between two
+  anchors — nothing is synthesised. A table's delimiter is not part of the anchor either: the
+  page prints the row's own "|" where the extractor wrote one, and the line break beside it puts
+  another "|" next to it.
 
 ```bash
 GEMINI_API_KEY=… node scripts/research-catalogue-intake.mjs --max=6 --pages=3
@@ -1229,12 +1263,12 @@ that are still missing something (offered again after seven days rather than the
 30-day refresh clock), then stale records. Vendor pages publish prices and limits often enough
 that a gap left behind on Monday should not wait until the next month to be tried again.
 
-**Where the dossier stands on 2026-11-17:** 47 records for 47 intake rows — 36 `researched`,
-9 `partial`, 2 `not-found` (Baidu's own pages and its Hugging Face card are unreachable from
-here, so those two rows carry no evidence and say so). 44 verified facts and 56 vendor prices
-from 111 fetched pages, plus 9 rate-limit tiers. The fields still missing are
-`knowledgeCutoff` (43 rows), `vendorRateLimits` (45), `vendorPricing` (36), `parameterSize` (32),
-`huggingFaceId` (25) and `officialDocUrl` (21). Most of those are publishers who publish
+**Where the dossier stands on 2026-11-19:** 52 records for 52 intake rows — 43 `researched`,
+7 `partial`, 2 `not-found` (Baidu's own pages and its Hugging Face card are unreachable from
+here, so those two rows carry no evidence and say so). 62 verified facts and 92 vendor prices
+from 125 fetched pages, plus 6 rate-limit tiers. The fields still missing are
+`knowledgeCutoff` (46 rows), `vendorRateLimits` (50), `vendorPricing` (39), `parameterSize` (36),
+`huggingFaceId` (29) and `officialDocUrl` (11). Most of those are publishers who publish
 nothing about them: a knowledge cutoff that no page states stays a gap, because a gap is the
 truthful answer and a plausible number is not.
 

@@ -59,6 +59,7 @@ import {
   normalisePageText,
   numberSupportedByQuote,
   officialDocFact,
+  officialDocRank,
   pageHash,
   pageHasKind,
   planSourceRequests,
@@ -1275,11 +1276,18 @@ async function researchRow({ row, pageLimit, deadline, apiKey, sharedFamilies = 
     rejected.push(...verified.rejected);
   }
 
-  // The page's own title is stronger evidence for its URL than an extractor guess. Add these
-  // after the extracted facts so a real page title wins over a duplicate field candidate.
-  const official = pages
-    .map((page) => officialDocFact(page, modelName))
-    .find(Boolean);
+  // The page's own words are stronger evidence for its URL than an extractor guess. Add these
+  // after the extracted facts so a real page title wins over a duplicate field candidate. The
+  // pages are ranked, so the same page is chosen on every run: a page titled with the model's
+  // name, then the publisher's own model card, then any page that names the model in its text.
+  const officialCandidates = pages
+    .map((page) => ({
+      fact: officialDocFact(page, modelName, { allowFamily, slug: row?.registryId }),
+      rank: officialDocRank(page, modelName, { allowFamily, slug: row?.registryId })
+    }))
+    .filter((entry) => entry.fact)
+    .sort((a, b) => a.rank - b.rank);
+  const official = officialCandidates[0]?.fact;
   if (official && !registryPublished(row, 'officialDocUrl')) facts.unshift(official);
   const huggingFace = pages.map((page) => huggingFaceFact(page)).find(Boolean);
   if (huggingFace && !registryPublished(row, 'huggingFaceId')
