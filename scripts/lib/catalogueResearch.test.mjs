@@ -335,7 +335,7 @@ describe('authority and source planning', () => {
   });
 
   it('plans past the page budget, so a page that cannot be read hides nothing', () => {
-    // The page budget is 3, but the plan is longer: a 404 or a client-rendered app shell must not
+    // The page budget is 4, but the plan is longer: a 404 or a client-rendered app shell must not
     // consume the budget before the pages behind it are even tried.
     const google = profileFor('google/gemini-omni-1.2-flash');
     expect(DEFAULT_PAGE_LIMIT).toBeLessThan(DEFAULT_PLAN_LIMIT);

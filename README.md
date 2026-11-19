@@ -1091,12 +1091,16 @@ clean-looking dossier is not the same thing as an honest one.
 
 Twenty rules keep the dossier honest when the extractor is inconsistent:
 
-- **The plan is longer than the page budget.** The budget is three fetched pages per model, but a
+- **The plan is longer than the page budget.** The budget is four fetched pages per model, but a
   plan can hold more candidates than that. A candidate that cannot be read (a 404, a
   client-rendered app shell) consumes no part of the budget, because the next candidate is only
   tried after the failure is known; a plan truncated at the budget would never reach it. The
   model's own page and every spelling of it come first, so a generic vendor page that succeeds
-  cannot crowd out the page about the model itself.
+  cannot crowd out the page about the model itself. Four, not three: a publisher's documentation
+  often lives on the page *behind* the rate-limit and price pages in the plan — DeepSeek's API
+  docs home names the snapshot in prose ("It is now served by DeepSeek-V4.1-Flash-1017"), and with
+  three pages the plan never reached it, so the model kept a gap a fourth page could close. The
+  run's own deadline is the real bound on the work.
 - **A page that could not be read is recorded, not hidden.** Each failed URL and the fetch
   library's own reason are stored in `failedPages`. A reader can see what was ruled out, the next
   run can tell "no page exists" from "the tooling cannot render this page", and a failure never
@@ -1245,7 +1249,7 @@ Twenty rules keep the dossier honest when the extractor is inconsistent:
   another "|" next to it.
 
 ```bash
-GEMINI_API_KEY=… node scripts/research-catalogue-intake.mjs --max=6 --pages=3
+GEMINI_API_KEY=… node scripts/research-catalogue-intake.mjs --max=6 --pages=4
 node scripts/check-intake-research.mjs
 ```
 
@@ -1263,14 +1267,19 @@ that are still missing something (offered again after seven days rather than the
 30-day refresh clock), then stale records. Vendor pages publish prices and limits often enough
 that a gap left behind on Monday should not wait until the next month to be tried again.
 
-**Where the dossier stands on 2026-11-19:** 52 records for 52 intake rows — 43 `researched`,
-7 `partial`, 2 `not-found` (Baidu's own pages and its Hugging Face card are unreachable from
-here, so those two rows carry no evidence and say so). 62 verified facts and 92 vendor prices
-from 125 fetched pages, plus 6 rate-limit tiers. The fields still missing are
+**Where the dossier stands on 2026-11-19:** 52 records for 52 intake rows — 44 `researched`,
+6 `partial`, 2 `not-found` (Baidu's own pages and its Hugging Face card are unreachable from
+here, so those two rows carry no evidence and say so). 64 verified facts and 92 vendor prices
+from 126 fetched pages, plus 6 rate-limit tiers. The fields still missing are
 `knowledgeCutoff` (46 rows), `vendorRateLimits` (50), `vendorPricing` (39), `parameterSize` (36),
-`huggingFaceId` (29) and `officialDocUrl` (11). Most of those are publishers who publish
+`huggingFaceId` (29) and `officialDocUrl` (9). Most of those are publishers who publish
 nothing about them: a knowledge cutoff that no page states stays a gap, because a gap is the
-truthful answer and a plausible number is not.
+truthful answer and a plausible number is not. The nine rows without a documentation link are
+the nine whose publishers do not name them anywhere that can be read — four OpenAI `-pro`
+variants whose model pages 404 and whose pricing page does not name them, Baidu's two
+unreachable rows, Tencent's `hy4` (the pricing table is rendered client-side), Z.ai's
+`GLM-5.3-FlashX Legal` (no page states it) and Unbiased's `Pareto Latest` (the family name
+belongs to three rows, so no one of them may answer for it).
 
 What it will not do:
 

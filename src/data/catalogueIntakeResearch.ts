@@ -12,8 +12,8 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-19T13:25:50.980Z",
-  "modelBudget": 6,
+  "generatedAt": "2026-11-19T14:11:50.874Z",
+  "modelBudget": 1,
   "refreshDays": 30,
   "considered": 52,
   "records": [
@@ -441,23 +441,23 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "gpt62astrapro",
       "modelId": "or-openai__gpt-6.2-astra-pro",
       "name": "OpenAI: GPT-6.2 Astra Pro",
-      "researchedAt": "2026-11-17",
+      "researchedAt": "2026-11-19",
       "status": "partial",
       "sources": [
         {
           "url": "https://developers.openai.com/api/docs/guides/rate-limits",
           "authority": "vendor",
           "title": "Rate limits | OpenAI API",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "rate-limits",
-          "pageHash": "f13fb6422c6e08256db478d283eccd9e77fcb70ab59f1892c7d7693fbc901fb0",
-          "pageChars": 21614
+          "pageHash": "65db1faf670539eb35562b5f68faa852c6ed161d3f37ae0e290b7a563ea3f01c",
+          "pageChars": 29305
         },
         {
           "url": "https://developers.openai.com/api/docs/pricing",
           "authority": "vendor",
           "title": "Pricing | OpenAI API",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "pricing",
           "pageHash": "6ddb18661c3effbf35f631381c80083d38c3d9144d275c4c1501884b457e661a",
           "pageChars": 7796
@@ -485,142 +485,48 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "rejected": [
         {
           "field": "rateLimits",
-          "quote": "Build | Astra, Sol, Terra | 5,000 | 1,000,000",
+          "quote": "| Build | Astra, Sol, Terra | 5,000 | 1,000,000",
           "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
           "reason": "rate-limits quote does not name this model"
         },
         {
           "field": "rateLimits",
-          "quote": "Luna | 5,000 | 2,000,000",
+          "quote": "| Launch | Astra, Sol, Terra | 10,000 | 4,000,000",
           "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
           "reason": "rate-limits quote does not name this model"
         },
         {
           "field": "rateLimits",
-          "quote": "Launch | Astra, Sol, Terra | 10,000 | 4,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote does not name this model"
-        },
-        {
-          "field": "rateLimits",
-          "quote": "Luna | 10,000 | 10,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote does not name this model"
-        },
-        {
-          "field": "rateLimits",
-          "quote": "Grow | Astra, Sol, Terra | 15,000 | 40,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote does not name this model"
-        },
-        {
-          "field": "rateLimits",
-          "quote": "Luna | 30,000 | 180,000,000",
+          "quote": "| Grow | Astra, Sol, Terra | 15,000 | 40,000,000",
           "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
           "reason": "rate-limits quote does not name this model"
         },
         {
           "field": "pricing",
-          "reason": "20 conditions offered; only the first 16 were kept"
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.2-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "Standard\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6.2-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.2-astra | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
+          "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "Standard\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6.2-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00\n| gpt-6.2-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "quote": "Flex | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
+          "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "Standard\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6.2-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00\n| gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.2-astra | $16.00 | $80.00 | $0.80 | $20.00 | $40.00",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Standard\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00\n| gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Batch\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6.2-astra | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Batch\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6.2-astra | $4.00 | $20.00 | $0.20 | $5.00 | $10.00\n| gpt-6.2-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Batch\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6.2-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50\n| gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Batch\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50\n| gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Flex\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Flex\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50\n| gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Flex\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50\n| gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Flex\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25\n| gpt-6-luna | $0.05 | $0.25 | $0.005 | $0.0625 | $0.125",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Fast\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6.2-astra | $16.00 | $80.00 | $0.80 | $20.00 | $40.00",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Fast\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6.2-astra | $16.00 | $80.00 | $0.80 | $20.00 | $40.00\n| gpt-6.2-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Fast\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6.2-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00\n| gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Fast\n| Model | Input | Output | Cached input | 30m write | 12h write\n\n| gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00\n| gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote is not a contiguous substring of the page"
+          "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 2 page(s): rate-limits, pricing. 2 page(s) could not be read: https://developers.openai.com/api/docs/models/gpt-6.2-astra-pro, https://openai.com/index/gpt-6.2-astra-pro. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 23 candidate(s) rejected."
+      "note": "Read 2 page(s): rate-limits, pricing. 2 page(s) could not be read: https://developers.openai.com/api/docs/models/gpt-6.2-astra-pro, https://openai.com/index/gpt-6.2-astra-pro. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 7 candidate(s) rejected."
     },
     {
       "registryId": "openai/gpt-6.2-sol",
@@ -855,23 +761,23 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "gpt62solpro",
       "modelId": "or-openai__gpt-6.2-sol-pro",
       "name": "OpenAI: GPT-6.2 Sol Pro",
-      "researchedAt": "2026-11-17",
+      "researchedAt": "2026-11-19",
       "status": "partial",
       "sources": [
         {
           "url": "https://developers.openai.com/api/docs/guides/rate-limits",
           "authority": "vendor",
           "title": "Rate limits | OpenAI API",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "rate-limits",
-          "pageHash": "f13fb6422c6e08256db478d283eccd9e77fcb70ab59f1892c7d7693fbc901fb0",
-          "pageChars": 21614
+          "pageHash": "65db1faf670539eb35562b5f68faa852c6ed161d3f37ae0e290b7a563ea3f01c",
+          "pageChars": 29305
         },
         {
           "url": "https://developers.openai.com/api/docs/pricing",
           "authority": "vendor",
           "title": "Pricing | OpenAI API",
-          "readAt": "2026-11-17",
+          "readAt": "2026-11-19",
           "kind": "pricing",
           "pageHash": "6ddb18661c3effbf35f631381c80083d38c3d9144d275c4c1501884b457e661a",
           "pageChars": 7796
@@ -899,39 +805,21 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "rejected": [
         {
           "field": "rateLimits",
-          "quote": "Build | Astra, Sol, Terra | 5,000 | 1,000,000",
+          "quote": "| Tier | Model | RPM | TPM | Build | Astra, Sol, Terra | 5,000 | 1,000,000",
           "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
           "reason": "rate-limits quote does not name this model"
         },
         {
           "field": "rateLimits",
-          "quote": "Build | Luna | 5,000 | 2,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "rateLimits",
-          "quote": "Launch | Astra, Sol, Terra | 10,000 | 4,000,000",
+          "quote": "| Launch | Astra, Sol, Terra | 10,000 | 4,000,000",
           "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
           "reason": "rate-limits quote does not name this model"
         },
         {
           "field": "rateLimits",
-          "quote": "Launch | Luna | 10,000 | 10,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "rateLimits",
-          "quote": "Grow | Astra, Sol, Terra | 15,000 | 40,000,000",
+          "quote": "| Grow | Astra, Sol, Terra | 15,000 | 40,000,000",
           "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
           "reason": "rate-limits quote does not name this model"
-        },
-        {
-          "field": "rateLimits",
-          "quote": "Grow | Luna | 30,000 | 180,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote is not a contiguous substring of the page"
         },
         {
           "field": "pricing",
@@ -950,21 +838,9 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.2-astra | $16.00 | $80.00 | $0.80 | $20.00 | $40.00 | gpt-6.2-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
           "reason": "pricing quote does not name this model"
-        },
-        {
-          "field": "pricing",
-          "quote": "Ultrafast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $60.00 | $300.00 | $6.00 | $75.00 | $150.00 | gpt-6.1-sol | $12.00 | $60.00 | $0.60 | $15.00 | $30.00 For GPT-6.2 Astra and GPT-6.2 Sol, Ultrafast costs 3 times the Standard rate through February 28, 2027, and 6 times the Standard rate starting March 1, 2027 (Pacific time). | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.2-astra | $24.00 | $120.00 | $1.20 | $30.00 | $60.00 | gpt-6.2-sol | $6.00 | $30.00 | $0.30 | $7.50 | $15.00",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote does not name this model"
-        },
-        {
-          "field": "pricing",
-          "quote": "GPT-6.2 list rates | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.2-astra | $48.00 | $240.00 | $2.40 | $60.00 | $120.00 | gpt-6.2-sol | $12.00 | $60.00 | $0.60 | $15.00 | $30.00",
-          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-          "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 2 page(s): rate-limits, pricing. 2 page(s) could not be read: https://developers.openai.com/api/docs/models/gpt-6.2-sol-pro, https://openai.com/index/gpt-6.2-sol-pro. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 11 candidate(s) rejected."
+      "note": "Read 2 page(s): rate-limits, pricing. 2 page(s) could not be read: https://developers.openai.com/api/docs/models/gpt-6.2-sol-pro, https://openai.com/index/gpt-6.2-sol-pro. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 6 candidate(s) rejected."
     },
     {
       "registryId": "qwen/qwen4-max",
@@ -3119,26 +2995,26 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "gpt61terrapro",
       "modelId": "or-openai__gpt-6.1-terra-pro",
       "name": "OpenAI: GPT-6.1 Terra Pro",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-19",
       "status": "partial",
       "sources": [
         {
           "url": "https://developers.openai.com/api/docs/guides/rate-limits",
           "authority": "vendor",
           "title": "Rate limits | OpenAI API",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "rate-limits",
-          "pageHash": "a1d537cbbb4bf991a531404b88da0f9960b73819eacc3a4ae506382d0729b14e",
-          "pageChars": 19996
+          "pageHash": "65db1faf670539eb35562b5f68faa852c6ed161d3f37ae0e290b7a563ea3f01c",
+          "pageChars": 29305
         },
         {
           "url": "https://developers.openai.com/api/docs/pricing",
           "authority": "vendor",
           "title": "Pricing | OpenAI API",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "pricing",
-          "pageHash": "eb31c10b324b60388db613f9c747539db4186f3ba09ecaf8879f7ce9876f84b5",
-          "pageChars": 6405
+          "pageHash": "6ddb18661c3effbf35f631381c80083d38c3d9144d275c4c1501884b457e661a",
+          "pageChars": 7796
         }
       ],
       "facts": [],
@@ -3162,43 +3038,25 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       ],
       "rejected": [
         {
-          "field": "rateLimits",
-          "quote": "| Build | Astra, Sol, Terra | 5,000 | 1,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote does not name this model"
-        },
-        {
-          "field": "rateLimits",
-          "quote": "| Launch | Astra, Sol, Terra | 10,000 | 4,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote does not name this model"
-        },
-        {
-          "field": "rateLimits",
-          "quote": "| Grow | Astra, Sol, Terra | 15,000 | 40,000,000",
-          "sourceUrl": "https://developers.openai.com/api/docs/guides/rate-limits",
-          "reason": "rate-limits quote does not name this model"
-        },
-        {
           "field": "pricing",
-          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 | gpt-6.1-terra | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "quote": "Flex | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25 | gpt-6-luna | $0.05 | $0.25 | $0.005 | $0.0625 | $0.125",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25",
+          "quote": "Flex | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25 | gpt-6-luna | $0.05 | $0.25 | $0.005 | $0.0625 | $0.125",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00 | gpt-6.1-terra | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "quote": "Flex | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25 | gpt-6-luna | $0.05 | $0.25 | $0.005 | $0.0625 | $0.125",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
           "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 2 page(s): rate-limits, pricing. 2 page(s) could not be read: https://developers.openai.com/api/docs/models/gpt-6.1-terra-pro, https://openai.com/index/gpt-6.1-terra-pro. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 6 candidate(s) rejected."
+      "note": "Read 2 page(s): rate-limits, pricing. 2 page(s) could not be read: https://developers.openai.com/api/docs/models/gpt-6.1-terra-pro, https://openai.com/index/gpt-6.1-terra-pro. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 3 candidate(s) rejected."
     },
     {
       "registryId": "moonshotai/kimi-k3.1-pro",
@@ -3475,8 +3333,8 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "title": "deepseek-ai/DeepSeek-V4.1-Flash · Hugging Face",
           "readAt": "2026-11-19",
           "kind": "hugging-face",
-          "pageHash": "ec54e29da252f47cff444d741886d283f88644bf8cb765ab3c1710991a6fb41e",
-          "pageChars": 166453
+          "pageHash": "3cfac74b84d1fa71bd68e610eb9b73a7f5ca6723ad34aee4fea2641bea560f0b",
+          "pageChars": 166424
         },
         {
           "url": "https://api-docs.deepseek.com/quick_start/rate_limit/",
@@ -3495,13 +3353,28 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "kind": "pricing",
           "pageHash": "5d2a1da9d828fc3e97ae834de9f770ccf506ec0cb6e24cd6d21f0219d2315ea4",
           "pageChars": 3575
+        },
+        {
+          "url": "https://api-docs.deepseek.com/",
+          "authority": "vendor",
+          "title": "Your First API Call | DeepSeek API Docs",
+          "readAt": "2026-11-19",
+          "kind": "docs",
+          "pageHash": "7b42fc6066ebfd65c5b7be88725ee5fb355eea23bbe207f1d8ea84e9adee22e2",
+          "pageChars": 3385
         }
       ],
-      "facts": [],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://api-docs.deepseek.com/",
+          "quote": "(1) Use deepseek-flash as the model name. It is now served by DeepSeek-V4.1-Flash-1017, and the calling method remains unchanged. The legacy names deepseek-v4-flash and deepseek-v4-flash-vision-exp are still accepted, but the corresponding models have been retired; their requests are served by DeepSeek-V4.1-Flash-1017 and billed at the Flash price.",
+          "sourceUrl": "https://api-docs.deepseek.com/"
+        }
+      ],
       "gaps": [
         "parameterSize",
         "knowledgeCutoff",
-        "officialDocUrl",
         "vendorRateLimits"
       ],
       "vendorPricing": [
@@ -3576,7 +3449,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 3 page(s): hugging-face, rate-limits, pricing. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 9 candidate(s) rejected."
+      "note": "Read 4 page(s): hugging-face, rate-limits, pricing, docs. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 9 candidate(s) rejected."
     },
     {
       "registryId": "elorian/glimpse",
@@ -4183,14 +4056,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "pareto",
       "modelId": "or--unbiased__pareto-latest",
       "name": "Pareto Latest",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-19",
       "status": "partial",
       "sources": [
         {
           "url": "https://unbiased.ai/model-card/",
           "authority": "vendor",
           "title": "Pareto 26.10 Model Card | Unbiased",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "8907056c16e4b510caa4a7813517a8f0adced5c669b4446b02ec68eef126f30c",
           "pageChars": 6426
@@ -4199,7 +4072,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://unbiased.ai/pricing/",
           "authority": "vendor",
           "title": "Unbiased plans & API pricing",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "pricing",
           "pageHash": "0186d410a3f47536e467e1899f870ba148010a648af6f321f97bf1da28350f29",
           "pageChars": 3533
@@ -4560,14 +4433,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "pareto269",
       "modelId": "or-unbiased__pareto-26.9",
       "name": "Pareto 26.9",
-      "researchedAt": "2026-11-15",
-      "status": "partial",
+      "researchedAt": "2026-11-19",
+      "status": "researched",
       "sources": [
         {
           "url": "https://unbiased.ai/model-card/",
           "authority": "vendor",
           "title": "Pareto 26.10 Model Card | Unbiased",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "docs",
           "pageHash": "8907056c16e4b510caa4a7813517a8f0adced5c669b4446b02ec68eef126f30c",
           "pageChars": 6426
@@ -4576,18 +4449,24 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://unbiased.ai/pricing/",
           "authority": "vendor",
           "title": "Unbiased plans & API pricing",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "pricing",
           "pageHash": "0186d410a3f47536e467e1899f870ba148010a648af6f321f97bf1da28350f29",
           "pageChars": 3533
         }
       ],
-      "facts": [],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://unbiased.ai/model-card/",
+          "quote": "| Pareto 26.9 Sep 20, 2026 | 70.0% | $0.29",
+          "sourceUrl": "https://unbiased.ai/model-card/"
+        }
+      ],
       "gaps": [
         "parameterSize",
         "knowledgeCutoff",
         "huggingFaceId",
-        "officialDocUrl",
         "vendorRateLimits",
         "vendorPricing"
       ],
@@ -4626,7 +4505,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 6 candidate(s) rejected."
+      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 6 candidate(s) rejected."
     },
     {
       "registryId": "meta/muse-wonder",
@@ -5517,26 +5396,26 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "gpt61solpro",
       "modelId": "or-openai__gpt-6.1-sol-pro",
       "name": "OpenAI: GPT-6.1 Sol Pro",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-19",
       "status": "partial",
       "sources": [
         {
           "url": "https://developers.openai.com/api/docs/guides/rate-limits",
           "authority": "vendor",
           "title": "Rate limits | OpenAI API",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "rate-limits",
-          "pageHash": "a1d537cbbb4bf991a531404b88da0f9960b73819eacc3a4ae506382d0729b14e",
-          "pageChars": 19996
+          "pageHash": "65db1faf670539eb35562b5f68faa852c6ed161d3f37ae0e290b7a563ea3f01c",
+          "pageChars": 29305
         },
         {
           "url": "https://developers.openai.com/api/docs/pricing",
           "authority": "vendor",
           "title": "Pricing | OpenAI API",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-19",
           "kind": "pricing",
-          "pageHash": "eb31c10b324b60388db613f9c747539db4186f3ba09ecaf8879f7ce9876f84b5",
-          "pageChars": 6405
+          "pageHash": "6ddb18661c3effbf35f631381c80083d38c3d9144d275c4c1501884b457e661a",
+          "pageChars": 7796
         }
       ],
       "facts": [],
@@ -5579,19 +5458,25 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         },
         {
           "field": "pricing",
-          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.2-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00 | gpt-6.2-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 | gpt-6-astra | $10.00 | $50.00 | $1.00 | $12.50 | $25.00 | gpt-6.1-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
+          "quote": "Batch | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.2-astra | $4.00 | $20.00 | $0.20 | $5.00 | $10.00 | gpt-6.2-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
           "reason": "pricing quote does not name this model"
         },
         {
           "field": "pricing",
-          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "quote": "Flex | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6-astra | $5.00 | $25.00 | $0.50 | $6.25 | $12.50 | gpt-6.1-sol | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 | gpt-6.1-terra | $0.50 | $2.50 | $0.025 | $0.625 | $1.25 | gpt-6-luna | $0.05 | $0.25 | $0.005 | $0.0625 | $0.125",
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.2-astra | $16.00 | $80.00 | $0.80 | $20.00 | $40.00 | gpt-6.2-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00 | gpt-6-astra | $20.00 | $100.00 | $2.00 | $25.00 | $50.00 | gpt-6.1-sol | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
           "sourceUrl": "https://developers.openai.com/api/docs/pricing",
           "reason": "pricing quote does not name this model"
         },
@@ -5602,7 +5487,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 2 page(s): rate-limits, pricing. 2 page(s) could not be read: https://developers.openai.com/api/docs/models/gpt-6.1-sol-pro, https://openai.com/index/gpt-6.1-sol-pro. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 7 candidate(s) rejected."
+      "note": "Read 2 page(s): rate-limits, pricing. 2 page(s) could not be read: https://developers.openai.com/api/docs/models/gpt-6.1-sol-pro, https://openai.com/index/gpt-6.1-sol-pro. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 8 candidate(s) rejected."
     }
   ],
   "gapRetryDays": 7

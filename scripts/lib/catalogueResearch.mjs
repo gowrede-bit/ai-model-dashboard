@@ -84,8 +84,16 @@ export const MAX_QUOTE_CHARS = 600;
  */
 export const MAX_VENDOR_ENTRIES = 16;
 
-/** Default page budget for one model (how many pages are actually fetched). */
-export const DEFAULT_PAGE_LIMIT = 3;
+/**
+ * Default page budget for one model (how many pages are actually fetched).
+ *
+ * Four, not three: a publisher's documentation often lives on the page BEHIND the rate-limit and
+ * price pages in the plan. DeepSeek's API docs home names the snapshot in prose ("It is now
+ * served by DeepSeek-V4.1-Flash-1017"), and with three pages the plan never reached it — the
+ * model kept a gap that a fourth page could close. The run's own deadline is the real bound on
+ * the work; one more page per model is a small price for a gap that closes itself.
+ */
+export const DEFAULT_PAGE_LIMIT = 4;
 
 /**
  * How many candidate URLs are planned for one model.
