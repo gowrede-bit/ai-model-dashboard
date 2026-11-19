@@ -16,17 +16,17 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-18",
+  "generatedAt": "2026-11-19",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 478,
-  "priced": 453,
+  "tracked": 480,
+  "priced": 455,
   "free": 17,
   "unpriced": 8,
   "medianInput": 0.5,
   "medianOutput": 2.2,
-  "changes": 540,
-  "up": 265,
-  "down": 275,
+  "changes": 565,
+  "up": 278,
+  "down": 287,
   "modelsChanged": 101,
   "days": [
     {
@@ -156,8 +156,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     },
     {
       "day": "2026-11-18",
-      "up": 6,
-      "down": 2
+      "up": 11,
+      "down": 9
+    },
+    {
+      "day": "2026-11-19",
+      "up": 8,
+      "down": 5
     }
   ],
   "rises": [
@@ -169,6 +174,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.075,
       "percent": null,
       "delta": 0.075
+    },
+    {
+      "id": "z-ai/glm-5.2",
+      "name": "Z.ai: GLM 5.2",
+      "day": "2026-11-18",
+      "from": 0.007,
+      "to": 0.62,
+      "percent": 8757.142857142857,
+      "delta": 0.613
     },
     {
       "id": "deepseek/deepseek-v4.1-flash-1017",
@@ -241,18 +255,18 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.44,
       "percent": 890.09900990099,
       "delta": 0.39556
-    },
-    {
-      "id": "moonshotai/kimi-k3.1-pro",
-      "name": "MoonshotAI: Kimi K3.1 Pro",
-      "day": "2026-11-13",
-      "from": 0.2375,
-      "to": 2,
-      "percent": 742.1052631578948,
-      "delta": 1.7625
     }
   ],
   "falls": [
+    {
+      "id": "z-ai/glm-5.2",
+      "name": "Z.ai: GLM 5.2",
+      "day": "2026-11-19",
+      "from": 0.62,
+      "to": 0.007,
+      "percent": -98.87096774193547,
+      "delta": -0.613
+    },
     {
       "id": "deepseek/deepseek-v4.1-flash-1017",
       "name": "DeepSeek V4.1 Flash 1017",
@@ -333,15 +347,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.2403,
       "percent": -87.985,
       "delta": -1.7597
-    },
-    {
-      "id": "deepseek/deepseek-v4.1-flash-1017",
-      "name": "DeepSeek V4.1 Flash 1017",
-      "day": "2026-11-13",
-      "from": 0.3,
-      "to": 0.038,
-      "percent": -87.33333333333334,
-      "delta": -0.262
     }
   ],
   "largestAbsolute": {
@@ -354,15 +359,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "delta": 2
   },
   "largestPercentRise": {
-    "id": "deepseek/deepseek-v4.1-flash-1017",
-    "name": "DeepSeek V4.1 Flash 1017",
-    "day": "2026-11-12",
-    "from": 0.006,
-    "to": 0.3,
-    "percent": 4899.999999999999,
-    "delta": 0.294
+    "id": "z-ai/glm-5.2",
+    "name": "Z.ai: GLM 5.2",
+    "day": "2026-11-18",
+    "from": 0.007,
+    "to": 0.62,
+    "percent": 8757.142857142857,
+    "delta": 0.613
   },
-  "spanDays": 40,
+  "spanDays": 41,
   "unlisted": [
     [
       "qwen",
@@ -1276,13 +1281,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "mistral",
-      "mistral-large-latest",
-      0.5,
-      1.5,
-      "litellm"
-    ],
-    [
-      "mistral",
       "mistral-large-4",
       0.7,
       2.1,
@@ -1301,6 +1299,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       0.7,
       2.1,
       "modelsdev"
+    ],
+    [
+      "mistral",
+      "mistral-large-latest",
+      0.7,
+      2.1,
+      "litellm"
     ],
     [
       "mistral",
@@ -2256,6 +2261,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
+      "gpt-6-rosalind",
+      10,
+      50,
+      "litellm"
+    ],
+    [
+      "openai",
       "o3-deep-research",
       10,
       40,
@@ -2294,13 +2306,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "gpt-5-pro-2025-10-06",
       15,
       120,
-      "litellm"
-    ],
-    [
-      "openai",
-      "gpt-6-rosalind",
-      15,
-      75,
       "litellm"
     ],
     [
@@ -2879,7 +2884,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
-      "thinkingmachines/Inkling",
+      "thinkingmachines/inkling",
       1,
       4.05,
       "litellm"
@@ -2959,6 +2964,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "zai-org/GLM-5.3",
       1.4,
       4.4,
+      "litellm"
+    ],
+    [
+      "together",
+      "Qwen/Qwen4-Max",
+      1.425,
+      4.275,
       "litellm"
     ],
     [
