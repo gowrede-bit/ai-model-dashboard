@@ -24,8 +24,8 @@ export const PRICE_INDEX_DATA: PriceIndex = {
   "unpriced": 8,
   "medianInput": 0.5,
   "medianOutput": 2.2,
-  "changes": 573,
-  "up": 282,
+  "changes": 574,
+  "up": 283,
   "down": 291,
   "modelsChanged": 101,
   "days": [
@@ -161,7 +161,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     },
     {
       "day": "2026-11-19",
-      "up": 12,
+      "up": 13,
       "down": 9
     }
   ],
@@ -3492,5 +3492,204 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "litellm"
     ]
   ],
-  "ledger": null
+  "ledger": {
+    "asOf": "2026-11-19",
+    "firstDay": "2021-11-20",
+    "readings": 3617248,
+    "identities": 24947,
+    "providers": 650,
+    "moves": 21645,
+    "up": 9914,
+    "down": 11731,
+    "modelsMoved": 3668,
+    "years": [
+      {
+        "year": "2023",
+        "moves": 65
+      },
+      {
+        "year": "2024",
+        "moves": 601
+      },
+      {
+        "year": "2025",
+        "moves": 2200
+      },
+      {
+        "year": "2026",
+        "moves": 18779
+      }
+    ],
+    "sources": [
+      {
+        "source": "modelsdev-history",
+        "moves": 12143
+      },
+      {
+        "source": "openrouter-archive",
+        "moves": 4478
+      },
+      {
+        "source": "modelsdev",
+        "moves": 2327
+      },
+      {
+        "source": "litellm",
+        "moves": 2217
+      },
+      {
+        "source": "openrouter",
+        "moves": 480
+      }
+    ],
+    "largestRises": [
+      {
+        "id": "cloudflare-ai-gateway/llama-3-8b-instruct",
+        "day": "2025-12-25",
+        "source": "modelsdev-history",
+        "kind": "output",
+        "from": 0.83,
+        "to": 830000,
+        "percent": 99999900.00000001
+      },
+      {
+        "id": "cloudflare-ai-gateway/llama-3-1-8b-instruct",
+        "day": "2025-12-25",
+        "source": "modelsdev-history",
+        "kind": "output",
+        "from": 0.83,
+        "to": 830000,
+        "percent": 99999900.00000001
+      },
+      {
+        "id": "cloudflare-ai-gateway/llama-guard-3-8b",
+        "day": "2025-12-25",
+        "source": "modelsdev-history",
+        "kind": "input",
+        "from": 0.48,
+        "to": 480000,
+        "percent": 99999900.00000001
+      },
+      {
+        "id": "cloudflare-ai-gateway/llama-3-1-8b-instruct-fp8",
+        "day": "2025-12-25",
+        "source": "modelsdev-history",
+        "kind": "output",
+        "from": 0.29,
+        "to": 290000,
+        "percent": 99999900.00000001
+      },
+      {
+        "id": "cloudflare-ai-gateway/llama-3-3-70b-instruct-fp8-fast",
+        "day": "2025-12-25",
+        "source": "modelsdev-history",
+        "kind": "input",
+        "from": 0.29,
+        "to": 290000,
+        "percent": 99999900.00000001
+      },
+      {
+        "id": "cloudflare-ai-gateway/llama-3-1-8b-instruct-fp8",
+        "day": "2025-12-25",
+        "source": "modelsdev-history",
+        "kind": "input",
+        "from": 0.15,
+        "to": 150000,
+        "percent": 99999900.00000001
+      },
+      {
+        "id": "cloudflare-ai-gateway/llama-3-8b-instruct-awq",
+        "day": "2025-12-25",
+        "source": "modelsdev-history",
+        "kind": "input",
+        "from": 0.12,
+        "to": 120000,
+        "percent": 99999900.00000001
+      },
+      {
+        "id": "cloudflare-ai-gateway/llama-3-1-8b-instruct-awq",
+        "day": "2025-12-25",
+        "source": "modelsdev-history",
+        "kind": "input",
+        "from": 0.12,
+        "to": 120000,
+        "percent": 99999900.00000001
+      }
+    ],
+    "largestFalls": [
+      {
+        "id": "amd/deepseek-v4-flash",
+        "day": "2026-10-21",
+        "source": "modelsdev-history",
+        "kind": "input",
+        "from": 0.14,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "amd/deepseek-v4-flash",
+        "day": "2026-10-21",
+        "source": "modelsdev-history",
+        "kind": "output",
+        "from": 0.28,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "amd/deepseek-v4-flash-vision-exp",
+        "day": "2026-10-21",
+        "source": "modelsdev-history",
+        "kind": "input",
+        "from": 0.14,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "amd/deepseek-v4-flash-vision-exp",
+        "day": "2026-10-21",
+        "source": "modelsdev-history",
+        "kind": "output",
+        "from": 0.28,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "amd/deepseek-v4-1-flash",
+        "day": "2026-10-21",
+        "source": "modelsdev-history",
+        "kind": "input",
+        "from": 0.14,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "amd/deepseek-v4-1-flash",
+        "day": "2026-10-21",
+        "source": "modelsdev-history",
+        "kind": "output",
+        "from": 0.28,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "amd/minicpm5-2b",
+        "day": "2026-10-21",
+        "source": "modelsdev-history",
+        "kind": "input",
+        "from": 0.124,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "amd/minicpm5-2b",
+        "day": "2026-10-21",
+        "source": "modelsdev-history",
+        "kind": "output",
+        "from": 0.7425,
+        "to": 0,
+        "percent": -100
+      }
+    ],
+    "spanDays": 1825
+  }
 };

@@ -36,7 +36,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "note": "Novita's own listing price, from its public /models endpoint (keyless). USD per 1M tokens, from the endpoint's own per-million decimal field.",
       "readAt": "2026-11-19",
       "ok": true,
-      "listings": 89
+      "listings": 78
     },
     "huggingface": {
       "url": "https://router.huggingface.co/v1/models",
@@ -7015,24 +7015,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-11-19"
     },
-    "novita:baidu/cobuddy": {
-      "source": "novita",
-      "modelId": "baidu/cobuddy",
-      "provider": null,
-      "input": 0.28,
-      "output": 1.13,
-      "cacheRead": 0.07,
-      "at": "2026-11-19"
-    },
-    "novita:bunny": {
-      "source": "novita",
-      "modelId": "bunny",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "at": "2026-11-19"
-    },
     "novita:deepseek/deepseek-ocr-2": {
       "source": "novita",
       "modelId": "deepseek/deepseek-ocr-2",
@@ -7112,15 +7094,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.3,
       "output": 1.2,
       "cacheRead": 0.006,
-      "at": "2026-11-19"
-    },
-    "novita:dev/glm46": {
-      "source": "novita",
-      "modelId": "dev/glm46",
-      "provider": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
       "at": "2026-11-19"
     },
     "novita:google/gemma-3-12b-it": {
@@ -7267,24 +7240,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": 0.165,
       "at": "2026-11-19"
     },
-    "novita:ming-image-0.1-design": {
-      "source": "novita",
-      "modelId": "ming-image-0.1-design",
-      "provider": null,
-      "input": null,
-      "output": 2,
-      "cacheRead": null,
-      "at": "2026-11-19"
-    },
-    "novita:ming-image-0.1-design-layer": {
-      "source": "novita",
-      "modelId": "ming-image-0.1-design-layer",
-      "provider": null,
-      "input": null,
-      "output": 2,
-      "cacheRead": null,
-      "at": "2026-11-19"
-    },
     "novita:moonshotai/kimi-k2-0905": {
       "source": "novita",
       "modelId": "moonshotai/kimi-k2-0905",
@@ -7339,6 +7294,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": 0.19,
       "at": "2026-11-19"
     },
+    "novita:moonshotai/kimi-k3": {
+      "source": "novita",
+      "modelId": "moonshotai/kimi-k3",
+      "provider": null,
+      "input": 3,
+      "output": 15,
+      "cacheRead": 0.3,
+      "at": "2026-11-19"
+    },
     "novita:moonshotai/kimi-k3.1-pro": {
       "source": "novita",
       "modelId": "moonshotai/kimi-k3.1-pro",
@@ -7373,69 +7337,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "input": 0.05,
       "output": 0.2,
       "cacheRead": null,
-      "at": "2026-11-19"
-    },
-    "novita:openai/gpt-6.1-terra": {
-      "source": "novita",
-      "modelId": "openai/gpt-6.1-terra",
-      "provider": null,
-      "input": 1,
-      "output": 5,
-      "cacheRead": 0.05,
-      "at": "2026-11-19"
-    },
-    "novita:openai/gpt-6.2-astra": {
-      "source": "novita",
-      "modelId": "openai/gpt-6.2-astra",
-      "provider": null,
-      "input": 8,
-      "output": 40,
-      "cacheRead": 0.4,
-      "at": "2026-11-19"
-    },
-    "novita:openai/gpt-6.2-astra-azure-dst": {
-      "source": "novita",
-      "modelId": "openai/gpt-6.2-astra-azure-dst",
-      "provider": null,
-      "input": 8,
-      "output": 40,
-      "cacheRead": 0.4,
-      "at": "2026-11-19"
-    },
-    "novita:openai/gpt-6.2-astra-es": {
-      "source": "novita",
-      "modelId": "openai/gpt-6.2-astra-es",
-      "provider": null,
-      "input": 8,
-      "output": 40,
-      "cacheRead": 0.4,
-      "at": "2026-11-19"
-    },
-    "novita:openai/gpt-6.2-sol": {
-      "source": "novita",
-      "modelId": "openai/gpt-6.2-sol",
-      "provider": null,
-      "input": 2,
-      "output": 10,
-      "cacheRead": 0.1,
-      "at": "2026-11-19"
-    },
-    "novita:openai/gpt-6.2-sol-azure-dst": {
-      "source": "novita",
-      "modelId": "openai/gpt-6.2-sol-azure-dst",
-      "provider": null,
-      "input": 2,
-      "output": 10,
-      "cacheRead": 0.1,
-      "at": "2026-11-19"
-    },
-    "novita:openai/gpt-6.2-sol-es": {
-      "source": "novita",
-      "modelId": "openai/gpt-6.2-sol-es",
-      "provider": null,
-      "input": 2,
-      "output": 10,
-      "cacheRead": 0.1,
       "at": "2026-11-19"
     },
     "novita:openai/gpt-oss-120b": {

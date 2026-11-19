@@ -1645,10 +1645,10 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "DeepSeek: DeepSeek V4.1 Flash 1017",
       "context": 1048576,
-      "maxOutput": 943718,
-      "input": 0.035,
-      "output": 0.15,
-      "cacheRead": 0.0015,
+      "maxOutput": 393216,
+      "input": 0.15,
+      "output": 0.6,
+      "cacheRead": 0.003,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
@@ -24746,6 +24746,38 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "input",
       "from": 0.66,
       "to": 0.65,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "field": "input",
+      "from": 0.035,
+      "to": 0.15,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "field": "output",
+      "from": 0.15,
+      "to": 0.6,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "field": "cacheRead",
+      "from": 0.0015,
+      "to": 0.003,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "field": "maxOutput",
+      "from": 943718,
+      "to": 393216,
       "source": "openrouter"
     }
   ]
