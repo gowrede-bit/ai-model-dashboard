@@ -12,8 +12,8 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-19T14:11:50.874Z",
-  "modelBudget": 1,
+  "generatedAt": "2026-11-19T14:30:23.176Z",
+  "modelBudget": 6,
   "refreshDays": 30,
   "considered": 52,
   "records": [

@@ -2,18 +2,17 @@
  * Catalogue intake — GENERATED FILE, do not edit by hand.
  *
  * Written by:  node scripts/draft-catalogue-intake.mjs
- *              node scripts/research-catalogue-intake.mjs
  *
  * Rows drafted from registry listings the curated catalogue does not cover. Every value cites
- * the registry it was read from; verified vendor research fills only fields the registry left
- * empty, and every fact carries the exact words it was read from in
- * `catalogueIntakeResearch.ts`. This is a reading, not a decision.
+ * the registry it was read from; every field the registry published nothing for is named in
+ * `missing` and left out of the row. This is a reading, not a decision — see the file's own
+ * `scope` for the limits.
  */
 import type { CatalogueIntake } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE: CatalogueIntake = {
   "scope": "Registry listings (OpenRouter, keyless) the curated catalogue does not already cover, drafted into catalogue rows from the fields the registry published. Every value cites the registry; fields it published nothing for are named in `missing` and omitted. Vendor research in `catalogueIntakeResearch.ts` fills only fields the registry left empty, and only when its exact quote was verified against a fetched vendor page. Rate limits and prices are never copied from the vendor’s direct API onto a gateway row. Rows enter only while within 45 days of release, at most 25 per run, and are kept until the curated catalogue covers the model or the registry withdraws it.",
-  "generatedAt": "2026-11-19T14:11:50.875Z",
+  "generatedAt": "2026-11-19T14:30:22.845Z",
   "windowDays": 45,
   "maxPerRun": 25,
   "considered": 479,
@@ -3391,9 +3390,9 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.04/1M · Output $0.15/1M, per the registry",
-          "inputPerMillion": 0.035,
-          "outputPerMillion": 0.15,
+          "freeTierDescription": "Input $0.15/1M · Output $0.60/1M, per the registry",
+          "inputPerMillion": 0.15,
+          "outputPerMillion": 0.6,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
@@ -3418,7 +3417,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "requiresCreditCard": true,
         "releaseDate": "2026-10-17",
         "modality": "text+image->text",
-        "maxOutputTokens": 943718,
+        "maxOutputTokens": 393216,
         "huggingFaceId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
         "isModerated": false,
         "provenance": {
