@@ -7472,9 +7472,9 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "source": "litellm",
       "modelKey": "together_ai/Qwen/Qwen4-Max",
       "catalogueProvider": "together_ai",
-      "input": 1.425,
-      "output": 4.275,
-      "cacheRead": 0.07125,
+      "input": 1.05,
+      "output": 3.15,
+      "cacheRead": 0.0525,
       "observedOn": "2026-11-19"
     },
     "together:reflection/Beam-1.0-501B-A23B": {

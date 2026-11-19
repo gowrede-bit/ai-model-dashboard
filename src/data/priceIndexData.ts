@@ -18,15 +18,15 @@ import type { PriceIndex } from '../services/priceIndex';
 export const PRICE_INDEX_DATA: PriceIndex = {
   "generatedAt": "2026-11-19",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 480,
+  "tracked": 479,
   "priced": 455,
-  "free": 17,
+  "free": 16,
   "unpriced": 8,
   "medianInput": 0.5,
   "medianOutput": 2.2,
-  "changes": 565,
-  "up": 278,
-  "down": 287,
+  "changes": 573,
+  "up": 282,
+  "down": 291,
   "modelsChanged": 101,
   "days": [
     {
@@ -161,8 +161,8 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     },
     {
       "day": "2026-11-19",
-      "up": 8,
-      "down": 5
+      "up": 12,
+      "down": 9
     }
   ],
   "rises": [
@@ -179,6 +179,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "id": "z-ai/glm-5.2",
       "name": "Z.ai: GLM 5.2",
       "day": "2026-11-18",
+      "from": 0.007,
+      "to": 0.62,
+      "percent": 8757.142857142857,
+      "delta": 0.613
+    },
+    {
+      "id": "z-ai/glm-5.2",
+      "name": "Z.ai: GLM 5.2",
+      "day": "2026-11-19",
       "from": 0.007,
       "to": 0.62,
       "percent": 8757.142857142857,
@@ -246,15 +255,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.112,
       "percent": 918.1818181818184,
       "delta": 0.101
-    },
-    {
-      "id": "deepseek/deepseek-v4-flash-0731",
-      "name": "DeepSeek V4 Flash 0731",
-      "day": "2026-10-26",
-      "from": 0.04444,
-      "to": 0.44,
-      "percent": 890.09900990099,
-      "delta": 0.39556
     }
   ],
   "falls": [
@@ -322,6 +322,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "delta": -0.39292
     },
     {
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "name": "DeepSeek V4.1 Flash 1017",
+      "day": "2026-11-19",
+      "from": 0.3,
+      "to": 0.035,
+      "percent": -88.33333333333334,
+      "delta": -0.265
+    },
+    {
       "id": "moonshotai/kimi-k3.1-pro",
       "name": "MoonshotAI: Kimi K3.1 Pro",
       "day": "2026-11-12",
@@ -338,15 +347,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.2375,
       "percent": -88.125,
       "delta": -1.7625
-    },
-    {
-      "id": "moonshotai/kimi-k3.1-pro",
-      "name": "MoonshotAI: Kimi K3.1 Pro",
-      "day": "2026-11-16",
-      "from": 2,
-      "to": 0.2403,
-      "percent": -87.985,
-      "delta": -1.7597
     }
   ],
   "largestAbsolute": {
@@ -2905,6 +2905,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
+      "Qwen/Qwen4-Max",
+      1.05,
+      3.15,
+      "litellm"
+    ],
+    [
+      "together",
       "moonshotai/Kimi-K2.6",
       1.2,
       4.5,
@@ -2964,13 +2971,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "zai-org/GLM-5.3",
       1.4,
       4.4,
-      "litellm"
-    ],
-    [
-      "together",
-      "Qwen/Qwen4-Max",
-      1.425,
-      4.275,
       "litellm"
     ],
     [

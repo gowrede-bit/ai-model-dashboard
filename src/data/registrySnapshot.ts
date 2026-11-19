@@ -3842,7 +3842,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MoonshotAI: Kimi K2.7 Code",
       "context": 262144,
       "maxOutput": 235929,
-      "input": 0.66,
+      "input": 0.65,
       "output": 3.5,
       "cacheRead": 0.16,
       "modality": "text+image->text",
@@ -24738,6 +24738,14 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "maxOutput",
       "from": 40960,
       "to": 235929,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "moonshotai/kimi-k2.7-code",
+      "field": "input",
+      "from": 0.66,
+      "to": 0.65,
       "source": "openrouter"
     }
   ]
