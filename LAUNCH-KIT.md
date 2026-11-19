@@ -116,14 +116,32 @@ fixed and measured on the box**, and two further defects surfaced while fixing i
   the file on disk **by content** and hand the work to a fresh process when they differ; the output
   says it ran the code on disk. Verified on the box: a deliberately stale process handed over, and
   the run it produced recorded 33 confirmed withdrawals and 0 pending.
+* **A reading is a CATALOGUE, and OpenRouter has two — fixed 2026-11-19, on the box.** The same
+  endpoint answers two ways: the **keyless** response listed **480** models and the response
+  carrying our API key listed **445** — the key **hides 35 listings** (mostly `:batch` variants) and
+  hides nothing else. The daily daemon read with the key and the manual reads did not, so the ledger
+  read the difference as 35 withdrawals that never happened (confirmed withdrawals **68**, the
+  `:batch` family dated as withdrawn on 2026-11-18). Three rules close it: the collector reads the
+  **public (keyless)** listing and sends **no credential** — the same catalogue
+  `scripts/snapshot-registry.mjs` reads, so the ledger and the site now describe the same thing;
+  **every reading records the scope it was taken in** (`price_snapshots.scope`,
+  `collect_runs.scope`, `scope: public` in the run note), and a reading with no recorded scope is an
+  OLDER reading whose scope is **unknown**, never "the same as the next one"; and **only the
+  canonical scope can prove an absence**, so a scope change can never be counted as a withdrawal.
+  After one public reading and a re-derivation, the box's confirmed OpenRouter withdrawals are
+  **33** (the same number as before the defect), the `:batch` models are last seen on the day they
+  were actually read, and the site's published figures did not move except for the movements the
+  public reading revealed. The two machines' openrouter ledgers were brought to the same state by
+  the delta transfer (never a file sync): **9,573 rows** each, identical digests, 33 withdrawals each.
 
 New commands: `delistings` (what stopped being listed, with the day each was last read, the day it
-was first observed missing, how many readings have gone without it, and whether it is confirmed),
-`repair-delisted`, `rebuild`. Coverage: `tests/audit_price_history_delisted_test.py` (35 checks) and
+was first observed missing, how many readings have gone without it, whether it is confirmed, and the
+scope of the source's latest reading), `repair-delisted`, `rebuild`. Coverage:
+`tests/audit_price_history_delisted_test.py` (44 checks) and
 `tests/audit_price_history_freshness_test.py` (12 checks), both in the blocking CI set, green on the
 Mac and the box. **The site's published figures never moved** — the price index reads only the
-`input`/`output` movements (box 21,131 rows; Mac 17,842 rows, unchanged), so a withdrawal is never
-published as a price move.
+`input`/`output` movements (box 21,939 rows after the public reading; Mac 18,250 after the openrouter
+delta; the delisting rows are never published as a price move).
 
 **Blocked on the owner — nothing in the repository can move these:**
 
