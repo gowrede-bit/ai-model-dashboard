@@ -11,7 +11,7 @@ import type { ObservationLedger } from '../types/catalogue';
 
 export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
   "scope": "Values observed by scripts/verify-catalogue.mjs from keyless public sources. Only changes are appended, so the ledger begins at its first run and records movement rather than state. openrouterPrice* is OpenRouter's own listing price, not the publisher's.",
-  "generatedAt": "2026-11-17T22:27:21.822Z",
+  "generatedAt": "2026-11-19T13:25:51.106Z",
   "observations": [
     {
       "at": "2026-10-07",
@@ -1484,6 +1484,46 @@ export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
       "value": "10",
       "source": "openrouter:openai/gpt-6.2-sol-pro",
       "catalogue": "10"
+    },
+    {
+      "at": "2026-11-19",
+      "modelId": "or-thinkingmachines__inkling-2-small",
+      "field": "openrouterPriceInput",
+      "value": "0.3",
+      "source": "openrouter:thinkingmachines/inkling-2-small",
+      "catalogue": "0.3"
+    },
+    {
+      "at": "2026-11-19",
+      "modelId": "or-thinkingmachines__inkling-2-small",
+      "field": "openrouterPriceOutput",
+      "value": "1",
+      "source": "openrouter:thinkingmachines/inkling-2-small",
+      "catalogue": "1"
+    },
+    {
+      "at": "2026-11-19",
+      "modelId": "or-minimax__minimax-m3.1-flash",
+      "field": "openrouterPriceInput",
+      "value": "0.15",
+      "source": "openrouter:minimax/minimax-m3.1-flash",
+      "catalogue": "0.15"
+    },
+    {
+      "at": "2026-11-19",
+      "modelId": "or-minimax__minimax-m3.1-flash",
+      "field": "openrouterPriceOutput",
+      "value": "0.6",
+      "source": "openrouter:minimax/minimax-m3.1-flash",
+      "catalogue": "0.6"
+    },
+    {
+      "at": "2026-11-19",
+      "modelId": "or-reflection__beam-1.0-501b-a23b",
+      "field": "openrouterPriceInput",
+      "value": "0.25",
+      "source": "openrouter:reflection/beam-1.0-501b-a23b",
+      "catalogue": "0.25"
     }
   ]
 };

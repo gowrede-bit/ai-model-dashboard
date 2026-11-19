@@ -18,7 +18,7 @@ import type { RegistrySnapshot } from '../types/registry';
 export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
   "scope": "Everything the OpenRouter registry publishes about every model it lists, read keyless: price (input, output, cached read), context window, maximum output, modality, knowledge cutoff, Hugging Face id, moderation, release date, expiry, reasoning support and description. This is OpenRouter's listing price, not the publisher's. It does NOT cover rate limits or free-tier terms — no registry publishes those, they are per-provider facts, and they need research against vendor documentation. History begins at the first run and cannot be backfilled.",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 480,
+  "tracked": 479,
   "latest": {
     "~anthropic/claude-fable-latest": {
       "at": "2026-11-19",
@@ -133,10 +133,10 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "DeepSeek: DeepSeek V4 Flash Latest",
       "context": 1048576,
-      "maxOutput": 943718,
-      "input": 0.047,
-      "output": 0.3,
-      "cacheRead": 0.035,
+      "maxOutput": 131072,
+      "input": 0.04664,
+      "output": 0.13992,
+      "cacheRead": 0.001484,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": null,
@@ -1538,7 +1538,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "DeepSeek: DeepSeek V4 Flash 0731",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.047,
+      "input": 0.062,
       "output": 0.3,
       "cacheRead": 0.035,
       "modality": "text->text",
@@ -1627,10 +1627,10 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "DeepSeek: DeepSeek V4.1 Flash",
       "context": 1048576,
-      "maxOutput": 943718,
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.006,
+      "maxOutput": 393216,
+      "input": 0.0507,
+      "output": 0.2028,
+      "cacheRead": 0.001014,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "deepseek-ai/DeepSeek-V4.1-Flash",
@@ -1645,10 +1645,10 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "DeepSeek: DeepSeek V4.1 Flash 1017",
       "context": 1048576,
-      "maxOutput": 393216,
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.006,
+      "maxOutput": 943718,
+      "input": 0.035,
+      "output": 0.15,
+      "cacheRead": 0.0015,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
@@ -2528,9 +2528,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Google: Gemma 4 26B A4B ",
       "context": 262144,
       "maxOutput": 235929,
-      "input": 0.0765,
-      "output": 0.255,
-      "cacheRead": 0.0425,
+      "input": 0.09,
+      "output": 0.3,
+      "cacheRead": 0.05,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "google/gemma-4-26B-A4B-it",
@@ -3164,7 +3164,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "modality": "text+image+file+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": null,
-      "moderated": false,
+      "moderated": true,
       "released": "2026-09-02",
       "expires": null,
       "reasoning": true,
@@ -3842,7 +3842,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MoonshotAI: Kimi K2.7 Code",
       "context": 262144,
       "maxOutput": 235929,
-      "input": 0.6,
+      "input": 0.66,
       "output": 3.5,
       "cacheRead": 0.16,
       "modality": "text+image->text",
@@ -6919,10 +6919,10 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "Qwen: Qwen3.5-9B",
       "context": 262144,
-      "maxOutput": 40960,
+      "maxOutput": 235929,
       "input": 0.17,
       "output": 0.25,
-      "cacheRead": 0.153,
+      "cacheRead": null,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "Qwen/Qwen3.5-9B",
@@ -7832,24 +7832,6 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "reasoning": true,
       "description": "Inkling 2 Small is an open-weight multimodal mixture-of-experts reasoning model from Thinking Machines Lab, with 17B active parameters out of 594B total. It is the first model in the second..."
     },
-    "thinkingmachines/inkling-2-small:free": {
-      "at": "2026-11-19",
-      "source": "openrouter",
-      "name": "Thinking Machines: Inkling 2 Small (free)",
-      "context": 1048576,
-      "maxOutput": 131072,
-      "input": 0,
-      "output": 0,
-      "cacheRead": null,
-      "modality": "text+image->text",
-      "knowledgeCutoff": null,
-      "huggingFaceId": "thinkingmachines/Inkling-2-Small",
-      "moderated": false,
-      "released": "2026-11-09",
-      "expires": "2026-11-19",
-      "reasoning": true,
-      "description": "Inkling 2 Small is an open-weight multimodal mixture-of-experts reasoning model from Thinking Machines Lab, with 17B active parameters out of 594B total. It is the first model in the second..."
-    },
     "thinkingmachines/inkling-small": {
       "at": "2026-11-19",
       "source": "openrouter",
@@ -8486,9 +8468,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Z.ai: GLM 5.2",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.007,
-      "output": 6.8,
-      "cacheRead": 0.006,
+      "input": 0.62,
+      "output": 2.42,
+      "cacheRead": 0.14,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "zai-org/GLM-5.2",
@@ -24572,6 +24554,190 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "maxOutput",
       "from": 128000,
       "to": 64000,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "field": "input",
+      "from": 0.3,
+      "to": 0.035,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "field": "output",
+      "from": 1.2,
+      "to": 0.15,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "field": "cacheRead",
+      "from": 0.006,
+      "to": 0.0015,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "field": "maxOutput",
+      "from": 393216,
+      "to": 943718,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "deepseek/deepseek-v4.1-flash",
+      "field": "input",
+      "from": 0.3,
+      "to": 0.0507,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "deepseek/deepseek-v4.1-flash",
+      "field": "output",
+      "from": 1.2,
+      "to": 0.2028,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "deepseek/deepseek-v4.1-flash",
+      "field": "cacheRead",
+      "from": 0.006,
+      "to": 0.001014,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "deepseek/deepseek-v4.1-flash",
+      "field": "maxOutput",
+      "from": 943718,
+      "to": 393216,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "meta/muse-spark-1.3",
+      "field": "moderated",
+      "from": false,
+      "to": true,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "~deepseek/deepseek-v4-flash-latest",
+      "field": "input",
+      "from": 0.047,
+      "to": 0.04664,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "~deepseek/deepseek-v4-flash-latest",
+      "field": "output",
+      "from": 0.3,
+      "to": 0.13992,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "~deepseek/deepseek-v4-flash-latest",
+      "field": "cacheRead",
+      "from": 0.035,
+      "to": 0.001484,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "~deepseek/deepseek-v4-flash-latest",
+      "field": "maxOutput",
+      "from": 943718,
+      "to": 131072,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "deepseek/deepseek-v4-flash-0731",
+      "field": "input",
+      "from": 0.047,
+      "to": 0.062,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "z-ai/glm-5.2",
+      "field": "input",
+      "from": 0.007,
+      "to": 0.62,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "z-ai/glm-5.2",
+      "field": "output",
+      "from": 6.8,
+      "to": 2.42,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "z-ai/glm-5.2",
+      "field": "cacheRead",
+      "from": 0.006,
+      "to": 0.14,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "moonshotai/kimi-k2.7-code",
+      "field": "input",
+      "from": 0.6,
+      "to": 0.66,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "google/gemma-4-26b-a4b-it",
+      "field": "input",
+      "from": 0.0765,
+      "to": 0.09,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "google/gemma-4-26b-a4b-it",
+      "field": "output",
+      "from": 0.255,
+      "to": 0.3,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "google/gemma-4-26b-a4b-it",
+      "field": "cacheRead",
+      "from": 0.0425,
+      "to": 0.05,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "qwen/qwen3.5-9b",
+      "field": "cacheRead",
+      "from": 0.153,
+      "to": null,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-19",
+      "id": "qwen/qwen3.5-9b",
+      "field": "maxOutput",
+      "from": 40960,
+      "to": 235929,
       "source": "openrouter"
     }
   ]
