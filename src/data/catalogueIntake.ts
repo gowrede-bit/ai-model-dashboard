@@ -12,7 +12,7 @@ import type { CatalogueIntake } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE: CatalogueIntake = {
   "scope": "Registry listings (OpenRouter, keyless) the curated catalogue does not already cover, drafted into catalogue rows from the fields the registry published. Every value cites the registry; fields it published nothing for are named in `missing` and omitted. Vendor research in `catalogueIntakeResearch.ts` fills only fields the registry left empty, and only when its exact quote was verified against a fetched vendor page. Rate limits and prices are never copied from the vendor’s direct API onto a gateway row. Rows enter only while within 45 days of release, at most 25 per run, and are kept until the curated catalogue covers the model or the registry withdraws it.",
-  "generatedAt": "2026-11-19T14:30:22.845Z",
+  "generatedAt": "2026-11-19T21:46:26.139Z",
   "windowDays": 45,
   "maxPerRun": 25,
   "considered": 479,
@@ -522,7 +522,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "releaseDate": "2026-11-17",
         "modality": "text+image+file->text",
         "maxOutputTokens": 128000,
-        "isModerated": false,
+        "isModerated": true,
         "provenance": {
           "contextWindow": {
             "url": "https://openrouter.ai/api/v1/models",
@@ -3278,9 +3278,9 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.15/1M · Output $0.60/1M, per the registry",
-          "inputPerMillion": 0.15,
-          "outputPerMillion": 0.6,
+          "freeTierDescription": "Input $0.07/1M · Output $0.30/1M, per the registry",
+          "inputPerMillion": 0.075,
+          "outputPerMillion": 0.3,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
