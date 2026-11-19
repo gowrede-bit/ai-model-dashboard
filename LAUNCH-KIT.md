@@ -133,6 +133,16 @@ fixed and measured on the box**, and two further defects surfaced while fixing i
   were actually read, and the site's published figures did not move except for the movements the
   public reading revealed. The two machines' openrouter ledgers were brought to the same state by
   the delta transfer (never a file sync): **9,573 rows** each, identical digests, 33 withdrawals each.
+* **The daily build was publishing the price index WITHOUT the ledger — fixed 2026-11-19, on the
+  box.** The 09:00 chain (`scripts\price-chain.ps1`) rebuilt the site without `LEDGER_DB`, so every
+  run printed **"ledger not available"** and then **committed that ledger-less index to `main`**:
+  `src/data/priceIndexData.json` carried `"ledger": null` while the box's database held 21,939
+  input/output movements over 1,817 days. `deploy.bat` and `scripts\redeploy.ps1` both set the
+  ledger's real path (`C:\jarv\jarvis\data\price_history.db`); the daily chain did not, so the
+  morning build quietly undid the launch build. It now sets it and says in the log whether it found
+  the ledger. After the fix the published index carries **21,645 moves over 1,825 days
+  (2021-11-20 → 2026-11-19)** — 3,617,248 readings, 24,947 identities, 650 providers — and the
+  drift guard still holds (`priceIndexData.ts` and `.json` deep-equal).
 
 New commands: `delistings` (what stopped being listed, with the day each was last read, the day it
 was first observed missing, how many readings have gone without it, whether it is confirmed, and the
