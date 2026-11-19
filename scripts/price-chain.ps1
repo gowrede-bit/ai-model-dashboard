@@ -48,6 +48,21 @@ function Say([string]$Message) {
     Add-Content -Path $Log -Value $line
 }
 
+# The price ledger is NOT a sibling of this repo on the box (this is C:\modelpulse, the ledger is
+# C:\jarv\jarvis\data\price_history.db). The build's default guesses the development layout, so
+# without this the DAILY build silently drops the five-year block from the price index - and then
+# COMMITS that ledger-less file to main, because the chain commits src/data/priceIndexData.*.
+# That is how the published price index ended up with "ledger not available" on every 09:00 run
+# while the database sat there with 21,939 input/output movements in it. The build still succeeds
+# without the ledger by design; it publishes less, which is the thing nobody was reading for.
+$LedgerDefault = 'C:\jarv\jarvis\data\price_history.db'
+if (Test-Path $LedgerDefault) {
+    $env:LEDGER_DB = $LedgerDefault
+    Say '[ledger] price ledger found - the price index keeps its five-year block'
+} else {
+    Say '[ledger] WARNING: no price ledger - the price index will be registry-only'
+}
+
 Say '=== price chain start ==='
 
 # Bring the clone up to date first: the repository is the record, and a stale clone would
