@@ -120,3 +120,11 @@ jobs:
                 state: 'closed'
               });
             }
+
+      # The run itself turns red on a failure, on purpose. The issue is the durable
+      # record; the red run is what makes GitHub send its own notification, and it is
+      # what stops a failed check from reading as a green one in the run list. The
+      # `continue-on-error` above is only so the issue is opened before the job dies.
+      - name: Fail the run so GitHub notifies
+        if: steps.check.outcome == 'failure'
+        run: exit 1
