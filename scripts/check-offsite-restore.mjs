@@ -127,19 +127,23 @@ async function runRestore(source, home) {
   const staged = join(backupDir, basename(source));
   await copyFile(source, staged);
 
-  const child = spawn('node', [join(ROOT, 'scripts', 'restore-backup.mjs'), '--file', staged], {
-    cwd: ROOT,
-    env: {
-      ...process.env,
-      AUTH_DB: target,
-      BACKUP_DIR: backupDir,
-      MODELPULSE_DATA_DIR: dataDir,
-      // Nothing should answer here. The restore tool refuses to run while a server holds
-      // the database open, and this keeps the check independent of the local site.
-      PORT: '1'
-    },
-    stdio: ['ignore', 'pipe', 'pipe']
-  });
+  const child = spawn(
+    process.execPath,
+    [join(ROOT, 'scripts', 'restore-backup.mjs'), '--file', staged],
+    {
+      cwd: ROOT,
+      env: {
+        ...process.env,
+        AUTH_DB: target,
+        BACKUP_DIR: backupDir,
+        MODELPULSE_DATA_DIR: dataDir,
+        // Nothing should answer here. The restore tool refuses to run while a server holds
+        // the database open, and this keeps the check independent of the local site.
+        PORT: '1'
+      },
+      stdio: ['ignore', 'pipe', 'pipe']
+    }
+  );
 
   let output = '';
   child.stdout.on('data', (chunk) => (output += chunk));

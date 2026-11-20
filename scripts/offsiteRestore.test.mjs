@@ -60,7 +60,16 @@ describe('the offsite restore drill', () => {
       writeManifest(file, name);
       const stateFile = join(dir, 'state', 'offsite-restore-drill.json');
 
-      const state = await runOffsiteRestoreDrill({ dest: dir, stateFile });
+      // launchd gives an agent /usr/bin:/bin:/usr/sbin:/sbin, not the shell's PATH. The
+      // restore child must therefore use the running Node binary, not `node` by name.
+      const originalPath = process.env.PATH;
+      process.env.PATH = '/usr/bin:/bin:/usr/sbin:/sbin';
+      let state;
+      try {
+        state = await runOffsiteRestoreDrill({ dest: dir, stateFile });
+      } finally {
+        process.env.PATH = originalPath;
+      }
 
       expect(state.ok).toBe(true);
       expect(state.file).toBe(name);
