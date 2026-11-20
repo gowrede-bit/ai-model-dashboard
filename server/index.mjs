@@ -29,6 +29,7 @@ import { buildSecurityHeaders } from './securityHeaders.mjs';
 import { querySelectsAView } from './crawlerPolicy.mjs';
 import { createErrorStore } from './errorLog.mjs';
 import { createErrorRoutes } from './errorRoutes.mjs';
+import { healthPayload } from './health.mjs';
 import { handleLedgerPriceRequest } from './ledgerRoutes.mjs';
 import { providersWithVaultKeys } from './keyVault.mjs';
 import { handleProxyRequest } from './proxy/routes.mjs';
@@ -38,6 +39,22 @@ import { providersWithEnvKeys } from './providerKeys.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const DIST_DIR = join(ROOT, 'dist');
+
+/**
+ * The generated price index, read once at startup.
+ *
+ * `/healthz` reports its `generatedAt` so an external monitor can tell a live process
+ * with stale data from a live process with today's data. The file is written by
+ * `npm run build:price-index`; a checkout that has never built it gets `null`, and the
+ * health payload says so instead of pretending the index is current.
+ */
+const PRICE_INDEX = (() => {
+  try {
+    return JSON.parse(readFileSync(join(ROOT, 'src', 'data', 'priceIndexData.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+})();
 
 /**
  * Read `.env` here, at module scope, and not inside `main()`.
@@ -385,6 +402,25 @@ async function main() {
         // reaches the app directly sees a second copy of the product with the landing's metadata.
         if (SPA_PATHS.has(url.pathname.replace(/\/+$/, ''))) {
           res.setHeader('x-robots-tag', 'noindex, follow');
+        }
+
+        // The public health signal. This is the route an EXTERNAL watchdog can reach:
+        // `/api/health` is loopback-only by design, so a monitor outside this machine
+        // cannot use it. The body carries no secrets — only the generated timestamps and
+        // a verdict — and the status code is 503 when the data is missing or stale, so a
+        // monitor does not have to parse prose to decide whether to alert.
+        if (url.pathname === '/healthz' || url.pathname === '/healthz/') {
+          const payload = healthPayload({
+            statusIndex: cloud.statusIndex,
+            priceIndex: PRICE_INDEX
+          });
+          res.writeHead(payload.ok ? 200 : 503, {
+            'content-type': 'application/json; charset=utf-8',
+            'cache-control': 'no-store',
+            ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
+          });
+          res.end(JSON.stringify(payload));
+          return;
         }
 
         // The status page. It is generated here rather than served as a file, because its

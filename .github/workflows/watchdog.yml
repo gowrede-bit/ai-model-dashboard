@@ -1,0 +1,122 @@
+name: Production watchdog
+
+# The watchdog runs OUTSIDE the box.
+#
+# Every other check in this repository runs on the machine it is checking. A heartbeat on
+# the Windows box proves the box is alive; it cannot prove the box is alive, because a
+# dead box stops writing heartbeats and the silence is indistinguishable from health.
+# This workflow runs on GitHub's runners, so "the site is down" is a fact somebody else
+# notices — and this one opens an issue, which emails the owner.
+#
+# Before launch the domain does not resolve. That is the expected state, not a failure,
+# so the watchdog reads `ops/launch-state.json` and stays quiet while `live` is false.
+# Once `live` is true, an unresolvable domain is a FAILURE: a domain that used to
+# resolve and no longer does is a real outage, not a pre-launch state.
+
+on:
+  schedule:
+    # Twice an hour, off the hour so it does not pile onto the top of the hour with every
+    # other scheduled job on GitHub. Private repositories have a monthly minutes
+    # allowance; this job takes a few seconds, so the cost is noise.
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: production-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is the site live yet?
+        id: state
+        run: |
+          live=$(node -p "require('./ops/launch-state.json').live")
+          echo "live=$live" >> "$GITHUB_OUTPUT"
+          if [ "$live" != "true" ]; then
+            echo "ops/launch-state.json says live=false — the watchdog stays quiet until launch."
+          fi
+
+      - name: Check the production site
+        id: check
+        if: steps.state.outputs.live == 'true'
+        continue-on-error: true
+        run: node scripts/check-production-health.mjs
+
+      - name: Report the failure
+        if: steps.check.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              'The scheduled production check failed.',
+              '',
+              `- Run: ${runUrl}`,
+              `- Time: ${new Date().toISOString()}`,
+              '- Site: https://aimodeldashboard.com',
+              '',
+              'What this means: the site did not answer, or the data behind it was missing or',
+              'older than 72 hours. The check is `node scripts/check-production-health.mjs`.',
+              '',
+              'This issue closes itself when a later run passes.'
+            ].join('\n');
+            const title = 'Production watchdog is failing';
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'watchdog'
+            });
+            const existing = open.find((issue) => issue.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                labels: ['watchdog'],
+                body
+              });
+            }
+
+      - name: Report the recovery
+        if: steps.check.outcome == 'success'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'watchdog'
+            });
+            for (const issue of open) {
+              if (issue.title !== 'Production watchdog is failing') continue;
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `The check passed again at ${new Date().toISOString()}.`
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                state: 'closed'
+              });
+            }

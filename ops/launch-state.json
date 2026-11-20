@@ -1,0 +1,5 @@
+{
+  "live": false,
+  "origin": "https://aimodeldashboard.com",
+  "note": "live=false means the production watchdog skips itself: the domain does not resolve yet, and an alarm about a site that has not launched is noise, not a warning. Set live=true on the day the tunnel serves the public hostname. From that moment the watchdog treats an unresolvable domain as a FAILURE, because a domain that used to resolve and no longer does is a real outage."
+}

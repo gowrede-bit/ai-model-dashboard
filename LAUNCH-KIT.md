@@ -440,14 +440,60 @@ grep -o '<loc>[^<]*' dist/sitemap.xml | head -5
       `curl -sI https://aimodeldashboard.com/ | grep -i strict-transport-security` (HSTS should be
       there) and confirm the CSP contains `upgrade-insecure-requests`.
 - [ ] Error monitoring is working: throw an error, see it in `server/data/errors.log`.
-- [ ] Uptime monitoring is pointed at `https://aimodeldashboard.com/app` from outside your network.
+- [x] Uptime monitoring runs from OUTSIDE this network — the GitHub Actions watchdog, twice
+      an hour, reading the public `/healthz` route. See "The external watchdog and the
+      offsite copy" below.
+- [ ] On launch day, flip `ops/launch-state.json` to `"live": true` and commit it. Until
+      then the watchdog skips itself, because the domain does not resolve and an alarm
+      about a site that has not launched is noise.
 - [ ] A backup of `server/data/modelpulse.db` runs every 6 hours, and **a restore has been
       tested** — a backup that has never been restored is a hope, not a backup.
+- [x] An OFFSITE copy of the newest site backup runs on the Mac every 6 hours and lands in
+      Google Drive, verified with SQLite's own integrity check and a SHA-256 comparison.
+      See below.
 - [x] `server/data/` is gitignored. Check that no `.env`, no `modelpulse-keys.json` and no
       database file is in the deployed artifact:
       `git ls-files server/data | grep . && echo "TRACKED — remove these"`
       *(2026-11-02: `git ls-files server/data` is empty, and no `.env`, vault file or `.db` is
       tracked anywhere in the repo.)*
+
+### The external watchdog and the offsite copy
+
+Two things watch the site from OUTSIDE the box, because a check that runs on the machine
+it is checking cannot report that the machine is dead.
+
+**The watchdog — GitHub Actions, twice an hour.** `.github/workflows/watchdog.yml` runs
+`node scripts/check-production-health.mjs` on GitHub's runners. It reads the public
+`/healthz` route (`server/health.mjs`), which answers 200 only when the server is up AND
+the generated price and status indexes are less than 72 hours old, and 503 otherwise. A
+failure opens a GitHub issue labelled `watchdog` — GitHub emails the owner — and the
+issue closes itself when a later run passes.
+
+Two states, deliberately:
+
+- Before launch the domain does not resolve. `ops/launch-state.json` says `live: false`,
+  and the watchdog skips itself.
+- On launch day set `"live": true` in that file and commit it. From that moment an
+  unresolvable domain is a FAILURE, because a domain that used to resolve and no longer
+  does is an outage.
+
+**The offsite copy — the Mac pulls, Google Drive keeps.** `scripts/pull-offsite-backup.mjs`
+pulls the newest site backup off the box over SSH, opens it with SQLite's own
+`PRAGMA integrity_check`, compares its SHA-256 before and after the copy, writes a
+manifest beside it, and stores it in Google Drive
+(`~/Library/CloudStorage/GoogleDrive-*/My Drive/ModelPulse Backups`). The launchd agent
+`com.modelpulse.offsite-backup` runs it every six hours and at every login — launchd
+rather than cron because cron on macOS silently skips the jobs a sleeping machine missed,
+and the copy that happens after the box has been unreachable for a day is the one that
+matters.
+
+Install it with `bash scripts/install-offsite-backup-agent.sh`. Its state is written to
+`~/.config/modelpulse/offsite-backup.json`.
+
+The price ledger is deliberately NOT copied: `data/price_history.db` is a rebuildable
+cache, it is 1.2 GB, and syncing it as a file is the failure the ledger rules forbid.
+The irreplaceable artefact is the site database — accounts, sessions, subscriptions, key
+hashes — and that is what goes off the machine.
 
 ### The accounts and email
 
