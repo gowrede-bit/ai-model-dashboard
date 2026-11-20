@@ -223,6 +223,7 @@ the domain itself and the Cloudflare account that fronts it.
 | The tunnel script | `scripts\start-tunnel.bat <TOKEN>` checks the origin, installs the tunnel as a Windows service (so it survives a reboot) and starts it |
 | The watchdog | `GET /healthz` is public and secret-free; `.github/workflows/watchdog.yml` runs the check from GitHub's runners twice an hour and opens a `watchdog`-labelled issue when it fails — both paths proved end-to-end on 2026-11-20 |
 | The offsite copy | the Mac pulls the newest site backup off this box every six hours (launchd), verifies it with SQLite's `integrity_check` and a SHA-256 comparison, and keeps it in Google Drive |
+| The offsite restore drill | the Mac restores the newest stored copy into a temporary home every month with the production restore tool, checks its bytes and required row counts, and never names the live database as the target |
 
 **What the owner does — about ten minutes, once:**
 

@@ -1918,6 +1918,15 @@ database that wrote it, and which is the step that is easy to forget and that br
 restore — and then verifies the result. `--list` shows the backups and `--dry-run` checks
 one without changing anything.
 
+The offsite copy has its own restore drill because the local round trip cannot prove that
+the bytes which travelled through SCP and Google Drive can still be restored.
+`npm run verify:offsite-restore` finds the newest copy, checks its size and SHA-256 against
+the manifest written when it arrived, runs the **production restore tool** into a temporary
+home, compares the restored bytes and row counts, and then deletes that temporary home. The
+live database is never the target. A launchd agent runs the drill on the first day of every
+month and writes its result to `~/.config/modelpulse/offsite-restore-drill.json`; install it
+with `bash scripts/install-offsite-restore-drill-agent.sh`.
+
 One thing the test found: the backup used to run on **every boot**, so fourteen restarts
 inside an hour would have pushed out every backup from the previous three days. A backup is
 now taken only if the newest one is older than the interval.

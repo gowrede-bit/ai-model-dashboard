@@ -446,11 +446,13 @@ grep -o '<loc>[^<]*' dist/sitemap.xml | head -5
 - [ ] On launch day, flip `ops/launch-state.json` to `"live": true` and commit it. Until
       then the watchdog skips itself, because the domain does not resolve and an alarm
       about a site that has not launched is noise.
-- [ ] A backup of `server/data/modelpulse.db` runs every 6 hours, and **a restore has been
+- [x] A backup of `server/data/modelpulse.db` runs every 6 hours, and **a restore has been
       tested** — a backup that has never been restored is a hope, not a backup.
 - [x] An OFFSITE copy of the newest site backup runs on the Mac every 6 hours and lands in
       Google Drive, verified with SQLite's own integrity check and a SHA-256 comparison.
-      See below.
+- [x] The OFFSITE copy itself is restored into a temporary home every month with the
+      production restore tool; its bytes and row counts are checked and the live database is
+      never touched. See below.
 - [x] `server/data/` is gitignored. Check that no `.env`, no `modelpulse-keys.json` and no
       database file is in the deployed artifact:
       `git ls-files server/data | grep . && echo "TRACKED — remove these"`
@@ -489,6 +491,17 @@ matters.
 
 Install it with `bash scripts/install-offsite-backup-agent.sh`. Its state is written to
 `~/.config/modelpulse/offsite-backup.json`.
+
+**The offsite restore drill — the copy itself is proved restorable.** The local backup test
+uses a database made by the server on the same machine. The offsite file has travelled over
+SSH and through a cloud-sync client, so it needs its own proof.
+`scripts/check-offsite-restore.mjs` finds the newest Google Drive/iCloud copy, checks its
+size and SHA-256 against the manifest written when it arrived, runs the **production restore
+tool** into a temporary home, compares the restored bytes and every required row count, and
+then deletes the temporary home. The live database is never named as the target. The
+launchd agent `com.modelpulse.offsite-restore-drill` runs it on the first day of every
+month and writes its result to `~/.config/modelpulse/offsite-restore-drill.json`; install it
+with `bash scripts/install-offsite-restore-drill-agent.sh`.
 
 The price ledger is deliberately NOT copied: `data/price_history.db` is a rebuildable
 cache, it is 1.2 GB, and syncing it as a file is the failure the ledger rules forbid.

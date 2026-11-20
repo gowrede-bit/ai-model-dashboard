@@ -23,6 +23,7 @@
     "verify:status-feed": "node scripts/check-status-feed.mjs",
     "verify:production-health": "node scripts/check-production-health.mjs",
     "backup:offsite": "node scripts/pull-offsite-backup.mjs",
+    "verify:offsite-restore": "node scripts/check-offsite-restore.mjs",
     "restore": "node scripts/restore-backup.mjs",
     "verify:lighthouse": "node scripts/lighthouse-baseline.mjs",
     "qa": "node scripts/qa-pass.mjs",
