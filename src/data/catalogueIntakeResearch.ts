@@ -12,11 +12,83 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-19T14:30:23.176Z",
+  "generatedAt": "2026-11-20T21:33:44.288Z",
   "modelBudget": 6,
   "refreshDays": 30,
-  "considered": 52,
+  "considered": 53,
   "records": [
+    {
+      "registryId": "mistralai/pixtral-large-2502",
+      "familyKey": "pixtrallarge2502",
+      "modelId": "or-mistralai__pixtral-large-2502",
+      "name": "Mistral: Pixtral Large 2502",
+      "researchedAt": "2026-11-20",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://mistral.ai/products/studio/",
+          "authority": "vendor",
+          "title": "Mistral Studio | Your AI production platform.",
+          "readAt": "2026-11-20",
+          "kind": "docs",
+          "pageHash": "a0427585a341d5d9342dcfd0df6c9af35d6958e1a21fae6c98ff8efcdd1e2d06",
+          "pageChars": 3250
+        },
+        {
+          "url": "https://docs.mistral.ai/models",
+          "authority": "vendor",
+          "title": "Models Overview | Mistral Docs",
+          "readAt": "2026-11-20",
+          "kind": "docs",
+          "pageHash": "e8c478e1a61088c58c67c328e1733f8c96ae84707901791d2462e215e0a2f69b",
+          "pageChars": 10532
+        },
+        {
+          "url": "https://mistral.ai/products/studio/",
+          "authority": "vendor",
+          "title": "Mistral Studio | Your AI production platform.",
+          "readAt": "2026-11-20",
+          "kind": "docs",
+          "pageHash": "a0427585a341d5d9342dcfd0df6c9af35d6958e1a21fae6c98ff8efcdd1e2d06",
+          "pageChars": 3250
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://docs.mistral.ai/models",
+          "quote": "| Pixtral Large ↗ | 24.11 | pixtral-large-2411 | 2/27/2026 5/31/2026",
+          "sourceUrl": "https://docs.mistral.ai/models"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "failedPages": [
+        {
+          "url": "https://docs.mistral.ai/models/pixtral-large-2502",
+          "error": "HTTP 404"
+        },
+        {
+          "url": "https://huggingface.co/mistralai/pixtral-large-2502",
+          "error": "HTTP 401"
+        }
+      ],
+      "rejected": [
+        {
+          "field": "releaseDate",
+          "value": "2024-11-01",
+          "quote": "Pixtral Large ↗ | 24.11 | pixtral-large-2411 | 2/27/2026 5/31/2026",
+          "sourceUrl": "https://docs.mistral.ai/models",
+          "reason": "releaseDate <- https://docs.mistral.ai/models: registry or catalogue already states this field"
+        }
+      ],
+      "note": "Read 3 page(s): docs, docs, docs. 2 page(s) could not be read: https://docs.mistral.ai/models/pixtral-large-2502, https://huggingface.co/mistralai/pixtral-large-2502. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 1 candidate(s) rejected."
+    },
     {
       "registryId": "google/gemini-4-neon",
       "familyKey": "gemini4neon",

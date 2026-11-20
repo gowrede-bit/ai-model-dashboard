@@ -11,7 +11,7 @@ import type { ObservationLedger } from '../types/catalogue';
 
 export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
   "scope": "Values observed by scripts/verify-catalogue.mjs from keyless public sources. Only changes are appended, so the ledger begins at its first run and records movement rather than state. openrouterPrice* is OpenRouter's own listing price, not the publisher's.",
-  "generatedAt": "2026-11-19T21:46:26.544Z",
+  "generatedAt": "2026-11-20T21:33:44.891Z",
   "observations": [
     {
       "at": "2026-10-07",
@@ -1540,6 +1540,54 @@ export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
       "value": "0.3",
       "source": "openrouter:minimax/minimax-m3.1-flash",
       "catalogue": "0.3"
+    },
+    {
+      "at": "2026-11-20",
+      "modelId": "or-mistralai__pixtral-large-2502",
+      "field": "contextWindow",
+      "value": "128000",
+      "source": "openrouter:mistralai/pixtral-large-2502",
+      "catalogue": "128000"
+    },
+    {
+      "at": "2026-11-20",
+      "modelId": "or-mistralai__pixtral-large-2502",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:mistralai/pixtral-large-2502",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-11-20",
+      "modelId": "or-mistralai__pixtral-large-2502",
+      "field": "openrouterPriceInput",
+      "value": "2",
+      "source": "openrouter:mistralai/pixtral-large-2502",
+      "catalogue": "2"
+    },
+    {
+      "at": "2026-11-20",
+      "modelId": "or-mistralai__pixtral-large-2502",
+      "field": "openrouterPriceOutput",
+      "value": "6",
+      "source": "openrouter:mistralai/pixtral-large-2502",
+      "catalogue": "6"
+    },
+    {
+      "at": "2026-11-20",
+      "modelId": "or-inclusionai__ling-3.1-flash",
+      "field": "openrouterPriceInput",
+      "value": "0.06",
+      "source": "openrouter:inclusionai/ling-3.1-flash",
+      "catalogue": "0.06"
+    },
+    {
+      "at": "2026-11-20",
+      "modelId": "or-inclusionai__ling-3.1-flash",
+      "field": "openrouterPriceOutput",
+      "value": "0.18",
+      "source": "openrouter:inclusionai/ling-3.1-flash",
+      "catalogue": "0.18"
     }
   ]
 };
