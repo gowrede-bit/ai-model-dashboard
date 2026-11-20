@@ -208,12 +208,54 @@ git rm -r --cached .
 git reset --hard
 ```
 
+## Publishing on a domain — the one owner action, and what is already done
+
+Everything about the tunnel that does not need an account is prepared. What is missing is
+the domain itself and the Cloudflare account that fronts it.
+
+**Done and verified (2026-11-20):**
+
+| | |
+|---|---|
+| `cloudflared` | **2026.11.1** installed at `C:\modelpulse\bin\cloudflared.exe` (`cloudflared --version`). `scripts\start-tunnel.bat` looks for exactly that path |
+| The origin | `http://127.0.0.1:4173` answers `{"ok":true,…}` on `/healthz` (and 200 on `/api/health` from loopback) |
+| Elevation | the SSH session is elevated, so `cloudflared service install` will work without a desktop session |
+| The tunnel script | `scripts\start-tunnel.bat <TOKEN>` checks the origin, installs the tunnel as a Windows service (so it survives a reboot) and starts it |
+| The watchdog | `GET /healthz` is public and secret-free; `.github/workflows/watchdog.yml` runs the check from GitHub's runners twice an hour and opens a `watchdog`-labelled issue when it fails — both paths proved end-to-end on 2026-11-20 |
+| The offsite copy | the Mac pulls the newest site backup off this box every six hours (launchd), verifies it with SQLite's `integrity_check` and a SHA-256 comparison, and keeps it in Google Drive |
+
+**What the owner does — about ten minutes, once:**
+
+1. **BigRock → register `aimodeldashboard.com`.** Turn **auto-renew ON**. Turn **WHOIS privacy /
+   Privacy Protect ON** (BigRock calls it "Private Registration" or "Privacy Protect"; if it is a paid
+   add-on, take it — the alternative is publishing the owner's contact details). Pay, save the receipt.
+2. **Cloudflare → add the site.** `dash.cloudflare.com` → *Add a site* → `aimodeldashboard.com` →
+   **Free** plan. Cloudflare shows two nameservers.
+3. **BigRock → change the nameservers.** *Manage Domain* → *Nameservers* → replace both with the two
+   Cloudflare gave you. Do **not** leave BigRock's own nameservers there; the domain will not resolve
+   for Cloudflare until this is done.
+4. **Cloudflare → create the tunnel.** *Zero Trust* → *Networks* → *Tunnels* → *Create a tunnel* →
+   **Cloudflared** → name it `modelpulse` → on the install step choose **Windows**, and copy the
+   token from the command it shows (`cloudflared service install eyJhIjoi...`).
+5. **Cloudflare → the public hostname.** In the same tunnel: *Public Hostname* → subdomain `www`
+   leave blank / domain `aimodeldashboard.com` → type **HTTP** → URL `localhost:4173`. This also
+   creates the DNS record — do not add one by hand.
+6. **One command on the box** (SSH is already elevated):
+
+   ```
+   ssh -i ~/.ssh/modelpulse_pc admin@100.70.224.7 "cd /d C:\modelpulse && scripts\start-tunnel.bat <TOKEN>"
+   ```
+
+7. **Flip the watchdog on.** In this repository, set `"live": true` in `ops/launch-state.json` and
+   commit it. Until then the watchdog stays quiet because the domain does not resolve; from then on
+   an unresolvable domain is a failure.
+
 ## What is not set up yet
 
 - **No domain.** `aimodeldashboard.com` is not registered; `whois` answers "No match". Nothing
-  can be published until it is bought and its nameservers point at Cloudflare.
-- **No tunnel.** `cloudflared` is installed but no tunnel has been created, so there is no public
-  route and no TLS certificate.
+  can be published until it is bought and its nameservers point at Cloudflare. The steps are above.
+- **No tunnel.** `cloudflared` 2026.11.1 is installed on this box, but no tunnel has been created,
+  so there is no public route and no TLS certificate. One token and one command fix that.
 - **No live payments.** Razorpay is in test mode and its webhook secret is unset; the billing
   routes answer `webhook_not_configured` until they are.
 - **No accounts yet.** `server\data\modelpulse.db` is empty — zero accounts at boot.
