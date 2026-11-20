@@ -16,17 +16,17 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-19",
+  "generatedAt": "2026-11-20",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 479,
+  "tracked": 478,
   "priced": 455,
-  "free": 16,
+  "free": 15,
   "unpriced": 8,
   "medianInput": 0.5,
   "medianOutput": 2.2,
-  "changes": 574,
-  "up": 283,
-  "down": 291,
+  "changes": 599,
+  "up": 296,
+  "down": 303,
   "modelsChanged": 101,
   "days": [
     {
@@ -161,8 +161,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     },
     {
       "day": "2026-11-19",
-      "up": 13,
-      "down": 9
+      "up": 16,
+      "down": 14
+    },
+    {
+      "day": "2026-11-20",
+      "up": 10,
+      "down": 7
     }
   ],
   "rises": [
@@ -367,7 +372,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 41,
+  "spanDays": 42,
   "unlisted": [
     [
       "qwen",
@@ -904,6 +909,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "google",
       "gemini-omni-flash-preview",
+      1.5,
+      9,
+      "litellm"
+    ],
+    [
+      "google",
+      "genie-4",
       1.5,
       9,
       "litellm"
@@ -2856,6 +2868,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
+      "tencent/Hy4",
+      0.834,
+      2.501,
+      "litellm"
+    ],
+    [
+      "together",
       "meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo",
       0.88,
       0.88,
@@ -3493,15 +3512,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-11-19",
+    "asOf": "2026-11-20",
     "firstDay": "2021-11-20",
-    "readings": 3617248,
-    "identities": 24947,
+    "readings": 3634790,
+    "identities": 24992,
     "providers": 650,
-    "moves": 21645,
-    "up": 9914,
-    "down": 11731,
-    "modelsMoved": 3668,
+    "moves": 21825,
+    "up": 9990,
+    "down": 11835,
+    "modelsMoved": 3701,
     "years": [
       {
         "year": "2023",
@@ -3517,7 +3536,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 18779
+        "moves": 18959
       }
     ],
     "sources": [
@@ -3531,15 +3550,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "modelsdev",
-        "moves": 2327
+        "moves": 2464
       },
       {
         "source": "litellm",
-        "moves": 2217
+        "moves": 2237
       },
       {
         "source": "openrouter",
-        "moves": 480
+        "moves": 503
       }
     ],
     "largestRises": [
@@ -3690,6 +3709,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
         "percent": -100
       }
     ],
-    "spanDays": 1825
+    "spanDays": 1826
   }
 };
