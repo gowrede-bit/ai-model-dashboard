@@ -12,11 +12,110 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-20T21:33:44.288Z",
+  "generatedAt": "2026-11-21T22:28:54.402Z",
   "modelBudget": 6,
   "refreshDays": 30,
-  "considered": 53,
+  "considered": 55,
   "records": [
+    {
+      "registryId": "radixark/daisyrose-27b",
+      "familyKey": "daisyrose27b",
+      "modelId": "or-radixark__daisyrose-27b",
+      "name": "RadixArk: DaisyRose 27B",
+      "researchedAt": "2026-11-21",
+      "status": "not-found",
+      "sources": [],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [],
+      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
+    },
+    {
+      "registryId": "thinkingmachines/inkling-2-mini",
+      "familyKey": "inkling2mini",
+      "modelId": "or-thinkingmachines__inkling-2-mini",
+      "name": "Thinking Machines: Inkling 2 Mini",
+      "researchedAt": "2026-11-21",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+          "authority": "vendor",
+          "title": "Introducing Inkling 2 Small - Thinking Machines Lab",
+          "readAt": "2026-11-21",
+          "kind": "docs",
+          "pageHash": "b16eafd02b99b4dbe5f95250d80ebf0c167b11694cd0b54e38b6f455c797732a",
+          "pageChars": 58463
+        },
+        {
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+          "authority": "vendor",
+          "title": "thinkingmachines/Inkling-2-Mini · Hugging Face",
+          "readAt": "2026-11-21",
+          "kind": "hugging-face",
+          "pageHash": "e4cad7a6fec2d670a2839ad3b5d7d7c0ea66e5597b0ad8a5362ed6da4e75cd24",
+          "pageChars": 56898
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+          "quote": "thinkingmachines/Inkling-2-Mini · Hugging Face",
+          "sourceUrl": "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [
+        {
+          "field": "parameterSize",
+          "value": "594B total (17B active)",
+          "quote": "Today we are introducing our second model generation with Inkling 2 Small. It is a Mixture-of-Experts model with 594B total parameters, 17B active, and supports image inputs and variable effort.",
+          "sourceUrl": "https://thinkingmachines.ai/news/inkling-2-small",
+          "reason": "parameterSize <- https://thinkingmachines.ai/news/inkling-2-small: generic page quote does not name this model"
+        },
+        {
+          "field": "parameterSize",
+          "value": "26.4B, 3.4B active",
+          "quote": "Parameters 26.4B, 3.4B active",
+          "sourceUrl": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+          "reason": "parameterSize <- https://huggingface.co/thinkingmachines/Inkling-2-Mini: generic page quote does not name this model"
+        },
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "Inkling 2 Mini supports a context window of up to 1M tokens.",
+          "sourceUrl": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+          "reason": "contextWindow <- https://huggingface.co/thinkingmachines/Inkling-2-Mini: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image->text",
+          "quote": "Inkling 2 Mini is a general-purpose multimodal model that accepts text and image inputs and generates text outputs.",
+          "sourceUrl": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+          "reason": "modality <- https://huggingface.co/thinkingmachines/Inkling-2-Mini: registry or catalogue already states this field"
+        },
+        {
+          "field": "releaseDate",
+          "value": "2026-11-20",
+          "quote": "Date of release: November 20, 2026",
+          "sourceUrl": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+          "reason": "releaseDate <- https://huggingface.co/thinkingmachines/Inkling-2-Mini: registry or catalogue already states this field"
+        }
+      ],
+      "note": "Read 2 page(s): docs, hugging-face. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 5 candidate(s) rejected."
+    },
     {
       "registryId": "mistralai/pixtral-large-2502",
       "familyKey": "pixtrallarge2502",
@@ -1754,14 +1853,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "museember",
       "modelId": "or-meta__muse-ember",
       "name": "Meta: Muse Ember",
-      "researchedAt": "2026-11-14",
+      "researchedAt": "2026-11-21",
       "status": "researched",
       "sources": [
         {
           "url": "https://dev.meta.ai/models/muse-ember",
           "authority": "vendor",
           "title": "Muse Ember | Meta",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-21",
           "kind": "docs",
           "pageHash": "ac21e5ed21808c443cda9ba25e264b01365d29e656a0ef7b2a6fc8779bb3cbb3",
           "pageChars": 6351
@@ -1770,27 +1869,18 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://dev.meta.ai/",
           "authority": "vendor",
           "title": "Products & Solutions for AI Developers | Meta",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-21",
           "kind": "docs",
           "pageHash": "642578bd1bc8076fe78f053c4a948748f8780d6539f613a54aec85ab2ac5688e",
           "pageChars": 1495
-        },
-        {
-          "url": "https://dev.meta.ai/docs/muse-ember",
-          "authority": "vendor",
-          "title": "Muse Ember - Meta Model API",
-          "readAt": "2026-11-14",
-          "kind": "docs",
-          "pageHash": "48c62e3d2ab7e5e250387a3fd6ffe773e8d0eb0998fe7331b022915806ae755a",
-          "pageChars": 3513
         }
       ],
       "facts": [
         {
           "field": "officialDocUrl",
-          "value": "https://dev.meta.ai/docs/muse-ember",
-          "quote": "Muse Ember - Meta Model API",
-          "sourceUrl": "https://dev.meta.ai/docs/muse-ember"
+          "value": "https://dev.meta.ai/models/muse-ember",
+          "quote": "Muse Ember is our smallest multimodal model built for high-volume agentic workflow execution, from coding subtasks and tool calls to document summarization and extraction.",
+          "sourceUrl": "https://dev.meta.ai/models/muse-ember"
         }
       ],
       "gaps": [
@@ -1817,9 +1907,30 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "quote": "Work with text, image, audio and video inputs using Muse Ember, bringing multimodal understanding to high-volume agent workflows.",
           "sourceUrl": "https://dev.meta.ai/models/muse-ember",
           "reason": "modality <- https://dev.meta.ai/models/muse-ember: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image+audio+video->text",
+          "quote": "Work with text, image, audio and video inputs using Muse Ember, bringing multimodal understanding to high-volume agent workflows.",
+          "sourceUrl": "https://dev.meta.ai/models/muse-ember",
+          "reason": "modality <- https://dev.meta.ai/models/muse-ember: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image+audio+video->text",
+          "quote": "Work with text, image, audio and video inputs using Muse Ember, bringing multimodal understanding to high-volume agent workflows.",
+          "sourceUrl": "https://dev.meta.ai/models/muse-ember",
+          "reason": "modality <- https://dev.meta.ai/models/muse-ember: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image+audio+video->text",
+          "quote": "Work with text, image, audio and video inputs using Muse Ember, bringing multimodal understanding to high-volume agent workflows.",
+          "sourceUrl": "https://dev.meta.ai/models/muse-ember",
+          "reason": "modality <- https://dev.meta.ai/models/muse-ember: registry or catalogue already states this field"
         }
       ],
-      "note": "Read 2 page(s): docs, docs. 2 page(s) could not be read: https://huggingface.co/meta-llama/muse-ember, https://huggingface.co/facebook/muse-ember. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 1 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained."
+      "note": "Read 2 page(s): docs, docs. 2 page(s) could not be read: https://huggingface.co/meta-llama/muse-ember, https://huggingface.co/facebook/muse-ember. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 4 candidate(s) rejected."
     },
     {
       "registryId": "thinkingmachines/inkling-2-small",
@@ -3964,35 +4075,26 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "nemotron35supervl",
       "modelId": "or-nvidia__nemotron-3.5-super-vl",
       "name": "NVIDIA: Nemotron 3.5 Super VL",
-      "researchedAt": "2026-11-14",
+      "researchedAt": "2026-11-21",
       "status": "researched",
       "sources": [
         {
           "url": "https://build.nvidia.com/models",
           "authority": "vendor",
           "title": "Models | Try NVIDIA NIM APIs",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-21",
           "kind": "docs",
-          "pageHash": "bb5d2732e9a529add2aa7e97eff2c040b9ff5f67a5cb64263e57943e0545fbb7",
-          "pageChars": 4591
+          "pageHash": "dd28bbd1b4ebafdbfe638825a96b9a0ddb6283c3863b0cd47584677db688f9fb",
+          "pageChars": 4489
         },
         {
           "url": "https://docs.nvidia.com/nim/index.html",
           "authority": "vendor",
           "title": "NVIDIA NIM - NVIDIA Docs",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-21",
           "kind": "docs",
           "pageHash": "663db92c2f97d7ac62351bd1bfeb1477f504f32094eb837269e4d9233dc196df",
           "pageChars": 708
-        },
-        {
-          "url": "https://docs.nvidia.com/dynamo/dev/recipes/nemotron-3-5-super-vl",
-          "authority": "vendor",
-          "title": "Nemotron 3.5 Super VL | NVIDIA Dynamo Documentation",
-          "readAt": "2026-11-14",
-          "kind": "docs",
-          "pageHash": "477b402558ab7a46c0eb407c34bbec94697f70ec4e85ccbccd72ac5370870cd6",
-          "pageChars": 18672
         },
         {
           "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-super-vl-powers-specialized-agents-with-multimodal-reasoning/",
@@ -4013,9 +4115,9 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         },
         {
           "field": "officialDocUrl",
-          "value": "https://docs.nvidia.com/dynamo/dev/recipes/nemotron-3-5-super-vl",
-          "quote": "Nemotron 3.5 Super VL | NVIDIA Dynamo Documentation",
-          "sourceUrl": "https://docs.nvidia.com/dynamo/dev/recipes/nemotron-3-5-super-vl"
+          "value": "https://build.nvidia.com/models",
+          "quote": "Nemotron 3.5 Bolt E4B",
+          "sourceUrl": "https://build.nvidia.com/models"
         }
       ],
       "gaps": [
@@ -4037,12 +4139,12 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         {
           "field": "parameterSize",
           "value": "120B total (12B active)",
-          "quote": "NVIDIA Free Endpoint nemotron-3.5-super-vl-120b-a12b Nemotron 3.5 Super early-access reasoning model for agentic, coding, tool-calling, and multimodal workloads",
+          "quote": "Nemotron 3.5 Super early-access reasoning model for agentic, coding, tool-calling, and multimodal workloads",
           "sourceUrl": "https://build.nvidia.com/models",
           "reason": "parameterSize <- https://build.nvidia.com/models: quote does not state the value"
         }
       ],
-      "note": "Read 2 page(s): docs, docs. 2 page(s) could not be read: https://build.nvidia.com/nemotron-3.5-super-vl, https://huggingface.co/nvidia/nemotron-3.5-super-vl. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 1 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained."
+      "note": "Read 2 page(s): docs, docs. 2 page(s) could not be read: https://build.nvidia.com/nemotron-3.5-super-vl, https://huggingface.co/nvidia/nemotron-3.5-super-vl. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 1 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained."
     },
     {
       "registryId": "unbiased/pareto-26.10",
@@ -4584,14 +4686,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "musewonder",
       "modelId": "or-meta__muse-wonder",
       "name": "Meta: Muse Wonder",
-      "researchedAt": "2026-11-14",
+      "researchedAt": "2026-11-21",
       "status": "researched",
       "sources": [
         {
           "url": "https://dev.meta.ai/models/muse-wonder",
           "authority": "vendor",
           "title": "Muse Wonder | Meta",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-21",
           "kind": "docs",
           "pageHash": "cdae19c09ce6816ecef6062992d11c97f8422bc5efbf5ad73f97ab1849a63bee",
           "pageChars": 5412
@@ -4600,27 +4702,18 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://dev.meta.ai/",
           "authority": "vendor",
           "title": "Products & Solutions for AI Developers | Meta",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-21",
           "kind": "docs",
           "pageHash": "642578bd1bc8076fe78f053c4a948748f8780d6539f613a54aec85ab2ac5688e",
           "pageChars": 1495
-        },
-        {
-          "url": "https://dev.meta.ai/docs/muse-wonder",
-          "authority": "vendor",
-          "title": "Muse Wonder - Meta Model API",
-          "readAt": "2026-11-14",
-          "kind": "docs",
-          "pageHash": "5ea44431a187f874da0c00b794d86cf743209b523d2cc6ed5a7cdd792c855a02",
-          "pageChars": 3841
         }
       ],
       "facts": [
         {
           "field": "officialDocUrl",
-          "value": "https://dev.meta.ai/docs/muse-wonder",
-          "quote": "Muse Wonder - Meta Model API",
-          "sourceUrl": "https://dev.meta.ai/docs/muse-wonder"
+          "value": "https://dev.meta.ai/models/muse-wonder",
+          "quote": "The Muse Wonder series combines frontier coding, long-running agents and advanced computer use to tackle your most demanding work.",
+          "sourceUrl": "https://dev.meta.ai/models/muse-wonder"
         }
       ],
       "gaps": [
@@ -4649,6 +4742,34 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "contextWindow <- https://dev.meta.ai/models/muse-wonder: registry or catalogue already states this field"
         },
         {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "Muse Wonder Full\nContext 1M New",
+          "sourceUrl": "https://dev.meta.ai/models/muse-wonder",
+          "reason": "contextWindow <- https://dev.meta.ai/models/muse-wonder: registry or catalogue already states this field"
+        },
+        {
+          "field": "inputPerMillion",
+          "value": "4",
+          "quote": "Input $4.00\nCached input $0.20\nOutput $20.00",
+          "sourceUrl": "https://dev.meta.ai/models/muse-wonder",
+          "reason": "inputPerMillion <- https://dev.meta.ai/models/muse-wonder: not a model-intrinsic field"
+        },
+        {
+          "field": "cacheReadPerMillion",
+          "value": "0.2",
+          "quote": "Input $4.00\nCached input $0.20\nOutput $20.00",
+          "sourceUrl": "https://dev.meta.ai/models/muse-wonder",
+          "reason": "cacheReadPerMillion <- https://dev.meta.ai/models/muse-wonder: not a model-intrinsic field"
+        },
+        {
+          "field": "outputPerMillion",
+          "value": "20",
+          "quote": "Input $4.00\nCached input $0.20\nOutput $20.00",
+          "sourceUrl": "https://dev.meta.ai/models/muse-wonder",
+          "reason": "outputPerMillion <- https://dev.meta.ai/models/muse-wonder: not a model-intrinsic field"
+        },
+        {
           "field": "pricing",
           "sourceUrl": "https://dev.meta.ai/models/muse-wonder",
           "reason": "pricing source is vendor/docs, not a vendor pricing page"
@@ -4664,7 +4785,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "pricing source is vendor/docs, not a vendor pricing page"
         }
       ],
-      "note": "Read 2 page(s): docs, docs. 2 page(s) could not be read: https://huggingface.co/meta-llama/muse-wonder, https://huggingface.co/facebook/muse-wonder. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 4 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained."
+      "note": "Read 2 page(s): docs, docs. 2 page(s) could not be read: https://huggingface.co/meta-llama/muse-wonder, https://huggingface.co/facebook/muse-wonder. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 8 candidate(s) rejected."
     },
     {
       "registryId": "stepfun/step-5-preview",

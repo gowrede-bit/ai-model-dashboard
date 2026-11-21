@@ -188,7 +188,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MoonshotAI: Kimi Latest",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.1805,
+      "input": 0.1824,
       "output": 11.0055,
       "cacheRead": 0.18,
       "modality": "text+image+video->text",
@@ -3248,9 +3248,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MiniMax: MiniMax M3.1 Flash",
       "context": 1048576,
       "maxOutput": 524288,
-      "input": 0.15,
-      "output": 0.6,
-      "cacheRead": 0.015,
+      "input": 0.075,
+      "output": 0.3,
+      "cacheRead": 0.0075,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "MiniMaxAI/MiniMax-M3.1-Flash",
@@ -7081,7 +7081,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "Qwen: Qwen3.8 2.4T A95B",
       "context": 1048576,
-      "maxOutput": 131072,
+      "maxOutput": 65536,
       "input": 2,
       "output": 6,
       "cacheRead": 0.25,
@@ -7622,9 +7622,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Tencent: Hy3",
       "context": 262144,
       "maxOutput": 128000,
-      "input": 0.132,
-      "output": 0.528,
-      "cacheRead": 0.033,
+      "input": 0.0825,
+      "output": 0.33,
+      "cacheRead": 0.020625,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "tencent/Hy3",
@@ -7676,9 +7676,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Tencent: Hy4 preview",
       "context": 1048576,
       "maxOutput": 64000,
-      "input": 0.834,
-      "output": 2.501,
-      "cacheRead": 0.042,
+      "input": 0.7506,
+      "output": 2.2509,
+      "cacheRead": 0.0378,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "tencent/Hy4-preview",
@@ -7766,9 +7766,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Thinking Machines: Inkling 2 Mini",
       "context": 1048576,
       "maxOutput": 65536,
-      "input": 0.1,
-      "output": 0.4,
-      "cacheRead": 0.02,
+      "input": 0.075,
+      "output": 0.3,
+      "cacheRead": 0.015,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "thinkingmachines/Inkling-2-Mini",
@@ -26124,6 +26124,118 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "moderated",
       "from": true,
       "to": false,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-21",
+      "id": "thinkingmachines/inkling-2-mini",
+      "field": "input",
+      "from": 0.1,
+      "to": 0.075,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-21",
+      "id": "thinkingmachines/inkling-2-mini",
+      "field": "output",
+      "from": 0.4,
+      "to": 0.3,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-21",
+      "id": "thinkingmachines/inkling-2-mini",
+      "field": "cacheRead",
+      "from": 0.02,
+      "to": 0.015,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-21",
+      "id": "minimax/minimax-m3.1-flash",
+      "field": "input",
+      "from": 0.15,
+      "to": 0.075,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-21",
+      "id": "minimax/minimax-m3.1-flash",
+      "field": "output",
+      "from": 0.6,
+      "to": 0.3,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-21",
+      "id": "minimax/minimax-m3.1-flash",
+      "field": "cacheRead",
+      "from": 0.015,
+      "to": 0.0075,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-21",
+      "id": "tencent/hy4-preview",
+      "field": "input",
+      "from": 0.834,
+      "to": 0.7506,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-21",
+      "id": "tencent/hy4-preview",
+      "field": "output",
+      "from": 2.501,
+      "to": 2.2509,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-21",
+      "id": "tencent/hy4-preview",
+      "field": "cacheRead",
+      "from": 0.042,
+      "to": 0.0378,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-21",
+      "id": "qwen/qwen3.8-2.4t-a95b",
+      "field": "maxOutput",
+      "from": 131072,
+      "to": 65536,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-21",
+      "id": "tencent/hy3",
+      "field": "input",
+      "from": 0.132,
+      "to": 0.0825,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-21",
+      "id": "tencent/hy3",
+      "field": "output",
+      "from": 0.528,
+      "to": 0.33,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-21",
+      "id": "tencent/hy3",
+      "field": "cacheRead",
+      "from": 0.033,
+      "to": 0.020625,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-21",
+      "id": "~moonshotai/kimi-latest",
+      "field": "input",
+      "from": 0.1805,
+      "to": 0.1824,
       "source": "openrouter"
     }
   ]

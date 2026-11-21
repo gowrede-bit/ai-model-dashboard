@@ -11,7 +11,7 @@ import type { ObservationLedger } from '../types/catalogue';
 
 export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
   "scope": "Values observed by scripts/verify-catalogue.mjs from keyless public sources. Only changes are appended, so the ledger begins at its first run and records movement rather than state. openrouterPrice* is OpenRouter's own listing price, not the publisher's.",
-  "generatedAt": "2026-11-20T21:33:44.891Z",
+  "generatedAt": "2026-11-21T22:28:54.555Z",
   "observations": [
     {
       "at": "2026-10-07",
@@ -1588,6 +1588,70 @@ export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
       "value": "0.18",
       "source": "openrouter:inclusionai/ling-3.1-flash",
       "catalogue": "0.18"
+    },
+    {
+      "at": "2026-11-21",
+      "modelId": "or-radixark__daisyrose-27b",
+      "field": "contextWindow",
+      "value": "262144",
+      "source": "openrouter:radixark/daisyrose-27b",
+      "catalogue": "262144"
+    },
+    {
+      "at": "2026-11-21",
+      "modelId": "or-radixark__daisyrose-27b",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:radixark/daisyrose-27b",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-11-21",
+      "modelId": "or-radixark__daisyrose-27b",
+      "field": "openrouterPriceInput",
+      "value": "0.15",
+      "source": "openrouter:radixark/daisyrose-27b",
+      "catalogue": "0.15"
+    },
+    {
+      "at": "2026-11-21",
+      "modelId": "or-radixark__daisyrose-27b",
+      "field": "openrouterPriceOutput",
+      "value": "1.875",
+      "source": "openrouter:radixark/daisyrose-27b",
+      "catalogue": "1.875"
+    },
+    {
+      "at": "2026-11-21",
+      "modelId": "or-thinkingmachines__inkling-2-mini",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:thinkingmachines/inkling-2-mini",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-11-21",
+      "modelId": "or-thinkingmachines__inkling-2-mini",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:thinkingmachines/inkling-2-mini",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-11-21",
+      "modelId": "or-thinkingmachines__inkling-2-mini",
+      "field": "openrouterPriceInput",
+      "value": "0.075",
+      "source": "openrouter:thinkingmachines/inkling-2-mini",
+      "catalogue": "0.075"
+    },
+    {
+      "at": "2026-11-21",
+      "modelId": "or-thinkingmachines__inkling-2-mini",
+      "field": "openrouterPriceOutput",
+      "value": "0.3",
+      "source": "openrouter:thinkingmachines/inkling-2-mini",
+      "catalogue": "0.3"
     }
   ]
 };
