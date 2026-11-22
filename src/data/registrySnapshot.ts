@@ -6274,7 +6274,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "maxOutput": 131072,
       "input": 0.07,
       "output": 0.5,
-      "cacheRead": 0.006,
+      "cacheRead": 0.03,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
       "huggingFaceId": null,
@@ -26460,6 +26460,14 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "maxOutput",
       "from": 3686,
       "to": 7372,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "particle-ai/particle-1",
+      "field": "cacheRead",
+      "from": 0.006,
+      "to": 0.03,
       "source": "openrouter"
     }
   ]
