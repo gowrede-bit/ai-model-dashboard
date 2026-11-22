@@ -12,7 +12,7 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-21T22:28:54.402Z",
+  "generatedAt": "2026-11-22T22:35:34.527Z",
   "modelBudget": 6,
   "refreshDays": 30,
   "considered": 55,
@@ -1324,35 +1324,44 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "gemini4hydrogen",
       "modelId": "or-google__gemini-4-hydrogen",
       "name": "Google: Gemini 4 Hydrogen",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-22",
       "status": "researched",
       "sources": [
         {
           "url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
           "authority": "vendor",
           "title": "Gemini 4 Hydrogen - Gemini API | Google AI Studio",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-22",
           "kind": "docs",
-          "pageHash": "c800981e4407db64317c07cd0d8c590782dec40004cb000765f908d6291ef1e5",
-          "pageChars": 4507
+          "pageHash": "abd096831a92b30c2b8f74b3af09be6e0e6377a0a63bac77e693da7bddafaa5f",
+          "pageChars": 4757
         },
         {
           "url": "https://deepmind.google/models/model-cards/gemini-4-hydrogen/",
           "authority": "vendor",
           "title": "Gemini 4 Hydrogen - Model Card — Google DeepMind",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-22",
           "kind": "docs",
-          "pageHash": "0d5cbb0502f37978f5846b91e406ccb6e2f5cbab0b338636838a5e0fee5a1ca3",
-          "pageChars": 12935
+          "pageHash": "4c943a0ceb33a4fdd82e4aa52ab6687ae61292c6e87dde224d6c9acdf26166aa",
+          "pageChars": 12870
         },
         {
           "url": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
           "authority": "vendor",
           "title": "Rate limits - Gemini API | Google AI Studio",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-22",
           "kind": "rate-limits",
-          "pageHash": "f02705383f685e8809f40558a2828c08ac50a0bdc4ced14e172e3744fa7bdfd7",
-          "pageChars": 10690
+          "pageHash": "b8427e2c9685d26bd669e2d376414e82544bef963b8770e3982172b282b6ccd3",
+          "pageChars": 11442
+        },
+        {
+          "url": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "authority": "vendor",
+          "title": "Gemini Developer API pricing - Gemini API | Google AI Studio",
+          "readAt": "2026-11-22",
+          "kind": "pricing",
+          "pageHash": "f1f460b04e658793ed302fdae611c656022f5138c206ca5dcf7239c75f7e08f2",
+          "pageChars": 106348
         }
       ],
       "facts": [
@@ -1393,10 +1402,24 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         },
         {
           "field": "modality",
-          "value": "text+image+video+audio+pdf->text",
+          "value": "text+image+video+audio+file->text",
           "quote": "Inputs Text, Image, Video, Audio, and PDF\n\nOutput Text",
           "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
           "reason": "modality <- https://aistudio.google.com/docs/models/gemini-4-hydrogen: registry or catalogue already states this field"
+        },
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "Inputs\nText strings (e.g., a question, a prompt, document(s) to be summarized), images, audio, and video files, with a combined input-output token context window of up to 1M.\n\nOutputs\n1M unified context window with up to 64K default synchronous output tokens / up to 1M via background long decode.",
+          "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-hydrogen",
+          "reason": "contextWindow <- https://deepmind.google/models/model-cards/gemini-4-hydrogen: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "1048576",
+          "quote": "Outputs\n1M unified context window with up to 64K default synchronous output tokens / up to 1M via background long decode.",
+          "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-hydrogen",
+          "reason": "maxOutputTokens <- https://deepmind.google/models/model-cards/gemini-4-hydrogen: registry or catalogue already states this field"
         },
         {
           "field": "releaseDate",
@@ -1407,31 +1430,103 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         },
         {
           "field": "rateLimits",
-          "quote": "Tier 1\nModel\nBatch enqueued tokens\n---\nGemini 4 Hydrogen\n3,000,000",
+          "quote": "Gemini 4 Hydrogen 3,000,000",
           "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
-          "reason": "rate-limits quote is not a contiguous substring of the page"
+          "reason": "rate-limit quote states no numeric limit"
         },
         {
           "field": "rateLimits",
-          "quote": "Tier 2\nModel\nBatch enqueued tokens\n---\nGemini 4 Hydrogen\n400,000,000",
+          "quote": "Gemini 4 Hydrogen 400,000,000",
           "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
-          "reason": "rate-limits quote is not a contiguous substring of the page"
+          "reason": "rate-limit quote states no numeric limit"
         },
         {
           "field": "rateLimits",
-          "quote": "Tier 3\nModel\nBatch enqueued tokens\n---\nGemini 4 Hydrogen\n1,000,000,000",
+          "quote": "Gemini 4 Hydrogen 1,000,000,000",
           "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
-          "reason": "rate-limits quote is not a contiguous substring of the page"
+          "reason": "rate-limit quote states no numeric limit"
+        },
+        {
+          "field": "pricing",
+          "quote": "Input price Not available $1.50",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Output price (including thinking tokens) Not available $7.50",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Context caching price Not available $0.075 Implicit caching only (explicit caching is not supported).",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Input price Not available $0.75",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Output price (including thinking tokens) Not available $3.75",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Context caching price Not available $0.0375 Implicit caching only (explicit caching is not supported).",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Input price Not available $5.40",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Output price (including thinking tokens) Not available $27.00",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Context caching price Not available $0.27 Implicit caching only (explicit caching is not supported).",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Input price Free of charge $2.70",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Output price (including thinking tokens) Free of charge $13.50",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Context caching price Free of charge $0.135 Implicit caching only (explicit caching is not supported).",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
         }
       ],
-      "note": "Read 3 page(s): docs, docs, rate-limits. 1 page(s) could not be read: https://huggingface.co/google/gemini-4-hydrogen. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 7 candidate(s) rejected."
+      "note": "Read 4 page(s): docs, docs, rate-limits, pricing. 1 page(s) could not be read: https://huggingface.co/google/gemini-4-hydrogen. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 21 candidate(s) rejected."
     },
     {
       "registryId": "baidu/ernie-5.5-flash-preview:free",
       "familyKey": "ernie55flash",
       "modelId": "or-baidu__ernie-5.5-flash-preview",
       "name": "Baidu: ERNIE-5.5-Flash-Preview (free)",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-22",
       "status": "not-found",
       "sources": [],
       "facts": [],
@@ -1476,7 +1571,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "ernielightdt10intl",
       "modelId": "or-baidu__ernie-light-dt-1.0-intl",
       "name": "Baidu: ERNIE-Light-DT-1.0",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-22",
       "status": "not-found",
       "sources": [],
       "facts": [],
@@ -1507,15 +1602,11 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         },
         {
           "url": "https://ernie.baidu.com/",
-          "error": "fetch failed"
-        },
-        {
-          "url": "https://cloud.baidu.com/doc/qianfan/s/rmh4stp0j",
-          "error": "fetch failed"
+          "error": "The operation was aborted due to timeout"
         }
       ],
       "rejected": [],
-      "note": "No fetchable official page was found; nothing is guessed. 6 page(s) could not be read: https://huggingface.co/baidu/ernie-light-dt-1.0-intl, https://cloud.baidu.com/doc/qianfan/s/wmh4sv6ya, https://cloud.baidu.com/doc/WENXINWORKSHOP/s/Fm2vrveyu, https://ernie.baidu.com, https://ernie.baidu.com/, https://cloud.baidu.com/doc/qianfan/s/rmh4stp0j. 0 fact(s) verified, 0 candidate(s) rejected."
+      "note": "No fetchable official page was found; nothing is guessed. 5 page(s) could not be read: https://huggingface.co/baidu/ernie-light-dt-1.0-intl, https://cloud.baidu.com/doc/qianfan/s/wmh4sv6ya, https://cloud.baidu.com/doc/WENXINWORKSHOP/s/Fm2vrveyu, https://ernie.baidu.com, https://ernie.baidu.com/. 0 fact(s) verified, 0 candidate(s) rejected."
     },
     {
       "registryId": "google/gemini-4-carbon",

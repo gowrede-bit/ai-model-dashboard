@@ -3248,9 +3248,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MiniMax: MiniMax M3.1 Flash",
       "context": 1048576,
       "maxOutput": 524288,
-      "input": 0.15,
-      "output": 0.6,
-      "cacheRead": 0.015,
+      "input": 0.075,
+      "output": 0.3,
+      "cacheRead": 0.0075,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "MiniMaxAI/MiniMax-M3.1-Flash",
@@ -3842,9 +3842,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "MoonshotAI: Kimi K3.1 Pro",
       "context": 1048576,
       "maxOutput": 943718,
-      "input": 0.253,
-      "output": 8.8,
-      "cacheRead": 0.18,
+      "input": 0.2403,
+      "output": 8.4023,
+      "cacheRead": 0.2,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "moonshotai/Kimi-K3.1-Pro",
@@ -6002,9 +6002,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "OpenAI: gpt-oss-20b",
       "context": 131072,
       "maxOutput": 117964,
-      "input": 0.017,
-      "output": 0.085,
-      "cacheRead": 0.0085,
+      "input": 0.03,
+      "output": 0.13,
+      "cacheRead": 0.03,
       "modality": "text->text",
       "knowledgeCutoff": "2024-06-30",
       "huggingFaceId": "openai/gpt-oss-20b",
@@ -7676,9 +7676,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Tencent: Hy4 preview",
       "context": 1048576,
       "maxOutput": 64000,
-      "input": 0.834,
-      "output": 2.501,
-      "cacheRead": 0.042,
+      "input": 0.7506,
+      "output": 2.2509,
+      "cacheRead": 0.0378,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "tencent/Hy4-preview",
@@ -8324,9 +8324,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Z.ai: GLM 4.7",
       "context": 204800,
       "maxOutput": 131072,
-      "input": 0.4,
-      "output": 1.75,
-      "cacheRead": 0.08,
+      "input": 0.6,
+      "output": 2.2,
+      "cacheRead": 0.11,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "zai-org/GLM-4.7",
@@ -8396,9 +8396,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Z.ai: GLM 5.1",
       "context": 204800,
       "maxOutput": 131072,
-      "input": 1.19,
-      "output": 3.74,
-      "cacheRead": 0.6,
+      "input": 1.4,
+      "output": 4.4,
+      "cacheRead": 0.26,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "zai-org/GLM-5.1",
@@ -26467,6 +26467,150 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "id": "particle-ai/particle-1",
       "field": "cacheRead",
       "from": 0.006,
+      "to": 0.03,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "moonshotai/kimi-k3.1-pro",
+      "field": "input",
+      "from": 0.253,
+      "to": 0.2403,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "moonshotai/kimi-k3.1-pro",
+      "field": "output",
+      "from": 8.8,
+      "to": 8.4023,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "moonshotai/kimi-k3.1-pro",
+      "field": "cacheRead",
+      "from": 0.18,
+      "to": 0.2,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "minimax/minimax-m3.1-flash",
+      "field": "input",
+      "from": 0.15,
+      "to": 0.075,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "minimax/minimax-m3.1-flash",
+      "field": "output",
+      "from": 0.6,
+      "to": 0.3,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "minimax/minimax-m3.1-flash",
+      "field": "cacheRead",
+      "from": 0.015,
+      "to": 0.0075,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "tencent/hy4-preview",
+      "field": "input",
+      "from": 0.834,
+      "to": 0.7506,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "tencent/hy4-preview",
+      "field": "output",
+      "from": 2.501,
+      "to": 2.2509,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "tencent/hy4-preview",
+      "field": "cacheRead",
+      "from": 0.042,
+      "to": 0.0378,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "z-ai/glm-5.1",
+      "field": "input",
+      "from": 1.19,
+      "to": 1.4,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "z-ai/glm-5.1",
+      "field": "output",
+      "from": 3.74,
+      "to": 4.4,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "z-ai/glm-5.1",
+      "field": "cacheRead",
+      "from": 0.6,
+      "to": 0.26,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "z-ai/glm-4.7",
+      "field": "input",
+      "from": 0.4,
+      "to": 0.6,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "z-ai/glm-4.7",
+      "field": "output",
+      "from": 1.75,
+      "to": 2.2,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "z-ai/glm-4.7",
+      "field": "cacheRead",
+      "from": 0.08,
+      "to": 0.11,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "openai/gpt-oss-20b",
+      "field": "input",
+      "from": 0.017,
+      "to": 0.03,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "openai/gpt-oss-20b",
+      "field": "output",
+      "from": 0.085,
+      "to": 0.13,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-11-22",
+      "id": "openai/gpt-oss-20b",
+      "field": "cacheRead",
+      "from": 0.0085,
       "to": 0.03,
       "source": "openrouter"
     }
