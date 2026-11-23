@@ -12,7 +12,7 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-22T22:35:34.527Z",
+  "generatedAt": "2026-11-23T21:40:04.828Z",
   "modelBudget": 6,
   "refreshDays": 30,
   "considered": 55,
@@ -1613,35 +1613,44 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "gemini4carbon",
       "modelId": "or-google__gemini-4-carbon",
       "name": "Google: Gemini 4 Carbon",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-23",
       "status": "researched",
       "sources": [
         {
           "url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
           "authority": "vendor",
           "title": "Gemini 4 Carbon - Gemini API | Google AI Studio",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-23",
           "kind": "docs",
-          "pageHash": "ded7f78126da9e9d71faf6d34cdcd49579cdfee39c082600b053a5cda5a77319",
-          "pageChars": 4466
+          "pageHash": "dac4b07231f826d216fda7851b1f382a1550d3b60da16230d8221a864c780888",
+          "pageChars": 8547
         },
         {
           "url": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
           "authority": "vendor",
           "title": "Gemini 4 Carbon - Model Card — Google DeepMind",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-23",
           "kind": "docs",
-          "pageHash": "0687a8d963e846cd900e46cce9c1f86cc5f16c68da7a81b256e1fc2af1381095",
-          "pageChars": 10641
+          "pageHash": "554f8e8bcb4ff781e3339739287549ca210334b313342e549fdae7779ea33552",
+          "pageChars": 10614
         },
         {
           "url": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
           "authority": "vendor",
           "title": "Rate limits - Gemini API | Google AI Studio",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-23",
           "kind": "rate-limits",
-          "pageHash": "f02705383f685e8809f40558a2828c08ac50a0bdc4ced14e172e3744fa7bdfd7",
-          "pageChars": 10690
+          "pageHash": "b8427e2c9685d26bd669e2d376414e82544bef963b8770e3982172b282b6ccd3",
+          "pageChars": 11442
+        },
+        {
+          "url": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "authority": "vendor",
+          "title": "Gemini Developer API pricing - Gemini API | Google AI Studio",
+          "readAt": "2026-11-23",
+          "kind": "pricing",
+          "pageHash": "fc636216738a1df2a03dd537fb9b395e44b3dc0b6d750203e0a86579af1eeb0f",
+          "pageChars": 106756
         }
       ],
       "facts": [
@@ -1665,55 +1674,8 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "error": "HTTP 401"
         }
       ],
-      "rejected": [
-        {
-          "field": "contextWindow",
-          "value": "1048576",
-          "quote": "Context window (unified input and output token limit) 1,048,576",
-          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-carbon",
-          "reason": "contextWindow <- https://aistudio.google.com/docs/models/gemini-4-carbon: registry or catalogue already states this field"
-        },
-        {
-          "field": "maxOutputTokens",
-          "value": "1048576",
-          "quote": "Max output 65,536 (default synchronous) / up to 1,048,576 (with [long decode](/docs/long-decode))",
-          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-carbon",
-          "reason": "maxOutputTokens <- https://aistudio.google.com/docs/models/gemini-4-carbon: registry or catalogue already states this field"
-        },
-        {
-          "field": "modality",
-          "value": "text+image+video+audio+pdf->text",
-          "quote": "Inputs Text, Image, Video, Audio, and PDF\n\nOutput Text",
-          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-carbon",
-          "reason": "modality <- https://aistudio.google.com/docs/models/gemini-4-carbon: registry or catalogue already states this field"
-        },
-        {
-          "field": "releaseDate",
-          "value": "2026-11-10",
-          "quote": "Published 10 November 2026 Gemini 4 Carbon",
-          "sourceUrl": "https://deepmind.google/models/model-cards/gemini-4-carbon",
-          "reason": "releaseDate <- https://deepmind.google/models/model-cards/gemini-4-carbon: registry or catalogue already states this field"
-        },
-        {
-          "field": "rateLimits",
-          "quote": "Tier 1\nModel\nBatch enqueued tokens\n---\nGemini 4 Carbon\n5,000,000",
-          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
-          "reason": "rate-limits quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "rateLimits",
-          "quote": "Tier 2\nModel\nBatch enqueued tokens\n---\nGemini 4 Carbon\n500,000,000",
-          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
-          "reason": "rate-limits quote is not a contiguous substring of the page"
-        },
-        {
-          "field": "rateLimits",
-          "quote": "Tier 3\nModel\nBatch enqueued tokens\n---\nGemini 4 Carbon\n1,000,000,000",
-          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
-          "reason": "rate-limits quote is not a contiguous substring of the page"
-        }
-      ],
-      "note": "Read 3 page(s): docs, docs, rate-limits. 1 page(s) could not be read: https://huggingface.co/google/gemini-4-carbon. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 7 candidate(s) rejected."
+      "rejected": [],
+      "note": "Read 4 page(s): docs, docs, rate-limits, pricing. 1 page(s) could not be read: https://huggingface.co/google/gemini-4-carbon. Extractor failed: gemini-3.1-flash-lite-preview: HTTP 503. 1 fact(s) verified, 0 candidate(s) rejected."
     },
     {
       "registryId": "nex-agi/nex-n2.6",
@@ -1791,14 +1753,14 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "claudefable52",
       "modelId": "or-anthropic__claude-fable-5.2",
       "name": "Anthropic: Claude Fable 5.2",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-23",
       "status": "researched",
       "sources": [
         {
           "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
           "authority": "vendor",
           "title": "Claude Fable 5.2 - Claude Platform Docs",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-23",
           "kind": "docs",
           "pageHash": "6468961456c0676cfc8958ca78cb20eb19f9a10b951a3ade31949c4a2d794fa9",
           "pageChars": 5205
@@ -1807,19 +1769,28 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "url": "https://platform.claude.com/docs/en/api/rate-limits",
           "authority": "vendor",
           "title": "Rate limits - Claude Platform Docs",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-23",
           "kind": "rate-limits",
-          "pageHash": "da065650279229931d7115556be5bfa575f98cfbec60e0c33c6b2105df3fd63a",
-          "pageChars": 23654
+          "pageHash": "72c853db06af3d9d42c77259fae24ae5e357bcd2b13f7868ee5181e8b44b6aa4",
+          "pageChars": 24558
         },
         {
           "url": "https://platform.claude.com/docs/en/about-claude/pricing",
           "authority": "vendor",
           "title": "Pricing - Claude Platform Docs",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-23",
           "kind": "pricing",
-          "pageHash": "474611c6d354747056b6fea85df01777a17a7f2c84f84844cbc712f6b9fccd17",
-          "pageChars": 31091
+          "pageHash": "9461bedd9bfe17ba13b37689be82bcbcc78bde2e18f3cddae091ed849869da51",
+          "pageChars": 31277
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/models/overview",
+          "authority": "vendor",
+          "title": "Models overview - Claude Platform Docs",
+          "readAt": "2026-11-23",
+          "kind": "docs",
+          "pageHash": "6b74ac41aedbe1211fdb01f0a988e7929893d8fcf4368bda27baee6202cb80e2",
+          "pageChars": 10859
         }
       ],
       "facts": [
@@ -1903,24 +1874,17 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "rejected": [
         {
           "field": "contextWindow",
-          "value": "1000000",
+          "value": "1048576",
           "quote": "Context window 1M tokens",
           "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
           "reason": "contextWindow <- https://platform.claude.com/docs/en/models/fable-5-2/overview: registry or catalogue already states this field"
         },
         {
           "field": "maxOutputTokens",
-          "value": "128000",
+          "value": "131072",
           "quote": "Max output 128K tokens",
           "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
           "reason": "maxOutputTokens <- https://platform.claude.com/docs/en/models/fable-5-2/overview: registry or catalogue already states this field"
-        },
-        {
-          "field": "modality",
-          "value": "text+image->text",
-          "quote": "Input → output Text and images → text",
-          "sourceUrl": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
-          "reason": "modality <- https://platform.claude.com/docs/en/models/fable-5-2/overview: registry or catalogue already states this field"
         },
         {
           "field": "releaseDate",
@@ -1937,7 +1901,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "reason": "huggingFaceId <- https://platform.claude.com/docs/en/models/fable-5-2/overview: quote does not state the value"
         }
       ],
-      "note": "Read 3 page(s): docs, rate-limits, pricing. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 5 candidate(s) rejected."
+      "note": "Read 4 page(s): docs, rate-limits, pricing, docs. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 4 candidate(s) rejected."
     },
     {
       "registryId": "meta/muse-ember",
@@ -2028,26 +1992,26 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "inkling2small",
       "modelId": "or-thinkingmachines__inkling-2-small",
       "name": "Thinking Machines: Inkling 2 Small",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-23",
       "status": "researched",
       "sources": [
         {
           "url": "https://thinkingmachines.ai/news/inkling-2-small/",
           "authority": "vendor",
           "title": "Introducing Inkling 2 Small - Thinking Machines Lab",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-23",
           "kind": "docs",
-          "pageHash": "ba5625209c6b4fac5de6c8eed368f71ab267394d5ab67ef12b42f37ec5609c17",
-          "pageChars": 58460
+          "pageHash": "b16eafd02b99b4dbe5f95250d80ebf0c167b11694cd0b54e38b6f455c797732a",
+          "pageChars": 58463
         },
         {
           "url": "https://huggingface.co/thinkingmachines/Inkling-2-Small",
           "authority": "vendor",
           "title": "thinkingmachines/Inkling-2-Small · Hugging Face",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-23",
           "kind": "hugging-face",
-          "pageHash": "4f4a3cf0a1fcb63e94ac696b237f2981824d1502a4478f953a00ce134adcdb0f",
-          "pageChars": 84069
+          "pageHash": "2bda14f62835234779f15655fb08f5147110f8fff80f44d5d052559df0f25d76",
+          "pageChars": 95093
         }
       ],
       "facts": [
@@ -2069,65 +2033,52 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         "vendorRateLimits",
         "vendorPricing"
       ],
-      "rejected": [
-        {
-          "field": "modality",
-          "value": "image+text->text",
-          "quote": "It is a Mixture-of-Experts model with 594B total parameters, 17B active, and supports image inputs and variable effort.",
-          "sourceUrl": "https://thinkingmachines.ai/news/inkling-2-small",
-          "reason": "modality <- https://thinkingmachines.ai/news/inkling-2-small: registry or catalogue already states this field"
-        },
-        {
-          "field": "releaseDate",
-          "value": "2026-11-05",
-          "quote": "Introducing Inkling 2 Small\nNov 5, 2026",
-          "sourceUrl": "https://thinkingmachines.ai/news/inkling-2-small",
-          "reason": "releaseDate <- https://thinkingmachines.ai/news/inkling-2-small: registry or catalogue already states this field"
-        },
-        {
-          "field": "huggingFaceId",
-          "value": "thinkingmachines/Inkling-2-Small",
-          "quote": "id\":\"thinkingmachines/Inkling-2-Small\"",
-          "sourceUrl": "https://huggingface.co/thinkingmachines/Inkling-2-Small",
-          "reason": "huggingFaceId <- https://huggingface.co/thinkingmachines/Inkling-2-Small: registry or catalogue already states this field"
-        }
-      ],
-      "note": "Read 2 page(s): docs, hugging-face. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 3 candidate(s) rejected."
+      "rejected": [],
+      "note": "Read 2 page(s): docs, hugging-face. Extractor failed: gemini-3.1-flash-lite-preview: HTTP 503. 1 fact(s) verified, 0 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained."
     },
     {
       "registryId": "liquid/lfm-3-1.7b",
       "familyKey": "lfm317b",
       "modelId": "or-liquid__lfm-3-1.7b",
       "name": "LiquidAI: LFM3-1.7B",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-23",
       "status": "researched",
       "sources": [
         {
           "url": "https://docs.liquid.ai/lfm/models/lfm3-1.7b",
           "authority": "vendor",
           "title": "LFM3-1.7B - Liquid AI Docs",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-23",
           "kind": "docs",
-          "pageHash": "af46e99a78d220ec2ad26117251b00d98420470d81b9adef68a59872256449c8",
-          "pageChars": 4744
+          "pageHash": "44d0c76f87fc7470b538ee78f3e1e4e1969b1cbbbad1e322f884f719cfba4c67",
+          "pageChars": 6303
         },
         {
           "url": "https://huggingface.co/LiquidAI/LFM3-1.7B",
           "authority": "vendor",
           "title": "LiquidAI/LFM3-1.7B · Hugging Face",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-23",
           "kind": "hugging-face",
-          "pageHash": "9e492c5db8f9ddb7c646addea30098615a57ac24fd40e4e6e79a7dcd0c9e430d",
-          "pageChars": 83241
+          "pageHash": "5f1965fd7ece89702313d00102880b2521c5fc875ce56ef6dc96985b210a8ea9",
+          "pageChars": 87735
         },
         {
           "url": "https://docs.liquid.ai/lfm/models/complete-library",
           "authority": "vendor",
           "title": "Liquid Foundation Models - Liquid AI Docs",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-23",
           "kind": "docs",
-          "pageHash": "e811b7768bda61ca9468377d41257982466d0f85a32e8c5a8b87b84634af1e96",
-          "pageChars": 6277
+          "pageHash": "dc81b7485e031b51cd8aeaa5eafbec485a9598c50ad4f0e9183637e2a0730c6b",
+          "pageChars": 6698
+        },
+        {
+          "url": "https://www.liquid.ai/",
+          "authority": "vendor",
+          "title": "Liquid AI | Device-native foundation models.",
+          "readAt": "2026-11-23",
+          "kind": "docs",
+          "pageHash": "d17aa62496cbe7a51778890f362e5e5427a13f725372ae8101915fd080eb33c3",
+          "pageChars": 4710
         }
       ],
       "facts": [
@@ -2155,16 +2106,8 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "error": "HTTP 404"
         }
       ],
-      "rejected": [
-        {
-          "field": "contextWindow",
-          "value": "262144",
-          "quote": "Context Length | 256K tokens (input + output)",
-          "sourceUrl": "https://docs.liquid.ai/lfm/models/lfm3-1.7b",
-          "reason": "contextWindow <- https://docs.liquid.ai/lfm/models/lfm3-1.7b: registry or catalogue already states this field"
-        }
-      ],
-      "note": "Read 3 page(s): docs, hugging-face, docs. 1 page(s) could not be read: https://docs.liquid.ai/lfm/models/lfm3-17b. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 1 candidate(s) rejected."
+      "rejected": [],
+      "note": "Read 4 page(s): docs, hugging-face, docs, docs. 1 page(s) could not be read: https://docs.liquid.ai/lfm/models/lfm3-17b. Extractor failed: gemini-3.1-flash-lite-preview: HTTP 503. 1 fact(s) verified, 0 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained."
     },
     {
       "registryId": "google/gemini-omni-1.2-flash",
@@ -2292,21 +2235,21 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "familyKey": "midmk30pro",
       "modelId": "or-kt__midm-k-3.0-pro",
       "name": "KT: Mi:dm K 3.0 Pro",
-      "researchedAt": "2026-11-15",
+      "researchedAt": "2026-11-23",
       "status": "researched",
       "sources": [
         {
           "url": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
           "authority": "vendor",
           "title": "Mi:dm K 3.0 Pro | KT 토큰팩토리",
-          "readAt": "2026-11-15",
+          "readAt": "2026-11-23",
           "kind": "docs",
           "kinds": [
             "docs",
             "pricing"
           ],
-          "pageHash": "81422bf55e43c3005fc21480a80d44d96538888c9874b16178908623e548f68b",
-          "pageChars": 1349
+          "pageHash": "ebc4e4ca94e26132d47200101f27fbb24e3433bfe121710c8be6aa2fbfdf3c90",
+          "pageChars": 1350
         }
       ],
       "facts": [
@@ -2328,6 +2271,8 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         "huggingFaceId",
         "vendorRateLimits"
       ],
+      "rejected": [],
+      "note": "Read 1 page(s): docs. Extractor failed: The operation was aborted due to timeout. 1 fact(s) verified, 0 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained.",
       "vendorPricing": [
         {
           "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
@@ -2353,38 +2298,7 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "cacheWritePerMillion": 0.14,
           "condition": "캐시 쓰기/1M"
         }
-      ],
-      "rejected": [
-        {
-          "field": "modality",
-          "value": "text->text",
-          "quote": "Modalities\n입력: text . 출력: text .",
-          "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
-          "reason": "modality <- https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro: registry or catalogue already states this field"
-        },
-        {
-          "field": "contextWindow",
-          "value": "261795",
-          "quote": "컨텍스트 길이\n261,795",
-          "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
-          "reason": "contextWindow <- https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro: registry or catalogue already states this field"
-        },
-        {
-          "field": "releaseDate",
-          "value": "2026-10-29",
-          "quote": "출시일\n2026-10-29",
-          "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
-          "reason": "releaseDate <- https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro: registry or catalogue already states this field"
-        },
-        {
-          "field": "huggingFaceId",
-          "value": "kt/midm-k-3.0-pro",
-          "quote": "kt/midm-k-3.0-pro",
-          "sourceUrl": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
-          "reason": "huggingFaceId <- https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro: quote is not a contiguous substring of the fetched page"
-        }
-      ],
-      "note": "Read 1 page(s): docs. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 4 candidate(s) rejected."
+      ]
     },
     {
       "registryId": "google/gemini-omni-1.1-flash",

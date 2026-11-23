@@ -11,7 +11,7 @@ import type { ObservationLedger } from '../types/catalogue';
 
 export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
   "scope": "Values observed by scripts/verify-catalogue.mjs from keyless public sources. Only changes are appended, so the ledger begins at its first run and records movement rather than state. openrouterPrice* is OpenRouter's own listing price, not the publisher's.",
-  "generatedAt": "2026-11-21T22:28:54.555Z",
+  "generatedAt": "2026-11-23T21:40:04.995Z",
   "observations": [
     {
       "at": "2026-10-07",
@@ -1652,6 +1652,14 @@ export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
       "value": "0.3",
       "source": "openrouter:thinkingmachines/inkling-2-mini",
       "catalogue": "0.3"
+    },
+    {
+      "at": "2026-11-23",
+      "modelId": "or-inclusionai__ling-3.1-flash",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:inclusionai/ling-3.1-flash",
+      "catalogue": "1048576"
     }
   ]
 };
