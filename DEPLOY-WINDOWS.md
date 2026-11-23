@@ -107,6 +107,103 @@ The rebuild also regenerates the **price index** from the ledger. `npm run build
 block to `/price-index`. `deploy.bat` sets the same variable, so the deployed page carries it. On
 a machine without the ledger the block is simply absent and the build still succeeds.
 
+## SITE-02 — the static fallback that does not live on this box
+
+SITE-02 is a second, static publication of committed catalogue and price evidence. It is built
+with:
+
+```powershell
+cd C:\modelpulse
+npm run build:site02-fallback
+npm run verify:site02-fallback
+```
+
+It writes only `dist-site02`, never the React build in `dist` and never the Node server. The five
+files are `index.html`, `404.html`, `robots.txt`, `_headers` and an audit-only `manifest.json`.
+Only `/` is a published route; every application-style path must return 404. The canonical URL
+is still `https://aimodeldashboard.com/price-index`, and the fallback is `noindex`.
+
+The GitHub workflow uses Node 24, so this box’s Node version does not change the fallback build.
+The workflow verifies pull requests. A push to `main`, its four-hour schedule and a manual
+dispatch from `main` publish the retained, verified files to Cloudflare Pages with Wrangler and
+then check the published root and every configured 404 route remotely.
+
+### The dates in the fallback are not interchangeable
+
+| Date | What it means |
+|---|---|
+| `lastVerified` | The last recorded check of that catalogue row. No date means **Unverified / No recorded check** |
+| `pricing.source.readAt` | The day that price page was read |
+| `CATALOGUE_CHECK.checkedAt` | The catalogue maintenance pass; it does not verify rows individually |
+| Intake `generatedAt` / `seenAt` | The intake generation / that registry reading |
+| Price-index `generatedAt` | The committed projection date |
+| Ledger `asOf` | The ledger’s last observation date |
+| Registry, provider and reference snapshot dates | Their own source-reading dates |
+| `artifactBuiltAt` | Only when the static files were assembled; it is not a source date |
+| `sourceRevision` / `sourceFingerprint` | The committed revision and source-evidence digest; not a reading date |
+
+An absent price is **Not published**, never `$0`. A published zero remains zero. Every priced
+row has an HTTPS source URL and that source’s read date, or the build fails. The fallback build
+does not rebuild the price index and does not fetch a live source. It publishes row-level prices
+with each row’s own HTTPS source/read date, and the ledger’s `asOf` boundary only—no unsourced
+aggregate median, movement rows, series, trends or ledger history.
+
+The fallback build refuses a dirty worktree. A local dirty preview must set
+`SITE02_ALLOW_DIRTY=1` and is marked `sourceDirty: true`; it is not suitable for publication.
+GitHub Actions requires a clean checkout and `sourceRevision === GITHUB_SHA`. The manifest’s
+source fingerprint covers the generator scripts as well as the source evidence.
+
+### Publishing, retention and rollback
+
+`.github/workflows/site02-fallback.yml` retains each verified artifact for **90 days** in GitHub
+Actions. The same artifact is published with `CLOUDFLARE_ACCOUNT_ID` and
+`CLOUDFLARE_API_TOKEN`; neither value belongs in this repository.
+
+Rollback is deliberate. Download the last known-good retained artifact and deploy that directory
+again with Wrangler, then run the remote check. The workflow does not restore an earlier
+deployment by itself. Cloudflare Pages’ own deployment retention follows the account setting, so
+the GitHub artifact is the portable rollback input with a stated 90-day life.
+
+### Box-off drill
+
+Run this drill after the Pages account setup is complete and whenever the fallback route changes:
+
+1. Publish from `main` and confirm the Pages root passes the workflow’s remote check. Record the
+   `manifest.json` SHA-256 and every source date.
+2. Stop the Windows site supervisor, or power off/disconnect this box. Record `boxOffAt` in UTC.
+   Do not change the Pages deployment during the drill.
+3. From another machine, confirm the primary origin fails, then request the configured Pages root.
+   It must return **200** with the dated catalogue and price evidence. Record
+   `fallbackReadableAt` in UTC and calculate `continuityRtoMinutes`.
+4. Request every route listed in `ops/site-02-fallback.json`. Each must return **404**, not the
+   root page. Request `/robots.txt`; it must contain `Disallow: /`.
+5. Compare the fallback’s source dates, catalogue values and manifest hash with step 1. They must
+   not change merely because the box was switched off.
+6. Restore the box and run `scripts\restart-site.bat`; confirm the normal site answers on
+   `127.0.0.1:4173` again.
+7. Separately rehearse restoration of a retained last-known-good artifact and require the whole
+   restore to finish within **240 minutes**. Store the timestamps, HTTP results, manifest hash,
+   source revision and RTO in `ops/site-02-drills/`.
+
+The drill proves that the fallback does not depend on this box. It does not claim that the normal
+application is available while the box is off.
+
+### Account blockers
+
+The fallback cannot be published until the owner completes these Cloudflare steps:
+
+- create the Pages project named `modelpulse-site02-fallback` (the repository does not create
+  Cloudflare resources);
+- put the account id in the GitHub secret `CLOUDFLARE_ACCOUNT_ID`;
+- put a narrowly scoped API token with permission to deploy Pages in the GitHub secret
+  `CLOUDFLARE_API_TOKEN`;
+- confirm the expected `modelpulse-site02-fallback.pages.dev` hostname. If Cloudflare assigns a
+  different one, update the non-secret `ops/site-02-fallback.json` before publishing.
+
+A custom hostname is optional for the drill; the `pages.dev` route is enough to prove the
+box-off behaviour. The canonical URL still points at the primary price-index route and does not
+become the fallback hostname.
+
 ## Credentials on this box
 
 Two files, both gitignored, both copied deliberately from the owner's Mac:

@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-site02
 *.local
 
 # Provider API keys for the local measurement service. Never commit these — see .env.example.
