@@ -239,7 +239,6 @@ async function get(url) {
 
 async function checkRemote(baseUrl, notFoundPaths = ['/app']) {
   const base = baseUrl.replace(/\/+$/, '');
-  if (!notFoundPath.startsWith('/')) throw new Error('not-found path must start with /');
   const root = await get(`${base}/`);
   requireMatch(root.response.status === 200, `remote root answered ${root.response.status}`);
   checkHtmlDocument('remote index.html', root.body, { root: true });
