@@ -26920,6 +26920,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
     },
     {
       "at": "2026-11-23",
+<<<<<<< HEAD
       "id": "~openai/gpt-astra-latest",
       "field": "moderated",
       "from": true,
@@ -26968,6 +26969,8 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
     },
     {
       "at": "2026-11-23",
+=======
+>>>>>>> ec8e6f6 (prices: daily collection 2026-11-24 [skip ci])
       "id": "tencent/hy4-preview",
       "field": "input",
       "from": 0.834,
@@ -26992,6 +26995,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
     },
     {
       "at": "2026-11-23",
+<<<<<<< HEAD
       "id": "~z-ai/glm-flash-latest",
       "field": "input",
       "from": 0.0399,
@@ -27056,6 +27060,8 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
     },
     {
       "at": "2026-11-23",
+=======
+>>>>>>> ec8e6f6 (prices: daily collection 2026-11-24 [skip ci])
       "id": "thinkingmachines/inkling",
       "field": "context",
       "from": 524288,
