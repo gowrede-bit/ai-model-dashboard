@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { attachProviderSources, provenanceOf } from './providerSources';
 import { makeModel, makeRegistryModel } from '../test/makeModel';
+import { MODELS_DATA } from '../data/modelsData';
 import { PROVIDERS } from '../data/providersData';
 import type { Provider } from '../types/model';
 
@@ -242,5 +243,34 @@ describe('the provider source table', () => {
     for (const provider of PROVIDERS) {
       if (provider.rateLimitsUrl) expect(provider.rateLimitsUrl, provider.id).toMatch(/^https:\/\//);
     }
+  });
+
+  it('gives every priced committed row an HTTPS source and a read date', () => {
+    // SITE-02 publishes the committed catalogue as a static fallback. A numeric price without a
+    // dated HTTPS source is not publishable there, so the provider pass must leave the committed
+    // catalogue in that shape after it fills missing provider-owned sources.
+    const attached = attachProviderSources(MODELS_DATA, PROVIDERS);
+    const priced = attached.filter(
+      (model) =>
+        typeof model.pricing.inputPerMillion === 'number' ||
+        typeof model.pricing.outputPerMillion === 'number'
+    );
+
+    expect(priced.length).toBeGreaterThan(0);
+    for (const model of priced) {
+      expect(model.pricing.source?.url, model.id).toMatch(/^https:\/\//);
+      expect(model.pricing.source?.readAt, model.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it('does not turn a provider source date into a row verification date', () => {
+    // These are different readings. The provider page says when a price page was read; the row
+    // date says when that catalogue entry was checked. One must not stand in for the other.
+    const [attached] = attachProviderSources(
+      [makeModel({ lastVerified: undefined })],
+      [makeProvider({ sourcesReadAt: '2026-10-10' })]
+    );
+    expect(attached.pricing.source?.readAt).toBe('2026-10-10');
+    expect(attached.lastVerified).toBeUndefined();
   });
 });

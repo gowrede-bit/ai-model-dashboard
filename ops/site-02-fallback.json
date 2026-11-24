@@ -1,0 +1,49 @@
+{
+  "id": "SITE-02",
+  "kind": "static-read-only-fallback",
+  "artifactDirectory": "dist-site02",
+  "buildCommand": "npm run build:site02-fallback",
+  "verifyCommand": "npm run verify:site02-fallback",
+  "pages": {
+    "projectName": "modelpulse-site02-fallback",
+    "expectedHost": "modelpulse-site02-fallback.pages.dev",
+    "productionBranch": "main"
+  },
+  "canonicalUrl": "https://aimodeldashboard.com/price-index",
+  "routes": {
+    "public": [
+      "/"
+    ],
+    "notFound": [
+      "/*"
+    ]
+  },
+  "schedule": {
+    "cron": "23 */4 * * *",
+    "cadence": "every four hours"
+  },
+  "retention": {
+    "githubArtifactDays": 90,
+    "rollbackMode": "operator selects a retained artifact and redeploys it"
+  },
+  "remoteCheck": {
+    "url": "https://modelpulse-site02-fallback.pages.dev",
+    "publicPath": "/",
+    "notFoundPaths": [
+      "/status",
+      "/healthz",
+      "/api/price-history",
+      "/auth-api/session",
+      "/assistant-api/chat",
+      "/app",
+      "/billing"
+    ]
+  },
+  "accountRequirements": [
+    "A Cloudflare account with access to the Pages project named above",
+    "CLOUDFLARE_ACCOUNT_ID configured as a GitHub Actions secret",
+    "CLOUDFLARE_API_TOKEN configured as a GitHub Actions secret with permission to deploy Pages",
+    "The Pages project created before the first publish; this repository does not create it"
+  ],
+  "note": "Non-secret operational configuration only. It contains no account id, token, hostname credential or deployment secret."
+}

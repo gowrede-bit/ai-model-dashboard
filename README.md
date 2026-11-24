@@ -45,6 +45,8 @@ npm run verify:deploy-origin   # refuses a build whose origin is the placeholder
 npm run snapshot:provider-prices   # DeepInfra, Novita, HF → src/data/providerPriceSnapshot.ts
 npm run fetch:reference-prices     # LiteLLM + models.dev → src/data/referencePriceSnapshot.ts
 npm run build:price-index          # registry snapshot → the /price-index projection
+npm run build:site02-fallback      # committed evidence → the separate dist-site02 static artifact
+npm run verify:site02-fallback     # verify the five static files (add --remote for a published check)
 sh scripts/price-chain.sh          # all four steps, then commit + push (macOS; refuses a shut lid)
 ```
 
@@ -1695,6 +1697,88 @@ expensive models” and call it the market.
 **What it is not.** These are one gateway’s listing prices, not the publishers’ rates for the
 same weights. The two differ for every model a gateway re-hosts, and the page says so on
 every view of it.
+
+### SITE-02 — the static, read-only fallback
+
+`npm run build:site02-fallback` builds a **separate** fallback artifact in `dist-site02`. It does
+not run `npm run build`, Vite, the React application or the Node server. The output is exactly five
+files:
+
+| File | Contract |
+|---|---|
+| `index.html` | The complete root document, with inline CSS and no client-side code |
+| `404.html` | The document served for every route other than `/` |
+| `robots.txt` | `User-agent: *` / `Disallow: /` |
+| `_headers` | `noindex`, a script-free CSP, HSTS, `nosniff`, frame and permissions protections |
+| `manifest.json` | An audit record of the source dates and row evidence, not an installable app manifest |
+
+The canonical URL remains `https://aimodeldashboard.com/price-index`, and both documents carry
+`noindex`. The fallback is deliberately outside the main application’s route space: `/` is public;
+application-style paths return 404.
+
+The page contains catalogue and price evidence only. It does not turn a static artifact into a
+claim about live provider conditions, request timing, transfer speed, movement series, reader
+identity, conversational features, an application interface or an internal health route.
+
+#### Source-date semantics
+
+The dates in this artifact belong to different readings and are never collapsed into one “last
+updated” value:
+
+| Date | What it dates | What it does **not** date |
+|---|---|---|
+| `model.lastVerified` | The last recorded check of that catalogue row | The price source, the intake generation, or the artifact build |
+| `pricing.source.readAt` | The day that price page was read | The whole catalogue or every field on the row |
+| `CATALOGUE_CHECK.checkedAt` | The catalogue maintenance pass | Any individual row that has no `lastVerified` |
+| `CATALOGUE_INTAKE.generatedAt` and a row’s `seenAt` | The intake generation and that registry reading | A publisher fact or a row-level verification |
+| `priceIndexData.json.generatedAt` | The committed price projection | The ledger’s last observation |
+| `priceIndexData.json.ledger.asOf` | The ledger’s last observation | The price projection’s build date |
+| Registry `at`, provider `readAt`, reference `sourceDay` | Their own snapshot readings | One another’s dates |
+| `artifactBuiltAt` | Only when this static artifact was assembled | Any source’s freshness |
+| `sourceRevision` / `sourceFingerprint` | The committed revision and the exact source-evidence digest | A source-reading date |
+
+A row with no `lastVerified` remains **Unverified — No recorded check**, even when the catalogue
+maintenance pass or its intake has a recent timestamp. A missing price remains **Not published**,
+never `$0`; an actually published zero remains zero because it is an evidenced offer. Every priced
+row must carry both an HTTPS source URL and that source’s read date, or the build fails.
+
+The generator reads `MODELS_DATA` after `attachProviderSources(MODELS_DATA, PROVIDERS)`, then reads
+the committed `CATALOGUE_CHECK`, `CATALOGUE_INTAKE`, `src/data/priceIndexData.json` (including its
+ledger block), registry snapshot, provider price snapshot and reference price snapshot. It does
+not rebuild the price index and does not fetch a live source. It publishes row-level prices only:
+an aggregate median without its own basket source and read date is omitted.
+
+The build refuses a dirty worktree. `SITE02_ALLOW_DIRTY=1` is available only for a local preview
+and marks the manifest `sourceDirty: true` with a `dirty-…` revision. GitHub Actions refuses any
+dirty checkout and requires `sourceRevision === GITHUB_SHA`; the source fingerprint also covers
+the generator scripts, not only the data values.
+
+#### Publishing, retention and rollback
+
+`.github/workflows/site02-fallback.yml` verifies every pull request. A push to `main`, the
+four-hour schedule and a manual dispatch from `main` build and verify the artifact and retain it
+for 90 days as a GitHub Actions artifact. When both owner-bound Cloudflare secrets are present,
+the same files are published to Cloudflare Pages with Wrangler and the workflow then checks the
+published root, the closed crawler policy and every configured route that must return 404.
+The workflow uses Node 24. `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are GitHub secrets;
+they are never committed.
+
+The Pages project named in `ops/site-02-fallback.json` does not exist yet, and the two secrets are
+not configured yet, so publishing is currently blocked on the owner’s Cloudflare access. The
+workflow checks only for secret presence: when either secret is absent it emits an explicit
+publication-blocked notice, skips the deploy and remote check, and still retains the verified
+artifact. It never treats that skip as a successful publication. The non-secret project name,
+expected host, route policy, retention period and account requirements live in that file.
+
+Rollback is an **operator action using a retained artifact**: download the last known-good
+90-day artifact and deploy it again. The workflow does not restore an earlier deployment by
+itself. A failed publish or remote check is therefore visible and actionable, rather than being
+masked by an unverified restore.
+
+The box-off drill is deliberately simple: stop the Windows site server (or disconnect the box),
+publish nothing new, and confirm that the Pages root still serves the dated evidence while an
+application-style path returns 404. `DEPLOY-WINDOWS.md` has the exact drill and the account
+blockers.
 
 ### The publisher audit — `/audit`
 

@@ -48,4 +48,13 @@ describe('the generated price index', () => {
     expect('ledger' in json).toBe('ledger' in PRICE_INDEX_DATA);
     expect(json.ledger ?? null).toEqual(PRICE_INDEX_DATA.ledger ?? null);
   });
+
+  it('keeps the committed ledger boundary for the SITE-02 static fallback', () => {
+    // SITE-02 reads this committed JSON rather than rebuilding the index. It publishes only the
+    // ledger's boundary date, never its movement/history series, and must not silently replace
+    // that source date with the projection's build date.
+    expect(json.ledger).toBeTruthy();
+    expect(json.ledger.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(PRICE_INDEX_DATA.ledger).toEqual(json.ledger);
+  });
 });

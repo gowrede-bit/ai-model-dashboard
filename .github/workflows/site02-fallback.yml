@@ -1,0 +1,105 @@
+name: SITE-02 static fallback
+
+# The fallback is a separate static artifact. It never builds or starts the React application and
+# never starts the Node server. Pull requests verify it; pushes to main, the four-hour schedule
+# and a manual dispatch from main publish it to Cloudflare Pages.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 */4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site02-fallback-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the static fallback
+        run: npm run build:site02-fallback
+
+      - name: Verify the static fallback
+        run: npm run verify:site02-fallback
+
+      - name: Retain the verified artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site02-fallback-${{ github.run_id }}
+          path: dist-site02
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build-and-verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Download the verified artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: site02-fallback-${{ github.run_id }}
+          path: dist-site02
+
+      - name: Check publication credentials
+        id: publication
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::SITE-02 publication is blocked until the owner configures CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN. The verified artifact remains retained for 90 days; no deployment was attempted."
+            exit 0
+          fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to Cloudflare Pages
+        if: steps.publication.outputs.enabled == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          project="$(node -p "require('./ops/site-02-fallback.json').pages.projectName")"
+          branch="$(node -p "require('./ops/site-02-fallback.json').pages.productionBranch")"
+          npx --yes wrangler@4.166.0 pages deploy dist-site02 \
+            --project-name "$project" \
+            --branch "$branch" \
+            --commit-hash "$GITHUB_SHA" \
+            --commit-message "SITE-02 fallback $GITHUB_SHA" \
+            --commit-dirty=false
+
+      - name: Check the published root and a route that must be 404
+        if: steps.publication.outputs.enabled == 'true'
+        run: |
+          remote_url="$(node -p "require('./ops/site-02-fallback.json').remoteCheck.url")"
+          node scripts/check-site02-fallback.mjs --remote --url "$remote_url"
+
+      # A failed check does not restore an earlier deployment by itself. The retained artifact from
+      # an earlier run is the operator's rollback input; restoring it is a deliberate deployment.
