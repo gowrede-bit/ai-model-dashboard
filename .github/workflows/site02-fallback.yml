@@ -67,7 +67,21 @@ jobs:
           name: site02-fallback-${{ github.run_id }}
           path: dist-site02
 
+      - name: Check publication credentials
+        id: publication
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::SITE-02 publication is blocked until the owner configures CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN. The verified artifact remains retained for 90 days; no deployment was attempted."
+            exit 0
+          fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+
       - name: Publish to Cloudflare Pages
+        if: steps.publication.outputs.enabled == 'true'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -82,6 +96,7 @@ jobs:
             --commit-dirty=false
 
       - name: Check the published root and a route that must be 404
+        if: steps.publication.outputs.enabled == 'true'
         run: |
           remote_url="$(node -p "require('./ops/site-02-fallback.json').remoteCheck.url")"
           node scripts/check-site02-fallback.mjs --remote --url "$remote_url"

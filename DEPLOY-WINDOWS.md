@@ -190,7 +190,9 @@ application is available while the box is off.
 
 ### Account blockers
 
-The fallback cannot be published until the owner completes these Cloudflare steps:
+The fallback cannot be published until the owner completes these Cloudflare steps. Until both
+secrets are present, the workflow emits an explicit publication-blocked notice, skips the deploy
+and remote check, and retains the verified artifact; that skipped run is not a publication.
 
 - create the Pages project named `modelpulse-site02-fallback` (the repository does not create
   Cloudflare resources);

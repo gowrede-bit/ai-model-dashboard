@@ -1756,17 +1756,19 @@ the generator scripts, not only the data values.
 #### Publishing, retention and rollback
 
 `.github/workflows/site02-fallback.yml` verifies every pull request. A push to `main`, the
-four-hour schedule and a manual dispatch from `main` build and verify the artifact, retain it for
-90 days as a GitHub Actions artifact, publish the same files to Cloudflare Pages with Wrangler,
-and then check the published root, the closed crawler policy and every configured route that must
-return 404.
+four-hour schedule and a manual dispatch from `main` build and verify the artifact and retain it
+for 90 days as a GitHub Actions artifact. When both owner-bound Cloudflare secrets are present,
+the same files are published to Cloudflare Pages with Wrangler and the workflow then checks the
+published root, the closed crawler policy and every configured route that must return 404.
 The workflow uses Node 24. `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are GitHub secrets;
 they are never committed.
 
 The Pages project named in `ops/site-02-fallback.json` does not exist yet, and the two secrets are
 not configured yet, so publishing is currently blocked on the owner’s Cloudflare access. The
-non-secret project name, expected host, route policy, retention period and account requirements
-live in that file.
+workflow checks only for secret presence: when either secret is absent it emits an explicit
+publication-blocked notice, skips the deploy and remote check, and still retains the verified
+artifact. It never treats that skip as a successful publication. The non-secret project name,
+expected host, route policy, retention period and account requirements live in that file.
 
 Rollback is an **operator action using a retained artifact**: download the last known-good
 90-day artifact and deploy it again. The workflow does not restore an earlier deployment by
