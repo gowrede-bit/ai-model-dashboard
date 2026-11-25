@@ -392,7 +392,7 @@ async function main() {
         // root page out of the index for the sake of a parameter nobody searches for.
         if (
           url.search &&
-          !/^\/(?:api|auth-api|assistant-api|error-api|proxy|v1)\//.test(url.pathname) &&
+          !/^\/(?:api|auth-api|assistant-api|community-api|error-api|proxy|v1)\//.test(url.pathname) &&
           querySelectsAView(url.searchParams)
         ) {
           res.setHeader('x-robots-tag', 'noindex, follow');
@@ -493,6 +493,11 @@ async function main() {
       // The assistant is published-host too, with its own prefix and its own guards.
       const handledAssistant = await cloud.handleAssistantRequest(req, res);
       if (handledAssistant) return;
+
+      // Community decisions are public aggregates plus one append-only vote per
+      // signed account or anonymous signed cookie.
+      const handledCommunityDecision = await cloud.handleCommunityDecisionRequest(req, res);
+      if (handledCommunityDecision) return;
 
       // Error reports. Their own prefix, because the measurement API under `/api/*` is
       // loopback-only and must stay that way — it spends the machine's API credit.

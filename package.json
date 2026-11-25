@@ -33,6 +33,7 @@
     "build:price-index": "node scripts/build-price-index.mjs",
     "build:site02-fallback": "node scripts/build-site02-fallback.mjs",
     "verify:site02-fallback": "node scripts/check-site02-fallback.mjs",
+    "decision": "node scripts/community-decision.mjs",
     "snapshot:provider-prices": "node scripts/snapshot-provider-prices.mjs",
     "import:reference-prices": "node scripts/import-reference-prices.mjs",
     "repair:status": "node scripts/repair-status-unknown.mjs",

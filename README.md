@@ -18,6 +18,13 @@ about the catalogue, researches the web when the catalogue is not enough, and ca
 recommends in the reader's preview drawer. It runs on the same provider keys as the measurement
 service and logs only aggregates — see [The site assistant](#the-site-assistant).
 
+A persistent **Gowrede community decision** asks readers to choose the next
+editorial topic, content format or low-risk product priority. It never asks
+them to validate a fact, price, security property, legal statement or safety
+claim. One account or signed anonymous cookie receives one vote per decision;
+the public response contains aggregates only — see
+[Community decision widget](COMMUNITY-DECISION.md).
+
 There is also **provider-outage alerting** via paid subscription — Razorpay-backed billing with
 daily status-change digests sent to people who follow a provider's models — see
 [Paid subscriptions](#paid-subscriptions-razorpay).
@@ -47,6 +54,7 @@ npm run fetch:reference-prices     # LiteLLM + models.dev → src/data/reference
 npm run build:price-index          # registry snapshot → the /price-index projection
 npm run build:site02-fallback      # committed evidence → the separate dist-site02 static artifact
 npm run verify:site02-fallback     # verify the five static files (add --remote for a published check)
+npm run decision -- list            # owner-local community decision administration
 sh scripts/price-chain.sh          # all four steps, then commit + push (macOS; refuses a shut lid)
 ```
 
@@ -108,6 +116,8 @@ src/
     inferenceProbe        Real per-model measurement using the user's own API key (browser path)
     localMeasureService   Client for the local measurement service; degrades to null when absent
   components/             UI. MetricValue renders a value with its provenance.
+  components/CommunityDecisionWidget
+                           Persistent Gowrede topic/format vote; public totals only
   hooks/useAuth           Binds the shared account snapshot to React
   hooks/useFocusTrap      Modal focus containment and restore
   styles/tokens.css       Design tokens
@@ -130,7 +140,10 @@ server/                   Local measurement service. Plain .mjs — no build ste
     routes.mjs            HTTP surface under /auth-api/*
     mailer.mjs            Real email via SMTP, or printed to the terminal
     index.d.mts           Types so vite.config.ts can import it
-  index.mjs               Standalone server: dist + /api + /auth-api on one origin
+  communityDecision/      One active low-risk decision; one append-only vote per voter
+    store.mjs             SQLite decisions, keyed votes and append-only evidence
+    routes.mjs            Public /community-api/* and owner-only administration
+  index.mjs               Standalone server: dist + /api + /auth-api + /community-api on one origin
 ```
 
 Dashboard view state lives in `App.tsx`. Path routing for `/models/<id>`,

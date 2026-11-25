@@ -22,6 +22,8 @@ export interface CloudServices {
   handleAuthRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
   /** The assistant's own surface, under `/assistant-api/*`. */
   handleAssistantRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
+  /** Public community decisions and one append-only vote per voter. */
+  handleCommunityDecisionRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
   assistant: AssistantServicesLike;
   dbPath: string;
   dataDir: string;

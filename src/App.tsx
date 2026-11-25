@@ -79,6 +79,7 @@ import {
 } from './services/bootSequence';
 import { BootScreen } from './components/BootScreen';
 import { CatalogueChangelog } from './components/CatalogueChangelog';
+import { CommunityDecisionWidget } from './components/CommunityDecisionWidget';
 import { CommandDeck } from './components/CommandDeck';
 import { AssistantFilterBridge, type AssistantFilterApi } from './components/AssistantFilterBridge';
 import { logAssistantEvent, SEARCH_LOG_DEBOUNCE_MS } from './services/assistantClient';
@@ -1666,6 +1667,10 @@ export function App() {
           {activeTab === 'changelog' && (
             <CatalogueChangelog />
           )}
+          </div>
+
+          <div className="mp-app__community-decision">
+            <CommunityDecisionWidget />
           </div>
 
           {/* App-level footer */}

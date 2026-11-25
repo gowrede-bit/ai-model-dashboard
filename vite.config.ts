@@ -120,14 +120,22 @@ function accountService(): Plugin {
     name: 'modelpulse-accounts',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (!req.url?.startsWith('/auth-api/') && !req.url?.startsWith('/assistant-api/')) return next()
+        if (
+          !req.url?.startsWith('/auth-api/') &&
+          !req.url?.startsWith('/assistant-api/') &&
+          !req.url?.startsWith('/community-api/')
+        ) return next()
 
         pending ??= createCloudServices({ rootDir: process.cwd(), env: process.env });
-        // The assistant shares the accounts' database and lazy boot, so both prefixes route
-        // through the same one-time creation — and each keeps its own guards. Accounts answer
-        // first, `/auth-api/*` and `/assistant-api/*` never overlap.
+        // The assistant and community decision service share the accounts' database and lazy
+        // boot, so every prefix routes through the same one-time creation — and each keeps its
+        // own guards. Accounts answer first; the prefixes never overlap.
         void pending
-          .then(async (cloud) => (await cloud.handleAuthRequest(req, res)) || (await cloud.handleAssistantRequest(req, res)))
+          .then(async (cloud) =>
+            (await cloud.handleAuthRequest(req, res)) ||
+            (await cloud.handleAssistantRequest(req, res)) ||
+            (await cloud.handleCommunityDecisionRequest(req, res))
+          )
           .then(
             (handled) => {
               if (!handled) next()

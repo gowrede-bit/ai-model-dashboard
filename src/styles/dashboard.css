@@ -2563,6 +2563,11 @@
   border-color: var(--status-rate-limited-border);
 }
 
+/* ─── Community decision (app-level) ──────────────────────────────────── */
+.mp-app__community-decision {
+  margin-top: var(--space-10);
+}
+
 /* ─── Footer (app-level) ──────────────────────────────────────────────── */
 .mp-footer {
   margin-top: var(--space-10);
