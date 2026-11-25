@@ -34,3 +34,26 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  windows:
+    # The box runs Windows PowerShell 5.1, not PowerShell 7, and the site's
+    # recovery scripts run there unattended. A script that only parses on the
+    # runner's pwsh is a script that fails on the box at 3am.
+    name: windows scripts (checkout recovery)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parse the Windows scripts
+        shell: cmd
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -Command "$files = @('scripts\sync-site.ps1','scripts\sync-site.test.ps1','scripts\price-chain.ps1','scripts\redeploy.ps1'); foreach ($f in $files) { $e = $null; $t = $null; [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$t, [ref]$e) | Out-Null; if ($e -and $e.Count -gt 0) { Write-Host ('PARSE FAIL: ' + $f); $e | ForEach-Object { Write-Host $_.Message }; exit 1 } else { Write-Host ('parse ok: ' + $f) } }"
+
+      # The failure this guards against is real: on 2026-11-25 the box's
+      # checkout was found mid-rebase, which refused every later pull, build
+      # and redeploy until a human intervened. The test builds that state in a
+      # temporary repository and proves the recovery, including the case where
+      # the recovery must REFUSE because a real source commit is at stake.
+      - name: Stuck-rebase recovery test (Windows PowerShell 5.1)
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\sync-site.test.ps1
