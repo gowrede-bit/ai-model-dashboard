@@ -117,6 +117,15 @@ the owner has not supplied Cloudflare credentials.
 
 Post-merge main CI run `45522827807` passed lint, tests and build. Main
 SITE-02 run `45522827770` passed build/verification and again skipped only
-the credential-gated publication. These runs prove that the implementation is
+the credential-gated publication.
+
+A service-prefix consistency fix (`fef7391`) merged through site PR #44 as
+`dc3d429`: `/community-api/` is now disallowed in `robots.txt`, required by
+the SEO gate, and never canonicalised with a trailing-slash redirect. PR CI
+`45530784589` and SITE-02 PR `45530784416` passed; post-merge main CI
+`45530994045` and main SITE-02 `45530994092` passed with the same explicit
+publication skip.
+
+These runs prove that the implementation is
 merged and the repository is green. They do not prove a public deployment, a
 live decision or a live vote.
