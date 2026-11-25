@@ -90,6 +90,27 @@ appears on the box only after the box's checkout is updated to the
 repository's `main`, the build is refreshed and the `ModelPulseSite`
 scheduled task is restarted — see [`DEPLOY-WINDOWS.md`](DEPLOY-WINDOWS.md).
 
+### Box deployment, 2026-11-25
+
+The box's checkout was recovered from a rebase that an earlier daily run had
+left in progress, moved to `origin/main` and rebuilt with the box's own
+launch settings (`SITE_ORIGIN=https://aimodeldashboard.com`,
+`SITE_NOINDEX=true`): 105 model pages, 109 comparison pages, 196 sitemap
+URLs, private noindex build, deploy-origin gate passed, server restarted,
+`/api/health` 200.
+
+| Check | Result |
+|---|---|
+| `GET /community-api/health` | `200` — `modelpulse-community-decision`, 30 votes/IP/hour, 5/voter/hour |
+| `GET /community-api/decision` before | `200` — `decision: null` |
+| `npm run decision -- create …` | decision `decision-iUnNyWWnh3LhIg` — *Which technical guide should Gowrede publish next?*, options *Evaluation engineering* / *Reliable model routing*, category `editorial`, open 2026-11-25 → 2026-12-02 UTC |
+| `GET /community-api/decision` after | `200` — that decision with public aggregate results and `totalVotes: 0` |
+
+The live vote table was deliberately **not** seeded with a test vote: vote
+rows are append-only, so a synthetic ballot could never be withdrawn and
+would be indistinguishable from a reader's in the public totals. The vote
+path is proven by the offline suites instead.
+
 The voting service therefore needs a persistent `server/data/modelpulse.db`
 (the vote evidence) and `server/data/auth-secret.key` (the pepper that keys
 voter digests) on the machine that serves the origin. Both are ignored by

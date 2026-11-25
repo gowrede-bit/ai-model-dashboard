@@ -67,7 +67,19 @@ Say '=== price chain start ==='
 
 # Bring the clone up to date first: the repository is the record, and a stale clone would
 # rewrite yesterday's numbers. --autostash because the last run leaves its own data behind.
-git @GitId pull --rebase --autostash 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
+#
+# scripts\sync-site.ps1 does the whole thing: it aborts a rebase that an earlier run left
+# in progress, resets the generated snapshot files to origin/main (the three collection steps
+# below rewrite them anyway, so they are never hand-merged) and pulls with --rebase
+# --autostash. Without that recovery the box can end up stuck mid-rebase, and a stuck
+# checkout stops the price chain, the redeploy and every pull in turn.
+& powershell -NoProfile -ExecutionPolicy Bypass -File scripts\sync-site.ps1 2>&1 |
+  ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
+if ($LASTEXITCODE -ne 0) {
+  Say 'pull: FAILED - the checkout is not synced; the collection still runs on the current files'
+} else {
+  Say 'pull: ok'
+}
 
 $steps = @(
     @{ Name = 'registry';         Script = 'scripts/snapshot-registry.mjs' },
