@@ -1,6 +1,7 @@
 # Bring the box's site checkout up to date without stalling.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\sync-site.ps1
+#   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\sync-site.ps1 -Root C:\temp\clone
 #
 # WHY THIS EXISTS
 # ---------------
@@ -13,24 +14,40 @@
 # `git pull --rebase` refuses to start, the redeploy refuses to build, and
 # the box silently stops updating the site it serves.
 #
-# The recovery is deliberately narrow:
+# The recovery is deliberately narrow, because the alternative — replaying the
+# conflicting commits by hand — is how a data file ends up half-merged:
 #
 #   1. If a rebase is in progress, abort it. The commits it was replaying
 #      stay reachable (they are the box's own price-collection commits and
 #      the abort puts them back on the branch).
-#   2. Reset the five generated files to `origin/main`. They are rewritten by
-#      the collection steps that run immediately afterwards, so the box never
-#      hand-merges generated data. Nothing else in the checkout is touched.
-#   3. Pull with `--rebase --autostash`.
+#   2. Fetch the remote.
+#   3. Look at what this checkout has that the remote does not:
+#        * if those commits touch ONLY the generated files, drop them and
+#          reset to origin/main — the collection steps rewrite those files
+#          immediately, so nothing is lost;
+#        * if they touch anything else (a keeper commit, a source edit),
+#          STOP. Those commits are not the collector's to throw away, and a
+#          human has to decide.
+#      The same rule applies to uncommitted changes: anything outside the
+#      generated files is left alone and the sync refuses.
+#   4. Pull with `--rebase --autostash`.
 #
-# If step 3 still fails, the conflict is in something a human wrote. The
+# If step 4 still fails, the conflict is in something a human wrote. The
 # script says so and returns 1; the caller must refuse to build rather than
 # serve stale code.
 #
-# Exit codes: 0 = the checkout is at origin/main, 1 = the pull failed.
+# Exit codes: 0 = the checkout is at origin/main, 1 = the sync refused or the
+# pull failed.
+#
+# The recovery itself is tested by scripts\sync-site.test.ps1, which builds the
+# stuck state in a temporary repository and runs this script against it.
+
+param(
+    [string]$Root = 'C:\modelpulse'
+)
 
 $ErrorActionPreference = 'Continue'
-Set-Location 'C:\modelpulse'
+Set-Location $Root
 $env:PATH = 'C:\Program Files\nodejs;C:\Program Files\Git\cmd;' + $env:PATH
 
 $Generated = @(
@@ -48,32 +65,59 @@ function Say([string]$Message) {
 # 1. A rebase left in progress blocks everything; abort it first.
 $rebaseInProgress = (Test-Path '.git\rebase-merge') -or (Test-Path '.git\rebase-apply')
 if ($rebaseInProgress) {
-  Say 'a rebase was left in progress - aborting it'
-  git rebase --abort 2>&1 | Out-Host
-  if ($LASTEXITCODE -ne 0) {
-    Say 'the abort failed - the checkout needs a manual look'
-    exit 1
-  }
+    Say 'a rebase was left in progress - aborting it'
+    git rebase --abort 2>&1 | Out-Host
+    if ($LASTEXITCODE -ne 0) {
+        Say 'the abort failed - the checkout needs a manual look'
+        exit 1
+    }
 }
 
-# 2. Generated snapshots follow the remote; the collection rewrites them.
+# 2. Bring the remote refs up to date.
 git fetch origin 2>&1 | Out-Host
 if ($LASTEXITCODE -ne 0) {
-  Say 'fetch failed - the checkout needs a manual look'
-  exit 1
-}
-git checkout origin/main -- $Generated 2>&1 | Out-Host
-git diff --cached --quiet
-if ($LASTEXITCODE -ne 0) {
-  Say 'local generated snapshots differed - committing the resync so the pull can proceed'
-  git commit -m 'prices: resync generated snapshots [skip ci]' 2>&1 | Out-Host
+    Say 'fetch failed - the checkout needs a manual look'
+    exit 1
 }
 
-# 3. The pull itself.
+# 3. Decide what to do with the commits this checkout has that the remote does not.
+$ahead = '0'
+$count = git rev-list --count origin/main..HEAD 2>$null
+if ($LASTEXITCODE -eq 0 -and $count) { $ahead = $count.Trim() }
+
+if ([int]$ahead -gt 0) {
+    $touched = @(git diff --name-only origin/main..HEAD 2>$null)
+    $nonGenerated = @($touched | Where-Object { $Generated -notcontains $_ })
+    if ($nonGenerated.Count -gt 0) {
+        Say ('local commits touch files that are not generated data: ' + ($nonGenerated -join ', '))
+        Say 'refusing to drop them - a human has to look'
+        exit 1
+    }
+    Say ("$ahead local commit(s) touch only generated data - dropping them and resyncing from origin/main")
+    git reset --hard origin/main 2>&1 | Out-Host
+    if ($LASTEXITCODE -ne 0) {
+        Say 'the reset failed - the checkout needs a manual look'
+        exit 1
+    }
+}
+
+# Uncommitted work outside the generated files is never touched.
+$dirty = @()
+foreach ($line in @(git status --porcelain 2>$null)) {
+    if ($line.Length -gt 3) { $dirty += $line.Substring(3).Trim() }
+}
+$dirtyNonGenerated = @($dirty | Where-Object { $Generated -notcontains $_ })
+if ($dirtyNonGenerated.Count -gt 0) {
+    Say ('the working tree has uncommitted changes outside the generated files: ' + ($dirtyNonGenerated -join ', '))
+    Say 'refusing to discard them - a human has to look'
+    exit 1
+}
+
+# 4. The pull itself.
 git pull --rebase --autostash origin main 2>&1 | Out-Host
 if ($LASTEXITCODE -ne 0) {
-  Say 'PULL FAILED - the conflict is not in generated data; a human has to look'
-  exit 1
+    Say 'PULL FAILED - the conflict is not in generated data; a human has to look'
+    exit 1
 }
 Say ("checkout is at " + (git rev-parse --short=12 HEAD))
 exit 0

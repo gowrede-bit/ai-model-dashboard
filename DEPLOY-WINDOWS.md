@@ -347,12 +347,28 @@ powershell -File scripts\redeploy.ps1  # pull, build, gate, restart, health chec
 ```
 
 `scripts\sync-site.ps1` now does that recovery automatically for both the
-price chain and the redeploy: it aborts a rebase that an earlier run left in
-progress, resets the **generated** snapshot files to `origin/main` (the
-collection steps rewrite them immediately, so they are never hand-merged) and
-pulls with `--rebase --autostash`. If the pull still fails, the conflict is in
-something a human wrote, and both callers refuse to continue rather than
-serve stale code.
+price chain and the redeploy. It aborts a rebase that an earlier run left in
+progress, then decides what to do with the commits this checkout has that the
+remote does not:
+
+- if those commits touch **only** the generated snapshot files, it drops them
+  and resets to `origin/main` — the collection steps rewrite those files
+  immediately, so nothing is lost;
+- if they touch anything else (a keeper commit, a source edit), it **refuses**
+  and leaves every commit and every file exactly as it found them. A human
+  decides that one.
+
+Uncommitted changes outside the generated files are never discarded either.
+The pull itself then runs with `--rebase --autostash`; if it still fails, both
+callers refuse to continue rather than serve stale code.
+
+The recovery is tested, not assumed: `scripts\sync-site.test.ps1` builds the
+stuck state in a temporary repository and proves three cases — a stuck rebase
+over generated data is recovered and lands on `origin/main`; a stuck rebase
+over a **real** source commit is refused and the commit survives; and a clean
+checkout is a no-op. It runs under Windows PowerShell 5.1 (the box's shell,
+not the runner's PowerShell 7) in the site CI, and it passed 12/12 on the box
+on 2026-11-25.
 
 The generated files it resets are exactly the five the price chain commits:
 `src/data/registrySnapshot.ts`, `src/data/providerPriceSnapshot.ts`,
