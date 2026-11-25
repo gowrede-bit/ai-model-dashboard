@@ -2395,6 +2395,7 @@ await writeFile(
     : `User-agent: *\nAllow: /\n` +
         `Disallow: /app\n` +
         `Disallow: /api/\nDisallow: /auth-api/\nDisallow: /assistant-api/\n` +
+        `Disallow: /community-api/\n` +
         `Disallow: /error-api/\nDisallow: /proxy/\nDisallow: /v1/\n` +
         // The query-string rule blocks the **view** URLs, not the landing's own control
         // parameters. `Disallow: /*?` is too broad: it also blocks `/?intro=1` and `/?hold=1`,
