@@ -10,6 +10,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { BrandMark } from './BrandMark';
+import { CommunityDecisionWidget } from './CommunityDecisionWidget';
 import { LiveGatewayProof } from './LiveGatewayProof';
 import {
   LANDING_AUTO_OPEN_MS,
@@ -292,6 +293,10 @@ export function LandingPage({
               em dash.
             </p>
           </div>
+        </section>
+
+        <section className="mp-landing__decision" aria-label="Choose the next Gowrede topic">
+          <CommunityDecisionWidget />
         </section>
 
         <section className="mp-landing__trust mp-reveal" aria-label="What the numbers mean">

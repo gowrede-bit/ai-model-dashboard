@@ -808,6 +808,12 @@
   text-align: center;
 }
 
+/* ── Community decision ───────────────────────────────────────────────── */
+
+.mp-landing__decision {
+  padding: clamp(40px, 6vw, 72px) 28px 0;
+}
+
 /* ── Trust strip ──────────────────────────────────────────────────────── */
 
 .mp-landing__trust {

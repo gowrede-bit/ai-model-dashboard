@@ -28,6 +28,7 @@ import { createGitHubProvider } from './github.mjs';
 import { createMicrosoftProvider } from './microsoft.mjs';
 import { createAuthRoutes } from './routes.mjs';
 import { createAssistantServices } from '../assistant/index.mjs';
+import { createCommunityDecisionRoutes } from '../communityDecision/index.mjs';
 
 const BACKUP_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const BACKUP_KEEP = 14;
@@ -174,6 +175,18 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
     log
   });
 
+  // The community decision widget shares the same durable account database.
+  // Votes are append-only, one per signed account or anonymous signed cookie,
+  // and the public endpoint returns aggregates only.
+  const handleCommunityDecisionRequest = createCommunityDecisionRoutes({
+    db,
+    pepper,
+    env,
+    resolveSession: (token) => store.resolveSession(token),
+    isLoopback: requestIsLoopback,
+    log
+  });
+
   /**
    * Take a backup, unless one was taken recently enough.
    *
@@ -250,6 +263,7 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
     microsoft,
     handleAuthRequest,
     handleAssistantRequest: assistant.handleAssistantRequest,
+    handleCommunityDecisionRequest,
     assistant,
     dbPath,
     dataDir,

@@ -1,0 +1,83 @@
+# Community decision widget
+
+The site carries a persistent **Help Gowrede choose what to publish next**
+widget on both the landing page and the dashboard.
+
+A decision may choose only:
+
+- an editorial topic;
+- a content format; or
+- a low-risk product priority.
+
+It may not decide or validate a fact, price, discount, guarantee, comparison,
+privacy or security property, legal or regulatory statement, or safety claim.
+The widget says this in the interface; the server enforces the same boundary in
+the stored decision category.
+
+## Data and identity
+
+- One decision is active at a time. Creating a newer decision closes the old
+  one with an explicit `superseded` event.
+- A signed-in account receives one vote per decision.
+- An anonymous reader receives a random HttpOnly, SameSite=Lax signed cookie.
+  The database stores only an HMAC of that token. There is no fingerprinting.
+- A voter key is unique per decision, so a second vote is refused with
+  `409 already_voted`.
+- Public responses contain aggregate counts only. They never contain a voter
+  key, account id or raw cookie.
+- Vote and event tables are append-only. SQLite triggers reject `UPDATE` and
+  `DELETE` on both tables.
+- IP and voter rate limits are enforced separately from the one-vote rule.
+
+## HTTP surface
+
+| Route | Who | What it does |
+|---|---|---|
+| `GET /community-api/decision` | Public | Current decision, aggregate totals and whether this browser has voted |
+| `POST /community-api/vote` | Public | Records one vote for `optionId`; returns the updated public totals |
+| `GET /community-api/health` | Public | Service name and rate-limit values |
+| `GET /community-api/admin/decisions` | Owner | Recent decisions and their state |
+| `POST /community-api/admin/decision` | Owner | Creates the next low-risk decision |
+| `POST /community-api/admin/decision/:id/close` | Owner | Closes a decision and records its winner and rationale |
+
+The owner route uses the signed account session. Set
+`COMMUNITY_DECISION_OWNER_EMAILS` to the owner address, or leave it unset and
+use `ASSISTANT_OWNER_EMAILS`. With no owner list, administration is available
+only from the machine running the service.
+
+## Owner-local administration
+
+On the machine that owns `server/data/modelpulse.db`:
+
+```bash
+npm run decision -- list
+
+npm run decision -- create \
+  --question "Which technical guide should Gowrede publish next?" \
+  --option "Evaluation engineering" \
+  --option "Reliable model routing" \
+  --category editorial \
+  --days 7
+
+npm run decision -- close <decision-id> \
+  --rationale "The topic answers the most common question."
+```
+
+The script reads the existing machine-local account pepper and the same
+SQLite file as the server. It does not accept provider credentials and does
+not print voter identities.
+
+## Verification
+
+- `server/communityDecision/store.test.mjs` proves one-active-decision,
+  one-vote-per-voter, aggregate-only public results, restricted-category
+  refusal and database-level append-only evidence.
+- `server/communityDecision/routes.test.mjs` proves the cookie/session rules,
+  cross-origin refusal, JSON enforcement and owner-only administration.
+- `src/components/CommunityDecisionWidget.test.tsx` proves the persistent
+  widget renders the question and truth boundary and submits one selected
+  option.
+
+**Truth boundary:** the code and tests do not prove that the site has been
+published or that a decision has been created. The widget remains in its
+empty state until an owner creates the first decision on the live deployment.
