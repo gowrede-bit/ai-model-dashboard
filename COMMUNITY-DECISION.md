@@ -81,3 +81,17 @@ not print voter identities.
 **Truth boundary:** the code and tests do not prove that the site has been
 published or that a decision has been created. The widget remains in its
 empty state until an owner creates the first decision on the live deployment.
+
+## Repository acceptance
+
+The implementation commit `38a9bee` merged through site PR #42 as `ba23209`
+on 2026-11-25. PR CI run `45522624148` passed lint, all **1,788** tests and
+the production build. SITE-02 PR run `45522624095` passed its static
+fallback build/verification; publication remained explicitly skipped because
+the owner has not supplied Cloudflare credentials.
+
+Post-merge main CI run `45522827807` passed lint, tests and build. Main
+SITE-02 run `45522827770` passed build/verification and again skipped only
+the credential-gated publication. These runs prove that the implementation is
+merged and the repository is green. They do not prove a public deployment, a
+live decision or a live vote.
