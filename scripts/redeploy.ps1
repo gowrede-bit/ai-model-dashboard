@@ -36,7 +36,12 @@ if (Test-Path $LedgerDefault) {
 # generated price-index files modified, and `--ff-only` would refuse to pull for that reason — then
 # the script would build the code from before the merge it was called to deploy. A conflict is a
 # different matter: fail rather than report success for a build nobody merged.
-git pull --rebase --autostash origin main 2>&1 | Out-Host
+#
+# scripts\sync-site.ps1 owns the recovery: it aborts a rebase that an earlier run left in
+# progress (a stuck checkout refuses every pull and every build), resets the generated snapshot
+# files to origin/main so they are never hand-merged, and pulls. If the pull still fails, the
+# conflict is in something a human wrote and the redeploy must stop.
+& powershell -NoProfile -ExecutionPolicy Bypass -File scripts\sync-site.ps1 2>&1 | Out-Host
 if ($LASTEXITCODE -ne 0) { Write-Host '[deploy] PULL FAILED - refusing to build stale code'; exit 1 }
 
 npm run build 2>&1 | Out-Host

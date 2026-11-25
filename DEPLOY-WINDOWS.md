@@ -327,6 +327,38 @@ git rm -r --cached .
 git reset --hard
 ```
 
+## The checkout can end up stuck mid-rebase
+
+The box collects prices and the GitHub Actions workflow collects them too.
+Both write the same generated snapshot files, so `git pull --rebase` can stop
+on a conflict — and a checkout **left mid-rebase** is worse than a dirty one:
+the next price chain refuses to pull, the redeploy refuses to build, and the
+box quietly stops updating the site it serves.
+
+That is not hypothetical. On 2026-11-25 the box's checkout was found in an
+interactive rebase stopped on a redundant commit, with three of the box's own
+price-collection commits still not on the remote. The recovery was:
+
+```powershell
+git rebase --abort                     # put the box's own commits back on the branch
+git branch backup-box-prices-20261125  # keep them reachable before anything else
+git reset --hard origin/main           # the canonical merge, generated data included
+powershell -File scripts\redeploy.ps1  # pull, build, gate, restart, health check
+```
+
+`scripts\sync-site.ps1` now does that recovery automatically for both the
+price chain and the redeploy: it aborts a rebase that an earlier run left in
+progress, resets the **generated** snapshot files to `origin/main` (the
+collection steps rewrite them immediately, so they are never hand-merged) and
+pulls with `--rebase --autostash`. If the pull still fails, the conflict is in
+something a human wrote, and both callers refuse to continue rather than
+serve stale code.
+
+The generated files it resets are exactly the five the price chain commits:
+`src/data/registrySnapshot.ts`, `src/data/providerPriceSnapshot.ts`,
+`src/data/referencePriceSnapshot.ts`, `src/data/priceIndexData.ts` and
+`src/data/priceIndexData.json`.
+
 ## Publishing on a domain — the one owner action, and what is already done
 
 Everything about the tunnel that does not need an account is prepared. What is missing is
