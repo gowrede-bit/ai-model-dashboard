@@ -80,6 +80,7 @@ if (robots === null) {
     '/api/',
     '/auth-api/',
     '/assistant-api/',
+    '/community-api/',
     '/error-api/',
     '/proxy/',
     '/v1/'

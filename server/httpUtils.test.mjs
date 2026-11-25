@@ -23,6 +23,7 @@ describe('canonicalPathname', () => {
       '/api/telemetry/',
       '/auth-api/',
       '/assistant-api/',
+      '/community-api/',
       '/proxy/',
       '/v1/',
       '/assets/'

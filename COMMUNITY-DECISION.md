@@ -67,6 +67,31 @@ The script reads the existing machine-local account pepper and the same
 SQLite file as the server. It does not accept provider credentials and does
 not print voter identities.
 
+## Where the widget runs
+
+The widget and its API are served by the Node server, not by the static
+fallback:
+
+- The **primary route** is `node server/index.mjs` behind the Cloudflare
+  Tunnel. It serves the React application and `/community-api/*` on one
+  origin, so the widget can load a decision, accept a vote and show the
+  public totals.
+- The **SITE-02 fallback** is a separate five-file, read-only static artifact
+  published to Cloudflare Pages. It does not build or serve the React
+  application and does not answer `/community-api/*`, so the widget is not
+  present on that route at all. This is deliberate: the fallback exists to
+  keep a truthful page available when the origin is down, not to pretend a
+  voting service exists.
+
+The voting service therefore needs a persistent `server/data/modelpulse.db`
+(the vote evidence) and `server/data/auth-secret.key` (the pepper that keys
+voter digests) on the machine that serves the origin. Both are ignored by
+git and covered by the server's own backup routine.
+
+`/community-api/` is treated like every other service prefix: it is
+disallowed in `robots.txt`, it is never canonicalised with a trailing-slash
+redirect, and the SEO gate fails the build if that crawler rule goes missing.
+
 ## Verification
 
 - `server/communityDecision/store.test.mjs` proves one-active-decision,

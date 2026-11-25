@@ -29,7 +29,7 @@ export const MAX_BODY_BYTES = 512 * 1024;
  */
 export function canonicalPathname(pathname) {
   if (typeof pathname !== 'string' || pathname === '/' || !pathname.endsWith('/')) return null;
-  if (/^\/(?:api|auth-api|assistant-api|error-api|proxy|v1|assets)\//.test(pathname)) return null;
+  if (/^\/(?:api|auth-api|assistant-api|community-api|error-api|proxy|v1|assets)\//.test(pathname)) return null;
   const trimmed = pathname.replace(/\/+$/, '');
   return trimmed === '' ? null : trimmed;
 }

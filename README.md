@@ -22,7 +22,9 @@ A persistent **Gowrede community decision** asks readers to choose the next
 editorial topic, content format or low-risk product priority. It never asks
 them to validate a fact, price, security property, legal statement or safety
 claim. One account or signed anonymous cookie receives one vote per decision;
-the public response contains aggregates only — see
+the public response contains aggregates only. The widget and its voting API
+run on the Node-server origin behind the tunnel; the static SITE-02 fallback
+does not serve them — see
 [Community decision widget](COMMUNITY-DECISION.md).
 
 There is also **provider-outage alerting** via paid subscription — Razorpay-backed billing with
