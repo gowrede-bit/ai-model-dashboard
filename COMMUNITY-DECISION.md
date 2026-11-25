@@ -83,6 +83,13 @@ fallback:
   keep a truthful page available when the origin is down, not to pretend a
   voting service exists.
 
+The Node server runs on the owner's 24/7 **Windows box** (`SAPTHAGIRI`), and
+the box is the only long-lived host: the owner's Mac is a build and
+verification workstation only until **2027-03-31**. The widget therefore
+appears on the box only after the box's checkout is updated to the
+repository's `main`, the build is refreshed and the `ModelPulseSite`
+scheduled task is restarted — see [`DEPLOY-WINDOWS.md`](DEPLOY-WINDOWS.md).
+
 The voting service therefore needs a persistent `server/data/modelpulse.db`
 (the vote evidence) and `server/data/auth-secret.key` (the pepper that keys
 voter digests) on the machine that serves the origin. Both are ignored by

@@ -16,6 +16,26 @@ Cloudflare (public)   aimodeldashboard.com --> cloudflared --> 127.0.0.1:4173
                                                                C:\modelpulse\dist
 ```
 
+## The box is the only long-lived host
+
+The owner's Mac is available **only until 2027-03-31**. It may be used to
+build, review and test; it is not a production host, not a scheduler and not
+a place where site state lives. The Windows box (`SAPTHAGIRI`) runs the
+origin, the account database, the vote evidence and every scheduled job.
+
+Two consequences for this repository:
+
+- **The community decision widget and its `/community-api/*` service exist
+  only on the box's Node server.** The SITE-02 static Cloudflare Pages
+  fallback is a separate five-file read-only artifact and does not serve
+  them, so a Pages-only deployment is not a voting deployment. See
+  [`COMMUNITY-DECISION.md`](COMMUNITY-DECISION.md).
+- **The box's checkout must be at the repository's `main` for the widget to
+  exist there.** The box's site tree is a git checkout (`C:\modelpulse`), so a
+  merged widget arrives with `git fetch` + `git pull --ff-only`, a rebuild and
+  a restart of the `ModelPulseSite` scheduled task. A failed build or a failed
+  start is a rollback, not a retry loop.
+
 ## What is installed
 
 | Thing | Where | Purpose |
