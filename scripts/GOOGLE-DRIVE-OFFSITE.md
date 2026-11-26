@@ -89,6 +89,13 @@ C:\ProgramData\ModelPulse\rclone.exe --config C:\ProgramData\ModelPulse\rclone.c
 
 That last command must list the account's folders. If it does, the remote works.
 
+The config file holds a refresh token, so restrict it to the accounts that need it:
+
+```powershell
+icacls C:\ProgramData\ModelPulse\rclone.conf /inheritance:r `
+  /grant:r "SYSTEM:(R)" "Administrators:(F)"
+```
+
 ### Option B — a service account (fully unattended, no browser on the box)
 
 Use this when the box must never need an interactive sign-in:
