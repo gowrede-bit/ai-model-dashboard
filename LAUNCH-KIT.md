@@ -448,11 +448,14 @@ grep -o '<loc>[^<]*' dist/sitemap.xml | head -5
       about a site that has not launched is noise.
 - [x] A backup of `server/data/modelpulse.db` runs every 6 hours, and **a restore has been
       tested** — a backup that has never been restored is a hope, not a backup.
-- [x] An OFFSITE copy of the newest site backup runs on the Mac every 6 hours and lands in
-      Google Drive, verified with SQLite's own integrity check and a SHA-256 comparison.
+- [x] An OFFSITE copy of the newest site backup lands in Google Drive every 6 hours,
+      verified with SQLite's own integrity check and a SHA-256 comparison. The Mac's launchd
+      agent does this today; the box's `ModelPulseOffsiteBackup` task is installed and takes
+      over once the Google Drive remote is authorized.
 - [x] The OFFSITE copy itself is restored into a temporary home every month with the
       production restore tool; its bytes and row counts are checked and the live database is
-      never touched. See below.
+      never touched. The Mac runs the drill today; the box's `ModelPulseOffsiteRestoreDrill`
+      task is installed and BLOCKED on the same authorization. See below.
 - [x] `server/data/` is gitignored. Check that no `.env`, no `modelpulse-keys.json` and no
       database file is in the deployed artifact:
       `git ls-files server/data | grep . && echo "TRACKED — remove these"`
@@ -479,29 +482,32 @@ Two states, deliberately:
   unresolvable domain is a FAILURE, because a domain that used to resolve and no longer
   does is an outage.
 
-**The offsite copy — the Mac pulls, Google Drive keeps.** `scripts/pull-offsite-backup.mjs`
-pulls the newest site backup off the box over SSH, opens it with SQLite's own
-`PRAGMA integrity_check`, compares its SHA-256 before and after the copy, writes a
-manifest beside it, and stores it in Google Drive
-(`~/Library/CloudStorage/GoogleDrive-*/My Drive/ModelPulse Backups`). The launchd agent
-`com.modelpulse.offsite-backup` runs it every six hours and at every login — launchd
-rather than cron because cron on macOS silently skips the jobs a sleeping machine missed,
-and the copy that happens after the box has been unreachable for a day is the one that
-matters.
+**The offsite copy — the box pushes, Google Drive keeps.** The site's database lives on the
+box, and a backup on the same disk is not a backup. The box's `ModelPulseOffsiteBackup` task
+runs `scripts/push-offsite-backup.mjs` every six hours as SYSTEM: it opens the newest backup
+with SQLite's `PRAGMA integrity_check`, copies it and a manifest to Google Drive through
+rclone, then reads the bytes back out of Drive and compares the SHA-256 — an upload that says
+done is not evidence. Its state is
+`C:\ProgramData\ModelPulse\ModelPulse\offsite-backup.json`. The Mac's older
+`com.modelpulse.offsite-backup` agent may keep writing a second copy until 2027-03-31.
 
-Install it with `bash scripts/install-offsite-backup-agent.sh`. Its state is written to
-`~/.config/modelpulse/offsite-backup.json`.
+The transport is rclone, not the Google Drive desktop client: it runs unattended as SYSTEM
+and needs no interactive sign-in on the box. **Until the owner authorizes the Google Drive
+remote, the task reports BLOCKED (exit 3) and no copy is claimed off the box**; the exact
+steps, for OAuth or a service account, are in `scripts/GOOGLE-DRIVE-OFFSITE.md`.
 
 **The offsite restore drill — the copy itself is proved restorable.** The local backup test
 uses a database made by the server on the same machine. The offsite file has travelled over
-SSH and through a cloud-sync client, so it needs its own proof.
-`scripts/check-offsite-restore.mjs` finds the newest Google Drive/iCloud copy, checks its
-size and SHA-256 against the manifest written when it arrived, runs the **production restore
-tool** into a temporary home, compares the restored bytes and every required row count, and
-then deletes the temporary home. The live database is never named as the target. The
-launchd agent `com.modelpulse.offsite-restore-drill` runs it on the first day of every
-month and writes its result to `~/.config/modelpulse/offsite-restore-drill.json`; install it
-with `bash scripts/install-offsite-restore-drill-agent.sh`.
+the network and through a cloud-sync client, so it needs its own proof.
+`scripts/check-offsite-restore.mjs` fetches the newest copy back out of Google Drive (or
+reads a local synced folder), checks its size and SHA-256 against the manifest written when
+it arrived, runs the **production restore tool** into a temporary home, compares the restored
+bytes and every required row count, and then deletes the temporary home. The live database is
+never named as the target. The box's `ModelPulseOffsiteRestoreDrill` task runs daily at 04:47
+and acts on the 1st, writing its result to
+`C:\ProgramData\ModelPulse\ModelPulse\offsite-restore-drill.json`; it reports BLOCKED until
+the same authorization. The drill was proved against the real Drive folder on 2026-11-27:
+18 tables, SHA-256 matched byte for byte.
 
 The price ledger is deliberately NOT copied: `data/price_history.db` is a rebuildable
 cache, it is 1.2 GB, and syncing it as a file is the failure the ledger rules forbid.

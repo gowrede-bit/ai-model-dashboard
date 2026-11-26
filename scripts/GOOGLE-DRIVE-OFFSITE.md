@@ -42,6 +42,19 @@ The manifest is the same shape the Mac wrote (`file`, `source`, `bytes`, `sha256
 `integrity`, `tables`, `storedAt`), so the same restore drill verifies a copy from
 either machine.
 
+## What the box has already proved (2026-11-27)
+
+| Claim | Evidence on the box |
+|---|---|
+| rclone runs there | `rclone v1.76.0` at `C:\ProgramData\ModelPulse\rclone.exe` |
+| the backup task fails closed | `ModelPulseOffsiteBackup` ran as SYSTEM: `LastTaskResult 3`, state `ok: false, blocked: true, "gdrive:" is not configured` |
+| the restore task fails closed | `ModelPulseOffsiteRestoreDrill` forced run: exit 3, `blocked: true`, `liveDatabaseTouched: false` |
+| the drill restores real Google Drive bytes | the same script restored the newest copy, `modelpulse-2026-11-26T15-53-36-470Z.db` (430080 bytes, 18 tables, SHA-256 `02aafba6…` matched byte for byte) after the Mac's launchd agent pulled it into the folder at 2026-11-27 05:00 |
+
+The last row proves the drill, not the box's remote: it read the Mac's synced
+copy of the same Google Drive folder. The box's own restore is the run after
+the owner authorizes the remote below.
+
 ## The one owner action: authorize the Google Drive remote
 
 Nothing else here needs the owner, but this does: Google must authorize the box to write
@@ -76,6 +89,13 @@ C:\ProgramData\ModelPulse\rclone.exe --config C:\ProgramData\ModelPulse\rclone.c
 
 That last command must list the account's folders. If it does, the remote works.
 
+The config file holds a refresh token, so restrict it to the accounts that need it:
+
+```powershell
+icacls C:\ProgramData\ModelPulse\rclone.conf /inheritance:r `
+  /grant:r "SYSTEM:(R)" "Administrators:(F)"
+```
+
 ### Option B — a service account (fully unattended, no browser on the box)
 
 Use this when the box must never need an interactive sign-in:
@@ -106,6 +126,14 @@ Expand-Archive C:\tmp\rclone.zip -DestinationPath C:\tmp\rclone
 Copy-Item C:\tmp\rclone\rclone-*\rclone.exe C:\ProgramData\ModelPulse\rclone.exe
 C:\ProgramData\ModelPulse\rclone.exe version
 ```
+
+Verify the download rather than trusting it: rclone publishes a signed
+`SHA256SUMS` file. The binary on the box was checked this way on 2026-11-27 —
+`rclone-v1.76.0-windows-amd64.zip` hashes to
+`8b4fd2737ade4e70c057ef4a49deb7cffe94b0fb9d7587c189d149823f21a1dc`, and the
+extracted `rclone.exe` hashes to
+`acd80683e23151e93bbe0d6ffa74d26e542ec510332f630beecb9944f8d1a623`, which is
+the hash measured on the box.
 
 ## Install the two scheduled tasks
 
