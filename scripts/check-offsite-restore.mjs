@@ -27,7 +27,8 @@
  *   node scripts/check-offsite-restore.mjs --file /path/to/modelpulse-....db
  */
 import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { spawn, execFileSync } from 'node:child_process';
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -158,24 +159,105 @@ async function runRestore(source, home) {
   return { target, output };
 }
 
+/** A remote that is not authorized yet is a blocked state, not a failed drill. */
+export class OffsiteDrillBlockedError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'OffsiteDrillBlockedError';
+    this.blocked = true;
+  }
+}
+
+/**
+ * Fetch the newest backup (and its manifest) from an rclone remote into a directory.
+ *
+ * The remote is a Google Drive folder on the box now that the Mac is going away, so the
+ * drill has to read the bytes the same way a restore would: over the wire, not from a
+ * local copy that happens to sit next to the live database.
+ */
+export function fetchRemoteBackup({ remote, dir, rclone = 'rclone', config = null }) {
+  const base = config ? ['--config', config] : [];
+  const run = (remoteArgs, encoding = 'utf8') =>
+    execFileSync(rclone, [...base, ...remoteArgs], {
+      encoding,
+      maxBuffer: 256 * 1024 * 1024,
+      timeout: 15 * 60 * 1000,
+      windowsHide: true
+    });
+
+  let remotes = [];
+  try {
+    remotes = String(run(['listremotes']))
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+  } catch (err) {
+    throw new OffsiteDrillBlockedError(
+      `rclone is not usable on this machine (${err.message}). See scripts/GOOGLE-DRIVE-OFFSITE.md.`
+    );
+  }
+  const remoteName = `${remote.split(':')[0]}:`;
+  if (!remotes.includes(remoteName)) {
+    throw new OffsiteDrillBlockedError(
+      `the Google Drive remote "${remoteName}" is not configured on this machine ` +
+        `(configured: ${remotes.join(', ') || 'none'}). See scripts/GOOGLE-DRIVE-OFFSITE.md.`
+    );
+  }
+
+  let listing = [];
+  try {
+    listing = JSON.parse(String(run(['lsjson', remote])));
+  } catch (err) {
+    throw new Error(`could not list ${remote}: ${err.message}`);
+  }
+  const name = listing
+    .map((item) => item.Name)
+    .filter((item) => /^modelpulse-.*\.db$/.test(item))
+    .sort()
+    .reverse()[0];
+  if (!name) throw new Error(`no offsite backup was found in ${remote}`);
+
+  mkdirSync(dir, { recursive: true });
+  run(['copyto', `${remote}/${name}`, join(dir, name)]);
+  try {
+    run(['copyto', `${remote}/${name}.json`, join(dir, `${name}.json`)]);
+  } catch (err) {
+    throw new Error(
+      `the offsite backup in ${remote} has no manifest beside it: ${err.message}`
+    );
+  }
+  return join(dir, name);
+}
+
 /**
  * Run the whole drill.
  *
  * `source` may be a named offsite file. When it is omitted, the newest database in
  * `dest` is used. The destination is normally the cloud-synced folder; a named source
  * may live elsewhere, but its manifest must still be beside it.
+ *
+ * `remote` is the Google Drive folder (rclone syntax) when the copy lives off the box:
+ * the drill fetches it into a temporary directory first and proves exactly those bytes.
  */
 export async function runOffsiteRestoreDrill({
   dest = null,
   source = null,
+  remote = null,
+  rclone = process.env.RCLONE_BIN ?? 'rclone',
+  rcloneConfig = process.env.RCLONE_CONFIG ?? null,
   stateFile = join(homedir(), '.config', 'modelpulse', 'offsite-restore-drill.json')
 } = {}) {
   const started = Date.now();
-  let destination = dest;
+  let destination = dest ?? remote;
   let file = source ? resolve(source) : null;
   let home = null;
+  let fetched = null;
 
   try {
+    if (!file && remote) {
+      fetched = await mkdtemp(join(tmpdir(), 'modelpulse-offsite-fetch-'));
+      file = fetchRemoteBackup({ remote, dir: fetched, rclone, config: rcloneConfig });
+    }
     if (!file) {
       destination = destination ? resolve(destination) : findDestination();
       if (!destination) {
@@ -231,6 +313,7 @@ export async function runOffsiteRestoreDrill({
     const state = {
       at: new Date().toISOString(),
       ok: false,
+      ...(err?.blocked ? { blocked: true } : {}),
       file: file ? basename(file) : null,
       source: file,
       destination,
@@ -243,6 +326,7 @@ export async function runOffsiteRestoreDrill({
     throw err;
   } finally {
     if (home) await rm(home, { recursive: true, force: true });
+    if (fetched) await rm(fetched, { recursive: true, force: true });
   }
 }
 
@@ -251,10 +335,32 @@ const isMain = process.argv[1]
   : false;
 
 if (isMain) {
+  // A monthly drill on a Windows box is scheduled DAILY and acts only on the chosen
+  // day: Windows PowerShell's New-ScheduledTaskTrigger has no monthly trigger, and a
+  // daily trigger with a "is it the right day?" guard is exact where a 30-day
+  // repetition interval would drift. The guard never touches the state file on a day
+  // that is not due, so the last real drill's evidence survives.
+  const dayOfMonth = Number(argValue('--day-of-month', '1'));
+  const force = args.includes('--force');
+  const today = new Date().getDate();
+  if (!force && Number.isFinite(dayOfMonth) && today !== dayOfMonth) {
+    console.log(
+      `not due: the drill runs on the ${dayOfMonth} of the month (today is the ${today}); ` +
+        'the last result was left untouched'
+    );
+    process.exit(0);
+  }
   try {
     const state = await runOffsiteRestoreDrill({
       dest: argValue('--dest'),
-      source: argValue('--file')
+      source: argValue('--file'),
+      remote: argValue('--remote'),
+      rclone: argValue('--rclone', process.env.RCLONE_BIN ?? 'rclone'),
+      rcloneConfig: argValue('--config', process.env.RCLONE_CONFIG ?? null),
+      stateFile: argValue(
+        '--state',
+        join(homedir(), '.config', 'modelpulse', 'offsite-restore-drill.json')
+      )
     });
     console.log(
       `✓ restored ${state.file} into a temporary home (${state.tables} tables, ${state.durationMs} ms)`
@@ -267,6 +373,10 @@ if (isMain) {
     );
     console.log('  the live database was not touched');
   } catch (err) {
+    if (err?.blocked) {
+      console.error(`✗ offsite restore drill is BLOCKED: ${err.message}`);
+      process.exit(3);
+    }
     console.error(`✗ offsite restore drill failed: ${err.message}`);
     process.exit(1);
   }

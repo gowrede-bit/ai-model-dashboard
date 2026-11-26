@@ -375,6 +375,32 @@ The generated files it resets are exactly the five the price chain commits:
 `src/data/referencePriceSnapshot.ts`, `src/data/priceIndexData.ts` and
 `src/data/priceIndexData.json`.
 
+## The offsite copy now starts on this box
+
+The site's database — accounts, sessions, subscriptions, API key hashes — lives on this
+box, and a backup on the same disk is not a backup. Until 2026-11-26 the **Mac** made
+the offsite copy: a launchd agent pulled the box's newest backup over SSH into the Mac's
+Google Drive folder and verified it, and a second agent restored the newest stored copy
+into a temporary directory once a month to prove it could be restored.
+
+The Mac is a build and verification workstation only until **2027-03-31**, so a copy that
+depended on it would stop when the Mac does. The box now makes the copy itself, to the
+same Google Drive account and the same `ModelPulse Backups` folder:
+
+| Task | Schedule | What it does | Where the result lands |
+|---|---|---|---|
+| `ModelPulseOffsiteBackup` | every 6 hours | copies the newest verified backup to Google Drive via **rclone**, then reads the bytes back out of Drive and hashes them again | `C:\ProgramData\ModelPulse\ModelPulse\offsite-backup.json` |
+| `ModelPulseOffsiteRestoreDrill` | daily at 04:47, acting on the 1st | fetches the newest copy out of Drive, checks it against its manifest, restores it into a temporary home with the production restore tool, and compares it byte for byte | `C:\ProgramData\ModelPulse\ModelPulse\offsite-restore-drill.json` |
+
+rclone is the transport rather than a Google Drive desktop client: it runs unattended as
+SYSTEM, needs no interactive sign-in on the box, and can use either an OAuth token or a
+service account.
+
+**One owner step remains:** authorize the Google Drive remote for this machine. Until
+that is done the backup task reports **BLOCKED** (exit 3) and writes that fact to its
+state file — it never claims a copy exists. The exact steps, in both forms, are in
+[`scripts/GOOGLE-DRIVE-OFFSITE.md`](scripts/GOOGLE-DRIVE-OFFSITE.md).
+
 ## Publishing on a domain — the one owner action, and what is already done
 
 Everything about the tunnel that does not need an account is prepared. What is missing is
@@ -389,8 +415,8 @@ the domain itself and the Cloudflare account that fronts it.
 | Elevation | the SSH session is elevated, so `cloudflared service install` will work without a desktop session |
 | The tunnel script | `scripts\start-tunnel.bat <TOKEN>` checks the origin, installs the tunnel as a Windows service (so it survives a reboot) and starts it |
 | The watchdog | `GET /healthz` is public and secret-free; `.github/workflows/watchdog.yml` runs the check from GitHub's runners twice an hour and opens a `watchdog`-labelled issue when it fails — both paths proved end-to-end on 2026-11-20 |
-| The offsite copy | the Mac pulls the newest site backup off this box every six hours (launchd), verifies it with SQLite's `integrity_check` and a SHA-256 comparison, and keeps it in Google Drive |
-| The offsite restore drill | the Mac restores the newest stored copy into a temporary home every month with the production restore tool, checks its bytes and required row counts, and never names the live database as the target |
+| The offsite copy | **the box** pushes the newest site backup to Google Drive every six hours (Task `ModelPulseOffsiteBackup`), verifies it with SQLite's `integrity_check`, then reads the bytes back out of Drive and hashes them again. The Mac's launchd agent may still write a second copy until the Mac is retired on 2027-03-31, but nothing depends on it — see [`scripts/GOOGLE-DRIVE-OFFSITE.md`](scripts/GOOGLE-DRIVE-OFFSITE.md) |
+| The offsite restore drill | **the box** restores the newest copy out of Google Drive into a temporary home every month (Task `ModelPulseOffsiteRestoreDrill`), with the production restore tool, checking its bytes and required row counts, and never naming the live database as the target |
 
 **What the owner does — about ten minutes, once:**
 
