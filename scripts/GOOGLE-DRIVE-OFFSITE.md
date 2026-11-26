@@ -49,7 +49,7 @@ either machine.
 | rclone runs there | `rclone v1.76.0` at `C:\ProgramData\ModelPulse\rclone.exe` |
 | the backup task fails closed | `ModelPulseOffsiteBackup` ran as SYSTEM: `LastTaskResult 3`, state `ok: false, blocked: true, "gdrive:" is not configured` |
 | the restore task fails closed | `ModelPulseOffsiteRestoreDrill` forced run: exit 3, `blocked: true`, `liveDatabaseTouched: false` |
-| the drill restores real Google Drive bytes | the same script restored `modelpulse-2026-11-25T22-09-58-320Z.db` from the Mac's synced copy of this folder (18 tables, SHA-256 `f4c41191…` matched byte for byte) |
+| the drill restores real Google Drive bytes | the same script restored the newest copy, `modelpulse-2026-11-26T15-53-36-470Z.db` (430080 bytes, 18 tables, SHA-256 `02aafba6…` matched byte for byte) after the Mac's launchd agent pulled it into the folder at 2026-11-27 05:00 |
 
 The last row proves the drill, not the box's remote: it read the Mac's synced
 copy of the same Google Drive folder. The box's own restore is the run after
