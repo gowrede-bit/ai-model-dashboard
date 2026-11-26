@@ -2018,13 +2018,16 @@ restore — and then verifies the result. `--list` shows the backups and `--dry-
 one without changing anything.
 
 The offsite copy has its own restore drill because the local round trip cannot prove that
-the bytes which travelled through SCP and Google Drive can still be restored.
+the bytes which travelled over the network and through Google Drive can still be restored.
 `npm run verify:offsite-restore` finds the newest copy, checks its size and SHA-256 against
 the manifest written when it arrived, runs the **production restore tool** into a temporary
 home, compares the restored bytes and row counts, and then deletes that temporary home. The
-live database is never the target. A launchd agent runs the drill on the first day of every
-month and writes its result to `~/.config/modelpulse/offsite-restore-drill.json`; install it
-with `bash scripts/install-offsite-restore-drill-agent.sh`.
+live database is never the target. On the Windows box, `ModelPulseOffsiteRestoreDrill` runs
+the drill daily at 04:47 and acts on the 1st, fetching the copy back out of Google Drive
+through rclone and writing its result to
+`C:\ProgramData\ModelPulse\ModelPulse\offsite-restore-drill.json`; the push side is
+`ModelPulseOffsiteBackup`, every six hours. Both report **BLOCKED** (exit 3) until the
+Google Drive remote is authorized — see `scripts/GOOGLE-DRIVE-OFFSITE.md`.
 
 One thing the test found: the backup used to run on **every boot**, so fourteen restarts
 inside an hour would have pushed out every backup from the previous three days. A backup is

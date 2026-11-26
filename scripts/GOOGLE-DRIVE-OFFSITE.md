@@ -42,6 +42,19 @@ The manifest is the same shape the Mac wrote (`file`, `source`, `bytes`, `sha256
 `integrity`, `tables`, `storedAt`), so the same restore drill verifies a copy from
 either machine.
 
+## What the box has already proved (2026-11-27)
+
+| Claim | Evidence on the box |
+|---|---|
+| rclone runs there | `rclone v1.76.0` at `C:\ProgramData\ModelPulse\rclone.exe` |
+| the backup task fails closed | `ModelPulseOffsiteBackup` ran as SYSTEM: `LastTaskResult 3`, state `ok: false, blocked: true, "gdrive:" is not configured` |
+| the restore task fails closed | `ModelPulseOffsiteRestoreDrill` forced run: exit 3, `blocked: true`, `liveDatabaseTouched: false` |
+| the drill restores real Google Drive bytes | the same script restored `modelpulse-2026-11-25T22-09-58-320Z.db` from the Mac's synced copy of this folder (18 tables, SHA-256 `f4c41191…` matched byte for byte) |
+
+The last row proves the drill, not the box's remote: it read the Mac's synced
+copy of the same Google Drive folder. The box's own restore is the run after
+the owner authorizes the remote below.
+
 ## The one owner action: authorize the Google Drive remote
 
 Nothing else here needs the owner, but this does: Google must authorize the box to write
