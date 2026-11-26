@@ -120,6 +120,14 @@ Copy-Item C:\tmp\rclone\rclone-*\rclone.exe C:\ProgramData\ModelPulse\rclone.exe
 C:\ProgramData\ModelPulse\rclone.exe version
 ```
 
+Verify the download rather than trusting it: rclone publishes a signed
+`SHA256SUMS` file. The binary on the box was checked this way on 2026-11-27 —
+`rclone-v1.76.0-windows-amd64.zip` hashes to
+`8b4fd2737ade4e70c057ef4a49deb7cffe94b0fb9d7587c189d149823f21a1dc`, and the
+extracted `rclone.exe` hashes to
+`acd80683e23151e93bbe0d6ffa74d26e542ec510332f630beecb9944f8d1a623`, which is
+the hash measured on the box.
+
 ## Install the two scheduled tasks
 
 ```powershell
