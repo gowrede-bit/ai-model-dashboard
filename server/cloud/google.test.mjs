@@ -106,6 +106,62 @@ describe('configuration', () => {
   });
 });
 
+describe('the redirect URI follows the address the reader is on', () => {
+  it('keeps the configured URI when the request came from that origin', () => {
+    const { provider } = makeProvider();
+    expect(provider.redirectUriFor('http://localhost:4173')).toBe(
+      'http://localhost:4173/auth-api/google/callback'
+    );
+  });
+
+  it('builds the callback of the origin the request came from', () => {
+    // Google accepts a redirect URI only when it is EXACTLY registered. One
+    // registered address cannot serve the published domain and a test address
+    // at the same time, so the URI follows the reader.
+    const { provider } = makeProvider();
+    expect(provider.redirectUriFor('https://box.tail8fb3df.ts.net')).toBe(
+      'https://box.tail8fb3df.ts.net/auth-api/google/callback'
+    );
+  });
+
+  it('puts that URI in the consent URL', () => {
+    const { provider } = makeProvider();
+    const url = new URL(
+      provider.buildAuthorizeUrl('state-value', { origin: 'https://box.tail8fb3df.ts.net' })
+    );
+    expect(url.searchParams.get('redirect_uri')).toBe(
+      'https://box.tail8fb3df.ts.net/auth-api/google/callback'
+    );
+  });
+
+  it('exchanges the code with the same URI it asked for consent with', async () => {
+    // A different URI at the token endpoint is Google's `redirect_uri_mismatch`
+    // again, even though the consent screen was fine.
+    const { provider, calls } = makeProvider();
+    await provider.exchangeCode('auth-code', { origin: 'https://box.tail8fb3df.ts.net' });
+    const tokenCall = calls.find((call) => String(call.url).includes('token'));
+    const body = new URLSearchParams(String(tokenCall.init.body));
+    expect(body.get('redirect_uri')).toBe(
+      'https://box.tail8fb3df.ts.net/auth-api/google/callback'
+    );
+  });
+
+  it('falls back to the configured URI when there is no origin', () => {
+    const { provider } = makeProvider();
+    expect(provider.redirectUriFor('')).toBe('http://localhost:4173/auth-api/google/callback');
+    expect(provider.redirectUriFor(undefined)).toBe(
+      'http://localhost:4173/auth-api/google/callback'
+    );
+  });
+
+  it('ignores an origin it cannot parse rather than building a broken URI', () => {
+    const { provider } = makeProvider();
+    expect(provider.redirectUriFor('not a url')).toBe(
+      'http://localhost:4173/auth-api/google/callback'
+    );
+  });
+});
+
 describe('state', () => {
   it('round-trips the origin it was minted for', () => {
     const { provider } = makeProvider();

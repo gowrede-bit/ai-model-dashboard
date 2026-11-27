@@ -21,7 +21,7 @@ blurs it is how a launch slips a week.
 | Build | `SITE_ORIGIN=https://aimodeldashboard.com` + `SITE_NOINDEX=true`: 195 sitemap URLs, 50 model pages, 109 comparisons, 17 provider pages, SEO check green, `verify:deploy-origin` accepts the private build |
 | Tests | `npm test`: **123 files, 1577 passed** on the Mac (1 skipped on Windows — the POSIX-permission test, skipped by design). `npm run lint`: 0 warnings, 0 errors. The full **build** is the third gate and is run too: `tsc -b` catches what vitest's transpile does not |
 | Ledger | `/api/price-history` 200, `/api/price-history/gpt-4o` 730 days, 14 moves; the price index carries the ledger block — **19,140 moves over 1,817 days (2021-11-20 → 2026-11-11)** |
-| Sign-in | SMTP (`smtp.gmail.com:587`), Google and GitHub OAuth configured; email-code sign-in works for a remote visitor today |
+| Sign-in | SMTP (`smtp.gmail.com:587`), Google and GitHub OAuth configured; email-code sign-in works for a remote visitor today. The OAuth callback now follows the address the reader is on, so the interim Funnel route needs **its own** redirect URI registered in each provider's console (`https://sapthagiri.tail8fb3df.ts.net/auth-api/google/callback`, `.../github/callback`) — until that is added Google answers `400 redirect_uri_mismatch`, and the sign-in dialog says so before the reader leaves |
 | Assistant | on, groq / qwen, 519 catalogue entries in its digest, 20 questions per hour per IP, 500 per day |
 | Private build | every page `noindex,nofollow`, `robots.txt` = `Disallow: /`, and `/status` + its feed now say so too (they are rendered by the server, not prerendered, so they had to be told separately). Re-verified live on 2026-11-11 after a redeploy: `/` canonical `https://aimodeldashboard.com/`, `/robots.txt` = `Disallow: /`, `/status` carries the `x-robots-tag`. The 2026-11-10 redeploy had rebuilt the site into public form (sitemap-naming `robots.txt`, no `noindex`) because that path skipped the gate; `scripts\redeploy.ps1` now runs `check-deploy-origin.mjs` and the assistant digest, and fails before restarting |
 | Keys | the playground renders from App's adopted key set, not a second storage read, and a tile blocked before a key was saved clears as soon as that key arrives. Verified end-to-end in a fresh browser: no key → blocked; save a Google key → tile clears without a re-run; Run → a real Google call (HTTP 400 for the deliberately fake test key), not a block. The key panel now names the selected store — machine, this browser, or this tab — instead of claiming machine storage whenever the service is up |
@@ -158,8 +158,18 @@ delta; the delisting rows are never published as a price move).
 1. Register `aimodeldashboard.com` and point its nameservers at Cloudflare.
 2. Create the tunnel in the Cloudflare dashboard (Zero Trust → Networks → Tunnels) and run
    `scripts\start-tunnel.bat <token>` on the box as Administrator.
-3. Add the two OAuth redirect URIs in the Google and GitHub consoles
-   (`https://aimodeldashboard.com/auth-api/google/callback`, `.../github/callback`).
+3. Add the OAuth redirect URIs in the Google and GitHub consoles. **Four lines, not two**, because
+   the site is reachable on two addresses and a provider accepts a redirect URI only when it is
+   exactly registered:
+   - Google: `https://aimodeldashboard.com/auth-api/google/callback` **and**
+     `https://sapthagiri.tail8fb3df.ts.net/auth-api/google/callback`
+   - GitHub: `https://aimodeldashboard.com/auth-api/github/callback` **and**
+     `https://sapthagiri.tail8fb3df.ts.net/auth-api/github/callback`
+   - Google only: if the app is in **Testing** status, the address you sign in with must be listed
+     under *Google Auth Platform → Audience → Test users*, or Google answers `403 access_denied`.
+   The second line of each pair is the one that matters **today** — it is the address the site is
+   actually served on. The sign-in dialog names the exact address to register before the reader
+   leaves for the consent screen, and **email-code sign-in works without any of this**.
 4. Razorpay live KYC → live keys → register the `payment.authorized` webhook →
    `RAZORPAY_WEBHOOK_SECRET`. **Do not put the test keys on the box**: a test checkout looks real,
    grants Pro for free, and makes the site claim a payment system it does not have.

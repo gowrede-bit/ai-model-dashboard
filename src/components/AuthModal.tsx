@@ -12,6 +12,7 @@ import {
   signInWithPassword,
   startOAuthSignIn,
   type OAuthProvider,
+  type OAuthStart,
   verifyCode,
   type AuthSession
 } from '../services/authClient';
@@ -125,8 +126,54 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [previewCode, setPreviewCode] = useState<string | null>(null);
 
   const [resendIn, setResendIn] = useState(0);
+  /**
+   * What each provider was told to use as its callback, and where that
+   * callback lives. It is fetched when the dialog opens so the reader is told
+   * the one line a provider's console needs BEFORE they leave for a consent
+   * screen that would otherwise answer with `redirect_uri_mismatch`.
+   */
+  const [oauthSetup, setOauthSetup] = useState<Partial<Record<OAuthProvider, OAuthStart>>>({});
   const codeInputRef = useRef<HTMLInputElement>(null);
   const containerRef = useFocusTrap<HTMLDivElement>(true);
+
+  useEffect(() => {
+    const providers = (['google', 'github', 'microsoft'] as const).filter((provider) =>
+      provider === 'google' ? googleEnabled : provider === 'github' ? githubEnabled : microsoftEnabled
+    );
+    if (providers.length === 0) return;
+    let cancelled = false;
+    for (const provider of providers) {
+      void startOAuthSignIn(provider)
+        .then((start) => {
+          if (cancelled) return;
+          setOauthSetup((current) => ({ ...current, [provider]: start }));
+        })
+        .catch(() => {
+          // A provider that cannot even produce a URL is not worth a warning:
+          // its button fails with the server's own message when it is used.
+        });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [googleEnabled, githubEnabled, microsoftEnabled]);
+
+  /**
+   * The one thing a reader on a test address needs to know: the callback the
+   * provider has to have registered. Shown only when this address is not the
+   * published one, because that is the only case where the published
+   * callback is the wrong answer.
+   */
+  const consoleHint = useMemo(() => {
+    const entries = Object.values(oauthSetup).filter(
+      (entry): entry is OAuthStart => Boolean(entry && entry.redirectUri)
+    );
+    if (entries.length === 0) return null;
+    const published = entries.find((entry) => entry.canonicalOrigin && entry.origin === entry.canonicalOrigin);
+    if (published) return null;
+    const first = entries[0];
+    return `Google sign-in on this address needs one line in the Google console: ${first.redirectUri}. Until that is added, use the email code below — it works now.`;
+  }, [oauthSetup]);
 
   const emailIsValid = useMemo(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()), [email]);
 
@@ -175,7 +222,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setOauthBusy(provider);
       setError(null);
       try {
-        window.location.href = await startOAuthSignIn(provider);
+        const start = await startOAuthSignIn(provider);
+        setOauthSetup((current) => ({ ...current, [provider]: start }));
+        window.location.href = start.url;
       } catch (err) {
         setOauthBusy(null);
         fail(err);
@@ -405,6 +454,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </button>
               )}
             </div>
+            {consoleHint && (
+              <p className="mp-auth__setup-hint" role="note">
+                {consoleHint}
+              </p>
+            )}
             <div className="mp-auth__or" aria-hidden="true">
               <span>or use an email code</span>
             </div>

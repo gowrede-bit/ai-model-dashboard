@@ -5090,6 +5090,21 @@
   height: 1px;
   background: var(--border-subtle);
 }
+
+/* The one line a provider's console needs when this address is not the
+   published one. Quiet, but readable: it is the difference between a dead-end
+   error page at the provider and a working sign-in. */
+.mp-auth__setup-hint {
+  margin: var(--space-3) var(--space-5) 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
 /* ─── Assistant dock ────────────────────────────────────────────────────────────────────
    An instrument, not a chat app. The panel shares the catalogue's own design contract: structural
    dark surfaces, no glows, no gradients — position, colour and typography carry the meaning. Flat

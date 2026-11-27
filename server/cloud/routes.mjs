@@ -350,9 +350,19 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
 
         if (action === 'start') {
           const origin = resolveAppOrigin(req, null);
+          // The redirect URI the provider is being told to use, and the origin
+          // it belongs to. The dialog shows both when this is not the
+          // published address, because a redirect URI that is not registered
+          // in the provider's console is Google's `redirect_uri_mismatch` and
+          // nothing else. Saying it here is cheaper than a dead-end error
+          // page at the provider.
+          const redirectUri = provider.redirectUriFor(origin);
           sendJson(res, 200, {
             ok: true,
-            url: provider.buildAuthorizeUrl(provider.signState({ origin }))
+            url: provider.buildAuthorizeUrl(provider.signState({ origin }), { origin }),
+            redirectUri,
+            origin,
+            canonicalOrigin: String(env.SITE_ORIGIN ?? '').trim()
           });
           return true;
         }
@@ -387,7 +397,10 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         if (!code) return redirectToApp(res, origin, 'missing_code');
 
         try {
-          const identity = await provider.exchangeCode(code);
+          // The exchange must use the same redirect URI the consent request
+          // used, or the provider refuses the code even though the reader
+          // consented. The origin comes back in the signed state.
+          const identity = await provider.exchangeCode(code, { origin });
           const user = store.findOrCreateProviderUser({
             email: identity.email,
             displayName: identity.name

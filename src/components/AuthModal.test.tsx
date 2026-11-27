@@ -225,3 +225,70 @@ describe('AuthModal email-code flow', () => {
     expect($$('.mp-auth__error')?.textContent).toContain('8 characters');
   });
 });
+
+describe('AuthModal Google sign-in on an address that is not the published one', () => {
+  /**
+   * A redirect URI that is not registered in Google's console is Google's
+   * `redirect_uri_mismatch` and nothing else, so the reader is told the exact
+   * address to register BEFORE they leave for a consent screen that would
+   * answer with an error page.
+   */
+  it('names the callback that has to be registered', async () => {
+    installFetch();
+    replies = [
+      {
+        body: {
+          ok: true,
+          url: 'https://accounts.google.com/o/oauth2/v2/auth?state=x',
+          redirectUri: 'https://box.tail8fb3df.ts.net/auth-api/google/callback',
+          origin: 'https://box.tail8fb3df.ts.net',
+          canonicalOrigin: 'https://aimodeldashboard.com'
+        }
+      }
+    ];
+
+    mount(
+      <AuthModal
+        onClose={() => {}}
+        onSignedIn={(s) => (signedIn = s)}
+        googleEnabled
+      />
+    );
+
+    await run(() => {}, 80);
+
+    const hint = $$('.mp-auth__setup-hint');
+    expect(hint).not.toBeNull();
+    expect(hint!.textContent).toContain(
+      'https://box.tail8fb3df.ts.net/auth-api/google/callback'
+    );
+    expect(hint!.textContent).toContain('email code');
+  });
+
+  it('says nothing when this IS the published address', async () => {
+    installFetch();
+    replies = [
+      {
+        body: {
+          ok: true,
+          url: 'https://accounts.google.com/o/oauth2/v2/auth?state=x',
+          redirectUri: 'https://aimodeldashboard.com/auth-api/google/callback',
+          origin: 'https://aimodeldashboard.com',
+          canonicalOrigin: 'https://aimodeldashboard.com'
+        }
+      }
+    ];
+
+    mount(
+      <AuthModal
+        onClose={() => {}}
+        onSignedIn={(s) => (signedIn = s)}
+        googleEnabled
+      />
+    );
+
+    await run(() => {}, 80);
+
+    expect($$('.mp-auth__setup-hint')).toBeNull();
+  });
+});

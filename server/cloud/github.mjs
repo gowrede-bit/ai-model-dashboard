@@ -53,9 +53,38 @@ export function createGitHubProvider({
 }) {
   const clientId = String(env.GITHUB_CLIENT_ID ?? '').trim();
   const clientSecret = String(env.GITHUB_CLIENT_SECRET ?? '').trim();
-  const redirectUri =
+  const configuredRedirectUri =
     String(env.GITHUB_REDIRECT_URI ?? '').trim() ||
     'http://localhost:4173/auth-api/github/callback';
+
+  /**
+   * The redirect URI the provider is told to come back to.
+   *
+   * GitHub, like Google, only accepts a redirect URI that is EXACTLY
+   * registered in the OAuth app, and one registered address cannot serve two
+   * hosts: the published domain and a test address are different origins. So
+   * the URI follows the origin the request arrived on. The route only hands
+   * over an origin it has already checked — the request's own origin or an
+   * allow-listed one — so this is a fixed address, never an open redirect.
+   */
+  function redirectUriFor(origin) {
+    const text = String(origin ?? '').trim();
+    if (!text) return configuredRedirectUri;
+    try {
+      const parsed = new URL(text);
+      const originOnly = `${parsed.protocol}//${parsed.host}`;
+      let configuredOrigin = '';
+      try {
+        configuredOrigin = new URL(configuredRedirectUri).origin;
+      } catch {
+        configuredOrigin = '';
+      }
+      if (configuredOrigin && originOnly === configuredOrigin) return configuredRedirectUri;
+      return `${originOnly}/auth-api/github/callback`;
+    } catch {
+      return configuredRedirectUri;
+    }
+  }
 
   const configured = clientId !== '' && clientSecret !== '';
   const stateSigner = createStateSigner({ pepper, now });
@@ -75,12 +104,12 @@ export function createGitHubProvider({
     }
   }
 
-  function buildAuthorizeUrl(state) {
+  function buildAuthorizeUrl(state, options = {}) {
     if (!configured) throw new GitHubAuthError('not_configured', 'GitHub sign-in is not configured.', 503);
 
     const url = new URL(GITHUB_AUTHORIZE_ENDPOINT);
     url.searchParams.set('client_id', clientId);
-    url.searchParams.set('redirect_uri', redirectUri);
+    url.searchParams.set('redirect_uri', redirectUriFor(options.origin));
     url.searchParams.set('scope', SCOPE);
     url.searchParams.set('state', state);
     // Someone without a GitHub account can create one mid-flow; no reason to block that.
@@ -99,7 +128,7 @@ export function createGitHubProvider({
     }
   }
 
-  async function exchangeCode(code) {
+  async function exchangeCode(code, options = {}) {
     if (!configured) throw new GitHubAuthError('not_configured', 'GitHub sign-in is not configured.', 503);
 
     const tokenResponse = await fetchImpl(GITHUB_TOKEN_ENDPOINT, {
@@ -109,7 +138,9 @@ export function createGitHubProvider({
         client_id: clientId,
         client_secret: clientSecret,
         code: String(code ?? ''),
-        redirect_uri: redirectUri
+        // The same URI the authorization request used, or GitHub refuses the
+        // exchange even though the consent screen was fine.
+        redirect_uri: redirectUriFor(options && options.origin)
       })
     });
 
@@ -173,7 +204,8 @@ export function createGitHubProvider({
 
   return {
     configured,
-    redirectUri,
+    redirectUri: configuredRedirectUri,
+    redirectUriFor,
     clientId,
     signState,
     verifyState,
