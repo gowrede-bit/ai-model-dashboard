@@ -16,17 +16,17 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-26",
+  "generatedAt": "2026-11-27",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 474,
-  "priced": 451,
+  "tracked": 477,
+  "priced": 454,
   "free": 14,
   "unpriced": 9,
   "medianInput": 0.5,
   "medianOutput": 2.2,
-  "changes": 679,
-  "up": 334,
-  "down": 345,
+  "changes": 689,
+  "up": 338,
+  "down": 351,
   "modelsChanged": 104,
   "days": [
     {
@@ -187,6 +187,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     {
       "day": "2026-11-26",
       "up": 15,
+      "down": 6
+    },
+    {
+      "day": "2026-11-27",
+      "up": 4,
       "down": 6
     }
   ],
@@ -392,7 +397,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 48,
+  "spanDays": 49,
   "unlisted": [
     [
       "qwen",
@@ -3462,15 +3467,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-11-26",
+    "asOf": "2026-11-27",
     "firstDay": "2021-11-20",
-    "readings": 3807726,
-    "identities": 25675,
+    "readings": 3825458,
+    "identities": 25707,
     "providers": 659,
-    "moves": 23690,
-    "up": 10876,
-    "down": 12814,
-    "modelsMoved": 3896,
+    "moves": 23765,
+    "up": 10923,
+    "down": 12842,
+    "modelsMoved": 3903,
     "years": [
       {
         "year": "2023",
@@ -3486,7 +3491,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 20824
+        "moves": 20899
       }
     ],
     "sources": [
@@ -3500,7 +3505,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "modelsdev",
-        "moves": 3110
+        "moves": 3165
       },
       {
         "source": "litellm",
@@ -3508,7 +3513,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "openrouter",
-        "moves": 629
+        "moves": 649
       }
     ],
     "largestRises": [
@@ -3659,6 +3664,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
         "percent": -100
       }
     ],
-    "spanDays": 1832
+    "spanDays": 1833
   }
 };
