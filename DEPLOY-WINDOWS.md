@@ -270,10 +270,33 @@ The server banner at boot is the quickest way to confirm both were read:
   ➜  groq / qwen/qwen3.8-27b (override with ASSISTANT_MODEL)
 ```
 
-**OAuth still needs one manual step** in each provider's console: add
-`https://aimodeldashboard.com/auth-api/google/callback` and
-`https://aimodeldashboard.com/auth-api/github/callback` as allowed redirect URIs. Until the DNS
-record exists the buttons will round-trip to an error — email-code sign-in works either way.
+**OAuth still needs one manual step** in each provider's console, and it is now
+**two lines** because the site is reachable on two addresses — the published
+domain and the interim Tailscale Funnel route. Google and GitHub accept a
+redirect URI only when it is **exactly** registered, so each address needs its
+own entry:
+
+| Provider | Console | Add these redirect URIs |
+|---|---|---|
+| Google | *APIs & Services → Credentials → your OAuth client (Web application) → Authorized redirect URIs* | `https://aimodeldashboard.com/auth-api/google/callback` and `https://sapthagiri.tail8fb3df.ts.net/auth-api/google/callback` |
+| GitHub | *Settings → Developer settings → OAuth Apps → your app → Authorization callback URL* | `https://aimodeldashboard.com/auth-api/github/callback` and `https://sapthagiri.tail8fb3df.ts.net/auth-api/github/callback` |
+
+The server now sends the callback of **the address the reader is actually on**
+(the request's own origin, or one the operator allow-listed), so the entry that
+matters for today's testing is the second one. Until it is added, Google
+answers `400 redirect_uri_mismatch` and GitHub answers with its own refusal —
+and the sign-in dialog says so *before* the reader leaves, naming the exact
+address to register.
+
+**One more Google-specific step:** if the OAuth app is still in **Testing**
+status, only listed **test users** may sign in. The owner's own address must be
+on that list, or Google answers `403 access_denied` even with the redirect URI
+correct. In *Google Auth Platform → Audience → Test users*, add the address you
+want to sign in with.
+
+**Email-code sign-in needs none of this.** It is the default tab in the
+dialog, SMTP is configured on the box, and a code reaches a real inbox. It is
+the path to use while the domain does not exist.
 
 ## Private beta, then public
 

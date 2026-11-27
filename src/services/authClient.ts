@@ -202,19 +202,40 @@ export async function fetchHealth(): Promise<HealthInfo> {
 
 export type OAuthProvider = 'google' | 'github' | 'microsoft';
 
+export interface OAuthStart {
+  /** Where the browser goes to ask for consent. */
+  url: string;
+  /**
+   * The address the provider will send the browser back to. It has to be
+   * registered EXACTLY in the provider's console, so the dialog shows it when
+   * this is not the published address: an unregistered one is Google's
+   * `redirect_uri_mismatch` and nothing else.
+   */
+  redirectUri: string;
+  /** The origin this flow started from. */
+  origin: string;
+  /** The published origin, when the server knows it. */
+  canonicalOrigin: string;
+}
+
 /**
  * The URL to send the browser to for "Continue with <provider>".
  *
  * A full navigation, not a fetch: the consent screen belongs to the provider and must be able to
  * set its own cookies. The callback comes back to this origin with a session in the fragment.
  */
-export async function startOAuthSignIn(provider: OAuthProvider): Promise<string> {
+export async function startOAuthSignIn(provider: OAuthProvider): Promise<OAuthStart> {
   const payload = await apiFetch<Record<string, unknown>>(`/auth-api/${provider}/start`);
   const url = typeof payload.url === 'string' ? payload.url : '';
   if (url === '') {
     throw new AuthRequestError('server_error', 'The account service did not return a sign-in URL.', 502);
   }
-  return url;
+  return {
+    url,
+    redirectUri: typeof payload.redirectUri === 'string' ? payload.redirectUri : '',
+    origin: typeof payload.origin === 'string' ? payload.origin : '',
+    canonicalOrigin: typeof payload.canonicalOrigin === 'string' ? payload.canonicalOrigin : ''
+  };
 }
 
 /** Human wording for the `#auth_error=` codes any provider's callback can produce. */

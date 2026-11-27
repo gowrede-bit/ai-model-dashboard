@@ -30,9 +30,13 @@ let loopback = true;
  * the callback redirects to the app with a token in the fragment, and that every failure lands the
  * reader back on the page with a reason rather than on a JSON body.
  */
+/** What each provider was told to use as its callback during the last exchange. */
+const exchanges = [];
+
 const fakeGitHub = {
   configured: true,
   redirectUri: 'http://127.0.0.1/auth-api/github/callback',
+  redirectUriFor: (origin) => `${origin}/auth-api/github/callback`,
   signState: ({ origin }) => `gh-state::${origin}`,
   verifyState: (state) => {
     const origin = String(state).replace(/^gh-state::/, '');
@@ -41,7 +45,8 @@ const fakeGitHub = {
   },
   buildAuthorizeUrl: (state) =>
     `https://github.com/login/oauth/authorize?state=${encodeURIComponent(state)}`,
-  exchangeCode: async (code) => {
+  exchangeCode: async (code, options = {}) => {
+    exchanges.push({ provider: 'github', origin: options.origin });
     if (code === 'gh-good') {
       return { email: 'octocat@example.com', name: 'The Octocat', emailVerified: true, subject: '1' };
     }
@@ -54,6 +59,7 @@ const fakeGitHub = {
 const fakeMicrosoft = {
   configured: true,
   redirectUri: 'http://127.0.0.1/auth-api/microsoft/callback',
+  redirectUriFor: (origin) => `${origin}/auth-api/microsoft/callback`,
   signState: ({ origin }) => `ms-state::${origin}`,
   verifyState: (state) => {
     const origin = String(state).replace(/^ms-state::/, '');
@@ -62,17 +68,21 @@ const fakeMicrosoft = {
   },
   buildAuthorizeUrl: (state) =>
     `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?state=${encodeURIComponent(state)}`,
-  exchangeCode: async () => ({
-    email: 'ada@outlook.com',
-    name: 'Ada Reader',
-    emailVerified: true,
-    subject: 'ms-1'
-  })
+  exchangeCode: async (_code, options = {}) => {
+    exchanges.push({ provider: 'microsoft', origin: options.origin });
+    return {
+      email: 'ada@outlook.com',
+      name: 'Ada Reader',
+      emailVerified: true,
+      subject: 'ms-1'
+    };
+  }
 };
 
 const fakeGoogle = {
   configured: true,
   redirectUri: 'http://127.0.0.1/auth-api/google/callback',
+  redirectUriFor: (origin) => `${origin}/auth-api/google/callback`,
   signState: ({ origin }) => `state::${origin}`,
   verifyState: (state) => {
     const origin = String(state).replace(/^state::/, '');
@@ -80,7 +90,8 @@ const fakeGoogle = {
     return { o: origin };
   },
   buildAuthorizeUrl: (state) => `https://accounts.google.com/o/oauth2/v2/auth?state=${encodeURIComponent(state)}`,
-  exchangeCode: async (code) => {
+  exchangeCode: async (code, options = {}) => {
+    exchanges.push({ provider: 'google', origin: options.origin });
     if (code === 'good-code') {
       return { email: 'google@example.com', name: 'Google Reader', emailVerified: true, subject: 'g-1' };
     }
@@ -171,6 +182,15 @@ describe('Google sign-in', () => {
     expect(decodeURIComponent(body.url)).toContain(`state::${origin()}`);
   });
 
+  it('names the callback it will use, so a console can be told what to register', async () => {
+    // An unregistered redirect URI is Google's `redirect_uri_mismatch` and
+    // nothing else, so the dialog is told the exact address instead.
+    const { status, body } = await get('/auth-api/google/start');
+    expect(status).toBe(200);
+    expect(body.redirectUri).toBe(`${origin()}/auth-api/google/callback`);
+    expect(body.origin).toBe(origin());
+  });
+
   it('creates the account on first sign-in and redirects with the token in the fragment', async () => {
     const before = store.countUsers();
 
@@ -201,6 +221,17 @@ describe('Google sign-in', () => {
       { redirect: 'manual' }
     );
     expect(store.countUsers()).toBe(before);
+  });
+
+  it('exchanges the code with the origin the flow started on', async () => {
+    // The token exchange must use the same redirect URI as the consent
+    // request, or the provider refuses the code even though it was granted.
+    exchanges.length = 0;
+    await fetch(
+      `${base}/auth-api/google/callback?code=good-code&state=${encodeURIComponent(`state::${origin()}`)}`,
+      { redirect: 'manual' }
+    );
+    expect(exchanges).toEqual([{ provider: 'google', origin: origin() }]);
   });
 
   it('sends the reader back to the app when they cancel', async () => {

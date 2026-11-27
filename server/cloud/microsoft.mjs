@@ -55,9 +55,38 @@ export function createMicrosoftProvider({
   const clientId = String(env.MICROSOFT_CLIENT_ID ?? '').trim();
   const clientSecret = String(env.MICROSOFT_CLIENT_SECRET ?? '').trim();
   const tenant = String(env.MICROSOFT_TENANT ?? 'common').trim() || 'common';
-  const redirectUri =
+  const configuredRedirectUri =
     String(env.MICROSOFT_REDIRECT_URI ?? '').trim() ||
     'http://localhost:4173/auth-api/microsoft/callback';
+
+  /**
+   * The redirect URI the provider is told to come back to.
+   *
+   * Microsoft, like Google, only accepts a redirect URI that is EXACTLY
+   * registered in the app, and one registered address cannot serve two hosts:
+   * the published domain and a test address are different origins. So the URI
+   * follows the origin the request arrived on. The route only hands over an
+   * origin it has already checked — the request's own origin or an
+   * allow-listed one — so this is a fixed address, never an open redirect.
+   */
+  function redirectUriFor(origin) {
+    const text = String(origin ?? '').trim();
+    if (!text) return configuredRedirectUri;
+    try {
+      const parsed = new URL(text);
+      const originOnly = `${parsed.protocol}//${parsed.host}`;
+      let configuredOrigin = '';
+      try {
+        configuredOrigin = new URL(configuredRedirectUri).origin;
+      } catch {
+        configuredOrigin = '';
+      }
+      if (configuredOrigin && originOnly === configuredOrigin) return configuredRedirectUri;
+      return `${originOnly}/auth-api/microsoft/callback`;
+    } catch {
+      return configuredRedirectUri;
+    }
+  }
 
   const configured = clientId !== '' && clientSecret !== '';
   const stateSigner = createStateSigner({ pepper, now });
@@ -83,7 +112,7 @@ export function createMicrosoftProvider({
     }
   }
 
-  function buildAuthorizeUrl(state) {
+  function buildAuthorizeUrl(state, options = {}) {
     if (!configured) {
       throw new MicrosoftAuthError('not_configured', 'Microsoft sign-in is not configured.', 503);
     }
@@ -91,7 +120,7 @@ export function createMicrosoftProvider({
     const url = new URL(authorizeEndpoint);
     url.searchParams.set('client_id', clientId);
     url.searchParams.set('response_type', 'code');
-    url.searchParams.set('redirect_uri', redirectUri);
+    url.searchParams.set('redirect_uri', redirectUriFor(options.origin));
     url.searchParams.set('response_mode', 'query');
     url.searchParams.set('scope', 'openid email profile');
     url.searchParams.set('state', state);
@@ -160,7 +189,7 @@ export function createMicrosoftProvider({
     };
   }
 
-  async function exchangeCode(code) {
+  async function exchangeCode(code, options = {}) {
     if (!configured) {
       throw new MicrosoftAuthError('not_configured', 'Microsoft sign-in is not configured.', 503);
     }
@@ -172,7 +201,9 @@ export function createMicrosoftProvider({
         client_id: clientId,
         client_secret: clientSecret,
         code: String(code ?? ''),
-        redirect_uri: redirectUri,
+        // The same URI the authorization request used, or Microsoft refuses
+        // the exchange even though the consent screen was fine.
+        redirect_uri: redirectUriFor(options && options.origin),
         grant_type: 'authorization_code',
         scope: 'openid email profile'
       })
@@ -196,7 +227,8 @@ export function createMicrosoftProvider({
 
   return {
     configured,
-    redirectUri,
+    redirectUri: configuredRedirectUri,
+    redirectUriFor,
     clientId,
     tenant,
     signState,

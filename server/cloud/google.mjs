@@ -56,9 +56,44 @@ export function createGoogleProvider({
 }) {
   const clientId = String(env.GOOGLE_CLIENT_ID ?? '').trim();
   const clientSecret = String(env.GOOGLE_CLIENT_SECRET ?? '').trim();
-  const redirectUri =
+  const configuredRedirectUri =
     String(env.GOOGLE_REDIRECT_URI ?? '').trim() ||
     'http://localhost:4173/auth-api/google/callback';
+
+  /**
+   * The redirect URI the provider is told to come back to.
+   *
+   * Google only accepts a redirect URI that is EXACTLY registered in the
+   * console, and one registered address cannot serve two hosts: the
+   * published domain and a test address are different origins, and a
+   * callback that points at the other one sends the reader's browser
+   * somewhere that is not this site (today: an unregistered domain, which is
+   * Google's `redirect_uri_mismatch` and then a dead link).
+   *
+   * So the URI follows the origin the request actually arrived on. The route
+   * only hands over an origin it has already checked — the request's own
+   * origin or one the operator allow-listed — so what is built here is a
+   * fixed address, never an open redirect. When the request's origin is the
+   * configured one, the configured URI is used unchanged.
+   */
+  function redirectUriFor(origin) {
+    const text = String(origin ?? '').trim();
+    if (!text) return configuredRedirectUri;
+    try {
+      const parsed = new URL(text);
+      const originOnly = `${parsed.protocol}//${parsed.host}`;
+      let configuredOrigin = '';
+      try {
+        configuredOrigin = new URL(configuredRedirectUri).origin;
+      } catch {
+        configuredOrigin = '';
+      }
+      if (configuredOrigin && originOnly === configuredOrigin) return configuredRedirectUri;
+      return `${originOnly}/auth-api/google/callback`;
+    } catch {
+      return configuredRedirectUri;
+    }
+  }
 
   /** Without both halves there is no client, and the UI must not offer a button that cannot work. */
   const configured = clientId !== '' && clientSecret !== '';
@@ -85,12 +120,12 @@ export function createGoogleProvider({
     }
   }
 
-  function buildAuthorizeUrl(state) {
+  function buildAuthorizeUrl(state, options = {}) {
     if (!configured) throw new GoogleAuthError('not_configured', 'Google sign-in is not configured.', 503);
 
     const url = new URL(GOOGLE_AUTHORIZE_ENDPOINT);
     url.searchParams.set('client_id', clientId);
-    url.searchParams.set('redirect_uri', redirectUri);
+    url.searchParams.set('redirect_uri', redirectUriFor(options.origin));
     url.searchParams.set('response_type', 'code');
     url.searchParams.set('scope', 'openid email profile');
     url.searchParams.set('state', state);
@@ -149,7 +184,7 @@ export function createGoogleProvider({
   }
 
   /** Code → tokens → verified identity. The code is single-use and dies in a minute. */
-  async function exchangeCode(code) {
+  async function exchangeCode(code, options = {}) {
     if (!configured) throw new GoogleAuthError('not_configured', 'Google sign-in is not configured.', 503);
 
     const response = await fetchImpl(GOOGLE_TOKEN_ENDPOINT, {
@@ -159,7 +194,9 @@ export function createGoogleProvider({
         code: String(code ?? ''),
         client_id: clientId,
         client_secret: clientSecret,
-        redirect_uri: redirectUri,
+        // The same URI the authorization request used, or Google refuses the
+        // exchange even though the consent screen was fine.
+        redirect_uri: redirectUriFor(options && options.origin),
         grant_type: 'authorization_code'
       })
     });
@@ -183,7 +220,8 @@ export function createGoogleProvider({
 
   return {
     configured,
-    redirectUri,
+    redirectUri: configuredRedirectUri,
+    redirectUriFor,
     clientId,
     signState,
     verifyState,
