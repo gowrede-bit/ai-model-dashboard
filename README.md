@@ -2026,8 +2026,11 @@ live database is never the target. On the Windows box, `ModelPulseOffsiteRestore
 the drill daily at 04:47 and acts on the 1st, fetching the copy back out of Google Drive
 through rclone and writing its result to
 `C:\ProgramData\ModelPulse\ModelPulse\offsite-restore-drill.json`; the push side is
-`ModelPulseOffsiteBackup`, every six hours. Both report **BLOCKED** (exit 3) until the
-Google Drive remote is authorized — see `scripts/GOOGLE-DRIVE-OFFSITE.md`.
+`ModelPulseOffsiteBackup`, every six hours. Both were authorized and proved on 2026-11-27:
+the push read its bytes back out of Drive (`verifiedRemote: true`) and the drill restored the
+pushed copy byte for byte. Before that they correctly reported **BLOCKED** (exit 3). The
+token still uses rclone's shared client ID, which retires during 2026 — replace it before
+2026-12-31 as described in `scripts/GOOGLE-DRIVE-OFFSITE.md`.
 
 One thing the test found: the backup used to run on **every boot**, so fourteen restarts
 inside an hour would have pushed out every backup from the previous three days. A backup is

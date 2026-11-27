@@ -396,10 +396,21 @@ rclone is the transport rather than a Google Drive desktop client: it runs unatt
 SYSTEM, needs no interactive sign-in on the box, and can use either an OAuth token or a
 service account.
 
-**One owner step remains:** authorize the Google Drive remote for this machine. Until
-that is done the backup task reports **BLOCKED** (exit 3) and writes that fact to its
-state file — it never claims a copy exists. The exact steps, in both forms, are in
-[`scripts/GOOGLE-DRIVE-OFFSITE.md`](scripts/GOOGLE-DRIVE-OFFSITE.md).
+**The remote is authorized and both tasks are green (2026-11-27).** The box's first real
+push ran as SYSTEM: `LastTaskResult 0`, `ok: true`, `verifiedRemote: true`,
+`modelpulse-2026-11-26T15-53-36-470Z.db`, 430080 bytes, 18 tables, SHA-256 `02aafba6…`.
+A SYSTEM acceptance run of the drill then fetched that copy back out of
+`gdrive:ModelPulse Backups` into `C:\WINDOWS\TEMP\…`, restored it with the production
+restore tool, and matched the SHA-256 byte for byte (`Last Result 0`, 18 tables,
+`liveDatabaseTouched: false`). Before authorization the same tasks correctly reported
+**BLOCKED** (exit 3) and claimed nothing.
+
+**One dated risk remains:** the token uses rclone's shared Google Drive client ID, which
+rclone says is being retired and will stop working during 2026. Replace it with an
+owner-created desktop OAuth client or a service account before **2026-12-31**, then
+re-prove one push and one restore. The exact steps are in
+[`scripts/GOOGLE-DRIVE-OFFSITE.md`](scripts/GOOGLE-DRIVE-OFFSITE.md). If the shared client
+stops first, both tasks fail closed rather than claim a copy.
 
 ## Publishing on a domain — the one owner action, and what is already done
 

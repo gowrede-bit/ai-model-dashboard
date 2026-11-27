@@ -449,13 +449,15 @@ grep -o '<loc>[^<]*' dist/sitemap.xml | head -5
 - [x] A backup of `server/data/modelpulse.db` runs every 6 hours, and **a restore has been
       tested** — a backup that has never been restored is a hope, not a backup.
 - [x] An OFFSITE copy of the newest site backup lands in Google Drive every 6 hours,
-      verified with SQLite's own integrity check and a SHA-256 comparison. The Mac's launchd
-      agent does this today; the box's `ModelPulseOffsiteBackup` task is installed and takes
-      over once the Google Drive remote is authorized.
+      verified with SQLite's own integrity check and a SHA-256 comparison. **The box does
+      this itself** (`ModelPulseOffsiteBackup`, SYSTEM); its first real push read the bytes
+      back out of Drive and matched the hash. The Mac's launchd agent may keep a second copy
+      until 2027-03-31.
 - [x] The OFFSITE copy itself is restored into a temporary home every month with the
       production restore tool; its bytes and row counts are checked and the live database is
-      never touched. The Mac runs the drill today; the box's `ModelPulseOffsiteRestoreDrill`
-      task is installed and BLOCKED on the same authorization. See below.
+      never touched. **The box does this itself** (`ModelPulseOffsiteRestoreDrill`, daily
+      04:47, acts on the 1st); a SYSTEM acceptance run restored the pushed copy byte for
+      byte. See below.
 - [x] `server/data/` is gitignored. Check that no `.env`, no `modelpulse-keys.json` and no
       database file is in the deployed artifact:
       `git ls-files server/data | grep . && echo "TRACKED — remove these"`
@@ -492,9 +494,16 @@ done is not evidence. Its state is
 `com.modelpulse.offsite-backup` agent may keep writing a second copy until 2027-03-31.
 
 The transport is rclone, not the Google Drive desktop client: it runs unattended as SYSTEM
-and needs no interactive sign-in on the box. **Until the owner authorizes the Google Drive
-remote, the task reports BLOCKED (exit 3) and no copy is claimed off the box**; the exact
-steps, for OAuth or a service account, are in `scripts/GOOGLE-DRIVE-OFFSITE.md`.
+and needs no interactive sign-in on the box. The remote was authorized on 2026-11-27, and
+the box's first real push succeeded: `LastTaskResult 0`, `ok: true`, `verifiedRemote: true`,
+430080 bytes, 18 tables, SHA-256 `02aafba6…`. Before that, the same task correctly reported
+BLOCKED (exit 3) and claimed nothing.
+
+**One dated risk:** the token uses rclone's shared Google Drive client ID, which rclone says
+will stop working during 2026. Replace it with an owner-created desktop OAuth client or a
+service account before **2026-12-31** and re-prove one push and one restore; the steps are
+in `scripts/GOOGLE-DRIVE-OFFSITE.md`. If the shared client stops first, the task fails
+closed.
 
 **The offsite restore drill — the copy itself is proved restorable.** The local backup test
 uses a database made by the server on the same machine. The offsite file has travelled over
@@ -505,9 +514,10 @@ it arrived, runs the **production restore tool** into a temporary home, compares
 bytes and every required row count, and then deletes the temporary home. The live database is
 never named as the target. The box's `ModelPulseOffsiteRestoreDrill` task runs daily at 04:47
 and acts on the 1st, writing its result to
-`C:\ProgramData\ModelPulse\ModelPulse\offsite-restore-drill.json`; it reports BLOCKED until
-the same authorization. The drill was proved against the real Drive folder on 2026-11-27:
-18 tables, SHA-256 matched byte for byte.
+`C:\ProgramData\ModelPulse\ModelPulse\offsite-restore-drill.json`. Its SYSTEM acceptance run
+on 2026-11-27 fetched the pushed copy out of Drive into `C:\WINDOWS\TEMP\…`, restored it with
+the production tool, and matched the SHA-256 byte for byte: 18 tables,
+`liveDatabaseTouched: false`, `Last Result 0`. The first scheduled drill is 2026-12-01.
 
 The price ledger is deliberately NOT copied: `data/price_history.db` is a rebuildable
 cache, it is 1.2 GB, and syncing it as a file is the failure the ledger rules forbid.
