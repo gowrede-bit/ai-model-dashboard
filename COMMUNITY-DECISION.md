@@ -111,6 +111,51 @@ rows are append-only, so a synthetic ballot could never be withdrawn and
 would be indistinguishable from a reader's in the public totals. The vote
 path is proven by the offline suites instead.
 
+**That changed on 2026-11-27, and the change is disclosed below.** A live vote
+path that has never carried a vote is not a proven live vote path, so one real
+vote was cast through the **public** URL as an operator acceptance test. It is
+a genuine request from a genuine client — not a seeded row — but it is **not
+reader traffic**, and the public aggregate cannot tell the difference. It is
+therefore recorded here, in `LAUNCH-KIT.md` and in the launch record, and the
+decision stays open until 2026-12-02 so that the owner's and readers' votes
+decide the topic rather than this one test ballot.
+
+### Live public route and the first vote (2026-11-27)
+
+The site is publicly reachable **right now** through Tailscale Funnel on the
+box: `https://sapthagiri.tail8fb3df.ts.net` → `http://127.0.0.1:4173`. That
+route costs nothing and needs no owner account, so it was used to prove the
+widget end to end from outside the machine. The custom-domain route
+(`aimodeldashboard.com` → Cloudflare Tunnel) is still not built — the domain
+is still unregistered — so Funnel is the interim public route and must be
+switched off when the domain route lands (`tailscale funnel --https=443 off`).
+
+| Check from outside the box | Result |
+|---|---|
+| `GET https://sapthagiri.tail8fb3df.ts.net/` | `200`, the live application (not a placeholder) |
+| `GET https://sapthagiri.tail8fb3df.ts.net/community-api/health` | `200` — `modelpulse-community-decision`, 30 votes/IP/hour, 5/voter/hour |
+| `GET https://sapthagiri.tail8fb3df.ts.net/community-api/decision` | `200` — decision `decision-iUnNyWWnh3LhIg`, `totalVotes: 0` before the test |
+| Third-party fetch of the same URL (`r.jina.ai`) | `200` with the real page text — the route is public, not tailnet-only |
+| `POST /community-api/vote` with `{"optionId":"option-1"}` | `200` — `ok: true`, `hasVoted: true`, `totalVotes: 1`, *Evaluation engineering* 1, *Reliable model routing* 0; the server issued an HttpOnly, SameSite=Lax, Secure signed cookie |
+| The same POST again with that cookie | `409 already_voted` — one vote per signed anonymous cookie, enforced live |
+| `GET /community-api/decision` with that cookie | `200` — `hasVoted: true`, `totalVotes: 1` |
+
+Database evidence, read-only on the box (`C:\modelpulse\server\data\modelpulse.db`):
+
+| Evidence | Value |
+|---|---|
+| `growth_votes` rows | 1 — decision `decision-iUnNyWWnh3LhIg`, option `option-1`, source `anonymous_cookie`, created `2026-11-27T13:03:24.538Z` |
+| Stored voter key | 64 hex characters — the HMAC of the cookie token, **not** the cookie itself |
+| `growth_vote_events` | `decision_created` (2026-11-25) and `vote_recorded` (2026-11-27T13:03:24.538Z) |
+| Append-only triggers | `growth_votes_no_update`, `growth_votes_no_delete`, `growth_events_no_update`, `growth_events_no_delete` |
+
+**What this does and does not prove.** It proves the public route, the decision
+read, the vote write, the one-vote-per-cookie refusal, the public aggregate and
+the append-only evidence, all against the live origin from outside the machine.
+It does **not** prove reader traffic: the one vote is the operator's acceptance
+test, and the decision is still open for the owner's and readers' votes before
+the topic is treated as chosen.
+
 The voting service therefore needs a persistent `server/data/modelpulse.db`
 (the vote evidence) and `server/data/auth-secret.key` (the pepper that keys
 voter digests) on the machine that serves the origin. Both are ignored by
@@ -131,9 +176,11 @@ redirect, and the SEO gate fails the build if that crawler rule goes missing.
   widget renders the question and truth boundary and submits one selected
   option.
 
-**Truth boundary:** the code and tests do not prove that the site has been
-published or that a decision has been created. The widget remains in its
-empty state until an owner creates the first decision on the live deployment.
+**Truth boundary (updated 2026-11-27):** the code and tests still do not prove
+that the site is published or that readers are voting. What is now proven is
+narrower and factual: the site is reachable at the interim public route, the
+first decision is live, and one operator acceptance-test vote has been recorded
+and refused a second time from the same cookie. No reader traffic is claimed.
 
 ## Repository acceptance
 
@@ -156,4 +203,6 @@ publication skip.
 
 These runs prove that the implementation is
 merged and the repository is green. They do not prove a public deployment, a
-live decision or a live vote.
+live decision or a live vote — the live evidence for those is in *Live public
+route and the first vote (2026-11-27)* above, which was measured against the
+running box, not against CI.

@@ -446,6 +446,19 @@ grep -o '<loc>[^<]*' dist/sitemap.xml | head -5
 - [ ] On launch day, flip `ops/launch-state.json` to `"live": true` and commit it. Until
       then the watchdog skips itself, because the domain does not resolve and an alarm
       about a site that has not launched is noise.
+- [x] **The site is publicly reachable today, on the interim route.**
+      `https://sapthagiri.tail8fb3df.ts.net` (Tailscale Funnel on the box → `127.0.0.1:4173`)
+      answers `200` from outside the network, at zero cost and without an owner account. The
+      custom-domain route is still not built; when it is, turn this one off
+      (`tailscale funnel --https=443 off`) so there is one public route.
+- [x] **The community decision widget has a proven live vote path.** One operator
+      acceptance-test vote was recorded through the public URL on 2026-11-27, a second vote
+      from the same signed anonymous cookie was refused `409 already_voted`, the public
+      aggregate moved to `totalVotes: 1`, and the box's database holds one append-only
+      `growth_votes` row (HMAC voter key) plus the `vote_recorded` event. **That one vote is
+      the operator's test, not reader traffic** — it is disclosed here and in
+      `COMMUNITY-DECISION.md`, and the decision stays open until 2026-12-02 so the topic is
+      chosen by the owner's and readers' votes rather than by the test ballot.
 - [x] A backup of `server/data/modelpulse.db` runs every 6 hours, and **a restore has been
       tested** — a backup that has never been restored is a hope, not a backup.
 - [x] An OFFSITE copy of the newest site backup lands in Google Drive every 6 hours,

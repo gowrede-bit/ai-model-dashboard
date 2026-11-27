@@ -114,8 +114,27 @@ dashboard steps — creating the tunnel and pointing `aimodeldashboard.com` at
 `http://127.0.0.1:4173` — are in the header of `scripts\start-tunnel.bat`. The command-line
 alternative is `cloudflare-tunnel-config.yml`.
 
-`tailscale funnel` is the public counterpart of `tailscale serve` and is deliberately **not**
-used; one public route is enough, and it should be the one with the domain in front of it.
+`tailscale funnel` is the public counterpart of `tailscale serve`. **It is switched on on this
+box today** and it is what makes the site publicly reachable while the domain route waits for
+the owner's Cloudflare account:
+
+```
+https://sapthagiri.tail8fb3df.ts.net  →  http://127.0.0.1:4173
+```
+
+`tailscale funnel status` on the box shows that mapping, and the URL answers `200` from
+outside the tailnet (a third-party fetch of it returned the real page). It costs nothing and
+needs no owner account, so it was the only public route available before the domain exists.
+
+One public route is still the rule. When the Cloudflare tunnel with `aimodeldashboard.com` in
+front of it exists, turn this one off so there is a single route:
+
+```
+tailscale funnel --https=443 off
+```
+
+No script in this repository switches Funnel on or off; it was turned on by hand on the box, so
+it has to be checked — and turned off — by hand too.
 
 **3. The daily collection** — `scripts\price-chain.ps1`
 
@@ -459,8 +478,35 @@ the domain itself and the Cloudflare account that fronts it.
 
 - **No domain.** `aimodeldashboard.com` is not registered; `whois` answers "No match". Nothing
   can be published until it is bought and its nameservers point at Cloudflare. The steps are above.
-- **No tunnel.** `cloudflared` 2026.11.1 is installed on this box, but no tunnel has been created,
-  so there is no public route and no TLS certificate. One token and one command fix that.
+- **No Cloudflare tunnel, so no domain route.** `cloudflared` 2026.11.1 is installed on this box,
+  but no Cloudflare tunnel has been created, so `aimodeldashboard.com` does not serve anything.
+  One token and one command fix that. **There is a public route in the meantime** — Tailscale
+  Funnel, `https://sapthagiri.tail8fb3df.ts.net` — which serves the site over TLS with a valid
+  certificate today; see *The site is already public (2026-11-27)* below.
 - **No live payments.** Razorpay is in test mode and its webhook secret is unset; the billing
   routes answer `webhook_not_configured` until they are.
 - **No accounts yet.** `server\data\modelpulse.db` is empty — zero accounts at boot.
+
+## The site is already public (2026-11-27)
+
+While the domain waits for the owner's BigRock and Cloudflare accounts, the site is reachable
+from the public internet through **Tailscale Funnel on the box**:
+
+| What | Evidence measured on 2026-11-27 |
+|---|---|
+| The mapping | `tailscale funnel status` on the box: `https://sapthagiri.tail8fb3df.ts.net (Funnel on) → http://127.0.0.1:4173` |
+| The page | `GET https://sapthagiri.tail8fb3df.ts.net/` → `200`, the live application (title *ModelPulse AI — Your models. Your keys. Real numbers.*) |
+| The widget API | `GET /community-api/health` → `200`; `GET /community-api/decision` → `200` with the live decision |
+| It is really public | a third-party fetch of the same URL (outside this network) returned the page text with `200` |
+| The live vote | one operator acceptance-test vote recorded through the public URL; a second vote from the same cookie was refused `409 already_voted`. The full evidence, including the append-only rows in `modelpulse.db`, is in [`COMMUNITY-DECISION.md`](COMMUNITY-DECISION.md) |
+
+Two things this does **not** change. The **launch switch stays `live: false`**, because the
+watchdog reads `https://aimodeldashboard.com`, which does not resolve — an alarm about a domain
+that has never existed is noise, not a warning. And **the noindex build stays noindex**: the
+Funnel URL is a route to the application, not a launch announcement.
+
+One consequence to remember: the site now answers on a public hostname, so anything that was
+assumed to be reachable only from the tailnet is reachable from the internet. The server's own
+loopback-only routes still refuse it (`/api/health` answers *"This measurement service runs
+only on the machine it is installed on"* when it is asked from outside), which is the intended
+behaviour.
