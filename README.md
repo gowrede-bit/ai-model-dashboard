@@ -27,6 +27,13 @@ run on the Node-server origin behind the tunnel; the static SITE-02 fallback
 does not serve them — see
 [Community decision widget](COMMUNITY-DECISION.md).
 
+The widget is live on the box's public route
+(`https://sapthagiri.tail8fb3df.ts.net`, Tailscale Funnel → `127.0.0.1:4173`) as of
+2026-11-27, and one vote has been recorded and refused a second time from the same signed
+anonymous cookie — an **operator acceptance test, not reader traffic**, disclosed in
+[`COMMUNITY-DECISION.md`](COMMUNITY-DECISION.md). The custom-domain route
+(`aimodeldashboard.com`) is still not built: the domain is unregistered.
+
 There is also **provider-outage alerting** via paid subscription — Razorpay-backed billing with
 daily status-change digests sent to people who follow a provider's models — see
 [Paid subscriptions](#paid-subscriptions-razorpay).
