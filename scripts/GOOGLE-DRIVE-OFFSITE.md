@@ -46,57 +46,69 @@ either machine.
 
 | Claim | Evidence on the box |
 |---|---|
-| rclone runs there | `rclone v1.76.0` at `C:\ProgramData\ModelPulse\rclone.exe` |
-| the backup task fails closed | `ModelPulseOffsiteBackup` ran as SYSTEM: `LastTaskResult 3`, state `ok: false, blocked: true, "gdrive:" is not configured` |
-| the restore task fails closed | `ModelPulseOffsiteRestoreDrill` forced run: exit 3, `blocked: true`, `liveDatabaseTouched: false` |
-| the drill restores real Google Drive bytes | the same script restored the newest copy, `modelpulse-2026-11-26T15-53-36-470Z.db` (430080 bytes, 18 tables, SHA-256 `02aafba6…` matched byte for byte) after the Mac's launchd agent pulled it into the folder at 2026-11-27 05:00 |
+| rclone runs there | `rclone v1.76.0` at `C:\ProgramData\ModelPulse\rclone.exe`; the binary matches rclone's published SHA-256 |
+| the backup task pushed a real copy | `ModelPulseOffsiteBackup` ran as SYSTEM: `LastTaskResult 0`, state `ok: true, verifiedRemote: true`, `modelpulse-2026-11-26T15-53-36-470Z.db`, 430080 bytes, 18 tables, SHA-256 `02aafba6…`, 50 s |
+| the copy is in Google Drive | `rclone lsf "gdrive:ModelPulse Backups"` lists the database and its `.json` manifest beside it |
+| the restore task restored it | a SYSTEM acceptance run fetched the newest copy from `gdrive:ModelPulse Backups` into `C:\WINDOWS\TEMP\…`, restored it with the production restore tool, and matched the SHA-256 byte for byte: `Last Result 0`, 18 tables, `liveDatabaseTouched: false`, 29 s |
 
-The last row proves the drill, not the box's remote: it read the Mac's synced
-copy of the same Google Drive folder. The box's own restore is the run after
-the owner authorizes the remote below.
+The push and the restore are the box's own runs: the upload was read back out of Google
+Drive and hashed, and the restored file was compared with the offsite source byte for
+byte. The live database was never the restore target.
 
-## The one owner action: authorize the Google Drive remote
+## The remote is authorized — but its client ID retires during 2026
 
-Nothing else here needs the owner, but this does: Google must authorize the box to write
-to the folder.
+The box's remote is authorized and both tasks are green. The token was obtained with
+**rclone's shared Google Drive client ID**, and rclone warns that this client ID is being
+retired and **will stop working during 2026**:
 
-### Option A — OAuth (quickest, one browser step)
+```text
+NOTICE: gdrive: This remote uses rclone's shared Google Drive client_id, which is being
+retired and will stop working during 2026. Create your own client_id to avoid interruption.
+```
 
-Do this on any machine that has rclone (the Mac is fine), because the browser sign-in
-happens there:
+That is a dated risk, not a current failure. The site's own OAuth client was tried as a
+replacement and Google returned **`403 access_denied`**, because that app is in Testing
+(or internal/unverified) and the account is not on its test-user list; using it would
+need console changes. A dedicated desktop client is the cleaner fix.
+
+### Replace it with your own desktop client (before 2026-12-31)
+
+1. In Google Cloud Console → **APIs & Services → Credentials → Create credentials →
+   OAuth client ID → Desktop app**, create a client. Enable the **Google Drive API** in
+   that project if it is not already enabled.
+2. On the Mac (or any machine with a browser), run `rclone config`, create a `gdrive`
+   remote with that client ID and secret, choose scope `drive`, and approve the sign-in.
+3. Copy the new `rclone.conf` to `C:\ProgramData\ModelPulse\rclone.conf`, apply the ACL
+   below, and re-run `scripts\install-offsite-backup-task.ps1` for an acceptance push.
+4. Re-run `scripts\install-offsite-restore-drill-task.ps1` (or the forced drill) so the
+   restore proof uses the new token too.
+
+If the shared client stops first, both tasks fail closed: the push writes `ok: false` and
+exits non-zero, and no copy is claimed.
+
+### The token that is live now
+
+It was made on the Mac with rclone's browser flow:
 
 ```bash
-rclone config
-# n) New remote
-# name> gdrive
-# Storage> drive        (or: 5)
-# scope> drive          (full access to the account's files; "drive.file" is not enough here)
-# ... follow the prompts; it opens a browser and asks for your Google account
-rclone config file      # prints the path of rclone.conf
+rclone authorize "drive"   # sign in as gowrede@gmail.com, approve Drive
 ```
 
-Then copy that `rclone.conf` to the box and let the box read it:
-
-```powershell
-# from the Mac
-scp -i ~/.ssh/modelpulse_pc ~/.config/rclone/rclone.conf admin@100.70.224.7:C:/ProgramData/ModelPulse/rclone.conf
-```
-
-```powershell
-# on the box (or from the Mac over ssh)
-C:\ProgramData\ModelPulse\rclone.exe --config C:\ProgramData\ModelPulse\rclone.conf lsd gdrive:
-```
-
-That last command must list the account's folders. If it does, the remote works.
-
-The config file holds a refresh token, so restrict it to the accounts that need it:
+The token was written to a config with `type = drive`, `scope = drive`, and the `token`
+JSON, copied to the box, and restricted to the accounts that need it:
 
 ```powershell
 icacls C:\ProgramData\ModelPulse\rclone.conf /inheritance:r `
   /grant:r "SYSTEM:(R)" "Administrators:(F)"
 ```
 
-### Option B — a service account (fully unattended, no browser on the box)
+The box then proved it with:
+
+```powershell
+C:\ProgramData\ModelPulse\rclone.exe --config C:\ProgramData\ModelPulse\rclone.conf lsd gdrive:
+```
+
+### Alternative: a service account (fully unattended, no browser on the box)
 
 Use this when the box must never need an interactive sign-in:
 
@@ -152,7 +164,7 @@ Both installers start one run for acceptance and print where the result lands:
 
 ## Reading the result honestly
 
-Before the remote is authorized, the push task reports **BLOCKED** and exits 3:
+Before the remote was authorized, the push task reported **BLOCKED** and exited 3:
 
 ```json
 {
@@ -162,17 +174,17 @@ Before the remote is authorized, the push task reports **BLOCKED** and exits 3:
 }
 ```
 
-That is the correct state, not a failure to hide: no copy exists off the box until
-Google says it does. After the remote is authorized, the same file becomes:
+That was the correct state, not a failure to hide: no copy exists off the box until
+Google says it does. The live state file now says:
 
 ```json
 {
   "ok": true,
-  "file": "modelpulse-2026-11-26T09-53-33-348Z.db",
+  "file": "modelpulse-2026-11-26T15-53-36-470Z.db",
   "bytes": 430080,
-  "sha256": "…",
+  "sha256": "02aafba61e292b3e5b609c22cc3da0e18e5a1907784ba62053d7e923a3d97f41",
   "integrity": "ok",
-  "tables": 15,
+  "tables": 18,
   "remote": "gdrive:ModelPulse Backups",
   "verifiedRemote": true
 }
@@ -182,11 +194,20 @@ Google says it does. After the remote is authorized, the same file becomes:
 Drive and hashed.
 
 The drill treats the same missing remote as **BLOCKED** (exit 3) and writes
-`"blocked": true` to its state file. It never records a restore it did not perform.
+`"blocked": true` to its state file. It never records a restore it did not perform. The
+live drill state file has `ok: true`, the same SHA-256, 18 tables, and
+`liveDatabaseTouched: false`, with the copy fetched from `C:\WINDOWS\TEMP\…` as SYSTEM.
 
 ## Truth boundary
 
-This is the offsite copy path, proven by the scripts and the drill. It does not claim
-that the Google Drive remote is authorized yet — that is the one owner step above — and
-it does not claim the 90-day restore evidence until the drill has run on its own
-schedule and produced its state file.
+The box has pushed a real copy to Google Drive, read it back, and restored it with the
+production restore tool: 430080 bytes, 18 tables, SHA-256 matched. The live database was
+never touched. The drill's first scheduled run is 2026-12-01; the SYSTEM acceptance run
+above is the proof that the task's own path works.
+
+Two limits are stated, not hidden:
+
+- the token uses rclone's shared client ID, which retires during 2026 — replace it before
+  2026-12-31 as above;
+- the 90-day restore history starts with the first scheduled drill, not with this
+  acceptance run.
