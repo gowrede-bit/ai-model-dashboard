@@ -492,8 +492,51 @@ Useful endpoints, all public on a published host:
 | `/api/health` | Service name, version, which providers have keys |
 | `/api/price-history/<id>` | One model's dated ledger series, gaps named |
 | `/api/price-history` | Coverage over the whole catalogue |
+| `/api/telemetry/history` | The gateway round trips the server has measured, newest last |
 | `/status` | Provider gateway measurements, six-hourly |
 | `/price-index` | Registry figures plus the ledger block |
+
+## The gateway round-trip history (2026-11-28)
+
+**The problem it solves.** The dashboard's chart used to open on one point — "1 reading · too few
+to summarise" — because the live sweep's readings lived only in the browser that took them. The
+server was always on and was already probing the same gateways every six hours for `/status`; it
+just was not writing the readings down.
+
+**What is stored.** One row per gateway per round, in `gateway_rtt_samples` in the same
+`server\data\modelpulse.db` as the accounts:
+
+| Column | Meaning |
+|---|---|
+| `gateway_id` | the provider the gateway belongs to (`openrouter`, `openai`, …) |
+| `at` | ISO-8601 instant, UTC — the primary key with `gateway_id`, so a retried round cannot double a point |
+| `latency_ms` | the completed round trip, always `> 0` |
+| `http_code` | the status read, or null when it could not be read |
+| `verified` | 1 when `http_code` was really read |
+| `source` | `server_round`, or `snapshot_seed` for the days seeded from the daily snapshots |
+
+A probe that never completed a round trip stores **nothing** — the time taken to fail is not a
+round trip, and storing it would put a fake low-latency point on every chart.
+
+**The rules.** Append-only (a trigger rejects `UPDATE`), aged out after 30 days, seeded from
+`provider_snapshots` on boot so the days already measured are on the chart rather than starting at
+zero. The table is in the database that is backed up to Google Drive, so the history survives the
+machine.
+
+**Reading it.** The one `/api/*` route that answers a public host, because it reads measurements
+already taken and holds no key:
+
+```
+curl -sS "https://sapthagiri.tail8fb3df.ts.net/api/telemetry/history?hours=168&limit=40"
+```
+
+It answers `{ ok, generatedAt, hours, limit, gateways: { openrouter: [{ at, ms }] }, sampleCount,
+oldestAt, newestAt }`. `hours` is clamped to 1…720 and `limit` to 1…500, so one request cannot
+ask for the whole table.
+
+**On the page.** The chart mixes the server's record (`source: server`) with the live readings of
+the current visit (`source: sweep`), capped separately, and the caption names both — they are
+measurements from different places, and the page does not pretend otherwise.
 
 ## Two Windows traps this setup already handles
 

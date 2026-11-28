@@ -11,6 +11,7 @@
  *                              (send `Accept: application/x-ndjson` to receive one line per gateway
  *                              as each answers, instead of the whole batch at the end)
  *   POST /api/measure        — run a real streaming inference call and return the sample
+ *   GET  /api/telemetry/history — the round trips the server has already measured, for the chart
  *
  * ## Why this is not just an open local API
  *
@@ -26,6 +27,10 @@
  *
  * The service also binds to `127.0.0.1` only (see `index.mjs`), so it is not reachable from the
  * network.
+ *
+ * The one exception is `GET /api/telemetry/history`, which is public on purpose: it reads the
+ * round trips the server has already measured — no keys, no credit, no side effect — and the same
+ * facts are already published on `/status`.
  */
 import { probeGateways } from './gatewayProbe.mjs';
 import {
@@ -48,14 +53,69 @@ const SERVICE_NAME = 'modelpulse-local-measurement';
 const SERVICE_VERSION = 1;
 
 /**
+ * Read a number from the query string, clamped to a range.
+ *
+ * A query string is written by whoever made the request, so it is read as a *hint* and bounded
+ * on both sides: `hours=0` must not mean "no history", and `limit=100000` must not mean "read
+ * the table". A value that is not a number falls back to the default.
+ */
+function clampNumber(raw, fallback, min, max) {
+  const value = Number(raw);
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, Math.trunc(value)));
+}
+
+/**
  * Handle an `/api/*` request.
  *
  * Returns `true` when the request was handled, so a middleware chain can fall through to the
  * static handler otherwise.
+ *
+ * @param {import('node:http').IncomingMessage} req
+ * @param {import('node:http').ServerResponse} res
+ * @param {{ readRttHistory?: (options: { sinceMs?: number, limit?: number }) => object }} [options]
  */
-export async function handleApiRequest(req, res) {
+export async function handleApiRequest(req, res, options = {}) {
   const path = new URL(req.url ?? '/', 'http://127.0.0.1').pathname;
   if (!path.startsWith('/api/')) return false;
+
+  /**
+   * The gateway round-trip history.
+   *
+   * The one route here that is **public**, and deliberately so.
+   *
+   * Every other `/api/*` route is refused for a non-local host, because the measurement service
+   * spends the machine's API credit and holds its keys. This one reads nothing but the history
+   * the server has already measured — a gateway id, an instant and a round-trip time — and it
+   * publishes the same facts on `/status` already. It is also the answer to a reader who asked
+   * why the chart opened on a single point: the series exists, it was simply never written down.
+   *
+   * It is a plain `GET` with no body, no keys and no side effect, so there is nothing here for a
+   * caller to abuse beyond reading the table.
+   */
+  if (path === '/api/telemetry/history' && req.method === 'GET') {
+    const read = options.readRttHistory;
+    if (typeof read !== 'function') {
+      sendJson(res, 503, { ok: false, reason: 'The gateway history is not available on this server.' });
+      return true;
+    }
+
+    const query = new URL(req.url ?? '/', 'http://127.0.0.1').searchParams;
+    // The window and the depth are clamped rather than trusted: a request cannot ask for the
+    // whole table, and a typo cannot ask for a window of zero.
+    const hours = clampNumber(query.get('hours'), 168, 1, 24 * 30);
+    const limit = clampNumber(query.get('limit'), 40, 1, 500);
+
+    const history = read({ sinceMs: Date.now() - hours * 60 * 60 * 1000, limit });
+    sendJson(res, 200, {
+      ok: true,
+      generatedAt: new Date().toISOString(),
+      hours,
+      limit,
+      ...history
+    });
+    return true;
+  }
 
   // Addressed to a public hostname: this is a published deployment, and none of this belongs on
   // one. Checked first, because it is the one guard that does not depend on a header the caller
