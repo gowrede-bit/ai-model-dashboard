@@ -586,6 +586,36 @@ It answers `{ ok, samples: { <modelId>: [{ at, ttftMs, totalMs, outputTokens, to
 sampleCount, outcomes }`. `outcomes` says what the last attempt did per target — `measured`,
 `refused`, `failed` or `no_key` — with the provider's reason.
 
+**Proved on the box, 2026-11-28.** The first rounds, with the box's own vault keys:
+
+| Target | Result |
+|---|---|
+| `groq-gpt-oss-120b` | **measured** — ttft **531 ms**, total 615 ms, **88 tokens** (the decode window was too narrow to divide by, so the speed stays null rather than being invented from a burst) |
+| `gemini-2.5-flash` | **refused** — HTTP 429, the Google free quota was already spent |
+| `gemini-3.8-flash` | **skipped** — the provider was left alone between rounds, after Gemini's refusal |
+| `or-inclusionai__ling-3.2-flash` | **retired** — HTTP 404, "This model is unavailable for free"; the paid slug is never called in its place |
+| `or-baidu__ernie-5.5-flash-preview`, `or-recursive__flint-v1.0` | **refused** — HTTP 429, `free-models-per-day` |
+| `glm-4-flash-free` | **skipped** — no Zhipu key on this machine |
+
+The sample is served publicly:
+
+```
+GET https://sapthagiri.tail8fb3df.ts.net/api/inference/history?hours=168&limit=30
+ok: true | samples: 1 | groq-gpt-oss-120b: ttft 531ms, 88 tokens
+```
+
+**The rules the live rounds forced.**
+
+- The back-off is per **provider**, not per model: a free allowance is counted for the account,
+  so one model's refusal means the others are out of allowance too.
+- OpenRouter's calls are kept **two hours apart** — its free allowance is a daily number of
+  requests, and a half-hourly schedule would spend the day's budget in one go.
+- A listing the provider says is no longer free is **retired**, and its paid slug is never used
+  as a substitute.
+- The recorder asks for **256 tokens**, not 64: a reasoning model can spend the whole budget
+  thinking and emit no content, and a stream with no content has no first token to time. A
+  reader's own measurement keeps 64, because that call is on their plan.
+
 **Switching it off.** Remove `INFERENCE_RECORD=1` and restart. The samples stay in the database.
 
 **Proved on the box, 2026-11-28.** After the deploy the public route answered:
