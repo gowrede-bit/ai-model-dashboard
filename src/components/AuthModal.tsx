@@ -161,14 +161,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   /**
    * The one thing a reader on a test address needs to know: the callback the
    * provider has to have registered. Shown only when this address is not the
-   * published one, because that is the only case where the published
-   * callback is the wrong answer.
+   * published one, or when the provider has already said the callback is not
+   * registered — because that is the only case where the published callback
+   * is the wrong answer.
    */
   const consoleHint = useMemo(() => {
     const entries = Object.values(oauthSetup).filter(
       (entry): entry is OAuthStart => Boolean(entry && entry.redirectUri)
     );
     if (entries.length === 0) return null;
+    const rejected = entries.find((entry) => entry.registered === false);
+    if (rejected) {
+      return `Google sign-in is not set up for this address yet. Add ${rejected.redirectUri} to the Google console, or use the email code below — it works now.`;
+    }
     const published = entries.find((entry) => entry.canonicalOrigin && entry.origin === entry.canonicalOrigin);
     if (published) return null;
     const first = entries[0];
@@ -215,6 +220,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
    * A full navigation rather than a popup: the consent page is Google's, it sets its own cookies,
    * and a popup blocker turns a popup into a button that silently does nothing. The callback
    * returns to this origin with the session in the fragment.
+   *
+   * If the server has already asked the provider and the provider said the
+   * callback is not registered, the reader is NOT sent there: the provider's
+   * answer would be an error page with nothing to act on. The address to
+   * register is shown instead, and the email code — which needs no console —
+   * is right there.
    */
   const startOAuth = useCallback(
     async (provider: OAuthProvider) => {
@@ -224,6 +235,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       try {
         const start = await startOAuthSignIn(provider);
         setOauthSetup((current) => ({ ...current, [provider]: start }));
+        if (start.registered === false) {
+          setOauthBusy(null);
+          setNotice(
+            `${provider === 'google' ? 'Google' : 'That provider'} sign-in is not set up for this address yet. Add ${start.redirectUri} in its console, or use the email code below — it works now.`
+          );
+          return;
+        }
         window.location.href = start.url;
       } catch (err) {
         setOauthBusy(null);

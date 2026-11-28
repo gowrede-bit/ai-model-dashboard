@@ -62,6 +62,12 @@ function makeProvider(overrides = {}) {
         json: async () => ({ id_token: makeToken(overrides.tokenClaims ?? {}) })
       };
     }
+    // The registration probe asks Google whether the callback is accepted.
+    if (String(url).startsWith('https://accounts.google.com/o/oauth2/v2/auth')) {
+      if (overrides.authorizeResponse?.fail) throw new Error('probe failed');
+      const response = overrides.authorizeResponse ?? { status: 302, headers: { get: () => null } };
+      return { ok: response.status < 400, status: response.status, headers: response.headers };
+    }
     throw new Error(`unexpected fetch ${url}`);
   };
 
@@ -103,6 +109,59 @@ describe('configuration', () => {
     expect(url.searchParams.get('scope')).toBe('openid email profile');
     expect(url.searchParams.get('state')).toBe('state-value');
     expect(url.searchParams.get('response_type')).toBe('code');
+  });
+});
+
+describe('the registration probe', () => {
+  /**
+   * Google answers an authorize request for an unregistered redirect URI with
+   * an error redirect instead of the sign-in page. That difference is the
+   * only way to know from here whether the button will work — and it saves
+   * the reader a dead-end error page at Google.
+   */
+  it('reports an unregistered callback when Google says so', async () => {
+    const mismatch = Buffer.from('redirect_uri_mismatch', 'utf8').toString('base64');
+    const { provider } = makeProvider({
+      authorizeResponse: {
+        status: 302,
+        headers: { get: (name) => (name.toLowerCase() === 'location' ? `https://accounts.google.com/signin/oauth/error?authError=${mismatch}` : null) }
+      }
+    });
+    const result = await provider.probeRedirectRegistration('https://box.tail8fb3df.ts.net');
+    expect(result.registered).toBe(false);
+    expect(result.reason).toBe('redirect_uri_mismatch');
+    expect(result.redirectUri).toBe('https://box.tail8fb3df.ts.net/auth-api/google/callback');
+  });
+
+  it('reports a registered callback when Google goes on to the sign-in page', async () => {
+    const { provider } = makeProvider({
+      authorizeResponse: {
+        status: 302,
+        headers: { get: (name) => (name.toLowerCase() === 'location' ? 'https://accounts.google.com/signin/oauth/authorization' : null) }
+      }
+    });
+    const result = await provider.probeRedirectRegistration('https://box.tail8fb3df.ts.net');
+    expect(result.registered).toBe(true);
+  });
+
+  it('says "unknown" rather than "broken" when the probe cannot answer', async () => {
+    const { provider } = makeProvider({ authorizeResponse: { fail: true } });
+    const result = await provider.probeRedirectRegistration('https://box.tail8fb3df.ts.net');
+    expect(result.registered).toBeNull();
+    expect(result.reason).toBe('probe_failed');
+  });
+
+  it('asks Google once per callback, not once per click', async () => {
+    const { provider, calls } = makeProvider({
+      authorizeResponse: {
+        status: 302,
+        headers: { get: (name) => (name.toLowerCase() === 'location' ? 'https://accounts.google.com/signin/oauth/authorization' : null) }
+      }
+    });
+    await provider.probeRedirectRegistration('https://box.tail8fb3df.ts.net');
+    await provider.probeRedirectRegistration('https://box.tail8fb3df.ts.net');
+    const probes = calls.filter((call) => String(call.url).includes('accounts.google.com/o/oauth2/v2/auth'));
+    expect(probes).toHaveLength(1);
   });
 });
 

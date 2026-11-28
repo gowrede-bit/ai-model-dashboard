@@ -291,4 +291,48 @@ describe('AuthModal Google sign-in on an address that is not the published one',
 
     expect($$('.mp-auth__setup-hint')).toBeNull();
   });
+
+  it('does not send the reader to a provider that has already said no', async () => {
+    // Google answers an unregistered callback with an error page and nothing
+    // to act on. The dialog stays, names the address to register and points
+    // at the email code.
+    installFetch();
+    const refused = {
+      body: {
+        ok: true,
+        url: 'https://accounts.google.com/o/oauth2/v2/auth?state=x',
+        redirectUri: 'https://box.tail8fb3df.ts.net/auth-api/google/callback',
+        origin: 'https://box.tail8fb3df.ts.net',
+        canonicalOrigin: 'https://aimodeldashboard.com',
+        registered: false
+      }
+    };
+    // One for the dialog opening, one for the click.
+    replies = [refused, refused];
+
+    mount(
+      <AuthModal
+        onClose={() => {}}
+        onSignedIn={(s) => (signedIn = s)}
+        googleEnabled
+      />
+    );
+
+    await run(() => {}, 80);
+    await run(() => {
+      container!
+        .querySelector('.mp-auth__oauth-btn')!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    }, 80);
+
+    // The dialog is still here, and it says what to do.
+    const notice = $$('.mp-auth__notice')?.textContent ?? '';
+    expect(notice).toContain('not set up for this address yet');
+    expect(notice).toContain('https://box.tail8fb3df.ts.net/auth-api/google/callback');
+    const hint = $$('.mp-auth__setup-hint');
+    expect(hint?.textContent).toContain(
+      'https://box.tail8fb3df.ts.net/auth-api/google/callback'
+    );
+    expect(hint?.textContent).toContain('email code');
+  });
 });
