@@ -45,11 +45,38 @@ import { registryListingId } from '../shared/registryListingId.mjs';
 /** How often the recorder runs. */
 export const INFERENCE_RECORD_INTERVAL_MS = 30 * 60 * 1000;
 
-/** How long a model is left alone after the provider refuses it for want of allowance. */
+/** How long a provider is left alone after it refuses a call for want of allowance. */
 export const INFERENCE_BACKOFF_MS = 60 * 60 * 1000;
 
-/** How many of the OpenRouter free listings are measured per round. */
-export const OPENROUTER_FREE_PER_ROUND = 2;
+/**
+ * How many of the OpenRouter free listings are measured per round.
+ *
+ * One. OpenRouter's free allowance is counted in requests per day for the whole account — not
+ * per model — so a round that measured several of them would spend the day's allowance in one
+ * go and be refused for the rest of it.
+ */
+export const OPENROUTER_FREE_PER_ROUND = 1;
+
+/**
+ * The shortest gap between two calls to the same provider.
+ *
+ * OpenRouter's free allowance is a daily number of requests, and the recorder runs every half
+ * hour: two hours apart keeps it to a dozen calls a day, well inside what an account without
+ * credits is given. Every other provider uses the round's own interval.
+ */
+export const PROVIDER_MIN_INTERVAL_MS = {
+  openrouter: 2 * 60 * 60 * 1000
+};
+
+/**
+ * How many tokens the recorder asks for.
+ *
+ * More than a reader's own measurement asks for, and for one reason: a **reasoning** model can
+ * spend the whole budget thinking and emit no content at all, and a stream with no content has
+ * no first token to time. The call is on a free allowance either way, so the larger budget
+ * costs nothing in money and turns "no measurement" into a measurement.
+ */
+export const RECORDER_MAX_TOKENS = 256;
 
 /** The public registry, which publishes each listing's own price. */
 export const OPENROUTER_REGISTRY_URL = 'https://openrouter.ai/api/v1/models';
@@ -130,8 +157,26 @@ export function createInferenceRecorder({
   backoffMs = INFERENCE_BACKOFF_MS,
   freePerRound = OPENROUTER_FREE_PER_ROUND
 }) {
-  /** modelId -> the instant before which this model is left alone. */
+  /**
+   * providerId -> the instant before which this provider is left alone.
+   *
+   * The key is the **provider**, not the model: a free allowance is counted for the account, so
+   * one model's refusal means the whole provider is out of allowance for now.
+   */
   const blockedUntil = new Map();
+
+  /** providerId -> when it was last called. Used to keep the gaps between calls wide enough. */
+  const lastCallAt = new Map();
+
+  /**
+   * Targets the provider has said are no longer free.
+   *
+   * OpenRouter's own wording is "This model is unavailable for free. The paid version is
+   * available now — use this slug instead". That is a fact about the listing, and it lasts: the
+   * paid slug is **not** used as a substitute, because a paid slug is a paid call. The target is
+   * retired instead, and the schedule moves on to the next free listing.
+   */
+  const retired = new Set();
 
   /** The last reason each target was not measured, for the status endpoint and the log. */
   const lastOutcome = new Map();
@@ -158,9 +203,21 @@ export function createInferenceRecorder({
 
   /** Measure one target and record what came back. */
   async function measureTarget(target) {
-    const blocked = blockedUntil.get(target.id);
+    if (retired.has(target.id)) {
+      return { id: target.id, status: 'skipped', reason: 'the provider says this listing is no longer free' };
+    }
+
+    const blocked = blockedUntil.get(target.providerId);
     if (blocked !== undefined && blocked > now()) {
       return { id: target.id, status: 'skipped', reason: 'backing off after the provider refused it' };
+    }
+
+    // The gap between two calls to the same provider. A daily allowance is spent by requests,
+    // so the recorder keeps its calls far apart rather than using the day's budget in one go.
+    const minGap = PROVIDER_MIN_INTERVAL_MS[target.providerId] ?? intervalMs;
+    const last = lastCallAt.get(target.providerId);
+    if (last !== undefined && now() - last < minGap) {
+      return { id: target.id, status: 'skipped', reason: 'the provider is left alone between rounds' };
     }
 
     const { key } = resolve(target.providerId);
@@ -169,6 +226,8 @@ export function createInferenceRecorder({
       lastOutcome.set(target.id, { at: new Date(now()).toISOString(), status: 'no_key', reason });
       return { id: target.id, status: 'no_key', reason };
     }
+
+    lastCallAt.set(target.providerId, now());
 
     const result = await measure({
       model: {
@@ -182,13 +241,22 @@ export function createInferenceRecorder({
         outputPerMillion: target.outputPerMillion ?? undefined
       },
       apiKey: key,
-      modelsUrl: target.modelsUrl ?? undefined
+      modelsUrl: target.modelsUrl ?? undefined,
+      maxTokens: RECORDER_MAX_TOKENS
     });
 
     if (!result?.ok) {
       const reason = String(result?.reason ?? 'the call did not produce a reading');
       const refused = /429|rate limit|quota/i.test(reason);
-      if (refused) blockedUntil.set(target.id, now() + backoffMs);
+      // The back-off is per provider: the allowance that ran out is the account's, not this
+      // model's.
+      if (refused) blockedUntil.set(target.providerId, now() + backoffMs);
+      // A listing the provider says is no longer free is retired, and its paid slug is never
+      // used as a substitute — a paid slug is a paid call.
+      if (/unavailable for free/i.test(reason)) {
+        retired.add(target.id);
+        log(`[modelpulse] ${target.id}: retired — ${reason.slice(0, 200)}`);
+      }
       lastOutcome.set(target.id, {
         at: new Date(now()).toISOString(),
         status: refused ? 'refused' : 'failed',
@@ -199,7 +267,7 @@ export function createInferenceRecorder({
     }
 
     const written = store.record(result.sample, { providerId: target.providerId });
-    blockedUntil.delete(target.id);
+    blockedUntil.delete(target.providerId);
     lastOutcome.set(target.id, {
       at: new Date(now()).toISOString(),
       status: written ? 'measured' : 'duplicate',
@@ -277,6 +345,7 @@ export function createInferenceRecorder({
     start,
     /** The last outcome per target, for the status endpoint. */
     outcomes: () => Object.fromEntries(lastOutcome),
-    blockedUntil: () => Object.fromEntries(blockedUntil)
+    blockedUntil: () => Object.fromEntries(blockedUntil),
+    retired: () => [...retired]
   };
 }
