@@ -257,7 +257,7 @@ describe('AuthModal Google sign-in on an address that is not the published one',
 
     await run(() => {}, 80);
 
-    const hint = $$('.mp-auth__setup-hint');
+    const hint = $$('.mp-auth__setup-hints');
     expect(hint).not.toBeNull();
     expect(hint!.textContent).toContain(
       'https://box.tail8fb3df.ts.net/auth-api/google/callback'
@@ -294,8 +294,8 @@ describe('AuthModal Google sign-in on an address that is not the published one',
 
   it('does not send the reader to a provider that has already said no', async () => {
     // Google answers an unregistered callback with an error page and nothing
-    // to act on. The dialog stays, names the address to register and points
-    // at the email code.
+    // to act on. The dialog stays, and the note that was already there is
+    // pointed at rather than repeated.
     installFetch();
     const refused = {
       body: {
@@ -319,20 +319,51 @@ describe('AuthModal Google sign-in on an address that is not the published one',
     );
 
     await run(() => {}, 80);
+    const before = $$('.mp-auth__setup-hint')?.textContent ?? '';
+    expect(before).toContain('https://box.tail8fb3df.ts.net/auth-api/google/callback');
+
     await run(() => {
       container!
         .querySelector('.mp-auth__oauth-btn')!
         .dispatchEvent(new MouseEvent('click', { bubbles: true }));
     }, 80);
 
-    // The dialog is still here, and it says what to do.
-    const notice = $$('.mp-auth__notice')?.textContent ?? '';
-    expect(notice).toContain('not set up for this address yet');
-    expect(notice).toContain('https://box.tail8fb3df.ts.net/auth-api/google/callback');
-    const hint = $$('.mp-auth__setup-hint');
-    expect(hint?.textContent).toContain(
-      'https://box.tail8fb3df.ts.net/auth-api/google/callback'
+    // The note is highlighted, not repeated as a second message.
+    expect($$('.mp-auth__setup-hint--on')).not.toBeNull();
+    expect($$('.mp-auth__notice')).toBeNull();
+    expect($$('.mp-auth__error')).toBeNull();
+  });
+
+  it('names each provider separately, so a note about Google is not read as a note about GitHub', async () => {
+    installFetch();
+    const payload = (provider: string, host: string) => ({
+      body: {
+        ok: true,
+        url: `https://example.invalid/${provider}`,
+        redirectUri: `${host}/auth-api/${provider}/callback`,
+        origin: host,
+        canonicalOrigin: 'https://aimodeldashboard.com',
+        registered: provider === 'google' ? false : null
+      }
+    });
+    replies = [payload('google', 'https://box.tail8fb3df.ts.net'), payload('github', 'https://box.tail8fb3df.ts.net')];
+
+    mount(
+      <AuthModal
+        onClose={() => {}}
+        onSignedIn={(s) => (signedIn = s)}
+        googleEnabled
+        githubEnabled
+      />
     );
-    expect(hint?.textContent).toContain('email code');
+
+    await run(() => {}, 120);
+
+    const hints = Array.from(document.querySelectorAll('.mp-auth__setup-hint')).map(
+      (node) => node.textContent ?? ''
+    );
+    expect(hints.some((text) => text.includes('Google console'))).toBe(true);
+    expect(hints.some((text) => text.includes('GitHub OAuth app'))).toBe(true);
+    expect(hints.some((text) => text.includes('email code below'))).toBe(true);
   });
 });
