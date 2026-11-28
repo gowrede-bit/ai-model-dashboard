@@ -121,6 +121,16 @@ export function createGoogleProvider({
   const probeCache = new Map();
   const PROBE_TTL_MS = 10 * 60 * 1000;
 
+  /**
+   * The project the client belongs to, as the number in its client id.
+   *
+   * A Google client id starts with the project number, and the client id is
+   * public (it is in every consent URL). Naming the project is what helps the
+   * owner find the right client: a console can have many projects, and the
+   * one they are looking at may not be this one.
+   */
+  const projectNumber = /^(\d+)-/.exec(clientId)?.[1] ?? '';
+
   // Signature, audience, issuer and expiry are the shared verifier's job — see `oauthJwt.mjs`.
   const jwtVerifier = createJwtVerifier({ jwksUri: GOOGLE_JWKS_URI, fetchImpl, now, log });
 
@@ -290,6 +300,7 @@ export function createGoogleProvider({
     redirectUri: configuredRedirectUri,
     redirectUriFor,
     clientId,
+    projectNumber,
     signState,
     verifyState,
     buildAuthorizeUrl,

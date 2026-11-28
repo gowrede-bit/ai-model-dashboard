@@ -223,6 +223,12 @@ export interface OAuthStart {
    * has already said no.
    */
   registered: boolean | null;
+  /**
+   * The project the client belongs to, as the number in its client id. A
+   * console can hold several projects, and the one that is open is often not
+   * the one that owns the client.
+   */
+  projectNumber: string;
 }
 
 /**
@@ -242,7 +248,8 @@ export async function startOAuthSignIn(provider: OAuthProvider): Promise<OAuthSt
     redirectUri: typeof payload.redirectUri === 'string' ? payload.redirectUri : '',
     origin: typeof payload.origin === 'string' ? payload.origin : '',
     canonicalOrigin: typeof payload.canonicalOrigin === 'string' ? payload.canonicalOrigin : '',
-    registered: payload.registered === true ? true : payload.registered === false ? false : null
+    registered: payload.registered === true ? true : payload.registered === false ? false : null,
+    projectNumber: typeof payload.projectNumber === 'string' ? payload.projectNumber : ''
   };
 }
 

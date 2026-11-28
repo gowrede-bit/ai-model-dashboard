@@ -383,7 +383,10 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
             // SITE_ORIGIN.
             canonicalOrigin: String(env.SITE_ORIGIN ?? '').trim() || originOf(provider.redirectUri),
             registered: probe.registered === true ? true : probe.registered === false ? false : null,
-            registeredReason: String(probe.reason ?? '')
+            registeredReason: String(probe.reason ?? ''),
+            // Which project the client lives in, so the owner can find the
+            // right one in a console that holds several.
+            projectNumber: String(provider.projectNumber ?? '')
           });
           return true;
         }

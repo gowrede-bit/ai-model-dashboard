@@ -343,7 +343,8 @@ describe('AuthModal Google sign-in on an address that is not the published one',
         redirectUri: `${host}/auth-api/${provider}/callback`,
         origin: host,
         canonicalOrigin: 'https://aimodeldashboard.com',
-        registered: provider === 'google' ? false : null
+        registered: provider === 'google' ? false : null,
+        projectNumber: '983941660926'
       }
     });
     replies = [payload('google', 'https://box.tail8fb3df.ts.net'), payload('github', 'https://box.tail8fb3df.ts.net')];
@@ -365,5 +366,8 @@ describe('AuthModal Google sign-in on an address that is not the published one',
     expect(hints.some((text) => text.includes('Google console'))).toBe(true);
     expect(hints.some((text) => text.includes('GitHub OAuth app'))).toBe(true);
     expect(hints.some((text) => text.includes('email code below'))).toBe(true);
+    // The project the client lives in, so a console holding several is
+    // navigable instead of a guessing game.
+    expect(hints.some((text) => text.includes('project 983941660926'))).toBe(true);
   });
 });

@@ -177,12 +177,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           entry!.canonicalOrigin && entry!.origin === entry!.canonicalOrigin
         );
         if (published && entry!.registered !== false) return null;
+        const project = entry!.projectNumber ? ` (project ${entry!.projectNumber})` : '';
         const where =
           provider === 'github'
             ? 'the GitHub OAuth app'
             : provider === 'microsoft'
               ? 'the Microsoft app registration'
-              : 'the Google console';
+              : `the Google console${project}`;
         const state =
           entry!.registered === false
             ? ` — ${labels[provider]} says it is not registered yet`
