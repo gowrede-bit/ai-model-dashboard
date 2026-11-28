@@ -913,6 +913,19 @@ export interface InferenceSample {
    * no rate-limit headers — which is most of them. See `KeyRateLimit`.
    */
   rateLimit?: KeyRateLimit;
+
+  /**
+   * Which instrument took this measurement.
+   *
+   * `local` is the reader's own click, taken in their browser with their key. `server` is the
+   * scheduled measurement the box makes on its own, of a free-allowance model, and is therefore
+   * the same measurement for every reader. Absent means `local` — every sample taken before the
+   * server kept its own.
+   *
+   * They are kept apart on purpose: a server sample says nothing about the reader's key or
+   * their connection, and a local sample says nothing about the machine that hosts the site.
+   */
+  source?: 'local' | 'server';
 }
 
 export interface PlaygroundExecution {

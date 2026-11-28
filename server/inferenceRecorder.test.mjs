@@ -1,0 +1,248 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import {
+  createInferenceRecorder,
+  discoverOpenRouterFreeTargets,
+  INFERENCE_BACKOFF_MS
+} from './inferenceRecorder.mjs';
+
+/**
+ * The scheduled inference measurement.
+ *
+ * The rules that matter are the ones that would spend money or publish a number that was never
+ * measured: calling a model that is not free, calling again after the provider refused for want
+ * of allowance, and recording a sample from a call that failed.
+ */
+function fakeStore() {
+  const written = [];
+  return {
+    written,
+    record: (sample, context) => {
+      written.push({ sample, context });
+      return true;
+    },
+    prune: () => 0
+  };
+}
+
+describe('one round', () => {
+  it('measures a target with a key and records what came back', async () => {
+    const store = fakeStore();
+    const measure = vi.fn(async () => ({
+      ok: true,
+      sample: {
+        at: '2026-11-28T06:00:00.000Z',
+        ttftMs: 870,
+        totalMs: 1500,
+        outputTokens: 64,
+        tokensEstimated: false,
+        tokensPerSec: 42,
+        modelId: 'groq-gpt-oss-120b'
+      }
+    }));
+
+    const recorder = createInferenceRecorder({
+      store,
+      targets: [
+        {
+          id: 'groq-gpt-oss-120b',
+          providerId: 'groq',
+          endpointUrl: 'https://api.groq.com/openai/v1/chat/completions',
+          apiFormat: 'openai',
+          upstreamModelId: 'openai/gpt-oss-120b'
+        }
+      ],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure,
+      discover: async () => [],
+      log: () => {}
+    });
+
+    const outcome = await recorder.round();
+    expect(outcome.measured).toBe(1);
+    expect(store.written).toHaveLength(1);
+    expect(store.written[0].sample.ttftMs).toBe(870);
+    expect(store.written[0].context.providerId).toBe('groq');
+  });
+
+  it('skips a model with no key on this machine', async () => {
+    const store = fakeStore();
+    const measure = vi.fn();
+    const recorder = createInferenceRecorder({
+      store,
+      targets: [{ id: 'glm-4-flash-free', providerId: 'zhipu', apiFormat: 'openai' }],
+      resolve: () => ({ key: null, source: null }),
+      measure,
+      discover: async () => [],
+      log: () => {}
+    });
+
+    const outcome = await recorder.round();
+    expect(outcome.measured).toBe(0);
+    expect(measure).not.toHaveBeenCalled();
+    expect(store.written).toHaveLength(0);
+  });
+
+  it('records nothing when the call failed', async () => {
+    // A failed call has no time-to-first-token. Recording one would draw a point on the chart
+    // that no provider ever produced.
+    const store = fakeStore();
+    const recorder = createInferenceRecorder({
+      store,
+      targets: [{ id: 'gemini-2.5-flash', providerId: 'google', apiFormat: 'openai' }],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure: async () => ({ ok: false, kind: 'failed', reason: 'HTTP 503: high demand' }),
+      discover: async () => [],
+      log: () => {}
+    });
+
+    const outcome = await recorder.round();
+    expect(outcome.failed).toBe(1);
+    expect(store.written).toHaveLength(0);
+  });
+
+  it('leaves a model alone after the provider refuses it for want of allowance', async () => {
+    // The request that exceeds a free allowance is refused; the one after it could be billed.
+    // So the recorder stops at the refusal rather than after it.
+    const store = fakeStore();
+    const measure = vi.fn(async () => ({
+      ok: false,
+      kind: 'failed',
+      reason: 'HTTP 429: Rate limit exceeded: free-models-per-day'
+    }));
+
+    let clock = Date.parse('2026-11-28T06:00:00Z');
+    const recorder = createInferenceRecorder({
+      store,
+      targets: [{ id: 'or-x__y:free', providerId: 'openrouter', apiFormat: 'openai' }],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure,
+      discover: async () => [],
+      now: () => clock,
+      log: () => {}
+    });
+
+    await recorder.round();
+    expect(measure).toHaveBeenCalledTimes(1);
+
+    // The next round, inside the back-off window, does not call at all.
+    clock += 60_000;
+    await recorder.round();
+    expect(measure).toHaveBeenCalledTimes(1);
+
+    // After the window, it tries again.
+    clock += INFERENCE_BACKOFF_MS + 1_000;
+    await recorder.round();
+    expect(measure).toHaveBeenCalledTimes(2);
+  });
+
+  it('carries on when one target throws', async () => {
+    const store = fakeStore();
+    const measure = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('the socket hung up'))
+      .mockResolvedValueOnce({
+        ok: true,
+        sample: {
+          at: '2026-11-28T06:00:00.000Z',
+          ttftMs: 500,
+          totalMs: 900,
+          outputTokens: 20,
+          tokensEstimated: false,
+          tokensPerSec: 30,
+          modelId: 'second'
+        }
+      });
+
+    const recorder = createInferenceRecorder({
+      store,
+      targets: [
+        { id: 'first', providerId: 'google', apiFormat: 'openai' },
+        { id: 'second', providerId: 'groq', apiFormat: 'openai' }
+      ],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure,
+      discover: async () => [],
+      log: () => {}
+    });
+
+    const outcome = await recorder.round();
+    expect(outcome.measured).toBe(1);
+    expect(store.written).toHaveLength(1);
+  });
+
+  it('rotates through the free listings it discovers', async () => {
+    // The same two models forever would leave the other cards on the page empty.
+    const discovered = [
+      { id: 'or-a:free', providerId: 'openrouter', apiFormat: 'openai' },
+      { id: 'or-b:free', providerId: 'openrouter', apiFormat: 'openai' },
+      { id: 'or-c:free', providerId: 'openrouter', apiFormat: 'openai' }
+    ];
+
+    const measured = [];
+    let clock = Date.parse('2026-11-28T06:00:00Z');
+    const recorder = createInferenceRecorder({
+      store: fakeStore(),
+      targets: [],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure: async ({ model }) => {
+        measured.push(model.id);
+        return {
+          ok: true,
+          sample: {
+            at: '2026-11-28T06:00:00.000Z',
+            ttftMs: 500,
+            totalMs: 900,
+            outputTokens: 20,
+            tokensEstimated: false,
+            tokensPerSec: 30,
+            modelId: model.id
+          }
+        };
+      },
+      discover: async () => discovered,
+      now: () => clock,
+      intervalMs: 30 * 60 * 1000,
+      log: () => {}
+    });
+
+    await recorder.round();
+    clock += 30 * 60 * 1000;
+    await recorder.round();
+
+    expect(new Set(measured).size).toBeGreaterThan(2);
+  });
+});
+
+describe('finding the free OpenRouter listings', () => {
+  it('takes only the listings the registry publishes as free', async () => {
+    const fetchImpl = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          data: [
+            { id: 'free/one:free', name: 'One', pricing: { prompt: '0', completion: '0' } },
+            { id: 'paid/two', name: 'Two', pricing: { prompt: '0.0000003', completion: '0.0000009' } },
+            { id: 'paid/three', name: 'Three', pricing: {} }
+          ]
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      )
+    );
+
+    const targets = await discoverOpenRouterFreeTargets({ fetchImpl });
+    expect(targets).toHaveLength(1);
+    // The catalogue id, built by the shared helper, so the sample reaches the right card.
+    expect(targets[0].id).toBe('or-free__one:free');
+    expect(targets[0].upstreamModelId).toBe('free/one:free');
+    expect(targets[0].outputPerMillion).toBe(0);
+  });
+
+  it('finds nothing, rather than failing the round, when the registry cannot be read', async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new Error('offline');
+    });
+    expect(
+      await discoverOpenRouterFreeTargets({ fetchImpl })
+    ).toEqual([]);
+  });
+});

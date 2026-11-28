@@ -323,11 +323,11 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
       readout: latestSample ? `latest ${Math.round(latestSample.ttftMs)}ms` : 'no real calls yet',
       caption:
         `Time from request to the first streamed content token, measured against ${family.shortName} ` +
-        `itself by a real request. A gateway probe cannot observe this, so it stays empty until an ` +
-        `API key is configured and a call is run.` +
+        `itself by a real request. A gateway probe cannot observe this, so it comes only from real calls — ` +
+        `the server's scheduled measurements of free-allowance models, and your own when you press Measure.` +
         (localServiceAvailable
-          ? ' The local measurement service is running, so this call is made from it — which is why a provider that blocks browser requests can still be measured.'
-          : ' No local measurement service is running, so the call is made from this browser and some providers will refuse it.')
+          ? ' The local measurement service is running, so your call is made from it — which is why a provider that blocks browser requests can still be measured.'
+          : ' No local measurement service is running, so your call is made from this browser and some providers will refuse it.')
     },
     throughput: {
       label: 'Decode speed',

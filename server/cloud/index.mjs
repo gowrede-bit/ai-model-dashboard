@@ -23,6 +23,8 @@ import { AuthStore } from './store.mjs';
 import { createSnapshotStore } from './statusSnapshots.mjs';
 import { startStatusRecorder } from './statusRecorder.mjs';
 import { createRttHistoryStore } from '../rttHistory.mjs';
+import { createInferenceHistoryStore } from '../inferenceHistory.mjs';
+import { createInferenceRecorder, INFERENCE_RECORD_INTERVAL_MS } from '../inferenceRecorder.mjs';
 import { createMailer } from './mailer.mjs';
 import { createGoogleProvider } from './google.mjs';
 import { createGitHubProvider } from './github.mjs';
@@ -89,6 +91,24 @@ async function readStatusIndex(rootDir) {
   }
 }
 
+/**
+ * Read the free-allowance models the server may measure on a schedule.
+ *
+ * Written by `scripts/build-inference-targets.mjs` from the catalogue, for the same reason the
+ * status index is: the server keeps no catalogue of its own, so it cannot decide on its own
+ * which models are free to call.
+ */
+async function readInferenceTargets(rootDir) {
+  const path = join(rootDir, 'server', 'data', 'inference-targets.json');
+  try {
+    const parsed = JSON.parse(await readFile(path, 'utf8'));
+    if (!Array.isArray(parsed?.targets)) return [];
+    return parsed.targets;
+  } catch {
+    return [];
+  }
+}
+
 export async function createCloudServices({ rootDir, env = process.env, log = console.log }) {
   const dataDir = join(rootDir, 'server', 'data');
   const backupDir = join(dataDir, 'backups');
@@ -128,6 +148,33 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
   const rtt = createRttHistoryStore(db);
   rtt.seedFromSnapshots();
   rtt.prune();
+
+  // The inference samples: real generations, measured by the server on a schedule.
+  //
+  // A gateway probe cannot see time-to-first-token or tokens per second — those are properties
+  // of a generation, and the only way to observe one is to make one. So the server calls models
+  // that are free to call and keeps what comes back, so the charts have history rather than one
+  // point from the reader's own click.
+  //
+  // It is **off unless it is asked for**: `INFERENCE_RECORD=1` turns it on. A measurement costs a
+  // call, and a schedule repeats forever, so the switch is explicit and the targets are
+  // restricted to free allowances.
+  const inference = createInferenceHistoryStore(db);
+  const inferenceTargets = await readInferenceTargets(rootDir);
+  const inferenceRecorder = createInferenceRecorder({
+    store: inference,
+    targets: inferenceTargets,
+    log,
+    intervalMs: Number(env.INFERENCE_RECORD_INTERVAL_MS) || INFERENCE_RECORD_INTERVAL_MS
+  });
+  let inferenceSchedule = null;
+  if (env.INFERENCE_RECORD === '1') {
+    inferenceSchedule = inferenceRecorder.start();
+    log(
+      `[modelpulse] the inference recorder is on: ${inferenceTargets.length} curated free model(s), ` +
+        `every ${Math.round((Number(env.INFERENCE_RECORD_INTERVAL_MS) || INFERENCE_RECORD_INTERVAL_MS) / 60000)} min`
+    );
+  }
 
   // The providers that are tracked are the ones the **status index** lists — the same list
   // the page is drawn from. Probing a wider set would record providers the page never
@@ -280,6 +327,15 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
      * millisecond count. The same facts are already published on `/status`.
      */
     readRttHistory: (options) => rtt.read(options),
+    inference,
+    inferenceRecorder,
+    /**
+     * The measured generations, for the TTFT and Tokens/s charts.
+     *
+     * Read-only: a model id, an instant and the figures the provider's stream produced. The
+     * same facts are in the reader's own measurements when they press "Measure this model".
+     */
+    readInferenceHistory: (options) => inference.read(options),
     mailer,
     google,
     github,
@@ -294,6 +350,7 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
     close() {
       clearInterval(timer);
       recorder?.stop();
+      inferenceSchedule?.stop();
       try {
         db.close();
       } catch {
