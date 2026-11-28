@@ -498,12 +498,20 @@ dialog grows a Google button above the email tabs, and the email paths stay as t
 Setup is one manual step, because Google requires every client to be registered:
 
 1. `console.cloud.google.com` → **APIs & Services → Credentials → Create credentials → OAuth client
-   ID → Web application**
+   ID → Web application**. (In the newer console the clients live under **Google Auth Platform →
+   Clients** instead — same client, different shelf.)
 2. Authorized redirect URI: `http://localhost:4173/auth-api/google/callback`
 3. Copy the client id and secret into `.env`
 4. **Audience → Test users**: add every address that needs to sign in while the consent screen is
    in *Testing*. Without this Google answers "access blocked", which is the most common reason this
    flow looks broken.
+
+**The client id names the project it belongs to.** A Google client id starts with the project
+number (`983941660926-…apps.googleusercontent.com` → project **983941660926**), and the client id
+is public — it is in every consent URL. When the console shows *no OAuth clients*, the project
+that is open is usually not the one that owns the client, or the account signed in is not the one
+that created it. Switch to the project whose **number** is the one in the client id, or sign in as
+the account that owns it. The sign-in dialog names that project number for the same reason.
 
 What the server does with the round trip: it signs a `state` with the same pepper the codes use and
 verifies it on return, exchanges the code at Google's token endpoint, then **verifies the ID

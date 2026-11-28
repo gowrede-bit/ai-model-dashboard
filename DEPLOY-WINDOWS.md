@@ -348,6 +348,22 @@ curl -sS -o /dev/null -D - \
 A location that mentions `signin/oauth/error` means the callback is **not**
 registered; a location to the sign-in page means it **is**.
 
+**The client is alive — do not create a new one.** Asking Google's **token**
+endpoint with the box's own client id and secret (from the box, so the secret
+never leaves it) answers `invalid_grant: Malformed auth code` — the code was
+the fake one, the client was accepted. A deleted or wrong client would answer
+`invalid_client` instead. So the id and secret on the box are correct and
+usable; only the redirect URI list needs one line.
+
+**Where the client lives.** A Google client id starts with the project number,
+so this client belongs to project **983941660926**. A console that says *No
+OAuth clients to display* is usually showing a different project, or a
+different Google account, than the one that owns the client. Switch to the
+project whose **number** is `983941660926` (or sign in as the account that
+created it). In the newer console the clients live under **Google Auth
+Platform → Clients** rather than *APIs & Services → Credentials*. The
+sign-in dialog names the project number for exactly this reason.
+
 ## Private beta, then public
 
 `deploy.bat` builds with `SITE_ORIGIN=https://aimodeldashboard.com` and `SITE_NOINDEX=true`, so

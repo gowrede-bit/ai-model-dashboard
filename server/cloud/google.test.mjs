@@ -112,6 +112,28 @@ describe('configuration', () => {
   });
 });
 
+describe('finding the client again', () => {
+  it('names the project the client belongs to', () => {
+    // A client id starts with the project number, and the client id is public.
+    // The owner has more than one project in the console; this is what tells
+    // them which one owns the client.
+    const { provider } = makeProvider();
+    expect(provider.projectNumber).toBe('');
+  });
+
+  it('reads the project number out of a real-shaped client id', () => {
+    const provider = createGoogleProvider({
+      env: {
+        GOOGLE_CLIENT_ID: '983941660926-5sgj4hv8heipt6rafj7g52l3f0d63gvj.apps.googleusercontent.com',
+        GOOGLE_CLIENT_SECRET: 'test-secret'
+      },
+      pepper: PEPPER,
+      log: () => {}
+    });
+    expect(provider.projectNumber).toBe('983941660926');
+  });
+});
+
 describe('the registration probe', () => {
   /**
    * Google answers an authorize request for an unregistered redirect URI with
