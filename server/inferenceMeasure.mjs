@@ -254,11 +254,20 @@ function authHeaders(apiFormat, apiKey) {
   };
 }
 
-function requestBody(apiFormat, upstreamId) {
+/**
+ * The body of the measurement call.
+ *
+ * `maxTokens` is 64 by default: enough for a short answer, small enough that a measurement
+ * never spends much of anyone's allowance. The **server's recorder** asks for more, because a
+ * reasoning model can spend its whole budget thinking and emit no content at all — and a stream
+ * with no content has no first token to time. A reader's own measurement keeps the default,
+ * because that call is on their plan.
+ */
+function requestBody(apiFormat, upstreamId, maxTokens = 64) {
   if (apiFormat === 'anthropic') {
     return {
       model: upstreamId,
-      max_tokens: 64,
+      max_tokens: maxTokens,
       stream: true,
       messages: [{ role: 'user', content: MEASUREMENT_PROMPT }]
     };
@@ -266,7 +275,7 @@ function requestBody(apiFormat, upstreamId) {
   return {
     model: upstreamId,
     messages: [{ role: 'user', content: MEASUREMENT_PROMPT }],
-    max_tokens: 64,
+    max_tokens: maxTokens,
     stream: true,
     // Not every provider honours this, which is exactly why tokensEstimated exists.
     stream_options: { include_usage: true }
@@ -318,7 +327,7 @@ function readFrame(apiFormat, payload, acc) {
  * server keeps no catalogue of its own, so the two can never disagree about which model is being
  * measured. `apiKey` is resolved by the caller (request first, then `.env`).
  */
-export async function measureModel({ model, apiKey, modelsUrl }) {
+export async function measureModel({ model, apiKey, modelsUrl, maxTokens = 64 }) {
   const apiFormat = model?.apiFormat;
   if (apiFormat !== 'openai' && apiFormat !== 'anthropic') {
     return {
@@ -370,7 +379,7 @@ export async function measureModel({ model, apiKey, modelsUrl }) {
     const response = await fetch(model.endpointUrl, {
       method: 'POST',
       headers: authHeaders(apiFormat, apiKey),
-      body: JSON.stringify(requestBody(apiFormat, resolution.id)),
+      body: JSON.stringify(requestBody(apiFormat, resolution.id, maxTokens)),
       signal: AbortSignal.timeout(MEASUREMENT_TIMEOUT_MS)
     });
 

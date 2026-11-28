@@ -114,7 +114,7 @@ describe('one round', () => {
     let clock = Date.parse('2026-11-28T06:00:00Z');
     const recorder = createInferenceRecorder({
       store,
-      targets: [{ id: 'or-x__y:free', providerId: 'openrouter', apiFormat: 'openai' }],
+      targets: [{ id: 'groq-gpt-oss-120b', providerId: 'groq', apiFormat: 'openai' }],
       resolve: () => ({ key: 'a-key', source: 'vault' }),
       measure,
       discover: async () => [],
@@ -132,6 +132,98 @@ describe('one round', () => {
 
     // After the window, it tries again.
     clock += INFERENCE_BACKOFF_MS + 1_000;
+    await recorder.round();
+    expect(measure).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves the whole provider alone, because the allowance is the account’s', async () => {
+    // The free allowance is counted for the account, not per model, so one model's refusal
+    // means the provider is out of allowance for now.
+    const measure = vi.fn(async () => ({
+      ok: false,
+      kind: 'failed',
+      reason: 'HTTP 429: quota exceeded'
+    }));
+
+    const recorder = createInferenceRecorder({
+      store: fakeStore(),
+      targets: [
+        { id: 'first', providerId: 'groq', apiFormat: 'openai' },
+        { id: 'second', providerId: 'groq', apiFormat: 'openai' }
+      ],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure,
+      discover: async () => [],
+      now: () => Date.parse('2026-11-28T06:00:00Z'),
+      log: () => {}
+    });
+
+    await recorder.round();
+    expect(measure).toHaveBeenCalledTimes(1);
+  });
+
+  it('retires a listing the provider says is no longer free, and never calls the paid slug', async () => {
+    const measure = vi.fn(async () => ({
+      ok: false,
+      kind: 'failed',
+      reason:
+        'HTTP 404: This model is unavailable for free. The paid version is available now - use this slug instead: inclusionai/ling-3.2-flash'
+    }));
+
+    const recorder = createInferenceRecorder({
+      store: fakeStore(),
+      targets: [{ id: 'or-inclusionai__ling-3.2-flash', providerId: 'openrouter', apiFormat: 'openai' }],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure,
+      discover: async () => [],
+      now: () => Date.parse('2026-11-28T06:00:00Z'),
+      log: () => {}
+    });
+
+    await recorder.round();
+    expect(recorder.retired()).toEqual(['or-inclusionai__ling-3.2-flash']);
+
+    // The next round does not call it again.
+    await recorder.round();
+    expect(measure).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps its calls to OpenRouter far apart, because the allowance is a daily number', async () => {
+    const measure = vi.fn(async () => ({
+      ok: true,
+      sample: {
+        at: '2026-11-28T06:00:00.000Z',
+        ttftMs: 500,
+        totalMs: 900,
+        outputTokens: 20,
+        tokensEstimated: false,
+        tokensPerSec: 30,
+        modelId: 'or-a:free'
+      }
+    }));
+
+    let clock = Date.parse('2026-11-28T06:00:00Z');
+    const recorder = createInferenceRecorder({
+      store: fakeStore(),
+      targets: [{ id: 'or-a:free', providerId: 'openrouter', apiFormat: 'openai' }],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure,
+      discover: async () => [],
+      now: () => clock,
+      intervalMs: 30 * 60 * 1000,
+      log: () => {}
+    });
+
+    await recorder.round();
+    expect(measure).toHaveBeenCalledTimes(1);
+
+    // Half an hour later, the round's own interval, the provider is still left alone.
+    clock += 30 * 60 * 1000;
+    await recorder.round();
+    expect(measure).toHaveBeenCalledTimes(1);
+
+    // Two hours later, it is called again.
+    clock += 2 * 60 * 60 * 1000;
     await recorder.round();
     expect(measure).toHaveBeenCalledTimes(2);
   });
@@ -207,10 +299,11 @@ describe('one round', () => {
     });
 
     await recorder.round();
-    clock += 30 * 60 * 1000;
+    // Two hours on, the provider is called again — and the rotation has moved on.
+    clock += 2 * 60 * 60 * 1000;
     await recorder.round();
 
-    expect(new Set(measured).size).toBeGreaterThan(2);
+    expect(new Set(measured).size).toBeGreaterThan(1);
   });
 });
 
