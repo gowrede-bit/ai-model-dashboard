@@ -30,8 +30,13 @@ import { appendRttSample, RTT_SERVER_HISTORY_LIMIT } from './applyProbe';
 /** How long to wait for the history. Long enough for a cold server, short enough not to delay boot. */
 const HISTORY_TIMEOUT_MS = 5000;
 
-/** The default window: a week of the server's rounds. */
-const HISTORY_HOURS = 24 * 7;
+/**
+ * The default window: the whole record.
+ *
+ * Thirty days, which is the server's retention, so the chart opens on everything it has rather
+ * than on a week of it. The per-source cap still decides how many points are drawn.
+ */
+const HISTORY_HOURS = 24 * 30;
 
 /** One gateway's stored readings, oldest first. */
 export type GatewayHistory = Record<string, RttSample[]>;
