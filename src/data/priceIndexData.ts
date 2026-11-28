@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-27",
+  "generatedAt": "2026-11-28",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 477,
+  "tracked": 476,
   "priced": 454,
-  "free": 14,
+  "free": 13,
   "unpriced": 9,
   "medianInput": 0.5,
-  "medianOutput": 2.2,
-  "changes": 689,
+  "medianOutput": 2.1500000000000004,
+  "changes": 701,
   "up": 338,
-  "down": 351,
-  "modelsChanged": 104,
+  "down": 363,
+  "modelsChanged": 105,
   "days": [
     {
       "day": "2026-10-09",
@@ -193,6 +193,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-11-27",
       "up": 4,
       "down": 6
+    },
+    {
+      "day": "2026-11-28",
+      "up": 0,
+      "down": 12
     }
   ],
   "rises": [
@@ -397,7 +402,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 49,
+  "spanDays": 50,
   "unlisted": [
     [
       "qwen",
@@ -499,6 +504,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
+      "mindlab/macaron-v1-tall",
+      0.45,
+      2.6,
+      "modelsdev"
+    ],
+    [
+      "qwen",
       "qwen-plus-character-ja",
       0.5,
       1.4,
@@ -517,6 +529,20 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       0.95,
       4,
       "litellm"
+    ],
+    [
+      "qwen",
+      "mindlab/macaron-v1.1-coding-venti",
+      1.19,
+      3.74,
+      "modelsdev"
+    ],
+    [
+      "qwen",
+      "mindlab/macaron-v1.1-venti",
+      1.19,
+      3.74,
+      "modelsdev"
     ],
     [
       "qwen",
@@ -542,6 +568,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "qwen",
       "kimi-k3.1-pro",
+      2,
+      10,
+      "modelsdev"
+    ],
+    [
+      "qwen",
+      "mindlab/macaron-v1.1-venti-pro",
       2,
       10,
       "modelsdev"
@@ -3467,15 +3500,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-11-27",
+    "asOf": "2026-11-28",
     "firstDay": "2021-11-20",
-    "readings": 3825458,
-    "identities": 25707,
-    "providers": 659,
-    "moves": 23765,
-    "up": 10923,
-    "down": 12842,
-    "modelsMoved": 3903,
+    "readings": 3843203,
+    "identities": 25742,
+    "providers": 660,
+    "moves": 23883,
+    "up": 10950,
+    "down": 12933,
+    "modelsMoved": 3912,
     "years": [
       {
         "year": "2023",
@@ -3491,7 +3524,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 20899
+        "moves": 21017
       }
     ],
     "sources": [
@@ -3505,7 +3538,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "modelsdev",
-        "moves": 3165
+        "moves": 3258
       },
       {
         "source": "litellm",
@@ -3513,7 +3546,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "openrouter",
-        "moves": 649
+        "moves": 674
       }
     ],
     "largestRises": [
@@ -3664,6 +3697,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
         "percent": -100
       }
     ],
-    "spanDays": 1833
+    "spanDays": 1834
   }
 };
