@@ -226,6 +226,15 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
     return { ok: true, origin: normalized };
   }
 
+  /** The origin of a URL, or an empty string when it is not a URL. */
+  function originOf(value) {
+    try {
+      return new URL(String(value ?? '')).origin;
+    } catch {
+      return '';
+    }
+  }
+
   /**
    * The origin the browser should be sent back to after the Google round trip.
    *
@@ -362,7 +371,11 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
             url: provider.buildAuthorizeUrl(provider.signState({ origin }), { origin }),
             redirectUri,
             origin,
-            canonicalOrigin: String(env.SITE_ORIGIN ?? '').trim()
+            // The published address, so the dialog can tell whether this is a
+            // test address. The configured callback's origin is the same
+            // thing, and it is set even when the server was started without
+            // SITE_ORIGIN.
+            canonicalOrigin: String(env.SITE_ORIGIN ?? '').trim() || originOf(provider.redirectUri)
           });
           return true;
         }

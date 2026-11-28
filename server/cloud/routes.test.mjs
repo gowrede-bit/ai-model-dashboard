@@ -189,6 +189,9 @@ describe('Google sign-in', () => {
     expect(status).toBe(200);
     expect(body.redirectUri).toBe(`${origin()}/auth-api/google/callback`);
     expect(body.origin).toBe(origin());
+    // The published address comes from the configured callback when the
+    // server was started without SITE_ORIGIN.
+    expect(body.canonicalOrigin).toBe('http://127.0.0.1');
   });
 
   it('creates the account on first sign-in and redirects with the token in the fragment', async () => {
