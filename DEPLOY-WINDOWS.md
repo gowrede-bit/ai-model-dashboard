@@ -308,6 +308,40 @@ knows it is a test address. `POST /auth-api/code` for the owner's address
 answered `{"ok":true,"delivery":"smtp"}` from the public route, so a real
 inbox received a real sign-in code.
 
+**What the Google console actually has, measured 2026-11-27.** Asking Google
+itself — one authorize request per candidate, no sign-in — gives the verdict
+without guessing:
+
+| Redirect URI | Google's answer |
+|---|---|
+| `http://localhost:4173/auth-api/google/callback` | **accepted** — Google went on to the sign-in page |
+| `https://sapthagiri.tail8fb3df.ts.net/auth-api/google/callback` | `redirect_uri_mismatch` |
+| `https://aimodeldashboard.com/auth-api/google/callback` | `redirect_uri_mismatch` |
+| `http://127.0.0.1:4173/auth-api/google/callback` | `redirect_uri_mismatch` |
+
+So the console has **one** registered callback: the local development one.
+Every other address needs its own line, and until it is there Google answers
+`400 redirect_uri_mismatch` — which is the error the owner saw.
+
+**The site now asks Google before it sends anyone there.** The start route
+probes the provider (one request per callback per ten minutes, cached) and
+reports `registered: true | false | null`. When Google says the callback is
+not registered, the dialog **does not navigate**: it names the address to add
+and points at the email code, which needs no console at all. A provider that
+cannot be asked is reported as `null` — unknown, never broken — so a slow or
+unreachable Google never disables a working button.
+
+To check a candidate yourself, without a browser:
+
+```
+curl -sS -o /dev/null -D - \
+  "https://accounts.google.com/o/oauth2/v2/auth?client_id=983941660926-5sgj4hv8heipt6rafj7g52l3f0d63gvj.apps.googleusercontent.com&redirect_uri=<URL-ENCODED-CALLBACK>&response_type=code&scope=openid+email+profile&state=probe" \
+  | grep -i "^location"
+```
+
+A location that mentions `signin/oauth/error` means the callback is **not**
+registered; a location to the sign-in page means it **is**.
+
 ## Private beta, then public
 
 `deploy.bat` builds with `SITE_ORIGIN=https://aimodeldashboard.com` and `SITE_NOINDEX=true`, so

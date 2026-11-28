@@ -29,6 +29,25 @@ export { STATE_TTL_MS } from './oauthState.mjs';
 
 const VALID_ISSUERS = new Set(['accounts.google.com', 'https://accounts.google.com']);
 
+/**
+ * Does Google's answer say the redirect URI is not registered?
+ *
+ * Google puts the reason in the URL: `authError` is base64 of a phrase like
+ * `redirect_uri_mismatch`. It is read, decoded and matched — not guessed.
+ */
+function _googleSaysMismatch(location) {
+  if (String(location).includes('redirect_uri_mismatch')) return true;
+  try {
+    const parsed = new URL(String(location));
+    const encoded = parsed.searchParams.get('authError');
+    if (!encoded) return false;
+    const decoded = Buffer.from(encoded, 'base64').toString('utf8');
+    return decoded.includes('redirect_uri_mismatch');
+  } catch {
+    return false;
+  }
+}
+
 export class GoogleAuthError extends Error {
   constructor(code, message, status = 400) {
     super(message);
@@ -97,6 +116,10 @@ export function createGoogleProvider({
 
   /** Without both halves there is no client, and the UI must not offer a button that cannot work. */
   const configured = clientId !== '' && clientSecret !== '';
+
+  /** The last registration probe per redirect URI, and how long it stays true. */
+  const probeCache = new Map();
+  const PROBE_TTL_MS = 10 * 60 * 1000;
 
   // Signature, audience, issuer and expiry are the shared verifier's job — see `oauthJwt.mjs`.
   const jwtVerifier = createJwtVerifier({ jwksUri: GOOGLE_JWKS_URI, fetchImpl, now, log });
@@ -183,6 +206,50 @@ export function createGoogleProvider({
     };
   }
 
+  /**
+   * Is this redirect URI registered in the console?
+   *
+   * Google answers an authorize request for an unregistered URI with an
+   * error redirect instead of the sign-in page, and that difference is the
+   * only way to know from here — without the console — whether the button
+   * will work. It saves the reader a dead-end error page at Google and tells
+   * the owner exactly which address to register.
+   *
+   * The answer is cached for ten minutes: this is one request per click at
+   * most, not a request per render.
+   */
+  async function probeRedirectRegistration(origin) {
+    if (!configured) return { registered: null, reason: 'not_configured' };
+    const redirectUri = redirectUriFor(origin);
+    const cached = probeCache.get(redirectUri);
+    const now = Date.now();
+    if (cached && now - cached.at < PROBE_TTL_MS) return cached.value;
+
+    let value = { registered: null, reason: 'unknown', redirectUri };
+    try {
+      const url = new URL(GOOGLE_AUTHORIZE_ENDPOINT);
+      url.searchParams.set('client_id', clientId);
+      url.searchParams.set('redirect_uri', redirectUri);
+      url.searchParams.set('response_type', 'code');
+      url.searchParams.set('scope', 'openid email profile');
+      url.searchParams.set('state', 'probe');
+      // No cookies and no redirect following: the first hop is the answer.
+      const response = await fetchImpl(url.toString(), { method: 'GET', redirect: 'manual' });
+      const location = String(response?.headers?.get?.('location') ?? '');
+      if (location) {
+        value = _googleSaysMismatch(location)
+          ? { registered: false, reason: 'redirect_uri_mismatch', redirectUri }
+          : { registered: true, reason: 'ok', redirectUri };
+      }
+    } catch {
+      // A probe that cannot answer is not an answer. The button behaves as it
+      // always did, rather than being disabled on a guess.
+      value = { registered: null, reason: 'probe_failed', redirectUri };
+    }
+    probeCache.set(redirectUri, { at: now, value });
+    return value;
+  }
+
   /** Code → tokens → verified identity. The code is single-use and dies in a minute. */
   async function exchangeCode(code, options = {}) {
     if (!configured) throw new GoogleAuthError('not_configured', 'Google sign-in is not configured.', 503);
@@ -226,6 +293,7 @@ export function createGoogleProvider({
     signState,
     verifyState,
     buildAuthorizeUrl,
+    probeRedirectRegistration,
     exchangeCode,
     verifyIdToken
   };

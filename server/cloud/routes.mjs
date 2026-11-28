@@ -366,6 +366,12 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
           // nothing else. Saying it here is cheaper than a dead-end error
           // page at the provider.
           const redirectUri = provider.redirectUriFor(origin);
+          // And whether the provider will accept it at all, when the provider
+          // can be asked without a sign-in. A provider that cannot answer is
+          // reported as "unknown", never as "broken".
+          const probe = typeof provider.probeRedirectRegistration === 'function'
+            ? await provider.probeRedirectRegistration(origin)
+            : { registered: null };
           sendJson(res, 200, {
             ok: true,
             url: provider.buildAuthorizeUrl(provider.signState({ origin }), { origin }),
@@ -375,7 +381,9 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
             // test address. The configured callback's origin is the same
             // thing, and it is set even when the server was started without
             // SITE_ORIGIN.
-            canonicalOrigin: String(env.SITE_ORIGIN ?? '').trim() || originOf(provider.redirectUri)
+            canonicalOrigin: String(env.SITE_ORIGIN ?? '').trim() || originOf(provider.redirectUri),
+            registered: probe.registered === true ? true : probe.registered === false ? false : null,
+            registeredReason: String(probe.reason ?? '')
           });
           return true;
         }

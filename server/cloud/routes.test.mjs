@@ -83,6 +83,11 @@ const fakeGoogle = {
   configured: true,
   redirectUri: 'http://127.0.0.1/auth-api/google/callback',
   redirectUriFor: (origin) => `${origin}/auth-api/google/callback`,
+  probeRedirectRegistration: async (origin) => ({
+    registered: fakeGoogle.registered === false ? false : true,
+    reason: fakeGoogle.registered === false ? 'redirect_uri_mismatch' : 'ok',
+    redirectUri: `${origin}/auth-api/google/callback`
+  }),
   signState: ({ origin }) => `state::${origin}`,
   verifyState: (state) => {
     const origin = String(state).replace(/^state::/, '');
@@ -192,6 +197,22 @@ describe('Google sign-in', () => {
     // The published address comes from the configured callback when the
     // server was started without SITE_ORIGIN.
     expect(body.canonicalOrigin).toBe('http://127.0.0.1');
+    // And whether the provider will accept it at all.
+    expect(body.registered).toBe(true);
+  });
+
+  it('reports an unregistered callback when the provider says so', async () => {
+    // The dialog then refuses to send the reader to a provider that has
+    // already said no, and names the address to register instead.
+    fakeGoogle.registered = false;
+    try {
+      const { status, body } = await get('/auth-api/google/start');
+      expect(status).toBe(200);
+      expect(body.registered).toBe(false);
+      expect(body.registeredReason).toBe('redirect_uri_mismatch');
+    } finally {
+      fakeGoogle.registered = true;
+    }
   });
 
   it('creates the account on first sign-in and redirects with the token in the fragment', async () => {

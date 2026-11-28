@@ -216,6 +216,13 @@ export interface OAuthStart {
   origin: string;
   /** The published origin, when the server knows it. */
   canonicalOrigin: string;
+  /**
+   * Whether the provider will accept that callback — `false` means the
+   * address is not registered in its console yet, `null` means the provider
+   * could not be asked. The dialog does not send anyone to a provider that
+   * has already said no.
+   */
+  registered: boolean | null;
 }
 
 /**
@@ -234,7 +241,8 @@ export async function startOAuthSignIn(provider: OAuthProvider): Promise<OAuthSt
     url,
     redirectUri: typeof payload.redirectUri === 'string' ? payload.redirectUri : '',
     origin: typeof payload.origin === 'string' ? payload.origin : '',
-    canonicalOrigin: typeof payload.canonicalOrigin === 'string' ? payload.canonicalOrigin : ''
+    canonicalOrigin: typeof payload.canonicalOrigin === 'string' ? payload.canonicalOrigin : '',
+    registered: payload.registered === true ? true : payload.registered === false ? false : null
   };
 }
 
