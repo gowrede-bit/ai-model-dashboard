@@ -259,10 +259,12 @@ export function createInferenceRecorder({
       }
       lastOutcome.set(target.id, {
         at: new Date(now()).toISOString(),
-        status: refused ? 'refused' : 'failed',
+        status: refused ? 'refused' : retired.has(target.id) ? 'retired' : 'failed',
         reason
       });
-      log(`[modelpulse] ${target.id}: ${refused ? 'refused' : 'failed'} — ${reason.slice(0, 200)}`);
+      if (!retired.has(target.id)) {
+        log(`[modelpulse] ${target.id}: ${refused ? 'refused' : 'failed'} — ${reason.slice(0, 200)}`);
+      }
       return { id: target.id, status: refused ? 'refused' : 'failed', reason };
     }
 
