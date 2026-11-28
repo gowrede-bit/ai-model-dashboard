@@ -298,6 +298,16 @@ want to sign in with.
 dialog, SMTP is configured on the box, and a code reaches a real inbox. It is
 the path to use while the domain does not exist.
 
+**Proved on the box, 2026-11-27.** After the fix, the live site answers
+`GET /auth-api/google/start` on the public route with
+`redirectUri: https://sapthagiri.tail8fb3df.ts.net/auth-api/google/callback`,
+`origin: https://sapthagiri.tail8fb3df.ts.net` and
+`canonicalOrigin: https://aimodeldashboard.com` — so the consent request now
+carries the callback of the address the reader is actually on, and the dialog
+knows it is a test address. `POST /auth-api/code` for the owner's address
+answered `{"ok":true,"delivery":"smtp"}` from the public route, so a real
+inbox received a real sign-in code.
+
 ## Private beta, then public
 
 `deploy.bat` builds with `SITE_ORIGIN=https://aimodeldashboard.com` and `SITE_NOINDEX=true`, so
