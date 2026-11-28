@@ -538,6 +538,17 @@ ask for the whole table.
 the current visit (`source: sweep`), capped separately, and the caption names both — they are
 measurements from different places, and the page does not pretend otherwise.
 
+**Proved on the box, 2026-11-28.** After the deploy the public route answered:
+
+```
+GET https://sapthagiri.tail8fb3df.ts.net/api/telemetry/history?hours=720&limit=40
+ok: true | samples: 1541 | gateways: 47 | oldest: 2026-10-29T21:58:14Z | newest: 2026-11-28T15:02:20Z
+```
+
+OpenRouter alone carried 28 readings — one a day from the daily snapshots, plus the rounds the
+server took on boot. The client's own parser and merge were run against that live payload
+end-to-end and produced a chartable series, every point filed as `source: 'server'`.
+
 ## Two Windows traps this setup already handles
 
 **Line endings.** PowerShell 5.1 reads a `.ps1` as ANSI unless it carries a BOM, so a non-ASCII
