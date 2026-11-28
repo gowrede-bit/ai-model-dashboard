@@ -506,6 +506,18 @@ Setup is one manual step, because Google requires every client to be registered:
    in *Testing*. Without this Google answers "access blocked", which is the most common reason this
    flow looks broken.
 
+**The client type matters, and the id tells you the project.** A *Web application* client can
+accept an `https://` callback; a *Desktop app* client cannot — Google refuses every redirect URI
+that is not `http://localhost`, so an https URI added to a desktop client changes nothing and the
+fix is a new web client. Read the **Application type** on the client page. And the client id
+starts with the **project number**, which is how you find the client again in a console that holds
+several projects.
+
+To put a client on a machine without typing it: `node scripts/set-google-oauth-client.mjs --json
+<client_secret.json> [--redirect <uri>]` writes the id, the secret and the callback into the
+machine's `.env` (with a `.env.bak`), prints the id masked and the secret's length, and never
+prints the secret. Restart the site afterwards — it reads `.env` at boot.
+
 **The client id names the project it belongs to.** A Google client id starts with the project
 number (`983941660926-…apps.googleusercontent.com` → project **983941660926**), and the client id
 is public — it is in every consent URL. When the console shows *no OAuth clients*, the project

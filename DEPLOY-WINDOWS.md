@@ -364,6 +364,40 @@ created it). In the newer console the clients live under **Google Auth
 Platform → Clients** rather than *APIs & Services → Credentials*. The
 sign-in dialog names the project number for exactly this reason.
 
+The project picker lists project **ids**, not numbers (`gen-lang-client-…`),
+so the number is not visible there. Open the project and read **Project
+number** off its settings page, or just look for a client id starting with
+`983941660926-` in each candidate project.
+
+### If the client is a Desktop app, it can never work on a public address
+
+Open the client and read its **Application type**. It matters:
+
+- **Web application** — it can accept `https://` callbacks. Add
+  `https://sapthagiri.tail8fb3df.ts.net/auth-api/google/callback` to
+  *Authorized redirect URIs* and it works. Nothing else changes.
+- **Desktop app** — Google refuses every redirect URI that is not
+  `http://localhost`, so **adding the https URI to it changes nothing**. The
+  fix is a new **Web application** client in the project you have open, with
+  both URIs registered.
+
+To replace the client on the box without a typo and without the secret ever
+appearing in a terminal, download the console's `client_secret_….json` and run:
+
+```
+node scripts/set-google-oauth-client.mjs --json path/to/client_secret.json --redirect https://sapthagiri.tail8fb3df.ts.net/auth-api/google/callback
+```
+
+It writes `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI`
+into the machine's `.env`, keeps a `.env.bak`, and prints the client id
+masked and the secret's **length** — never the secret. The server reads
+`.env` at boot, so restart it afterwards (`scripts\restart-site.bat`), and
+then check the sign-in dialog: the probe flips to "registered" on its own.
+
+(Transcribing the pair from a screenshot is how this went wrong once already:
+a lost character made Google answer `invalid_client: The OAuth client was not
+found`. Read the downloaded JSON, never a screenshot of it.)
+
 ## Private beta, then public
 
 `deploy.bat` builds with `SITE_ORIGIN=https://aimodeldashboard.com` and `SITE_NOINDEX=true`, so
