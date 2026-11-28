@@ -326,10 +326,16 @@ Every other address needs its own line, and until it is there Google answers
 **The site now asks Google before it sends anyone there.** The start route
 probes the provider (one request per callback per ten minutes, cached) and
 reports `registered: true | false | null`. When Google says the callback is
-not registered, the dialog **does not navigate**: it names the address to add
-and points at the email code, which needs no console at all. A provider that
-cannot be asked is reported as `null` — unknown, never broken — so a slow or
-unreachable Google never disables a working button.
+not registered, the dialog **does not navigate**: one note under the buttons
+names the address to add, per provider, and points at the email code, which
+needs no console at all. A provider that cannot be asked is reported as `null`
+— unknown, never broken — so a slow or unreachable Google never disables a
+working button.
+
+GitHub cannot be probed this way (its authorize endpoint answers the same page
+whether the callback is registered or not), so its button stays enabled and
+the note names its callback for the owner to add. If GitHub refuses the
+callback, the reader comes back to the dialog with GitHub's own reason.
 
 To check a candidate yourself, without a browser:
 

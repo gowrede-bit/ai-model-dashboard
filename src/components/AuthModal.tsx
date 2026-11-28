@@ -159,26 +159,52 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   }, [googleEnabled, githubEnabled, microsoftEnabled]);
 
   /**
-   * The one thing a reader on a test address needs to know: the callback the
-   * provider has to have registered. Shown only when this address is not the
-   * published one, or when the provider has already said the callback is not
-   * registered — because that is the only case where the published callback
-   * is the wrong answer.
+   * The one thing a reader on a test address needs to know: the callback each
+   * provider has to have registered. One line per provider, so a note about
+   * Google is not read as a note about GitHub, and so a provider that has
+   * already said "not registered" is marked as such rather than guessed at.
    */
-  const consoleHint = useMemo(() => {
-    const entries = Object.values(oauthSetup).filter(
-      (entry): entry is OAuthStart => Boolean(entry && entry.redirectUri)
-    );
-    if (entries.length === 0) return null;
-    const rejected = entries.find((entry) => entry.registered === false);
-    if (rejected) {
-      return `Google sign-in is not set up for this address yet. Add ${rejected.redirectUri} to the Google console, or use the email code below — it works now.`;
-    }
-    const published = entries.find((entry) => entry.canonicalOrigin && entry.origin === entry.canonicalOrigin);
-    if (published) return null;
-    const first = entries[0];
-    return `Google sign-in on this address needs one line in the Google console: ${first.redirectUri}. Until that is added, use the email code below — it works now.`;
+  const consoleHints = useMemo(() => {
+    const labels: Record<OAuthProvider, string> = {
+      google: 'Google',
+      github: 'GitHub',
+      microsoft: 'Microsoft'
+    };
+    const entries = (Object.entries(oauthSetup) as [OAuthProvider, OAuthStart | undefined][])
+      .filter(([, entry]) => Boolean(entry && entry.redirectUri))
+      .map(([provider, entry]) => {
+        const published = Boolean(
+          entry!.canonicalOrigin && entry!.origin === entry!.canonicalOrigin
+        );
+        if (published && entry!.registered !== false) return null;
+        const where =
+          provider === 'github'
+            ? 'the GitHub OAuth app'
+            : provider === 'microsoft'
+              ? 'the Microsoft app registration'
+              : 'the Google console';
+        const state =
+          entry!.registered === false
+            ? ` — ${labels[provider]} says it is not registered yet`
+            : '';
+        return {
+          provider,
+          text: `${labels[provider]} sign-in on this address needs one line in ${where}: ${entry!.redirectUri}${state}.`
+        };
+      })
+      .filter((entry): entry is { provider: OAuthProvider; text: string } => entry !== null);
+    if (entries.length === 0) return [];
+    return [
+      ...entries,
+      {
+        provider: 'google' as OAuthProvider,
+        text: 'Until that is added, use the email code below — it works now.'
+      }
+    ];
   }, [oauthSetup]);
+
+  /** The provider whose button was just pressed and is not set up here. */
+  const [hintAttention, setHintAttention] = useState<OAuthProvider | null>(null);
 
   const emailIsValid = useMemo(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()), [email]);
 
@@ -236,10 +262,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         const start = await startOAuthSignIn(provider);
         setOauthSetup((current) => ({ ...current, [provider]: start }));
         if (start.registered === false) {
+          // The provider would answer with an error page and nothing to act
+          // on. The note above already says what to do, so it is pointed at
+          // rather than repeated.
           setOauthBusy(null);
-          setNotice(
-            `${provider === 'google' ? 'Google' : 'That provider'} sign-in is not set up for this address yet. Add ${start.redirectUri} in its console, or use the email code below — it works now.`
-          );
+          setHintAttention(provider);
           return;
         }
         window.location.href = start.url;
@@ -472,10 +499,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </button>
               )}
             </div>
-            {consoleHint && (
-              <p className="mp-auth__setup-hint" role="note">
-                {consoleHint}
-              </p>
+            {consoleHints.length > 0 && (
+              <div className="mp-auth__setup-hints" role="note">
+                {consoleHints.map((hint) => (
+                  <p
+                    key={hint.text}
+                    className={`mp-auth__setup-hint${
+                      hintAttention === hint.provider ? ' mp-auth__setup-hint--on' : ''
+                    }`}
+                  >
+                    {hint.text}
+                  </p>
+                ))}
+              </div>
             )}
             <div className="mp-auth__or" aria-hidden="true">
               <span>or use an email code</span>
