@@ -252,8 +252,15 @@ export interface RttSample {
   at: number;
   /** The measured round trip, in ms. */
   value: number;
-  /** Which instrument produced it: a scheduled sweep, or a user pressing Ping. */
-  source: 'sweep' | 'manual';
+  /**
+   * Which instrument produced it: the server's scheduled round, a live sweep, or a user pressing
+   * Ping.
+   *
+   * The three are different measurements of the same gateway from different places — the machine
+   * that hosts the site, the reader's browser, and a deliberate click — so they are kept
+   * distinguishable and capped separately.
+   */
+  source: 'sweep' | 'manual' | 'server';
 }
 
 export interface EndpointMetric {

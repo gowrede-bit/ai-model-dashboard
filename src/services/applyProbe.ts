@@ -21,6 +21,15 @@ export const RTT_SWEEP_HISTORY_LIMIT = 40;
 export const RTT_MANUAL_HISTORY_LIMIT = 10;
 
 /**
+ * How many of the **server's** recorded readings to keep.
+ *
+ * Its own budget, for the same reason the sweep's is its own: the series is made of readings
+ * from two instruments — the machine that hosts the site and the reader's browser — and a long
+ * visit must not push the server's record out of the chart (or the other way round).
+ */
+export const RTT_SERVER_HISTORY_LIMIT = 40;
+
+/**
  * Append one reading, evicting only from the instrument that produced it.
  *
  * Kept oldest-first by `at` so the chart draws in the order the readings actually happened,
@@ -28,7 +37,12 @@ export const RTT_MANUAL_HISTORY_LIMIT = 10;
  * interleave: a ping that lands mid-sweep belongs in the middle of the series, not at the end.
  */
 export function appendRttSample(history: RttSample[], sample: RttSample): RttSample[] {
-  const limit = sample.source === 'sweep' ? RTT_SWEEP_HISTORY_LIMIT : RTT_MANUAL_HISTORY_LIMIT;
+  const limit =
+    sample.source === 'manual'
+      ? RTT_MANUAL_HISTORY_LIMIT
+      : sample.source === 'server'
+        ? RTT_SERVER_HISTORY_LIMIT
+        : RTT_SWEEP_HISTORY_LIMIT;
 
   const sameSource = history
     .filter((existing) => existing.source === sample.source)

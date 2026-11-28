@@ -22,6 +22,7 @@ import { join } from 'node:path';
 import { AuthStore } from './store.mjs';
 import { createSnapshotStore } from './statusSnapshots.mjs';
 import { startStatusRecorder } from './statusRecorder.mjs';
+import { createRttHistoryStore } from '../rttHistory.mjs';
 import { createMailer } from './mailer.mjs';
 import { createGoogleProvider } from './google.mjs';
 import { createGitHubProvider } from './github.mjs';
@@ -115,6 +116,19 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
   // watching — so the server keeps one.
   const snapshots = createSnapshotStore(db);
 
+  // The gateway round-trip series the dashboard's chart loads on boot.
+  //
+  // The status history above is one row per provider per day, which is the right shape for a
+  // bar per day and the wrong one for a chart: a reader opening the page saw the single point
+  // their own browser had just measured. This table keeps every round trip the server has
+  // measured, append-only, and the page loads it before its live sweep starts.
+  //
+  // It is seeded from the daily snapshots on first boot, so the days the machine already spent
+  // measuring are on the chart rather than starting at zero.
+  const rtt = createRttHistoryStore(db);
+  rtt.seedFromSnapshots();
+  rtt.prune();
+
   // The providers that are tracked are the ones the **status index** lists — the same list
   // the page is drawn from. Probing a wider set would record providers the page never
   // mentions, which is how a status page ends up with a history that does not match the
@@ -127,6 +141,7 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
   const recorder = statusIndex
     ? startStatusRecorder({
         snapshots,
+        rtt,
         targets: Object.fromEntries(
           statusIndex.providers.map((provider) => [provider.id, provider.url])
         ),
@@ -257,6 +272,14 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
     snapshots,
     recorder,
     statusIndex,
+    rtt,
+    /**
+     * The gateway round-trip series, for the dashboard's chart.
+     *
+     * Read-only and free of anything sensitive: a gateway id, an instant and a measured
+     * millisecond count. The same facts are already published on `/status`.
+     */
+    readRttHistory: (options) => rtt.read(options),
     mailer,
     google,
     github,

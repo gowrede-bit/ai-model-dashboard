@@ -114,6 +114,7 @@ import {
 } from './services/providerStatusService';
 import type { ProviderProbe } from './services/providerStatusService';
 import { applyProviderProbes, applyInferenceSample, appendRttSample, mayAdoptProviderStatus } from './services/applyProbe';
+import { applyGatewayHistory, fetchGatewayHistory } from './services/gatewayHistory';
 import { discoverProviderModels, discoverStaticModels } from './services/providerModelCatalog';
 import { measureModelWithKey, measurableTargets } from './services/inferenceProbe';
 import type { MeasurementOutcome } from './services/inferenceProbe';
@@ -722,6 +723,15 @@ export function App() {
   // 1. Initial Load: Fetch live OpenRouter worldwide model registry, official incidents, and statuses
   useEffect(() => {
       async function loadRealData() {
+        // The gateway round-trip history the server keeps, asked for in parallel with the
+        // catalogue so it does not add to the boot time.
+        //
+        // Without it the chart opens on the single point the browser has just measured — "1
+        // reading · too few to summarise" — which reads like the measurement never worked. The
+        // server has been probing the same gateways on a schedule for the status page; this is
+        // that record, loaded before the live sweep starts adding to it.
+        const gatewayHistoryPromise = fetchGatewayHistory();
+
         try {
           // A. Fetch Live Models from OpenRouter Public API
           const liveGlobalModels = await fetchLiveGlobalModels();
@@ -772,6 +782,15 @@ export function App() {
         // allowed to: they are an enrichment that arrives a moment later and changes a status
         // pill, not something the grid is blank without.
         setCatalogueSynced(true);
+
+        // The server's recorded round trips, folded into every listing that uses each gateway.
+        //
+        // After the appends above, so the registry's hundreds of listings are on the chart too
+        // and not only the curated ones.
+        const gatewayHistory = await gatewayHistoryPromise;
+        if (Object.keys(gatewayHistory).length > 0) {
+          setModels((prev) => applyGatewayHistory(prev, gatewayHistory));
+        }
 
         // C. Fetch real incidents from every provider that publishes a status feed.
         const liveIncidents = await fetchRealProviderIncidents();

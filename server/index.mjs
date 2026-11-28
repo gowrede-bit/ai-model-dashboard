@@ -509,7 +509,11 @@ async function main() {
       const handledProxy = await handleProxyRequest(req, res);
       if (handledProxy) return;
 
-      const handled = await handleApiRequest(req, res);
+      const handled = await handleApiRequest(req, res, {
+        // The gateway round-trip history. The only `/api/*` route that answers a public host:
+        // it reads measured facts, spends nothing and holds no key.
+        readRttHistory: cloud.readRttHistory
+      });
       if (handled) return;
 
       /**

@@ -366,6 +366,7 @@ Nothing about the honesty contract changes: a failed request still reports `late
 | `GET /api/keys/revision` | A fingerprint of the vault, so an already-open page can notice a change without moving the keys |
 | `PUT /api/keys` | Replaces the vault with the key set the "API Keys & Config" panel just saved |
 | `POST /api/telemetry` | Sweeps every gateway server-side and returns real round trips and real status codes |
+| `GET /api/telemetry/history` | The round trips the server has already measured, for the chart. **Public**: no keys, no credit, no side effect |
 | `POST /api/measure` | Runs a real streaming inference call and returns the sample |
 
 The client tries the service first and falls back to the in-browser path on any failure, so the
@@ -832,7 +833,7 @@ Consequences:
   the matcher gets wrong. It is set explicitly for Anthropic (`claude-3-5-sonnet-latest`),
   MiniMax and the three OpenRouter `:free` entries.
 
-### Measurements persist; gateway RTT does not
+### Measurements persist; gateway RTT is kept on the server
 
 Real measurements are written to `localStorage` under `modelpulse_inference_samples` and restored
 during the initial render, so they survive a reload. They are the only expensive data the app
@@ -840,11 +841,28 @@ produces — every one spends API credit — and they used to live in React stat
 reload wiped them and the TTFT and decode-speed charts went blank again, indistinguishable from the
 measurements never having worked. The header shows how many readings are held.
 
-Gateway RTT is deliberately **not** persisted: it costs nothing to recollect and refreshes within
-seconds of load, so storing it would only add staleness.
+Gateway RTT is free to recollect and is measured live on every load, so it is **not** written to
+`localStorage`. It is, however, kept on the **server**, which probes the same gateways on a
+schedule for the status page:
+
+- Every round the server probes, one row per gateway that completed a round trip is appended to
+  `gateway_rtt_samples` — append-only, aged out after 30 days, and never rewritten.
+- The table is seeded from the daily status snapshots on first boot, so the days the machine had
+  already measured are on the chart rather than starting at zero.
+- `GET /api/telemetry/history` serves it (public, read-only, no keys), and the page loads it on
+  boot before its own live sweep starts.
+
+So the chart opens on the server's record plus this session's live readings, instead of on the one
+point the browser had just measured. The two are kept as separate sources (`server` and `sweep`)
+with separate caps, because they are measurements from different places — the machine that hosts
+the site and the reader's browser — and the caption says so.
+
+A probe that never completed a round trip contributes no sample: the time taken to fail is not a
+round trip, and storing it would put a fake low-latency point on every chart.
 
 Clearing site data removes the measurements, and the browser's copy of the keys — but **not the
-machine key vault**, which is a file rather than site data. Keys are not lost to a browser reset
+machine key vault**, which is a file rather than site data, and **not the server's gateway
+history**, which is in the database beside the accounts. Keys are not lost to a browser reset
 while the local service is running.
 
 ## Price history

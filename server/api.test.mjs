@@ -126,6 +126,72 @@ describe('POST /api/telemetry', () => {
 });
 
 /**
+ * The gateway round-trip history.
+ *
+ * The one `/api/*` route that answers a public host, because it reads measurements the server has
+ * already taken and nothing else. What matters here is that it stays read-only, that it clamps the
+ * window it is asked for, and that the routes which *spend* the machine's credit stay closed.
+ */
+describe('GET /api/telemetry/history', () => {
+  const history = {
+    gateways: { openrouter: [{ at: '2026-11-28T06:00:00.000Z', ms: 412 }] },
+    sampleCount: 1,
+    oldestAt: '2026-11-28T06:00:00.000Z',
+    newestAt: '2026-11-28T06:00:00.000Z'
+  };
+
+  it('answers a public host, because it only reads what was already measured', async () => {
+    const res = fakeRes();
+    await handleApiRequest(
+      fakeReq({ url: '/api/telemetry/history', method: 'GET', headers: { host: 'site.example' } }),
+      res,
+      { readRttHistory: () => history }
+    );
+
+    expect(res.statusCode).toBe(200);
+    const payload = JSON.parse(res.chunks.join(''));
+    expect(payload.ok).toBe(true);
+    expect(payload.gateways.openrouter[0].ms).toBe(412);
+  });
+
+  it('clamps the window and the depth it is asked for', async () => {
+    const seen = [];
+    const res = fakeRes();
+    await handleApiRequest(
+      fakeReq({ url: '/api/telemetry/history?hours=99999&limit=0', method: 'GET' }),
+      res,
+      {
+        readRttHistory: (options) => {
+          seen.push(options);
+          return history;
+        }
+      }
+    );
+
+    expect(res.statusCode).toBe(200);
+    const payload = JSON.parse(res.chunks.join(''));
+    expect(payload.hours).toBe(24 * 30);
+    expect(payload.limit).toBe(1);
+    expect(seen[0].limit).toBe(1);
+  });
+
+  it('says so plainly when the server has no history to give', async () => {
+    const res = fakeRes();
+    await handleApiRequest(fakeReq({ url: '/api/telemetry/history', method: 'GET' }), res);
+    expect(res.statusCode).toBe(503);
+  });
+
+  it('leaves the routes that spend the machine credit closed to the public', async () => {
+    const res = fakeRes();
+    await handleApiRequest(
+      fakeReq({ url: '/api/health', method: 'GET', headers: { host: 'site.example' } }),
+      res
+    );
+    expect(res.statusCode).toBe(403);
+  });
+});
+
+/**
  * The machine key vault's HTTP surface.
  *
  * This is the route that makes a key entered in Chrome show up in Firefox on the same laptop, so

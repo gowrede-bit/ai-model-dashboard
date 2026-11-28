@@ -33,9 +33,12 @@ export const RECORD_INTERVAL_MS = 6 * 60 * 60 * 1000;
  * @param {object} options
  * @param {ReturnType<import('./statusSnapshots.mjs').createSnapshotStore>} options.snapshots
  * @param {Record<string, string>} options.targets The gateway URLs, by provider.
+ * @param {ReturnType<import('../rttHistory.mjs').createRttHistoryStore>} [options.rtt]
+ *   The append-only round-trip series the dashboard's chart loads. The same probes feed it, so
+ *   the history is written by the instrument that measured it rather than assembled later.
  * @param {(message: string) => void} options.log
  */
-export async function recordRound({ snapshots, targets, log = () => {} }) {
+export async function recordRound({ snapshots, targets, rtt = null, log = () => {} }) {
   const probes = await probeGateways(targets);
 
   let recorded = 0;
@@ -70,6 +73,18 @@ export async function recordRound({ snapshots, targets, log = () => {} }) {
   log(
     `[modelpulse] recorded ${recorded} provider states for ${snapshots.today()}`
   );
+
+  if (rtt) {
+    // The chart's series. Only gateways that completed a round trip get a row, so a timeout
+    // cannot become a fake fast point — the rule is documented in `rttHistory.mjs`.
+    const written = rtt.record(probes);
+    const pruned = rtt.prune();
+    log(
+      `[modelpulse] appended ${written} gateway readings to the RTT history` +
+        (pruned > 0 ? ` (aged out ${pruned})` : '')
+    );
+  }
+
   return recorded;
 }
 
@@ -79,10 +94,17 @@ export async function recordRound({ snapshots, targets, log = () => {} }) {
  * @param {object} options
  * @param {ReturnType<import('./statusSnapshots.mjs').createSnapshotStore>} options.snapshots
  * @param {Record<string, string>} options.targets
+ * @param {ReturnType<import('../rttHistory.mjs').createRttHistoryStore>} [options.rtt]
  * @param {(message: string) => void} options.log
  * @param {number} options.intervalMs
  */
-export function startStatusRecorder({ snapshots, targets, log = () => {}, intervalMs = RECORD_INTERVAL_MS }) {
+export function startStatusRecorder({
+  snapshots,
+  targets,
+  rtt = null,
+  log = () => {},
+  intervalMs = RECORD_INTERVAL_MS
+}) {
   let running = false;
 
   const round = async () => {
@@ -92,7 +114,7 @@ export function startStatusRecorder({ snapshots, targets, log = () => {}, interv
     if (running) return 0;
     running = true;
     try {
-      return await recordRound({ snapshots, targets, log });
+      return await recordRound({ snapshots, targets, rtt, log });
     } catch (err) {
       log(`[modelpulse] the status recording failed: ${err?.message ?? err}`);
       return 0;

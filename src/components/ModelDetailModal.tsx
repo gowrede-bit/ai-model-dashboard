@@ -376,10 +376,11 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
           ? `latest ${offer.metrics.latencyMs}ms`
           : 'no completed round trip',
       caption:
-        `The round trip from ${
+        `The round trip to ${provider?.name ?? servingProviderLabel}'s gateway — not to ` +
+        `${family.shortName} itself. The series mixes the rounds the server recorded on its own ` +
+        `schedule with the live readings from ${
           localServiceAvailable ? 'the local measurement service on this machine' : 'this browser'
-        } to ${provider?.name ?? servingProviderLabel}'s gateway — not to ` +
-        `${family.shortName} itself. ${
+        }. ${
           siblingsOnGateway > 1
             ? `All ${siblingsOnGateway} catalogue listings probed under this provider share this one series, so their gateway charts are identical by construction — a real observation, but of the gateway.`
             : 'A real observation, but of the gateway.'
@@ -1037,7 +1038,7 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
             {chartSeries === 'gateway' && rttNote && (
               <div
                 className="mp-perf__summary"
-                title="Computed from every gateway round trip recorded this session, not from the newest one alone. A single reading is a draw from a distribution, not a value."
+                title="Computed from every gateway round trip on record — the server's recorded rounds and this session's live readings — not from the newest one alone. A single reading is a draw from a distribution, not a value."
               >
                 {rttNote}
               </div>
