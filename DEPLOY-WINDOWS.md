@@ -323,6 +323,44 @@ So the console has **one** registered callback: the local development one.
 Every other address needs its own line, and until it is there Google answers
 `400 redirect_uri_mismatch` — which is the error the owner saw.
 
+**Resolved 2026-11-28: a new web client, and the old one abandoned.** The
+client that owned that single localhost line belongs to project
+**983941660926**, which is not one of the projects the owner's console shows
+(the `jarv` project is **347936230089** — its service account is
+`…@347936230089.iam.gserviceaccount.com` — and *Default Gemini Project* holds
+no clients). Rather than keep hunting for a project that may hold a
+**Desktop** client, which can never accept an `https://` callback at all, the
+owner created a **Web application** client in `jarv`:
+
+| | |
+|---|---|
+| client id | `347936230089-hka05n3m21lpplm05aj4qjriv628d43d.apps.googleusercontent.com` |
+| project | `347936230089` |
+| type | Web application |
+| redirect URIs | `https://sapthagiri.tail8fb3df.ts.net/auth-api/google/callback`, `http://localhost:4173/auth-api/google/callback`, `https://aimodeldashboard.com/auth-api/google/callback` |
+| JS origin | `https://sapthagiri.tail8fb3df.ts.net` |
+
+It was written into `C:\modelpulse\.env` by
+`node scripts/set-google-oauth-client.mjs --json <client_secret.json>
+--redirect https://sapthagiri.tail8fb3df.ts.net/auth-api/google/callback`
+(a `.env.bak` kept, the id printed masked and the secret's length only — the
+secret appeared in no terminal, log or chat), the site was restarted, and the
+live route then answered:
+
+```
+GET https://sapthagiri.tail8fb3df.ts.net/auth-api/google/start
+registered: true | registeredReason: ok
+projectNumber: 347936230089
+redirectUri: https://sapthagiri.tail8fb3df.ts.net/auth-api/google/callback
+canonicalOrigin: https://sapthagiri.tail8fb3df.ts.net
+```
+
+Following that authorize URL without cookies lands on Google's **sign-in
+page** — not an error page — so the request is accepted as far as Google can
+judge before an account is chosen. The old client in project `983941660926`
+is unused now and can be deleted wherever it lives; nothing on the box refers
+to it.
+
 **The site now asks Google before it sends anyone there.** The start route
 probes the provider (one request per callback per ten minutes, cached) and
 reports `registered: true | false | null`. When Google says the callback is
@@ -341,19 +379,22 @@ To check a candidate yourself, without a browser:
 
 ```
 curl -sS -o /dev/null -D - \
-  "https://accounts.google.com/o/oauth2/v2/auth?client_id=983941660926-5sgj4hv8heipt6rafj7g52l3f0d63gvj.apps.googleusercontent.com&redirect_uri=<URL-ENCODED-CALLBACK>&response_type=code&scope=openid+email+profile&state=probe" \
+  "https://accounts.google.com/o/oauth2/v2/auth?client_id=347936230089-hka05n3m21lpplm05aj4qjriv628d43d.apps.googleusercontent.com&redirect_uri=<URL-ENCODED-CALLBACK>&response_type=code&scope=openid+email+profile&state=probe" \
   | grep -i "^location"
 ```
 
 A location that mentions `signin/oauth/error` means the callback is **not**
 registered; a location to the sign-in page means it **is**.
 
-**The client is alive — do not create a new one.** Asking Google's **token**
-endpoint with the box's own client id and secret (from the box, so the secret
-never leaves it) answers `invalid_grant: Malformed auth code` — the code was
-the fake one, the client was accepted. A deleted or wrong client would answer
-`invalid_client` instead. So the id and secret on the box are correct and
-usable; only the redirect URI list needs one line.
+**The old client was alive — that is why the new one replaced it, not fixed it.**
+Asking Google's **token** endpoint with the box's own client id and secret
+(from the box, so the secret never left it) answered
+`invalid_grant: Malformed auth code` — the code was the fake one, the client
+was accepted. A deleted or wrong client would answer `invalid_client`
+instead. So that pair was correct and usable; the block was only the redirect
+URI list, and the client's **type** was the open question. This is the check
+to run before blaming Google for an `invalid_client` that is really a typing
+error.
 
 **Where the client lives.** A Google client id starts with the project number,
 so this client belongs to project **983941660926**. A console that says *No

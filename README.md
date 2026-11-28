@@ -519,7 +519,7 @@ machine's `.env` (with a `.env.bak`), prints the id masked and the secret's leng
 prints the secret. Restart the site afterwards — it reads `.env` at boot.
 
 **The client id names the project it belongs to.** A Google client id starts with the project
-number (`983941660926-…apps.googleusercontent.com` → project **983941660926**), and the client id
+number (`347936230089-…apps.googleusercontent.com` → project **347936230089**), and the client id
 is public — it is in every consent URL. When the console shows *no OAuth clients*, the project
 that is open is usually not the one that owns the client, or the account signed in is not the one
 that created it. Switch to the project whose **number** is the one in the client id, or sign in as
