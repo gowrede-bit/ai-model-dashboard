@@ -1,0 +1,218 @@
+/**
+ * The inference-sample history.
+ *
+ * ## What it stores
+ *
+ * One row per **completed real generation**: the time to first token, the total time, the token
+ * count and the decode speed, with the instant the call finished.
+ *
+ * These are the only measurements in this app that cost money to take. Every one of them is a
+ * real streaming call to a provider's endpoint, so the history is a record of calls that were
+ * made — never of calls that were imagined. A provider that answered with an error, or not at
+ * all, produces **no row**: there is no reading to record, and the recorder says so in its log
+ * instead of writing a zero.
+ *
+ * ## Why it is on the server
+ *
+ * The browser's own measurements live in `localStorage` and are restored on load. They are
+ * measurements of *that reader's* key, from *that reader's* machine, so keeping them in the
+ * browser is right. But the server is always on, and a scheduled measurement of a free-allowance
+ * model is the same measurement for everybody — so the server keeps its own record, and the page
+ * loads it on boot next to the reader's own samples.
+ *
+ * The two are told apart by `source`, and each has its own cap, so a long visit cannot push the
+ * server's record out of the chart and vice versa.
+ *
+ * ## Append-only
+ *
+ * A measurement is evidence of what was measured, so a later run cannot rewrite it: a trigger
+ * rejects `UPDATE`. Rows are only added, and aged out once they are older than the retention
+ * window.
+ */
+
+/** How long a sample is kept. */
+export const INFERENCE_RETENTION_DAYS = 30;
+
+/** How many samples per model the API returns unless the caller asks for fewer. */
+export const INFERENCE_READ_DEFAULT_LIMIT = 30;
+
+/** The ceiling on `limit`, so one request cannot ask for the whole table. */
+export const INFERENCE_READ_MAX_LIMIT = 200;
+
+/**
+ * Open (or create) the history in an existing database.
+ *
+ * @param {import('node:sqlite').DatabaseSync} db
+ * @param {{ now?: () => number, log?: (message: string) => void }} [options]
+ */
+export function createInferenceHistoryStore(db, { now = () => Date.now(), log = () => {} } = {}) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS inference_samples (
+      model_id           TEXT NOT NULL,      -- the catalogue id, e.g. groq-gpt-oss-120b
+      provider_id        TEXT,               -- the provider that served it
+      at                 TEXT NOT NULL,      -- ISO-8601 instant, UTC
+      ttft_ms            INTEGER NOT NULL CHECK (ttft_ms > 0),
+      total_ms           INTEGER NOT NULL CHECK (total_ms > 0),
+      output_tokens      INTEGER NOT NULL,
+      tokens_estimated   INTEGER NOT NULL,   -- 1 when the provider published no token count
+      tokens_per_sec     REAL,               -- null when the decode window was too short to divide
+      decode_window_ms   INTEGER,
+      upstream_model_id  TEXT,
+      cost_usd           REAL,               -- null when the token count was estimated
+      PRIMARY KEY (model_id, at)
+    );
+    CREATE INDEX IF NOT EXISTS idx_inference_samples_at ON inference_samples (model_id, at);
+
+    CREATE TRIGGER IF NOT EXISTS trg_inference_samples_no_update
+    BEFORE UPDATE ON inference_samples
+    BEGIN
+      SELECT RAISE(ABORT, 'inference_samples is append-only');
+    END;
+  `);
+
+  const insert = db.prepare(`
+    INSERT OR IGNORE INTO inference_samples
+      (model_id, provider_id, at, ttft_ms, total_ms, output_tokens, tokens_estimated,
+       tokens_per_sec, decode_window_ms, upstream_model_id, cost_usd)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  /**
+   * Append one measured sample.
+   *
+   * @param {object} sample The sample the measuring code produced.
+   * @param {{ providerId?: string }} [context]
+   * @returns {boolean} Whether a row was written.
+   */
+  function record(sample, { providerId = null } = {}) {
+    if (!sample || typeof sample !== 'object') return false;
+    const ttftMs = Number(sample.ttftMs);
+    const totalMs = Number(sample.totalMs);
+    if (!Number.isFinite(ttftMs) || ttftMs <= 0) return false;
+    if (!Number.isFinite(totalMs) || totalMs <= 0) return false;
+
+    const at = typeof sample.at === 'string' ? sample.at : new Date(now()).toISOString();
+    const outputTokens = Number.isFinite(Number(sample.outputTokens)) ? Number(sample.outputTokens) : 0;
+
+    // `null` is a real answer for the speed — the decode window was too short to divide by — so
+    // it must stay null and not become a zero. `Number(null)` is 0, which would turn "not
+    // observable" into "no tokens at all" on the chart.
+    const rate = sample.tokensPerSec;
+    const tokensPerSec = typeof rate === 'number' && Number.isFinite(rate) ? rate : null;
+    const window = sample.decodeWindowMs;
+    const decodeWindowMs = typeof window === 'number' && Number.isFinite(window) ? Math.round(window) : null;
+    const cost = sample.costUsd;
+    const costUsd = typeof cost === 'number' && Number.isFinite(cost) ? cost : null;
+
+    const result = insert.run(
+      String(sample.modelId ?? ''),
+      providerId,
+      at,
+      Math.round(ttftMs),
+      Math.round(totalMs),
+      Math.round(outputTokens),
+      sample.tokensEstimated === true ? 1 : 0,
+      tokensPerSec,
+      decodeWindowMs,
+      typeof sample.upstreamModelId === 'string' ? sample.upstreamModelId : null,
+      costUsd
+    );
+    return Number(result.changes ?? 0) > 0;
+  }
+
+  /**
+   * Read the samples, oldest first, per model.
+   *
+   * @param {{ sinceMs?: number, limit?: number }} [options]
+   * @returns {{ samples: Record<string, Array<object>>, sampleCount: number, oldestAt: string|null, newestAt: string|null }}
+   */
+  function read({ sinceMs = 0, limit = INFERENCE_READ_DEFAULT_LIMIT } = {}) {
+    const capped = Math.min(
+      INFERENCE_READ_MAX_LIMIT,
+      Math.max(1, Math.trunc(limit) || 1)
+    );
+    const since = new Date(sinceMs).toISOString();
+
+    const rows = db
+      .prepare(`
+        SELECT model_id, provider_id, at, ttft_ms, total_ms, output_tokens, tokens_estimated,
+               tokens_per_sec, decode_window_ms, upstream_model_id, cost_usd
+        FROM inference_samples
+        WHERE at >= ?
+        ORDER BY at ASC
+      `)
+      .all(since);
+
+    /** @type {Record<string, Array<object>>} */
+    const samples = {};
+    for (const row of rows) {
+      (samples[row.model_id] ??= []).push({
+        at: row.at,
+        ttftMs: row.ttft_ms,
+        totalMs: row.total_ms,
+        outputTokens: row.output_tokens,
+        tokensEstimated: row.tokens_estimated === 1,
+        tokensPerSec: row.tokens_per_sec === null ? null : row.tokens_per_sec,
+        decodeWindowMs: row.decode_window_ms ?? undefined,
+        upstreamModelId: row.upstream_model_id ?? undefined,
+        costUsd: row.cost_usd === null ? null : row.cost_usd,
+        providerId: row.provider_id ?? undefined,
+        source: 'server'
+      });
+    }
+
+    let sampleCount = 0;
+    let oldestAt = null;
+    let newestAt = null;
+    for (const [modelId, list] of Object.entries(samples)) {
+      const kept = list.length > capped ? list.slice(-capped) : list;
+      samples[modelId] = kept;
+      sampleCount += kept.length;
+      const first = kept[0]?.at;
+      const last = kept.at(-1)?.at;
+      if (first && (oldestAt === null || first < oldestAt)) oldestAt = first;
+      if (last && (newestAt === null || last > newestAt)) newestAt = last;
+      void modelId;
+    }
+
+    return { samples, sampleCount, oldestAt, newestAt };
+  }
+
+  /** Delete samples older than the retention window. Returns how many rows went. */
+  function prune() {
+    const cutoff = new Date(now() - INFERENCE_RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+    const result = db.prepare('DELETE FROM inference_samples WHERE at < ?').run(cutoff);
+    return Number(result.changes ?? 0);
+  }
+
+  /** How many samples the table holds. */
+  function count() {
+    const row = db.prepare('SELECT COUNT(*) AS n FROM inference_samples').get();
+    return Number(row?.n ?? 0);
+  }
+
+  /** The newest sample per model, for the headline figures. */
+  function latest() {
+    const rows = db
+      .prepare(`
+        SELECT model_id, at, ttft_ms, tokens_per_sec
+        FROM inference_samples AS sample
+        WHERE at = (
+          SELECT MAX(at) FROM inference_samples WHERE model_id = sample.model_id
+        )
+      `)
+      .all();
+    const latestByModel = {};
+    for (const row of rows) {
+      latestByModel[row.model_id] = {
+        at: row.at,
+        ttftMs: row.ttft_ms,
+        tokensPerSec: row.tokens_per_sec === null ? null : row.tokens_per_sec
+      };
+    }
+    return latestByModel;
+  }
+
+  void log;
+  return { record, read, prune, count, latest };
+}

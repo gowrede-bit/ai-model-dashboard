@@ -367,6 +367,7 @@ Nothing about the honesty contract changes: a failed request still reports `late
 | `PUT /api/keys` | Replaces the vault with the key set the "API Keys & Config" panel just saved |
 | `POST /api/telemetry` | Sweeps every gateway server-side and returns real round trips and real status codes |
 | `GET /api/telemetry/history` | The round trips the server has already measured, for the chart. **Public**: no keys, no credit, no side effect |
+| `GET /api/inference/history` | The generations the server has already measured — time-to-first-token and tokens per second, plus why the last attempt did not produce one. **Public** |
 | `POST /api/measure` | Runs a real streaming inference call and returns the sample |
 
 The client tries the service first and falls back to the in-browser path on any failure, so the
@@ -859,6 +860,35 @@ the site and the reader's browser — and the caption says so.
 
 A probe that never completed a round trip contributes no sample: the time taken to fail is not a
 round trip, and storing it would put a fake low-latency point on every chart.
+
+### Time to first token and tokens per second need a real call
+
+A gateway probe can see whether an endpoint answers and how long the answer took. It cannot see
+**time-to-first-token** or **tokens per second**: those are properties of a *generation*, and the
+only way to observe one is to make one — a real streaming call.
+
+So there are two kinds of measurement, and they are kept apart:
+
+| | Who took it | Where it is kept | What it costs |
+|---|---|---|---|
+| **Local** | the reader, pressing "Measure this model", with their own key | the browser (`localStorage`) | one call on their plan |
+| **Server** | the box, on a schedule, of a free-allowance model | the database (`inference_samples`), beside the accounts | one call inside the provider's free allowance |
+
+The server's recorder is **off unless it is asked for**: `INFERENCE_RECORD=1` turns it on, and
+`INFERENCE_RECORD_INTERVAL_MS` sets the cadence (30 minutes by default). It only calls models the
+catalogue itself records as free to call (`100% Free`, `Free Daily Quota` — see
+`scripts/build-inference-targets.mjs`), plus the OpenRouter listings whose own registry entry
+publishes a price of zero. A model whose price is merely unpublished is not free, and a model on
+trial credits is a finite resource, so neither is in the list.
+
+When a provider refuses a call for want of allowance (`429`), the recorder leaves that model
+alone for an hour. That is the $0 guarantee: the request that exceeds a free allowance is
+refused, and the next one would be the first that could be billed, so the recorder stops at the
+refusal rather than after it.
+
+A failed call produces **no sample** — there is no first token to record — and the reason is
+reported by `GET /api/inference/history` under `outcomes`, so an empty chart has a stated reason
+rather than a silence.
 
 Clearing site data removes the measurements, and the browser's copy of the keys — but **not the
 machine key vault**, which is a file rather than site data, and **not the server's gateway

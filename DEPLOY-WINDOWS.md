@@ -538,6 +538,56 @@ ask for the whole table.
 the current visit (`source: sweep`), capped separately, and the caption names both — they are
 measurements from different places, and the page does not pretend otherwise.
 
+## The measured generations (TTFT and tokens/s) on this box
+
+**Why they were empty.** A gateway probe cannot see time-to-first-token or tokens per second:
+those are properties of a generation, and the only way to observe one is to make one. The box
+*can* make one — the vault holds keys for `openrouter`, `google`, `openai`, `anthropic` and
+`groq` — but nothing was doing it on a schedule, and a reader's own click is the only sample
+there ever was.
+
+**What runs now.** With `INFERENCE_RECORD=1` in `C:\modelpulse\.env`, the server measures a
+shortlist of **free-allowance** models every 30 minutes and keeps what comes back:
+
+| Target | Allowance | Key | State on 2026-11-28 |
+|---|---|---|---|
+| `gemini-2.5-flash` | Free Daily Quota | vault (google) | **refused** — HTTP 429, the daily quota was already spent |
+| `gemini-3.8-flash` | Free Daily Quota | vault (google) | **failed** — HTTP 503, the model was under high demand |
+| `groq-gpt-oss-120b` | Free Daily Quota | vault (groq) | **measured** — ttft 870 ms, 64 tokens, decode window 10 ms |
+| `or-inclusionai__ling-3.2-flash` | 100% Free | vault (openrouter) | **refused** — HTTP 429, `free-models-per-day` |
+| `or-baidu__ernie-5.5-flash-preview` | 100% Free | vault (openrouter) | **refused** — HTTP 429, `free-models-per-day` |
+| `or-recursive__flint-v1.0` | 100% Free | vault (openrouter) | **refused** — HTTP 429, `free-models-per-day` |
+| `glm-4-flash-free` | 100% Free | none on this machine | skipped — no key |
+
+Plus two of the ten OpenRouter listings whose own registry entry publishes a price of zero,
+rotated each round so every one of them is covered over time.
+
+**What is stored.** One row per completed generation in `inference_samples` — append-only, aged
+out after 30 days, in the same database as the accounts and the gateway history, so it is in the
+offsite backup.
+
+**The rules.**
+
+- Only a **completed** call is stored. A refused call, a timeout or a model under demand produces
+  no row, and the provider's own words are in the log and in the API's `outcomes` block.
+- A decode window too narrow to divide by leaves the speed `null` — "not observable" — rather
+  than publishing a rate from a burst.
+- After a `429` the model is left alone for an hour. The request that exceeds a free allowance
+  is refused, and the next one would be the first that could be billed, so the recorder stops at
+  the refusal.
+
+**Checking it.**
+
+```
+curl -sS "https://sapthagiri.tail8fb3df.ts.net/api/inference/history?hours=168&limit=30"
+```
+
+It answers `{ ok, samples: { <modelId>: [{ at, ttftMs, totalMs, outputTokens, tokensPerSec, … }] },
+sampleCount, outcomes }`. `outcomes` says what the last attempt did per target — `measured`,
+`refused`, `failed` or `no_key` — with the provider's reason.
+
+**Switching it off.** Remove `INFERENCE_RECORD=1` and restart. The samples stay in the database.
+
 **Proved on the box, 2026-11-28.** After the deploy the public route answered:
 
 ```

@@ -1,0 +1,174 @@
+import type { AIModel, InferenceSample } from '../types/model';
+import { INFERENCE_SAMPLE_LIMIT } from './applyProbe';
+
+/**
+ * The measured generations the server keeps.
+ *
+ * ## Why this exists
+ *
+ * Time-to-first-token and tokens per second cannot be observed by a ping. They are properties
+ * of a **generation**, so the only way to measure one is to make one — a real streaming call
+ * that costs a call on the provider's plan.
+ *
+ * The reader can always press "Measure this model" and get a reading, and that reading is kept
+ * in their browser. But a chart built from one click is a chart with one point, and the series
+ * dies with the tab.
+ *
+ * So the server keeps its own: on a schedule, it measures models that are free to call and
+ * records what came back. The page loads that history on boot, next to the reader's own
+ * samples, and the TTFT and Tokens/s charts open on a series instead of on a single point.
+ *
+ * ## The provenance is kept
+ *
+ * A server sample is a measurement of *the machine that hosts the site*, of *its* key, over *its*
+ * connection. It is not the reader's measurement, and the sample says `source: 'server'` so the
+ * chart and the caption can say so too.
+ */
+
+/** How long to wait for the history. */
+const HISTORY_TIMEOUT_MS = 5000;
+
+/** The default window: a week of the server's measurements. */
+const HISTORY_HOURS = 24 * 7;
+
+/** One model's stored samples, oldest first. */
+export type ServerInferenceHistory = Record<string, InferenceSample[]>;
+
+/**
+ * Fetch the server's measurements.
+ *
+ * Degrades to an empty map, never throws: the app must keep working as a purely client-side
+ * build, opened from a static file, where there is no server to ask.
+ */
+export async function fetchInferenceHistory({
+  hours = HISTORY_HOURS,
+  limit = INFERENCE_SAMPLE_LIMIT
+}: { hours?: number; limit?: number } = {}): Promise<ServerInferenceHistory> {
+  try {
+    const response = await fetch(`/api/inference/history?hours=${hours}&limit=${limit}`, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(HISTORY_TIMEOUT_MS)
+    });
+    if (!response.ok) return {};
+
+    const payload = (await response.json()) as {
+      ok?: unknown;
+      samples?: unknown;
+    };
+    if (payload?.ok !== true || !payload.samples || typeof payload.samples !== 'object') return {};
+
+    return parseSamples(payload.samples as Record<string, unknown>);
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Validate the server's payload.
+ *
+ * The response is data, not trust: a sample with no time-to-first-token, or a negative one,
+ * would draw a point below zero on the chart. Anything that does not parse is dropped rather
+ * than repaired.
+ */
+function parseSamples(raw: Record<string, unknown>): ServerInferenceHistory {
+  const result: ServerInferenceHistory = {};
+  for (const [modelId, value] of Object.entries(raw)) {
+    if (!Array.isArray(value)) continue;
+
+    const samples: InferenceSample[] = [];
+    for (const entry of value) {
+      if (!entry || typeof entry !== 'object') continue;
+      const raw_ = entry as Record<string, unknown>;
+
+      const ttftMs = Number(raw_.ttftMs);
+      const totalMs = Number(raw_.totalMs);
+      if (!Number.isFinite(ttftMs) || ttftMs <= 0) continue;
+      if (!Number.isFinite(totalMs) || totalMs <= 0) continue;
+
+      const at = typeof raw_.at === 'string' ? raw_.at : '';
+      if (Number.isNaN(Date.parse(at))) continue;
+
+      const tokensPerSec = raw_.tokensPerSec;
+      const decodeWindowMs = raw_.decodeWindowMs;
+
+      samples.push({
+        at,
+        ttftMs,
+        totalMs,
+        outputTokens: Number.isFinite(Number(raw_.outputTokens)) ? Number(raw_.outputTokens) : 0,
+        tokensEstimated: raw_.tokensEstimated === true,
+        // A null rate is a real answer: the decode window was too short to divide by. `Number(null)`
+        // is 0, which would turn "not observable" into "no tokens at all" on the chart.
+        tokensPerSec:
+          typeof tokensPerSec === 'number' && Number.isFinite(tokensPerSec) ? tokensPerSec : null,
+        decodeWindowMs:
+          typeof decodeWindowMs === 'number' && Number.isFinite(decodeWindowMs)
+            ? decodeWindowMs
+            : undefined,
+        costUsd: Number.isFinite(Number(raw_.costUsd)) ? Number(raw_.costUsd) : null,
+        modelId,
+        upstreamModelId:
+          typeof raw_.upstreamModelId === 'string' ? raw_.upstreamModelId : undefined,
+        source: 'server'
+      });
+    }
+
+    if (samples.length > 0) {
+      samples.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+      result[modelId] = samples;
+    }
+  }
+  return result;
+}
+
+/**
+ * Fold the server's samples into the models they belong to.
+ *
+ * A sample already held is not added twice: the reader may have measured the same model
+ * themselves, and a chart with the same point drawn twice is a chart with a different
+ * distribution than the one that was measured.
+ *
+ * The newest sample also becomes the headline figure — the same rule the browser's own stored
+ * samples follow — so a card shows the latest measurement rather than "no measurement" while
+ * the chart below it has a series.
+ */
+export function applyServerInferenceHistory(
+  models: AIModel[],
+  history: ServerInferenceHistory,
+  limit: number = INFERENCE_SAMPLE_LIMIT
+): AIModel[] {
+  if (!history || Object.keys(history).length === 0) return models;
+
+  return models.map((model) => {
+    const stored = history[model.id];
+    if (!stored || stored.length === 0) return model;
+
+    const existing = model.metrics.inferenceSamples ?? [];
+    const seen = new Set(existing.map((sample) => `${sample.source ?? 'local'}:${sample.at}`));
+
+    const merged = [...existing];
+    for (const sample of stored) {
+      const key = `${sample.source ?? 'local'}:${sample.at}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(sample);
+    }
+
+    merged.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    const kept = merged.slice(-limit);
+
+    const latest = kept[kept.length - 1];
+    return {
+      ...model,
+      metrics: {
+        ...model.metrics,
+        inferenceSamples: kept,
+        ttftMs: latest?.ttftMs ?? model.metrics.ttftMs,
+        // The newest sample's own figure, including a null rate. A sample whose decode window
+        // was too short to divide by is a real answer — "not observable" — and it must not be
+        // papered over with an older reading.
+        tokensPerSec: latest ? latest.tokensPerSec : model.metrics.tokensPerSec
+      }
+    };
+  });
+}

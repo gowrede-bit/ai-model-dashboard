@@ -12,6 +12,7 @@
  *                              as each answers, instead of the whole batch at the end)
  *   POST /api/measure        — run a real streaming inference call and return the sample
  *   GET  /api/telemetry/history — the round trips the server has already measured, for the chart
+ *   GET  /api/inference/history — the generations the server has already measured (TTFT, tokens/s)
  *
  * ## Why this is not just an open local API
  *
@@ -73,7 +74,11 @@ function clampNumber(raw, fallback, min, max) {
  *
  * @param {import('node:http').IncomingMessage} req
  * @param {import('node:http').ServerResponse} res
- * @param {{ readRttHistory?: (options: { sinceMs?: number, limit?: number }) => object }} [options]
+ * @param {{
+ *   readRttHistory?: (options: { sinceMs?: number, limit?: number }) => object,
+ *   readInferenceHistory?: (options: { sinceMs?: number, limit?: number }) => object,
+ *   inferenceOutcomes?: () => object
+ * }} [options]
  */
 export async function handleApiRequest(req, res, options = {}) {
   const path = new URL(req.url ?? '/', 'http://127.0.0.1').pathname;
@@ -113,6 +118,43 @@ export async function handleApiRequest(req, res, options = {}) {
       hours,
       limit,
       ...history
+    });
+    return true;
+  }
+
+  /**
+   * The measured generations: time-to-first-token and tokens per second.
+   *
+   * Public for the same reason as the gateway history above — it reads what the server has
+   * already measured, holds no key, and spends nothing on the way out. The figures are the
+   * provider's own stream: the first token's instant, the token count it reported, and the
+   * window between them.
+   *
+   * The `outcomes` block says, per target, what the last attempt did — measured, refused for
+   * want of allowance, or failed — so an empty chart has a stated reason rather than a silence.
+   */
+  if (path === '/api/inference/history' && req.method === 'GET') {
+    const read = options.readInferenceHistory;
+    if (typeof read !== 'function') {
+      sendJson(res, 503, { ok: false, reason: 'The inference history is not available on this server.' });
+      return true;
+    }
+
+    const query = new URL(req.url ?? '/', 'http://127.0.0.1').searchParams;
+    const hours = clampNumber(query.get('hours'), 168, 1, 24 * 30);
+    const limit = clampNumber(query.get('limit'), 30, 1, 200);
+
+    const history = read({ sinceMs: Date.now() - hours * 60 * 60 * 1000, limit });
+    const outcomes =
+      typeof options.inferenceOutcomes === 'function' ? options.inferenceOutcomes() : {};
+
+    sendJson(res, 200, {
+      ok: true,
+      generatedAt: new Date().toISOString(),
+      hours,
+      limit,
+      ...history,
+      outcomes
     });
     return true;
   }

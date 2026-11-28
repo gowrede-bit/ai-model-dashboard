@@ -512,7 +512,11 @@ async function main() {
       const handled = await handleApiRequest(req, res, {
         // The gateway round-trip history. The only `/api/*` route that answers a public host:
         // it reads measured facts, spends nothing and holds no key.
-        readRttHistory: cloud.readRttHistory
+        readRttHistory: cloud.readRttHistory,
+        // The measured generations, for the TTFT and Tokens/s charts. Read-only, like the one
+        // above, and for the same reason.
+        readInferenceHistory: cloud.readInferenceHistory,
+        inferenceOutcomes: () => cloud.inferenceRecorder.outcomes()
       });
       if (handled) return;
 

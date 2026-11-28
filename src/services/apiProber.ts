@@ -1,4 +1,5 @@
 import type { AIModel, ProbeResult, PlaygroundExecution, ProviderId, FreeTierType, ModelCategory, ProvenancedField, SourceRef } from '../types/model';
+import { registryListingId } from '../../shared/registryListingId.mjs';
 import { PROVIDER_PING_TARGETS } from './providerStatusService';
 import { PROVIDERS } from '../data/providersData';
 
@@ -383,7 +384,9 @@ export async function fetchLiveGlobalModels(
       const maxOutput = item.top_provider?.max_completion_tokens;
 
       return {
-        id: `or-${item.id.replace('/', '__')}`,
+        // The naming convention lives in `shared/`, because the server measures these same
+        // listings and has to name them identically for the history to reach the right card.
+        id: registryListingId(item.id),
         name: item.name || item.id,
         shortName: item.name ? item.name.split(':')[0] : item.id,
         providerId,

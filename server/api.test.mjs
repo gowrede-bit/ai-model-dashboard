@@ -192,6 +192,73 @@ describe('GET /api/telemetry/history', () => {
 });
 
 /**
+ * The measured generations: time-to-first-token and tokens per second.
+ *
+ * Public for the same reason as the gateway history — it reads what the server has already
+ * measured, holds no key, and spends nothing on the way out. The `outcomes` block is what tells
+ * a reader why a chart is empty: the provider's own words, per target.
+ */
+describe('GET /api/inference/history', () => {
+  const history = {
+    samples: {
+      'groq-gpt-oss-120b': [
+        { at: '2026-11-28T06:00:00.000Z', ttftMs: 870, totalMs: 1500, outputTokens: 64 }
+      ]
+    },
+    sampleCount: 1,
+    oldestAt: '2026-11-28T06:00:00.000Z',
+    newestAt: '2026-11-28T06:00:00.000Z'
+  };
+
+  it('answers a public host with the samples and the last outcome per target', async () => {
+    const res = fakeRes();
+    await handleApiRequest(
+      fakeReq({ url: '/api/inference/history', method: 'GET', headers: { host: 'site.example' } }),
+      res,
+      {
+        readInferenceHistory: () => history,
+        inferenceOutcomes: () => ({
+          'gemini-2.5-flash': { status: 'refused', reason: 'HTTP 429: quota exceeded' }
+        })
+      }
+    );
+
+    expect(res.statusCode).toBe(200);
+    const payload = JSON.parse(res.chunks.join(''));
+    expect(payload.ok).toBe(true);
+    expect(payload.samples['groq-gpt-oss-120b'][0].ttftMs).toBe(870);
+    expect(payload.outcomes['gemini-2.5-flash'].status).toBe('refused');
+  });
+
+  it('clamps the window and the depth it is asked for', async () => {
+    const seen = [];
+    const res = fakeRes();
+    await handleApiRequest(
+      fakeReq({ url: '/api/inference/history?hours=0&limit=99999', method: 'GET' }),
+      res,
+      {
+        readInferenceHistory: (options) => {
+          seen.push(options);
+          return history;
+        }
+      }
+    );
+
+    expect(res.statusCode).toBe(200);
+    const payload = JSON.parse(res.chunks.join(''));
+    expect(payload.hours).toBe(1);
+    expect(payload.limit).toBe(200);
+    expect(seen[0].limit).toBe(200);
+  });
+
+  it('says so plainly when the server has no measurements to give', async () => {
+    const res = fakeRes();
+    await handleApiRequest(fakeReq({ url: '/api/inference/history', method: 'GET' }), res);
+    expect(res.statusCode).toBe(503);
+  });
+});
+
+/**
  * The machine key vault's HTTP surface.
  *
  * This is the route that makes a key entered in Chrome show up in Firefox on the same laptop, so

@@ -115,6 +115,7 @@ import {
 import type { ProviderProbe } from './services/providerStatusService';
 import { applyProviderProbes, applyInferenceSample, appendRttSample, mayAdoptProviderStatus } from './services/applyProbe';
 import { applyGatewayHistory, fetchGatewayHistory } from './services/gatewayHistory';
+import { applyServerInferenceHistory, fetchInferenceHistory } from './services/inferenceHistory';
 import { discoverProviderModels, discoverStaticModels } from './services/providerModelCatalog';
 import { measureModelWithKey, measurableTargets } from './services/inferenceProbe';
 import type { MeasurementOutcome } from './services/inferenceProbe';
@@ -732,6 +733,13 @@ export function App() {
         // that record, loaded before the live sweep starts adding to it.
         const gatewayHistoryPromise = fetchGatewayHistory();
 
+        // The measured generations the server keeps: time-to-first-token and tokens per second.
+        //
+        // These cannot come from a ping — they are properties of a generation, so the only way
+        // to observe one is to make one. The server makes them on a schedule, for models that
+        // are free to call, and the page loads that record next to the reader's own samples.
+        const inferenceHistoryPromise = fetchInferenceHistory();
+
         try {
           // A. Fetch Live Models from OpenRouter Public API
           const liveGlobalModels = await fetchLiveGlobalModels();
@@ -790,6 +798,11 @@ export function App() {
         const gatewayHistory = await gatewayHistoryPromise;
         if (Object.keys(gatewayHistory).length > 0) {
           setModels((prev) => applyGatewayHistory(prev, gatewayHistory));
+        }
+
+        const inferenceHistory = await inferenceHistoryPromise;
+        if (Object.keys(inferenceHistory).length > 0) {
+          setModels((prev) => applyServerInferenceHistory(prev, inferenceHistory));
         }
 
         // C. Fetch real incidents from every provider that publishes a status feed.

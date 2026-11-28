@@ -1,0 +1,166 @@
+import { describe, expect, it } from 'vitest';
+
+import { applyServerInferenceHistory, fetchInferenceHistory } from './inferenceHistory';
+import type { AIModel, InferenceSample } from '../types/model';
+
+/**
+ * The server's measured generations.
+ *
+ * Two things would quietly mislead here: a sample attributed to the reader's own click when the
+ * server took it, and the same sample drawn twice because the reader also measured that model.
+ */
+function model(samples: InferenceSample[] = []): AIModel {
+  return {
+    id: 'groq-gpt-oss-120b',
+    providerId: 'groq',
+    metrics: {
+      ttftMs: null,
+      tokensPerSec: null,
+      inferenceSamples: samples,
+      latencyMs: null,
+      rttHistory: []
+    }
+  } as unknown as AIModel;
+}
+
+const serverSample = (at: string, ttftMs: number): InferenceSample => ({
+  at,
+  ttftMs,
+  totalMs: ttftMs + 600,
+  outputTokens: 64,
+  tokensEstimated: false,
+  tokensPerSec: 42,
+  costUsd: 0,
+  modelId: 'groq-gpt-oss-120b',
+  source: 'server'
+});
+
+describe('folding the server samples in', () => {
+  it('puts them on the model they belong to', () => {
+    const updated = applyServerInferenceHistory([model()], {
+      'groq-gpt-oss-120b': [serverSample('2026-11-28T06:00:00.000Z', 870)]
+    });
+
+    expect(updated[0].metrics.inferenceSamples).toHaveLength(1);
+    expect(updated[0].metrics.inferenceSamples[0].source).toBe('server');
+    // And the headline follows the newest measurement.
+    expect(updated[0].metrics.ttftMs).toBe(870);
+    expect(updated[0].metrics.tokensPerSec).toBe(42);
+  });
+
+  it('keeps the reader’s own sample and adds the server’s', () => {
+    const local: InferenceSample = {
+      at: '2026-11-28T07:00:00.000Z',
+      ttftMs: 500,
+      totalMs: 900,
+      outputTokens: 20,
+      tokensEstimated: false,
+      tokensPerSec: 30,
+      costUsd: 0,
+      modelId: 'groq-gpt-oss-120b',
+      source: 'local'
+    };
+
+    const updated = applyServerInferenceHistory([model([local])], {
+      'groq-gpt-oss-120b': [serverSample('2026-11-28T06:00:00.000Z', 870)]
+    });
+
+    expect(updated[0].metrics.inferenceSamples.map((s) => s.at)).toEqual([
+      '2026-11-28T06:00:00.000Z',
+      '2026-11-28T07:00:00.000Z'
+    ]);
+    // The newest sample is the reader's, so the headline is theirs.
+    expect(updated[0].metrics.ttftMs).toBe(500);
+  });
+
+  it('does not draw the same sample twice', () => {
+    const existing = serverSample('2026-11-28T06:00:00.000Z', 870);
+    const updated = applyServerInferenceHistory([model([existing])], {
+      'groq-gpt-oss-120b': [serverSample('2026-11-28T06:00:00.000Z', 870)]
+    });
+
+    expect(updated[0].metrics.inferenceSamples).toHaveLength(1);
+  });
+
+  it('leaves a model the server has not measured alone', () => {
+    const before = model();
+    const updated = applyServerInferenceHistory([before], { 'other-model': [serverSample('2026-11-28T06:00:00.000Z', 870)] });
+    expect(updated[0]).toBe(before);
+  });
+
+  it('keeps the newest samples when there are more than the cap', () => {
+    const stored = Array.from({ length: 40 }, (_, i) =>
+      serverSample(new Date(Date.parse('2026-11-28T00:00:00Z') + i * 60_000).toISOString(), 100 + i)
+    );
+
+    const updated = applyServerInferenceHistory([model()], { 'groq-gpt-oss-120b': stored }, 30);
+    expect(updated[0].metrics.inferenceSamples).toHaveLength(30);
+    expect(updated[0].metrics.ttftMs).toBe(139);
+  });
+
+  it('is a no-op with no history at all', () => {
+    const before = model();
+    expect(applyServerInferenceHistory([before], {})[0]).toBe(before);
+  });
+});
+
+describe('reading the server response', () => {
+  it('returns an empty map when the server is not there', async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = (async () => {
+      throw new Error('offline');
+    }) as typeof fetch;
+    try {
+      expect(await fetchInferenceHistory()).toEqual({});
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  it('drops a sample it cannot parse rather than repairing it', async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          ok: true,
+          samples: {
+            'groq-gpt-oss-120b': [
+              { at: '2026-11-28T06:00:00.000Z', ttftMs: 870, totalMs: 1500, outputTokens: 64 },
+              { at: '2026-11-28T06:00:00.000Z', ttftMs: 0, totalMs: 1500, outputTokens: 64 },
+              { at: 'not a date', ttftMs: 800, totalMs: 1500, outputTokens: 64 }
+            ]
+          }
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      )) as typeof fetch;
+    try {
+      const history = await fetchInferenceHistory();
+      expect(history['groq-gpt-oss-120b']).toHaveLength(1);
+      expect(history['groq-gpt-oss-120b'][0].source).toBe('server');
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  it('keeps a null speed, because it is a real answer', async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          ok: true,
+          samples: {
+            'groq-gpt-oss-120b': [
+              { at: '2026-11-28T06:00:00.000Z', ttftMs: 870, totalMs: 1500, outputTokens: 64, tokensPerSec: null }
+            ]
+          }
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      )) as typeof fetch;
+    try {
+      const history = await fetchInferenceHistory();
+      expect(history['groq-gpt-oss-120b'][0].tokensPerSec).toBeNull();
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+});
