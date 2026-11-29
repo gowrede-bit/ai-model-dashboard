@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Activity,
   ArrowRight,
   ArrowUpRight,
   Check,
@@ -327,6 +328,17 @@ export function LandingPage({
               <span>
                 <strong>Retired models are never recommended</strong>
                 <small>Lifecycle status is part of the ranking, not a footnote.</small>
+              </span>
+            </li>
+            <li>
+              <Activity size={16} aria-hidden="true" />
+              <span>
+                <strong>What this build cannot measure, published</strong>
+                <small>
+                  The status page lists every instrument, its coverage, and each provider&rsquo;s
+                  own words when it refused a call.{' '}
+                  <a href="/status#instrumentation">Read it</a>.
+                </small>
               </span>
             </li>
           </ul>

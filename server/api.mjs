@@ -77,6 +77,7 @@ function clampNumber(raw, fallback, min, max) {
  * @param {{
  *   readRttHistory?: (options: { sinceMs?: number, limit?: number }) => object,
  *   readInferenceHistory?: (options: { sinceMs?: number, limit?: number }) => object,
+ *   readStatusHistory?: (options: { days?: number }) => Map<string, Array<object>>,
  *   inferenceOutcomes?: () => object
  * }} [options]
  */
@@ -155,6 +156,40 @@ export async function handleApiRequest(req, res, options = {}) {
       limit,
       ...history,
       outcomes
+    });
+    return true;
+  }
+
+  /**
+   * The provider uptime history, as JSON.
+   *
+   * The same history the status page draws, in the shape a program can read. The page's bars
+   * are a drawing of this table, and a reader with a terminal should be able to check one
+   * against the other without taking the page's word for it.
+   *
+   * Public, like the two history routes above: it reads measurements already taken, holds no
+   * key, and spends nothing on the way out.
+   */
+  if (path === '/api/status' && req.method === 'GET') {
+    const read = options.readStatusHistory;
+    if (typeof read !== 'function') {
+      sendJson(res, 503, { ok: false, reason: 'The status history is not available on this server.' });
+      return true;
+    }
+
+    const query = new URL(req.url ?? '/', 'http://127.0.0.1').searchParams;
+    const days = clampNumber(query.get('days'), 30, 1, 365);
+
+    const history = read({ days });
+    const providers = {};
+    for (const [providerId, entries] of history) providers[providerId] = entries;
+
+    sendJson(res, 200, {
+      ok: true,
+      generatedAt: new Date().toISOString(),
+      days,
+      providers,
+      feed: '/status/rss.xml'
     });
     return true;
   }

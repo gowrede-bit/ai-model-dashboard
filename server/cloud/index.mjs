@@ -327,6 +327,13 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
      * millisecond count. The same facts are already published on `/status`.
      */
     readRttHistory: (options) => rtt.read(options),
+    /**
+     * The provider uptime history, for the status endpoint.
+     *
+     * The same table the status page draws, so the two can never disagree: one is a drawing of
+     * the other, and a reader with a terminal can check the drawing against the table.
+     */
+    readStatusHistory: (options) => snapshots.history(options),
     inference,
     inferenceRecorder,
     /**
