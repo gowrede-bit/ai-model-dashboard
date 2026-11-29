@@ -98,10 +98,12 @@ export const PROVIDER_DAILY_CEILING = {
 /**
  * How many of a provider's targets one round may measure.
  *
- * Five, because a free listing that has never been measured should not wait a day for its first
- * reading: the pool is small, and the day's budget is spent on the ones nobody has a number for.
+ * Two, so the day's calls are spread over several rounds rather than spent in the first hour.
+ * The free allowance is a daily number of requests, and the account is shared with the owner's
+ * own use and with readers who press "Measure" — a burst would spend it before anyone else had
+ * a chance to.
  */
-export const CATCH_UP_PER_ROUND = 5;
+export const CATCH_UP_PER_ROUND = 2;
 
 /**
  * The longest the recorder will wait between two calls to the same provider.
