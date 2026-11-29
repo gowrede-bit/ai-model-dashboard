@@ -45,28 +45,53 @@ import { registryListingId } from '../shared/registryListingId.mjs';
 /** How often the recorder runs. */
 export const INFERENCE_RECORD_INTERVAL_MS = 30 * 60 * 1000;
 
-/** How long a provider is left alone after it refuses a call for want of allowance. */
-export const INFERENCE_BACKOFF_MS = 60 * 60 * 1000;
-
 /**
- * How many of the OpenRouter free listings are measured per round.
+ * How long a provider is left alone after it refuses a call for want of allowance.
  *
- * One. OpenRouter's free allowance is counted in requests per day for the whole account — not
- * per model — so a round that measured several of them would spend the day's allowance in one
- * go and be refused for the rest of it.
+ * Six hours, not one: the allowance is a **daily** number of requests, so an hour's back-off
+ * would spend the rest of the day being refused. The provider's own message names the limit
+ * (`free-models-per-day`), and the day is what has to pass.
  */
-export const OPENROUTER_FREE_PER_ROUND = 1;
+export const INFERENCE_BACKOFF_MS = 6 * 60 * 60 * 1000;
 
 /**
  * The shortest gap between two calls to the same provider.
  *
- * OpenRouter's free allowance is a daily number of requests, and the recorder runs every half
- * hour: two hours apart keeps it to a dozen calls a day, well inside what an account without
- * credits is given. Every other provider uses the round's own interval.
+ * Two minutes. The allowance is counted in requests per day, so this is not about the budget —
+ * it is about not hammering an endpoint, and about not having two probes in flight at once (the
+ * second would measure the queue rather than the model).
  */
-export const PROVIDER_MIN_INTERVAL_MS = {
-  openrouter: 2 * 60 * 60 * 1000
+export const PROVIDER_MIN_GAP_MS = {
+  openrouter: 2 * 60 * 1000
 };
+
+/**
+ * How many calls a provider may receive in one UTC day.
+ *
+ * OpenRouter's free allowance is a daily number of requests, and the provider says so:
+ * "Add 10 credits to unlock 1000 free model requests per day" — without credits it is a much
+ * smaller number. Twelve leaves room under it for the reader's own measurements, which spend the
+ * same allowance.
+ */
+export const PROVIDER_DAILY_CEILING = {
+  openrouter: 12
+};
+
+/**
+ * How many of a provider's targets one round may measure.
+ *
+ * Five, because a free listing that has never been measured should not wait a day for its first
+ * reading: the pool is small, and the day's budget is spent on the ones nobody has a number for.
+ */
+export const CATCH_UP_PER_ROUND = 5;
+
+/**
+ * The longest the recorder will wait between two calls to the same provider.
+ *
+ * Two minutes of politeness is worth a short wait; anything longer is not worth blocking the
+ * round for, so the target is skipped and picked up by the next one.
+ */
+export const MAX_GAP_WAIT_MS = 3 * 60 * 1000;
 
 /**
  * How many tokens the recorder asks for.
@@ -153,9 +178,10 @@ export function createInferenceRecorder({
   discover = discoverOpenRouterFreeTargets,
   log = () => {},
   now = () => Date.now(),
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   intervalMs = INFERENCE_RECORD_INTERVAL_MS,
   backoffMs = INFERENCE_BACKOFF_MS,
-  freePerRound = OPENROUTER_FREE_PER_ROUND
+  catchUpPerRound = CATCH_UP_PER_ROUND
 }) {
   /**
    * providerId -> the instant before which this provider is left alone.
@@ -167,6 +193,9 @@ export function createInferenceRecorder({
 
   /** providerId -> when it was last called. Used to keep the gaps between calls wide enough. */
   const lastCallAt = new Map();
+
+  /** providerId -> { day: 'YYYY-MM-DD', count: number }. The day's spend, against the ceiling. */
+  const dailyCalls = new Map();
 
   /**
    * Targets the provider has said are no longer free.
@@ -181,43 +210,109 @@ export function createInferenceRecorder({
   /** The last reason each target was not measured, for the status endpoint and the log. */
   const lastOutcome = new Map();
 
+  /** The UTC day the daily counters are counting. */
+  function utcDay() {
+    return new Date(now()).toISOString().slice(0, 10);
+  }
+
+  /** How many calls this provider has made today, and whether it may make another. */
+  function dailyBudget(providerId) {
+    const ceiling = PROVIDER_DAILY_CEILING[providerId] ?? Number.POSITIVE_INFINITY;
+    const day = utcDay();
+    const entry = dailyCalls.get(providerId);
+    const count = entry && entry.day === day ? entry.count : 0;
+    return { count, ceiling, remaining: ceiling - count };
+  }
+
+  /** Count one call against the provider's day. */
+  function spendDaily(providerId) {
+    const day = utcDay();
+    const entry = dailyCalls.get(providerId);
+    const count = entry && entry.day === day ? entry.count : 0;
+    dailyCalls.set(providerId, { day, count: count + 1 });
+  }
+
   /**
-   * The targets for one round: the curated free models, plus a rotating slice of the free
-   * OpenRouter listings.
+   * The targets for one round.
+   *
+   * The OpenRouter free listings are **one pool**, not two lists. The curated entries and the
+   * listings found in the registry are the same kind of thing — a model OpenRouter serves for
+   * nothing — and they are deduplicated by the provider's own id, with the curated entry first
+   * because the curated entry is the card the catalogue shows.
+   *
+   * That matters because the two lists used to compete for one slot: the curated entries took it
+   * every round, so the free listings found in the registry — the NVIDIA ones, the Gemma ones —
+   * were never measured at all. The reader saw an empty chart on a model the server was meant to
+   * be measuring.
    */
   async function roundTargets() {
-    const list = [...targets];
-
+    const others = targets.filter((target) => target.providerId !== 'openrouter');
+    const curatedOpenRouter = targets.filter((target) => target.providerId === 'openrouter');
     const discovered = await discover();
-    if (discovered.length > 0) {
-      // Rotate, so every free listing is measured over time rather than the same two forever.
-      const start = Math.floor(now() / Math.max(1, intervalMs)) % discovered.length;
-      for (let i = 0; i < Math.min(freePerRound, discovered.length); i += 1) {
-        const target = discovered[(start + i) % discovered.length];
-        if (!list.some((existing) => existing.id === target.id)) list.push(target);
-      }
+
+    const pool = [];
+    const seenUpstream = new Set();
+    for (const target of [...curatedOpenRouter, ...discovered]) {
+      if (retired.has(target.id)) continue;
+      const key = target.upstreamModelId ?? target.id;
+      if (seenUpstream.has(key)) continue;
+      seenUpstream.add(key);
+      pool.push(target);
     }
 
-    return list;
+    /**
+     * The least recently measured first, and the never-measured before both.
+     *
+     * The newest sample per model comes from the store rather than from a cursor held in
+     * memory, so a restart does not send the schedule back to the beginning and spend the day's
+     * allowance measuring the same listing twice.
+     */
+    const latest = typeof store.latest === 'function' ? store.latest() : {};
+    const ordered = [...pool].sort((a, b) => {
+      const at = latest[a.id]?.at ?? null;
+      const bt = latest[b.id]?.at ?? null;
+      if (at === null && bt === null) return 0;
+      if (at === null) return -1;
+      if (bt === null) return 1;
+      return at < bt ? -1 : at > bt ? 1 : 0;
+    });
+
+    return { others, ordered };
   }
 
   /** Measure one target and record what came back. */
   async function measureTarget(target) {
     if (retired.has(target.id)) {
-      return { id: target.id, status: 'skipped', reason: 'the provider says this listing is no longer free' };
+      const reason = 'the provider says this listing is no longer free';
+      lastOutcome.set(target.id, { at: new Date(now()).toISOString(), status: 'skipped', reason });
+      return { id: target.id, status: 'skipped', reason };
     }
 
     const blocked = blockedUntil.get(target.providerId);
     if (blocked !== undefined && blocked > now()) {
-      return { id: target.id, status: 'skipped', reason: 'backing off after the provider refused it' };
+      const reason = 'backing off after the provider refused it';
+      lastOutcome.set(target.id, { at: new Date(now()).toISOString(), status: 'skipped', reason });
+      return { id: target.id, status: 'skipped', reason };
     }
 
-    // The gap between two calls to the same provider. A daily allowance is spent by requests,
-    // so the recorder keeps its calls far apart rather than using the day's budget in one go.
-    const minGap = PROVIDER_MIN_INTERVAL_MS[target.providerId] ?? intervalMs;
+    // The gap between two calls to the same provider: not about the daily budget, but about not
+    // hammering an endpoint and never having two probes in flight at once.
+    //
+    // The round **waits** the gap out rather than skipping the target: a round may measure
+    // several of a provider's free listings, and the wait is two minutes. A wait longer than
+    // `MAX_GAP_WAIT_MS` is not worth blocking the round for, so that one is skipped.
+    const minGap = PROVIDER_MIN_GAP_MS[target.providerId] ?? 2 * 60 * 1000;
     const last = lastCallAt.get(target.providerId);
-    if (last !== undefined && now() - last < minGap) {
-      return { id: target.id, status: 'skipped', reason: 'the provider is left alone between rounds' };
+    if (last !== undefined) {
+      const wait = minGap - (now() - last);
+      if (wait > 0) {
+        if (wait > MAX_GAP_WAIT_MS) {
+          const reason = 'the provider was called moments ago';
+          lastOutcome.set(target.id, { at: new Date(now()).toISOString(), status: 'skipped', reason });
+          return { id: target.id, status: 'skipped', reason };
+        }
+        await sleep(wait);
+      }
     }
 
     const { key } = resolve(target.providerId);
@@ -228,6 +323,8 @@ export function createInferenceRecorder({
     }
 
     lastCallAt.set(target.providerId, now());
+    spendDaily(target.providerId);
+    noteProviderCall(target.providerId);
 
     const result = await measure({
       model: {
@@ -285,13 +382,56 @@ export function createInferenceRecorder({
     return { id: target.id, status: written ? 'measured' : 'duplicate' };
   }
 
-  /** One round over every target. Never throws. */
+  /**
+   * How many calls this provider has had in this round.
+   *
+   * The catch-up limit is per provider: a round may measure several of a provider's targets,
+   * but not an unbounded number of them.
+   */
+  let providerCallsThisRound = new Map();
+  function providerCallCount(providerId) {
+    return providerCallsThisRound.get(providerId) ?? 0;
+  }
+  function noteProviderCall(providerId) {
+    providerCallsThisRound.set(providerId, providerCallCount(providerId) + 1);
+  }
+
+  /** One round over the targets. Never throws.
+   *
+   * The OpenRouter pool is worked through in order — the least recently measured first — and a
+   * round may measure several of them, two minutes apart, until the day's ceiling for that
+   * provider is reached. The rest of the providers are measured on their own cadence.
+   */
   async function round() {
     let measured = 0;
     let failed = 0;
     try {
-      const list = await roundTargets();
-      for (const target of list) {
+      const { others, ordered } = await roundTargets();
+      providerCallsThisRound = new Map();
+
+      for (const target of others) {
+        try {
+          const outcome = await measureTarget(target);
+          if (outcome.status === 'measured') measured += 1;
+          else if (outcome.status === 'failed' || outcome.status === 'refused') failed += 1;
+        } catch (err) {
+          failed += 1;
+          log(`[modelpulse] ${target.id}: the measurement threw — ${err?.message ?? err}`);
+        }
+      }
+
+      for (const target of ordered) {
+        const budget = dailyBudget(target.providerId);
+        if (budget.remaining <= 0) {
+          lastOutcome.set(target.id, {
+            at: new Date(now()).toISOString(),
+            status: 'skipped',
+            reason: `the day's free allowance for ${target.providerId} is used up`
+          });
+          continue;
+        }
+        if (providerCallCount(target.providerId) >= catchUpPerRound) break;
+
         try {
           const outcome = await measureTarget(target);
           if (outcome.status === 'measured') measured += 1;

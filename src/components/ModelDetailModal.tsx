@@ -340,7 +340,11 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
       ),
       domainStep: 250,
       domainMin: 500,
-      readout: latestSample ? `latest ${Math.round(latestSample.ttftMs)}ms` : 'no real calls yet',
+      readout: latestSample
+        ? `latest ${Math.round(latestSample.ttftMs)}ms`
+        : measuredSibling
+          ? 'no calls on this listing'
+          : 'no real calls yet',
       caption:
         `Time from request to the first streamed content token, measured against ${family.shortName} ` +
         `itself by a real request. A gateway probe cannot observe this, so it comes only from real calls — ` +
@@ -369,7 +373,9 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
         ? latestSample.tokensPerSec !== null
           ? `latest ${Math.round(latestSample.tokensPerSec)} t/s over ${latestSample.decodeWindowMs ?? 0}ms`
           : 'too short to time'
-        : 'no real calls yet',
+        : measuredSibling
+          ? 'no calls on this listing'
+          : 'no real calls yet',
       caption:
         'Output tokens \u00f7 the decode window — last content token minus first content token — ' +
         'measured from the real stream. The whole request time is deliberately not the denominator: it ' +
