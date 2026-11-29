@@ -368,6 +368,7 @@ Nothing about the honesty contract changes: a failed request still reports `late
 | `POST /api/telemetry` | Sweeps every gateway server-side and returns real round trips and real status codes |
 | `GET /api/telemetry/history` | The round trips the server has already measured, for the chart. **Public**: no keys, no credit, no side effect |
 | `GET /api/inference/history` | The generations the server has already measured — time-to-first-token and tokens per second, plus why the last attempt did not produce one. **Public** |
+| `GET /api/status?days=30` | The provider uptime history the status page draws, as JSON. **Public** |
 | `POST /api/measure` | Runs a real streaming inference call and returns the sample |
 
 The client tries the service first and falls back to the in-browser path on any failure, so the
@@ -907,6 +908,21 @@ trip is not an OpenRouter one — so a measurement belongs to the listing that p
 - when the listing on screen has none but a sibling does, the drawer says so and switches to it;
 - a card whose recommended listing has no measurement shows the sibling's figure with the
   provider named, rather than an empty metric that reads as "never measured".
+
+**And the site publishes what it cannot measure.** The status page carries a section —
+`/status#instrumentation` — that lists each instrument, what it measures, how much it has
+measured, and, for every target the schedule calls, **the provider's own words** from the last
+attempt. A card with no number on it is one row in that table, and the three public endpoints
+the section names return the same numbers it renders:
+
+```
+GET /api/telemetry/history?hours=168&limit=40   # gateway round trips
+GET /api/inference/history?hours=168&limit=30    # real generations, and the outcomes
+GET /api/status?days=30                          # provider uptime, the table behind the bars
+```
+
+It is the part of the site a technical reader checks first, and it is the reason the empty
+cards are readable rather than mysterious.
 
 Clearing site data removes the measurements, and the browser's copy of the keys — but **not the
 machine key vault**, which is a file rather than site data, and **not the server's gateway

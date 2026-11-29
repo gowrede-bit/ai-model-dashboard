@@ -3,6 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 import { createSnapshotStore } from './cloud/statusSnapshots.mjs';
 import { renderStatusPage } from './statusPage.mjs';
+import { buildInstrumentationReport } from './instrumentationReport.mjs';
 
 /**
  * The status page.
@@ -178,5 +179,89 @@ describe('the status page', () => {
     } finally {
       db.close();
     }
+  });
+});
+
+/**
+ * What this deployment can and cannot measure.
+ *
+ * The page's job is to report what was measured, and a reader who finds a card with no number
+ * needs to be able to tell "nothing measured" from "the provider refused it". So the page
+ * publishes the state of its own instruments, in the provider's own words.
+ */
+describe('the status page — what is measured here', () => {
+  function withInstrumentation() {
+    const { snapshots } = store();
+    snapshots.record({ providerId: 'openai', status: 'operational', latencyMs: 200 });
+    return renderStatusPage({
+      snapshots,
+      index: INDEX,
+      origin: 'https://modelpulse.ai',
+      instrumentation: buildInstrumentationReport({
+        rtt: {
+          gateways: { openrouter: [{ at: '2026-11-28T06:00:00.000Z', ms: 412 }] },
+          oldestAt: '2026-10-29T21:58:14.293Z',
+          newestAt: '2026-11-28T06:00:00.000Z'
+        },
+        inference: {
+          samples: {
+            'groq-gpt-oss-120b': [
+              { at: '2026-11-28T06:30:00.000Z', ttftMs: 730, tokensPerSec: 608 }
+            ]
+          },
+          oldestAt: '2026-11-28T06:00:00.000Z',
+          newestAt: '2026-11-28T06:30:00.000Z'
+        },
+        outcomes: {
+          'groq-gpt-oss-120b': { status: 'measured', reason: 'ttft 730ms, 608 t/s', at: '2026-11-28T06:30:00.000Z' },
+          'or-baidu__ernie-5.5-flash-preview': {
+            status: 'refused',
+            reason: 'HTTP 429: Rate limit exceeded: free-models-per-day',
+            at: '2026-11-28T06:00:00.000Z'
+          }
+        }
+      })
+    });
+  }
+
+  it('says what each instrument measures and how much it has', () => {
+    const html = withInstrumentation();
+
+    expect(html).toContain('What is measured here, and what is not');
+    expect(html).toContain('Gateway round trip');
+    expect(html).toContain('Time to first token & decode speed');
+    expect(html).toContain('1 gateway');
+    expect(html).toContain('1 model');
+  });
+
+  it('names the models that have a real measurement', () => {
+    const html = withInstrumentation();
+
+    expect(html).toContain('groq-gpt-oss-120b');
+    expect(html).toContain('730ms to first token');
+    expect(html).toContain('608 t/s');
+  });
+
+  it('gives the provider’s own words for every target without a number', () => {
+    const html = withInstrumentation();
+
+    expect(html).toContain('free-models-per-day');
+    expect(html).toContain('refused');
+    expect(html).toContain('or-baidu__ernie-5.5-flash-preview');
+  });
+
+  it('points at the endpoints a reader can call', () => {
+    const html = withInstrumentation();
+
+    expect(html).toContain('Check it yourself');
+    expect(html).toContain('/api/telemetry/history');
+    expect(html).toContain('/api/inference/history');
+  });
+
+  it('leaves the section out when there is nothing to report', () => {
+    const { snapshots } = store();
+    const html = renderStatusPage({ snapshots, index: INDEX, origin: 'https://modelpulse.ai' });
+
+    expect(html).not.toContain('What is measured here, and what is not');
   });
 });

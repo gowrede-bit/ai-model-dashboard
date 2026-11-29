@@ -34,6 +34,7 @@ import { handleLedgerPriceRequest } from './ledgerRoutes.mjs';
 import { providersWithVaultKeys } from './keyVault.mjs';
 import { handleProxyRequest } from './proxy/routes.mjs';
 import { renderStatusPage } from './statusPage.mjs';
+import { buildInstrumentationReport } from './instrumentationReport.mjs';
 import { renderStatusFeed } from './statusFeed.mjs';
 import { providersWithEnvKeys } from './providerKeys.mjs';
 
@@ -437,7 +438,14 @@ async function main() {
             snapshots: cloud.snapshots,
             index,
             origin: siteOrigin(req),
-            noindex: PRIVATE_LAUNCH_BUILD
+            noindex: PRIVATE_LAUNCH_BUILD,
+            // What this deployment can and cannot measure, published with the provider's own
+            // words. A reader who finds a card with no number on it can see why here.
+            instrumentation: buildInstrumentationReport({
+              rtt: cloud.readRttHistory({ sinceMs: 0, limit: 500 }),
+              inference: cloud.readInferenceHistory({ sinceMs: 0, limit: 200 }),
+              outcomes: cloud.inferenceRecorder.outcomes()
+            })
           });
           res.writeHead(200, {
             'content-type': 'text/html; charset=utf-8',
@@ -516,6 +524,9 @@ async function main() {
         // The measured generations, for the TTFT and Tokens/s charts. Read-only, like the one
         // above, and for the same reason.
         readInferenceHistory: cloud.readInferenceHistory,
+        // The provider uptime history, so a reader can check the status page's bars against
+        // the table they are drawn from.
+        readStatusHistory: cloud.readStatusHistory,
         inferenceOutcomes: () => cloud.inferenceRecorder.outcomes()
       });
       if (handled) return;

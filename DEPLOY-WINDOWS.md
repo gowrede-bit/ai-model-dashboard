@@ -656,6 +656,20 @@ by default, and the parser read the first key as a different key — so a creden
 the file and be invisible. The file was rewritten without it, and the parser now strips a mark
 from the key it marks.
 
+**The status page now publishes what this build cannot measure.** `/status#instrumentation`
+lists each instrument, its coverage, and every target the schedule calls with the provider's own
+words from the last attempt — so a reader who finds a card with no number on it can see why
+without asking. Three public endpoints back it:
+
+```
+GET /api/telemetry/history?hours=168&limit=40   # gateway round trips
+GET /api/inference/history?hours=168&limit=30    # real generations, and the outcomes
+GET /api/status?days=30                          # provider uptime, the table behind the bars
+```
+
+The landing page's trust list links to it, because "measured or explicitly unknown" is only a
+claim if the unknown is visible.
+
 **Proved on the box, 2026-11-28.** After the deploy the public route answered:
 
 ```

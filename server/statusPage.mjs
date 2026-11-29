@@ -36,6 +36,8 @@ export const HISTORY_DAYS = 90;
  * Four states, and the fourth is the important one: `unknown` is a day the gateway did not
  * answer, which is not the same as a day it was down.
  */
+import { targetState } from './instrumentationReport.mjs';
+
 const STATE_LABEL = {
   operational: 'Operational',
   degraded: 'Degraded',
@@ -50,6 +52,19 @@ function esc(value) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+/**
+ * The pill class for a target's state.
+ *
+ * `measured` is green because a number exists. The rest are amber: they are reasons there is
+ * not one, and each says something different - the provider refused, the provider failed, the
+ * listing is no longer free, there is no key. None of them is a fault in the model.
+ */
+function targetStateClass(status) {
+  if (status === 'measured') return 'operational';
+  if (status === 'refused' || status === 'failed') return 'degraded';
+  return 'unknown';
 }
 
 /**
@@ -152,7 +167,19 @@ function buildRows(entries) {
  *   `SITE_NOINDEX=true` build ships 47 provider rows that a crawler is free to index, and the
  *   private launch is private everywhere except the page nobody remembered.
  */
-export function renderStatusPage({ snapshots, index, origin, noindex = false }) {
+/**
+ * The status page.
+ *
+ * @param {object} options
+ * @param {ReturnType<import('./statusSnapshots.mjs').createSnapshotStore>} options.snapshots
+ * @param {object} options.index The status index: the providers that are tracked.
+ * @param {string} options.origin
+ * @param {boolean} [options.noindex]
+ * @param {import('./instrumentationReport.mjs').InstrumentationReport} [options.instrumentation]
+ *   What this deployment can and cannot measure. The state of the site's own instruments,
+ *   published so a reader can tell "nothing measured" from "the provider refused it".
+ */
+export function renderStatusPage({ snapshots, index, origin, noindex = false, instrumentation = null }) {
   const history = snapshots.history({ days: HISTORY_DAYS });
   const since = snapshots.recordingSince();
 
@@ -232,6 +259,95 @@ export function renderStatusPage({ snapshots, index, origin, noindex = false }) 
   const daysRecorded = since
     ? Math.max(1, Math.round((Date.now() - Date.parse(`${since}T00:00:00Z`)) / DAY_MS) + 1)
     : 0;
+
+  /**
+   * What this deployment can and cannot measure.
+   *
+   * The section a technical reader checks first: which instruments are running, how much each
+   * has measured, and — for every target the schedule calls — what the provider said when it
+   * last answered. A card with no number on it is not a mystery: it is one row in this table.
+   */
+  const instrumentationHtml = instrumentation
+    ? `
+    <section class="st-section" id="instrumentation">
+      <h2 class="st-h2">What is measured here, and what is not</h2>
+      <p class="st-note">Two instruments, and they can see different things. A gateway round
+        trip is a ping — free, and the same for everyone. A time to first token and a decode
+        speed can only come from a <em>real generation</em>, which costs a call on someone's plan,
+        so the schedule only makes calls to models a provider publishes as free to call.</p>
+      <table class="st-table">
+        <thead><tr><th scope="col">Instrument</th><th scope="col">What it measures</th><th scope="col">Coverage</th><th scope="col">Latest</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row" class="st-name">Gateway round trip</th>
+            <td>Whether the provider's API host answers, and how long the reply takes</td>
+            <td>${instrumentation.gateway.gateways} gateway${instrumentation.gateway.gateways === 1 ? '' : 's'} · ${instrumentation.gateway.readings} reading${instrumentation.gateway.readings === 1 ? '' : 's'}</td>
+            <td class="st-uptime">${instrumentation.gateway.latest ? esc(instrumentation.gateway.latest.replace('T', ' ').replace('Z', ' UTC')) : '<span class="st-none">—</span>'}</td>
+          </tr>
+          <tr>
+            <th scope="row" class="st-name">Time to first token & decode speed</th>
+            <td>A real streamed generation: first token, total time, token count, decode window</td>
+            <td>${instrumentation.generation.models} model${instrumentation.generation.models === 1 ? '' : 's'} · ${instrumentation.generation.readings} reading${instrumentation.generation.readings === 1 ? '' : 's'}</td>
+            <td class="st-uptime">${instrumentation.generation.latest ? esc(instrumentation.generation.latest.replace('T', ' ').replace('Z', ' UTC')) : '<span class="st-none">—</span>'}</td>
+          </tr>
+        </tbody>
+      </table>
+      ${
+        instrumentation.generation.measured.length > 0
+          ? `<p class="st-note">Models with a real measurement on record:
+            ${instrumentation.generation.measured
+              .map(
+                (model) =>
+                  `<code>${esc(model.id)}</code> — ${model.readings} reading${model.readings === 1 ? '' : 's'}` +
+                  `${model.ttftMs !== null ? `, ${model.ttftMs}ms to first token` : ''}` +
+                  `${model.tokensPerSec !== null ? `, ${model.tokensPerSec} t/s` : ''}`
+              )
+              .join(' · ')}.</p>`
+          : `<p class="st-note">No model has a real measurement on record yet.</p>`
+      }
+      ${
+        instrumentation.targets.length > 0
+          ? `<p class="st-note">And every target the schedule calls, with the provider's own words
+             from the last attempt. A card with no number is one of these rows.</p>
+            <table class="st-table">
+              <thead><tr><th scope="col">Target</th><th scope="col">State</th><th scope="col">What the provider said</th></tr></thead>
+              <tbody>${instrumentation.targets
+                .map(
+                  (target) => `
+                <tr>
+                  <th scope="row" class="st-name"><code>${esc(target.id)}</code></th>
+                  <td><span class="st-pill st-pill--${esc(targetStateClass(target.status))}">${esc(targetState(target.status))}</span></td>
+                  <td class="st-note">${esc(target.reason.slice(0, 220))}${target.reason.length > 220 ? '…' : ''}</td>
+                </tr>`
+                )
+                .join('')}</tbody>
+            </table>`
+          : ''
+      }
+      <p class="st-note">Why most cards have no time to first token: measuring one costs a call
+        on the reader's own plan, so the server only calls models a provider publishes as free,
+        and even those run out — OpenRouter's free allowance is a number of requests <em>per day</em>,
+        and Google's is a quota per day. A reader with a key can measure any model on this site
+        themselves, from the model's own drawer, in one click.</p>
+    </section>
+
+    <section class="st-section">
+      <h2 class="st-h2">Check it yourself</h2>
+      <p class="st-note">Every figure on this page comes from an endpoint you can call. They are
+        public, they take no key, and they return the same numbers this page renders.</p>
+      <ul class="st-claims">
+        <li><strong>Gateway round trips</strong> —
+          <code>GET ${esc(origin)}/api/telemetry/history?hours=168&limit=40</code><br />
+          <code>{ gateways: { openrouter: [{ at, ms }] }, sampleCount, oldestAt, newestAt }</code></li>
+        <li><strong>Real generations</strong> —
+          <code>GET ${esc(origin)}/api/inference/history?hours=168&limit=30</code><br />
+          <code>{ samples: { modelId: [{ at, ttftMs, totalMs, outputTokens, tokensPerSec }] }, outcomes }</code></li>
+        <li><strong>Provider uptime</strong> —
+          <code>GET ${esc(origin)}/api/status?days=30</code> and the feed at
+          <a href="/status/rss.xml">/status/rss.xml</a>.</li>
+      </ul>
+    </section>`
+    : '';
 
   return `<!doctype html>
 <html lang="en">
@@ -335,6 +451,8 @@ export function renderStatusPage({ snapshots, index, origin, noindex = false }) 
     </section>
 
     ${runtimeHtml}
+
+    ${instrumentationHtml}
 
     <section class="st-section">
       <h2 class="st-h2">What this does not claim</h2>

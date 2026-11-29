@@ -558,3 +558,51 @@ describe('the local-only host guard', () => {
     expect(res.statusCode).toBe(403);
   });
 });
+
+/**
+ * The provider uptime history, as JSON.
+ *
+ * The status page's bars are a drawing of this table. A reader with a terminal should be able
+ * to check one against the other, so the route is public — and it must never claim a day that
+ * was not measured.
+ */
+describe('GET /api/status', () => {
+  it('answers a public host with the same history the page draws', async () => {
+    const history = new Map([
+      ['openai', [{ day: '2026-11-28', status: 'operational', latencyMs: 200, worstStatus: 'operational' }]]
+    ]);
+
+    const res = fakeRes();
+    await handleApiRequest(
+      fakeReq({ url: '/api/status?days=30', method: 'GET', headers: { host: 'site.example' } }),
+      res,
+      { readStatusHistory: () => history }
+    );
+
+    expect(res.statusCode).toBe(200);
+    const payload = JSON.parse(res.chunks.join(''));
+    expect(payload.ok).toBe(true);
+    expect(payload.days).toBe(30);
+    expect(payload.providers.openai[0].day).toBe('2026-11-28');
+    expect(payload.providers.openai[0].latencyMs).toBe(200);
+    expect(payload.feed).toBe('/status/rss.xml');
+  });
+
+  it('clamps the window it is asked for', async () => {
+    const res = fakeRes();
+    await handleApiRequest(
+      fakeReq({ url: '/api/status?days=0', method: 'GET' }),
+      res,
+      { readStatusHistory: () => new Map() }
+    );
+
+    const payload = JSON.parse(res.chunks.join(''));
+    expect(payload.days).toBe(1);
+  });
+
+  it('says so plainly when the server has no history to give', async () => {
+    const res = fakeRes();
+    await handleApiRequest(fakeReq({ url: '/api/status', method: 'GET' }), res);
+    expect(res.statusCode).toBe(503);
+  });
+});
