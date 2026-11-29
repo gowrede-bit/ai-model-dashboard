@@ -90,9 +90,13 @@ export const PROVIDER_MIN_GAP_MS = {
  * "Add 10 credits to unlock 1000 free model requests per day" — without credits it is a much
  * smaller number. Twelve leaves room under it for the reader's own measurements, which spend the
  * same allowance.
+ *
+ * NVIDIA's developer credits are finite rather than daily, so its ceiling is smaller: eight
+ * calls a day, spread over four models on a six-hour cadence.
  */
 export const PROVIDER_DAILY_CEILING = {
-  openrouter: 12
+  openrouter: 12,
+  nvidia_nim: 8
 };
 
 /**
@@ -306,7 +310,7 @@ export function createInferenceRecorder({
       return at < bt ? -1 : at > bt ? 1 : 0;
     });
 
-    return { others, ordered };
+    return { others, ordered, latest };
   }
 
   /** Measure one target and record what came back. */
@@ -451,10 +455,28 @@ export function createInferenceRecorder({
     let measured = 0;
     let failed = 0;
     try {
-      const { others, ordered } = await roundTargets();
+      const { others, ordered, latest } = await roundTargets();
       providerCallsThisRound = new Map();
 
       for (const target of others) {
+        /**
+         * A finite allowance gets its own cadence.
+         *
+         * `Free Trial Credits` is a one-time grant, not a daily quota, so a model on one is
+         * measured every six hours rather than every round: enough to build a series, slow
+         * enough to leave the credits for the reader's own measurements.
+         */
+        const cadence = Number(target.cadenceMs) || 0;
+        const lastSample = latest[target.id]?.at ? Date.parse(latest[target.id].at) : null;
+        if (cadence > 0 && lastSample !== null && now() - lastSample < cadence) {
+          lastOutcome.set(target.id, {
+            at: new Date(now()).toISOString(),
+            status: 'skipped',
+            reason: `measured ${Math.round((now() - lastSample) / 60000)} min ago; this allowance is finite, so it is measured every ${Math.round(cadence / 60000)} min`
+          });
+          continue;
+        }
+
         try {
           const outcome = await measureTarget(target);
           if (outcome.status === 'measured') measured += 1;

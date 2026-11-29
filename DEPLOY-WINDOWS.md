@@ -635,6 +635,27 @@ has no measurement shows the sibling's figure with the provider named.
 
 **Switching it off.** Remove `INFERENCE_RECORD=1` and restart. The samples stay in the database.
 
+**What the allowance allows, measured on the box (2026-11-29).**
+
+- **Groq** — works. `groq-gpt-oss-120b` has 30 readings, ttft 332–785 ms, 602–727 t/s.
+- **Google AI Studio** — works, in bursts. The free daily quota is spent within a few rounds
+  (`429`), so Gemini gets a reading or two a day rather than a series. `gemini-2.5-flash`:
+  ttft 2698 ms, 60 t/s.
+- **OpenRouter's free models** — `429 free-models-per-day`, the provider's own words. The account
+  gets a daily number of free requests (OpenRouter offers 1000/day for $10 of credits, which
+  this project is not spending), and the recorder keeps itself to twelve a day and backs the
+  provider off for six hours when the allowance is gone. The reset is automatic: the free
+  listings nobody has a number for are first in the queue.
+- **NVIDIA NIM** — the `NVIDIA_API_KEY` in `.env` is **not a usable inference credential**: it is
+  41 characters and not in NVIDIA's `nvapi-…` form, the chat endpoint answers `401 Unauthorized
+  access`, and the model list it can read answers anonymously anyway. It has been enabled (it
+  was commented out), so the only thing missing is a real key from build.nvidia.com.
+
+**The `.env` on this box had a byte-order mark.** Windows PowerShell's `Set-Content` writes one
+by default, and the parser read the first key as a different key — so a credential could sit in
+the file and be invisible. The file was rewritten without it, and the parser now strips a mark
+from the key it marks.
+
 **Proved on the box, 2026-11-28.** After the deploy the public route answered:
 
 ```

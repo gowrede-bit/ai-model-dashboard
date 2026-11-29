@@ -48,6 +48,16 @@ const { PROVIDER_MODELS_URLS } = await import(src('services/modelIdResolver.ts')
 /** The free allowances a schedule may spend. */
 const FREE_ALLOWANCES = new Set(['100% Free', 'Free Daily Quota']);
 
+/**
+ * Allowances that are free but **finite**, and the slow cadence they get.
+ *
+ * `Free Trial Credits` is a one-time grant: a developer's credits, not a daily quota. Spending
+ * them on a half-hourly schedule would use them up for no reader's benefit, so these targets are
+ * measured every six hours — enough to build a series, slow enough to leave the credits for the
+ * reader's own measurements.
+ */
+const FINITE_ALLOWANCES = new Map([['Free Trial Credits', 6 * 60 * 60 * 1000]]);
+
 /** The chat formats the measuring code speaks. */
 const MEASURABLE_FORMATS = new Set(['openai', 'anthropic']);
 
@@ -55,7 +65,8 @@ const targets = [];
 
 for (const model of MODELS_DATA) {
   const allowance = model?.freeTierType;
-  if (!FREE_ALLOWANCES.has(allowance)) continue;
+  const finite = FINITE_ALLOWANCES.get(allowance);
+  if (!FREE_ALLOWANCES.has(allowance) && finite === undefined) continue;
 
   const endpointUrl = model?.endpointUrl;
   if (typeof endpointUrl !== 'string' || !endpointUrl.startsWith('https://')) continue;
@@ -80,7 +91,15 @@ for (const model of MODELS_DATA) {
     inputPerMillion: Number.isFinite(inputPerMillion) ? inputPerMillion : null,
     outputPerMillion: Number.isFinite(outputPerMillion) ? outputPerMillion : null,
     freeTierType: allowance,
-    why: allowance === '100% Free' ? 'the provider charges nothing for it' : 'the provider gives a free daily allowance'
+    why:
+      allowance === '100% Free'
+        ? 'the provider charges nothing for it'
+        : finite !== undefined
+          ? 'the provider gives a one-time grant of credits, so it is measured on a slow cadence'
+          : 'the provider gives a free daily allowance',
+    // Present only for the finite allowances: how long to leave a model alone after measuring
+    // it. Absent means every round.
+    cadenceMs: finite
   });
 }
 
