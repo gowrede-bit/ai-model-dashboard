@@ -136,25 +136,78 @@ describe('one round', () => {
     expect(measure).toHaveBeenCalledTimes(2);
   });
 
-  it('leaves the whole provider alone, because the allowance is the account’s', async () => {
-    // The free allowance is counted for the account, not per model, so one model's refusal
-    // means the provider is out of allowance for now.
-    const measure = vi.fn(async () => ({
-      ok: false,
-      kind: 'failed',
-      reason: 'HTTP 429: quota exceeded'
-    }));
+  it('leaves the whole provider alone only when the account’s allowance is gone', async () => {
+    // Two refusals that look alike and are not: OpenRouter's own daily limit, and an upstream
+    // provider that was busy. The first stops everything for the day; the second stops one
+    // model for an hour. Treating the second like the first took the whole schedule down over
+    // one busy model.
+    const measure = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        kind: 'failed',
+        reason: 'HTTP 429: {"error":{"message":"Provider returned error","code":429,"metadata":{"raw":"google/gemma-4-26b-a4b-it..."}}}'
+      })
+      .mockResolvedValue({
+        ok: true,
+        sample: {
+          at: '2026-11-28T06:00:00.000Z',
+          ttftMs: 500,
+          totalMs: 900,
+          outputTokens: 200,
+          tokensEstimated: false,
+          tokensPerSec: 30,
+          modelId: 'second'
+        }
+      });
 
+    let clock = Date.parse('2026-11-28T06:00:00Z');
     const recorder = createInferenceRecorder({
       store: fakeStore(),
       targets: [
-        { id: 'first', providerId: 'groq', apiFormat: 'openai' },
-        { id: 'second', providerId: 'groq', apiFormat: 'openai' }
+        { id: 'first', providerId: 'openrouter', apiFormat: 'openai', upstreamModelId: 'a/model:free' },
+        { id: 'second', providerId: 'openrouter', apiFormat: 'openai', upstreamModelId: 'b/model:free' }
       ],
       resolve: () => ({ key: 'a-key', source: 'vault' }),
       measure,
       discover: async () => [],
-      now: () => Date.parse('2026-11-28T06:00:00Z'),
+      now: () => clock,
+      sleep: async (ms) => {
+        clock += ms;
+      },
+      log: () => {}
+    });
+
+    await recorder.round();
+
+    // The busy upstream stopped that one model; the next listing was still measured.
+    expect(measure).toHaveBeenCalledTimes(2);
+    expect(recorder.outcomes()['first'].status).toBe('refused');
+    expect(recorder.outcomes()['second'].status).toBe('measured');
+  });
+
+  it('stops the whole provider when the account’s daily allowance is gone', async () => {
+    const measure = vi.fn(async () => ({
+      ok: false,
+      kind: 'failed',
+      reason:
+        'HTTP 429: {"error":{"message":"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day"}}'
+    }));
+
+    let clock = Date.parse('2026-11-28T06:00:00Z');
+    const recorder = createInferenceRecorder({
+      store: fakeStore(),
+      targets: [
+        { id: 'first', providerId: 'openrouter', apiFormat: 'openai', upstreamModelId: 'a/model:free' },
+        { id: 'second', providerId: 'openrouter', apiFormat: 'openai', upstreamModelId: 'b/model:free' }
+      ],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure,
+      discover: async () => [],
+      now: () => clock,
+      sleep: async (ms) => {
+        clock += ms;
+      },
       log: () => {}
     });
 
