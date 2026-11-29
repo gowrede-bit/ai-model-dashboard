@@ -55,6 +55,24 @@ export const INFERENCE_RECORD_INTERVAL_MS = 30 * 60 * 1000;
 export const INFERENCE_BACKOFF_MS = 6 * 60 * 60 * 1000;
 
 /**
+ * How long one target is left alone after the provider refuses **that model**.
+ *
+ * An hour. This is a different refusal from the account's daily allowance: OpenRouter routing a
+ * request to a provider that is itself rate-limited answers `429` with "Provider returned
+ * error", and that says nothing about the account's own allowance. Treating it as an exhausted
+ * allowance stopped the whole schedule for six hours over one busy model.
+ */
+export const TARGET_BACKOFF_MS = 60 * 60 * 1000;
+
+/**
+ * The provider's own words for "the account's daily allowance is used up".
+ *
+ * The line that matters: "Rate limit exceeded: free-models-per-day. Add 10 credits to unlock
+ * 1000 free model requests per day". Anything else that answers 429 is about the model.
+ */
+const ACCOUNT_ALLOWANCE_REFUSED = /free-models-per-day|free model requests per day|daily limit|credits to unlock/i;
+
+/**
  * The shortest gap between two calls to the same provider.
  *
  * Two minutes. The allowance is counted in requests per day, so this is not about the budget —
@@ -191,6 +209,15 @@ export function createInferenceRecorder({
    */
   const blockedUntil = new Map();
 
+  /**
+   * modelId -> the instant before which this one target is left alone.
+   *
+   * For the other kind of refusal: the provider routed the call to an upstream that was itself
+   * rate-limited, which says nothing about the account's allowance and nothing about the other
+   * listings. Only that model waits.
+   */
+  const targetBlockedUntil = new Map();
+
   /** providerId -> when it was last called. Used to keep the gaps between calls wide enough. */
   const lastCallAt = new Map();
 
@@ -295,6 +322,13 @@ export function createInferenceRecorder({
       return { id: target.id, status: 'skipped', reason };
     }
 
+    const targetBlocked = targetBlockedUntil.get(target.id);
+    if (targetBlocked !== undefined && targetBlocked > now()) {
+      const reason = 'the provider was rate-limiting this model';
+      lastOutcome.set(target.id, { at: new Date(now()).toISOString(), status: 'skipped', reason });
+      return { id: target.id, status: 'skipped', reason };
+    }
+
     // The gap between two calls to the same provider: not about the daily budget, but about not
     // hammering an endpoint and never having two probes in flight at once.
     //
@@ -345,9 +379,17 @@ export function createInferenceRecorder({
     if (!result?.ok) {
       const reason = String(result?.reason ?? 'the call did not produce a reading');
       const refused = /429|rate limit|quota/i.test(reason);
-      // The back-off is per provider: the allowance that ran out is the account's, not this
-      // model's.
-      if (refused) blockedUntil.set(target.providerId, now() + backoffMs);
+      // Two different refusals, and they are not the same fact.
+      //
+      // The **account's** daily allowance is gone: the provider says so by name, and every
+      // listing of theirs is now refused, so the whole provider waits for the day to pass.
+      //
+      // The **upstream** was rate-limited: OpenRouter routed the request to a provider that was
+      // busy and answered "Provider returned error". That says nothing about the account's
+      // allowance, and nothing about the other listings — so only this model waits.
+      const accountRefused = refused && ACCOUNT_ALLOWANCE_REFUSED.test(reason);
+      if (accountRefused) blockedUntil.set(target.providerId, now() + backoffMs);
+      else if (refused) targetBlockedUntil.set(target.id, now() + TARGET_BACKOFF_MS);
       // A listing the provider says is no longer free is retired, and its paid slug is never
       // used as a substitute — a paid slug is a paid call.
       if (/unavailable for free/i.test(reason)) {
@@ -367,6 +409,7 @@ export function createInferenceRecorder({
 
     const written = store.record(result.sample, { providerId: target.providerId });
     blockedUntil.delete(target.providerId);
+    targetBlockedUntil.delete(target.id);
     lastOutcome.set(target.id, {
       at: new Date(now()).toISOString(),
       status: written ? 'measured' : 'duplicate',
