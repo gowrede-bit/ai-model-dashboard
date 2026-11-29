@@ -21,7 +21,20 @@ function fakeStore() {
       written.push({ sample, context });
       return true;
     },
-    prune: () => 0
+    prune: () => 0,
+    /**
+     * The newest sample per model, as the real store answers it.
+     *
+     * The recorder orders its pool by this, so a store that always said "nothing measured"
+     * would make the rotation measure the same listing over and over.
+     */
+    latest: () => {
+      const latest = {};
+      for (const { sample } of written) {
+        latest[sample.modelId] = { at: sample.at, ttftMs: sample.ttftMs, tokensPerSec: sample.tokensPerSec };
+      }
+      return latest;
+    }
   };
 }
 
@@ -327,7 +340,12 @@ describe('one round', () => {
 
     await recorder.round();
 
-    // The curated entry and the three discovered ones, in one round.
+    // Two of them in this round — the catch-up limit — and the rest in the rounds that follow.
+    expect(new Set(measured).size).toBe(2);
+
+    // The next rounds work through the rest of the pool, so no listing is left behind.
+    await recorder.round();
+    await recorder.round();
     expect(new Set(measured).size).toBe(4);
   });
 
