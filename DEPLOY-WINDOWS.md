@@ -590,7 +590,7 @@ sampleCount, outcomes }`. `outcomes` says what the last attempt did per target �
 
 | Target | Result |
 |---|---|
-| `groq-gpt-oss-120b` | **measured** — ttft **531 ms**, total 615 ms, **88 tokens** (the decode window was too narrow to divide by, so the speed stays null rather than being invented from a burst) |
+| `groq-gpt-oss-120b` | **measured** — ttft **531 ms**, total 615 ms, **88 tokens** (the decode window was too narrow to divide by, so the speed stayed null rather than being invented from a burst) |
 | `gemini-2.5-flash` | **refused** — HTTP 429, the Google free quota was already spent |
 | `gemini-3.8-flash` | **skipped** — the provider was left alone between rounds, after Gemini's refusal |
 | `or-inclusionai__ling-3.2-flash` | **retired** — HTTP 404, "This model is unavailable for free"; the paid slug is never called in its place |
@@ -614,7 +614,24 @@ ok: true | samples: 1 | groq-gpt-oss-120b: ttft 531ms, 88 tokens
   as a substitute.
 - The recorder asks for **256 tokens**, not 64: a reasoning model can spend the whole budget
   thinking and emit no content, and a stream with no content has no first token to time. A
-  reader's own measurement keeps 64, because that call is on their plan.
+  reader's own measurement keeps the same budget, because the two instruments must measure the
+  same way.
+
+**And the prompt changed, so a speed exists to publish.** The prompt used to ask for the numbers
+1 to 20 — about sixty tokens — and almost every provider delivered that in one chunk, so the
+decode window was under 200 ms and the speed column was empty for nearly every model. Asking for
+a hundred numbers made the window observable:
+
+```
+groq-gpt-oss-120b  2026-11-29T02:05:12Z  ttft 501ms  window 415ms  607 t/s  252 tokens
+```
+
+**Why the reader could not see it.** The drawer opens on the **recommended** listing, and the
+recommendation is made on price and gateway round trip — not on whether a generation has been
+measured. The readings were one click away with nothing on screen saying so. Now: the providers
+table says which listing has been measured and what it measured, the drawer points at the listing
+that carries the readings when the one on screen has none, and a card whose recommended listing
+has no measurement shows the sibling's figure with the provider named.
 
 **Switching it off.** Remove `INFERENCE_RECORD=1` and restart. The samples stay in the database.
 
