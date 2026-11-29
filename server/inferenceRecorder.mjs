@@ -243,6 +243,24 @@ export function createInferenceRecorder({
   /** The last reason each target was not measured, for the status endpoint and the log. */
   const lastOutcome = new Map();
 
+  /**
+   * Record what happened to a target.
+   *
+   * In memory for the round, and in the store for good: the reason a model has no measurement
+   * is the useful part, and a page that publishes it must not go quiet on every restart.
+   */
+  function recordOutcome(target, status, reason) {
+    const at = new Date(now()).toISOString();
+    lastOutcome.set(target.id, { at, status, reason });
+    if (typeof store.recordOutcome === 'function') {
+      try {
+        store.recordOutcome(target.id, { status, reason, at });
+      } catch (err) {
+        log(`[modelpulse] could not record the outcome for ${target.id}: ${err?.message ?? err}`);
+      }
+    }
+  }
+
   /** The UTC day the daily counters are counting. */
   function utcDay() {
     return new Date(now()).toISOString().slice(0, 10);
@@ -317,21 +335,21 @@ export function createInferenceRecorder({
   async function measureTarget(target) {
     if (retired.has(target.id)) {
       const reason = 'the provider says this listing is no longer free';
-      lastOutcome.set(target.id, { at: new Date(now()).toISOString(), status: 'skipped', reason });
+      recordOutcome(target, 'skipped', reason);
       return { id: target.id, status: 'skipped', reason };
     }
 
     const blocked = blockedUntil.get(target.providerId);
     if (blocked !== undefined && blocked > now()) {
       const reason = 'backing off after the provider refused it';
-      lastOutcome.set(target.id, { at: new Date(now()).toISOString(), status: 'skipped', reason });
+      recordOutcome(target, 'skipped', reason);
       return { id: target.id, status: 'skipped', reason };
     }
 
     const targetBlocked = targetBlockedUntil.get(target.id);
     if (targetBlocked !== undefined && targetBlocked > now()) {
       const reason = 'the provider was rate-limiting this model';
-      lastOutcome.set(target.id, { at: new Date(now()).toISOString(), status: 'skipped', reason });
+      recordOutcome(target, 'skipped', reason);
       return { id: target.id, status: 'skipped', reason };
     }
 
@@ -348,7 +366,7 @@ export function createInferenceRecorder({
       if (wait > 0) {
         if (wait > MAX_GAP_WAIT_MS) {
           const reason = 'the provider was called moments ago';
-          lastOutcome.set(target.id, { at: new Date(now()).toISOString(), status: 'skipped', reason });
+          recordOutcome(target, 'skipped', reason);
           return { id: target.id, status: 'skipped', reason };
         }
         await sleep(wait);
@@ -358,7 +376,7 @@ export function createInferenceRecorder({
     const { key } = resolve(target.providerId);
     if (!key) {
       const reason = `no key for ${target.providerId} on this machine`;
-      lastOutcome.set(target.id, { at: new Date(now()).toISOString(), status: 'no_key', reason });
+      recordOutcome(target, 'no_key', reason);
       return { id: target.id, status: 'no_key', reason };
     }
 
@@ -402,11 +420,7 @@ export function createInferenceRecorder({
         retired.add(target.id);
         log(`[modelpulse] ${target.id}: retired — ${reason.slice(0, 200)}`);
       }
-      lastOutcome.set(target.id, {
-        at: new Date(now()).toISOString(),
-        status: refused ? 'refused' : retired.has(target.id) ? 'retired' : 'failed',
-        reason
-      });
+      recordOutcome(target, refused ? 'refused' : retired.has(target.id) ? 'retired' : 'failed', reason);
       if (!retired.has(target.id)) {
         log(`[modelpulse] ${target.id}: ${refused ? 'refused' : 'failed'} — ${reason.slice(0, 200)}`);
       }
@@ -416,13 +430,13 @@ export function createInferenceRecorder({
     const written = store.record(result.sample, { providerId: target.providerId });
     blockedUntil.delete(target.providerId);
     targetBlockedUntil.delete(target.id);
-    lastOutcome.set(target.id, {
-      at: new Date(now()).toISOString(),
-      status: written ? 'measured' : 'duplicate',
-      reason: written
+    recordOutcome(
+      target,
+      written ? 'measured' : 'duplicate',
+      written
         ? `ttft ${result.sample.ttftMs}ms, ${result.sample.tokensPerSec ?? 'speed not observable'} t/s`
         : 'this exact sample was already recorded'
-    });
+    );
     log(
       `[modelpulse] ${target.id}: ttft ${result.sample.ttftMs}ms, ` +
         `total ${result.sample.totalMs}ms, ${result.sample.outputTokens} tokens` +
@@ -469,11 +483,11 @@ export function createInferenceRecorder({
         const cadence = Number(target.cadenceMs) || 0;
         const lastSample = latest[target.id]?.at ? Date.parse(latest[target.id].at) : null;
         if (cadence > 0 && lastSample !== null && now() - lastSample < cadence) {
-          lastOutcome.set(target.id, {
-            at: new Date(now()).toISOString(),
-            status: 'skipped',
-            reason: `measured ${Math.round((now() - lastSample) / 60000)} min ago; this allowance is finite, so it is measured every ${Math.round(cadence / 60000)} min`
-          });
+          recordOutcome(
+            target,
+            'skipped',
+            `measured ${Math.round((now() - lastSample) / 60000)} min ago; this allowance is finite, so it is measured every ${Math.round(cadence / 60000)} min`
+          );
           continue;
         }
 
@@ -490,11 +504,7 @@ export function createInferenceRecorder({
       for (const target of ordered) {
         const budget = dailyBudget(target.providerId);
         if (budget.remaining <= 0) {
-          lastOutcome.set(target.id, {
-            at: new Date(now()).toISOString(),
-            status: 'skipped',
-            reason: `the day's free allowance for ${target.providerId} is used up`
-          });
+          recordOutcome(target, 'skipped', `the day's free allowance for ${target.providerId} is used up`);
           continue;
         }
         if (providerCallCount(target.providerId) >= catchUpPerRound) break;
@@ -552,8 +562,16 @@ export function createInferenceRecorder({
   return {
     round,
     start,
-    /** The last outcome per target, for the status endpoint. */
-    outcomes: () => Object.fromEntries(lastOutcome),
+    /**
+     * The last outcome per target, for the status endpoint and the published report.
+     *
+     * The durable copy wins: it survives a restart, so the page keeps explaining itself after
+     * a deploy instead of going blank until the next round.
+     */
+    outcomes: () =>
+      typeof store.outcomes === 'function'
+        ? { ...store.outcomes(), ...Object.fromEntries(lastOutcome) }
+        : Object.fromEntries(lastOutcome),
     blockedUntil: () => Object.fromEntries(blockedUntil),
     retired: () => [...retired]
   };

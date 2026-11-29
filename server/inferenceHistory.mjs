@@ -63,6 +63,21 @@ export function createInferenceHistoryStore(db, { now = () => Date.now(), log = 
     );
     CREATE INDEX IF NOT EXISTS idx_inference_samples_at ON inference_samples (model_id, at);
 
+    /**
+     * The last thing that happened to each target the schedule calls.
+     *
+     * Durable, because the *reason* a model has no measurement is the useful part: it is what
+     * tells a reader whether the provider refused it, the call failed, the listing is no longer
+     * free, or there is no key. Held in memory it would be lost on every restart, and the page
+     * that publishes it would go quiet exactly when the deployment was newest.
+     */
+    CREATE TABLE IF NOT EXISTS measurement_outcomes (
+      target_id TEXT PRIMARY KEY,
+      status    TEXT NOT NULL,
+      reason    TEXT,
+      at        TEXT NOT NULL
+    );
+
     CREATE TRIGGER IF NOT EXISTS trg_inference_samples_no_update
     BEFORE UPDATE ON inference_samples
     BEGIN
@@ -191,6 +206,37 @@ export function createInferenceHistoryStore(db, { now = () => Date.now(), log = 
     return Number(row?.n ?? 0);
   }
 
+  /**
+   * Record what happened to a target.
+   *
+   * The row is replaced rather than appended: it is the **last** outcome for that target, not a
+   * log of them, and a reader wants the current state.
+   *
+   * @param {string} targetId
+   * @param {{ status: string, reason?: string, at?: string }} outcome
+   */
+  function recordOutcome(targetId, { status, reason = '', at = new Date(now()).toISOString() } = {}) {
+    if (!targetId) return false;
+    db.prepare(
+      `INSERT INTO measurement_outcomes (target_id, status, reason, at)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(target_id) DO UPDATE SET status = excluded.status, reason = excluded.reason, at = excluded.at`
+    ).run(String(targetId), String(status), String(reason), String(at));
+    return true;
+  }
+
+  /** The last outcome per target, oldest first by target id. */
+  function outcomes() {
+    const rows = db
+      .prepare('SELECT target_id, status, reason, at FROM measurement_outcomes ORDER BY target_id ASC')
+      .all();
+    const result = {};
+    for (const row of rows) {
+      result[row.target_id] = { status: row.status, reason: row.reason ?? '', at: row.at };
+    }
+    return result;
+  }
+
   /** The newest sample per model, for the headline figures. */
   function latest() {
     const rows = db
@@ -214,5 +260,5 @@ export function createInferenceHistoryStore(db, { now = () => Date.now(), log = 
   }
 
   void log;
-  return { record, read, prune, count, latest };
+  return { record, read, prune, count, latest, recordOutcome, outcomes };
 }

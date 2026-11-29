@@ -167,3 +167,43 @@ describe('retention', () => {
     }
   });
 });
+
+describe('the outcome of each target', () => {
+  it('survives a restart, because the reason a card is empty is the useful part', () => {
+    // Held in memory it would be lost on every deploy, and the page that publishes it would
+    // go quiet exactly when the deployment was newest.
+    const db = new DatabaseSync(':memory:');
+    try {
+      const first = createInferenceHistoryStore(db);
+      first.recordOutcome('or-a:free', {
+        status: 'refused',
+        reason: 'HTTP 429: Rate limit exceeded: free-models-per-day',
+        at: '2026-11-28T06:00:00.000Z'
+      });
+
+      // A second store over the same file is what a restart looks like.
+      const second = createInferenceHistoryStore(db);
+      const outcomes = second.outcomes();
+      expect(Object.keys(outcomes)).toEqual(['or-a:free']);
+      expect(outcomes['or-a:free'].status).toBe('refused');
+      expect(outcomes['or-a:free'].reason).toContain('free-models-per-day');
+    } finally {
+      db.close();
+    }
+  });
+
+  it('keeps the last outcome for a target, not a log of them', () => {
+    const { db, inference } = freshStore();
+    try {
+      inference.recordOutcome('or-a:free', { status: 'refused', reason: 'first' });
+      inference.recordOutcome('or-a:free', { status: 'measured', reason: 'second' });
+
+      const outcomes = inference.outcomes();
+      expect(Object.keys(outcomes)).toHaveLength(1);
+      expect(outcomes['or-a:free'].status).toBe('measured');
+      expect(outcomes['or-a:free'].reason).toBe('second');
+    } finally {
+      db.close();
+    }
+  });
+});
