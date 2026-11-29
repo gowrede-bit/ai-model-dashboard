@@ -16,17 +16,17 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-28",
+  "generatedAt": "2026-11-29",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
   "tracked": 476,
   "priced": 454,
   "free": 13,
   "unpriced": 9,
   "medianInput": 0.5,
-  "medianOutput": 2.1500000000000004,
-  "changes": 701,
-  "up": 338,
-  "down": 363,
+  "medianOutput": 2.125,
+  "changes": 708,
+  "up": 342,
+  "down": 366,
   "modelsChanged": 105,
   "days": [
     {
@@ -198,6 +198,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-11-28",
       "up": 0,
       "down": 12
+    },
+    {
+      "day": "2026-11-29",
+      "up": 4,
+      "down": 3
     }
   ],
   "rises": [
@@ -303,6 +308,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "delta": -0.613
     },
     {
+      "id": "z-ai/glm-5.2",
+      "name": "Z.ai: GLM 5.2",
+      "day": "2026-11-29",
+      "from": 0.62,
+      "to": 0.007,
+      "percent": -98.87096774193547,
+      "delta": -0.613
+    },
+    {
       "id": "deepseek/deepseek-v4.1-flash-1017",
       "name": "DeepSeek V4.1 Flash 1017",
       "day": "2026-11-08",
@@ -373,15 +387,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.035,
       "percent": -88.33333333333334,
       "delta": -0.265
-    },
-    {
-      "id": "moonshotai/kimi-k3.1-pro",
-      "name": "MoonshotAI: Kimi K3.1 Pro",
-      "day": "2026-11-12",
-      "from": 2,
-      "to": 0.2375,
-      "percent": -88.125,
-      "delta": -1.7625
     }
   ],
   "largestAbsolute": {
@@ -402,7 +407,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 50,
+  "spanDays": 51,
   "unlisted": [
     [
       "qwen",
@@ -3500,15 +3505,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-11-28",
+    "asOf": "2026-11-29",
     "firstDay": "2021-11-20",
-    "readings": 3843203,
-    "identities": 25742,
-    "providers": 660,
-    "moves": 23883,
-    "up": 10950,
-    "down": 12933,
-    "modelsMoved": 3912,
+    "readings": 3935516,
+    "identities": 25999,
+    "providers": 661,
+    "moves": 25056,
+    "up": 11408,
+    "down": 13648,
+    "modelsMoved": 3993,
     "years": [
       {
         "year": "2023",
@@ -3524,21 +3529,21 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 21017
+        "moves": 22190
       }
     ],
     "sources": [
       {
         "source": "modelsdev-history",
-        "moves": 13224
+        "moves": 13967
       },
       {
         "source": "openrouter-archive",
-        "moves": 4478
+        "moves": 4833
       },
       {
         "source": "modelsdev",
-        "moves": 3258
+        "moves": 3318
       },
       {
         "source": "litellm",
@@ -3546,7 +3551,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "openrouter",
-        "moves": 674
+        "moves": 689
       }
     ],
     "largestRises": [
@@ -3625,78 +3630,78 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     "largestFalls": [
       {
-        "id": "deepseek-chat-v3-1",
-        "day": "2025-12-06",
-        "source": "openrouter-archive",
+        "id": "command-a-plus-05-2026",
+        "day": "2026-11-25",
+        "source": "modelsdev",
         "kind": "input",
-        "from": 0.2,
+        "from": 2.5,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "deepseek-chat-v3-1",
-        "day": "2025-12-06",
-        "source": "openrouter-archive",
+        "id": "command-a-plus-05-2026",
+        "day": "2026-11-25",
+        "source": "modelsdev",
         "kind": "output",
-        "from": 0.8,
+        "from": 10,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "gemini-2-0-flash-exp:free",
-        "day": "2026-01-26",
-        "source": "openrouter-archive",
+        "id": "digitalocean/openai-gpt-image-2",
+        "day": "2026-11-16",
+        "source": "modelsdev",
+        "kind": "output",
+        "from": 30,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "nano-gpt/universal-summarizer",
+        "day": "2026-11-25",
+        "source": "modelsdev",
+        "kind": "output",
+        "from": 30,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "obscurify/deepseek/deepseek-v4-flash",
+        "day": "2026-11-21",
+        "source": "modelsdev",
         "kind": "input",
-        "from": 0.1,
+        "from": 0.117,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "gemini-2-0-flash-exp:free",
-        "day": "2026-01-26",
-        "source": "openrouter-archive",
+        "id": "obscurify/deepseek/deepseek-v4-flash",
+        "day": "2026-11-21",
+        "source": "modelsdev",
         "kind": "output",
-        "from": 0.4,
+        "from": 0.234,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "llama-4-maverick",
-        "day": "2025-07-19",
-        "source": "openrouter-archive",
-        "kind": "input",
-        "from": 0.15,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "llama-4-maverick",
-        "day": "2025-07-19",
-        "source": "openrouter-archive",
+        "id": "azure-ai/microsoft-decision-1",
+        "day": "2026-10-10",
+        "source": "litellm",
         "kind": "output",
-        "from": 0.6,
+        "from": 0.042,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "minimax/minimax-m1:extended",
-        "day": "2025-06-24",
-        "source": "openrouter-archive",
-        "kind": "input",
-        "from": 0.55,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "minimax/minimax-m1:extended",
-        "day": "2025-06-24",
-        "source": "openrouter-archive",
+        "id": "databricks-mpt-7b-instruct",
+        "day": "2024-09-11",
+        "source": "litellm",
         "kind": "output",
-        "from": 2.2,
+        "from": 0.5,
         "to": 0,
         "percent": -100
       }
     ],
-    "spanDays": 1834
+    "spanDays": 1835
   }
 };
