@@ -619,5 +619,150 @@ conversation than as a release.
 
 ---
 
+## 9. Making it public, in order — 2026-11-29
+
+This is the sequence for **reaching people**, and it is written against what the box actually
+holds on 2026-11-29, not against what the plan hoped for. Three things are true right now, and
+they are the whole answer:
+
+1. **The site has no address to share.** It answers on
+   `https://sapthagiri.tail8fb3df.ts.net` — a Tailscale Funnel route on a private tailnet — and
+   the build is the private one: `robots.txt` is `Disallow: /`, every page is `noindex,nofollow`,
+   and the canonical origin is `https://aimodeldashboard.com`, which does not resolve. A link to
+   the site today is a link to an address that can change and that search engines are told not to
+   read. Nothing can be indexed, and nothing worth posting should point at it.
+2. **GROW-01 is at zero on the box.** The runtime reads: `claims 0`, `content 0`,
+   `channels 0 active`, `ledger 0 records`, contacts not bound, no contact drill, no rollback
+   drill, `actual_spend 0.0`. The machinery is built and tested; the **evidence** is missing, and
+   the runtime refuses to publish without it. That is the system working, not a blocker to work
+   around.
+3. **The directive of 2026-11-27 still stands: publishing stays off.** Everything below is
+   preparation, rehearsal and evidence. The last line of §9.6 is the owner's word, and nothing
+   publishes before it.
+
+### 9.1 A stable address (owner only)
+
+| Step | Why |
+|---|---|
+| Route `aimodeldashboard.com` to the box through Cloudflare | A domain, not a tailnet name. `cloudflared` is already installed on the box; the Cloudflare account id and token are the missing pieces |
+| Build with `SITE_ORIGIN=https://aimodeldashboard.com` and **without** `SITE_NOINDEX` | `robots.txt` allows crawling, the sitemap names the real host, `/app` stays `noindex` because it is a tool and not a page to rank |
+| Add `https://aimodeldashboard.com/auth-api/google/callback` and the GitHub equivalent to the OAuth apps | The client is already created and the Funnel callback already works; the domain callback needs one line in each console |
+| `tailscale funnel --https=443 off` | One public route. Two addresses for one site splits the crawl and confuses the canonical |
+| Flip `ops/launch-state.json` to `"live": true` | From that moment the twice-hourly watchdog treats an unresolvable domain as an outage instead of skipping itself |
+| Submit the sitemap in Search Console | The sitemap is written by the build; check it names the real host first |
+
+### 9.2 The evidence GROW-01 needs (the keeper can do this)
+
+The runtime's own readiness list, and the order it wants them in:
+
+```bash
+cd C:\jarv\jarvis
+.venv\Scripts\python.exe -m core.growth.cli claims register claim-1 \
+  --wording "Exact source-backed wording" --source https://... \
+  --source-file /tmp/exact-source.txt --read-at 2026-11-29T00:00:00Z --rollback-target /app
+.venv\Scripts\python.exe -m core.growth.cli claims validate claim-1
+.venv\Scripts\python.exe -m core.growth.cli channels activate dev \
+  --official-path https://dev.to/api/articles --zero-cost-verified 2026-11-29T00:00:00Z \
+  --provider-limit 2 --rollback-evidence rollback-dev.json
+.venv\Scripts\python.exe -m core.growth.cli content prepare draft.json
+.venv\Scripts\python.exe -m core.growth.cli publish content-id dev 2026-11-29T12:00:00Z
+.venv\Scripts\python.exe -m core.growth.cli ledger verify
+```
+
+Four kinds of evidence, in this order:
+
+- **Claims.** Exact wording bound to a source, a read date and a rollback target. The claims worth
+  making are the ones this machine has measured: the gateway history, the decode-speed series, the
+  provider allowance, and the instrument report itself.
+- **Content.** One piece per claim. The content model refuses a claim that is not in it.
+- **Escalation.** Both contact routes bound and a contact drill that actually delivers — the
+  co-founder is notified automatically after 30 minutes without an acknowledgement.
+- **A rollback drill.** Publish one item, withdraw it, and keep the proof. The withdrawal is
+  canonical-first: the source of truth goes first, the copies follow.
+
+### 9.3 The channels, and what each one is allowed to do
+
+Concrete adapters exist for `site` (owned), `dev`, `linkedin`, `bluesky`, `telegram`,
+`newsletter` and `podcast` (owned). Every other channel **refuses publication** and says why:
+X is paid, Hashnode writes need Pro, Medium's API is unsupported, Reddit needs written zero-fee
+commercial eligibility.
+
+| Channel | Cap | Needs from the owner |
+|---|---|---|
+| `site` (owned pages + RSS) | 3 / rolling 7 days | nothing — it is ours |
+| `newsletter` | 1 / rolling 7 days | the list, consent-only, and the webhook |
+| `dev` | 2 / rolling 7 days | a DEV account and an API key |
+| `bluesky` | 3 / rolling 7 days | an account and an app password |
+| `telegram` | 3 / rolling 7 days | a channel and a bot token |
+| `linkedin` | 3 / rolling 7 days | an organization and the posting access |
+| `reddit` | 3 / rolling 7 days | written zero-fee commercial eligibility and API approval |
+
+**The global ceiling is 120 outbound posts per UTC month**, and each channel's own cap is
+stricter. A plan that respects them is smaller than it looks: two posts a week to four channels
+is about 32 a month, comfortably inside every limit and inside a human's ability to answer the
+replies.
+
+### 9.4 The five pieces worth publishing
+
+Each one is a measurement this machine took, with its source and date, and each is written for
+one channel — a post that is the same text in four places is spam, and spam is refused.
+
+1. **We measured 47 model gateways every six hours for a month. Here is what actually broke.**
+   The uptime history, the failures, and the days nobody measured.
+2. **Your provider's free tier is a number of requests per day, not a feature.** What that does to
+   a measurement schedule, measured on our own account.
+3. **TTFT is not throughput, and the decode window is usually too short to divide by.** The 200 ms
+   floor, a burst, and why 64 tokens over 83 ms is not 771 t/s.
+4. **We published the gaps in our own measurement instead of hiding them.** The instrument report
+   and the three public endpoints — the strongest of the five for engineers.
+5. **A fallback config you can paste, and how the replacement was chosen.** The drop-in config
+   and the deprecation radar.
+
+The community widget asks the audience which of these comes next. That is what the vote is for:
+an editorial topic, not a fact.
+
+### 9.5 What makes it stick
+
+- Every link lands on an **evidence page**, not a marketing page: `/status#instrumentation`,
+  `/api/status`, the price index, the free-tier index, the deprecation radar.
+- Every claim has a **public endpoint** behind it, so a reader can check the number instead of
+  believing the post.
+- One **owned subscriber surface** — the consent-only newsletter — because it is the only channel
+  that does not depend on somebody else's algorithm.
+- The **community widget** is the one owned, measurable surface: its votes say what to write next.
+
+### 9.6 The six things only the owner can do
+
+1. Route the domain (Cloudflare account id + token, or the DNS and tunnel done by hand).
+2. Say go on publishing. The directive of 2026-11-27 is still in force.
+3. Approve the channels: create the accounts and hand over the credentials per channel.
+4. Bind the escalation routes: the owner's and the co-founder's.
+5. Settle the two names — the site is *ModelPulse AI*, the campaign is *Gowrede* — because every
+   post has to say which brand it is.
+6. Replace rclone's shared Google client id before **2026-12-31**, and decide the $10 OpenRouter
+   credits question (it decides how many free listings can be measured at all).
+
+### 9.7 The ten days after "go"
+
+| Day | Do |
+|---|---|
+| 1 | One post to the owned site. Read the replies. Nothing else. |
+| 2 | One post to one external channel. Answer every comment for the rest of the week. |
+| 3 | Fix whatever confused a reader. Publish the fix as a changelog entry. |
+| 4 | The second external channel. One post, written for that channel. |
+| 5 | Read the error log. Fix the top error. |
+| 6 | The newsletter, to the list. One issue. |
+| 7 | Close the community decision the votes chose, and publish what it chose. |
+| 8 | Re-run the catalogue verification. Fix any fact that moved. |
+| 9 | The second piece from the five. The audience voted for the topic. |
+| 10 | Write down what you learned while it was fresh. It is the input to the next version. |
+
+**What must not happen in those ten days:** a paid tier, an ad, a boost, a sponsorship, a creator
+payment, a fake review, an undisclosed endorsement, a statistic that was not measured, a post
+written as if it were a reader, or a channel that was not activated with its own approval,
+zero-cost terms, provider limit and recorded rollback evidence.
+
+---
+
 *Written 2026-10-21. Update it when the product changes — a launch kit that describes the
 old product is worse than none.*
