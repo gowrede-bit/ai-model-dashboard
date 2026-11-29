@@ -472,6 +472,32 @@ export function createInferenceRecorder({
       const { others, ordered, latest } = await roundTargets();
       providerCallsThisRound = new Map();
 
+      /**
+       * The OpenRouter pool first.
+       *
+       * It is the group that gets refused most often - a daily allowance is a number of
+       * requests, and it runs out - and the published report is most useful when it carries
+       * those words. The other providers are measured every round, so they are picked up
+       * moments later in the same round.
+       */
+      for (const target of ordered) {
+        const budget = dailyBudget(target.providerId);
+        if (budget.remaining <= 0) {
+          recordOutcome(target, 'skipped', `the day's free allowance for ${target.providerId} is used up`);
+          continue;
+        }
+        if (providerCallCount(target.providerId) >= catchUpPerRound) break;
+
+        try {
+          const outcome = await measureTarget(target);
+          if (outcome.status === 'measured') measured += 1;
+          else if (outcome.status === 'failed' || outcome.status === 'refused') failed += 1;
+        } catch (err) {
+          failed += 1;
+          log(`[modelpulse] ${target.id}: the measurement threw — ${err?.message ?? err}`);
+        }
+      }
+
       for (const target of others) {
         /**
          * A finite allowance gets its own cadence.
@@ -490,24 +516,6 @@ export function createInferenceRecorder({
           );
           continue;
         }
-
-        try {
-          const outcome = await measureTarget(target);
-          if (outcome.status === 'measured') measured += 1;
-          else if (outcome.status === 'failed' || outcome.status === 'refused') failed += 1;
-        } catch (err) {
-          failed += 1;
-          log(`[modelpulse] ${target.id}: the measurement threw — ${err?.message ?? err}`);
-        }
-      }
-
-      for (const target of ordered) {
-        const budget = dailyBudget(target.providerId);
-        if (budget.remaining <= 0) {
-          recordOutcome(target, 'skipped', `the day's free allowance for ${target.providerId} is used up`);
-          continue;
-        }
-        if (providerCallCount(target.providerId) >= catchUpPerRound) break;
 
         try {
           const outcome = await measureTarget(target);
