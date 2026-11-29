@@ -188,14 +188,16 @@ describe('one round', () => {
     expect(measure).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps its calls to OpenRouter far apart, because the allowance is a daily number', async () => {
+  it('keeps its calls to OpenRouter apart, and stops at the day’s ceiling', async () => {
+    // The allowance is a daily number of requests, so the recorder counts them — and the
+    // politeness gap between two calls is what keeps it from hammering the endpoint.
     const measure = vi.fn(async () => ({
       ok: true,
       sample: {
         at: '2026-11-28T06:00:00.000Z',
         ttftMs: 500,
         totalMs: 900,
-        outputTokens: 20,
+        outputTokens: 200,
         tokensEstimated: false,
         tokensPerSec: 30,
         modelId: 'or-a:free'
@@ -210,22 +212,70 @@ describe('one round', () => {
       measure,
       discover: async () => [],
       now: () => clock,
-      intervalMs: 30 * 60 * 1000,
+      sleep: async (ms) => {
+        clock += ms;
+      },
       log: () => {}
     });
 
     await recorder.round();
     expect(measure).toHaveBeenCalledTimes(1);
 
-    // Half an hour later, the round's own interval, the provider is still left alone.
+    // The next round, minutes later, is allowed: the gap is minutes, not hours.
     clock += 30 * 60 * 1000;
     await recorder.round();
-    expect(measure).toHaveBeenCalledTimes(1);
-
-    // Two hours later, it is called again.
-    clock += 2 * 60 * 60 * 1000;
-    await recorder.round();
     expect(measure).toHaveBeenCalledTimes(2);
+
+    // But the day's ceiling stops it. Twelve calls a day is what the recorder allows itself.
+    for (let i = 0; i < 20; i += 1) {
+      clock += 30 * 60 * 1000;
+      await recorder.round();
+    }
+    expect(measure).toHaveBeenCalledTimes(12);
+  });
+
+  it('measures several free listings in one round, and covers the ones nobody has a number for', async () => {
+    // The rotation used to be starved: the curated entries took the only slot every round, so
+    // the free listings found in the registry were never measured at all.
+    const measured = [];
+    let clock = Date.parse('2026-11-28T06:00:00Z');
+    const recorder = createInferenceRecorder({
+      store: fakeStore(),
+      targets: [
+        { id: 'or-curated:free', providerId: 'openrouter', apiFormat: 'openai', upstreamModelId: 'curated/model:free' }
+      ],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure: async ({ model }) => {
+        measured.push(model.id);
+        return {
+          ok: true,
+          sample: {
+            at: '2026-11-28T06:00:00.000Z',
+            ttftMs: 500,
+            totalMs: 900,
+            outputTokens: 200,
+            tokensEstimated: false,
+            tokensPerSec: 30,
+            modelId: model.id
+          }
+        };
+      },
+      discover: async () => [
+        { id: 'or-a:free', providerId: 'openrouter', apiFormat: 'openai', upstreamModelId: 'a/model:free' },
+        { id: 'or-b:free', providerId: 'openrouter', apiFormat: 'openai', upstreamModelId: 'b/model:free' },
+        { id: 'or-c:free', providerId: 'openrouter', apiFormat: 'openai', upstreamModelId: 'c/model:free' }
+      ],
+      now: () => clock,
+      sleep: async (ms) => {
+        clock += ms;
+      },
+      log: () => {}
+    });
+
+    await recorder.round();
+
+    // The curated entry and the three discovered ones, in one round.
+    expect(new Set(measured).size).toBe(4);
   });
 
   it('carries on when one target throws', async () => {
@@ -266,9 +316,9 @@ describe('one round', () => {
   it('rotates through the free listings it discovers', async () => {
     // The same two models forever would leave the other cards on the page empty.
     const discovered = [
-      { id: 'or-a:free', providerId: 'openrouter', apiFormat: 'openai' },
-      { id: 'or-b:free', providerId: 'openrouter', apiFormat: 'openai' },
-      { id: 'or-c:free', providerId: 'openrouter', apiFormat: 'openai' }
+      { id: 'or-a:free', providerId: 'openrouter', apiFormat: 'openai', upstreamModelId: 'a/model:free' },
+      { id: 'or-b:free', providerId: 'openrouter', apiFormat: 'openai', upstreamModelId: 'b/model:free' },
+      { id: 'or-c:free', providerId: 'openrouter', apiFormat: 'openai', upstreamModelId: 'c/model:free' }
     ];
 
     const measured = [];
@@ -285,7 +335,7 @@ describe('one round', () => {
             at: '2026-11-28T06:00:00.000Z',
             ttftMs: 500,
             totalMs: 900,
-            outputTokens: 20,
+            outputTokens: 200,
             tokensEstimated: false,
             tokensPerSec: 30,
             modelId: model.id
@@ -294,7 +344,9 @@ describe('one round', () => {
       },
       discover: async () => discovered,
       now: () => clock,
-      intervalMs: 30 * 60 * 1000,
+      sleep: async (ms) => {
+        clock += ms;
+      },
       log: () => {}
     });
 
