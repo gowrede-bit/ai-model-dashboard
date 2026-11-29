@@ -890,6 +890,24 @@ A failed call produces **no sample** — there is no first token to record — a
 reported by `GET /api/inference/history` under `outcomes`, so an empty chart has a stated reason
 rather than a silence.
 
+**Why the measurement asks for a hundred numbers.** The prompt used to ask for the numbers 1 to
+20 — about sixty tokens — and almost every provider delivered that in a **single chunk**. The
+decode window (first content token to last) was then under 200 ms, which is the floor below which
+a tokens-per-second figure is refused, so the speed column was empty for almost every model: not
+because the measurement failed, but because there was no window to divide by. The prompt now asks
+for a hundred numbers (~200 tokens) and the budget is 256, on the browser path and the server's
+alike, so the two instruments still measure the same way. A provider that still delivers the whole
+answer in one chunk reports no speed, and that is the truth: the stream really did arrive
+buffered.
+
+**Where the measurements are shown.** A generation is measured **per provider** — a Groq round
+trip is not an OpenRouter one — so a measurement belongs to the listing that produced it:
+
+- the drawer's providers table says which listing has been measured and what it measured;
+- when the listing on screen has none but a sibling does, the drawer says so and switches to it;
+- a card whose recommended listing has no measurement shows the sibling's figure with the
+  provider named, rather than an empty metric that reads as "never measured".
+
 Clearing site data removes the measurements, and the browser's copy of the keys — but **not the
 machine key vault**, which is a file rather than site data, and **not the server's gateway
 history**, which is in the database beside the accounts. Keys are not lost to a browser reset
