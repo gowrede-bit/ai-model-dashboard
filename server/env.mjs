@@ -31,7 +31,10 @@ export function parseDotEnv(raw) {
     const separator = trimmed.indexOf('=');
     if (separator === -1) continue;
 
-    const key = trimmed.slice(0, separator).trim();
+    // A byte-order mark is stripped from the key, because a `.env` written by Windows
+    // PowerShell carries one and the key it marks would otherwise be invisible: the marked key
+    // is not the same key, and the credential would simply never be found.
+    const key = trimmed.slice(0, separator).replace(/^\uFEFF/, '').trim();
     if (key === '') continue;
 
     const rest = trimmed.slice(separator + 1).trim();

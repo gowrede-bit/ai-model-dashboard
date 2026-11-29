@@ -20,7 +20,8 @@ const NAMES = [
   'MP_ENV_EQUALS',
   'MP_ENV_PLAIN',
   'MP_ENV_SHELL_WINS',
-  'MP_ENV_COMMENTED_LINE'
+  'MP_ENV_COMMENTED_LINE',
+  'MP_ENV_BOM'
 ];
 
 const dirs = [];
@@ -105,5 +106,16 @@ describe('envFileDiffers', () => {
     const dir = mkdtempSync(join(tmpdir(), 'mp-env-empty-'));
     dirs.push(dir);
     expect(envFileDiffers(dir, ['MP_ENV_PLAIN'])).toBe(false);
+  });
+});
+
+describe('a byte-order mark', () => {
+  it('does not hide the key it marks', () => {
+    // Windows PowerShell writes a BOM by default, and a `.env` edited on the box is exactly that
+    // file. The key it marks would be invisible: `\uFEFFKEY=value` is not `KEY=value`, so the
+    // credential would simply never be found - with nothing to say why.
+    const dir = envFile('\uFEFFMP_ENV_BOM=the-value\n');
+    loadDotEnv(dir);
+    expect(process.env.MP_ENV_BOM).toBe('the-value');
   });
 });
