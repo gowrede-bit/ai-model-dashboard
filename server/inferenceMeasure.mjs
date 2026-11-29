@@ -20,9 +20,32 @@
 
 import { readRateLimit } from './rateLimit.mjs';
 
-/** Short and deterministic, so calls stay cheap and comparable between models. */
+/**
+ * The prompt every measurement uses.
+ *
+ * Short and deterministic, so calls stay cheap and comparable between models — and **long enough
+ * to time**.
+ *
+ * It used to ask for the numbers 1 to 20, about sixty tokens, and almost every provider delivered
+ * that in a single chunk. The decode window — first content token to last — was then under 200 ms,
+ * which is the floor below which a tokens-per-second figure is refused, so the speed column was
+ * empty for almost every model: not because the measurement failed, but because there was no
+ * window to divide by. Asking for a hundred numbers makes the answer long enough for a provider
+ * that streams progressively to spread it over a window that can be timed.
+ *
+ * A provider that delivers the whole answer in one chunk still reports no speed, and that is the
+ * honest answer: the stream really did arrive buffered.
+ */
 export const MEASUREMENT_PROMPT =
-  'Reply with the numbers 1 to 20 separated by single spaces. Output nothing else.';
+  'Reply with the numbers 1 to 100 separated by single spaces. Output nothing else.';
+
+/**
+ * How many tokens a measurement may produce.
+ *
+ * Enough for the hundred numbers above (~200 tokens), and no more: a measurement should be small
+ * and quick, and the reader's own call is on their plan.
+ */
+export const MEASUREMENT_MAX_TOKENS = 256;
 
 /** Caps a single measurement so a hung provider cannot stall a sweep. */
 const MEASUREMENT_TIMEOUT_MS = 30_000;
@@ -257,13 +280,12 @@ function authHeaders(apiFormat, apiKey) {
 /**
  * The body of the measurement call.
  *
- * `maxTokens` is 64 by default: enough for a short answer, small enough that a measurement
- * never spends much of anyone's allowance. The **server's recorder** asks for more, because a
+ * `maxTokens` is the measurement's own budget by default: enough for the hundred numbers the
+ * prompt asks for, and no more. The **server's recorder** asks for the same, because a
  * reasoning model can spend its whole budget thinking and emit no content at all — and a stream
- * with no content has no first token to time. A reader's own measurement keeps the default,
- * because that call is on their plan.
+ * with no content has no first token to time.
  */
-function requestBody(apiFormat, upstreamId, maxTokens = 64) {
+function requestBody(apiFormat, upstreamId, maxTokens = MEASUREMENT_MAX_TOKENS) {
   if (apiFormat === 'anthropic') {
     return {
       model: upstreamId,
@@ -327,7 +349,7 @@ function readFrame(apiFormat, payload, acc) {
  * server keeps no catalogue of its own, so the two can never disagree about which model is being
  * measured. `apiKey` is resolved by the caller (request first, then `.env`).
  */
-export async function measureModel({ model, apiKey, modelsUrl, maxTokens = 64 }) {
+export async function measureModel({ model, apiKey, modelsUrl, maxTokens = MEASUREMENT_MAX_TOKENS }) {
   const apiFormat = model?.apiFormat;
   if (apiFormat !== 'openai' && apiFormat !== 'anthropic') {
     return {

@@ -238,6 +238,26 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   const latestSample = samples.length > 0 ? samples[samples.length - 1] : null;
 
   /**
+   * A sibling listing that *has* been measured, when the one on screen has not.
+   *
+   * The drawer opens on the recommended listing, and the recommendation is made on price and
+   * gateway round trip — not on whether anybody has measured a generation. So the listing with
+   * the readings is often one click away, and nothing said so: the chart was empty, the reason
+   * was not on screen, and a reader concluded that nothing had ever been measured.
+   *
+   * The measurement belongs to the listing that produced it — a Groq round trip is not an
+   * OpenRouter round trip — so it is never copied across. It is pointed at.
+   */
+  const measuredSibling = family.offers.find(
+    (candidate) =>
+      candidate.id !== offer.id && (candidate.metrics.inferenceSamples ?? []).length > 0
+  );
+  const siblingSampleCount = (measuredSibling?.metrics.inferenceSamples ?? []).length;
+  const siblingLatest = measuredSibling
+    ? (measuredSibling.metrics.inferenceSamples ?? []).slice(-1)[0]
+    : null;
+
+  /**
    * The samples that actually observed a decode window, with their times.
    *
    * Derived once so the chart's values, its timestamps and its buckets are three views of one
@@ -748,6 +768,29 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                           {toUpstreamModelId(candidate)}
                         </div>
 
+                        {/* What has actually been measured on this listing.
+                            A generation is measured per provider, so this is the only place the
+                            figure can honestly appear: the numbers belong to the listing that
+                            produced them. */}
+                        {(() => {
+                          const candidateSamples = candidate.metrics.inferenceSamples ?? [];
+                          if (candidateSamples.length === 0) return null;
+                          const newest = candidateSamples[candidateSamples.length - 1];
+                          return (
+                            <div
+                              className="mp-offers__sub"
+                              title={`${candidateSamples.length} real call${candidateSamples.length === 1 ? '' : 's'} measured on this listing`}
+                            >
+                              measured: {Math.round(newest.ttftMs)}ms to first token
+                              {newest.tokensPerSec !== null
+                                ? `, ${Math.round(newest.tokensPerSec)} tokens/s`
+                                : ''}{' '}
+                              ({candidateSamples.length} reading
+                              {candidateSamples.length === 1 ? '' : 's'})
+                            </div>
+                          );
+                        })()}
+
                         {/* Free tier, limits and status live under the provider rather than in
                             columns of their own: the drawer is ~390px wide, and seven columns of
                             this data pushed limits and status off the right edge, so the two
@@ -1051,6 +1094,26 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                 </>
               )}
             </div>
+
+            {/* A measurement exists, but on another listing of this model.
+                The numbers are that listing's — a Groq round trip is not an OpenRouter one — so
+                they are not shown here. Where they are, is. */}
+            {measuredSibling && siblingLatest && (
+              <button
+                type="button"
+                className="mp-btn mp-btn--ghost mp-perf__elsewhere"
+                onClick={() => selectOffer(measuredSibling.id)}
+                title={`Switch to the ${servingProviderName(measuredSibling)} listing, which carries ${siblingSampleCount} measured reading${siblingSampleCount === 1 ? '' : 's'}`}
+              >
+                {siblingSampleCount} reading{siblingSampleCount === 1 ? '' : 's'} were measured on{' '}
+                {servingProviderName(measuredSibling)} — time to first token{' '}
+                {Math.round(siblingLatest.ttftMs)}ms
+                {siblingLatest.tokensPerSec !== null
+                  ? `, ${Math.round(siblingLatest.tokensPerSec)} tokens/s`
+                  : ''}
+                . Switch to that listing to see them.
+              </button>
+            )}
           </div>
 
           {/* Measure action — targets the offer on screen, not the recommendation. */}

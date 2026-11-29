@@ -21,9 +21,33 @@ import { isFreeToCall } from './metricSelectors';
  *  - Formats we cannot speak are reported as unsupported rather than attempted and fudged.
  */
 
-/** Short and deterministic, so calls stay cheap and comparable between models. */
+/**
+ * The prompt every measurement uses.
+ *
+ * Short and deterministic, so calls stay cheap and comparable between models — and **long enough
+ * to time**.
+ *
+ * It used to ask for the numbers 1 to 20, about sixty tokens, and almost every provider delivered
+ * that in a single chunk. The decode window — first content token to last — was then under 200 ms,
+ * which is the floor below which a tokens-per-second figure is refused, so the speed column was
+ * empty for almost every model: not because the measurement failed, but because there was no
+ * window to divide by. Asking for a hundred numbers makes the answer long enough for a provider
+ * that streams progressively to spread it over a window that can be timed.
+ *
+ * A provider that delivers the whole answer in one chunk still reports no speed, and that is the
+ * honest answer: the stream really did arrive buffered.
+ */
 export const MEASUREMENT_PROMPT =
-  'Reply with the numbers 1 to 20 separated by single spaces. Output nothing else.';
+  'Reply with the numbers 1 to 100 separated by single spaces. Output nothing else.';
+
+/**
+ * How many tokens a measurement may produce.
+ *
+ * Enough for the hundred numbers above (~200 tokens), and no more. Mirrors
+ * `MEASUREMENT_MAX_TOKENS` in `server/inferenceMeasure.mjs` — the browser path and the server's
+ * must ask for the same, or the same model would be measured two different ways.
+ */
+export const MEASUREMENT_MAX_TOKENS = 256;
 
 /** Caps a single measurement so a hung provider cannot stall a sweep. */
 const MEASUREMENT_TIMEOUT_MS = 30_000;
@@ -258,7 +282,7 @@ async function measureOpenAiCompatible(
       body: JSON.stringify({
         model: upstreamId,
         messages: [{ role: 'user', content: MEASUREMENT_PROMPT }],
-        max_tokens: 64,
+        max_tokens: MEASUREMENT_MAX_TOKENS,
         stream: true,
         // Not every provider honours this, which is exactly why tokensEstimated exists.
         stream_options: { include_usage: true }
@@ -314,7 +338,7 @@ async function measureAnthropic(
       },
       body: JSON.stringify({
         model: upstreamId,
-        max_tokens: 64,
+        max_tokens: MEASUREMENT_MAX_TOKENS,
         stream: true,
         messages: [{ role: 'user', content: MEASUREMENT_PROMPT }]
       }),

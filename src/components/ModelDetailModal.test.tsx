@@ -383,3 +383,76 @@ describe('ModelDetailModal — the chart time axis', () => {
     expect(html).not.toContain('x axis: elapsed time');
   });
 });
+
+/**
+ * A measurement that exists, on a listing that is not the one on screen.
+ *
+ * The drawer opens on the recommended listing, and the recommendation is made on price and
+ * gateway round trip — not on whether a generation has been measured. So the readings were often
+ * one click away, with nothing on screen saying so: an empty chart, no reason, and a reader
+ * concluding that nothing had ever been measured.
+ *
+ * The numbers are never copied across — a Groq round trip is not an OpenRouter one — so the
+ * drawer points at the listing that carries them.
+ */
+describe('ModelDetailModal — a measurement on another listing', () => {
+  const measured = (ttftMs: number, tokensPerSec: number | null) => ({
+    at: '2026-11-28T16:32:17.000Z',
+    ttftMs,
+    totalMs: ttftMs + 200,
+    outputTokens: 200,
+    tokensEstimated: false,
+    tokensPerSec,
+    costUsd: 0,
+    modelId: 'groq-test',
+    source: 'server' as const
+  });
+
+  const groqListing = makeModel(
+    {
+      id: 'groq-test',
+      familyId: 'test-model',
+      shortName: 'Test',
+      providerId: 'groq',
+      providerName: 'Groq'
+    },
+    { inferenceSamples: [measured(531, 42)], ttftMs: 531, tokensPerSec: 42 }
+  );
+
+  const openRouterListing = makeRegistryModel({
+    id: 'or-openai__gpt-4o-mini',
+    familyId: 'test-model',
+    shortName: 'GPT-4o mini',
+    providerName: 'OpenAI'
+  });
+
+  it('points at the listing that carries the readings', () => {
+    const family = makeFamily(groqListing, openRouterListing);
+    const html = renderWith(family);
+
+    expect(html).toContain('were measured on');
+    expect(html).toContain('531ms');
+    expect(html).toContain('Switch to that listing');
+  });
+
+  it('says how many readings there are, and the speed when there is one', () => {
+    const family = makeFamily(groqListing, openRouterListing);
+    const html = renderWith(family);
+
+    expect(html).toContain('1 reading');
+    expect(html).toContain('42 tokens/s');
+  });
+
+  it('shows the measurement on the listing that owns it, in the providers table', () => {
+    const family = makeFamily(groqListing, openRouterListing);
+    const html = renderWith(family);
+
+    expect(html).toContain('measured: 531ms to first token');
+  });
+
+  it('stays quiet when the listing on screen is the one with the readings', () => {
+    const html = renderWith(makeFamilyOf(groqListing));
+
+    expect(html).not.toContain('Switch to that listing');
+  });
+});

@@ -88,6 +88,22 @@ export const ModelCard: React.FC<ModelCardProps> = ({
     family.ranking.scores.find((score) => score.model.id === offer.id)?.pricePerMillion ?? null
   );
 
+  /**
+   * A listing of this model that has been measured, when the recommended one has not.
+   *
+   * The recommendation is made on price and gateway round trip, so it is often not the listing
+   * anybody has called. The measurement is per provider — a Groq round trip is not an OpenRouter
+   * one — so the card shows the sibling's figure **with the provider named** rather than
+   * pretending the recommended provider produced it.
+   */
+  const measuredSibling =
+    (offer.metrics.inferenceSamples ?? []).length > 0
+      ? null
+      : family.offers.find((candidate) => (candidate.metrics.inferenceSamples ?? []).length > 0);
+  const measuredVia = measuredSibling ? servingProviderName(measuredSibling) : null;
+  const ttftMetric = measuredSibling ? ttftOf(measuredSibling) : ttftOf(offer);
+  const throughputMetric = measuredSibling ? throughputOf(measuredSibling) : throughputOf(offer);
+
   const handlePing = async (e: React.MouseEvent) => {
     e.stopPropagation();
     setIsProbing(true);
@@ -425,23 +441,31 @@ export const ModelCard: React.FC<ModelCardProps> = ({
       )}
 
       {/* Metrics — for the recommended provider, since that is the one being called.
-          The rate_limit row is split into a primary line (RPM) and a sub-line (RPD / TPM). */}
+          The rate_limit row is split into a primary line (RPM) and a sub-line (RPD / TPM).
+
+          A generation is measured per provider, so when the recommended listing has none and a
+          sibling listing does, the sibling's figure is shown **with the provider named**. The
+          alternative — an empty metric on a card whose model has been measured many times —
+          reads as "never measured", which is the wrong fact. */}
       <div className="mp-model-card__metrics">
         <div className="mp-model-card__metric">
           <span className="mp-model-card__metric-lbl">ttft</span>
           <span className="mp-model-card__metric-val">
             <MetricValue
-              metric={ttftOf(offer)}
+              metric={ttftMetric}
               unit="ms"
               unavailableHint="Requires a real inference call — open this model and press “Measure this model” with an API key configured"
             />
+            {measuredVia && (
+              <span className="mp-model-card__metric-sub">via {measuredVia}</span>
+            )}
           </span>
         </div>
         <div className="mp-model-card__metric">
           <span className="mp-model-card__metric-lbl">decode</span>
           <span className="mp-model-card__metric-val">
             <MetricValue
-              metric={throughputOf(offer)}
+              metric={throughputMetric}
               unit=" t/s"
               unavailableHint="Requires a real inference call — open this model and press “Measure this model” with an API key configured"
             />

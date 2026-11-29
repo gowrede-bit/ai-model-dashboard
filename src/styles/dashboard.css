@@ -1679,6 +1679,31 @@
   color: var(--text-tertiary);
   line-height: 1.55;
 }
+
+/* A measurement that exists, on another listing of this model.
+   A button rather than a note, because the readings are one click away: the drawer opens on the
+   recommended listing and the recommendation is made on price and gateway round trip, not on
+   whether a generation has ever been measured. Quiet in the same way as the caption it follows,
+   but clickable — this is the way to the numbers. */
+.mp-perf__elsewhere {
+  display: block;
+  width: calc(100% - var(--space-4) * 2);
+  margin: 0 var(--space-4) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+}
+.mp-perf__elsewhere:hover {
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
 /* The x-axis readout. Sits directly under the plot, above the caption, because it describes the
    chart rather than the measurement. Monospace and tabular so the span does not jitter as the
    series grows. */
