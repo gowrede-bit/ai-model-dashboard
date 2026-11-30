@@ -631,11 +631,12 @@ they are the whole answer:
    and the canonical origin is `https://aimodeldashboard.com`, which does not resolve. A link to
    the site today is a link to an address that can change and that search engines are told not to
    read. Nothing can be indexed, and nothing worth posting should point at it.
-2. **GROW-01 is at zero on the box.** The runtime reads: `claims 0`, `content 0`,
-   `channels 0 active`, `ledger 0 records`, contacts not bound, no contact drill, no rollback
-   drill, `actual_spend 0.0`. The machinery is built and tested; the **evidence** is missing, and
-   the runtime refuses to publish without it. That is the system working, not a blocker to work
-   around.
+2. **GROW-01 is nearly ready on the box, and blocked on two things only the owner has.**
+   The runtime reads, on 2026-11-30: `claims 8`, `content 6`, `ledger 12 records`,
+   `actual_spend 0.0`, the **owned `site` channel active** with its rollback drill recorded on
+   the live site, contacts not bound, no contact drill, and **no external channel activated**.
+   The two gates left are the ones that need an account and a phone: an external channel's
+   credentials, and the owner's and co-founder's contact routes.
 3. **The directive of 2026-11-27 still stands: publishing stays off.** Everything below is
    preparation, rehearsal and evidence. The last line of §9.6 is the owner's word, and nothing
    publishes before it.
@@ -650,6 +651,17 @@ they are the whole answer:
 | `tailscale funnel --https=443 off` | One public route. Two addresses for one site splits the crawl and confuses the canonical |
 | Flip `ops/launch-state.json` to `"live": true` | From that moment the twice-hourly watchdog treats an unresolvable domain as an outage instead of skipping itself |
 | Submit the sitemap in Search Console | The sitemap is written by the build; check it names the real host first |
+
+### 9.1a What is already done (2026-11-30)
+
+| | |
+|---|---|
+| Claims | **8**, each bound to exact source bytes read today from this machine's own public route: the gateway history, the generation series, the provider's daily quota, a retired free listing, the instrument report, the uptime history, and the two from 2026-11-27 |
+| Content | **6** items, each with a `site` variant and a per-channel variant where one makes sense, every fact block bound to a claim |
+| Ledger | **12** records, hash chain verified, head `320c75ab…`, `actual_spend 0.0` |
+| The owned surface | `/notes` and `/notes/rss.xml` are live on the box. A note is a file the runtime writes and the server reads; a withdrawal removes it on the next request. **No public write endpoint** — the notes can only be written from this machine |
+| The owned channel | `site` is **activated**: `owned:/notes`, provider limit 3 per rolling 7 days, zero-cost terms verified |
+| The rollback drill | **Recorded, on the live site**: a note appeared on the public `/notes` and `/growth-api/notes` routes, was withdrawn, and was gone from both. It was an adapter-level exercise, so the ledger recorded no publication and no spend |
 
 ### 9.2 The evidence GROW-01 needs (the keeper can do this)
 
