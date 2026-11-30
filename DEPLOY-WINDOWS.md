@@ -661,9 +661,19 @@ machine. Every note carries the source it was read from, the digest of the sourc
 claim ids it is bound to; a note without a source is refused by the publisher.
 
 The owned-channel rollback drill exercises exactly this path: a note is written, the public
-`/notes` route is asked for it and shows it, the note is withdrawn, and the route is asked again
-and does not. That is the evidence file the channel activation needs — a real publication and a
-real withdrawal on the live site, not a mock.
+`/notes` and `/growth-api/notes` routes are asked for it and show it, the note is withdrawn, and
+the same routes are asked again and do not show it. That is the evidence file the channel
+activation needs — a real publication and a real withdrawal on the live site, not a mock.
+
+**Measured on the box, 2026-11-30.** The drill wrote the note, the public routes listed it
+(`GET /growth-api/notes` carried the id, and the note was in the `/notes` HTML), the note was
+withdrawn, and the same two routes no longer carried it. The proof is recorded twice: as the
+channel's `rollback_evidence` (the activation record) and as `rollback-drill.json` in the growth
+state (the readiness gate). The `site` channel is now active with `owned:/notes` and a provider
+limit of 3 per rolling 7 days.
+
+The drill was an adapter-level exercise, not a runtime publication: the campaign ledger records
+no publication and no spend, and no post appeared in any feed.
 
 **The `.env` on this box had a byte-order mark.** Windows PowerShell's `Set-Content` writes one
 by default, and the parser read the first key as a different key — so a credential could sit in
