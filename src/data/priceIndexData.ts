@@ -16,17 +16,17 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-29",
+  "generatedAt": "2026-11-30",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 476,
-  "priced": 454,
+  "tracked": 474,
+  "priced": 452,
   "free": 13,
   "unpriced": 9,
   "medianInput": 0.5,
-  "medianOutput": 2.125,
-  "changes": 708,
-  "up": 342,
-  "down": 366,
+  "medianOutput": 2.09,
+  "changes": 716,
+  "up": 345,
+  "down": 371,
   "modelsChanged": 105,
   "days": [
     {
@@ -203,6 +203,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-11-29",
       "up": 4,
       "down": 3
+    },
+    {
+      "day": "2026-11-30",
+      "up": 3,
+      "down": 5
     }
   ],
   "rises": [
@@ -407,7 +412,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 51,
+  "spanDays": 52,
   "unlisted": [
     [
       "qwen",
@@ -3505,15 +3510,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-11-29",
+    "asOf": "2026-11-30",
     "firstDay": "2021-11-20",
-    "readings": 3935516,
-    "identities": 25999,
+    "readings": 3953314,
+    "identities": 26013,
     "providers": 661,
-    "moves": 25056,
-    "up": 11408,
-    "down": 13648,
-    "modelsMoved": 3993,
+    "moves": 25107,
+    "up": 11429,
+    "down": 13678,
+    "modelsMoved": 4002,
     "years": [
       {
         "year": "2023",
@@ -3529,7 +3534,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 22190
+        "moves": 22241
       }
     ],
     "sources": [
@@ -3543,7 +3548,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "modelsdev",
-        "moves": 3318
+        "moves": 3360
       },
       {
         "source": "litellm",
@@ -3551,7 +3556,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "openrouter",
-        "moves": 689
+        "moves": 698
       }
     ],
     "largestRises": [
@@ -3630,78 +3635,78 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     "largestFalls": [
       {
-        "id": "command-a-plus-05-2026",
-        "day": "2026-11-25",
-        "source": "modelsdev",
+        "id": "deepseek-chat-v3-1",
+        "day": "2025-12-06",
+        "source": "openrouter-archive",
         "kind": "input",
-        "from": 2.5,
+        "from": 0.2,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "command-a-plus-05-2026",
-        "day": "2026-11-25",
-        "source": "modelsdev",
+        "id": "deepseek-chat-v3-1",
+        "day": "2025-12-06",
+        "source": "openrouter-archive",
         "kind": "output",
-        "from": 10,
+        "from": 0.8,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "digitalocean/openai-gpt-image-2",
-        "day": "2026-11-16",
-        "source": "modelsdev",
-        "kind": "output",
-        "from": 30,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "nano-gpt/universal-summarizer",
-        "day": "2026-11-25",
-        "source": "modelsdev",
-        "kind": "output",
-        "from": 30,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "obscurify/deepseek/deepseek-v4-flash",
-        "day": "2026-11-21",
-        "source": "modelsdev",
+        "id": "gemini-2-0-flash-exp:free",
+        "day": "2026-01-26",
+        "source": "openrouter-archive",
         "kind": "input",
-        "from": 0.117,
+        "from": 0.1,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "obscurify/deepseek/deepseek-v4-flash",
-        "day": "2026-11-21",
-        "source": "modelsdev",
+        "id": "gemini-2-0-flash-exp:free",
+        "day": "2026-01-26",
+        "source": "openrouter-archive",
         "kind": "output",
-        "from": 0.234,
+        "from": 0.4,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "azure-ai/microsoft-decision-1",
-        "day": "2026-10-10",
-        "source": "litellm",
-        "kind": "output",
-        "from": 0.042,
+        "id": "llama-4-maverick",
+        "day": "2025-07-19",
+        "source": "openrouter-archive",
+        "kind": "input",
+        "from": 0.15,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "databricks-mpt-7b-instruct",
-        "day": "2024-09-11",
-        "source": "litellm",
+        "id": "llama-4-maverick",
+        "day": "2025-07-19",
+        "source": "openrouter-archive",
         "kind": "output",
-        "from": 0.5,
+        "from": 0.6,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "minimax/minimax-m1:extended",
+        "day": "2025-06-24",
+        "source": "openrouter-archive",
+        "kind": "input",
+        "from": 0.55,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "minimax/minimax-m1:extended",
+        "day": "2025-06-24",
+        "source": "openrouter-archive",
+        "kind": "output",
+        "from": 2.2,
         "to": 0,
         "percent": -100
       }
     ],
-    "spanDays": 1835
+    "spanDays": 1836
   }
 };
