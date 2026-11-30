@@ -929,6 +929,26 @@ machine key vault**, which is a file rather than site data, and **not the server
 history**, which is in the database beside the accounts. Keys are not lost to a browser reset
 while the local service is running.
 
+## The notes surface
+
+`/notes` is where a GROW-01 publication lands on this site, and `/notes/rss.xml` is its feed.
+
+A note is a **file** under `server/data/growth-notes/`, written by the publication runtime on the
+same machine and read by the server on every request. Three things follow, and all three are the
+point:
+
+- **A withdrawal is instant.** Removing the file removes the note from the page and the feed on
+  the next request: no rebuild, no cache to expire.
+- **There is no public write endpoint.** The notes can only be written from this machine. A
+  published endpoint would be a spam target; a directory is not.
+- **The site never composes a note of its own.** It renders the file.
+
+Every note carries the source it was read from, the digest of the source bytes and the claim ids
+it is bound to, so a reader can check the wording against the measurement. A note without a source
+is refused by the publisher, and the page shows the claims beside the prose.
+
+The JSON behind it is at `/growth-api/notes`.
+
 ## Price history
 
 The registry snapshot records **today's** price and then only the values that moved, and it says

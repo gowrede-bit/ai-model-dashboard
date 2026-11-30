@@ -34,6 +34,7 @@ import { handleLedgerPriceRequest } from './ledgerRoutes.mjs';
 import { providersWithVaultKeys } from './keyVault.mjs';
 import { handleProxyRequest } from './proxy/routes.mjs';
 import { renderStatusPage } from './statusPage.mjs';
+import { getNote, listNotes, publicNote, renderNotesFeed, renderNotesPage } from './growthNotes.mjs';
 import { buildInstrumentationReport } from './instrumentationReport.mjs';
 import { renderStatusFeed } from './statusFeed.mjs';
 import { providersWithEnvKeys } from './providerKeys.mjs';
@@ -454,6 +455,72 @@ async function main() {
             ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
           });
           res.end(html);
+          return;
+        }
+
+        // The notes surface: where a GROW-01 publication lands on this site, and where a
+        // withdrawal takes it away. Read-only from outside; the runtime writes the files.
+        if (url.pathname === '/notes' || url.pathname === '/notes/') {
+          const html = renderNotesPage({
+            notes: listNotes(ROOT),
+            origin: siteOrigin(req),
+            noindex: PRIVATE_LAUNCH_BUILD
+          });
+          res.writeHead(200, {
+            'content-type': 'text/html; charset=utf-8',
+            'content-length': Buffer.byteLength(html),
+            'cache-control': 'no-cache',
+            ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
+          });
+          res.end(html);
+          return;
+        }
+
+        if (url.pathname === '/notes/rss.xml' || url.pathname === '/notes/feed.xml') {
+          const xml = renderNotesFeed({
+            notes: listNotes(ROOT),
+            origin: siteOrigin(req)
+          });
+          res.writeHead(200, {
+            'content-type': 'application/rss+xml; charset=utf-8',
+            'content-length': Buffer.byteLength(xml),
+            'cache-control': 'no-cache',
+            ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
+          });
+          res.end(xml);
+          return;
+        }
+
+        if (url.pathname === '/growth-api/notes') {
+          const body = JSON.stringify({ ok: true, notes: listNotes(ROOT).map(publicNote) });
+          res.writeHead(200, {
+            'content-type': 'application/json; charset=utf-8',
+            'content-length': Buffer.byteLength(body),
+            'cache-control': 'no-cache'
+          });
+          res.end(body);
+          return;
+        }
+
+        if (url.pathname.startsWith('/growth-api/notes/')) {
+          const id = decodeURIComponent(url.pathname.slice('/growth-api/notes/'.length));
+          const note = getNote(ROOT, id);
+          if (!note) {
+            const body = JSON.stringify({ ok: false, reason: 'no such note' });
+            res.writeHead(404, {
+              'content-type': 'application/json; charset=utf-8',
+              'content-length': Buffer.byteLength(body)
+            });
+            res.end(body);
+            return;
+          }
+          const body = JSON.stringify({ ok: true, note: publicNote(note) });
+          res.writeHead(200, {
+            'content-type': 'application/json; charset=utf-8',
+            'content-length': Buffer.byteLength(body),
+            'cache-control': 'no-cache'
+          });
+          res.end(body);
           return;
         }
 
