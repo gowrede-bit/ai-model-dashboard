@@ -651,6 +651,20 @@ has no measurement shows the sibling's figure with the provider named.
   access`, and the model list it can read answers anonymously anyway. It has been enabled (it
   was commented out), so the only thing missing is a real key from build.nvidia.com.
 
+**The notes surface, and the owned-channel drill (2026-11-30).** `/notes` is where a GROW-01
+publication lands on this site: a file under `server/data/growth-notes/`, written by the runtime
+on this machine and read by the server on every request. A withdrawal removes the file, so the
+note leaves the page and the feed on the next request — no rebuild, no cache.
+
+There is deliberately **no public write endpoint**: the notes can only be written from this
+machine. Every note carries the source it was read from, the digest of the source bytes and the
+claim ids it is bound to; a note without a source is refused by the publisher.
+
+The owned-channel rollback drill exercises exactly this path: a note is written, the public
+`/notes` route is asked for it and shows it, the note is withdrawn, and the route is asked again
+and does not. That is the evidence file the channel activation needs — a real publication and a
+real withdrawal on the live site, not a mock.
+
 **The `.env` on this box had a byte-order mark.** Windows PowerShell's `Set-Content` writes one
 by default, and the parser read the first key as a different key — so a credential could sit in
 the file and be invisible. The file was rewritten without it, and the parser now strips a mark
