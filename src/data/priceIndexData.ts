@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-30",
+  "generatedAt": "2026-12-01",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 474,
-  "priced": 452,
+  "tracked": 472,
+  "priced": 450,
   "free": 13,
   "unpriced": 9,
   "medianInput": 0.5,
-  "medianOutput": 2.09,
-  "changes": 716,
-  "up": 345,
-  "down": 371,
-  "modelsChanged": 105,
+  "medianOutput": 2.1900000000000004,
+  "changes": 726,
+  "up": 351,
+  "down": 375,
+  "modelsChanged": 106,
   "days": [
     {
       "day": "2026-10-09",
@@ -208,6 +208,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-11-30",
       "up": 3,
       "down": 5
+    },
+    {
+      "day": "2026-12-01",
+      "up": 6,
+      "down": 4
     }
   ],
   "rises": [
@@ -340,6 +345,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "delta": -0.5859
     },
     {
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "name": "DeepSeek V4.1 Flash 1017",
+      "day": "2026-12-01",
+      "from": 0.3,
+      "to": 0.02,
+      "percent": -93.33333333333333,
+      "delta": -0.27999999999999997
+    },
+    {
       "id": "deepseek/deepseek-v4-pro-0813",
       "name": "DeepSeek V4 Pro 0813",
       "day": "2026-11-23",
@@ -383,15 +397,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.04708,
       "percent": -89.3,
       "delta": -0.39292
-    },
-    {
-      "id": "deepseek/deepseek-v4.1-flash-1017",
-      "name": "DeepSeek V4.1 Flash 1017",
-      "day": "2026-11-19",
-      "from": 0.3,
-      "to": 0.035,
-      "percent": -88.33333333333334,
-      "delta": -0.265
     }
   ],
   "largestAbsolute": {
@@ -412,8 +417,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 52,
+  "spanDays": 53,
   "unlisted": [
+    [
+      "qwen",
+      "qwen-flash-character",
+      0.05,
+      0.4,
+      "modelsdev"
+    ],
     [
       "qwen",
       "qwen-turbo",
@@ -430,10 +442,24 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
+      "qwen-mt-lite",
+      0.12,
+      0.36,
+      "modelsdev"
+    ],
+    [
+      "qwen",
       "qwen3-next-80b-a3b-thinking",
       0.15,
       1.2,
       "litellm"
+    ],
+    [
+      "qwen",
+      "qwen-mt-flash",
+      0.16,
+      0.49,
+      "modelsdev"
     ],
     [
       "qwen",
@@ -521,6 +547,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
+      "qwen-plus-character",
+      0.5,
+      1.4,
+      "modelsdev"
+    ],
+    [
+      "qwen",
       "qwen-plus-character-ja",
       0.5,
       1.4,
@@ -567,6 +600,20 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       1.4,
       4.4,
       "litellm"
+    ],
+    [
+      "qwen",
+      "ZHIPU/GLM-5.2",
+      1.4,
+      4.4,
+      "modelsdev"
+    ],
+    [
+      "qwen",
+      "ZHIPU/GLM-5.3",
+      1.4,
+      4.4,
+      "modelsdev"
     ],
     [
       "qwen",
@@ -620,6 +667,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "qwen",
       "kimi-k3",
+      3,
+      15,
+      "modelsdev"
+    ],
+    [
+      "qwen",
+      "kimi/kimi-k3",
       3,
       15,
       "modelsdev"
@@ -986,13 +1040,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "llama-3.3-70b-versatile",
       0.59,
       0.79,
-      "modelsdev"
-    ],
-    [
-      "groq",
-      "qwen/qwen3.6-27b",
-      0.6,
-      3,
       "modelsdev"
     ],
     [
@@ -1714,6 +1761,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "deepseek-ai/DeepSeek-V3-0324",
       0.5,
       1.5,
+      "litellm"
+    ],
+    [
+      "nebius",
+      "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+      0.6,
+      2.4,
       "litellm"
     ],
     [
@@ -3510,15 +3564,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-11-30",
+    "asOf": "2026-12-01",
     "firstDay": "2021-11-20",
-    "readings": 3953314,
-    "identities": 26013,
+    "readings": 3971100,
+    "identities": 26092,
     "providers": 661,
-    "moves": 25107,
-    "up": 11429,
-    "down": 13678,
-    "modelsMoved": 4002,
+    "moves": 25322,
+    "up": 11569,
+    "down": 13753,
+    "modelsMoved": 4029,
     "years": [
       {
         "year": "2023",
@@ -3534,7 +3588,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 22241
+        "moves": 22456
       }
     ],
     "sources": [
@@ -3548,15 +3602,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "modelsdev",
-        "moves": 3360
+        "moves": 3519
       },
       {
         "source": "litellm",
-        "moves": 2249
+        "moves": 2283
       },
       {
         "source": "openrouter",
-        "moves": 698
+        "moves": 720
       }
     ],
     "largestRises": [
@@ -3707,6 +3761,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
         "percent": -100
       }
     ],
-    "spanDays": 1836
+    "spanDays": 1837
   }
 };
