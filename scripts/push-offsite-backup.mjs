@@ -310,12 +310,27 @@ export function selectCampaignFiles(root, keys = capabilityKeys(root)) {
 }
 
 /**
- * Copy the campaign's own state to the remote, and prove each file arrived.
+ * Copy the campaign's own state to the remote, and prove it arrived.
  *
  * The campaign state is evidence — the ledger that says what was published, and the notes
  * that are live — and it lives on the one disk whose loss takes everything down. So it is
- * copied off, and every file is read **back** out of the remote and hashed, exactly as the
- * database copy is.
+ * copied off, and it is proved in two layers:
+ *
+ * 1. **Every file**, by content hash: `rclone check` compares the local tree with the remote
+ *    tree and compares each file's content hash, so a copy that arrived truncated, or never
+ *    arrived, is a failure.
+ * 2. **The two artefacts the campaign is about** — the ledger and the published notes — by
+ *    reading the bytes **back** out of the remote and hashing them with SHA-256, exactly as
+ *    the database copy is proved.
+ *
+ * The copy itself is one `rclone copy` per tree rather than one call per file. That is not
+ * only faster — it is also *incremental*, so a run that finds nothing new does not re-upload
+ * anything. The per-file version took 28 minutes against Google Drive's per-file overhead;
+ * this takes about two.
+ *
+ * The files that were refused — the capability keys, the transient lock files, and anything
+ * whose bytes carry a key — are excluded from the copy and from the check, so the remote
+ * holds exactly the files that were selected.
  */
 export function pushCampaignState({
   stateDir = CAMPAIGN_STATE_DIR,
@@ -341,64 +356,89 @@ export function pushCampaignState({
 
   const keys = capabilityKeys(stateDir);
   const trees = [
-    { name: 'campaign-state', root: stateDir },
-    { name: 'campaign-notes', root: notesDir }
+    // The ledger and the notes are the campaign's own proof, so they are read back.
+    { name: 'campaign-state', root: stateDir, readBack: ['campaign-ledger.jsonl'] },
+    { name: 'campaign-notes', root: notesDir, readBack: null }
   ];
 
-  const copied = [];
+  const selected = [];
   const refused = [];
+  const perTree = [];
   for (const tree of trees) {
     if (!existsSync(tree.root)) continue;
     const picked = selectCampaignFiles(tree.root, keys);
     refused.push(...picked.refused.map((item) => ({ tree: tree.name, ...item })));
-    for (const file of picked.selected) {
-      const target = `${remote}/${tree.name}/${file.relative}`;
-      runRclone(['copyto', file.path, target], rcloneOptions);
-      copied.push({ tree: tree.name, relative: file.relative, bytes: file.bytes, sha256: file.sha256 });
-    }
+    selected.push(...picked.selected.map((item) => ({ tree: tree.name, ...item })));
+    perTree.push({ tree, picked });
   }
+
+  const summary = {
+    files: selected.length,
+    bytes: selected.reduce((sum, file) => sum + file.bytes, 0),
+    refused: refused.map((item) => ({
+      tree: item.tree,
+      relative: item.relative,
+      reason: item.reason
+    }))
+  };
 
   if (DRY_RUN) {
     return {
       ok: true,
       dryRun: true,
-      files: copied.length,
-      bytes: copied.reduce((sum, file) => sum + file.bytes, 0),
-      refused: refused.map((item) => ({ tree: item.tree, relative: item.relative, reason: item.reason })),
+      ...summary,
       verifiedRemote: false,
       at: now.toISOString(),
       durationMs: Date.now() - started
     };
   }
 
-  // Read every file back out of the remote and hash it. An upload that says "done" is not
-  // evidence, and a campaign copy that silently lost a file is worse than no copy at all.
-  for (const file of copied) {
-    const target = `${remote}/${file.tree}/${file.relative}`;
-    const remoteBytes = runRclone(['cat', target], {
-      encoding: 'buffer',
-      ...rcloneOptions
-    });
-    const digest = sha256Bytes(remoteBytes);
-    if (digest !== file.sha256) {
+  for (const { tree, picked } of perTree) {
+    const target = `${remote}/${tree.name}`;
+    const excludes = [...new Set(picked.refused.map((item) => item.relative))];
+    const excludeArgs = excludes.flatMap((pattern) => ['--exclude', pattern]);
+
+    // One call for the tree. rclone skips the files that are already there and unchanged.
+    runRclone(['copy', tree.root, target, ...excludeArgs], rcloneOptions);
+
+    // Every file, proved by content hash against the remote.
+    try {
+      runRclone(['check', tree.root, target, ...excludeArgs], rcloneOptions);
+    } catch (err) {
       throw new Error(
-        `the campaign copy of ${file.tree}/${file.relative} does not match the local file ` +
-          `(local sha256 ${file.sha256}, remote sha256 ${digest})`
+        `the campaign copy of ${tree.name} does not match the local tree ` +
+          `(rclone check failed: ${String(err.stderr || err.message || '').trim()})`
       );
     }
-    if (remoteBytes.length !== file.bytes) {
-      throw new Error(
-        `the campaign copy of ${file.tree}/${file.relative} is ${remoteBytes.length} bytes, ` +
-          `the local file is ${file.bytes}`
-      );
+
+    // The artefacts the campaign is about, proved byte for byte.
+    const readBack = tree.readBack === null
+      ? picked.selected
+      : picked.selected.filter((file) => tree.readBack.includes(file.relative));
+    for (const file of readBack) {
+      const remoteBytes = runRclone(['cat', `${target}/${file.relative}`], {
+        encoding: 'buffer',
+        ...rcloneOptions
+      });
+      const digest = sha256Bytes(remoteBytes);
+      if (digest !== file.sha256) {
+        throw new Error(
+          `the campaign copy of ${tree.name}/${file.relative} does not match the local file ` +
+            `(local sha256 ${file.sha256}, remote sha256 ${digest})`
+        );
+      }
+      if (remoteBytes.length !== file.bytes) {
+        throw new Error(
+          `the campaign copy of ${tree.name}/${file.relative} is ${remoteBytes.length} bytes, ` +
+            `the local file is ${file.bytes}`
+        );
+      }
     }
   }
 
   return {
     ok: true,
-    files: copied.length,
-    bytes: copied.reduce((sum, file) => sum + file.bytes, 0),
-    refused: refused.map((item) => ({ tree: item.tree, relative: item.relative, reason: item.reason })),
+    ...summary,
     verifiedRemote: true,
     remote,
     at: now.toISOString(),

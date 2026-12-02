@@ -42,14 +42,14 @@ function tempDir() {
   return mkdtempSync(join(tmpdir(), 'modelpulse-gdrive-'));
 }
 
-/** A fake rclone: listremotes / copyto / cat / lsjson / deletefile. */
+/** A fake rclone: listremotes / copyto / copy / check / cat / lsjson / deletefile. */
 function fakeRclone(root, { remotes = ['fake:'] } = {}) {
   const script = join(root, 'rclone-fake.mjs');
   writeFileSync(
     script,
     `#!/usr/bin/env node
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 const root = ${JSON.stringify(join(root, 'remote'))};
 const remotes = ${JSON.stringify(remotes)};
@@ -58,6 +58,23 @@ const command = args[0];
 const target = (p) => {
   const clean = String(p).replace(/^[a-z]+:/, '');
   return join(root, clean);
+};
+const excludesOf = (rest) => {
+  const out = [];
+  for (let i = 0; i < rest.length; i += 1) {
+    if (rest[i] === '--exclude') out.push(rest[i + 1]);
+  }
+  return out;
+};
+const walk = (dir, rel, excludes, visit) => {
+  if (!existsSync(dir)) return;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    const name = rel ? rel + '/' + entry.name : entry.name;
+    if (entry.isDirectory()) { walk(full, name, excludes, visit); continue; }
+    if (excludes.some((pattern) => name === pattern || name.endsWith('/' + pattern))) continue;
+    visit(full, name);
+  }
 };
 mkdirSync(root, { recursive: true });
 if (command === 'listremotes') {
@@ -73,6 +90,34 @@ if (command === 'copyto') {
   } else {
     mkdirSync(dirname(target(dst)), { recursive: true });
     copyFileSync(src, target(dst));
+  }
+  process.exit(0);
+}
+if (command === 'copy') {
+  const [src, dst] = args.slice(1);
+  const excludes = excludesOf(args.slice(2));
+  walk(src, '', excludes, (full, name) => {
+    const out = join(target(dst), name);
+    mkdirSync(dirname(out), { recursive: true });
+    copyFileSync(full, out);
+  });
+  process.exit(0);
+}
+if (command === 'check') {
+  const [src, dst] = args.slice(1);
+  const excludes = excludesOf(args.slice(2));
+  let matching = 0;
+  let differences = 0;
+  walk(src, '', excludes, (full, name) => {
+    const out = join(target(dst), name);
+    if (!existsSync(out)) { differences += 1; return; }
+    if (readFileSync(full).equals(readFileSync(out))) matching += 1;
+    else differences += 1;
+  });
+  process.stdout.write(matching + ' matching files\\n');
+  if (differences) {
+    process.stderr.write(differences + ' differences found\\n');
+    process.exit(1);
   }
   process.exit(0);
 }
@@ -397,12 +442,13 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 const root = ${JSON.stringify(join(root, 'remote'))};
 const args = process.argv.slice(2);
-if (args[0] === 'copyto') {
+if (args[0] === 'copy') {
   const dst = args[2].replace(/^fake:/, '');
   mkdirSync(dirname(root + '/' + dst), { recursive: true });
   writeFileSync(root + '/' + dst, 'truncated');
   process.exit(0);
 }
+if (args[0] === 'check') { process.exit(0); }
 if (args[0] === 'cat') { process.stdout.write('truncated'); process.exit(0); }
 process.exit(0);
 `
@@ -418,6 +464,92 @@ process.exit(0);
         config: null
       })
     ).toThrowError(/does not match the local file/);
+  });
+
+  it('fails when the remote tree does not match the local one', () => {
+    const root = tempDir();
+    const { state, notes } = campaignTree(root);
+
+    // A rclone that uploads the tree and then claims the check passed.
+    const lying = join(root, 'rclone-lying.mjs');
+    writeFileSync(
+      lying,
+      `#!/usr/bin/env node
+import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+const root = ${JSON.stringify(join(root, 'remote'))};
+const args = process.argv.slice(2);
+const target = (p) => join(root, String(p).replace(/^[a-z]+:/, ''));
+if (args[0] === 'copy') {
+  const walk = (dir, rel) => {
+    if (!existsSync(dir)) return;
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      const name = rel ? rel + '/' + entry.name : entry.name;
+      if (entry.isDirectory()) { walk(full, name); continue; }
+      const out = join(target(args[2]), name);
+      mkdirSync(dirname(out), { recursive: true });
+      copyFileSync(full, out);
+    }
+  };
+  walk(args[1], '');
+  process.exit(0);
+}
+if (args[0] === 'check') { process.exit(0); }
+if (args[0] === 'cat') { process.stdout.write('not the file'); process.exit(0); }
+process.exit(0);
+`
+    );
+    chmodSync(lying, 0o755);
+
+    expect(() =>
+      pushCampaignState({
+        stateDir: state,
+        notesDir: notes,
+        remote: 'fake:ModelPulse Backups',
+        rclone: lying,
+        config: null
+      })
+    ).toThrowError(/does not match the local file/);
+  });
+
+  it('fails when the remote tree is not what the local tree says it is', () => {
+    const root = tempDir();
+    const { state, notes } = campaignTree(root);
+
+    // A rclone whose check reports a difference — which is what a truncated or missing
+    // campaign copy looks like from here.
+    const different = join(root, 'rclone-different.mjs');
+    writeFileSync(
+      different,
+      `#!/usr/bin/env node
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+const root = ${JSON.stringify(join(root, 'remote'))};
+const args = process.argv.slice(2);
+if (args[0] === 'copy') {
+  const dst = args[2].replace(/^fake:/, '');
+  mkdirSync(dirname(root + '/' + dst), { recursive: true });
+  process.exit(0);
+}
+if (args[0] === 'check') {
+  process.stderr.write('1 files missing\\n');
+  process.exit(1);
+}
+process.exit(0);
+`
+    );
+    chmodSync(different, 0o755);
+
+    expect(() =>
+      pushCampaignState({
+        stateDir: state,
+        notesDir: notes,
+        remote: 'fake:ModelPulse Backups',
+        rclone: different,
+        config: null
+      })
+    ).toThrowError(/does not match the local tree/);
   });
 
   it('skips the campaign copy on a machine that has no campaign state', () => {

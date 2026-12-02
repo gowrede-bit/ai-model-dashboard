@@ -696,8 +696,14 @@ were not. A redeploy does not touch them — they are in the box's own `git`igno
 **lost disk** would have lost the ledger that says what was published, and the note that is live.
 
 **That gap is closed, with one exception and one reason.** The campaign state now rides along
-with the database copy, under `campaign-state/` and `campaign-notes/` in the same Drive folder,
-and every file is read **back** out of the remote and hashed, exactly as the database copy is.
+with the database copy, under `campaign-state/` and `campaign-notes/` in the same Drive folder.
+It is proved in two layers: **every file** by content hash, with `rclone check` comparing the
+local tree against the remote tree, and the **ledger and the published notes** by reading the
+bytes back out of the remote and hashing them with SHA-256, exactly as the database copy is.
+The copy is one call per tree, so it is also incremental — a run that finds nothing new does
+not re-upload anything. The per-file version took 28 minutes against Google Drive's per-file
+overhead; this takes about two.
+
 Two files never leave the machine: `credentials.json` (the Telegram bot token) and
 `contacts.json` (the owner's ntfy topic URL) — a topic URL pasted into a chat is a way to send
 the owner a message, and a bot token is the ability to post as the brand. They are capability
