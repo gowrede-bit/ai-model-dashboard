@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-01",
+  "generatedAt": "2026-12-02",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 472,
-  "priced": 450,
+  "tracked": 468,
+  "priced": 446,
   "free": 13,
   "unpriced": 9,
   "medianInput": 0.5,
   "medianOutput": 2.1900000000000004,
-  "changes": 726,
-  "up": 351,
-  "down": 375,
-  "modelsChanged": 106,
+  "changes": 743,
+  "up": 365,
+  "down": 378,
+  "modelsChanged": 113,
   "days": [
     {
       "day": "2026-10-09",
@@ -213,6 +213,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-12-01",
       "up": 6,
       "down": 4
+    },
+    {
+      "day": "2026-12-02",
+      "up": 14,
+      "down": 3
     }
   ],
   "rises": [
@@ -417,7 +422,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 53,
+  "spanDays": 54,
   "unlisted": [
     [
       "qwen",
@@ -533,6 +538,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
+      "qwen3.5-omni-flash",
+      0.4,
+      2.2,
+      "modelsdev"
+    ],
+    [
+      "qwen",
       "qwen3-omni-flash",
       0.43,
       1.66,
@@ -600,6 +612,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       1.4,
       4.4,
       "litellm"
+    ],
+    [
+      "qwen",
+      "qwen3.5-omni-plus",
+      1.4,
+      8.3,
+      "modelsdev"
     ],
     [
       "qwen",
@@ -967,6 +986,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "google",
+      "gemini-2.5-pro",
+      1.25,
+      10,
+      "litellm"
+    ],
+    [
+      "google",
       "gemini-omni-flash-preview",
       1.5,
       9,
@@ -1050,6 +1076,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "litellm"
     ],
     [
+      "jina",
+      "jina-clip-v2",
+      0.05,
+      0,
+      "litellm"
+    ],
+    [
       "minimax",
       "MiniMax-M2",
       0.3,
@@ -1130,14 +1163,14 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "mistral",
       "voxtral-small-2507",
       0.1,
-      0.4,
+      0.3,
       "litellm"
     ],
     [
       "mistral",
       "voxtral-small-latest",
       0.1,
-      0.4,
+      0.3,
       "litellm"
     ],
     [
@@ -2185,27 +2218,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
-      "daybreak-blue-latest",
-      4,
-      20,
-      "litellm"
-    ],
-    [
-      "openai",
-      "gpt-5.6",
-      4,
-      20,
-      "litellm"
-    ],
-    [
-      "openai",
-      "gpt-daybreak-blue-latest",
-      4,
-      20,
-      "litellm"
-    ],
-    [
-      "openai",
       "gpt-realtime",
       4,
       16,
@@ -2241,7 +2253,28 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
+      "daybreak-blue-latest",
+      5,
+      30,
+      "litellm"
+    ],
+    [
+      "openai",
       "gpt-5.5-2026-04-23",
+      5,
+      30,
+      "litellm"
+    ],
+    [
+      "openai",
+      "gpt-5.6",
+      5,
+      30,
+      "litellm"
+    ],
+    [
+      "openai",
+      "gpt-daybreak-blue-latest",
       5,
       30,
       "litellm"
@@ -3564,15 +3597,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-12-01",
+    "asOf": "2026-12-02",
     "firstDay": "2021-11-20",
-    "readings": 3971100,
-    "identities": 26092,
-    "providers": 661,
-    "moves": 25322,
-    "up": 11569,
-    "down": 13753,
-    "modelsMoved": 4029,
+    "readings": 3988490,
+    "identities": 26159,
+    "providers": 664,
+    "moves": 25624,
+    "up": 11806,
+    "down": 13818,
+    "modelsMoved": 4076,
     "years": [
       {
         "year": "2023",
@@ -3588,7 +3621,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 22456
+        "moves": 22758
       }
     ],
     "sources": [
@@ -3602,15 +3635,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "modelsdev",
-        "moves": 3519
+        "moves": 3760
       },
       {
         "source": "litellm",
-        "moves": 2283
+        "moves": 2303
       },
       {
         "source": "openrouter",
-        "moves": 720
+        "moves": 761
       }
     ],
     "largestRises": [
@@ -3761,6 +3794,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
         "percent": -100
       }
     ],
-    "spanDays": 1837
+    "spanDays": 1838
   }
 };
