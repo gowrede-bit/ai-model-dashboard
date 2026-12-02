@@ -631,12 +631,13 @@ they are the whole answer:
    and the canonical origin is `https://aimodeldashboard.com`, which does not resolve. A link to
    the site today is a link to an address that can change and that search engines are told not to
    read. Nothing can be indexed, and nothing worth posting should point at it.
-2. **GROW-01 is nearly ready on the box, and blocked on two things only the owner has.**
-   The runtime reads, on 2026-11-30: `claims 8`, `content 6`, `ledger 12 records`,
-   `actual_spend 0.0`, the **owned `site` channel active** with its rollback drill recorded on
-   the live site, contacts not bound, no contact drill, and **no external channel activated**.
-   The two gates left are the ones that need an account and a phone: an external channel's
-   credentials, and the owner's and co-founder's contact routes.
+2. **GROW-01's runtime is ready on the box, by its own tests.** On 2026-12-02 it reads
+   `ready: true`: `claims 8`, `content 6`, `ledger 12 records`, `actual_spend 0.0`, the **owned
+   `site` channel active** with its rollback drill recorded on the live site, the **Telegram
+   channel active** after a real post-and-delete drill, and the **owner's contact route bound and
+   drilled**. The co-founder route is **deferred, in writing, until 2026-12-16T23:59:59Z**; when
+   that window ends the gate closes and publication is refused until the route is bound.
+   The remaining non-technical gates are the domain, the brand line and the owner's *go*.
 3. **The directive of 2026-11-27 still stands: publishing stays off.** Everything below is
    preparation, rehearsal and evidence. The last line of §9.6 is the owner's word, and nothing
    publishes before it.
@@ -663,6 +664,16 @@ they are the whole answer:
 | The owned channel | `site` is **activated**: `owned:/notes`, provider limit 3 per rolling 7 days, zero-cost terms verified |
 | The rollback drill | **Recorded, on the live site**: a note appeared on the public `/notes` and `/growth-api/notes` routes, was withdrawn, and was gone from both. It was an adapter-level exercise, so the ledger recorded no publication and no spend |
 
+**2026-12-02 — the channels and the phone.** Two things moved after that table:
+
+| | |
+|---|---|
+| External channel | `telegram` is **active**: a real message was posted to the channel through the runtime's adapter and deleted through the same adapter's withdrawal path; the evidence is attached to the activation, the cap is 3 posts per rolling 7 days, and the ledger recorded no publication |
+| Contact route | The owner's ntfy route is **bound and drilled** from the box (`{"ok": true, "transport": "ntfy"}`); the drill proof records the deferral, not a second route |
+| Co-founder | **Deferred until 2026-12-16T23:59:59Z** with a recorded reason. Expiry closes the gate and refuses publication |
+| Readiness | `ready: true`, `actual_spend: 0.0`; the status chain is at record **161**, latest `ready: true`, chain verified |
+| The box's own suite | **120/120** checks, Windows Python 3.12 |
+
 ### 9.2 The evidence GROW-01 needs (the keeper can do this)
 
 The runtime's own readiness list, and the order it wants them in:
@@ -687,8 +698,12 @@ Four kinds of evidence, in this order:
   making are the ones this machine has measured: the gateway history, the decode-speed series, the
   provider allowance, and the instrument report itself.
 - **Content.** One piece per claim. The content model refuses a claim that is not in it.
-- **Escalation.** Both contact routes bound and a contact drill that actually delivers — the
-  co-founder is notified automatically after 30 minutes without an acknowledgement.
+- **Escalation.** An owner route bound and a contact drill that actually delivers. The
+  co-founder is the 30-minute backup; while that route is deferred, the deferral carries an end
+  date (at most 30 days ahead), the drill records `deferred` rather than pretending a second
+  route answered, and the gate closes by itself when the window ends. A failed publication, a
+  401/403 from a provider, an unrecorded provider success, a withdrawal that leaves a copy live
+  and a withdrawal completed after 30 minutes each raise an event on the paths that produce them.
 - **A rollback drill.** Publish one item, withdraw it, and keep the proof. The withdrawal is
   canonical-first: the source of truth goes first, the copies follow.
 
@@ -748,7 +763,9 @@ an editorial topic, not a fact.
 1. Route the domain (Cloudflare account id + token, or the DNS and tunnel done by hand).
 2. Say go on publishing. The directive of 2026-11-27 is still in force.
 3. Approve the channels: create the accounts and hand over the credentials per channel.
-4. Bind the escalation routes: the owner's and the co-founder's.
+4. Bind the co-founder's escalation route before **2026-12-16T23:59:59Z**. The owner's route is
+   bound and drilled; the deferral is recorded in `contacts.json` and in the status evidence, and
+   it closes the publication gate when it expires.
 5. Settle the two names — the site is *ModelPulse AI*, the campaign is *Gowrede* — because every
    post has to say which brand it is.
 6. Replace rclone's shared Google client id before **2026-12-31**, and decide the $10 OpenRouter

@@ -675,6 +675,15 @@ limit of 3 per rolling 7 days.
 The drill was an adapter-level exercise, not a runtime publication: the campaign ledger records
 no publication and no spend, and no post appeared in any feed.
 
+**The Telegram channel and the phone route, 2026-12-02.** The bot token from the owner was verified
+from the box with Telegram's own `getMe` (`@aimodeldashboardbot`, id `9166256521`), the channel id
+came from the bot's own `getUpdates`, and the channel drill posted a real message and deleted it
+through the runtime's adapter withdrawal path. `telegram` is active with a cap of 3 posts per
+rolling 7 days. The owner's ntfy route is bound and drilled from the box; the co-founder route is
+deferred in writing until **2026-12-16T23:59:59Z**, and that expiry now refuses publication rather
+than leaving a backup human silently absent. The hourly status task also sweeps the 30-minute
+escalation fallback, so the backup is called even when nobody is watching the box.
+
 **The `.env` on this box had a byte-order mark.** Windows PowerShell's `Set-Content` writes one
 by default, and the parser read the first key as a different key — so a credential could sit in
 the file and be invisible. The file was rewritten without it, and the parser now strips a mark
