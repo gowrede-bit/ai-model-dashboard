@@ -63,6 +63,7 @@ import {
 } from '../services/modelLifecycle';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import type { MeasurementOutcome } from '../services/inferenceProbe';
+import type { ServerMeasuredListing } from '../services/inferenceHistory';
 
 /** Which series the primary chart is showing. */
 type ChartSeries = 'ttft' | 'throughput' | 'gateway';
@@ -93,6 +94,22 @@ interface ModelDetailModalProps {
    * this browser's copy is written, and the drawer would then warn about a key it already has.
    */
   userKeys: UserApiKeys;
+  /**
+   * What the server has measured, newest first.
+   *
+   * A listing with no measurements of its own is not the same as a site that has measured
+   * nothing, and the empty chart has to be able to say which. This is the pointer: the listings
+   * that *were* measured, and where their readings are published.
+   */
+  serverMeasured?: ServerMeasuredListing[];
+  /**
+   * Which series the chart opens on.
+   *
+   * Optional: the drawer opens on the series the listing actually has readings for, so the
+   * panel leads with the data rather than with the probe. A caller can override it — a deep
+   * link, or a test that needs one particular tab.
+   */
+  initialSeries?: ChartSeries;
 }
 
 /**
@@ -128,7 +145,9 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   isMeasuring,
   localServiceAvailable,
   userKeys,
-  onAskAboutModel
+  onAskAboutModel,
+  serverMeasured = [],
+  initialSeries = null
 }) => {
   const [activeCodeTab, setActiveCodeTab] = useState<ConfigFormat>('openai');
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
@@ -160,9 +179,16 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
    */
   const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null);
 
-  // Lead with real per-model data as soon as there is a single reading; otherwise show the
-  // gateway series, which is the only thing we have.
-  const [chartSeries, setChartSeries] = useState<ChartSeries>('gateway');
+  /**
+   * Which series the chart is showing.
+   *
+   * The reader's choice is kept as an **override**, and the default is derived from the listing
+   * on screen: the panel leads with the series that listing actually has readings for, so it
+   * opens on the generation latency when there is one and on the gateway probe when there is
+   * not. Deriving it rather than storing it also means that switching to another listing moves
+   * the panel to that listing's data instead of leaving it on an empty series.
+   */
+  const [seriesOverride, setSeriesOverride] = useState<ChartSeries | null>(initialSeries);
 
   // Keeps Tab inside the drawer while it is open, and restores focus to the triggering
   // row on close. Must run before the early return so hook order stays stable.
@@ -417,7 +443,65 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
     }
   } as const;
 
+  /**
+   * Which series the chart is showing: the reader's choice, or the default for this listing.
+   *
+   * The default is the generation latency when the listing has a reading and the gateway probe
+   * when it does not — the panel leads with the data that exists rather than with an empty
+   * series.
+   */
+  const defaultSeries: ChartSeries = samples.length > 0 ? 'ttft' : 'gateway';
+  const chartSeries = seriesOverride ?? defaultSeries;
+
   const activeSeries = seriesConfig[chartSeries];
+
+  /**
+   * Why this listing has no generation measurements, when it has none.
+   *
+   * "no measurements yet" on its own says nothing a reader can act on, and it reads two ways:
+   * this listing was not measured, or nothing anywhere was measured. Both are true at once on a
+   * listing the server's zero-cost schedule never calls, and the reader is left with the wrong
+   * one. So the empty state says which listings *were* measured, how many readings each holds,
+   * and where every reading is published.
+   *
+   * Two reasons are distinguished, because they are different facts:
+   *
+   *   - the listing is **metered**, so the server's schedule does not call it at all — measuring
+   *     it would spend money, and the site does not spend money on measurements; and
+   *   - the listing is on a **free allowance**, so the schedule does call it, and this listing
+   *     simply has no reading yet.
+   *
+   * Another listing's numbers are never drawn on this listing's chart. This is a pointer, not a
+   * substitute.
+   */
+  const hasNoGenerationSamples = samples.length === 0;
+  const measuredElsewhere = serverMeasured.filter((listing) => listing.id !== offer.id);
+  const serverReadingTotal = serverMeasured.reduce((total, listing) => total + listing.readings, 0);
+  const meteredListing = offer.pricing?.freeTier !== true;
+  const emptyReason = hasNoGenerationSamples
+    ? meteredListing
+      ? 'This listing is metered rather than on a free allowance, so the server’s zero-cost schedule does not call it — measuring it would spend money, and this site does not spend money on measurements.'
+      : 'This listing is on a free allowance, so the server’s schedule does call it — it has no reading yet.'
+    : '';
+
+  /**
+   * The listings the server has measured, newest first, named with their own figures.
+   *
+   * The ids are the ones the public endpoint and the status page use, so a reader can look the
+   * same listing up and see the same number. Three is the cap: enough to show that the series
+   * is real, short enough to read.
+   */
+  const measuredListingsLine = measuredElsewhere
+    .slice(0, 3)
+    .map((listing) => {
+      const parts = [`${listing.readings} reading${listing.readings === 1 ? '' : 's'}`];
+      if (listing.latestTtftMs !== null) parts.push(`ttft ${Math.round(listing.latestTtftMs)}ms`);
+      if (listing.latestTokensPerSec !== null) {
+        parts.push(`${Math.round(listing.latestTokensPerSec)} tokens/s`);
+      }
+      return `${listing.id} (${parts.join(', ')})`;
+    })
+    .join('; ');
 
   /**
    * Elapsed time the active series covers, or null when it covers none.
@@ -1009,7 +1093,7 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                 type="button"
                 className="mp-code-tabs__btn"
                 aria-pressed={chartSeries === s}
-                onClick={() => setChartSeries(s)}
+                onClick={() => setSeriesOverride(s)}
               >
                 {s === 'ttft' ? 'TTFT' : s === 'throughput' ? 'Tokens/s' : 'Gateway RTT'}
               </button>
@@ -1100,6 +1184,24 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
                 </>
               )}
             </div>
+
+            {/* The chart is empty. Say why, and say where the readings that do exist are —
+                "no measurements yet" on its own reads as "nothing has ever been measured". */}
+            {hasNoGenerationSamples && chartSeries !== 'gateway' && (
+              <div className="mp-perf__elsewhere-note">
+                <p>{emptyReason}</p>
+                {measuredElsewhere.length > 0 && (
+                  <p>
+                    The site has measured {measuredElsewhere.length} listing
+                    {measuredElsewhere.length === 1 ? '' : 's'} — {serverReadingTotal} reading
+                    {serverReadingTotal === 1 ? '' : 's'} in all: {measuredListingsLine}. Every
+                    reading is published, with the instrument that took it and what the provider
+                    said when it refused:{' '}
+                    <a href="/status#instrumentation">/status#instrumentation</a>.
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* A measurement exists, but on another listing of this model.
                 The numbers are that listing's — a Groq round trip is not an OpenRouter one — so

@@ -121,6 +121,52 @@ function parseSamples(raw: Record<string, unknown>): ServerInferenceHistory {
   return result;
 }
 
+/** One listing the server has measured, with the newest reading it holds. */
+export type ServerMeasuredListing = {
+  /** The listing's catalogue id — the same id the public endpoint and the status page use. */
+  id: string;
+  /** How many readings the server holds for it, in the window that was fetched. */
+  readings: number;
+  latestAt: string;
+  latestTtftMs: number | null;
+  latestTokensPerSec: number | null;
+};
+
+/**
+ * What the server has measured, for the empty state.
+ *
+ * A listing with no measurements of its own is not the same as a site that has measured
+ * nothing. When the chart is empty the reader needs to know which of the two it is looking at,
+ * and where the readings that *do* exist are — otherwise "no measurements yet" reads as "nothing
+ * has ever been measured" and the reader leaves with the wrong idea.
+ *
+ * The summary is what makes that distinction possible: the listings the server measured, how
+ * many readings each holds, and the newest reading's own figures. It is a pointer, never a
+ * substitute — another listing's numbers are never drawn on this listing's chart.
+ */
+export function summariseServerMeasurements(
+  history: ServerInferenceHistory
+): ServerMeasuredListing[] {
+  const listings: ServerMeasuredListing[] = [];
+  for (const [id, samples] of Object.entries(history ?? {})) {
+    if (!Array.isArray(samples) || samples.length === 0) continue;
+    const latest = samples[samples.length - 1];
+    if (!latest) continue;
+    listings.push({
+      id,
+      readings: samples.length,
+      latestAt: latest.at,
+      latestTtftMs: Number.isFinite(latest.ttftMs) ? latest.ttftMs : null,
+      latestTokensPerSec:
+        typeof latest.tokensPerSec === 'number' && Number.isFinite(latest.tokensPerSec)
+          ? latest.tokensPerSec
+          : null
+    });
+  }
+  // Newest first: the reading a reader would look for is the most recent one.
+  return listings.sort((a, b) => Date.parse(b.latestAt) - Date.parse(a.latestAt));
+}
+
 /**
  * Fold the server's samples into the models they belong to.
  *

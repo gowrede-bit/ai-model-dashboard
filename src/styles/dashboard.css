@@ -1704,6 +1704,26 @@
   color: var(--text-primary);
   border-color: var(--border-default);
 }
+
+/* The chart is empty, and the reader is told why and where the readings that do exist are.
+   A note rather than a button, because it points at a list rather than at one listing: the
+   listings the server measured are named with their own figures, and the link is the public
+   page that carries every reading. */
+.mp-perf__elsewhere-note {
+  padding: 0 var(--space-4) var(--space-3);
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  line-height: 1.55;
+}
+.mp-perf__elsewhere-note p {
+  margin: 0 0 var(--space-2);
+}
+.mp-perf__elsewhere-note p:last-child {
+  margin-bottom: 0;
+}
+.mp-perf__elsewhere-note a {
+  color: var(--text-link);
+}
 /* The x-axis readout. Sits directly under the plot, above the caption, because it describes the
    chart rather than the measurement. Monospace and tabular so the span does not jitter as the
    series grows. */

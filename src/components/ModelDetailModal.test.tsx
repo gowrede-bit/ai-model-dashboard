@@ -456,3 +456,125 @@ describe('ModelDetailModal — a measurement on another listing', () => {
     expect(html).not.toContain('Switch to that listing');
   });
 });
+
+/**
+ * The empty chart.
+ *
+ * "no measurements yet" reads two ways — this listing was not measured, or nothing anywhere was
+ * measured — and on a listing the server's zero-cost schedule never calls, both are true. A
+ * reader who cannot tell them apart leaves with the wrong idea, so the empty state has to say
+ * which listings *were* measured and where their readings are published.
+ */
+describe('ModelDetailModal — an empty chart', () => {
+  /** A metered listing with no readings: the server's schedule does not call it. */
+  const meteredListing = makeModel(
+    {
+      id: 'microsoft-phi',
+      familyId: 'test-model',
+      shortName: 'Phi',
+      providerId: 'microsoft',
+      providerName: 'Microsoft Azure AI',
+      pricing: {
+        freeTier: false,
+        freeTierDescription: 'Metered',
+        priceSource: 'publisher'
+      }
+    },
+    { inferenceSamples: [], ttftMs: null, tokensPerSec: null }
+  );
+
+  /** A listing on a free allowance that the schedule calls but has no reading for yet. */
+  const freeListing = makeModel(
+    {
+      id: 'free-listing',
+      familyId: 'test-model',
+      shortName: 'Free',
+      providerId: 'groq',
+      providerName: 'Groq'
+    },
+    { inferenceSamples: [], ttftMs: null, tokensPerSec: null }
+  );
+
+  const serverMeasured = [
+    {
+      id: 'groq-gpt-oss-120b',
+      readings: 30,
+      latestAt: '2026-12-02T14:17:25.338Z',
+      latestTtftMs: 666,
+      latestTokensPerSec: 629
+    },
+    {
+      id: 'gemini-2.5-flash',
+      readings: 30,
+      latestAt: '2026-12-02T13:09:29.792Z',
+      latestTtftMs: 4424,
+      latestTokensPerSec: 379
+    }
+  ];
+
+  function renderEmpty(
+    measured: typeof serverMeasured = serverMeasured,
+    listing: AIModel = meteredListing
+  ): string {
+    return visibleText(
+      renderToString(
+        <ModelDetailModal
+          family={makeFamilyOf(listing)}
+          families={[makeFamilyOf(listing)]}
+          onClose={noop}
+          onSelectFallback={noop}
+          onProbeResult={noop}
+          onMeasureModel={async () => ({ kind: 'no-key', reason: 'not used' })}
+          isMeasuring={false}
+          localServiceAvailable={false}
+          userKeys={userKeys}
+          serverMeasured={measured}
+          initialSeries="ttft"
+        />
+      )
+    );
+  }
+
+  it('says why this listing has no readings', () => {
+    const html = renderEmpty();
+
+    expect(html).toContain('metered');
+    expect(html).toContain('does not spend money on measurements');
+  });
+
+  it('says the other thing when the listing is on a free allowance', () => {
+    const html = renderEmpty(serverMeasured, freeListing);
+
+    expect(html).toContain('free allowance');
+    expect(html).toContain('it has no reading yet');
+  });
+
+  it('names the listings the server did measure, with their own figures', () => {
+    const html = renderEmpty();
+
+    expect(html).toContain('The site has measured 2 listings');
+    expect(html).toContain('groq-gpt-oss-120b');
+    expect(html).toContain('666ms');
+    expect(html).toContain('629 tokens/s');
+  });
+
+  it('points at the page that publishes every reading', () => {
+    const html = renderEmpty();
+
+    expect(html).toContain('/status#instrumentation');
+  });
+
+  it('does not claim another listing\u2019s readings for this one', () => {
+    const html = renderEmpty();
+
+    // The figures are named as the other listing's, never as this listing's headline.
+    expect(html).not.toContain('latest 666ms');
+  });
+
+  it('says nothing about other listings when the server measured nothing', () => {
+    const html = renderEmpty([]);
+
+    expect(html).not.toContain('The site has measured');
+    expect(html).not.toContain('/status#instrumentation');
+  });
+});

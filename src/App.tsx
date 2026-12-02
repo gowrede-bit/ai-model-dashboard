@@ -115,7 +115,12 @@ import {
 import type { ProviderProbe } from './services/providerStatusService';
 import { applyProviderProbes, applyInferenceSample, appendRttSample, mayAdoptProviderStatus } from './services/applyProbe';
 import { applyGatewayHistory, fetchGatewayHistory } from './services/gatewayHistory';
-import { applyServerInferenceHistory, fetchInferenceHistory } from './services/inferenceHistory';
+import {
+  applyServerInferenceHistory,
+  fetchInferenceHistory,
+  summariseServerMeasurements,
+  type ServerMeasuredListing
+} from './services/inferenceHistory';
 import { discoverProviderModels, discoverStaticModels } from './services/providerModelCatalog';
 import { measureModelWithKey, measurableTargets } from './services/inferenceProbe';
 import type { MeasurementOutcome } from './services/inferenceProbe';
@@ -513,6 +518,16 @@ export function App() {
   });
 
   /**
+   * What the server has measured, newest first.
+   *
+   * Held separately from the catalogue because the two answer different questions. The
+   * catalogue carries each listing's own readings; this carries the listings the server measured
+   * **at all**, so a listing with no readings of its own can say so and still point at the ones
+   * that exist. Without it, an empty chart reads as "nothing has ever been measured".
+   */
+  const [serverMeasured, setServerMeasured] = useState<ServerMeasuredListing[]>([]);
+
+  /**
    * The keys the header and the batch action render from.
    *
    * Held in state rather than read from storage during render, because the machine vault can now
@@ -802,6 +817,7 @@ export function App() {
 
         const inferenceHistory = await inferenceHistoryPromise;
         if (Object.keys(inferenceHistory).length > 0) {
+          setServerMeasured(summariseServerMeasurements(inferenceHistory));
           setModels((prev) => applyServerInferenceHistory(prev, inferenceHistory));
         }
 
@@ -1786,6 +1802,7 @@ export function App() {
             )}
             localServiceAvailable={localService.available}
             userKeys={userKeys}
+            serverMeasured={serverMeasured}
             onAskAboutModel={handleAskAboutModel}
           />
         </DeferredPanel>

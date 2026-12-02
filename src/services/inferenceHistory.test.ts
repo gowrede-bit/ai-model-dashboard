@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyServerInferenceHistory, fetchInferenceHistory } from './inferenceHistory';
+import {
+  applyServerInferenceHistory,
+  fetchInferenceHistory,
+  summariseServerMeasurements
+} from './inferenceHistory';
 import type { AIModel, InferenceSample } from '../types/model';
 
 /**
@@ -101,6 +105,38 @@ describe('folding the server samples in', () => {
   it('is a no-op with no history at all', () => {
     const before = model();
     expect(applyServerInferenceHistory([before], {})[0]).toBe(before);
+  });
+});
+
+describe('summarising what the server measured', () => {
+  it('names each listing, with how many readings it holds and its newest figures', () => {
+    const summary = summariseServerMeasurements({
+      'groq-gpt-oss-120b': [
+        serverSample('2026-12-01T06:00:00.000Z', 700),
+        serverSample('2026-12-02T06:00:00.000Z', 666)
+      ],
+      'gemini-2.5-flash': [serverSample('2026-12-01T12:00:00.000Z', 4424)]
+    });
+
+    expect(summary).toHaveLength(2);
+    // Newest first: the reading a reader would look for is the most recent one.
+    expect(summary[0].id).toBe('groq-gpt-oss-120b');
+    expect(summary[0].readings).toBe(2);
+    expect(summary[0].latestTtftMs).toBe(666);
+    expect(summary[0].latestTokensPerSec).toBe(42);
+    expect(summary[1].id).toBe('gemini-2.5-flash');
+  });
+
+  it('keeps a null rate as null, because "not observable" is an answer', () => {
+    const buffered = { ...serverSample('2026-12-02T06:00:00.000Z', 800), tokensPerSec: null };
+    const summary = summariseServerMeasurements({ 'groq-gpt-oss-120b': [buffered] });
+    expect(summary[0].latestTokensPerSec).toBeNull();
+    expect(summary[0].latestTtftMs).toBe(800);
+  });
+
+  it('is empty when the server measured nothing', () => {
+    expect(summariseServerMeasurements({})).toEqual([]);
+    expect(summariseServerMeasurements({ 'a': [] })).toEqual([]);
   });
 });
 
