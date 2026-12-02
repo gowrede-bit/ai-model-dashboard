@@ -842,9 +842,9 @@ this is a publication with evidence behind it, not a hand-written post.
 | The Telegram post | `content-007`, the same claim written for a channel, published at `2026-12-02T09:26:45Z` as message **7** in the channel now titled **AI Model Pulse**. It links the note, so the reader lands on the source and its digest |
 | The channel and bot | Renamed to **AI Model Pulse** first: `setMyName` on the bot and `setChatTitle` on the channel `-1005710459908` (its public username stays `@aimodeldashboard`) |
 | The widget | The old question named the retired brand, so it was **superseded** rather than closed: `decision-KTnfloOLrYsO6g`, *"Which technical guide should AI Model Pulse publish next?"*, 0 votes, closing 2026-12-09 |
-| The ledger | **19 records**, chain verified, head `4f5065c0…`, `actual_spend: 0.0`. Two `publication_scheduled`, two `publication_succeeded` |
-| The site code | The brand rename (site PR #87), the per-note page the canonical URL needed (site PR #88) and the disclosure of the interruption below (site PR #90) are merged and deployed on the box |
-| The runtime code | The brand rename (Jarvis PR #46) and the rollback fix (Jarvis PR #47) are merged, deployed on the box, and green there: **139/139** checks |
+| The ledger | **22 records**, chain verified, head `5a14fa97…`, `actual_spend: 0.0`. Two `publication_scheduled`, two `publication_succeeded`, and the **correction** and **escalation** that disclose the credential finding below |
+| The site code | The brand rename (site PR #87), the per-note page the canonical URL needed (site PR #88), the disclosure of the interruption below (site PR #90) and the campaign-state offsite copy (site PRs #92 and #93) are merged and deployed on the box |
+| The runtime code | The brand rename (Jarvis PR #46), the rollback fix (Jarvis PR #47) and the credential-redaction fix (Jarvis PR #48) are merged, deployed on the box, and green there: **149/149** checks |
 
 **What this does not claim.** The site is still the private `noindex` build, and both posts point
 at the Funnel address, which is the only public address the site has — a link to it can break when
@@ -862,6 +862,17 @@ file. The note was restored byte-for-byte — the digest the ledger records for 
 `6b5e3064…`, is the digest of the file now serving — and the rollback code now refuses to
 remove anything outside the notes directory it manages. The Telegram post (message 7) pointed at a
 404 for the length of that interruption.
+
+**One credential finding, disclosed.** The Telegram adapter recorded the provider's request URL
+in its receipt, and that URL carries the bot token in its path — so the token was written into
+the append-only ledger, in the publication record for `content-007`. The adapter is fixed (it
+now names the channel post, and no credential value can survive into a receipt), the chain
+carries a **correction** record saying so, and the owner was notified on the bound route the
+same minute. The ledger was **not** rewritten — it is append-only, and a rewrite would be a
+bigger dishonesty than the one it removes. So the ledger stays on the box rather than in the
+offsite copy until the token is rotated; **rotating it is the owner's action** (BotFather →
+`/revoke` for `@aimodeldashboardbot` — the bot and the channel keep working, the old token
+stops working). Everything else in the campaign state is already offsite.
 
 ### 9.6a Adding the co-founder route (hand-off for any agent)
 
