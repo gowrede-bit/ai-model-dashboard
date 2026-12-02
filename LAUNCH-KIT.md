@@ -647,6 +647,12 @@ they are the whole answer:
    preparation, rehearsal and evidence. The last line of §9.6 is the owner's word, and nothing
    publishes before it.
 
+> **Updated 2026-12-02: the owner's `go` arrived, and points 2 and 3 have moved.** The brand line
+> is **AI Model Pulse** and the first two publications are live (§9.8). The domain is still not
+> registered, so both posts point at the Funnel route — the only public address the site has —
+> and the build is still the private `noindex` one. **The remaining gate is the domain, and it is
+> still the owner's.**
+
 ### 9.1 A stable address (owner only)
 
 | Step | Why |
@@ -772,8 +778,12 @@ would name the test ballot the winner.
 
 1. **Register** `aimodeldashboard.com` (it is not registered: RDAP `404`, DNS `NXDOMAIN` on
    2026-12-02), then route it (Cloudflare account id + token, or the DNS and tunnel done by hand).
-2. Say go on publishing. The directive of 2026-11-27 is still in force.
-3. Approve the channels: create the accounts and hand over the credentials per channel.
+   This is the last thing standing between the campaign and a durable public address.
+2. ~~Say go on publishing.~~ **Done — 2026-12-02.** The directive of 2026-11-27 is superseded; the
+   first two publications are live (§9.8).
+3. Approve the channels: create the accounts and hand over the credentials per channel. `site`
+   and `telegram` are activated; `dev`, `linkedin`, `bluesky` and `newsletter` are not, and the
+   runtime refuses them until they are.
 4. Bind the co-founder's escalation route before **2026-12-16T23:59:59Z**. The owner's route is
    bound and drilled; the deferral is recorded in `contacts.json` and in the status evidence, and
    it closes the publication gate when it expires.
@@ -781,6 +791,32 @@ would name the test ballot the winner.
    working names *ModelPulse AI* and *Gowrede* are retired; every post has to say one brand.
 6. Replace rclone's shared Google client id before **2026-12-31**, and decide the $10 OpenRouter
    credits question (it decides how many free listings can be measured at all).
+
+### 9.8 What went out on 2026-12-02
+
+The owner's `go` and the brand decision both landed on 2026-12-02, and the first two
+publications followed. Both went through the runtime's own path — the claims were revalidated at
+publish time, a slot was reserved in the hash-chained ledger, and the receipt was recorded — so
+this is a publication with evidence behind it, not a hand-written post.
+
+| | |
+|---|---|
+| The site note | `content-002`, *"We measured 47 model gateways every six hours for a month"*, published to the owned `site` channel at `2026-12-02T09:18:09Z`. It is at `https://sapthagiri.tail8fb3df.ts.net/notes/content-002`, on the notes index, in `/notes/rss.xml` and in `/growth-api/notes`. Its file carries the source, the digest `000c2f25…` of the bytes it was read from, and the claim id `claim-gateway-history` |
+| The Telegram post | `content-007`, the same claim written for a channel, published at `2026-12-02T09:26:45Z` as message **7** in the channel now titled **AI Model Pulse**. It links the note, so the reader lands on the source and its digest |
+| The channel and bot | Renamed to **AI Model Pulse** first: `setMyName` on the bot and `setChatTitle` on the channel `-1005710459908` (its public username stays `@aimodeldashboard`) |
+| The widget | The old question named the retired brand, so it was **superseded** rather than closed: `decision-KTnfloOLrYsO6g`, *"Which technical guide should AI Model Pulse publish next?"*, 0 votes, closing 2026-12-09 |
+| The ledger | **19 records**, chain verified, head `4f5065c0…`, `actual_spend: 0.0`. Two `publication_scheduled`, two `publication_succeeded` |
+| The site code | The brand rename (site PR #87) and the per-note page the canonical URL needed (site PR #88) are merged and deployed on the box |
+
+**What this does not claim.** The site is still the private `noindex` build, and both posts point
+at the Funnel address, which is the only public address the site has — a link to it can break when
+the domain lands and the tunnel moves. Nothing here is indexed, and a post that survives a
+migration is worth having before the domain is registered.
+
+**What is still the owner's.** The domain (§9.1). Until `aimodeldashboard.com` is registered and
+routed, the posts point at a tailnet address, the pages are `noindex`, and the campaign cannot
+reach anyone who was not already looking.
+
 
 ### 9.6a Adding the co-founder route (hand-off for any agent)
 
@@ -837,10 +873,14 @@ window on your own; only the owner can approve a new date (at most 30 days ahead
 
 ### 9.7 The ten days after "go"
 
+Day 1 and day 2 are **done** (2026-12-02): the owned-site note and the Telegram post, both in
+§9.8. Days 3 onward still wait on the domain — a day-3 changelog entry and a day-4 external post
+have nowhere durable to point until `aimodeldashboard.com` resolves.
+
 | Day | Do |
 |---|---|
-| 1 | One post to the owned site. Read the replies. Nothing else. |
-| 2 | One post to one external channel. Answer every comment for the rest of the week. |
+| 1 | One post to the owned site. Read the replies. Nothing else. **Done.** |
+| 2 | One post to one external channel. Answer every comment for the rest of the week. **Done** (Telegram) |
 | 3 | Fix whatever confused a reader. Publish the fix as a changelog entry. |
 | 4 | The second external channel. One post, written for that channel. |
 | 5 | Read the error log. Fix the top error. |

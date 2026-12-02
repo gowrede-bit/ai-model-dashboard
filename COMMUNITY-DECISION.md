@@ -209,14 +209,27 @@ running box, not against CI.
 
 ## Live status (2026-12-02)
 
-The decision is still the only one, and the public API answers with **one vote total** — the
-operator acceptance test recorded on 2026-11-27. No reader vote has been cast. The window closes
-at **2026-12-02T14:11:00.935Z**; after that the vote endpoint refuses ballots and the decision is
-no longer returned as open.
+The first decision closed as **superseded** at `2026-12-02T09:32:54.296Z`, with
+`winnerOptionId: null` and the rationale *"Superseded by a newer decision."* No winner was named,
+so the acceptance test was never turned into an editorial decision the audience did not make. A
+fresh decision opened in its place:
 
-That is not a community mandate, and it must not be reported as one. The owner has two honest
-options: let the window expire (the API stops returning it as open and no winner is recorded), or
-create a fresh decision for readers, which supersedes the old one without naming a winner.
+| | |
+|---|---|
+| id | `decision-KTnfloOLrYsO6g` |
+| question | *Which technical guide should AI Model Pulse publish next?* |
+| options | *Evaluation engineering* / *Reliable model routing* |
+| category | `editorial` |
+| window | 2026-12-02T09:32:54.295Z → 2026-12-09T09:32:54.295Z |
+| votes | **0** at the time of writing |
+
+The old question named the retired brand (*"Which technical guide should Gowrede publish next?"*),
+so superseding it was also the brand change reaching a public surface. The first decision's
+**two** ballots are preserved in the append-only vote table: the operator acceptance test of
+2026-11-27, and a **second, distinct anonymous-cookie ballot at `2026-12-02T03:08:02.345Z`** on
+*Reliable model routing*. That second ballot was not made by the operator's test — different
+voter key, different option — so it is a real ballot from an unknown visitor. It is not a mandate
+for either option: one vote each, on a decision that has now closed without a winner.
 
 **Do not use the admin close route on this decision.** `closeDecision` currently picks the highest
 vote, so closing it would name the operator's test ballot as the "winner" — turning an acceptance
