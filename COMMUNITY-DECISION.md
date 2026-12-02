@@ -206,3 +206,15 @@ merged and the repository is green. They do not prove a public deployment, a
 live decision or a live vote — the live evidence for those is in *Live public
 route and the first vote (2026-11-27)* above, which was measured against the
 running box, not against CI.
+
+## Live status (2026-12-02)
+
+The decision is still the only one, and the public API answers with **one vote total** — the
+operator acceptance test recorded on 2026-11-27. No reader vote has been cast. The window closes
+at **2026-12-02T14:11:00.935Z**; after that the vote endpoint refuses ballots and the decision is
+no longer returned as open.
+
+That is not a community mandate, and it must not be reported as one. The owner has two honest
+options: close it with a rationale that records the operator test and selects no topic, or run a
+fresh decision for readers. Picking the test ballot's option as the "winner" would turn an
+acceptance test into an editorial decision the audience never made.

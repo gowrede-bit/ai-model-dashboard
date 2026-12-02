@@ -155,7 +155,10 @@ delta; the delisting rows are never published as a price move).
 
 **Blocked on the owner — nothing in the repository can move these:**
 
-1. Register `aimodeldashboard.com` and point its nameservers at Cloudflare.
+1. Register `aimodeldashboard.com` and point its nameservers at Cloudflare. **Verified
+   2026-12-02: the name is not registered** — RDAP returns `404` and DNS returns `NXDOMAIN` for
+   both the apex and `www`. Registration comes before the tunnel; a Cloudflare token cannot fix a
+   name that does not exist.
 2. Create the tunnel in the Cloudflare dashboard (Zero Trust → Networks → Tunnels) and run
    `scripts\start-tunnel.bat <token>` on the box as Administrator.
 3. Add the OAuth redirect URIs in the Google and GitHub consoles. **Four lines, not two**, because
@@ -628,7 +631,8 @@ they are the whole answer:
 1. **The site has no address to share.** It answers on
    `https://sapthagiri.tail8fb3df.ts.net` — a Tailscale Funnel route on a private tailnet — and
    the build is the private one: `robots.txt` is `Disallow: /`, every page is `noindex,nofollow`,
-   and the canonical origin is `https://aimodeldashboard.com`, which does not resolve. A link to
+   and the canonical origin is `https://aimodeldashboard.com`, which is not registered: RDAP
+   returns `404` and DNS returns `NXDOMAIN` for the apex and `www` (checked 2026-12-02). A link to
    the site today is a link to an address that can change and that search engines are told not to
    read. Nothing can be indexed, and nothing worth posting should point at it.
 2. **GROW-01's runtime is ready on the box, by its own tests.** On 2026-12-02 it reads
@@ -646,7 +650,7 @@ they are the whole answer:
 
 | Step | Why |
 |---|---|
-| Route `aimodeldashboard.com` to the box through Cloudflare | A domain, not a tailnet name. `cloudflared` is already installed on the box; the Cloudflare account id and token are the missing pieces |
+| Route `aimodeldashboard.com` to the box through Cloudflare | A domain, not a tailnet name. `cloudflared` is already on the box at `C:\modelpulse\bin\cloudflared.exe`; the Cloudflare account id and token are missing, and **the name itself is not registered yet** (RDAP `404`, DNS `NXDOMAIN` on 2026-12-02), so registration comes first |
 | Build with `SITE_ORIGIN=https://aimodeldashboard.com` and **without** `SITE_NOINDEX` | `robots.txt` allows crawling, the sitemap names the real host, `/app` stays `noindex` because it is a tool and not a page to rank |
 | Add `https://aimodeldashboard.com/auth-api/google/callback` and the GitHub equivalent to the OAuth apps | The client is already created and the Funnel callback already works; the domain callback needs one line in each console |
 | `tailscale funnel --https=443 off` | One public route. Two addresses for one site splits the crawl and confuses the canonical |
@@ -748,7 +752,9 @@ one channel — a post that is the same text in four places is spam, and spam is
    and the deprecation radar.
 
 The community widget asks the audience which of these comes next. That is what the vote is for:
-an editorial topic, not a fact.
+an editorial topic, not a fact. The first decision closes **2026-12-02T14:11Z** with one
+operator acceptance-test ballot and no reader vote; it is not a mandate, and the owner chooses
+whether to close it without a topic or run a fresh decision.
 
 ### 9.5 What makes it stick
 
@@ -762,7 +768,8 @@ an editorial topic, not a fact.
 
 ### 9.6 The six things only the owner can do
 
-1. Route the domain (Cloudflare account id + token, or the DNS and tunnel done by hand).
+1. **Register** `aimodeldashboard.com` (it is not registered: RDAP `404`, DNS `NXDOMAIN` on
+   2026-12-02), then route it (Cloudflare account id + token, or the DNS and tunnel done by hand).
 2. Say go on publishing. The directive of 2026-11-27 is still in force.
 3. Approve the channels: create the accounts and hand over the credentials per channel.
 4. Bind the co-founder's escalation route before **2026-12-16T23:59:59Z**. The owner's route is
