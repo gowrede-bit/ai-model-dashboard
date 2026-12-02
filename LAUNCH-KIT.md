@@ -754,8 +754,9 @@ one channel — a post that is the same text in four places is spam, and spam is
 
 The community widget asks the audience which of these comes next. That is what the vote is for:
 an editorial topic, not a fact. The first decision closes **2026-12-02T14:11Z** with one
-operator acceptance-test ballot and no reader vote; it is not a mandate, and the owner chooses
-whether to close it without a topic or run a fresh decision.
+operator acceptance-test ballot and no reader vote; it is not a mandate. Let it expire, or run a
+fresh decision (which supersedes it without a winner); do not use the admin close route, which
+would name the test ballot the winner.
 
 ### 9.5 What makes it stick
 

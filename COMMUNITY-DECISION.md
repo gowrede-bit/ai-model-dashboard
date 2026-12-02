@@ -215,6 +215,10 @@ at **2026-12-02T14:11:00.935Z**; after that the vote endpoint refuses ballots an
 no longer returned as open.
 
 That is not a community mandate, and it must not be reported as one. The owner has two honest
-options: close it with a rationale that records the operator test and selects no topic, or run a
-fresh decision for readers. Picking the test ballot's option as the "winner" would turn an
-acceptance test into an editorial decision the audience never made.
+options: let the window expire (the API stops returning it as open and no winner is recorded), or
+create a fresh decision for readers, which supersedes the old one without naming a winner.
+
+**Do not use the admin close route on this decision.** `closeDecision` currently picks the highest
+vote, so closing it would name the operator's test ballot as the "winner" — turning an acceptance
+test into an editorial decision the audience never made. A clean "closed, no winner" action needs
+a small store/route change; until then, expiry or supersession is the safe path.
