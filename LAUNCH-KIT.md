@@ -636,7 +636,8 @@ they are the whole answer:
    the site today is a link to an address that can change and that search engines are told not to
    read. Nothing can be indexed, and nothing worth posting should point at it.
 2. **GROW-01's runtime is ready on the box, by its own tests.** On 2026-12-02 it reads
-   `ready: true`: `claims 8`, `content 6`, `ledger 12 records`, `actual_spend 0.0`, the **owned
+   `ready: true`: `claims 8`, `content 6`, `ledger 13 records` (12 content/claim records plus
+the contact drill), `actual_spend 0.0`, the **owned
    `site` channel active** with its rollback drill recorded on the live site, the **Telegram
    channel active** after a real post-and-delete drill, and the **owner's contact route bound and
    drilled**. The co-founder route is **deferred, in writing, until 2026-12-16T23:59:59Z**; when
