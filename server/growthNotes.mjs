@@ -201,6 +201,79 @@ export function renderNotesPage({ notes, origin, noindex = false }) {
 }
 
 /**
+ * One note, on its own page.
+ *
+ * The notes index lists every note, but a published note has a **canonical URL** —
+ * `<origin>/notes/<id>` — and that URL has to resolve to the note, not to a 404. The
+ * page carries the same evidence the index does: the source it was read from, the digest of
+ * the bytes that were read, and the claim ids it is bound to.
+ */
+export function renderNotePage({ note, origin, noindex = false }) {
+  const body = String(note.body ?? '')
+    .split(/\n{2,}/)
+    .map((paragraph) => `<p>${esc(paragraph)}</p>`)
+    .join('\n');
+  const claims = (Array.isArray(note.claim_ids) ? note.claim_ids : [])
+    .map((claim) => `<code>${esc(claim)}</code>`)
+    .join(' · ');
+  const url = esc(note.canonical_url ?? `${origin}/notes/${note.id}`);
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${esc(note.title)} — AI Model Pulse</title>
+  ${noindex ? '<meta name="robots" content="noindex,nofollow" />' : ''}
+  <meta name="description" content="${esc(note.summary ?? note.title)}" />
+  <link rel="canonical" href="${url}" />
+  <link rel="alternate" type="application/rss+xml" title="AI Model Pulse notes" href="${esc(origin)}/notes/rss.xml" />
+  <style>
+    :root { color-scheme: dark; --bg: #07090e; --panel: #0d111a; --line: rgba(255,255,255,.09);
+      --text: #e8ebf2; --dim: #9ba3b4; --faint: #767e90; --link: #7fb2ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 15px/1.65 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .nt-wrap { max-width: 760px; margin: 0 auto; padding: 40px 22px 72px; }
+    .nt-eyebrow { color: var(--faint); font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .16em; text-transform: uppercase; }
+    h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.15; margin: 10px 0 8px; letter-spacing: -.02em; }
+    .nt-meta { color: var(--faint); font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin: 0 0 18px; }
+    .nt-note { border: 1px solid var(--line); background: var(--panel); border-radius: 12px;
+      padding: 18px 20px; margin: 0 0 16px; }
+    .nt-note p { margin: 0 0 10px; }
+    .nt-summary { color: var(--dim); }
+    .nt-source, .nt-claims { color: var(--faint); font-size: 13px; }
+    .nt-source a, .nt-claims code { color: var(--link); }
+    .nt-foot { margin-top: 26px; color: var(--faint); font-size: 13px; border-top: 1px solid var(--line);
+      padding-top: 16px; }
+    .nt-foot a { color: var(--link); }
+  </style>
+</head>
+<body>
+  <main class="nt-wrap">
+    <p class="nt-eyebrow"><a href="${esc(origin)}/notes">AI Model Pulse — notes</a></p>
+    <h1>${esc(note.title)}</h1>
+    <p class="nt-meta">${esc(note.published_at ?? '')}${note.audience ? ` · ${esc(note.audience)}` : ''}</p>
+    <article class="nt-note">
+      <p class="nt-summary">${esc(note.summary ?? '')}</p>
+      ${body}
+      <p class="nt-source">Source: <a href="${esc(note.source_url)}" rel="noreferrer noopener">${esc(note.source_url)}</a>${note.source_sha256 ? ` · <code>${esc(String(note.source_sha256).slice(0, 16))}…</code>` : ''}</p>
+      ${claims ? `<p class="nt-claims">Bound claims: ${claims}</p>` : ''}
+    </article>
+    <p class="nt-foot">The readings behind this note are public and take no key:
+      <a href="/api/telemetry/history">/api/telemetry/history</a>,
+      <a href="/api/inference/history">/api/inference/history</a> and
+      <a href="/api/status">/api/status</a>. There is a feed at
+      <a href="/notes/rss.xml">/notes/rss.xml</a>.</p>
+  </main>
+</body>
+</html>
+`;
+}
+
+/**
  * The notes feed.
  *
  * One item per note, with the source in the item: a reader who reads the feed can follow it

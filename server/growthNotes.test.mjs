@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { getNote, listNotes, publicNote, renderNotesFeed, renderNotesPage } from './growthNotes.mjs';
+import { getNote, listNotes, publicNote, renderNotePage, renderNotesFeed, renderNotesPage } from './growthNotes.mjs';
 
 /**
  * The notes surface.
@@ -117,5 +117,25 @@ describe('the notes surface', () => {
     expect(xml).toContain('<title>We measured 47 model gateways</title>');
     expect(xml).toContain('modelpulse-note-content-002');
     expect(xml).toContain('api/telemetry/history');
+  });
+
+  it('renders one note on its own page, with its evidence and the brand', () => {
+    const html = renderNotePage({ note, origin: 'https://site.invalid' });
+    expect(html).toContain('<title>We measured 47 model gateways — AI Model Pulse</title>');
+    expect(html).toContain('<link rel="canonical" href="https://site.invalid/notes/content-002" />');
+    expect(html).toContain('api/telemetry/history');
+    expect(html).toContain('claim-gateway-history');
+    expect(html).toContain('<p>First paragraph.</p>');
+    expect(html).toContain('AI Model Pulse — notes');
+  });
+
+  it('escapes the prose on the single-note page', () => {
+    const html = renderNotePage({
+      note: { ...note, title: 'A <script>alert(1)</script> title' },
+      origin: 'https://site.invalid'
+    });
+    const amp = String.fromCharCode(38);
+    expect(html).not.toContain('<script>alert(1)</script>');
+    expect(html).toContain(amp + 'lt;script' + amp + 'gt;');
   });
 });

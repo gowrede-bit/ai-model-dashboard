@@ -34,7 +34,7 @@ import { handleLedgerPriceRequest } from './ledgerRoutes.mjs';
 import { providersWithVaultKeys } from './keyVault.mjs';
 import { handleProxyRequest } from './proxy/routes.mjs';
 import { renderStatusPage } from './statusPage.mjs';
-import { getNote, listNotes, publicNote, renderNotesFeed, renderNotesPage } from './growthNotes.mjs';
+import { getNote, listNotes, publicNote, renderNotePage, renderNotesFeed, renderNotesPage } from './growthNotes.mjs';
 import { buildInstrumentationReport } from './instrumentationReport.mjs';
 import { renderStatusFeed } from './statusFeed.mjs';
 import { providersWithEnvKeys } from './providerKeys.mjs';
@@ -473,6 +473,33 @@ async function main() {
             ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
           });
           res.end(html);
+          return;
+        }
+
+        // One note on its own page. The runtime writes the note's canonical URL as
+        // `<origin>/notes/<id>`, and the notes index links to it, so this route is what makes
+        // that link resolve rather than 404.
+        if (url.pathname.startsWith('/notes/') && !url.pathname.startsWith('/notes/rss')
+            && !url.pathname.startsWith('/notes/feed')) {
+          const id = decodeURIComponent(url.pathname.slice('/notes/'.length));
+          const note = getNote(ROOT, id);
+          if (note) {
+            const html = renderNotePage({
+              note,
+              origin: siteOrigin(req),
+              noindex: PRIVATE_LAUNCH_BUILD
+            });
+            res.writeHead(200, {
+              'content-type': 'text/html; charset=utf-8',
+              'content-length': Buffer.byteLength(html),
+              'cache-control': 'no-cache',
+              ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
+            });
+            res.end(html);
+            return;
+          }
+          res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+          res.end('404 — no such note.');
           return;
         }
 
