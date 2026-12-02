@@ -717,10 +717,19 @@ its path — so the token was written into the append-only ledger, in the public
 `content-007`. The adapter is fixed (it now records the channel post URL, and no credential
 value can survive into a receipt), the chain carries a **correction** saying so, and the owner
 was notified. The ledger is not rewritten — it is append-only, and a rewrite would be a bigger
-dishonesty than the one it removes. So the ledger stays on the box until the token is rotated,
-after which it joins the offsite copy like everything else. **Rotating the token is the
-owner's action** (BotFather → `/revoke` for `@aimodeldashboardbot`; the bot and the channel
-keep working, the old token stops working).
+dishonesty than the one it removes.
+
+**The owner's decision (2026-12-02): keep the token.** So the ledger stays on the box rather
+than in the offsite copy, because it still holds the token — and the offsite copy's own rule
+refuses any file whose bytes carry a capability key. What that costs and what it does not is
+written down in `LAUNCH-KIT.md` §9.8a, because a decision like this has to carry its
+consequences with it rather than sit in a chat.
+
+**What is still available if the owner changes their mind.** Rotating the token is BotFather →
+`/revoke` for `@aimodeldashboardbot`; the bot and the channel keep working, the old token stops
+working, and the new token has to be written into the box's `credentials.json` before the next
+Telegram post. The owner has already said *"use that token only"*, so the default is that the
+token is not rotated and nothing is changed without a word from the owner.
 
 ### 9.2 The evidence GROW-01 needs (the keeper can do this)
 
@@ -869,10 +878,40 @@ the append-only ledger, in the publication record for `content-007`. The adapter
 now names the channel post, and no credential value can survive into a receipt), the chain
 carries a **correction** record saying so, and the owner was notified on the bound route the
 same minute. The ledger was **not** rewritten — it is append-only, and a rewrite would be a
-bigger dishonesty than the one it removes. So the ledger stays on the box rather than in the
-offsite copy until the token is rotated; **rotating it is the owner's action** (BotFather →
-`/revoke` for `@aimodeldashboardbot` — the bot and the channel keep working, the old token
-stops working). Everything else in the campaign state is already offsite.
+bigger dishonesty than the one it removes.
+
+### 9.8a Not rotating the token: what it costs, and what it does not
+
+**The owner's decision (2026-12-02): keep the token.** This section is the consequence of that
+decision, written down rather than left in a conversation.
+
+**What it costs — one thing, and it is a durability gap rather than a leak.**
+
+| | |
+|---|---|
+| The campaign ledger stays on the box | The offsite copy refuses any file whose bytes carry a capability key, and the ledger carries the token in one record. So the ledger — the append-only record of what was published, on which channel, at what cost, the correction and the escalation — is **not** in Google Drive. If the box's disk is lost, that record is lost with it. Everything else in the campaign state is offsite: the claims registry and its content-addressed snapshots, the prepared content, the published notes, the drill proofs, the escalation event, and the ledger's head file |
+
+**What it does not cost.**
+
+- **Nothing leaks by itself.** The offsite copy's rule is the reason: the file is refused, and the
+  refusal is recorded with its reason in the state file. Nothing is uploaded and nothing is
+  printed.
+- **The token is not exposed to the web.** It sits in two files on the box, and the directory's
+  ACL grants **FullControl only to `BUILTIN\Administrators` and `NT AUTHORITY\SYSTEM`** — checked
+  on the box on 2026-12-02. It is not readable by an ordinary user account, and it is not in the
+  site's database, the notes, the claims or the receipts.
+- **The adapter no longer writes it.** No receipt, and so no ledger record, can carry a credential
+  from now on: the fix is deployed and the suite proves it. The token in the chain is a **historical**
+  record of one publication, not a continuing leak.
+- **The Telegram channel keeps working.** The token is valid, the bot is an admin of the channel,
+  and the withdrawal path works — it was used on the live site note.
+
+**What it would cost to change the decision.** Rotating is BotFather → `/revoke` for
+`@aimodeldashboardbot`; the bot and the channel keep working, the old token stops working, and
+the new token has to be written into the box's `credentials.json` before the next Telegram post.
+Then the ledger joins the offsite copy unmodified, with its chain intact. The owner has already
+said *"use that token only"*, so the default is that the token is not rotated and nothing is
+changed without a word from the owner.
 
 ### 9.6a Adding the co-founder route (hand-off for any agent)
 
@@ -950,6 +989,42 @@ have nowhere durable to point until `aimodeldashboard.com` resolves.
 payment, a fake review, an undisclosed endorsement, a statistic that was not measured, a post
 written as if it were a reader, or a channel that was not activated with its own approval,
 zero-cost terms, provider limit and recorded rollback evidence.
+
+### 9.9 What is implemented, and what is not — 2026-12-02
+
+The machinery is built and proved; the campaign is two posts in. This is the honest split, so
+nobody has to guess which of the two a given question is about.
+
+**Built, deployed on the box, and proved by its own tests (149 checks):**
+
+| | |
+|---|---|
+| Claims | 8 source-bound claims: exact wording, the source, the digest of the bytes read, the read time, an expiry, and a rollback target. A claim with a stale or missing source fails closed |
+| Content | 7 prepared pieces, digest-addressed, each fact block matched to a claim's permitted wording, one variant per channel |
+| The ledger | Append-only, hash-chained, 22 records, chain verified, `actual_spend: 0.0`. A non-zero spend is refused at the ledger itself |
+| Caps | The 120-post monthly ceiling and every channel's own rolling-7-day cap, reserved **before** the provider is called |
+| Channels | `site` and `telegram` **activated** and used. Adapters for `dev`, `linkedin`, `bluesky`, `newsletter` and `podcast` exist and are proven in the suite, but those channels are **not activated** — the runtime refuses them until they are, with the owner's accounts and terms |
+| Escalation | The owner's route bound and drilled; the co-founder deferral recorded with an end date; a 30-minute fallback timer; five event types; `escalation notify` for an operator |
+| Rollback | `rollback <content-id> --reason`, the notes-directory boundary, proven on a live publication |
+| The widget | Persistent, one vote per account or signed anonymous cookie, append-only vote evidence, public aggregate totals, editorial categories only, enforced server-side |
+| The surfaces | `/notes`, `/notes/<id>`, `/notes/rss.xml`, `/growth-api/notes`, the per-note page, the RSS feed |
+| The backups | The site database and the campaign state, offsite, proved by content hash and by a byte-for-byte read-back of the ledger and the notes |
+| The status task | Hourly, as SYSTEM, appending to its own hash-chained evidence file; 173 records, chain verified, latest `ready: true` |
+
+**Not implemented, or not done — and why:**
+
+| | |
+|---|---|
+| **Days 3–10 of the ten-day plan** | Not done. They are operator steps, not code, and most of them have nowhere durable to point until the domain resolves |
+| **Publishing on a schedule** | **Not implemented.** The hourly task collects readiness; it does not publish. Every publication happens when an operator runs `publish`. The `scheduled_at` argument is the slot's timestamp for the cap windows, not a future queue — the post goes out immediately |
+| **The decision → publication loop** | **Not implemented.** The widget collects votes; nothing turns a winning decision into a prepared, claim-bound piece. `closeDecision` names the highest vote, and there is no *close with no winner* route. Today that step is an operator action: read the widget, write the piece, prepare it, publish it |
+| **A second external channel** | Blocked on the owner's accounts: `dev`, `bluesky`, `linkedin` and the newsletter all need credentials and zero-cost terms. `content-003` already has a `telegram` variant and can go today; `content-002` already has `dev` and `bluesky` variants that go the moment those channels are activated |
+| **The newsletter** | Blocked on a list, consent and a webhook. The adapter exists |
+| **Four of the five pieces** | Prepared and unposted. `content-003` (TTFT), `content-004` (free tier), `content-005` (the gaps) and `content-006` (a day with no reading) are each claim-bound with a `site` variant, so they are publishable now — within the 2 remaining site posts per rolling 7 days |
+
+**The one-line version:** every safety and evidence mechanism the campaign promised is built and
+proved; what is missing is reach — the domain, the channel accounts, and the hands to press
+publish — not machinery.
 
 ---
 

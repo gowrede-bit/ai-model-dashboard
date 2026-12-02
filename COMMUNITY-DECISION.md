@@ -227,9 +227,20 @@ The old question named the retired brand (*"Which technical guide should Gowrede
 so superseding it was also the brand change reaching a public surface. The first decision's
 **two** ballots are preserved in the append-only vote table: the operator acceptance test of
 2026-11-27, and a **second, distinct anonymous-cookie ballot at `2026-12-02T03:08:02.345Z`** on
-*Reliable model routing*. That second ballot was not made by the operator's test — different
-voter key, different option — so it is a real ballot from an unknown visitor. It is not a mandate
-for either option: one vote each, on a decision that has now closed without a winner.
+*Reliable model routing*.
+
+**The second ballot was the owner's own** (stated by the owner on 2026-12-02). The stored row
+cannot say who voted — that is the point of an anonymous cookie, and the vote table holds only
+an HMAC of the cookie — so the record can say only that the two ballots had different voter
+keys and different options. The owner's account of who it was is the authority on that, and it
+is recorded here as the owner's statement rather than as something the store proved.
+
+**What that does and does not change.** It does not change the outcome: one vote each, on a
+decision that has now closed without a winner. It changes what the two ballots *were* — an
+operator test and the owner, rather than an operator test and an audience member. So there is
+still **no audience vote on the record at all**, and no mandate for either option. The new
+decision (`decision-KTnfloOLrYsO6g`) carries **0** votes, so the widget is still open for the
+first real reader.
 
 **Do not use the admin close route on this decision.** `closeDecision` currently picks the highest
 vote, so closing it would name the operator's test ballot as the "winner" — turning an acceptance
