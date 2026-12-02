@@ -840,18 +840,21 @@ would name the test ballot the winner.
 
 ### 9.8 What went out on 2026-12-02
 
-The owner's `go` and the brand decision both landed on 2026-12-02, and the first two
-publications followed. Both went through the runtime's own path — the claims were revalidated at
-publish time, a slot was reserved in the hash-chained ledger, and the receipt was recorded — so
-this is a publication with evidence behind it, not a hand-written post.
+The owner's `go` and the brand decision both landed on 2026-12-02, and the first **two pieces**
+followed, each on both live surfaces. Every one of them went through the runtime's own path — the
+claims were revalidated at publish time, a slot was reserved in the hash-chained ledger, and the
+receipt was recorded — so this is publication with evidence behind it, not a hand-written post.
 
 | | |
 |---|---|
 | The site note | `content-002`, *"We measured 47 model gateways every six hours for a month"*, published to the owned `site` channel at `2026-12-02T09:18:09Z`. It is at `https://sapthagiri.tail8fb3df.ts.net/notes/content-002`, on the notes index, in `/notes/rss.xml` and in `/growth-api/notes`. Its file carries the source, the digest `000c2f25…` of the bytes it was read from, and the claim id `claim-gateway-history` |
 | The Telegram post | `content-007`, the same claim written for a channel, published at `2026-12-02T09:26:45Z` as message **7** in the channel now titled **AI Model Pulse**. It links the note, so the reader lands on the source and its digest |
+| **The second piece: the site note** | `content-005`, *"We published the gaps in our own measurement instead of hiding them"*, published to the owned `site` channel at `2026-12-02T14:20:52Z`. It is at `https://sapthagiri.tail8fb3df.ts.net/notes/content-005`, and it is the newest item in `/notes/rss.xml`. Its file carries the source `https://sapthagiri.tail8fb3df.ts.net/status`, the digest of the bytes that were read from it, and the claim id `claim-instrument-report`. The launch kit's own ranking calls this **the strongest of the five for engineers** (§9.4), and it is the most on-brand thing the site can say: the promise is *"measured or explicitly unknown — never estimated"*, and this post **is** that promise. Its evidence is a **page** — `/status#instrumentation` — rather than a moving number, so it stays true and keeps working |
+| **The second piece: the Telegram post** | `content-008`, the same claim written for a channel, published at `2026-12-02T14:20:54Z` as message **8**. It is a new content id because `content-005` has no `telegram` variant and the runtime's publish is idempotent per content, variant and channel. Its call to action is the **absolute** address, because a reader in a chat cannot resolve the site's relative paths — which is exactly the defect that `content-002`'s Telegram version had. Its receipt reads `https://t.me/c/5710459908/8`, so the credential-redaction fix is now proved **live**: the receipt names the channel post, and no token is in it |
 | The channel and bot | Renamed to **AI Model Pulse** first: `setMyName` on the bot and `setChatTitle` on the channel `-1005710459908` (its public username stays `@aimodeldashboard`) |
 | The widget | The old question named the retired brand, so it was **superseded** rather than closed: `decision-KTnfloOLrYsO6g`, *"Which technical guide should AI Model Pulse publish next?"*, 0 votes, closing 2026-12-09 |
-| The ledger | **22 records**, chain verified, head `5a14fa97…`, `actual_spend: 0.0`. Two `publication_scheduled`, two `publication_succeeded`, and the **correction** and **escalation** that disclose the credential finding below |
+| The ledger | **29 records**, chain verified, head `04b90bae…`, `actual_spend: 0.0`. Four `publication_scheduled`, four `publication_succeeded`, and the **correction** and **escalations** that disclose the credential finding below |
+| The caps | `site` and `telegram` are both **2 of 3** used in the rolling 7 days. The count frees fully on 2026-12-09 |
 | The site code | The brand rename (site PR #87), the per-note page the canonical URL needed (site PR #88), the disclosure of the interruption below (site PR #90) and the campaign-state offsite copy (site PRs #92 and #93) are merged and deployed on the box |
 | The runtime code | The brand rename (Jarvis PR #46), the rollback fix (Jarvis PR #47) and the credential-redaction fix (Jarvis PR #48) are merged, deployed on the box, and green there: **149/149** checks |
 
@@ -968,9 +971,10 @@ window on your own; only the owner can approve a new date (at most 30 days ahead
 
 ### 9.7 The ten days after "go"
 
-Day 1 and day 2 are **done** (2026-12-02): the owned-site note and the Telegram post, both in
-§9.8. Days 3 onward still wait on the domain — a day-3 changelog entry and a day-4 external post
-have nowhere durable to point until `aimodeldashboard.com` resolves.
+Day 1, day 2 and day 9 are **done** (2026-12-02): the owned-site note, the Telegram post, and the
+second piece from the five — each on both live surfaces, all in §9.8. Days 3 onward still wait on
+the domain — a day-3 changelog entry and a day-4 external post have nowhere durable to point
+until `aimodeldashboard.com` resolves.
 
 | Day | Do |
 |---|---|
@@ -982,7 +986,7 @@ have nowhere durable to point until `aimodeldashboard.com` resolves.
 | 6 | The newsletter, to the list. One issue. |
 | 7 | Close the community decision the votes chose, and publish what it chose. |
 | 8 | Re-run the catalogue verification. Fix any fact that moved. |
-| 9 | The second piece from the five. The audience voted for the topic. |
+| 9 | The second piece from the five. The audience voted for the topic. **Done** — `content-005` on the site and `content-008` on Telegram. The vote had not closed, so this was the piece the campaign already had ready, not a claim about what the audience wanted |
 | 10 | Write down what you learned while it was fresh. It is the input to the next version. |
 
 **What must not happen in those ten days:** a paid tier, an ad, a boost, a sponsorship, a creator
