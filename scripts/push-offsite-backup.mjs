@@ -28,6 +28,28 @@
  * The manifest is the same shape the Mac wrote, so the same restore drill verifies a copy
  * that came from either machine.
  *
+ * ## What else leaves the machine
+ *
+ * The database is not the only thing that dies with the disk. The campaign's own state does
+ * too: the **append-only ledger** that records what was published, on which channel, at what
+ * cost, and the **published notes** that are live on the site. Both are machine-local, and a
+ * lost disk would lose the record of what was published along with the publication itself.
+ *
+ * So the campaign state rides along with the database copy, under `campaign-state/` and
+ * `campaign-notes/` in the same remote folder.
+ *
+ * Two files are **never** copied, and the reason is not a comment:
+ *
+ *   - `credentials.json` holds the Telegram bot token, and `contacts.json` holds the owner's
+ *     ntfy topic URL. A topic URL pasted into a chat is a way to send the owner a message; a
+ *     bot token is the ability to post as the brand. They are capability keys, not records.
+ *   - and any file whose **bytes** contain one of those keys is refused as well, wherever it
+ *     is found. A copy that could leak a key is not a backup that runs unattended.
+ *
+ * Everything else in the campaign state — the ledger, the claims registry and its
+ * content-addressed snapshots, the prepared content, the contact and rollback drill proofs —
+ * is evidence, and evidence is what a backup is for.
+ *
  * ## Running it
  *
  *   node scripts/push-offsite-backup.mjs
@@ -44,11 +66,12 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   statSync,
   writeFileSync
 } from 'node:fs';
 import { homedir, platform } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { cleanupSidecars, sha256, verifyDatabase } from './pull-offsite-backup.mjs';
@@ -77,6 +100,40 @@ const STATE_FILE =
   (platform() === 'win32'
     ? 'C:\\ProgramData\\ModelPulse\\ModelPulse\\offsite-backup.json'
     : join(homedir(), '.config', 'modelpulse', 'offsite-backup.json'));
+
+/**
+ * The campaign's own state: the ledger that records what was published, and the notes that
+ * are live.
+ *
+ * The notes live under the site's own tree. The growth state lives outside it — it belongs to
+ * the publication runtime, not to the site — so it is named explicitly, and the default is
+ * the box's own path.
+ */
+const CAMPAIGN_STATE_DIR = resolve(
+  argValue('--campaign-state') ??
+    process.env.OFFSITE_CAMPAIGN_STATE_DIR ??
+    (platform() === 'win32'
+      ? 'C:\\ProgramData\\ModelPulse\\Jarvis\\growth_state'
+      : join(homedir(), '.jarvis', 'growth'))
+);
+const CAMPAIGN_NOTES_DIR = resolve(
+  ROOT,
+  argValue('--campaign-notes') ??
+    process.env.OFFSITE_CAMPAIGN_NOTES_DIR ??
+    'server/data/growth-notes'
+);
+
+/**
+ * The files that never leave the machine, by name.
+ *
+ * `credentials.json` holds provider credentials; `contacts.json` holds the escalation routes,
+ * and a route URL is a capability key — a topic URL pasted into a chat is a way to send the
+ * owner a message. Neither is a record, and a backup is for records.
+ */
+export const CAMPAIGN_CAPABILITY_FILES = new Set(['credentials.json', 'contacts.json']);
+
+/** Transient lock files are not evidence, and they are empty or stale offsite. */
+const CAMPAIGN_EXCLUDED_SUFFIXES = ['.lock'];
 
 /** A remote that is not configured yet is a blocked state, not a failure. */
 export class OffsiteBlockedError extends Error {
@@ -134,6 +191,221 @@ export function sha256Bytes(buffer) {
   return createHash('sha256').update(buffer).digest('hex');
 }
 
+/**
+ * Every file under a directory, as `{ path, relative }` pairs.
+ *
+ * The walk is explicit rather than `glob`, because the exclusions below have to be applied to
+ * the **path** and not only to the file name.
+ */
+export function walkFiles(root) {
+  const found = [];
+  const visit = (dir) => {
+    let entries = [];
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        visit(full);
+      } else if (entry.isFile()) {
+        found.push({ path: full, relative: relative(root, full).replace(/\\/g, '/') });
+      }
+    }
+  };
+  visit(root);
+  return found.sort((a, b) => (a.relative < b.relative ? -1 : 1));
+}
+
+/**
+ * The capability keys that must not leave the machine.
+ *
+ * They are read out of the files that hold them, so the rule is enforced against the real
+ * values rather than against a list of names that might drift.
+ *
+ * Only two kinds of value are a capability key:
+ *
+ *   - a **credential** — a token, a secret, a password, an API key; and
+ *   - a **route** — the target of an escalation route, because a topic URL pasted into a
+ *     chat is a way to send the owner a message.
+ *
+ * Everything else in those files is not a key. A channel id, for instance, is an address, and
+ * refusing every file that happens to mention it would refuse the ledger itself — which is
+ * the one file that matters most.
+ */
+const CREDENTIAL_NAME = /(token|secret|password|api[-_]?key|credential|passphrase)/i;
+
+/** Collect the capability values out of a parsed JSON object, by property name. */
+function collectCapabilityValues(value, name = '', out = new Set()) {
+  if (typeof value === 'string') {
+    const lower = String(name).toLowerCase();
+    const isCredential = CREDENTIAL_NAME.test(lower);
+    const isRoute = lower === 'target' || lower === 'topic' || lower === 'webhook';
+    if ((isCredential || isRoute) && value.length >= 8) out.add(value);
+    return out;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item) => collectCapabilityValues(item, name, out));
+    return out;
+  }
+  if (value && typeof value === 'object') {
+    for (const [key, item] of Object.entries(value)) {
+      collectCapabilityValues(item, key, out);
+    }
+  }
+  return out;
+}
+
+export function capabilityKeys(stateDir) {
+  const keys = new Set();
+  for (const name of CAMPAIGN_CAPABILITY_FILES) {
+    const path = join(stateDir, name);
+    if (!existsSync(path)) continue;
+    let parsed;
+    try {
+      parsed = JSON.parse(readFileSync(path, 'utf8'));
+    } catch {
+      continue;
+    }
+    collectCapabilityValues(parsed, '', keys);
+  }
+  return keys;
+}
+
+/**
+ * The files of one campaign tree that may be copied.
+ *
+ * A file is refused — loudly — when its bytes contain a capability key. That check is what
+ * makes the rule more than a filename convention: a stray copy of the token in a ledger file
+ * stops the copy instead of leaving the machine.
+ */
+export function selectCampaignFiles(root, keys = capabilityKeys(root)) {
+  const selected = [];
+  const refused = [];
+  for (const file of walkFiles(root)) {
+    const name = file.relative.split('/').pop();
+    if (CAMPAIGN_CAPABILITY_FILES.has(name)) {
+      refused.push({ ...file, reason: 'it holds a capability key' });
+      continue;
+    }
+    if (CAMPAIGN_EXCLUDED_SUFFIXES.some((suffix) => name.endsWith(suffix))) {
+      refused.push({ ...file, reason: 'it is a transient lock file' });
+      continue;
+    }
+    const bytes = readFileSync(file.path);
+    const text = bytes.toString('utf8');
+    // The URL-encoded spelling of a key is the same key: a token in a path is a token.
+    const leaked = [...keys].find(
+      (key) => text.includes(key) || text.includes(encodeURIComponent(key))
+    );
+    if (leaked) {
+      refused.push({ ...file, reason: 'it contains a capability key' });
+      continue;
+    }
+    selected.push({ ...file, bytes: bytes.length, sha256: sha256Bytes(bytes) });
+  }
+  return { selected, refused };
+}
+
+/**
+ * Copy the campaign's own state to the remote, and prove each file arrived.
+ *
+ * The campaign state is evidence — the ledger that says what was published, and the notes
+ * that are live — and it lives on the one disk whose loss takes everything down. So it is
+ * copied off, and every file is read **back** out of the remote and hashed, exactly as the
+ * database copy is.
+ */
+export function pushCampaignState({
+  stateDir = CAMPAIGN_STATE_DIR,
+  notesDir = CAMPAIGN_NOTES_DIR,
+  remote = REMOTE,
+  rclone = RCLONE,
+  config = RCLONE_CONFIG,
+  now = new Date()
+} = {}) {
+  const started = Date.now();
+  const rcloneOptions = { rclone, config };
+
+  if (!existsSync(stateDir)) {
+    return {
+      ok: true,
+      skipped: 'there is no campaign state directory on this machine',
+      files: 0,
+      bytes: 0,
+      verifiedRemote: false,
+      at: now.toISOString()
+    };
+  }
+
+  const keys = capabilityKeys(stateDir);
+  const trees = [
+    { name: 'campaign-state', root: stateDir },
+    { name: 'campaign-notes', root: notesDir }
+  ];
+
+  const copied = [];
+  const refused = [];
+  for (const tree of trees) {
+    if (!existsSync(tree.root)) continue;
+    const picked = selectCampaignFiles(tree.root, keys);
+    refused.push(...picked.refused.map((item) => ({ tree: tree.name, ...item })));
+    for (const file of picked.selected) {
+      const target = `${remote}/${tree.name}/${file.relative}`;
+      runRclone(['copyto', file.path, target], rcloneOptions);
+      copied.push({ tree: tree.name, relative: file.relative, bytes: file.bytes, sha256: file.sha256 });
+    }
+  }
+
+  if (DRY_RUN) {
+    return {
+      ok: true,
+      dryRun: true,
+      files: copied.length,
+      bytes: copied.reduce((sum, file) => sum + file.bytes, 0),
+      refused: refused.map((item) => ({ tree: item.tree, relative: item.relative, reason: item.reason })),
+      verifiedRemote: false,
+      at: now.toISOString(),
+      durationMs: Date.now() - started
+    };
+  }
+
+  // Read every file back out of the remote and hash it. An upload that says "done" is not
+  // evidence, and a campaign copy that silently lost a file is worse than no copy at all.
+  for (const file of copied) {
+    const target = `${remote}/${file.tree}/${file.relative}`;
+    const remoteBytes = runRclone(['cat', target], {
+      encoding: 'buffer',
+      ...rcloneOptions
+    });
+    const digest = sha256Bytes(remoteBytes);
+    if (digest !== file.sha256) {
+      throw new Error(
+        `the campaign copy of ${file.tree}/${file.relative} does not match the local file ` +
+          `(local sha256 ${file.sha256}, remote sha256 ${digest})`
+      );
+    }
+    if (remoteBytes.length !== file.bytes) {
+      throw new Error(
+        `the campaign copy of ${file.tree}/${file.relative} is ${remoteBytes.length} bytes, ` +
+          `the local file is ${file.bytes}`
+      );
+    }
+  }
+
+  return {
+    ok: true,
+    files: copied.length,
+    bytes: copied.reduce((sum, file) => sum + file.bytes, 0),
+    refused: refused.map((item) => ({ tree: item.tree, relative: item.relative, reason: item.reason })),
+    verifiedRemote: true,
+    remote,
+    at: now.toISOString(),
+    durationMs: Date.now() - started
+  };
+}
+
 function writeState(state) {
   mkdirSync(dirname(STATE_FILE), { recursive: true });
   writeFileSync(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
@@ -176,7 +448,8 @@ export function pushBackup({
   keep = KEEP,
   rclone = RCLONE,
   config = RCLONE_CONFIG,
-  now = new Date()
+  now = new Date(),
+  campaign = { stateDir: CAMPAIGN_STATE_DIR, notesDir: CAMPAIGN_NOTES_DIR }
 } = {}) {
   const started = Date.now();
   const rcloneOptions = { rclone, config };
@@ -232,6 +505,15 @@ export function pushBackup({
       durationMs: Date.now() - started,
       liveDatabaseTouched: false
     };
+    if (campaign) {
+      try {
+        state.campaign = pushCampaignState({ ...campaign, remote, rclone, config, now });
+      } catch (err) {
+        state.ok = false;
+        state.error = `the campaign state was not copied: ${err.message}`;
+        state.campaign = { ok: false, error: err.message };
+      }
+    }
     writeState(state);
     return state;
   }
@@ -269,6 +551,20 @@ export function pushBackup({
     durationMs: Date.now() - started,
     liveDatabaseTouched: false
   };
+
+  // The campaign's own state goes with it. A failure here is a failure of the whole run:
+  // the database copy may have landed, but a backup that claims "ok" while part of it did
+  // not is the thing this script exists to prevent. The state file keeps both halves.
+  if (campaign) {
+    try {
+      state.campaign = pushCampaignState({ ...campaign, remote, rclone, config, now });
+    } catch (err) {
+      state.ok = false;
+      state.error = `the campaign state was not copied: ${err.message}`;
+      state.campaign = { ok: false, error: err.message };
+    }
+  }
+
   writeState(state);
   return state;
 }
@@ -280,11 +576,21 @@ const isMain = process.argv[1]
 if (isMain) {
   try {
     const state = pushBackup();
+    if (!state.ok) {
+      console.error(`✗ offsite backup failed: ${state.error}`);
+      process.exit(1);
+    }
     console.log(
       `✓ ${state.file} is in ${state.remote} and verified ` +
         `(${state.tables} tables, sha256 ${state.sha256.slice(0, 12)}…)`
     );
     console.log('  the live database was not touched');
+    if (state.campaign && state.campaign.files) {
+      console.log(
+        `✓ ${state.campaign.files} campaign file(s) are in ${state.remote} and verified ` +
+          `(${state.campaign.bytes} bytes)`
+      );
+    }
     process.exit(0);
   } catch (err) {
     if (err?.blocked) {

@@ -685,6 +685,37 @@ they are the whole answer:
 | Readiness | `ready: true`, `actual_spend: 0.0`; the status chain is at record **161**, latest `ready: true`, chain verified |
 | The box's own suite | **120/120** checks, Windows Python 3.12 |
 
+**2026-12-02, later — the first publications (§9.8), and what is *not* backed up.** The
+campaign's own state — the campaign ledger, the claims registry and its content-addressed
+snapshots, the prepared content, the published notes — lives in machine-local directories
+(`C:\ProgramData\ModelPulse\Jarvis\growth_state` and `server\data\growth-notes`), and the
+**offsite backup did not copy it**: it copied the site's SQLite database
+(`server\data\backups\modelpulse-*.db`) and nothing else. The vote table *is* inside that
+database, so the widget's evidence was backed up; the campaign ledger and the published notes
+were not. A redeploy does not touch them — they are in the box's own `git`ignored tree — but a
+**lost disk** would have lost the ledger that says what was published, and the note that is live.
+
+**That gap is closed, with one exception and one reason.** The campaign state now rides along
+with the database copy, under `campaign-state/` and `campaign-notes/` in the same Drive folder,
+and every file is read **back** out of the remote and hashed, exactly as the database copy is.
+Two files never leave the machine: `credentials.json` (the Telegram bot token) and
+`contacts.json` (the owner's ntfy topic URL) — a topic URL pasted into a chat is a way to send
+the owner a message, and a bot token is the ability to post as the brand. They are capability
+keys, not records. The rule is enforced against the **bytes**, not only against the file name:
+any file whose contents carry one of those keys is refused, and the refusal is written into the
+state file with its reason.
+
+**The exception is the campaign ledger, and the reason is a defect of ours.** The Telegram
+adapter recorded the provider request URL in its receipt, and that URL carries the bot token in
+its path — so the token was written into the append-only ledger, in the publication record for
+`content-007`. The adapter is fixed (it now records the channel post URL, and no credential
+value can survive into a receipt), the chain carries a **correction** saying so, and the owner
+was notified. The ledger is not rewritten — it is append-only, and a rewrite would be a bigger
+dishonesty than the one it removes. So the ledger stays on the box until the token is rotated,
+after which it joins the offsite copy like everything else. **Rotating the token is the
+owner's action** (BotFather → `/revoke` for `@aimodeldashboardbot`; the bot and the channel
+keep working, the old token stops working).
+
 ### 9.2 The evidence GROW-01 needs (the keeper can do this)
 
 The runtime's own readiness list, and the order it wants them in:

@@ -7,7 +7,9 @@ import { join } from 'node:path';
 import {
   OffsiteBlockedError,
   newestBackup,
-  pushBackup
+  pushBackup,
+  pushCampaignState,
+  selectCampaignFiles
 } from './push-offsite-backup.mjs';
 import { runOffsiteRestoreDrill } from './check-offsite-restore.mjs';
 
@@ -242,5 +244,216 @@ process.exit(0);
     expect(state.file).toBe(dbName);
     expect(state.liveDatabaseTouched).toBe(false);
     expect(state.counts.users).toBe(3);
+  });
+});
+
+/**
+ * The campaign's own state: the ledger that records what was published, and the notes that
+ * are live.
+ *
+ * These checks are about one thing above all: **the capability keys never leave the machine.**
+ * The Telegram bot token and the owner's ntfy topic URL are abilities, not records, and a
+ * backup that runs unattended must not carry them — not by name, and not in the bytes of some
+ * other file.
+ */
+describe('the campaign state that leaves the machine', () => {
+  function campaignTree(root) {
+    const state = join(root, 'growth-state');
+    const notes = join(root, 'growth-notes');
+    mkdirSync(join(state, 'claims', 'entries'), { recursive: true });
+    mkdirSync(notes, { recursive: true });
+    writeFileSync(join(state, 'campaign-ledger.jsonl'), '{"event":"published"}\n');
+    writeFileSync(join(state, 'campaign-ledger.jsonl.lock'), '');
+    writeFileSync(join(state, 'claims', 'entries', 'claim-1.json'), '{"wording":"x"}');
+    writeFileSync(join(state, 'credentials.json'), JSON.stringify({
+      telegram: {
+        token: '9166256521:AAEvxPh2gtEEvRx32ZKbcquNGTbzj3pnc_w',
+        chat_id: '-1005710459908'
+      }
+    }));
+    writeFileSync(join(state, 'contacts.json'), JSON.stringify({
+      owner: { target: 'https://ntfy.sh/owner-topic-secret', transport: 'ntfy' }
+    }));
+    writeFileSync(join(notes, 'content-002.json'), '{"id":"content-002"}');
+    return { state, notes };
+  }
+
+  it('copies the ledger and the notes, and verifies the bytes that arrived', () => {
+    const root = tempDir();
+    const { state, notes } = campaignTree(root);
+    const rclone = fakeRclone(root);
+
+    const result = pushCampaignState({
+      stateDir: state,
+      notesDir: notes,
+      remote: 'fake:ModelPulse Backups',
+      rclone,
+      config: null
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.verifiedRemote).toBe(true);
+    expect(result.files).toBe(3);
+
+    const remote = join(root, 'remote', 'ModelPulse Backups');
+    expect(existsSync(join(remote, 'campaign-state', 'campaign-ledger.jsonl'))).toBe(true);
+    expect(existsSync(join(remote, 'campaign-state', 'claims', 'entries', 'claim-1.json'))).toBe(true);
+    expect(existsSync(join(remote, 'campaign-notes', 'content-002.json'))).toBe(true);
+    expect(
+      readFileSync(join(remote, 'campaign-state', 'campaign-ledger.jsonl'), 'utf8')
+    ).toContain('published');
+  });
+
+  it('never copies the credentials or the contact routes', () => {
+    const root = tempDir();
+    const { state, notes } = campaignTree(root);
+    const rclone = fakeRclone(root);
+
+    const result = pushCampaignState({
+      stateDir: state,
+      notesDir: notes,
+      remote: 'fake:ModelPulse Backups',
+      rclone,
+      config: null
+    });
+
+    const remote = join(root, 'remote', 'ModelPulse Backups');
+    expect(existsSync(join(remote, 'campaign-state', 'credentials.json'))).toBe(false);
+    expect(existsSync(join(remote, 'campaign-state', 'contacts.json'))).toBe(false);
+
+    // And the refusal is recorded, so the state file says what was left behind and why.
+    const refused = result.refused.map((item) => item.relative).sort();
+    expect(refused).toContain('credentials.json');
+    expect(refused).toContain('contacts.json');
+  });
+
+  it('refuses a file whose bytes contain a capability key, wherever it is', () => {
+    const root = tempDir();
+    const { state } = campaignTree(root);
+    // A stray copy of the token somewhere it does not belong.
+    writeFileSync(
+      join(state, 'claims', 'entries', 'claim-2.json'),
+      JSON.stringify({ note: '9166256521:AAEvxPh2gtEEvRx32ZKbcquNGTbzj3pnc_w' })
+    );
+
+    const picked = selectCampaignFiles(state);
+    const leaked = picked.refused.find((item) => item.relative.endsWith('claim-2.json'));
+    expect(leaked).toBeTruthy();
+    expect(leaked.reason).toContain('capability key');
+    expect(
+      picked.selected.some((item) => item.relative.endsWith('claim-2.json'))
+    ).toBe(false);
+  });
+
+  it('refuses a file that carries the key in its URL-encoded spelling', () => {
+    const root = tempDir();
+    const { state } = campaignTree(root);
+    // The way a token actually reaches a log: inside a request URL.
+    const token = '9166256521:AAEvxPh2gtEEvRx32ZKbcquNGTbzj3pnc_w';
+    writeFileSync(
+      join(state, 'claims', 'entries', 'claim-3.json'),
+      JSON.stringify({
+        url: 'https://api.telegram.org/bot' + token.replace(':', '%3A') + '/sendMessage'
+      })
+    );
+
+    const picked = selectCampaignFiles(state);
+    expect(
+      picked.refused.some((item) => item.relative.endsWith('claim-3.json'))
+    ).toBe(true);
+  });
+
+  it('does not treat an address as a capability key', () => {
+    const root = tempDir();
+    const { state } = campaignTree(root);
+    // The channel id is an address, not an ability. Refusing it would refuse the ledger.
+    writeFileSync(
+      join(state, 'claims', 'entries', 'claim-4.json'),
+      '{"chat":{"id":-1005710459908,"title":"AI Model Pulse"}}'
+    );
+
+    const picked = selectCampaignFiles(state);
+    expect(
+      picked.selected.some((item) => item.relative.endsWith('claim-4.json'))
+    ).toBe(true);
+  });
+
+  it('leaves a lock file behind rather than copying an empty one', () => {
+    const root = tempDir();
+    const { state } = campaignTree(root);
+    const picked = selectCampaignFiles(state);
+    expect(picked.selected.some((item) => item.relative.endsWith('.lock'))).toBe(false);
+  });
+
+  it('fails when a campaign file does not arrive intact', () => {
+    const root = tempDir();
+    const { state, notes } = campaignTree(root);
+
+    const broken = join(root, 'rclone-broken-campaign.mjs');
+    writeFileSync(
+      broken,
+      `#!/usr/bin/env node
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+const root = ${JSON.stringify(join(root, 'remote'))};
+const args = process.argv.slice(2);
+if (args[0] === 'copyto') {
+  const dst = args[2].replace(/^fake:/, '');
+  mkdirSync(dirname(root + '/' + dst), { recursive: true });
+  writeFileSync(root + '/' + dst, 'truncated');
+  process.exit(0);
+}
+if (args[0] === 'cat') { process.stdout.write('truncated'); process.exit(0); }
+process.exit(0);
+`
+    );
+    chmodSync(broken, 0o755);
+
+    expect(() =>
+      pushCampaignState({
+        stateDir: state,
+        notesDir: notes,
+        remote: 'fake:ModelPulse Backups',
+        rclone: broken,
+        config: null
+      })
+    ).toThrowError(/does not match the local file/);
+  });
+
+  it('skips the campaign copy on a machine that has no campaign state', () => {
+    const root = tempDir();
+    const rclone = fakeRclone(root);
+    const result = pushCampaignState({
+      stateDir: join(root, 'does-not-exist'),
+      notesDir: join(root, 'neither'),
+      remote: 'fake:ModelPulse Backups',
+      rclone,
+      config: null
+    });
+    expect(result.ok).toBe(true);
+    expect(result.files).toBe(0);
+    expect(result.skipped).toContain('no campaign state directory');
+  });
+
+  it('carries the campaign state along with the database copy', () => {
+    const root = tempDir();
+    const source = join(root, 'backups');
+    mkdirSync(source, { recursive: true });
+    makeSiteDb(join(source, 'modelpulse-2026-11-26T00-00-00-000Z.db'));
+    const { state, notes } = campaignTree(root);
+    const rclone = fakeRclone(root);
+
+    const result = pushBackup({
+      sourceDir: source,
+      remote: 'fake:ModelPulse Backups',
+      rclone,
+      config: null,
+      campaign: { stateDir: state, notesDir: notes }
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.campaign.ok).toBe(true);
+    expect(result.campaign.verifiedRemote).toBe(true);
+    expect(result.campaign.files).toBe(3);
   });
 });
