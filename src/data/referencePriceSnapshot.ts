@@ -1253,9 +1253,9 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "source": "litellm",
       "modelKey": "groq/openai/gpt-oss-120b",
       "catalogueProvider": "groq",
-      "input": 0.15,
-      "output": 0.6,
-      "cacheRead": 0.075,
+      "input": 0.33,
+      "output": 0.71,
+      "cacheRead": 0.165,
       "observedOn": "2026-12-02"
     },
     "groq:openai/gpt-oss-20b": {
@@ -9023,6 +9023,15 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "input": 0.37,
       "output": 1.25,
       "cacheRead": 0.075,
+      "observedOn": "2026-12-02"
+    },
+    "z_ai:glm-5.4": {
+      "source": "modelsdev",
+      "modelKey": "zai/glm-5.4",
+      "catalogueProvider": "Z.AI",
+      "input": 1.4,
+      "output": 4.4,
+      "cacheRead": 0.26,
       "observedOn": "2026-12-02"
     },
     "z_ai:glm-5v-turbo": {

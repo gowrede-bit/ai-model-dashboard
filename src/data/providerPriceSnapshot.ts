@@ -45,7 +45,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "note": "The HF router's published price for the named underlying provider — a pass-through of that provider's own rate, no markup (HF docs), cross-checked against DeepInfra and Novita directly.",
       "readAt": "2026-12-02",
       "ok": true,
-      "listings": 441
+      "listings": 453
     }
   },
   "prices": {
@@ -1579,10 +1579,46 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
+    "huggingface:Amazon-FMR/Ergo:featherless-ai": {
+      "source": "huggingface",
+      "modelId": "Amazon-FMR/Ergo",
+      "provider": "featherless-ai",
+      "input": 1,
+      "output": 3,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
+    "huggingface:Amazon-FMR/Ergo:inference-net": {
+      "source": "huggingface",
+      "modelId": "Amazon-FMR/Ergo",
+      "provider": "inference-net",
+      "input": 0.9,
+      "output": 2.7,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
+    "huggingface:Amazon-FMR/Ergo:io-net": {
+      "source": "huggingface",
+      "modelId": "Amazon-FMR/Ergo",
+      "provider": "io-net",
+      "input": 1,
+      "output": 3,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
     "huggingface:Amazon-FMR/Ergo:morph": {
       "source": "huggingface",
       "modelId": "Amazon-FMR/Ergo",
       "provider": "morph",
+      "input": 1,
+      "output": 3,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
+    "huggingface:Amazon-FMR/Ergo:reka": {
+      "source": "huggingface",
+      "modelId": "Amazon-FMR/Ergo",
+      "provider": "reka",
       "input": 1,
       "output": 3,
       "cacheRead": null,
@@ -1627,15 +1663,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
     "huggingface:deepseek-ai/DeepSeek-R1-0528:featherless-ai": {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-R1-0528",
-      "provider": "featherless-ai",
-      "input": 1,
-      "output": 2.625,
-      "cacheRead": null,
-      "at": "2026-12-02"
-    },
-    "huggingface:deepseek-ai/DeepSeek-V3-0324:featherless-ai": {
-      "source": "huggingface",
-      "modelId": "deepseek-ai/DeepSeek-V3-0324",
       "provider": "featherless-ai",
       "input": 1,
       "output": 2.625,
@@ -1840,6 +1867,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
+    "huggingface:deepseek-ai/DeepSeek-V4-Flash:mancer": {
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4-Flash",
+      "provider": "mancer",
+      "input": 0.18,
+      "output": 0.5,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash:parasail": {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-V4-Flash",
@@ -1853,8 +1889,8 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-V4-Flash",
       "provider": "relace",
-      "input": 0.05,
-      "output": 0.45,
+      "input": 0.07,
+      "output": 0.5,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -1961,7 +1997,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-V4-Pro-0813",
       "provider": "wafer",
-      "input": 0.111,
+      "input": 0.275,
       "output": 4.3,
       "cacheRead": null,
       "at": "2026-12-02"
@@ -1988,8 +2024,8 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-V4-Pro",
       "provider": "relace",
-      "input": 0.888188,
-      "output": 1.5082,
+      "input": 0.75219,
+      "output": 1.5028,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -2097,7 +2133,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "provider": "inceptron",
       "input": 0.12,
-      "output": 0.8,
+      "output": 0.5,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -2200,6 +2236,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
+    "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:pareto-inference": {
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "provider": "pareto-inference",
+      "input": 0.075,
+      "output": 0.3,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:particle-ai": {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
@@ -2245,6 +2290,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
+    "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:relace": {
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "provider": "relace",
+      "input": 0.12,
+      "output": 0.5,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:river": {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
@@ -2260,15 +2314,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "provider": "sail-research",
       "input": 0.02,
       "output": 0.2,
-      "cacheRead": null,
-      "at": "2026-12-02"
-    },
-    "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:tenstorrent": {
-      "source": "huggingface",
-      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-      "provider": "tenstorrent",
-      "input": 0.054,
-      "output": 0.3,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -2475,7 +2520,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "modelId": "deepseek-ai/DeepSeek-V4.1-Flash",
       "provider": "wafer",
       "input": 0.051,
-      "output": 0.567,
+      "output": 0.48,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -2627,8 +2672,8 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "source": "huggingface",
       "modelId": "google/gemma-4-26B-A4B-it",
       "provider": "nextbit",
-      "input": 0.0765,
-      "output": 0.255,
+      "input": 0.09,
+      "output": 0.3,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -2686,6 +2731,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
+    "huggingface:google/gemma-4-31B-it:friendli": {
+      "source": "huggingface",
+      "modelId": "google/gemma-4-31B-it",
+      "provider": "friendli",
+      "input": 0.14,
+      "output": 0.4,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
     "huggingface:google/gemma-4-31B-it:modal": {
       "source": "huggingface",
       "modelId": "google/gemma-4-31B-it",
@@ -2726,8 +2780,8 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "source": "huggingface",
       "modelId": "google/gemma-4-31B-it",
       "provider": "primeintellect",
-      "input": 0.193,
-      "output": 0.323,
+      "input": 0.195,
+      "output": 0.327,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -3248,8 +3302,8 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "source": "huggingface",
       "modelId": "moonshotai/Kimi-K2.6",
       "provider": "inceptron",
-      "input": 0.6474,
-      "output": 3.15,
+      "input": 0.663,
+      "output": 3.33,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -3433,6 +3487,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
+    "huggingface:moonshotai/Kimi-K3.1-Pro:baseten": {
+      "source": "huggingface",
+      "modelId": "moonshotai/Kimi-K3.1-Pro",
+      "provider": "baseten",
+      "input": 2,
+      "output": 10,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
     "huggingface:moonshotai/Kimi-K3.1-Pro:decart": {
       "source": "huggingface",
       "modelId": "moonshotai/Kimi-K3.1-Pro",
@@ -3487,15 +3550,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
-    "huggingface:moonshotai/Kimi-K3.1-Pro:io-net": {
-      "source": "huggingface",
-      "modelId": "moonshotai/Kimi-K3.1-Pro",
-      "provider": "io-net",
-      "input": 2.064,
-      "output": 10.32,
-      "cacheRead": null,
-      "at": "2026-12-02"
-    },
     "huggingface:moonshotai/Kimi-K3.1-Pro:makora": {
       "source": "huggingface",
       "modelId": "moonshotai/Kimi-K3.1-Pro",
@@ -3518,8 +3572,8 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "source": "huggingface",
       "modelId": "moonshotai/Kimi-K3.1-Pro",
       "provider": "morph",
-      "input": 1.306,
-      "output": 8.55,
+      "input": 1.1,
+      "output": 7.2,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -3541,6 +3595,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
+    "huggingface:moonshotai/Kimi-K3.1-Pro:pareto-inference": {
+      "source": "huggingface",
+      "modelId": "moonshotai/Kimi-K3.1-Pro",
+      "provider": "pareto-inference",
+      "input": 1.4,
+      "output": 7,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
     "huggingface:moonshotai/Kimi-K3.1-Pro:primalabs": {
       "source": "huggingface",
       "modelId": "moonshotai/Kimi-K3.1-Pro",
@@ -3556,15 +3619,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "provider": "reka",
       "input": 2,
       "output": 10,
-      "cacheRead": null,
-      "at": "2026-12-02"
-    },
-    "huggingface:moonshotai/Kimi-K3.1-Pro:relace": {
-      "source": "huggingface",
-      "modelId": "moonshotai/Kimi-K3.1-Pro",
-      "provider": "relace",
-      "input": 0.2403,
-      "output": 8.1523,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -3754,6 +3808,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "provider": "deepinfra",
       "input": 0.15,
       "output": 0.5,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
+    "huggingface:nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16:io-net": {
+      "source": "huggingface",
+      "modelId": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
+      "provider": "io-net",
+      "input": 1.67,
+      "output": 1.6,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -4207,10 +4270,10 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
-    "huggingface:Qwen/Qwen3-VL-235B-A22B-Instruct:venice": {
+    "huggingface:Qwen/Qwen3-VL-235B-A22B-Instruct:parasail": {
       "source": "huggingface",
       "modelId": "Qwen/Qwen3-VL-235B-A22B-Instruct",
-      "provider": "venice",
+      "provider": "parasail",
       "input": 0.21,
       "output": 1.9,
       "cacheRead": null,
@@ -4319,8 +4382,8 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "source": "huggingface",
       "modelId": "Qwen/Qwen3.5-9B",
       "provider": "primeintellect",
-      "input": 0.082,
-      "output": 0.12,
+      "input": 0.085,
+      "output": 0.125,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -4666,6 +4729,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
+    "huggingface:tencent/Hy4-flash:fireworks-ai": {
+      "source": "huggingface",
+      "modelId": "tencent/Hy4-flash",
+      "provider": "fireworks-ai",
+      "input": 0.07,
+      "output": 0.281,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
     "huggingface:tencent/Hy4-flash:pearl-research": {
       "source": "huggingface",
       "modelId": "tencent/Hy4-flash",
@@ -4832,8 +4904,8 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "source": "huggingface",
       "modelId": "XiaomiMiMo/MiMo-V2.6-Flash-MOPD",
       "provider": "featherless-ai",
-      "input": 0.5,
-      "output": 1,
+      "input": 0.25,
+      "output": 0.5,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -5017,6 +5089,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
+    "huggingface:zai-org/GLM-5.2:friendli": {
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.2",
+      "provider": "friendli",
+      "input": 1.4,
+      "output": 4.4,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
     "huggingface:zai-org/GLM-5.2:nebius": {
       "source": "huggingface",
       "modelId": "zai-org/GLM-5.2",
@@ -5089,6 +5170,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
+    "huggingface:zai-org/GLM-5.3-Flash:coreweave": {
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.3-Flash",
+      "provider": "coreweave",
+      "input": 0.12,
+      "output": 0.38,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
     "huggingface:zai-org/GLM-5.3-Flash:crusoe": {
       "source": "huggingface",
       "modelId": "zai-org/GLM-5.3-Flash",
@@ -5125,12 +5215,21 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
+    "huggingface:zai-org/GLM-5.3-Flash:friendli": {
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.3-Flash",
+      "provider": "friendli",
+      "input": 0.15,
+      "output": 0.5,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
     "huggingface:zai-org/GLM-5.3-Flash:inceptron": {
       "source": "huggingface",
       "modelId": "zai-org/GLM-5.3-Flash",
       "provider": "inceptron",
-      "input": 0.16,
-      "output": 0.45,
+      "input": 0.14,
+      "output": 0.5,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -5139,7 +5238,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "modelId": "zai-org/GLM-5.3-Flash",
       "provider": "inference-net",
       "input": 0.108,
-      "output": 0.35,
+      "output": 0.28,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -5179,15 +5278,6 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
-    "huggingface:zai-org/GLM-5.3-Flash:nebius": {
-      "source": "huggingface",
-      "modelId": "zai-org/GLM-5.3-Flash",
-      "provider": "nebius",
-      "input": 0.15,
-      "output": 0.5,
-      "cacheRead": null,
-      "at": "2026-12-02"
-    },
     "huggingface:zai-org/GLM-5.3-Flash:parasail": {
       "source": "huggingface",
       "modelId": "zai-org/GLM-5.3-Flash",
@@ -5221,6 +5311,15 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "provider": "river",
       "input": 0.12,
       "output": 0.4,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
+    "huggingface:zai-org/GLM-5.3-Flash:sail-research": {
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.3-Flash",
+      "provider": "sail-research",
+      "input": 0.175,
+      "output": 0.625,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -5319,7 +5418,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "modelId": "zai-org/GLM-5.3",
       "provider": "decart",
       "input": 0.56,
-      "output": 1.82,
+      "output": 1.81,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -5368,12 +5467,21 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "at": "2026-12-02"
     },
+    "huggingface:zai-org/GLM-5.3:friendli": {
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.3",
+      "provider": "friendli",
+      "input": 1.26,
+      "output": 3.96,
+      "cacheRead": null,
+      "at": "2026-12-02"
+    },
     "huggingface:zai-org/GLM-5.3:inceptron": {
       "source": "huggingface",
       "modelId": "zai-org/GLM-5.3",
       "provider": "inceptron",
       "input": 1,
-      "output": 2.82,
+      "output": 2.961,
       "cacheRead": null,
       "at": "2026-12-02"
     },
@@ -13745,6 +13853,246 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "field": "output",
       "from": 1.5099,
       "to": 1.5082
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:inceptron",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "provider": "inceptron",
+      "field": "output",
+      "from": 0.8,
+      "to": 0.5
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:moonshotai/Kimi-K3.1-Pro:morph",
+      "source": "huggingface",
+      "modelId": "moonshotai/Kimi-K3.1-Pro",
+      "provider": "morph",
+      "field": "input",
+      "from": 1.306,
+      "to": 1.1
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:moonshotai/Kimi-K3.1-Pro:morph",
+      "source": "huggingface",
+      "modelId": "moonshotai/Kimi-K3.1-Pro",
+      "provider": "morph",
+      "field": "output",
+      "from": 8.55,
+      "to": 7.2
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:wafer",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "provider": "wafer",
+      "field": "output",
+      "from": 0.567,
+      "to": 0.48
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:google/gemma-4-31B-it:primeintellect",
+      "source": "huggingface",
+      "modelId": "google/gemma-4-31B-it",
+      "provider": "primeintellect",
+      "field": "input",
+      "from": 0.193,
+      "to": 0.195
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:google/gemma-4-31B-it:primeintellect",
+      "source": "huggingface",
+      "modelId": "google/gemma-4-31B-it",
+      "provider": "primeintellect",
+      "field": "output",
+      "from": 0.323,
+      "to": 0.327
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:zai-org/GLM-5.3-Flash:inceptron",
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.3-Flash",
+      "provider": "inceptron",
+      "field": "input",
+      "from": 0.16,
+      "to": 0.14
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:zai-org/GLM-5.3-Flash:inceptron",
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.3-Flash",
+      "provider": "inceptron",
+      "field": "output",
+      "from": 0.45,
+      "to": 0.5
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:zai-org/GLM-5.3-Flash:inference-net",
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.3-Flash",
+      "provider": "inference-net",
+      "field": "output",
+      "from": 0.35,
+      "to": 0.28
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:google/gemma-4-26B-A4B-it:nextbit",
+      "source": "huggingface",
+      "modelId": "google/gemma-4-26B-A4B-it",
+      "provider": "nextbit",
+      "field": "input",
+      "from": 0.0765,
+      "to": 0.09
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:google/gemma-4-26B-A4B-it:nextbit",
+      "source": "huggingface",
+      "modelId": "google/gemma-4-26B-A4B-it",
+      "provider": "nextbit",
+      "field": "output",
+      "from": 0.255,
+      "to": 0.3
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:Qwen/Qwen3.5-9B:primeintellect",
+      "source": "huggingface",
+      "modelId": "Qwen/Qwen3.5-9B",
+      "provider": "primeintellect",
+      "field": "input",
+      "from": 0.082,
+      "to": 0.085
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:Qwen/Qwen3.5-9B:primeintellect",
+      "source": "huggingface",
+      "modelId": "Qwen/Qwen3.5-9B",
+      "provider": "primeintellect",
+      "field": "output",
+      "from": 0.12,
+      "to": 0.125
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:zai-org/GLM-5.3:decart",
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.3",
+      "provider": "decart",
+      "field": "output",
+      "from": 1.82,
+      "to": 1.81
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:zai-org/GLM-5.3:inceptron",
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.3",
+      "provider": "inceptron",
+      "field": "output",
+      "from": 2.82,
+      "to": 2.961
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4-Flash:relace",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4-Flash",
+      "provider": "relace",
+      "field": "input",
+      "from": 0.05,
+      "to": 0.07
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4-Flash:relace",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4-Flash",
+      "provider": "relace",
+      "field": "output",
+      "from": 0.45,
+      "to": 0.5
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4-Pro:relace",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4-Pro",
+      "provider": "relace",
+      "field": "input",
+      "from": 0.888188,
+      "to": 0.75219
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4-Pro:relace",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4-Pro",
+      "provider": "relace",
+      "field": "output",
+      "from": 1.5082,
+      "to": 1.5028
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:XiaomiMiMo/MiMo-V2.6-Flash-MOPD:featherless-ai",
+      "source": "huggingface",
+      "modelId": "XiaomiMiMo/MiMo-V2.6-Flash-MOPD",
+      "provider": "featherless-ai",
+      "field": "input",
+      "from": 0.5,
+      "to": 0.25
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:XiaomiMiMo/MiMo-V2.6-Flash-MOPD:featherless-ai",
+      "source": "huggingface",
+      "modelId": "XiaomiMiMo/MiMo-V2.6-Flash-MOPD",
+      "provider": "featherless-ai",
+      "field": "output",
+      "from": 1,
+      "to": 0.5
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4-Pro-0813:wafer",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4-Pro-0813",
+      "provider": "wafer",
+      "field": "input",
+      "from": 0.111,
+      "to": 0.275
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:moonshotai/Kimi-K2.6:inceptron",
+      "source": "huggingface",
+      "modelId": "moonshotai/Kimi-K2.6",
+      "provider": "inceptron",
+      "field": "input",
+      "from": 0.6474,
+      "to": 0.663
+    },
+    {
+      "at": "2026-12-02",
+      "key": "huggingface:moonshotai/Kimi-K2.6:inceptron",
+      "source": "huggingface",
+      "modelId": "moonshotai/Kimi-K2.6",
+      "provider": "inceptron",
+      "field": "output",
+      "from": 3.15,
+      "to": 3.33
     }
   ]
 };
