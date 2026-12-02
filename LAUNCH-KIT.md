@@ -806,7 +806,8 @@ this is a publication with evidence behind it, not a hand-written post.
 | The channel and bot | Renamed to **AI Model Pulse** first: `setMyName` on the bot and `setChatTitle` on the channel `-1005710459908` (its public username stays `@aimodeldashboard`) |
 | The widget | The old question named the retired brand, so it was **superseded** rather than closed: `decision-KTnfloOLrYsO6g`, *"Which technical guide should AI Model Pulse publish next?"*, 0 votes, closing 2026-12-09 |
 | The ledger | **19 records**, chain verified, head `4f5065c0…`, `actual_spend: 0.0`. Two `publication_scheduled`, two `publication_succeeded` |
-| The site code | The brand rename (site PR #87) and the per-note page the canonical URL needed (site PR #88) are merged and deployed on the box |
+| The site code | The brand rename (site PR #87), the per-note page the canonical URL needed (site PR #88) and the disclosure of the interruption below (site PR #90) are merged and deployed on the box |
+| The runtime code | The brand rename (Jarvis PR #46) and the rollback fix (Jarvis PR #47) are merged, deployed on the box, and green there: **139/139** checks |
 
 **What this does not claim.** The site is still the private `noindex` build, and both posts point
 at the Funnel address, which is the only public address the site has — a link to it can break when
@@ -824,7 +825,6 @@ file. The note was restored byte-for-byte — the digest the ledger records for 
 `6b5e3064…`, is the digest of the file now serving — and the rollback code now refuses to
 remove anything outside the notes directory it manages. The Telegram post (message 7) pointed at a
 404 for the length of that interruption.
-
 
 ### 9.6a Adding the co-founder route (hand-off for any agent)
 
