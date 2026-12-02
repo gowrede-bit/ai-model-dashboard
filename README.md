@@ -909,6 +909,24 @@ trip is not an OpenRouter one — so a measurement belongs to the listing that p
 - a card whose recommended listing has no measurement shows the sibling's figure with the
   provider named, rather than an empty metric that reads as "never measured".
 
+**And the empty chart says why, and where the readings that do exist are.** "no measurements
+yet" on its own reads two ways — *this listing was not measured*, or *nothing anywhere was
+measured* — and on a listing the server's zero-cost schedule never calls, **both are true**. A
+reader who cannot tell them apart leaves with the wrong idea, so the drawer distinguishes them:
+
+- a **metered** listing: the server's schedule does not call it, because measuring it would spend
+  money and this site does not spend money on measurements;
+- a **free-allowance** listing: the schedule does call it, and it has no reading yet.
+
+It then names the listings the server *did* measure, with each one's own newest figures — time to
+first token and decode speed — and links `/status#instrumentation`, where every reading is
+published with the instrument that took it and what the provider said when it refused. Another
+listing's numbers are never drawn on this listing's chart: this is a pointer, not a substitute.
+
+The drawer also **opens on the series the listing actually has readings for** — the generation
+latency when there is one, the gateway probe when there is not — so the panel leads with the data
+rather than with an empty series, and it follows the listing when the reader switches provider.
+
 **And the site publishes what it cannot measure.** The status page carries a section —
 `/status#instrumentation` — that lists each instrument, what it measures, how much it has
 measured, and, for every target the schedule calls, **the provider's own words** from the last
