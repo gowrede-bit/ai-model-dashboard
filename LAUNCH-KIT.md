@@ -817,6 +817,14 @@ migration is worth having before the domain is registered.
 routed, the posts point at a tailnet address, the pages are `noindex`, and the campaign cannot
 reach anyone who was not already looking.
 
+**One interruption, disclosed.** A rollback proof run on the box that evening briefly took the
+site note down: the proof ran against a *copy* of the live state, but a publication's receipt
+carries the absolute path of the note file, so the withdrawal followed the receipt to the live
+file. The note was restored byte-for-byte — the digest the ledger records for that publication,
+`6b5e3064…`, is the digest of the file now serving — and the rollback code now refuses to
+remove anything outside the notes directory it manages. The Telegram post (message 7) pointed at a
+404 for the length of that interruption.
+
 
 ### 9.6a Adding the co-founder route (hand-off for any agent)
 
