@@ -282,7 +282,7 @@ describe('runAssistantTurn', () => {
     const body = JSON.parse(globalThis.fetch.mock.calls[0][1].body);
     expect(body.messages[0].role).toBe('system');
     expect(body.messages[0].content).toContain('Some Model');
-    expect(body.messages[0].content).toContain('ModelPulse Assistant');
+    expect(body.messages[0].content).toContain('AI Model Pulse Assistant');
     // And the user question is still the last message.
     expect(body.messages.at(-1)).toEqual({
       role: 'user',

@@ -5,7 +5,7 @@
  * vertical bar whose top is the max and whose bottom is the min for that
  * minute, so 8 hours of high-resolution data fits on a phone screen.
  *
- * Same shape for ModelPulse: TTFT and decode-speed samples carry an `at`
+ * Same shape for AI Model Pulse: TTFT and decode-speed samples carry an `at`
  * timestamp (InferenceSample.at), so we can collapse a stream of
  * measurements into one bar per window and recover detail the sparkline
  * flattened away.

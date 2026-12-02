@@ -56,7 +56,7 @@ describe('writing the pair into .env', () => {
       'GOOGLE_CLIENT_ID=old-id',
       'GOOGLE_CLIENT_SECRET=old-secret',
       'GOOGLE_REDIRECT_URI=http://localhost:4173/auth-api/google/callback',
-      'SITE_NAME=ModelPulse AI'
+      'SITE_NAME=AI Model Pulse'
     ].join('\n');
     const after = applyEnv(before, {
       GOOGLE_CLIENT_ID: 'new-id',
@@ -67,7 +67,7 @@ describe('writing the pair into .env', () => {
     expect(after).toContain('GOOGLE_CLIENT_SECRET=new-secret');
     expect(after).toContain('GOOGLE_REDIRECT_URI=https://box.example/auth-api/google/callback');
     expect(after).toContain('PORT=4173');
-    expect(after).toContain('SITE_NAME=ModelPulse AI');
+    expect(after).toContain('SITE_NAME=AI Model Pulse');
     expect(after).not.toContain('old-id');
     expect(after).not.toContain('old-secret');
   });

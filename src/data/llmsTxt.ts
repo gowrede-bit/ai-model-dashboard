@@ -32,10 +32,10 @@ export function renderLlmsTxt(origin: string): string {
 
   const lines: string[] = [];
 
-  lines.push('# ModelPulse AI');
+  lines.push('# AI Model Pulse');
   lines.push('');
   lines.push(
-    '> ModelPulse AI measures real latency, throughput and cost for AI model providers, using the reader\'s own API keys and the reader\'s own machine. Every figure on the site is either a measurement taken at a stated time or a dated citation to a publisher\'s own documentation — never an estimate and never a quality score.'
+    '> AI Model Pulse measures real latency, throughput and cost for AI model providers, using the reader\'s own API keys and the reader\'s own machine. Every figure on the site is either a measurement taken at a stated time or a dated citation to a publisher\'s own documentation — never an estimate and never a quality score.'
   );
   lines.push('');
   lines.push(

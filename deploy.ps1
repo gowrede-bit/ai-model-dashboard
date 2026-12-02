@@ -1,8 +1,8 @@
 #===============================================================================
-# ModelPulse AI - Windows Deploy Script (PowerShell)
+# AI Model Pulse - Windows Deploy Script (PowerShell)
 #===============================================================================
 Write-Host "================================================================================" -ForegroundColor Cyan
-Write-Host "ModelPulse AI - Deploy Script (PowerShell)" -ForegroundColor Cyan
+Write-Host "AI Model Pulse - Deploy Script (PowerShell)" -ForegroundColor Cyan
 Write-Host "================================================================================" -ForegroundColor Cyan
 
 # Check if running as Administrator

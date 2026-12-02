@@ -1,4 +1,4 @@
-# New Provider Candidates for ModelPulse AI — Research Report
+# New Provider Candidates for AI Model Pulse — Research Report
 
 **Date**: 2026-10-17
 **Scope**: Providers NOT already registered in `providersData.ts` (49 entries), evaluated against the `Provider` schema (`src/types/model.ts:388`) and the discovery contract in `src/services/providerModelCatalog.ts`.

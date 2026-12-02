@@ -82,11 +82,10 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 function DirectoryHeader() {
   return (
     <header className="mp-legal__bar">
-      <a href="/" className="mp-legal__brand" aria-label="ModelPulse AI home">
+      <a href="/" className="mp-legal__brand" aria-label="AI Model Pulse home">
         <BrandMark size={24} className="mp-legal__brand-mark" />
         <span className="mp-legal__brand-name">
-          <strong>ModelPulse</strong>
-          <span>·ai</span>
+          <strong>AI Model Pulse</strong>
         </span>
       </a>
       <a href={APP_PATH} className="mp-btn mp-btn--sm">
@@ -179,7 +178,7 @@ function LinkOrAbsent({ href, label }: { href?: string; label: string }) {
 export function ProviderPage({ page }: { page: ProviderPageData }) {
   const { provider } = page;
   useStaticBootRemoval();
-  useDocumentTitle(`${provider.name} — models, pricing and free tier | ModelPulse AI`);
+  useDocumentTitle(`${provider.name} — models, pricing and free tier | AI Model Pulse`);
 
   return (
     <div className="mp-legal mp-directory">
@@ -297,7 +296,7 @@ export function BestPage({ topic }: { topic: BestTopic }) {
   const models = rankBestModels(topic);
   const lastVerified = bestTopicLastVerified(topic);
   useStaticBootRemoval();
-  useDocumentTitle(`${topic.title} | ModelPulse AI`);
+  useDocumentTitle(`${topic.title} | AI Model Pulse`);
 
   return (
     <div className="mp-legal mp-directory">
@@ -392,7 +391,7 @@ export function BestPage({ topic }: { topic: BestTopic }) {
 
 export function NotFoundPage({ pathname }: { pathname?: string }) {
   useStaticBootRemoval();
-  useDocumentTitle('Page not found — ModelPulse AI');
+  useDocumentTitle('Page not found — AI Model Pulse');
   useNoindex();
   const requested =
     pathname ?? (typeof window === 'undefined' ? '' : window.location.pathname);

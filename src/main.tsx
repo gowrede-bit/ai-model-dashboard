@@ -118,7 +118,7 @@ if (legacyRootView) {
    * wrote for them; this only touches the exact dashboard path.
    */
   if (pathname.replace(/\/+$/, '') === '/app') {
-    document.title = 'Live dashboard — ModelPulse AI'
+    document.title = 'Live dashboard — AI Model Pulse'
     if (!document.querySelector('meta[name="robots"]')) {
       const robots = document.createElement('meta')
       robots.name = 'robots'

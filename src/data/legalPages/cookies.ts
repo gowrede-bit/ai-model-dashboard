@@ -6,7 +6,7 @@ export const COOKIES_PAGE: LegalPageContent = {
   navLabel: 'Cookies',
   lead: 'This site sets no cookies \u2014 here is what it uses instead.',
   metaDescription:
-    'ModelPulse AI sets no cookies: keys, measurements, the session token and preferences live in this-origin local storage; the only third-party case is Google\u2019s own sign-in screen.',
+    'AI Model Pulse sets no cookies: keys, measurements, the session token and preferences live in this-origin local storage; the only third-party case is Google\u2019s own sign-in screen.',
   sections: [
     {
       heading: 'No cookies',

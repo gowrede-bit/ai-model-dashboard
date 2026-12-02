@@ -8,7 +8,7 @@
  *
  *   node scripts/community-decision.mjs list
  *   node scripts/community-decision.mjs create \
- *     --question "Which technical guide should Gowrede publish next?" \
+ *     --question "Which technical guide should AI Model Pulse publish next?" \
  *     --option "Evaluation engineering" --option "Reliable model routing" \
  *     --category editorial --days 7
  *   node scripts/community-decision.mjs close <decision-id> \

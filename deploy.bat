@@ -1,9 +1,9 @@
 @echo off
 REM ================================================================================
-REM ModelPulse AI - Windows Deploy Script
+REM AI Model Pulse - Windows Deploy Script
 REM ================================================================================
 echo ================================================================================
-echo ModelPulse AI - Deploy Script
+echo AI Model Pulse - Deploy Script
 echo ================================================================================
 
 REM Check if running as administrator

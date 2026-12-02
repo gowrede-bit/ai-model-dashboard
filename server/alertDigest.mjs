@@ -90,14 +90,14 @@ export function relevantOutages(outages, subscriptions, providerByModel) {
 /** The subject line, which says what is in the email. */
 export function subjectFor(entries, outages) {
   if (entries.length > 0 && outages.length > 0) {
-    return `ModelPulse — ${entries.length} catalogue change${entries.length === 1 ? '' : 's'}, ${
+    return `AI Model Pulse — ${entries.length} catalogue change${entries.length === 1 ? '' : 's'}, ${
       outages.length
     } provider status change${outages.length === 1 ? '' : 's'}`;
   }
   if (outages.length > 0) {
-    return `ModelPulse — provider status change${outages.length === 1 ? '' : 's'}`;
+    return `AI Model Pulse — provider status change${outages.length === 1 ? '' : 's'}`;
   }
-  return `ModelPulse — ${entries.length} catalogue change${entries.length === 1 ? '' : 's'}`;
+  return `AI Model Pulse — ${entries.length} catalogue change${entries.length === 1 ? '' : 's'}`;
 }
 
 /**
@@ -132,11 +132,11 @@ export function digestBody({ entries, outages, siteOrigin, unsubscribeUrl, model
     sections.push(`CATALOGUE\n\n${entryLines.join('\n\n')}`);
   }
 
-  const text = `ModelPulse AI — Update
+  const text = `AI Model Pulse — Update
 
 ${sections.join('\n\n')}
 
-You are receiving this because you subscribed to alerts at ModelPulse AI.
+You are receiving this because you subscribed to alerts at AI Model Pulse.
 ${unsubscribeUrl}
 `;
 
@@ -167,7 +167,7 @@ ${unsubscribeUrl}
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#11151F;border:1px solid rgba(255,255,255,0.08);border-radius:12px;">
         <tr><td style="padding:28px 28px 8px;font:600 13px/1.4 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7BA8FF;">
-          ModelPulse AI
+          AI Model Pulse
         </td></tr>
         <tr><td style="padding:0 28px 16px;font:600 20px/1.35 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#E8EBF2;">
           Update
@@ -189,7 +189,7 @@ ${unsubscribeUrl}
             : ''
         }
         <tr><td style="padding:12px 28px 28px;font:400 12px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#6B7385;">
-          You are receiving this because you subscribed to alerts at ModelPulse AI.<br/>
+          You are receiving this because you subscribed to alerts at AI Model Pulse.<br/>
           <a href="${unsubscribeUrl}" style="color:#7d8798;">Unsubscribe</a>
         </td></tr>
       </table>

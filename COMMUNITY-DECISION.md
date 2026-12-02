@@ -1,6 +1,6 @@
 # Community decision widget
 
-The site carries a persistent **Help Gowrede choose what to publish next**
+The site carries a persistent **Help AI Model Pulse choose what to publish next**
 widget on both the landing page and the dashboard.
 
 A decision may choose only:
@@ -53,7 +53,7 @@ On the machine that owns `server/data/modelpulse.db`:
 npm run decision -- list
 
 npm run decision -- create \
-  --question "Which technical guide should Gowrede publish next?" \
+  --question "Which technical guide should AI Model Pulse publish next?" \
   --option "Evaluation engineering" \
   --option "Reliable model routing" \
   --category editorial \

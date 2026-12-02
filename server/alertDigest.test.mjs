@@ -115,16 +115,16 @@ describe('relevantOutages', () => {
 
 describe('subjectFor', () => {
   it('lists both halves', () => {
-    expect(subjectFor(ENTRIES, OUTAGES)).toBe('ModelPulse — 3 catalogue changes, 2 provider status changes');
+    expect(subjectFor(ENTRIES, OUTAGES)).toBe('AI Model Pulse — 3 catalogue changes, 2 provider status changes');
   });
   it('lists only the status half', () => {
-    expect(subjectFor([], OUTAGES)).toBe('ModelPulse — provider status changes');
+    expect(subjectFor([], OUTAGES)).toBe('AI Model Pulse — provider status changes');
   });
   it('lists only the catalogue half', () => {
-    expect(subjectFor(ENTRIES, [])).toBe('ModelPulse — 3 catalogue changes');
+    expect(subjectFor(ENTRIES, [])).toBe('AI Model Pulse — 3 catalogue changes');
   });
   it('uses the singular', () => {
-    expect(subjectFor([ENTRIES[0]], [OUTAGES[0]])).toBe('ModelPulse — 1 catalogue change, 1 provider status change');
+    expect(subjectFor([ENTRIES[0]], [OUTAGES[0]])).toBe('AI Model Pulse — 1 catalogue change, 1 provider status change');
   });
 });
 

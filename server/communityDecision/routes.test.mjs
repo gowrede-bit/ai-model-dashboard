@@ -46,7 +46,7 @@ function setup({ env = {}, resolveSession = null } = {}) {
   const db = new DatabaseSync(':memory:');
   const store = createCommunityDecisionStore({ db, pepper: PEPPER });
   const decision = store.createDecision({
-    question: 'Which technical guide should Gowrede publish next?',
+    question: 'Which technical guide should AI Model Pulse publish next?',
     options: [
       { id: 'evals', label: 'Evaluation engineering' },
       { id: 'routing', label: 'Reliable model routing' }

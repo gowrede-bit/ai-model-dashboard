@@ -6,7 +6,7 @@ export const CONTACT_PAGE: LegalPageContent = {
   navLabel: 'Contact',
   lead: 'How to reach the people who run this site.',
   metaDescription:
-    'Contact ModelPulse AI through the public issue tracker for corrections, outage reports and feedback; there is deliberately no support mailbox \u2014 provider questions belong with the provider.',
+    'Contact AI Model Pulse through the public issue tracker for corrections, outage reports and feedback; there is deliberately no support mailbox \u2014 provider questions belong with the provider.',
   sections: [
     {
       heading: 'Corrections, feedback and outage reports',
@@ -22,7 +22,7 @@ export const CONTACT_PAGE: LegalPageContent = {
       blocks: [
         {
           kind: 'p',
-          text: 'There is deliberately no support mailbox or phone line. ModelPulse is a dashboard, not a service; questions about a provider\u2019s quota, billing or account belong with the provider, whose own status page and documentation are linked from each model card.'
+          text: 'There is deliberately no support mailbox or phone line. AI Model Pulse is a dashboard, not a service; questions about a provider\u2019s quota, billing or account belong with the provider, whose own status page and documentation are linked from each model card.'
         }
       ]
     },

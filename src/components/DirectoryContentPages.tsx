@@ -61,11 +61,10 @@ function useDocumentTitle(title: string) {
 function PageHeader() {
   return (
     <header className="mp-legal__bar">
-      <a href="/" className="mp-legal__brand" aria-label="ModelPulse AI home">
+      <a href="/" className="mp-legal__brand" aria-label="AI Model Pulse home">
         <BrandMark size={24} className="mp-legal__brand-mark" />
         <span className="mp-legal__brand-name">
-          <strong>ModelPulse</strong>
-          <span>·ai</span>
+          <strong>AI Model Pulse</strong>
         </span>
       </a>
       <a href={APP_PATH} className="mp-btn mp-btn--sm">
@@ -92,7 +91,7 @@ function eventDateLabel(date: string | null, upcoming: boolean | null): string {
  */
 export function DeprecationRadarPage() {
   useStaticBootRemoval();
-  useDocumentTitle('AI model deprecation radar — what is retiring and when | ModelPulse AI');
+  useDocumentTitle('AI model deprecation radar — what is retiring and when | AI Model Pulse');
 
   const entries = deprecationRadar(MODELS_DATA);
   const neverOffered = entries.filter((entry) => entry.neverOffered);
@@ -272,7 +271,7 @@ function DeprecationTable({
  */
 export function FreeTierIndexPage() {
   useStaticBootRemoval();
-  useDocumentTitle('AI API free tier index — real terms, published by each provider | ModelPulse AI');
+  useDocumentTitle('AI API free tier index — real terms, published by each provider | AI Model Pulse');
 
   const entries = freeTierIndex(MODELS_DATA);
   const withFreeTier = entries.filter((entry) => entry.hasFreeTier);
@@ -380,7 +379,7 @@ export function FreeTierIndexPage() {
 export function RateLimitsPage() {
   useStaticBootRemoval();
   useDocumentTitle(
-    'AI API rate limits — RPM, RPD and TPM as each provider publishes them | ModelPulse AI'
+    'AI API rate limits — RPM, RPD and TPM as each provider publishes them | AI Model Pulse'
   );
 
   const entries = rateLimitIndex(MODELS_DATA);
@@ -534,7 +533,7 @@ export function RateLimitsPage() {
 export function SubscriptionPricingPage() {
   useStaticBootRemoval();
   useDocumentTitle(
-    'Consumer AI subscriptions — what each provider publishes | ModelPulse AI'
+    'Consumer AI subscriptions — what each provider publishes | AI Model Pulse'
   );
 
   const entries = subscriptionIndex();
@@ -820,7 +819,7 @@ export function ProviderAlternatives({ providerId }: { providerId: string }) {
  */
 export function ApiPlanPage() {
   useStaticBootRemoval();
-  useDocumentTitle('Public data API — endpoints, limits, what it returns | ModelPulse AI');
+  useDocumentTitle('Public data API — endpoints, limits, what it returns | AI Model Pulse');
 
   return (
     <div className="mp-legal mp-directory">
@@ -927,7 +926,7 @@ function pct(value: number | null): string {
  */
 export function AuditReportPage() {
   useStaticBootRemoval();
-  useDocumentTitle('The October 2026 publisher audit — 20 of 50 AI model rows changed | ModelPulse AI');
+  useDocumentTitle('The October 2026 publisher audit — 20 of 50 AI model rows changed | AI Model Pulse');
 
   return (
     <div className="mp-legal mp-directory">
@@ -1092,7 +1091,7 @@ export function AuditReportPage() {
  */
 export function PriceIndexPage() {
   useStaticBootRemoval();
-  useDocumentTitle('AI token price index — what moved, by how much | ModelPulse AI');
+  useDocumentTitle('AI token price index — what moved, by how much | AI Model Pulse');
 
   const index = PRICE_INDEX_DATA;
   const peak = Math.max(1, ...index.days.map((day) => Math.max(day.up, day.down)));

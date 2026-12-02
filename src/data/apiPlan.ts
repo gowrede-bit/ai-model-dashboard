@@ -89,7 +89,7 @@ export const API_LIMITS: Array<{ thing: string; value: string }> = [
  * custody of someone else's provider credential, not about a key to this site's own data.
  */
 export const API_KEY_NOTE =
-  'This page used to say the site would never run an endpoint that accepts an API key. That was a promise about provider keys — an OpenAI or Anthropic credential, which this site has never asked for and still never will. The key the data API takes is ModelPulse\'s own mp_ key: it authorises nothing but this site\'s published data, it is stored only as a hash, and it is shown once. The old sentence was about custody of someone else\'s credential. This is a key to our own front door.';
+  'This page used to say the site would never run an endpoint that accepts an API key. That was a promise about provider keys — an OpenAI or Anthropic credential, which this site has never asked for and still never will. The key the data API takes is AI Model Pulse\'s own mp_ key: it authorises nothing but this site\'s published data, it is stored only as a hash, and it is shown once. The old sentence was about custody of someone else\'s credential. This is a key to our own front door.';
 
 /** What will not be built, and why. */
 export const API_NOT_PLANNED: Array<{ what: string; why: string }> = [

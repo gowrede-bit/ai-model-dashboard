@@ -155,7 +155,7 @@ export function BillingPage({ onBack, onSignIn }: BillingPageProps) {
         key: order.keyId,
         amount: order.amount, // in paise
         currency: order.currency,
-        name: 'ModelPulse AI',
+        name: 'AI Model Pulse',
         description: 'Pro subscription',
         order_id: order.orderId,
         handler: async (response: any) => {
@@ -392,7 +392,7 @@ export function BillingPage({ onBack, onSignIn }: BillingPageProps) {
           <BrandMark size={28} className="mp-billing__brand-mark" />
           <div>
             <div className="mp-billing__brand-name">
-              <strong>ModelPulse</strong><span>·ai</span>
+              <strong>AI Model Pulse</strong>
             </div>
             <div className="mp-billing__brand-sub">Subscription &amp; billing</div>
           </div>

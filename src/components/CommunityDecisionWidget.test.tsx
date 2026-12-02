@@ -58,7 +58,7 @@ describe('CommunityDecisionWidget', () => {
       hasVoted: false,
       decision: {
         id: 'decision-1',
-        question: 'Which technical guide should Gowrede publish next?',
+        question: 'Which technical guide should AI Model Pulse publish next?',
         options: [
           { id: 'evals', label: 'Evaluation engineering' },
           { id: 'routing', label: 'Reliable model routing' }
@@ -79,8 +79,8 @@ describe('CommunityDecisionWidget', () => {
     });
     mount(<CommunityDecisionWidget />);
     await settle();
-    expect(text()).toContain('Help Gowrede choose what to publish next');
-    expect(text()).toContain('Which technical guide should Gowrede publish next?');
+    expect(text()).toContain('Help AI Model Pulse choose what to publish next');
+    expect(text()).toContain('Which technical guide should AI Model Pulse publish next?');
     expect(text()).toContain('It never proves a fact, price, security property');
     expect(container?.querySelectorAll('input[type="radio"]')).toHaveLength(2);
   });
@@ -121,7 +121,7 @@ describe('CommunityDecisionWidget', () => {
     fetchDecision.mockResolvedValue({ ok: true, hasVoted: false, decision: null });
     mount(<CommunityDecisionWidget />);
     await settle();
-    expect(text()).toContain('Help Gowrede choose what to publish next');
+    expect(text()).toContain('Help AI Model Pulse choose what to publish next');
     expect(text()).toContain('No question is open right now');
   });
 });

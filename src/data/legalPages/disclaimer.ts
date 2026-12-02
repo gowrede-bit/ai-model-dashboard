@@ -4,9 +4,9 @@ export const DISCLAIMER_PAGE: LegalPageContent = {
   slug: 'disclaimer',
   title: 'Not affiliated with any provider',
   navLabel: 'Not affiliated',
-  lead: 'ModelPulse AI is independent. No provider endorses, sponsors or connects with it.',
+  lead: 'AI Model Pulse is independent. No provider endorses, sponsors or connects with it.',
   metaDescription:
-    'ModelPulse AI is not affiliated with, endorsed by or connected to any model provider; names and marks belong to their owners and appear here to identify the services being measured.',
+    'AI Model Pulse is not affiliated with, endorsed by or connected to any model provider; names and marks belong to their owners and appear here to identify the services being measured.',
   sections: [
     {
       heading: 'No affiliation, no endorsement',

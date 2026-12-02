@@ -1,4 +1,4 @@
-# ModelPulse AI
+# AI Model Pulse
 
 A client-side dashboard for tracking AI model and provider health, free-tier quotas, and
 drop-in fallback routing. The landing page at `/` explains the product; the dashboard is at
@@ -18,7 +18,7 @@ about the catalogue, researches the web when the catalogue is not enough, and ca
 recommends in the reader's preview drawer. It runs on the same provider keys as the measurement
 service and logs only aggregates — see [The site assistant](#the-site-assistant).
 
-A persistent **Gowrede community decision** asks readers to choose the next
+A persistent **AI Model Pulse community decision** asks readers to choose the next
 editorial topic, content format or low-risk product priority. It never asks
 them to validate a fact, price, security property, legal statement or safety
 claim. One account or signed anonymous cookie receives one vote per decision;
@@ -126,7 +126,7 @@ src/
     localMeasureService   Client for the local measurement service; degrades to null when absent
   components/             UI. MetricValue renders a value with its provenance.
   components/CommunityDecisionWidget
-                           Persistent Gowrede topic/format vote; public totals only
+                           Persistent AI Model Pulse topic/format vote; public totals only
   hooks/useAuth           Binds the shared account snapshot to React
   hooks/useFocusTrap      Modal focus containment and restore
   styles/tokens.css       Design tokens
@@ -617,7 +617,7 @@ for `npm run serve`). See `.env.example` for the full list.
 | `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` | — | Turns on **Continue with Microsoft** |
 | `MICROSOFT_TENANT` | `common` | `common`, `consumers`, `organizations`, or a tenant id |
 | `MICROSOFT_REDIRECT_URI` | `http://localhost:4173/auth-api/microsoft/callback` | Must match the redirect URI on the app registration |
-| `SITE_NAME` | `ModelPulse AI` | Name on the envelope |
+| `SITE_NAME` | `AI Model Pulse` | Name on the envelope |
 
 ### Deploying on a separate hostname
 

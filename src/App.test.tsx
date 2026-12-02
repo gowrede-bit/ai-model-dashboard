@@ -51,7 +51,7 @@ describe('App render', () => {
   const currentFamilies = families.filter((family) => family.lifecycle !== 'retired');
 
   it('renders the shell and every tab', () => {
-    expect(html).toContain('ModelPulse AI');
+    expect(html).toContain('AI Model Pulse');
 
     // The bar shows the short form. Asserted as rendered text, not as markup, so a label that
     // silently stops reaching the page fails here rather than passing off its tooltip.

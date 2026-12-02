@@ -176,7 +176,7 @@ export function BootScreen({ visible, lines, onSkip }: BootScreenProps) {
       className="mp-boot"
       role="status"
       aria-live="polite"
-      aria-label="ModelPulse AI is starting"
+      aria-label="AI Model Pulse is starting"
       onClick={onSkip}
     >
       <div className="mp-boot__frame">
@@ -186,7 +186,7 @@ export function BootScreen({ visible, lines, onSkip }: BootScreenProps) {
             <BrandMark size={34} />
           </span>
           <span className="mp-boot__wordmark">
-            ModelPulse<span>·ai</span>
+            AI Model Pulse
           </span>
 
           <span className="mp-boot__bar-meta">
@@ -261,7 +261,7 @@ export function BootScreen({ visible, lines, onSkip }: BootScreenProps) {
           <span className="mp-boot__promise">
             measured or explicitly unknown — never estimated
           </span>
-          <span>modelpulse.ai</span>
+          <span>AI Model Pulse</span>
         </div>
       </div>
     </div>

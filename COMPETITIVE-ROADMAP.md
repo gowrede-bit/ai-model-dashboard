@@ -1,4 +1,4 @@
-# ModelPulse AI — Competitive Roadmap
+# AI Model Pulse — Competitive Roadmap
 
 **Prepared:** 20 October 2026
 **Status:** pre-publication
@@ -115,7 +115,7 @@ These are not differentiators. They are the features a visitor will assume exist
 | Social preview | One generic `og-image.png` | Generate per-model and per-provider OG images, or at least a dynamic title/description card. |
 | 404 / 500 pages | SPA fallback only | Friendly pages that link back to the catalogue and status page. |
 | Security headers | Unknown | CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS. |
-| Brand/trademark | "ModelPulse AI" | Search the name and domain before launch. A rename after launch costs more than a check now. |
+| Brand/trademark | "AI Model Pulse" | Search the name and domain before launch. A rename after launch costs more than a check now. |
 
 ### 4.2 Choice and comparison
 

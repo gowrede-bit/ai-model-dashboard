@@ -19,7 +19,7 @@ const TEXT = renderLlmsTxt(ORIGIN);
 describe('the llms.txt file', () => {
   it('starts with the name and the summary the convention asks for', () => {
     const lines = TEXT.split('\n');
-    expect(lines[0]).toBe('# ModelPulse AI');
+    expect(lines[0]).toBe('# AI Model Pulse');
     // The blockquote summary is the second section, and it is what an agent reads first.
     expect(lines[2].startsWith('> ')).toBe(true);
     expect(lines[2].length).toBeGreaterThan(80);

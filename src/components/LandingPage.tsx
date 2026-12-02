@@ -144,11 +144,10 @@ export function LandingPage({
 
       <header className="mp-landing__nav">
         <div className="mp-landing__nav-inner">
-          <a href="/" className="mp-landing__brand" aria-label="ModelPulse AI home">
+          <a href="/" className="mp-landing__brand" aria-label="AI Model Pulse home">
             <BrandMark size={30} />
             <span className="mp-landing__brand-name">
-              <strong>ModelPulse</strong>
-              <span>·ai</span>
+              <strong>AI Model Pulse</strong>
             </span>
           </a>
 
@@ -219,7 +218,7 @@ export function LandingPage({
               <div className="mp-landing__window-bar">
                 <span className="mp-landing__window-brand">
                   <BrandMark size={20} />
-                  ModelPulse<span>·ai</span>
+                  AI Model Pulse
                 </span>
                 <span className="mp-landing__window-live">
                   <span className="mp-status-dot mp-status-dot--pulse mp-status-dot--live" aria-hidden="true" />
@@ -296,7 +295,7 @@ export function LandingPage({
           </div>
         </section>
 
-        <section className="mp-landing__decision" aria-label="Choose the next Gowrede topic">
+        <section className="mp-landing__decision" aria-label="Choose the next AI Model Pulse topic">
           <CommunityDecisionWidget />
         </section>
 
@@ -363,7 +362,7 @@ export function LandingPage({
               <h3>Add your key</h3>
               <p>
                 Paste a provider key once. It stays in this browser or the local vault — never
-                through a ModelPulse proxy.
+                through an AI Model Pulse proxy.
               </p>
             </li>
             <li>
@@ -428,8 +427,7 @@ export function LandingPage({
             <span className="mp-landing__brand">
               <BrandMark size={26} />
               <span className="mp-landing__brand-name">
-                <strong>ModelPulse</strong>
-                <span>·ai</span>
+                <strong>AI Model Pulse</strong>
               </span>
             </span>
             <p>Personal AI model observability. Measure yours, not someone else's test rig.</p>
@@ -468,7 +466,7 @@ export function LandingPage({
         </div>
 
         <div className="mp-landing__footer-bottom">
-          <span>© 2026 ModelPulse AI</span>
+          <span>© 2026 AI Model Pulse</span>
           <span>Measured or explicitly unknown — never estimated.</span>
         </div>
       </footer>
@@ -479,7 +477,7 @@ export function LandingPage({
             <BrandMark size={64} />
           </div>
           <p className="mp-landing__handoff-word">
-            ModelPulse<span>·ai</span>
+            AI Model Pulse
           </p>
           <p className="mp-landing__handoff-copy">Opening your dashboard</p>
           <span className="mp-landing__handoff-track" aria-hidden="true">

@@ -182,13 +182,13 @@ export function renderStatusFeed({ snapshots, index, origin }) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>ModelPulse AI — provider status changes</title>
+    <title>AI Model Pulse — provider status changes</title>
     <link>${esc(base)}/status</link>
     <atom:link href="${esc(base)}/status/rss.xml" rel="self" type="application/rss+xml" />
     <description>An item is published when a model provider's measured state changes. Every reading is taken from the machine this site runs on, one host at a time, every six hours. A day with no reading is not a day a provider was down.</description>
     <language>en</language>
     <lastBuildDate>${now}</lastBuildDate>
-    <generator>ModelPulse AI</generator>${items}${notice}
+    <generator>AI Model Pulse</generator>${items}${notice}
   </channel>
 </rss>
 `;

@@ -183,7 +183,7 @@ export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
         </div>
         <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)', marginBottom: 'var(--space-4)' }}>
           Drag the slider to set your estimated monthly token workload (coding + prompts) and see how much you save by using
-          the ModelPulse free model router.
+          the AI Model Pulse free router.
         </p>
 
         <div style={{ marginBottom: 'var(--space-5)' }}>
@@ -237,7 +237,7 @@ export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
 
           <div className="mp-card" style={{ borderColor: 'var(--status-operational-border)' }}>
             <div className="mp-metric__label" style={{ color: 'var(--status-operational)' }}>
-              ModelPulse free router
+              AI Model Pulse free router
             </div>
             <div className="mp-metric__value mp-metric__value--ok">
               $0.00<span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-tertiary)' }}> / mo</span>

@@ -86,11 +86,26 @@ export function getFallbackChain(
 
 export type ConfigFormat = 'openai' | 'cursor' | 'continue' | 'cline' | 'python' | 'curl' | 'litellm';
 
-/** Where a shared config should point back to. */
-const ATTRIBUTION_URL = 'https://modelpulse.ai';
+/**
+ * Where a shared config should point back to.
+ *
+ * It is the origin the reader is standing on — the page they generated the config from — so the
+ * link works on the interim Funnel route and on the real domain without a rebuild or a second
+ * constant to keep in step. The old value was `https://modelpulse.ai`: a domain that belongs to
+ * somebody else and resolves nowhere, so the credit line pointed our brand at a stranger's dead
+ * host. The fallback is our own canonical domain, used only where there is no browser origin
+ * (tests, scripts).
+ */
+function attributionUrl(): string {
+  if (typeof window !== 'undefined' && typeof window.location?.origin === 'string') {
+    const origin = window.location.origin;
+    if (origin && origin !== 'null') return origin;
+  }
+  return 'https://aimodeldashboard.com';
+}
 
 /** The credit line prepended to every generated snippet. */
-export const CONFIG_ATTRIBUTION = `Generated via ModelPulse AI (${ATTRIBUTION_URL}) — Multi-Provider Fallback Router`;
+export const CONFIG_ATTRIBUTION = `Generated via AI Model Pulse (${attributionUrl()}) — Multi-Provider Fallback Router`;
 
 /**
  * The line-comment prefix for a format, or null when the format has no comment syntax.
@@ -258,7 +273,7 @@ for chunk in response:
   -d '{
     "model": "${model.id}",
     "messages": [
-      {"role": "user", "content": "Hello from ModelPulse AI!"}
+      {"role": "user", "content": "Hello from AI Model Pulse!"}
     ],
     "temperature": 0.7,
     "max_tokens": 150

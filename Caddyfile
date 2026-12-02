@@ -1,4 +1,4 @@
-# ModelPulse AI - Caddyfile for Windows
+# AI Model Pulse - Caddyfile for Windows
 # Run: caddy run --config Caddyfile
 # Or install as service: caddy service install --config Caddyfile
 

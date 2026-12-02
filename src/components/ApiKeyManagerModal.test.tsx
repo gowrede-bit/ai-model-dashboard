@@ -8,7 +8,7 @@ import type { KeyStorageMode } from '../services/apiProber';
 /**
  * What the key panel claims about where the keys are.
  *
- * This panel used to say "Zero-server storage — there is no ModelPulse backend", and that was true
+ * This panel used to say "Zero-server storage — there is no AI Model Pulse backend", and that was true
  * until the machine vault existed. It is the one place a reader goes to find out what actually
  * happens to a secret, so a claim here that is checkably wrong is worse than no claim — and this
  * copy is now the only thing telling a user that their key ends up as a plaintext file on disk.

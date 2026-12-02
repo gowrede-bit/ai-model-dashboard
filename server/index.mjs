@@ -657,7 +657,7 @@ async function main() {
   server.listen(PORT, HOST, () => {
     const envKeys = providersWithEnvKeys();
     const vaultKeys = providersWithVaultKeys();
-    console.log(`\n  ModelPulse AI — app + measurement service + accounts`);
+    console.log(`\n  AI Model Pulse — app + measurement service + accounts`);
     console.log(`  ➜  http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}/\n`);
     console.log(
       vaultKeys.length > 0

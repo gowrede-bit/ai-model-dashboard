@@ -65,7 +65,7 @@ export function CommunityDecisionWidget() {
           <MessageSquareText size={18} />
         </span>
         <div>
-          <p className="mp-decision__eyebrow">Help Gowrede choose what to publish next</p>
+          <p className="mp-decision__eyebrow">Help AI Model Pulse choose what to publish next</p>
           <h2 id="community-decision-title">Community decision</h2>
         </div>
       </div>

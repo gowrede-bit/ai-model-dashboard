@@ -159,7 +159,7 @@ export const BEST_TOPICS: BestTopic[] = [
     title: 'Cheapest AI models by published input price',
     navLabel: 'Cheapest models',
     metaDescription:
-      'The cheapest AI models in the curated ModelPulse catalogue, ranked by published input price per million tokens, with output price, context window and free-tier terms beside every row.',
+      'The cheapest AI models in the curated AI Model Pulse catalogue, ranked by published input price per million tokens, with output price, context window and free-tier terms beside every row.',
     lede:
       'Every row has a published input price. The ordering is the price itself, not a score: this is a cost shortlist, not a claim that the cheapest model is the best one for your workload.',
     formula:

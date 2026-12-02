@@ -6,7 +6,7 @@ export const SECURITY_PAGE: LegalPageContent = {
   navLabel: 'Security',
   lead: 'Where your API keys live, where they go, and what is stored when you sign in.',
   metaDescription:
-    'ModelPulse AI security page: API keys stay in your browser, the local service vault or the machine .env, and only ever go to the provider\u2019s own endpoint; the account database stores hashes, never keys.',
+    'AI Model Pulse security page: API keys stay in your browser, the local service vault or the machine .env, and only ever go to the provider\u2019s own endpoint; the account database stores hashes, never keys.',
   sections: [
     {
       heading: 'The three places a key can live',

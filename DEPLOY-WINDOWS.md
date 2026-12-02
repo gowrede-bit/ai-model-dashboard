@@ -1,4 +1,4 @@
-# Running ModelPulse AI on the Windows PC
+# Running AI Model Pulse on the Windows PC
 
 The site is served from one always-on Windows machine. It is reached two ways:
 
@@ -878,7 +878,7 @@ from the public internet through **Tailscale Funnel on the box**:
 | What | Evidence measured on 2026-11-27 |
 |---|---|
 | The mapping | `tailscale funnel status` on the box: `https://sapthagiri.tail8fb3df.ts.net (Funnel on) → http://127.0.0.1:4173` |
-| The page | `GET https://sapthagiri.tail8fb3df.ts.net/` → `200`, the live application (title *ModelPulse AI — Your models. Your keys. Real numbers.*) |
+| The page | `GET https://sapthagiri.tail8fb3df.ts.net/` → `200`, the live application (title *AI Model Pulse — Your models. Your keys. Real numbers.*) |
 | The widget API | `GET /community-api/health` → `200`; `GET /community-api/decision` → `200` with the live decision |
 | It is really public | a third-party fetch of the same URL (outside this network) returned the page text with `200` |
 | The live vote | one operator acceptance-test vote recorded through the public URL; a second vote from the same cookie was refused `409 already_voted`. The full evidence, including the append-only rows in `modelpulse.db`, is in [`COMMUNITY-DECISION.md`](COMMUNITY-DECISION.md) |

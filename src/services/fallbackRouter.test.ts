@@ -195,7 +195,7 @@ describe('generateDropinConfig — attribution', () => {
   /** Formats whose output is a JSON document and must therefore stay parseable. */
   const JSON_FORMATS: ConfigFormat[] = ['openai', 'continue', 'cline'];
 
-  it('credits ModelPulse in every format', () => {
+  it('credits AI Model Pulse in every format', () => {
     for (const format of ALL_FORMATS) {
       expect(generateDropinConfig(makeModel(), format), format).toContain(CONFIG_ATTRIBUTION);
     }

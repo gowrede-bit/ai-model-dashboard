@@ -4,9 +4,9 @@ export const TERMS_PAGE: LegalPageContent = {
   slug: 'terms',
   title: 'Terms of service',
   navLabel: 'Terms',
-  lead: 'The terms you accept by using ModelPulse AI.',
+  lead: 'The terms you accept by using AI Model Pulse.',
   metaDescription:
-    'ModelPulse AI terms of service: a read-only dashboard measured from your machine with your own keys, provided as-is; measurements spend your provider quota; recorded figures are citations with dates.',
+    'AI Model Pulse terms of service: a read-only dashboard measured from your machine with your own keys, provided as-is; measurements spend your provider quota; recorded figures are citations with dates.',
   sections: [
     {
       heading: 'What this site is',

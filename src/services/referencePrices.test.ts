@@ -66,7 +66,7 @@ describe('referencePriceFor', () => {
     expect(entry?.input).toBe(0.59);
   });
 
-  it('returns null for a provider no catalogue prices on ModelPulse’s rail', () => {
+  it('returns null for a provider no catalogue prices on AI Model Pulse’s rail', () => {
     // DeepInfra and Novita publish their own prices — those come from the provider store, not
     // from here, so this reader does not carry them at all.
     expect(referencePriceFor('deepinfra', 'meta-llama/Llama-3.3-70B-Instruct-Turbo', snapshot)).toBeNull();

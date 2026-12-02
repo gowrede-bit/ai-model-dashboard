@@ -20,15 +20,15 @@ import { join } from 'node:path';
 
 const PURPOSE_COPY = {
   login: {
-    subject: 'Your ModelPulse sign-in code',
+    subject: 'Your AI Model Pulse sign-in code',
     lead: 'Use this code to sign in.'
   },
   signup: {
-    subject: 'Your ModelPulse sign-up code',
+    subject: 'Your AI Model Pulse sign-up code',
     lead: 'Use this code to finish creating your account.'
   },
   reset: {
-    subject: 'Your ModelPulse password reset code',
+    subject: 'Your AI Model Pulse password reset code',
     lead: 'Use this code to set a new password.'
   }
 };
@@ -109,7 +109,7 @@ function readSmtpConfig(env) {
  * @param {{env: Record<string,string|undefined>, rootDir: string, log?: (...a:any[])=>void}} options
  */
 export async function createMailer({ env, rootDir, log = console.log }) {
-  const siteName = String(env.SITE_NAME ?? 'ModelPulse AI').trim() || 'ModelPulse AI';
+  const siteName = String(env.SITE_NAME ?? 'AI Model Pulse').trim() || 'AI Model Pulse';
   const config = readSmtpConfig(env);
 
   if (!config) {

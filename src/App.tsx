@@ -1709,7 +1709,7 @@ export function App() {
           <footer className="mp-footer">
             <div className="mp-footer__meta">
               <span className="mp-footer__meta-dot" aria-hidden="true" />
-              <strong style={{ color: 'var(--text-primary)' }}>ModelPulse AI</strong>
+              <strong style={{ color: 'var(--text-primary)' }}>AI Model Pulse</strong>
               <span>— Real-time AI model & provider health intelligence</span>
             </div>
             <div className="mp-footer__meta">

@@ -33,11 +33,10 @@ export const LegalPage: React.FC<{ slug: LegalPageSlug }> = ({ slug }) => {
   return (
     <div className="mp-legal">
       <header className="mp-legal__bar">
-        <a href="/" className="mp-legal__brand" aria-label="ModelPulse AI home">
+        <a href="/" className="mp-legal__brand" aria-label="AI Model Pulse home">
           <BrandMark size={24} className="mp-legal__brand-mark" />
           <span className="mp-legal__brand-name">
-            <strong>ModelPulse</strong>
-            <span>·ai</span>
+            <strong>AI Model Pulse</strong>
           </span>
         </a>
         <a href="/app" className="mp-btn mp-btn--sm">

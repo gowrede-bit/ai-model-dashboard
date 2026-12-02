@@ -1393,7 +1393,7 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
         <div className="mp-ad" role="complementary" aria-label="Sponsored content">
           <strong style={{ color: 'var(--text-secondary)' }}>Sponsored · Developer Tools</strong>
           <div style={{ marginTop: 'var(--space-1)' }}>
-            Recommended by ModelPulse · 300×250 placement
+            Recommended by AI Model Pulse · 300×250 placement
           </div>
         </div>
       </div>

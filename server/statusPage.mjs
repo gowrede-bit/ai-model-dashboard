@@ -354,7 +354,7 @@ export function renderStatusPage({ snapshots, index, origin, noindex = false, in
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AI API uptime and status — measured every six hours | ModelPulse AI</title>
+  <title>AI API uptime and status — measured every six hours | AI Model Pulse</title>
   ${noindex ? '<meta name="robots" content="noindex,nofollow" />' : ''}
   <meta name="description" content="Uptime for every AI model provider, measured from this site's own server every six hours: the share of recorded days each gateway answered, with the history behind the percentage. ${operational} of ${ordered.length} answered on the last recorded day." />
   <link rel="canonical" href="${esc(origin)}/status" />

@@ -147,11 +147,11 @@ export function renderNotesPage({ notes, origin, noindex = false }) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Notes — ModelPulse AI</title>
+  <title>Notes — AI Model Pulse</title>
   ${noindex ? '<meta name="robots" content="noindex,nofollow" />' : ''}
   <meta name="description" content="Measured notes from the machine this site runs on: every one bound to the source it was read from and the digest of the bytes that were read." />
   <link rel="canonical" href="${esc(origin)}/notes" />
-  <link rel="alternate" type="application/rss+xml" title="ModelPulse AI notes" href="${esc(origin)}/notes/rss.xml" />
+  <link rel="alternate" type="application/rss+xml" title="AI Model Pulse notes" href="${esc(origin)}/notes/rss.xml" />
   <style>
     :root { color-scheme: dark; --bg: #07090e; --panel: #0d111a; --line: rgba(255,255,255,.09);
       --text: #e8ebf2; --dim: #9ba3b4; --faint: #767e90; --link: #7fb2ff; }
@@ -223,7 +223,7 @@ export function renderNotesFeed({ notes, origin }) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>ModelPulse AI — notes</title>
+    <title>AI Model Pulse — notes</title>
     <link>${esc(origin)}/notes</link>
     <atom:link href="${esc(origin)}/notes/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Measured notes, each bound to the source it was read from.</description>

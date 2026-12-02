@@ -1,4 +1,4 @@
-# Private beta kit — ModelPulse AI
+# Private beta kit — AI Model Pulse
 
 Everything needed to run the private beta (Days 13–14), except the parts that need a
 deployment. Written 2026-10-21.
@@ -22,7 +22,7 @@ not know" gets a real answer.
 >
 > Hi {name},
 >
-> I built [ModelPulse AI](https://aimodeldashboard.com) — it measures AI model providers from your
+> I built [AI Model Pulse](https://aimodeldashboard.com) — it measures AI model providers from your
 > own browser with your own key, and tells you which one to switch to when one breaks.
 >
 > It is a personal tool and I am putting it in front of a few people before I open it up.

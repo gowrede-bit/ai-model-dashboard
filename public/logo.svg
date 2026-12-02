@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="ModelPulse AI">
-  <!-- ModelPulse AI — mark only, no tile.
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="AI Model Pulse">
+  <!-- AI Model Pulse — mark only, no tile.
        Inherits `currentColor`, so it drops into any background: set `color` on the parent and both
        lanes follow, with the standby lane automatically dimmed by its own opacity.
 

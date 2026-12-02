@@ -6,7 +6,7 @@ export const PRIVACY_PAGE: LegalPageContent = {
   navLabel: 'Privacy',
   lead: 'What this site stores, what it measures, and what never leaves your machine.',
   metaDescription:
-    'ModelPulse AI privacy policy: measurements and API keys stay in your browser or on your own machine; the optional account store holds hashes and synced readings, never keys; no cookies, no analytics by default.',
+    'AI Model Pulse privacy policy: measurements and API keys stay in your browser or on your own machine; the optional account store holds hashes and synced readings, never keys; no cookies, no analytics by default.',
   sections: [
     {
       heading: 'The short version',

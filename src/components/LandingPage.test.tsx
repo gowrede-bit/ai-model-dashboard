@@ -79,8 +79,8 @@ describe('LandingPage', () => {
     expect(visible).not.toContain('A live sample');
   });
 
-  it('keeps the Gowrede community decision visible and honest', () => {
-    expect(visible).toContain('Help Gowrede choose what to publish next');
+  it('keeps the AI Model Pulse community decision visible and honest', () => {
+    expect(visible).toContain('Help AI Model Pulse choose what to publish next');
     expect(visible).toContain('It never proves a fact, price, security property');
   });
 });

@@ -439,7 +439,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <div className="mp-auth__head">
           <div className="mp-auth__brand">
             <BrandMark size={26} />
-            <span>ModelPulse·ai</span>
+            <span>AI Model Pulse</span>
           </div>
           <button
             type="button"

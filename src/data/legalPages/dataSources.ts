@@ -31,7 +31,7 @@ export const DATA_SOURCES_PAGE: LegalPageContent = {
   navLabel: 'Data sources',
   lead: 'Which half of this catalogue was checked by hand, which half was fetched, and who owns what.',
   metaDescription:
-    'ModelPulse AI attribution: a hand-curated catalogue of 50 models with dated source references, an append-only OpenRouter registry snapshot, publisher status feeds, and benchmark scores credited to the leaderboards they were read from, under the licences those sources use.',
+    'AI Model Pulse attribution: a hand-curated catalogue of 50 models with dated source references, an append-only OpenRouter registry snapshot, publisher status feeds, and benchmark scores credited to the leaderboards they were read from, under the licences those sources use.',
   sections: [
     {
       heading: 'The short version',
@@ -134,7 +134,7 @@ export const DATA_SOURCES_PAGE: LegalPageContent = {
         {
           kind: 'ul',
           items: [
-            'The site\u2019s code and its curated catalogue are copyright ModelPulse AI. Link and cite freely; attribution is appreciated.',
+            'The site\u2019s code and its curated catalogue are copyright AI Model Pulse. Link and cite freely; attribution is appreciated.',
             'Model names, provider names and logos are trademarks of their respective owners, used to identify the services being measured \u2014 see the Not affiliated page.',
             'Provider documentation, registry data and leaderboards belong to their publishers and are linked, not copied wholesale. Where a licence asks for a credit \u2014 Epoch AI\u2019s benchmark data, the Open Font License \u2014 the credit is given above.',
             'The figures on this site are measurements and citations, not warranties. A reader who is going to depend on a number should click its source and read it for themselves, which is the entire point of putting a date on every one.'

@@ -453,7 +453,7 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
   const busy = isStreaming;
 
   return (
-    <aside className="mp-assistant" aria-label="ModelPulse Assistant">
+    <aside className="mp-assistant" aria-label="AI Model Pulse Assistant">
       <header className="mp-assistant__head">
         <div className="mp-assistant__title">
           <Sparkles size={16} aria-hidden />

@@ -367,7 +367,7 @@ const ApiKeyManagerBody: React.FC<{
           {/*
             Trust banner.
 
-            This used to read "Zero-server storage — there is no ModelPulse backend", and that was
+            This used to read "Zero-server storage — there is no AI Model Pulse backend", and that was
             true when it was written: keys lived in `localStorage` and nothing else. It stopped
             being true the moment the machine vault landed, and a security claim that is checkably
             wrong is worse than no claim — it is exactly where a reader goes looking for the real
@@ -386,10 +386,10 @@ const ApiKeyManagerBody: React.FC<{
             <div className="mp-trust__body">
               <div className="mp-trust__headline">
                 {effectiveMode === 'machine'
-                  ? 'Stored on this machine — there is no ModelPulse cloud account.'
+                  ? 'Stored on this machine — there is no AI Model Pulse cloud account.'
                   : effectiveMode === 'session'
                     ? 'Stored for this tab only — closing it clears the keys.'
-                    : 'Stored in this browser only — there is no ModelPulse cloud account.'}
+                    : 'Stored in this browser only — there is no AI Model Pulse cloud account.'}
               </div>
               <ul className="mp-trust__list">
                 <li>

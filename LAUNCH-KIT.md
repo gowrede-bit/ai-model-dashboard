@@ -1,4 +1,4 @@
-# Launch kit — ModelPulse AI
+# Launch kit — AI Model Pulse
 
 Everything needed to publish, announce and support the site, in one place. Written
 2026-10-21 against the build in this repository.
@@ -183,7 +183,7 @@ delta; the delisting rows are never published as a price move).
 
 ## 1. What is being launched
 
-ModelPulse AI is a personal AI-model observability tool. It measures real latency, throughput
+AI Model Pulse is a personal AI-model observability tool. It measures real latency, throughput
 and cost against provider APIs **from the reader's own browser, with the reader's own key**,
 and it tells them what to do when a provider goes down.
 
@@ -246,12 +246,12 @@ Each one is written to be posted as-is. Adjust the bracketed parts and nothing e
 
 ### Show HN
 
-> **Title:** ModelPulse AI – I built a tool that measures your AI model providers and tells you which one to switch to when one breaks
+> **Title:** AI Model Pulse – I built a tool that measures your AI model providers and tells you which one to switch to when one breaks
 >
 > **Body:**
 >
 > I got tired of guessing which AI model provider was slow, and of the price pages that
-> disagree with each other. So I built [ModelPulse AI](https://aimodeldashboard.com).
+> disagree with each other. So I built [AI Model Pulse](https://aimodeldashboard.com).
 >
 > It works like this:
 >
@@ -302,7 +302,7 @@ Each one is written to be posted as-is. Adjust the bracketed parts and nothing e
 
 ### X / LinkedIn
 
-> Built ModelPulse AI: it measures your AI model providers from your own browser with your own
+> Built AI Model Pulse: it measures your AI model providers from your own browser with your own
 > key, and tells you which one to switch to when one breaks.
 >
 > No leaderboard nobody can check. No latency number measured on someone else's server. Where
@@ -777,8 +777,8 @@ would name the test ballot the winner.
 4. Bind the co-founder's escalation route before **2026-12-16T23:59:59Z**. The owner's route is
    bound and drilled; the deferral is recorded in `contacts.json` and in the status evidence, and
    it closes the publication gate when it expires.
-5. Settle the two names — the site is *ModelPulse AI*, the campaign is *Gowrede* — because every
-   post has to say which brand it is.
+5. Names settled — everything public says **AI Model Pulse** (decided 2026-12-02). The former
+   working names *ModelPulse AI* and *Gowrede* are retired; every post has to say one brand.
 6. Replace rclone's shared Google client id before **2026-12-31**, and decide the $10 OpenRouter
    credits question (it decides how many free listings can be measured at all).
 
@@ -791,7 +791,7 @@ follow.
 
 **Copy this to an agent with shell access to the box:**
 
-> Work on the Windows box for the Gowrede project. Replace the recorded owner-only co-founder
+> Work on the Windows box for the AI Model Pulse project. Replace the recorded owner-only co-founder
 > deferral in the GROW-01 escalation router with a real co-founder route, drill both routes, and
 > prove readiness. Do not publish anything, spend money, print or commit a contact target, edit
 > `contacts.json` by hand, or change the owner's route. Read `GROW-01-ADD-COFOUNDER.md` first.

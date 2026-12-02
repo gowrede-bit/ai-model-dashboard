@@ -1144,7 +1144,7 @@ function legalBody(page) {
 
 function legalDocument(page) {
   return buildDocument({
-    title: `${page.title} — ModelPulse AI`,
+    title: `${page.title} — AI Model Pulse`,
     description: page.metaDescription,
     path: legalPagePath(page.slug),
     body: legalBody(page),
@@ -1153,7 +1153,7 @@ function legalDocument(page) {
       '@type': 'WebPage',
       name: page.title,
       description: page.metaDescription,
-      isPartOf: { '@type': 'WebSite', name: 'ModelPulse AI' },
+      isPartOf: { '@type': 'WebSite', name: 'AI Model Pulse' },
       dateModified: LEGAL_UPDATED
     }
   });
@@ -1211,7 +1211,7 @@ function modelDocument(model) {
       ? 'Unverified catalogue entry'
       : 'specs, pricing and limits';
 
-  const title = `${model.name} — ${history} | ModelPulse AI`;
+  const title = `${model.name} — ${history} | AI Model Pulse`;
   const description = historical
     ? `${model.name} from ${model.providerName} is ${lifecycleLabel(lifecycle).toLowerCase()}. ` +
       `${successorName ? `Migration target: ${successorName}. ` : ''}` +
@@ -1274,7 +1274,7 @@ function modelDocument(model) {
 }
 
 function compareDocument(a, b) {
-  const title = `${a.name} vs ${b.name} — price, context and benchmarks | ModelPulse AI`;
+  const title = `${a.name} vs ${b.name} — price, context and benchmarks | AI Model Pulse`;
   const description =
     `Side-by-side: ${a.name} (${a.providerName}) against ${b.name} (${b.providerName}) — ` +
     `price, context window, rate limits, and recorded benchmark scores with citations.`;
@@ -1301,7 +1301,7 @@ function compareDocument(a, b) {
 
 function providerDocument(page) {
   const { provider } = page;
-  const title = `${provider.name} — models, pricing and free tier | ModelPulse AI`;
+  const title = `${provider.name} — models, pricing and free tier | AI Model Pulse`;
   const description =
     `${provider.name}: ${page.currentModels.length} current catalogue model${
       page.currentModels.length === 1 ? '' : 's'
@@ -1333,7 +1333,7 @@ function providerDocument(page) {
 
 function bestDocument(topic) {
   const models = rankBestModels(topic);
-  const title = `${topic.title} | ModelPulse AI`;
+  const title = `${topic.title} | AI Model Pulse`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -1475,7 +1475,7 @@ function apiPlanBody() {
 }
 
 function apiPlanDocument() {
-  const title = 'Public data API — endpoints, limits, what it returns | ModelPulse AI';
+  const title = 'Public data API — endpoints, limits, what it returns | AI Model Pulse';
   const description =
     'The ModelPulse data API is live: dated price index, per-provider status history and CSV/JSON exports for Pro accounts, with the exact endpoints, limits and error codes.';
   return buildDocument({
@@ -1606,7 +1606,7 @@ function auditReportBody() {
 }
 
 function auditReportDocument() {
-  const title = `The October 2026 publisher audit — ${AUDIT_REPORT.corrected} of ${AUDIT_REPORT.rows} AI model rows changed | ModelPulse AI`;
+  const title = `The October 2026 publisher audit — ${AUDIT_REPORT.corrected} of ${AUDIT_REPORT.rows} AI model rows changed | AI Model Pulse`;
   const description =
     'Every row of the ModelPulse catalogue was read against the publisher’s own documentation on 2026-10-21. Twenty changed. This is what was wrong, what the publisher says, and how the wrong value got there.';
   const jsonLd = {
@@ -1616,7 +1616,7 @@ function auditReportDocument() {
     description,
     datePublished: AUDIT_REPORT.date,
     dateModified: AUDIT_REPORT.date,
-    author: { '@type': 'Organization', name: 'ModelPulse AI' }
+    author: { '@type': 'Organization', name: 'AI Model Pulse' }
   };
   return buildDocument({
     title,
@@ -1886,7 +1886,7 @@ ${ledger}
 }
 
 function priceIndexDocument() {
-  const title = 'AI token price index — what moved, by how much | ModelPulse AI';
+  const title = 'AI token price index — what moved, by how much | AI Model Pulse';
   const description = `The median listed input price stood at ${usd(
     PRICE_INDEX_DATA.medianInput
   )} per million tokens at the last reading, while ${
@@ -1899,7 +1899,7 @@ function priceIndexDocument() {
     '@type': 'Dataset',
     name: 'AI token price index',
     description,
-    creator: { '@type': 'Organization', name: 'ModelPulse AI' },
+    creator: { '@type': 'Organization', name: 'AI Model Pulse' },
     dateModified: PRICE_INDEX_DATA.generatedAt.slice(0, 10),
     variableMeasured: 'USD per 1M input tokens'
   };
@@ -1913,7 +1913,7 @@ function priceIndexDocument() {
 }
 
 function deprecationRadarDocument() {
-  const title = 'AI model deprecation radar — what is retiring and when | ModelPulse AI';
+  const title = 'AI model deprecation radar — what is retiring and when | AI Model Pulse';
   const description =
     'Every deprecated and retired model in the ModelPulse catalogue, with the date the change happens and the model the provider names in its place. Dates come from each provider’s own deprecation notice.';
   const jsonLd = {
@@ -1938,7 +1938,7 @@ function deprecationRadarDocument() {
 }
 
 function freeTierIndexDocument() {
-  const title = 'AI API free tier index — real terms, published by each provider | ModelPulse AI';
+  const title = 'AI API free tier index — real terms, published by each provider | AI Model Pulse';
   const description =
     'Every AI API provider’s published free-tier terms — the quota, the credit, the free model — with the credit-card requirement, checked against each provider’s own documentation.';
   const jsonLd = {
@@ -2068,7 +2068,7 @@ function rateLimitIndexBody() {
 }
 
 function rateLimitIndexDocument() {
-  const title = 'AI API rate limits — RPM, RPD and TPM as each provider publishes them | ModelPulse AI';
+  const title = 'AI API rate limits — RPM, RPD and TPM as each provider publishes them | AI Model Pulse';
   const description =
     'Every AI API provider’s published rate limits — requests per minute, requests per day and tokens per minute — read from the provider’s own documentation, with “not published” stated where it is silent.';
   const jsonLd = {
@@ -2087,7 +2087,7 @@ function rateLimitIndexDocument() {
 }
 
 function subscriptionIndexDocument() {
-  const title = 'Consumer AI subscriptions — what each provider publishes | ModelPulse AI';
+  const title = 'Consumer AI subscriptions — what each provider publishes | AI Model Pulse';
   const description =
     'Which AI providers sell a consumer plan, the tiers they name, and the page that states them — read from each provider, with the date it was checked. No derived “value” figures.';
   const jsonLd = {
@@ -2112,7 +2112,7 @@ function subscriptionIndexDocument() {
 }
 
 function errorDocument() {
-  const title = 'Something broke on our side — ModelPulse AI';
+  const title = 'Something broke on our side — AI Model Pulse';
   const description =
     'The ModelPulse server could not complete the request. Nothing you did caused it — try again, or go to a page that does not need the failing path.';
   return buildDocument({
@@ -2125,9 +2125,9 @@ function errorDocument() {
 }
 
 function notFoundDocument() {
-  const title = 'Page not found — ModelPulse AI';
+  const title = 'Page not found — AI Model Pulse';
   const description =
-    'The requested page does not match a model, provider, comparison, best list or trust page on ModelPulse AI.';
+    'The requested page does not match a model, provider, comparison, best list or trust page on AI Model Pulse.';
   return buildDocument({
     title,
     description,
@@ -2423,7 +2423,7 @@ function rssDate(iso) {
 const changelogRss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-  <title>ModelPulse AI — Catalogue Changelog</title>
+  <title>AI Model Pulse — Catalogue Changelog</title>
   <link>${esc(SITE_ORIGIN)}/app?tab=changelog</link>
   <description>Every addition, removal and spec change in the hand-curated model catalogue.</description>
   <language>en</language>

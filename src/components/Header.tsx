@@ -212,12 +212,12 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className={`mp-header${searchOpen ? ' mp-header--searching' : ''}`}>
       {/* Brand mark */}
-      <a href="/" className="mp-header__brand" aria-label="ModelPulse AI home">
+      <a href="/" className="mp-header__brand" aria-label="AI Model Pulse home">
         {/* The class is load-bearing beyond styling: the boot screen measures this element to fly
             the splash's mark into it. See BootScreen. */}
         <BrandMark size={30} className="mp-header__brand-mark" />
         <span className="mp-header__brand-name">
-          <strong>ModelPulse</strong><span>·ai</span>
+          <strong>AI Model Pulse</strong>
         </span>
       </a>
 

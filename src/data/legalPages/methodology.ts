@@ -6,7 +6,7 @@ export const METHODOLOGY_PAGE: LegalPageContent = {
   navLabel: 'Methodology',
   lead: 'What this site measures, what it records, and what it refuses to guess.',
   metaDescription:
-    'ModelPulse AI methodology: live gateway probes and real one-call inference samples from your machine; recorded specs carry dated source references; four verification verdicts; an unknown shows as unknown.',
+    'AI Model Pulse methodology: live gateway probes and real one-call inference samples from your machine; recorded specs carry dated source references; four verification verdicts; an unknown shows as unknown.',
   sections: [
     {
       heading: 'Measured live, in front of you',

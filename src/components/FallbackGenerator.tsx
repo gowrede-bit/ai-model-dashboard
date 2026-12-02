@@ -114,7 +114,7 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
       </div>
       <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)', marginBottom: 'var(--space-4)' }}>
         When a provider is reported down or degraded — or is refusing requests with a rate-limit
-        error such as OpenRouter&rsquo;s <code>HTTP 429 Too Many Requests</code> — ModelPulse ranks
+        error such as OpenRouter&rsquo;s <code>HTTP 429 Too Many Requests</code> — AI Model Pulse ranks
         alternative models from the catalogue and generates a drop-in config for the one you pick.
         Ranking uses published catalogue facts plus any latency this client has actually measured.
         Nothing here measures provider uptime, so treat the ranking as a suggestion rather than an
@@ -382,7 +382,7 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
             <Cloud size={14} aria-hidden="true" />
             <span className="mp-promo__badge">Coming soon</span>
           </div>
-          <h3 className="mp-promo__title">Automate this in production with ModelPulse Gateway</h3>
+          <h3 className="mp-promo__title">Automate this in production with AI Model Pulse Gateway</h3>
           <p className="mp-promo__desc">
             1-line drop-in proxy with automatic multi-provider failover, rate-limit retries, and
             unified cost analytics.
