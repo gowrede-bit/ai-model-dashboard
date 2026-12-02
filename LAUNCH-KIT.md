@@ -704,6 +704,8 @@ Four kinds of evidence, in this order:
   route answered, and the gate closes by itself when the window ends. A failed publication, a
   401/403 from a provider, an unrecorded provider success, a withdrawal that leaves a copy live
   and a withdrawal completed after 30 minutes each raise an event on the paths that produce them.
+  The hand-off for adding the co-founder is §9.6a and `GROW-01-ADD-COFOUNDER.md` in the Jarvis
+  repository.
 - **A rollback drill.** Publish one item, withdraw it, and keep the proof. The withdrawal is
   canonical-first: the source of truth goes first, the copies follow.
 
@@ -770,6 +772,59 @@ an editorial topic, not a fact.
    post has to say which brand it is.
 6. Replace rclone's shared Google client id before **2026-12-31**, and decide the $10 OpenRouter
    credits question (it decides how many free listings can be measured at all).
+
+### 9.6a Adding the co-founder route (hand-off for any agent)
+
+The owner's route is bound and drilled; the co-founder's is deferred until
+**2026-12-16T23:59:59Z**. After that the publication gate closes by itself. The full runbook lives
+in the Jarvis repository as **`GROW-01-ADD-COFOUNDER.md`**; this is the short form any agent can
+follow.
+
+**Copy this to an agent with shell access to the box:**
+
+> Work on the Windows box for the Gowrede project. Replace the recorded owner-only co-founder
+> deferral in the GROW-01 escalation router with a real co-founder route, drill both routes, and
+> prove readiness. Do not publish anything, spend money, print or commit a contact target, edit
+> `contacts.json` by hand, or change the owner's route. Read `GROW-01-ADD-COFOUNDER.md` first.
+> Access: `ssh admin@100.70.224.7`; Jarvis `C:\jarv\jarvis`; state
+> `C:\ProgramData\ModelPulse\Jarvis\growth_state`. Done when the drill confirms both routes,
+> `status` shows `ready: true` / `cofounder_bound: true` / `cofounder_deferred: false`, a fresh
+> status record exits 0, and the co-founder confirms the notification arrived.
+
+**The one command (on the box):**
+
+```powershell
+cd C:\jarv\jarvis
+.venv\Scripts\python.exe -m core.growth.cli `
+  --state-dir C:\ProgramData\ModelPulse\Jarvis\growth_state `
+  escalation add-cofounder `
+  --target https://ntfy.sh/THEIR-TOPIC `
+  --transport ntfy `
+  --drill
+```
+
+It reads the **existing owner route** from the store, replaces the deferral with the co-founder
+route (the two cannot coexist), and drills **both** routes. Expect `"ok": true` for `owner` and
+`cofounder`, and `"deferral_removed": true`. The co-founder's notification is *"GROW-01 contact
+drill: the cofounder route answered. Nothing else was sent."*
+
+Then prove it:
+
+```powershell
+.venv\Scripts\python.exe -m core.growth.cli --state-dir C:\ProgramData\ModelPulse\Jarvis\growth_state status
+.venv\Scripts\python.exe -m core.growth.status run --state-dir C:\ProgramData\ModelPulse\Jarvis\growth_state --evidence-dir C:\ProgramData\ModelPulse\Jarvis\growth_status
+.venv\Scripts\python.exe -m core.growth.status verify --evidence-dir C:\ProgramData\ModelPulse\Jarvis\growth_status
+```
+
+`status` must read `ready: true`, `cofounder_bound: true`, `cofounder_deferred: false`,
+`contact_drill_passed: true`; `run` must exit **0**; `verify` must report `ok: true`. The last step
+is human: the co-founder confirms the drill arrived. A drill nobody received is not a passed
+drill.
+
+**A topic URL is a capability key.** Do not paste it into a chat, a commit, an issue or a
+screenshot. If it leaks, create a new topic and run `add-cofounder` again — the route digest
+invalidates the old proof automatically. Never hand-edit `contacts.json`, and never reopen the
+window on your own; only the owner can approve a new date (at most 30 days ahead).
 
 ### 9.7 The ten days after "go"
 
