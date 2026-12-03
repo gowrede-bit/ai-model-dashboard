@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-02",
+  "generatedAt": "2026-12-03",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 468,
+  "tracked": 469,
   "priced": 446,
-  "free": 13,
+  "free": 14,
   "unpriced": 9,
   "medianInput": 0.5,
-  "medianOutput": 2.1900000000000004,
-  "changes": 743,
-  "up": 365,
-  "down": 378,
-  "modelsChanged": 113,
+  "medianOutput": 2.125,
+  "changes": 753,
+  "up": 370,
+  "down": 383,
+  "modelsChanged": 114,
   "days": [
     {
       "day": "2026-10-09",
@@ -218,6 +218,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-12-02",
       "up": 14,
       "down": 3
+    },
+    {
+      "day": "2026-12-03",
+      "up": 5,
+      "down": 5
     }
   ],
   "rises": [
@@ -256,6 +261,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.3,
       "percent": 4899.999999999999,
       "delta": 0.294
+    },
+    {
+      "id": "~z-ai/glm-latest",
+      "name": "Z.ai: GLM Latest",
+      "day": "2026-12-03",
+      "from": 0.0698,
+      "to": 1.2,
+      "percent": 1619.1977077363895,
+      "delta": 1.1301999999999999
     },
     {
       "id": "~deepseek/deepseek-flash-latest",
@@ -301,15 +315,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.62,
       "percent": 933.3333333333334,
       "delta": 0.56
-    },
-    {
-      "id": "deepseek/deepseek-v4.1-flash:batch",
-      "name": "DeepSeek V4.1 Flash (batch)",
-      "day": "2026-11-10",
-      "from": 0.011,
-      "to": 0.112,
-      "percent": 918.1818181818184,
-      "delta": 0.101
     }
   ],
   "falls": [
@@ -422,7 +427,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 54,
+  "spanDays": 55,
   "unlisted": [
     [
       "qwen",
@@ -958,6 +963,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "google",
+      "gemini-4-live",
+      0.75,
+      4.5,
+      "litellm"
+    ],
+    [
+      "google",
       "gemini-flash-latest",
       0.75,
       3.75,
@@ -1379,6 +1391,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "mistral",
       "zai-glm-5-3",
+      1.4,
+      4.4,
+      "litellm"
+    ],
+    [
+      "mistral",
+      "zai-glm-5-4",
       1.4,
       4.4,
       "litellm"
@@ -1918,6 +1937,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "nebius",
       "zai-org/GLM-5.3",
+      1.4,
+      4.4,
+      "litellm"
+    ],
+    [
+      "nebius",
+      "zai-org/GLM-5.4",
       1.4,
       4.4,
       "litellm"
@@ -2974,6 +3000,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
+      "stepfun-ai/Step-5",
+      1,
+      2.7,
+      "litellm"
+    ],
+    [
+      "together",
       "thinkingmachines/inkling",
       1,
       4.05,
@@ -3590,6 +3623,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "z_ai",
+      "glm-5.4",
+      1.4,
+      4.4,
+      "modelsdev"
+    ],
+    [
+      "z_ai",
       "glm-4.5-x",
       2.2,
       8.9,
@@ -3597,15 +3637,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-12-02",
+    "asOf": "2026-12-03",
     "firstDay": "2021-11-20",
-    "readings": 3988490,
-    "identities": 26159,
-    "providers": 664,
-    "moves": 25624,
-    "up": 11806,
-    "down": 13818,
-    "modelsMoved": 4076,
+    "readings": 4006014,
+    "identities": 26309,
+    "providers": 666,
+    "moves": 25809,
+    "up": 11864,
+    "down": 13945,
+    "modelsMoved": 4121,
     "years": [
       {
         "year": "2023",
@@ -3621,7 +3661,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 22758
+        "moves": 22943
       }
     ],
     "sources": [
@@ -3635,15 +3675,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "modelsdev",
-        "moves": 3760
+        "moves": 3915
       },
       {
         "source": "litellm",
-        "moves": 2303
+        "moves": 2312
       },
       {
         "source": "openrouter",
-        "moves": 761
+        "moves": 782
       }
     ],
     "largestRises": [
@@ -3794,6 +3834,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
         "percent": -100
       }
     ],
-    "spanDays": 1838
+    "spanDays": 1839
   }
 };
