@@ -3251,6 +3251,25 @@ export function mergeResearchRecords({ existingRecords = [], rows = [], refreshe
       };
       const modelName = row.model.shortName ?? row.model.name ?? '';
       const allowFamily = familyAllowedFor(modelName, sharedFamilies);
+      // A fact survives only while its own quote — or the page it was read from — still names
+      // the model under the catalogue's **current** rules.
+      //
+      // This is not a formality. A quote that named the model when it was read can stop naming
+      // it later: another model with the same family token joins the catalogue, and the family
+      // rule that let a shared word stand in for the model's name is withdrawn. A fact kept
+      // after that is a fact about a model nobody can check, and the row would publish a value
+      // the evidence does not support.
+      const sourceByUrl = new Map(
+        (record.sources ?? []).map((entry) => [String(entry.url ?? '').replace(/\/+$/, ''), entry])
+      );
+      const namesModel = (text) => quoteNamesModel(text ?? '', modelName, { allowFamily });
+      updated.facts = (record.facts ?? []).filter((fact) => {
+        const source = sourceByUrl.get(String(fact.sourceUrl ?? '').replace(/\/+$/, ''));
+        // The documentation link has to name the model in its own quote: it is the quote that
+        // makes the link checkable.
+        if (fact.field === 'officialDocUrl') return namesModel(fact.quote ?? '');
+        return namesModel(source?.title ?? '') || namesModel(fact.quote ?? '');
+      });
       // A table's columns can be read from the quote already on disk, so a column the extractor
       // skipped is recovered without reading the page again, and a price stated twice under two
       // labels is shown once.

@@ -108,8 +108,89 @@ describe('folding the server samples in', () => {
   });
 });
 
-describe('summarising what the server measured', () => {
-  it('names each listing, with how many readings it holds and its newest figures', () => {
+/**
+ * The join is by listing, not by name.
+ *
+ * A catalogue id is a page slug, so it cannot carry OpenRouter's `:free` suffix, and the server
+ * names the listing it called with that suffix. The two names are the same listing, so the
+ * sample has to find its row through the id the provider itself uses — the only join that cannot
+ * copy one listing's numbers onto another.
+ */
+describe('joining a server sample to its listing', () => {
+  /** A catalogue row for the free variant, whose slug cannot carry the suffix. */
+  const freeVariantRow = (): AIModel => ({
+    id: 'or-google__gemma-4-31b-it',
+    upstreamModelId: 'google/gemma-4-31b-it:free',
+    providerId: 'openrouter',
+    metrics: {
+      ttftMs: null,
+      tokensPerSec: null,
+      inferenceSamples: [],
+      latencyMs: null,
+      rttHistory: []
+    }
+  } as unknown as AIModel);
+
+  it('finds the row through the upstream listing id', () => {
+    const sample = {
+      ...serverSample('2026-12-02T13:09:29.792Z', 1764),
+      modelId: 'or-google__gemma-4-31b-it:free',
+      upstreamModelId: 'google/gemma-4-31b-it:free'
+    };
+
+    const updated = applyServerInferenceHistory([freeVariantRow()], {
+      'or-google__gemma-4-31b-it:free': [sample]
+    });
+
+    expect(updated[0].metrics.inferenceSamples).toHaveLength(1);
+    expect(updated[0].metrics.ttftMs).toBe(1764);
+  });
+
+  it('derives the listing from the sample\'s own id when it carries no upstream id', () => {
+    const sample = {
+      ...serverSample('2026-12-02T13:09:29.792Z', 1764),
+      modelId: 'or-google__gemma-4-31b-it:free',
+      upstreamModelId: undefined
+    };
+
+    const updated = applyServerInferenceHistory([freeVariantRow()], {
+      'or-google__gemma-4-31b-it:free': [sample]
+    });
+
+    expect(updated[0].metrics.inferenceSamples).toHaveLength(1);
+  });
+
+  it('does not attach a listing to a row that names a different one', () => {
+    const sample = {
+      ...serverSample('2026-12-02T13:09:29.792Z', 1764),
+      modelId: 'or-google__gemma-4-26b-a4b-it:free',
+      upstreamModelId: 'google/gemma-4-26b-a4b-it:free'
+    };
+
+    const updated = applyServerInferenceHistory([freeVariantRow()], {
+      'or-google__gemma-4-26b-a4b-it:free': [sample]
+    });
+
+    expect(updated[0].metrics.inferenceSamples ?? []).toHaveLength(0);
+  });
+
+  it('does not draw the same sample twice when both names match', () => {
+    const sample = {
+      ...serverSample('2026-12-02T13:09:29.792Z', 1764),
+      modelId: 'or-google__gemma-4-31b-it:free',
+      upstreamModelId: 'google/gemma-4-31b-it:free'
+    };
+
+    const updated = applyServerInferenceHistory([freeVariantRow()], {
+      'or-google__gemma-4-31b-it:free': [sample],
+      'or-google__gemma-4-31b-it': [sample]
+    });
+
+    expect(updated[0].metrics.inferenceSamples).toHaveLength(1);
+  });
+});
+
+describe('summarising what the server measured', () => {  it('names each listing, with how many readings it holds and its newest figures', () => {
     const summary = summariseServerMeasurements({
       'groq-gpt-oss-120b': [
         serverSample('2026-12-01T06:00:00.000Z', 700),

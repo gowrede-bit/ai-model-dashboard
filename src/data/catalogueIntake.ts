@@ -2,32 +2,1330 @@
  * Catalogue intake — GENERATED FILE, do not edit by hand.
  *
  * Written by:  node scripts/draft-catalogue-intake.mjs
- *              node scripts/research-catalogue-intake.mjs
  *
  * Rows drafted from registry listings the curated catalogue does not cover. Every value cites
- * the registry it was read from; verified vendor research fills only fields the registry left
- * empty, and every fact carries the exact words it was read from in
- * `catalogueIntakeResearch.ts`. This is a reading, not a decision.
+ * the registry it was read from; every field the registry published nothing for is named in
+ * `missing` and left out of the row. This is a reading, not a decision — see the file's own
+ * `scope` for the limits.
  */
 import type { CatalogueIntake } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE: CatalogueIntake = {
   "scope": "Registry listings (OpenRouter, keyless) the curated catalogue does not already cover, drafted into catalogue rows from the fields the registry published. Every value cites the registry; fields it published nothing for are named in `missing` and omitted. Vendor research in `catalogueIntakeResearch.ts` fills only fields the registry left empty, and only when its exact quote was verified against a fetched vendor page. Rate limits and prices are never copied from the vendor’s direct API onto a gateway row. Rows enter only while within 45 days of release, at most 25 per run, and are kept until the curated catalogue covers the model or the registry withdraws it.",
-  "generatedAt": "2026-11-23T21:40:04.832Z",
+  "generatedAt": "2026-12-03T14:37:29.502Z",
   "windowDays": 45,
   "maxPerRun": 25,
-  "considered": 476,
+  "considered": 468,
   "rejected": {
-    "already-in-catalogue": 50,
-    "price-not-published": 8,
+    "already-in-catalogue": 48,
+    "price-not-published": 9,
     "no-identity": 1,
-    "too-old-to-enter": 285
+    "too-old-to-enter": 283
   },
   "deferred": 0,
   "rows": [
     {
+      "registryId": "amazon/ergo-1.0",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-amazon__ergo-1.0",
+        "name": "Amazon Ergo",
+        "shortName": "Amazon Ergo",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "Amazon Ergo is an open-weight agentic reasoning model built for enterprise agent and software development work. It is a mixture-of-experts transformer with 1.1T total and 55B active parameters. The weights...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $1.00/1M · Output $3.00/1M, per the registry",
+          "inputPerMillion": 1,
+          "outputPerMillion": 3,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "amazon/ergo-1.0",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-12-01",
+        "modality": "text->text",
+        "maxOutputTokens": 131072,
+        "huggingFaceId": "Amazon-FMR/Ergo",
+        "isModerated": true,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "scaledown/toolcall:free",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-scaledown__toolcall",
+        "name": "ScaleDown: Toolcall (free)",
+        "shortName": "Toolcall (free)",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "chat",
+        "categoryLabel": "General Chat",
+        "description": "Toolcall is a Constrained Decoding Model (CDM) from ScaleDown. ScaleDown Toolcall is constrained to the tools you supply, so it never generates text or content: it only returns the tool...",
+        "contextWindow": 1000000,
+        "freeTierType": "100% Free",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": true,
+          "freeTierDescription": "No prompt or completion charge in the registry pricing",
+          "inputPerMillion": 0,
+          "outputPerMillion": 0,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "scaledown/toolcall:free",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Free tier",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": false,
+        "releaseDate": "2026-12-01",
+        "modality": "text->text",
+        "maxOutputTokens": 900000,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "~google/gemini-carbon-latest",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or--google__gemini-carbon-latest",
+        "name": "Google: Gemini Carbon Latest",
+        "shortName": "Gemini Carbon Latest",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "This model always redirects to the latest model in the Gemini Carbon family.",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $4.00/1M · Output $20.00/1M, per the registry",
+          "inputPerMillion": 4,
+          "outputPerMillion": 20,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "~google/gemini-carbon-latest",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-30",
+        "modality": "text+image+file+audio+video->text",
+        "maxOutputTokens": 943718,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "~google/gemini-hydrogen-latest",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or--google__gemini-hydrogen-latest",
+        "name": "Google: Gemini Hydrogen Latest",
+        "shortName": "Gemini Hydrogen Latest",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "This model always redirects to the latest model in the Gemini Hydrogen family.",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $1.50/1M · Output $7.50/1M, per the registry",
+          "inputPerMillion": 1.5,
+          "outputPerMillion": 7.5,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "~google/gemini-hydrogen-latest",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-30",
+        "modality": "text+image+file+audio+video->text",
+        "maxOutputTokens": 943718,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "~google/gemini-neon-latest",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or--google__gemini-neon-latest",
+        "name": "Google: Gemini Neon Latest",
+        "shortName": "Gemini Neon Latest",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "This model always redirects to the latest model in the Gemini Neon family.",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $3.00/1M · Output $15.00/1M, per the registry",
+          "inputPerMillion": 3,
+          "outputPerMillion": 15,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "~google/gemini-neon-latest",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-30",
+        "modality": "text+image+file+audio+video->text",
+        "maxOutputTokens": 65536,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "~moonshotai/kimi-pro-latest",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or--moonshotai__kimi-pro-latest",
+        "name": "MoonshotAI: Kimi Pro Latest",
+        "shortName": "Kimi Pro Latest",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "This model always redirects to the latest model in the Kimi Pro family.",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.24/1M · Output $8.15/1M, per the registry",
+          "inputPerMillion": 0.2403,
+          "outputPerMillion": 8.1523,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "~moonshotai/kimi-pro-latest",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-30",
+        "modality": "text+image+video->text",
+        "maxOutputTokens": 943718,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "stepfun/step-5",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-stepfun__step-5",
+        "name": "StepFun: Step 5",
+        "shortName": "Step 5",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Step 5 is StepFun’s latest flagship model for agentic work, built on a sparse Mixture-of-Experts (MoE) architecture with 27B active and 600B total parameters. Compared with Step 5 Preview, it...",
+        "contextWindow": 1000000,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $1.00/1M · Output $2.70/1M, per the registry",
+          "inputPerMillion": 1,
+          "outputPerMillion": 2.7,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "stepfun/step-5",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-30",
+        "modality": "text+image+video->text",
+        "maxOutputTokens": 64000,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          },
+          "parameterSize": {
+            "url": "https://huggingface.co/stepfun-ai/Step-5-Preview",
+            "authority": "vendor",
+            "title": "stepfun-ai/Step-5-Preview · Hugging Face",
+            "readAt": "2026-11-15"
+          }
+        },
+        "parameterSize": "600B total parameters · 27B active parameters",
+        "officialDocUrl": "https://platform.stepfun.com/docs/zh/guides/models/step-5-preview"
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "inclusionai/lingsante-3.1-air-vl",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-inclusionai__lingsante-3.1-air-vl",
+        "name": "inclusionAI: LingSante 3.1 Air VL",
+        "shortName": "LingSante 3.1 Air VL",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "LingSante 3.1 Air VL is inclusionAI's medical vision-language model, a 124B total / 5.5B active MoE. It takes text and up to 16 images (scans, skin and meal photos, lab...",
+        "contextWindow": 131072,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.06/1M · Output $0.18/1M, per the registry",
+          "inputPerMillion": 0.06,
+          "outputPerMillion": 0.18,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "inclusionai/lingsante-3.1-air-vl",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-26",
+        "modality": "text+image->text",
+        "maxOutputTokens": 32768,
+        "huggingFaceId": "inclusionAI/LingSante-3.1-air-VL",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "inclusionai/ling-3.2-air",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-inclusionai__ling-3.2-air",
+        "name": "inclusionAI: Ling 3.2 Air",
+        "shortName": "Ling 3.2 Air",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Ling-3.2-air is an open-weight, native multimodal model from inclusionAI designed to combine computational efficiency with strong reasoning, workflow automation, and professional document understanding. It employs a hybrid-linear Mixture-of-Experts (MoE) architecture...",
+        "contextWindow": 262144,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.50/1M · Output $1.00/1M, per the registry",
+          "inputPerMillion": 0.5,
+          "outputPerMillion": 1,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "inclusionai/ling-3.2-air",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-25",
+        "modality": "text+image->text",
+        "maxOutputTokens": 32768,
+        "huggingFaceId": "inclusionAI/Ling-3.2-air",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "upstage/solar-mini-4-5",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-upstage__solar-mini-4-5",
+        "name": "Upstage: Solar Mini 4.5 (Preview)",
+        "shortName": "Solar Mini 4.5 (Preview)",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "Solar Mini 4.5 is Upstage's compact language model, built on a proprietary mixture-of-experts architecture with 35B total and 3B active parameters and a 524K context window. It is a step...",
+        "contextWindow": 524288,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.01/1M · Output $0.04/1M, per the registry",
+          "inputPerMillion": 0.01,
+          "outputPerMillion": 0.04,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "upstage/solar-mini-4-5",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-24",
+        "modality": "text->text",
+        "maxOutputTokens": 131072,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "upstage/solar-pro-4-contributor",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-upstage__solar-pro-4-contributor",
+        "name": "Upstage: Solar Pro 4 Contributor",
+        "shortName": "Solar Pro 4 Contributor",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "Solar Pro 4 Contributor is the same Solar Pro 4 model from Upstage, offered at a lower rate in exchange for allowing Upstage to use interaction data to improve its...",
+        "contextWindow": 524288,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.09/1M · Output $0.36/1M, per the registry",
+          "inputPerMillion": 0.09,
+          "outputPerMillion": 0.36,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "upstage/solar-pro-4-contributor",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-24",
+        "modality": "text->text",
+        "maxOutputTokens": 131072,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "xiaomi/mimo-v2.6-flash-mopd",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-xiaomi__mimo-v2.6-flash-mopd",
+        "name": "Xiaomi: MiMo-V2.6-Flash-MOPD",
+        "shortName": "MiMo-V2.6-Flash-MOPD",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "MiMo-V2.6-Flash-MOPD is an updated checkpoint of Xiaomi's MiMo-V2.6-Flash, a Mixture-of-Experts model with 309B total and 15B active parameters, a 1M-token context window, and native multimodal input. It adds a multi-teacher...",
+        "contextWindow": 1048576,
+        "freeTierType": "Freemium / Paid",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": false,
+          "freeTierDescription": "Input $0.50/1M · Output $1.00/1M, per the registry",
+          "inputPerMillion": 0.5,
+          "outputPerMillion": 1,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "xiaomi/mimo-v2.6-flash-mopd",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Paid",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": true,
+        "releaseDate": "2026-11-23",
+        "modality": "text+image+audio+video->text",
+        "maxOutputTokens": 32768,
+        "huggingFaceId": "XiaomiMiMo/MiMo-V2.6-Flash-MOPD",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
       "registryId": "radixark/daisyrose-27b",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-radixark__daisyrose-27b",
         "name": "RadixArk: DaisyRose 27B",
@@ -63,8 +1361,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -91,37 +1389,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         }
       },
@@ -138,7 +1436,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "thinkingmachines/inkling-2-mini",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-thinkingmachines__inkling-2-mini",
         "name": "Thinking Machines: Inkling 2 Mini",
@@ -167,15 +1465,15 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.07/1M · Output $0.30/1M, per the registry",
-          "inputPerMillion": 0.075,
-          "outputPerMillion": 0.3,
+          "freeTierDescription": "Input $0.06/1M · Output $0.24/1M, per the registry",
+          "inputPerMillion": 0.06,
+          "outputPerMillion": 0.24,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -202,37 +1500,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
@@ -250,7 +1548,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "mistralai/pixtral-large-2502",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-mistralai__pixtral-large-2502",
         "name": "Mistral: Pixtral Large 2502",
@@ -286,8 +1584,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -313,31 +1611,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://docs.mistral.ai/models"
@@ -357,7 +1655,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "google/gemini-4-neon",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-google__gemini-4-neon",
         "name": "Google: Gemini 4 Neon",
@@ -393,8 +1691,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -420,31 +1718,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://aistudio.google.com/docs/models/gemini-4-neon"
@@ -464,7 +1762,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "openai/gpt-6.2-astra",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-openai__gpt-6.2-astra",
         "name": "OpenAI: GPT-6.2 Astra",
@@ -500,8 +1798,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -522,37 +1820,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "modality": "text+image+file->text",
         "maxOutputTokens": 128000,
         "knowledgeCutoff": "2026-05-18",
-        "isModerated": false,
+        "isModerated": true,
         "provenance": {
           "contextWindow": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "knowledgeCutoff": {
             "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
@@ -577,7 +1875,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "openai/gpt-6.2-astra-pro",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-openai__gpt-6.2-astra-pro",
         "name": "OpenAI: GPT-6.2 Astra Pro",
@@ -613,8 +1911,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -634,37 +1932,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "releaseDate": "2026-11-17",
         "modality": "text+image+file->text",
         "maxOutputTokens": 128000,
-        "isModerated": false,
+        "isModerated": true,
         "provenance": {
           "contextWindow": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         }
       },
@@ -683,7 +1981,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "openai/gpt-6.2-sol",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-openai__gpt-6.2-sol",
         "name": "OpenAI: GPT-6.2 Sol",
@@ -719,8 +2017,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -747,31 +2045,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "knowledgeCutoff": {
             "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
@@ -796,7 +2094,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "openai/gpt-6.2-sol-pro",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-openai__gpt-6.2-sol-pro",
         "name": "OpenAI: GPT-6.2 Sol Pro",
@@ -832,8 +2130,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -853,37 +2151,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "releaseDate": "2026-11-17",
         "modality": "text+image+file->text",
         "maxOutputTokens": 128000,
-        "isModerated": false,
+        "isModerated": true,
         "provenance": {
           "contextWindow": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         }
       },
@@ -902,7 +2200,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "qwen/qwen4-max",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-qwen__qwen4-max",
         "name": "Qwen: Qwen4 Max",
@@ -938,8 +2236,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -965,31 +2263,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://www.alibabacloud.com/help/en/model-studio/models"
@@ -1009,7 +2307,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "tencent/hy4-flash",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-tencent__hy4-flash",
         "name": "Tencent: Hy4 flash",
@@ -1038,15 +2336,15 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.04/1M · Output $0.14/1M, per the registry",
-          "inputPerMillion": 0.035,
-          "outputPerMillion": 0.1405,
+          "freeTierDescription": "Input $0.07/1M · Output $0.28/1M, per the registry",
+          "inputPerMillion": 0.07,
+          "outputPerMillion": 0.281,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -1073,37 +2371,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "parameterSize": {
             "url": "https://huggingface.co/tencent/Hy4-flash",
@@ -1126,126 +2424,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ]
     },
     {
-      "registryId": "inclusionai/ling-3.2-flash:free",
-      "seenAt": "2026-11-23",
-      "model": {
-        "id": "or-inclusionai__ling-3.2-flash",
-        "name": "inclusionAI: Ling 3.2 Flash (free)",
-        "shortName": "Ling 3.2 Flash (free)",
-        "providerId": "openrouter",
-        "gatewayId": "openrouter",
-        "providerName": "OpenRouter Gateway",
-        "providerBadgeColor": "#8B5CF6",
-        "category": "vision",
-        "categoryLabel": "Vision & Multimodal",
-        "description": "Ling 3.2 Flash is a hybrid reasoning model from inclusionAI that accepts text and image input, with a 1M-token context window and up to 200 images per request. Thinking can...",
-        "contextWindow": 1048576,
-        "freeTierType": "100% Free",
-        "status": "operational",
-        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
-        "lifecycle": "unverified",
-        "metrics": {
-          "latencyMs": null,
-          "ttftMs": null,
-          "tokensPerSec": null,
-          "lastChecked": "Registry listing · not probed",
-          "rttHistory": [],
-          "probed": false,
-          "lastHttpCode": null,
-          "statusVerified": false
-        },
-        "pricing": {
-          "freeTier": true,
-          "freeTierDescription": "No prompt or completion charge in the registry pricing",
-          "inputPerMillion": 0,
-          "outputPerMillion": 0,
-          "priceSource": "gateway",
-          "source": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
-          }
-        },
-        "rateLimits": {},
-        "bestFor": [],
-        "recommendedFallbacks": [],
-        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
-        "upstreamModelId": "inclusionai/ling-3.2-flash:free",
-        "apiFormat": "openai",
-        "tags": [
-          "OpenRouter",
-          "Free tier",
-          "OpenRouter Gateway",
-          "Discovered"
-        ],
-        "openCodeCompatible": true,
-        "requiresCreditCard": false,
-        "releaseDate": "2026-11-13",
-        "modality": "text+image->text",
-        "maxOutputTokens": 262144,
-        "huggingFaceId": "inclusionAI/Ling-3.2-flash",
-        "isModerated": false,
-        "provenance": {
-          "contextWindow": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
-          },
-          "maxOutputTokens": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
-          },
-          "modality": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
-          },
-          "huggingFaceId": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
-          },
-          "releaseDate": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
-          },
-          "description": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
-          },
-          "parameterSize": {
-            "url": "https://developer.ant-ling.com/en/docs/models/ling",
-            "authority": "vendor",
-            "title": "Ling",
-            "readAt": "2026-11-19"
-          }
-        },
-        "parameterSize": "560B total (25B active)",
-        "officialDocUrl": "https://developer.ant-ling.com/en/docs/models/ling"
-      },
-      "registryMissing": [
-        "knowledgeCutoff",
-        "parameterSize",
-        "rateLimits"
-      ],
-      "missing": [
-        "knowledgeCutoff",
-        "rateLimits"
-      ]
-    },
-    {
       "registryId": "google/gemini-4-hydrogen",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-google__gemini-4-hydrogen",
         "name": "Google: Gemini 4 Hydrogen",
@@ -1281,8 +2461,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -1308,31 +2488,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://aistudio.google.com/docs/models/gemini-4-hydrogen"
@@ -1352,7 +2532,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "baidu/ernie-5.5-flash-preview:free",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-baidu__ernie-5.5-flash-preview",
         "name": "Baidu: ERNIE-5.5-Flash-Preview (free)",
@@ -1388,8 +2568,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -1416,37 +2596,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         }
       },
@@ -1463,7 +2643,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "baidu/ernie-light-dt-1.0-intl",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-baidu__ernie-light-dt-1.0-intl",
         "name": "Baidu: ERNIE-Light-DT-1.0",
@@ -1499,8 +2679,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -1526,31 +2706,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         }
       },
@@ -1569,7 +2749,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "google/gemini-4-carbon",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-google__gemini-4-carbon",
         "name": "Google: Gemini 4 Carbon",
@@ -1598,15 +2778,15 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $2.00/1M · Output $10.00/1M, per the registry",
-          "inputPerMillion": 2,
-          "outputPerMillion": 10,
+          "freeTierDescription": "Input $4.00/1M · Output $20.00/1M, per the registry",
+          "inputPerMillion": 4,
+          "outputPerMillion": 20,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -1632,31 +2812,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://aistudio.google.com/docs/models/gemini-4-carbon"
@@ -1675,126 +2855,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ]
     },
     {
-      "registryId": "nex-agi/nex-n2.6",
-      "seenAt": "2026-11-23",
-      "model": {
-        "id": "or-nex-agi__nex-n2.6",
-        "name": "Nex AGI: Nex-N2.6",
-        "shortName": "Nex-N2.6",
-        "providerId": "openrouter",
-        "gatewayId": "openrouter",
-        "providerName": "OpenRouter Gateway",
-        "providerBadgeColor": "#8B5CF6",
-        "category": "vision",
-        "categoryLabel": "Vision & Multimodal",
-        "description": "Nex-N2.6 is an agentic model from Nex AGI, built on [GLM-5.3-Flash](https://huggingface.co/zai-org/GLM-5.3-Flash-BF16) with about 321B parameters. It is suited for computer use, coding, and long-horizon tasks that involve tools. Compared with...",
-        "contextWindow": 262144,
-        "freeTierType": "Freemium / Paid",
-        "status": "operational",
-        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
-        "lifecycle": "unverified",
-        "metrics": {
-          "latencyMs": null,
-          "ttftMs": null,
-          "tokensPerSec": null,
-          "lastChecked": "Registry listing · not probed",
-          "rttHistory": [],
-          "probed": false,
-          "lastHttpCode": null,
-          "statusVerified": false
-        },
-        "pricing": {
-          "freeTier": false,
-          "freeTierDescription": "Input $0.12/1M · Output $0.40/1M, per the registry",
-          "inputPerMillion": 0.12,
-          "outputPerMillion": 0.4,
-          "priceSource": "gateway",
-          "source": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
-          }
-        },
-        "rateLimits": {},
-        "bestFor": [],
-        "recommendedFallbacks": [],
-        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
-        "upstreamModelId": "nex-agi/nex-n2.6",
-        "apiFormat": "openai",
-        "tags": [
-          "OpenRouter",
-          "Paid",
-          "OpenRouter Gateway",
-          "Discovered"
-        ],
-        "openCodeCompatible": true,
-        "requiresCreditCard": true,
-        "releaseDate": "2026-11-10",
-        "modality": "text+image->text",
-        "maxOutputTokens": 235929,
-        "huggingFaceId": "nex-agi/Nex-N2.6",
-        "isModerated": false,
-        "provenance": {
-          "contextWindow": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
-          },
-          "maxOutputTokens": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
-          },
-          "modality": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
-          },
-          "huggingFaceId": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
-          },
-          "releaseDate": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
-          },
-          "description": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
-          },
-          "parameterSize": {
-            "url": "https://nex-agi.com/",
-            "authority": "vendor",
-            "title": "Nex-N2.5 · 所见，即行动",
-            "readAt": "2026-11-19"
-          }
-        },
-        "parameterSize": "321B",
-        "officialDocUrl": "https://huggingface.co/nex-agi/Nex-N2.6"
-      },
-      "registryMissing": [
-        "knowledgeCutoff",
-        "parameterSize",
-        "rateLimits"
-      ],
-      "missing": [
-        "knowledgeCutoff",
-        "rateLimits"
-      ]
-    },
-    {
       "registryId": "anthropic/claude-fable-5.2",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-anthropic__claude-fable-5.2",
         "name": "Anthropic: Claude Fable 5.2",
@@ -1830,8 +2892,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -1858,31 +2920,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "knowledgeCutoff": {
             "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
@@ -1907,7 +2969,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "meta/muse-ember",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-meta__muse-ember",
         "name": "Meta: Muse Ember",
@@ -1943,8 +3005,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -1970,31 +3032,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://dev.meta.ai/models/muse-ember"
@@ -2014,7 +3076,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "thinkingmachines/inkling-2-small",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-thinkingmachines__inkling-2-small",
         "name": "Thinking Machines: Inkling 2 Small",
@@ -2043,15 +3105,15 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.30/1M · Output $1.00/1M, per the registry",
-          "inputPerMillion": 0.3,
-          "outputPerMillion": 1,
+          "freeTierDescription": "Input $0.15/1M · Output $0.50/1M, per the registry",
+          "inputPerMillion": 0.15,
+          "outputPerMillion": 0.5,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -2078,37 +3140,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "parameterSize": {
             "url": "https://thinkingmachines.ai/news/inkling-2-small/",
@@ -2131,12 +3193,12 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ]
     },
     {
-      "registryId": "liquid/lfm-3-1.7b",
-      "seenAt": "2026-11-23",
+      "registryId": "liquid/lfm-3-1.7b:free",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-liquid__lfm-3-1.7b",
-        "name": "LiquidAI: LFM3-1.7B",
-        "shortName": "LFM3-1.7B",
+        "name": "LiquidAI: LFM3-1.7B (free)",
+        "shortName": "LFM3-1.7B (free)",
         "providerId": "openrouter",
         "gatewayId": "openrouter",
         "providerName": "OpenRouter Gateway",
@@ -2145,7 +3207,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "categoryLabel": "Chain-of-Thought Reasoning",
         "description": "A compact 1.7B-parameter text model with a 256K-token context, post-trained for agents, tool calling, and structured outputs. It reasons before it answers. Prompts and outputs may be retained and used...",
         "contextWindow": 262144,
-        "freeTierType": "Freemium / Paid",
+        "freeTierType": "100% Free",
         "status": "operational",
         "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
         "lifecycle": "unverified",
@@ -2160,32 +3222,32 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "statusVerified": false
         },
         "pricing": {
-          "freeTier": false,
-          "freeTierDescription": "Input $0.08/1M · Output $0.20/1M, per the registry",
-          "inputPerMillion": 0.08,
-          "outputPerMillion": 0.2,
+          "freeTier": true,
+          "freeTierDescription": "No prompt or completion charge in the registry pricing",
+          "inputPerMillion": 0,
+          "outputPerMillion": 0,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
         "bestFor": [],
         "recommendedFallbacks": [],
         "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
-        "upstreamModelId": "liquid/lfm-3-1.7b",
+        "upstreamModelId": "liquid/lfm-3-1.7b:free",
         "apiFormat": "openai",
         "tags": [
           "OpenRouter",
-          "Paid",
+          "Free tier",
           "OpenRouter Gateway",
           "Discovered"
         ],
         "openCodeCompatible": true,
-        "requiresCreditCard": true,
+        "requiresCreditCard": false,
         "releaseDate": "2026-11-06",
         "modality": "text->text",
         "maxOutputTokens": 8192,
@@ -2196,37 +3258,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "parameterSize": {
             "url": "https://docs.liquid.ai/lfm/models/lfm3-1.7b",
@@ -2250,7 +3312,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "google/gemini-omni-1.2-flash",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-google__gemini-omni-1.2-flash",
         "name": "Google: Gemini Omni 1.2 Flash",
@@ -2286,8 +3348,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -2313,31 +3375,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash"
@@ -2357,7 +3419,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "kt/midm-k-3.0-pro",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-kt__midm-k-3.0-pro",
         "name": "KT: Mi:dm K 3.0 Pro",
@@ -2393,8 +3455,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -2420,31 +3482,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "parameterSize": {
             "url": "https://tokenfactory.kt.com/models/kt/midm-k-3.0-pro",
@@ -2470,7 +3532,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "google/gemini-omni-1.1-flash",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-google__gemini-omni-1.1-flash",
         "name": "Google: Gemini Omni 1.1 Flash",
@@ -2506,8 +3568,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -2533,31 +3595,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://aistudio.google.com/docs/models/gemini-omni-flash"
@@ -2577,7 +3639,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "ricursiveai/ripple-65b-preview",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-ricursiveai__ripple-65b-preview",
         "name": "Ricursive: Ripple 65B Preview",
@@ -2613,8 +3675,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -2641,37 +3703,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "parameterSize": {
             "url": "https://huggingface.co/ricursiveAI/Ripple-65B-Preview",
@@ -2695,7 +3757,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "tencent/hy4",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-tencent__hy4",
         "name": "Tencent: Hy4",
@@ -2731,8 +3793,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -2759,37 +3821,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         }
       },
@@ -2806,7 +3868,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "motif-technologies/motif-3",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-motif-technologies__motif-3",
         "name": "Motif Technologies: Motif 3",
@@ -2842,8 +3904,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -2870,37 +3932,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://huggingface.co/Motif-Technologies/Motif-3"
@@ -2918,7 +3980,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "z-ai/glm-5.3-flashx-legal",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-z-ai__glm-5.3-flashx-legal",
         "name": "Z.ai: GLM 5.3 FlashX Legal",
@@ -2954,8 +4016,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -2981,31 +4043,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         }
       },
@@ -3024,7 +4086,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "particle-ai/particle-1",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-particle-ai__particle-1",
         "name": "Particle AI: Particle-1",
@@ -3060,8 +4122,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -3080,38 +4142,38 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "requiresCreditCard": true,
         "releaseDate": "2026-10-28",
         "modality": "text+image->text",
-        "maxOutputTokens": 131072,
+        "maxOutputTokens": 943718,
         "isModerated": false,
         "provenance": {
           "contextWindow": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://docs.particle.ai/models"
@@ -3131,7 +4193,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "openai/gpt-6.1-terra",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-openai__gpt-6.1-terra",
         "name": "OpenAI: GPT-6.1 Terra",
@@ -3167,8 +4229,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -3195,31 +4257,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "knowledgeCutoff": {
             "url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
@@ -3244,7 +4306,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "openai/gpt-6.1-terra-pro",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-openai__gpt-6.1-terra-pro",
         "name": "OpenAI: GPT-6.1 Terra Pro",
@@ -3280,8 +4342,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -3307,31 +4369,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         }
       },
@@ -3350,7 +4412,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "moonshotai/kimi-k3.1-pro",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-moonshotai__kimi-k3.1-pro",
         "name": "MoonshotAI: Kimi K3.1 Pro",
@@ -3379,15 +4441,15 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.24/1M · Output $8.40/1M, per the registry",
-          "inputPerMillion": 0.2403,
-          "outputPerMillion": 8.4023,
+          "freeTierDescription": "Input $0.25/1M · Output $8.80/1M, per the registry",
+          "inputPerMillion": 0.253,
+          "outputPerMillion": 8.8,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -3414,37 +4476,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart"
@@ -3462,7 +4524,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "recursive/flint-v1.0:free",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-recursive__flint-v1.0",
         "name": "Recursive: Flint (free)",
@@ -3498,8 +4560,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -3526,37 +4588,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "parameterSize": {
             "url": "https://recursive.com/updates/introducing-recursive-flint",
@@ -3580,7 +4642,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "minimax/minimax-m3.1-flash",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-minimax__minimax-m3.1-flash",
         "name": "MiniMax: MiniMax M3.1 Flash",
@@ -3609,15 +4671,15 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.07/1M · Output $0.30/1M, per the registry",
-          "inputPerMillion": 0.075,
-          "outputPerMillion": 0.3,
+          "freeTierDescription": "Input $0.15/1M · Output $0.60/1M, per the registry",
+          "inputPerMillion": 0.15,
+          "outputPerMillion": 0.6,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -3644,37 +4706,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash"
@@ -3692,7 +4754,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "deepseek/deepseek-v4.1-flash-1017",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-deepseek__deepseek-v4.1-flash-1017",
         "name": "DeepSeek: DeepSeek V4.1 Flash 1017",
@@ -3721,15 +4783,15 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.03/1M · Output $0.20/1M, per the registry",
-          "inputPerMillion": 0.03,
+          "freeTierDescription": "Input $0.02/1M · Output $0.20/1M, per the registry",
+          "inputPerMillion": 0.02,
           "outputPerMillion": 0.2,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -3748,7 +4810,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "requiresCreditCard": true,
         "releaseDate": "2026-10-17",
         "modality": "text+image->text",
-        "maxOutputTokens": 393216,
+        "maxOutputTokens": 384000,
         "huggingFaceId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
         "isModerated": false,
         "provenance": {
@@ -3756,37 +4818,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://api-docs.deepseek.com/"
@@ -3804,7 +4866,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "elorian/glimpse",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-elorian__glimpse",
         "name": "Elorian: Glimpse",
@@ -3840,8 +4902,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -3867,31 +4929,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://elorian.ai/blog/introducing-glimpse"
@@ -3911,7 +4973,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "prism-ml/ternary-bonsai-2-9b",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-prism-ml__ternary-bonsai-2-9b",
         "name": "PrismML: Ternary Bonsai 2 9B",
@@ -3947,8 +5009,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -3975,37 +5037,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "parameterSize": {
             "url": "https://docs.prismml.com/models/bonsai-2-9b",
@@ -4029,7 +5091,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "reflection/beam-1.0-501b-a23b",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-reflection__beam-1.0-501b-a23b",
         "name": "Reflection: Beam 1.0 501B A23B",
@@ -4065,8 +5127,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -4094,43 +5156,43 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "knowledgeCutoff": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — knowledge cutoff",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "parameterSize": {
             "url": "https://reflection.ai/beam-model-card",
@@ -4152,7 +5214,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "meta/muse-spark-open",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-meta__muse-spark-open",
         "name": "Meta: Muse Spark Open",
@@ -4188,8 +5250,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -4216,37 +5278,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://dev.meta.ai/models/muse-spark-open"
@@ -4263,248 +5325,12 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ]
     },
     {
-      "registryId": "moondream/moondream3-preview",
-      "seenAt": "2026-11-23",
-      "model": {
-        "id": "or-moondream__moondream3-preview",
-        "name": "Moondream: Moondream 3 Preview",
-        "shortName": "Moondream 3 Preview",
-        "providerId": "openrouter",
-        "gatewayId": "openrouter",
-        "providerName": "OpenRouter Gateway",
-        "providerBadgeColor": "#8B5CF6",
-        "category": "vision",
-        "categoryLabel": "Vision & Multimodal",
-        "description": "Moondream 3 Preview is a vision-language model from Moondream with 9B total parameters and 2B active (mixture-of-experts). It handles visual question answering, captioning, OCR, and visual reasoning over images, with...",
-        "contextWindow": 32000,
-        "freeTierType": "Freemium / Paid",
-        "status": "operational",
-        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
-        "lifecycle": "unverified",
-        "metrics": {
-          "latencyMs": null,
-          "ttftMs": null,
-          "tokensPerSec": null,
-          "lastChecked": "Registry listing · not probed",
-          "rttHistory": [],
-          "probed": false,
-          "lastHttpCode": null,
-          "statusVerified": false
-        },
-        "pricing": {
-          "freeTier": false,
-          "freeTierDescription": "Input $0.30/1M · Output $2.50/1M, per the registry",
-          "inputPerMillion": 0.3,
-          "outputPerMillion": 2.5,
-          "priceSource": "gateway",
-          "source": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
-          }
-        },
-        "rateLimits": {},
-        "bestFor": [],
-        "recommendedFallbacks": [],
-        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
-        "upstreamModelId": "moondream/moondream3-preview",
-        "apiFormat": "openai",
-        "tags": [
-          "OpenRouter",
-          "Paid",
-          "OpenRouter Gateway",
-          "Discovered"
-        ],
-        "openCodeCompatible": true,
-        "requiresCreditCard": true,
-        "releaseDate": "2026-10-15",
-        "modality": "text+image->text",
-        "maxOutputTokens": 4096,
-        "huggingFaceId": "moondream/moondream3-preview",
-        "isModerated": false,
-        "provenance": {
-          "contextWindow": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
-          },
-          "maxOutputTokens": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
-          },
-          "modality": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
-          },
-          "huggingFaceId": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
-          },
-          "releaseDate": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
-          },
-          "description": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
-          },
-          "parameterSize": {
-            "url": "https://huggingface.co/moondream/moondream3-preview",
-            "authority": "vendor",
-            "title": "moondream/moondream3-preview · Hugging Face",
-            "readAt": "2026-11-15"
-          }
-        },
-        "parameterSize": "9B total (2B active)",
-        "officialDocUrl": "https://moondream.ai/blog/moondream-3-preview"
-      },
-      "registryMissing": [
-        "knowledgeCutoff",
-        "parameterSize",
-        "rateLimits"
-      ],
-      "missing": [
-        "knowledgeCutoff",
-        "rateLimits"
-      ]
-    },
-    {
-      "registryId": "moondream/moondream3.1-9b-a2b",
-      "seenAt": "2026-11-23",
-      "model": {
-        "id": "or-moondream__moondream3.1-9b-a2b",
-        "name": "Moondream: Moondream 3.1",
-        "shortName": "Moondream 3.1",
-        "providerId": "openrouter",
-        "gatewayId": "openrouter",
-        "providerName": "OpenRouter Gateway",
-        "providerBadgeColor": "#8B5CF6",
-        "category": "vision",
-        "categoryLabel": "Vision & Multimodal",
-        "description": "Moondream 3.1 is a vision-language model from Moondream, the successor to Moondream 3 Preview, with 9B total parameters and 2B active (mixture-of-experts). It handles visual question answering, captioning, OCR, and...",
-        "contextWindow": 32000,
-        "freeTierType": "Freemium / Paid",
-        "status": "operational",
-        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
-        "lifecycle": "unverified",
-        "metrics": {
-          "latencyMs": null,
-          "ttftMs": null,
-          "tokensPerSec": null,
-          "lastChecked": "Registry listing · not probed",
-          "rttHistory": [],
-          "probed": false,
-          "lastHttpCode": null,
-          "statusVerified": false
-        },
-        "pricing": {
-          "freeTier": false,
-          "freeTierDescription": "Input $0.30/1M · Output $2.50/1M, per the registry",
-          "inputPerMillion": 0.3,
-          "outputPerMillion": 2.5,
-          "priceSource": "gateway",
-          "source": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
-          }
-        },
-        "rateLimits": {},
-        "bestFor": [],
-        "recommendedFallbacks": [],
-        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
-        "upstreamModelId": "moondream/moondream3.1-9b-a2b",
-        "apiFormat": "openai",
-        "tags": [
-          "OpenRouter",
-          "Paid",
-          "OpenRouter Gateway",
-          "Discovered"
-        ],
-        "openCodeCompatible": true,
-        "requiresCreditCard": true,
-        "releaseDate": "2026-10-15",
-        "modality": "text+image->text",
-        "maxOutputTokens": 4096,
-        "huggingFaceId": "moondream/moondream3.1-9B-A2B",
-        "isModerated": false,
-        "provenance": {
-          "contextWindow": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
-          },
-          "maxOutputTokens": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
-          },
-          "modality": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
-          },
-          "huggingFaceId": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
-          },
-          "releaseDate": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
-          },
-          "description": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
-          },
-          "parameterSize": {
-            "url": "https://huggingface.co/moondream/moondream3.1-9B-A2B",
-            "authority": "vendor",
-            "title": "moondream/moondream3.1-9B-A2B · Hugging Face",
-            "readAt": "2026-11-15"
-          }
-        },
-        "parameterSize": "9B total (2B active)",
-        "officialDocUrl": "https://moondream.ai/blog/moondream-3-1-beyond-benchmarks"
-      },
-      "registryMissing": [
-        "knowledgeCutoff",
-        "parameterSize",
-        "rateLimits"
-      ],
-      "missing": [
-        "knowledgeCutoff",
-        "rateLimits"
-      ]
-    },
-    {
-      "registryId": "nvidia/nemotron-3.5-super-vl",
-      "seenAt": "2026-11-23",
+      "registryId": "nvidia/nemotron-3.5-super-vl:free",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-nvidia__nemotron-3.5-super-vl",
-        "name": "NVIDIA: Nemotron 3.5 Super VL",
-        "shortName": "Nemotron 3.5 Super VL",
+        "name": "NVIDIA: Nemotron 3.5 Super VL (free)",
+        "shortName": "Nemotron 3.5 Super VL (free)",
         "providerId": "openrouter",
         "gatewayId": "openrouter",
         "providerName": "OpenRouter Gateway",
@@ -4512,8 +5338,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         "category": "vision",
         "categoryLabel": "Vision & Multimodal",
         "description": "NVIDIA Nemotron 3.5 Super VL is an open multimodal mixture-of-experts model from NVIDIA, with 12B active parameters out of 120B total. It takes text, images, documents, GUI screenshots, and video...",
-        "contextWindow": 1048576,
-        "freeTierType": "Freemium / Paid",
+        "contextWindow": 1000000,
+        "freeTierType": "100% Free",
         "status": "operational",
         "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
         "lifecycle": "unverified",
@@ -4528,35 +5354,35 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "statusVerified": false
         },
         "pricing": {
-          "freeTier": false,
-          "freeTierDescription": "Input $0.15/1M · Output $0.47/1M, per the registry",
-          "inputPerMillion": 0.15,
-          "outputPerMillion": 0.47,
+          "freeTier": true,
+          "freeTierDescription": "No prompt or completion charge in the registry pricing",
+          "inputPerMillion": 0,
+          "outputPerMillion": 0,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
         "bestFor": [],
         "recommendedFallbacks": [],
         "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
-        "upstreamModelId": "nvidia/nemotron-3.5-super-vl",
+        "upstreamModelId": "nvidia/nemotron-3.5-super-vl:free",
         "apiFormat": "openai",
         "tags": [
           "OpenRouter",
-          "Paid",
+          "Free tier",
           "OpenRouter Gateway",
           "Discovered"
         ],
         "openCodeCompatible": true,
-        "requiresCreditCard": true,
+        "requiresCreditCard": false,
         "releaseDate": "2026-10-15",
         "modality": "text+image+video->text",
-        "maxOutputTokens": 943718,
+        "maxOutputTokens": 131072,
         "huggingFaceId": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
         "isModerated": false,
         "provenance": {
@@ -4564,37 +5390,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "parameterSize": {
             "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-super-vl-powers-specialized-agents-with-multimodal-reasoning/",
@@ -4603,8 +5429,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "readAt": "2026-11-14"
           }
         },
-        "parameterSize": "120B total (12B active)",
-        "officialDocUrl": "https://build.nvidia.com/models"
+        "parameterSize": "120B total (12B active)"
       },
       "registryMissing": [
         "knowledgeCutoff",
@@ -4613,225 +5438,12 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ],
       "missing": [
         "knowledgeCutoff",
-        "rateLimits"
-      ]
-    },
-    {
-      "registryId": "unbiased/pareto-26.10",
-      "seenAt": "2026-11-23",
-      "model": {
-        "id": "or-unbiased__pareto-26.10",
-        "name": "Pareto 26.10",
-        "shortName": "Pareto 26.10",
-        "providerId": "openrouter",
-        "gatewayId": "openrouter",
-        "providerName": "OpenRouter Gateway",
-        "providerBadgeColor": "#8B5CF6",
-        "category": "vision",
-        "categoryLabel": "Vision & Multimodal",
-        "description": "Pareto is a multimodal composite model built for research, coding, and agentic workflows, while delivering frontier-level performance across a broad range of general-purpose tasks.",
-        "contextWindow": 1048576,
-        "freeTierType": "Freemium / Paid",
-        "status": "operational",
-        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
-        "lifecycle": "unverified",
-        "metrics": {
-          "latencyMs": null,
-          "ttftMs": null,
-          "tokensPerSec": null,
-          "lastChecked": "Registry listing · not probed",
-          "rttHistory": [],
-          "probed": false,
-          "lastHttpCode": null,
-          "statusVerified": false
-        },
-        "pricing": {
-          "freeTier": false,
-          "freeTierDescription": "Input $0.80/1M · Output $3.20/1M, per the registry",
-          "inputPerMillion": 0.8,
-          "outputPerMillion": 3.2,
-          "priceSource": "gateway",
-          "source": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
-          }
-        },
-        "rateLimits": {},
-        "bestFor": [],
-        "recommendedFallbacks": [],
-        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
-        "upstreamModelId": "unbiased/pareto-26.10",
-        "apiFormat": "openai",
-        "tags": [
-          "OpenRouter",
-          "Paid",
-          "OpenRouter Gateway",
-          "Discovered"
-        ],
-        "openCodeCompatible": true,
-        "requiresCreditCard": true,
-        "releaseDate": "2026-10-15",
-        "modality": "text+image->text",
-        "maxOutputTokens": 131072,
-        "isModerated": false,
-        "provenance": {
-          "contextWindow": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
-          },
-          "maxOutputTokens": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
-          },
-          "modality": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
-          },
-          "releaseDate": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
-          },
-          "description": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
-          }
-        },
-        "officialDocUrl": "https://unbiased.ai/model-card/"
-      },
-      "registryMissing": [
-        "knowledgeCutoff",
-        "huggingFaceId",
-        "parameterSize",
-        "rateLimits"
-      ],
-      "missing": [
-        "knowledgeCutoff",
-        "huggingFaceId",
-        "parameterSize",
-        "rateLimits"
-      ]
-    },
-    {
-      "registryId": "~unbiased/pareto-latest",
-      "seenAt": "2026-11-23",
-      "model": {
-        "id": "or--unbiased__pareto-latest",
-        "name": "Pareto Latest",
-        "shortName": "Pareto Latest",
-        "providerId": "openrouter",
-        "gatewayId": "openrouter",
-        "providerName": "OpenRouter Gateway",
-        "providerBadgeColor": "#8B5CF6",
-        "category": "vision",
-        "categoryLabel": "Vision & Multimodal",
-        "description": "This model always redirects to the latest model in the Pareto family.",
-        "contextWindow": 1048576,
-        "freeTierType": "Freemium / Paid",
-        "status": "operational",
-        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
-        "lifecycle": "unverified",
-        "metrics": {
-          "latencyMs": null,
-          "ttftMs": null,
-          "tokensPerSec": null,
-          "lastChecked": "Registry listing · not probed",
-          "rttHistory": [],
-          "probed": false,
-          "lastHttpCode": null,
-          "statusVerified": false
-        },
-        "pricing": {
-          "freeTier": false,
-          "freeTierDescription": "Input $0.80/1M · Output $3.20/1M, per the registry",
-          "inputPerMillion": 0.8,
-          "outputPerMillion": 3.2,
-          "priceSource": "gateway",
-          "source": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
-          }
-        },
-        "rateLimits": {},
-        "bestFor": [],
-        "recommendedFallbacks": [],
-        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
-        "upstreamModelId": "~unbiased/pareto-latest",
-        "apiFormat": "openai",
-        "tags": [
-          "OpenRouter",
-          "Paid",
-          "OpenRouter Gateway",
-          "Discovered"
-        ],
-        "openCodeCompatible": true,
-        "requiresCreditCard": true,
-        "releaseDate": "2026-10-13",
-        "modality": "text+image->text",
-        "maxOutputTokens": 131072,
-        "isModerated": false,
-        "provenance": {
-          "contextWindow": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
-          },
-          "maxOutputTokens": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
-          },
-          "modality": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
-          },
-          "releaseDate": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
-          },
-          "description": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
-          }
-        }
-      },
-      "registryMissing": [
-        "knowledgeCutoff",
-        "huggingFaceId",
-        "parameterSize",
-        "rateLimits"
-      ],
-      "missing": [
-        "knowledgeCutoff",
-        "huggingFaceId",
-        "parameterSize",
         "rateLimits"
       ]
     },
     {
       "registryId": "google/gemini-4-argon",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-google__gemini-4-argon",
         "name": "Google: Gemini 4 Argon",
@@ -4860,15 +5472,15 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $2.00/1M · Output $10.00/1M, per the registry",
-          "inputPerMillion": 2,
-          "outputPerMillion": 10,
+          "freeTierDescription": "Input $4.00/1M · Output $20.00/1M, per the registry",
+          "inputPerMillion": 4,
+          "outputPerMillion": 20,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -4894,31 +5506,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://aistudio.google.com/docs/models/gemini-4-argon"
@@ -4938,7 +5550,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "liquid/lfm-2.5-24b-a2b",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-liquid__lfm-2.5-24b-a2b",
         "name": "LiquidAI: LFM2.5-24B-A2B",
@@ -4974,8 +5586,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -5002,37 +5614,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "parameterSize": {
             "url": "https://docs.liquid.ai/lfm/models/lfm25-24b-a2b",
@@ -5056,7 +5668,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "scaledown/extract",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-scaledown__extract",
         "name": "ScaleDown: Extract",
@@ -5092,8 +5704,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -5119,31 +5731,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://docs.scaledown.ai/api-reference/extract-overview"
@@ -5163,7 +5775,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "scaledown/summarize",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-scaledown__summarize",
         "name": "ScaleDown: Summarize",
@@ -5199,8 +5811,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -5226,31 +5838,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://docs.scaledown.ai/api-reference/summarize-overview"
@@ -5269,115 +5881,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ]
     },
     {
-      "registryId": "unbiased/pareto-26.9",
-      "seenAt": "2026-11-23",
-      "model": {
-        "id": "or-unbiased__pareto-26.9",
-        "name": "Pareto 26.9",
-        "shortName": "Pareto 26.9",
-        "providerId": "openrouter",
-        "gatewayId": "openrouter",
-        "providerName": "OpenRouter Gateway",
-        "providerBadgeColor": "#8B5CF6",
-        "category": "vision",
-        "categoryLabel": "Vision & Multimodal",
-        "description": "Pareto is a multimodal composite model built for research, coding, and agentic workflows, while delivering frontier-level performance across a broad range of general-purpose tasks.",
-        "contextWindow": 262144,
-        "freeTierType": "Freemium / Paid",
-        "status": "operational",
-        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
-        "lifecycle": "unverified",
-        "metrics": {
-          "latencyMs": null,
-          "ttftMs": null,
-          "tokensPerSec": null,
-          "lastChecked": "Registry listing · not probed",
-          "rttHistory": [],
-          "probed": false,
-          "lastHttpCode": null,
-          "statusVerified": false
-        },
-        "pricing": {
-          "freeTier": false,
-          "freeTierDescription": "Input $2.50/1M · Output $7.50/1M, per the registry",
-          "inputPerMillion": 2.5,
-          "outputPerMillion": 7.5,
-          "priceSource": "gateway",
-          "source": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
-          }
-        },
-        "rateLimits": {},
-        "bestFor": [],
-        "recommendedFallbacks": [],
-        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
-        "upstreamModelId": "unbiased/pareto-26.9",
-        "apiFormat": "openai",
-        "tags": [
-          "OpenRouter",
-          "Paid",
-          "OpenRouter Gateway",
-          "Discovered"
-        ],
-        "openCodeCompatible": true,
-        "requiresCreditCard": true,
-        "releaseDate": "2026-10-13",
-        "modality": "text+image->text",
-        "maxOutputTokens": 131072,
-        "isModerated": false,
-        "provenance": {
-          "contextWindow": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
-          },
-          "maxOutputTokens": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
-          },
-          "modality": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
-          },
-          "releaseDate": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
-          },
-          "description": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
-          }
-        },
-        "officialDocUrl": "https://unbiased.ai/model-card/"
-      },
-      "registryMissing": [
-        "knowledgeCutoff",
-        "huggingFaceId",
-        "parameterSize",
-        "rateLimits"
-      ],
-      "missing": [
-        "knowledgeCutoff",
-        "huggingFaceId",
-        "parameterSize",
-        "rateLimits"
-      ]
-    },
-    {
       "registryId": "meta/muse-wonder",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-meta__muse-wonder",
         "name": "Meta: Muse Wonder",
@@ -5413,8 +5918,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -5440,31 +5945,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://dev.meta.ai/models/muse-wonder"
@@ -5483,126 +5988,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
       ]
     },
     {
-      "registryId": "stepfun/step-5-preview",
-      "seenAt": "2026-11-23",
-      "model": {
-        "id": "or-stepfun__step-5-preview",
-        "name": "StepFun: Step 5 Preview",
-        "shortName": "Step 5 Preview",
-        "providerId": "openrouter",
-        "gatewayId": "openrouter",
-        "providerName": "OpenRouter Gateway",
-        "providerBadgeColor": "#8B5CF6",
-        "category": "vision",
-        "categoryLabel": "Vision & Multimodal",
-        "description": "Step 5 Preview is StepFun's flagship model for agentic work, built on a sparse Mixture-of-Experts architecture (27B active / 600B total parameters). It performs strongly in software engineering and professional...",
-        "contextWindow": 1000000,
-        "freeTierType": "Freemium / Paid",
-        "status": "operational",
-        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
-        "lifecycle": "unverified",
-        "metrics": {
-          "latencyMs": null,
-          "ttftMs": null,
-          "tokensPerSec": null,
-          "lastChecked": "Registry listing · not probed",
-          "rttHistory": [],
-          "probed": false,
-          "lastHttpCode": null,
-          "statusVerified": false
-        },
-        "pricing": {
-          "freeTier": false,
-          "freeTierDescription": "Input $1.00/1M · Output $2.70/1M, per the registry",
-          "inputPerMillion": 1,
-          "outputPerMillion": 2.7,
-          "priceSource": "gateway",
-          "source": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
-          }
-        },
-        "rateLimits": {},
-        "bestFor": [],
-        "recommendedFallbacks": [],
-        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
-        "upstreamModelId": "stepfun/step-5-preview",
-        "apiFormat": "openai",
-        "tags": [
-          "OpenRouter",
-          "Paid",
-          "OpenRouter Gateway",
-          "Discovered"
-        ],
-        "openCodeCompatible": true,
-        "requiresCreditCard": true,
-        "releaseDate": "2026-10-08",
-        "modality": "text+image+video->text",
-        "maxOutputTokens": 64000,
-        "huggingFaceId": "stepfun-ai/Step-5-Preview",
-        "isModerated": false,
-        "provenance": {
-          "contextWindow": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
-          },
-          "maxOutputTokens": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
-          },
-          "modality": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
-          },
-          "huggingFaceId": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
-          },
-          "releaseDate": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
-          },
-          "description": {
-            "url": "https://openrouter.ai/api/v1/models",
-            "authority": "registry",
-            "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
-          },
-          "parameterSize": {
-            "url": "https://huggingface.co/stepfun-ai/Step-5-Preview",
-            "authority": "vendor",
-            "title": "stepfun-ai/Step-5-Preview · Hugging Face",
-            "readAt": "2026-11-15"
-          }
-        },
-        "parameterSize": "600B total parameters · 27B active parameters",
-        "officialDocUrl": "https://platform.stepfun.com/docs/zh/guides/models/step-5-preview"
-      },
-      "registryMissing": [
-        "knowledgeCutoff",
-        "parameterSize",
-        "rateLimits"
-      ],
-      "missing": [
-        "knowledgeCutoff",
-        "rateLimits"
-      ]
-    },
-    {
       "registryId": "google/gemini-nano-banana-2.1",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-google__gemini-nano-banana-2.1",
         "name": "Google: Nano Banana 2.1",
@@ -5638,8 +6025,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -5665,31 +6052,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://aistudio.google.com/docs/models/gemini-nano-banana-2.1"
@@ -5709,7 +6096,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "mistralai/mistral-large-4-0",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-mistralai__mistral-large-4-0",
         "name": "Mistral: Mistral Large 4",
@@ -5745,8 +6132,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -5773,37 +6160,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "parameterSize": {
             "url": "https://docs.mistral.ai/models/mistral-large-4-0",
@@ -5827,7 +6214,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "inclusionai/ling-3.1-flash",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-inclusionai__ling-3.1-flash",
         "name": "inclusionAI: Ling 3.1 Flash",
@@ -5856,15 +6243,15 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
         },
         "pricing": {
           "freeTier": false,
-          "freeTierDescription": "Input $0.06/1M · Output $0.18/1M, per the registry",
-          "inputPerMillion": 0.06,
-          "outputPerMillion": 0.18,
+          "freeTierDescription": "Input $0.07/1M · Output $0.23/1M, per the registry",
+          "inputPerMillion": 0.075,
+          "outputPerMillion": 0.225,
           "priceSource": "gateway",
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -5891,37 +6278,37 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "huggingFaceId": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — Hugging Face id",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           }
         },
         "officialDocUrl": "https://huggingface.co/inclusionAI/Ling-3.1-flash"
@@ -5939,7 +6326,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "openai/gpt-6.1-sol",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-openai__gpt-6.1-sol",
         "name": "OpenAI: GPT-6.1 Sol",
@@ -5975,8 +6362,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -6003,31 +6390,31 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "knowledgeCutoff": {
             "url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
@@ -6052,7 +6439,7 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
     },
     {
       "registryId": "openai/gpt-6.1-sol-pro",
-      "seenAt": "2026-11-23",
+      "seenAt": "2026-12-03",
       "model": {
         "id": "or-openai__gpt-6.1-sol-pro",
         "name": "OpenAI: GPT-6.1 Sol Pro",
@@ -6088,8 +6475,8 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
           "source": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
-            "title": "OpenRouter registry — published price, read 2026-11-23",
-            "readAt": "2026-11-23"
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
           }
         },
         "rateLimits": {},
@@ -6115,31 +6502,798 @@ export const CATALOGUE_INTAKE: CatalogueIntake = {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — context window",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "maxOutputTokens": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — max output tokens",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "modality": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — modality",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "releaseDate": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — release date",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
           },
           "description": {
             "url": "https://openrouter.ai/api/v1/models",
             "authority": "registry",
             "title": "OpenRouter registry — description",
-            "readAt": "2026-11-23"
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "nvidia/nemotron-3.5-lightning:free",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-nvidia__nemotron-3.5-lightning",
+        "name": "NVIDIA: Nemotron 3.5 Lightning (free)",
+        "shortName": "Nemotron 3.5 Lightning (free)",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "NVIDIA Nemotron 3.5 Lightning is an open mixture-of-experts model from NVIDIA, with 3B active parameters out of 30B total. It is suited for high-throughput agentic workloads and specialized tasks that...",
+        "contextWindow": 1000000,
+        "freeTierType": "100% Free",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": true,
+          "freeTierDescription": "No prompt or completion charge in the registry pricing",
+          "inputPerMillion": 0,
+          "outputPerMillion": 0,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "nvidia/nemotron-3.5-lightning:free",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Free tier",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": false,
+        "releaseDate": "2026-08-11",
+        "modality": "text->text",
+        "maxOutputTokens": 65536,
+        "huggingFaceId": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-nvidia__nemotron-3-ultra-550b-a55b",
+        "name": "NVIDIA: Nemotron 3 Ultra (free)",
+        "shortName": "Nemotron 3 Ultra (free)",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "reasoning",
+        "categoryLabel": "Chain-of-Thought Reasoning",
+        "description": "NVIDIA Nemotron 3 Ultra is an open frontier-reasoning and orchestration model from NVIDIA, with 55B active parameters out of 550B total (MoE). Built on a hybrid Transformer-Mamba mixture-of-experts architecture, it...",
+        "contextWindow": 1000000,
+        "freeTierType": "100% Free",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": true,
+          "freeTierDescription": "No prompt or completion charge in the registry pricing",
+          "inputPerMillion": 0,
+          "outputPerMillion": 0,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Free tier",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": false,
+        "releaseDate": "2026-06-04",
+        "modality": "text->text",
+        "maxOutputTokens": 65536,
+        "huggingFaceId": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-nvidia__nemotron-3-nano-omni-30b-a3b-reasoning",
+        "name": "NVIDIA: Nemotron 3 Nano Omni (free)",
+        "shortName": "Nemotron 3 Nano Omni (free)",
+        "providerId": "openrouter",
+        "gatewayId": "openrouter",
+        "providerName": "OpenRouter Gateway",
+        "providerBadgeColor": "#8B5CF6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "NVIDIA Nemotron™ 3 Nano Omni is a 30B-A3B open multimodal model designed to function as a perception and context sub-agent in enterprise agent systems. It accepts text, image, video, and...",
+        "contextWindow": 256000,
+        "freeTierType": "100% Free",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": true,
+          "freeTierDescription": "No prompt or completion charge in the registry pricing",
+          "inputPerMillion": 0,
+          "outputPerMillion": 0,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Free tier",
+          "OpenRouter Gateway",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": false,
+        "releaseDate": "2026-04-28",
+        "modality": "text+image+audio+video->text",
+        "maxOutputTokens": 65536,
+        "huggingFaceId": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "google/gemma-4-26b-a4b-it:free",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-google__gemma-4-26b-a4b-it",
+        "name": "Google: Gemma 4 26B A4B  (free)",
+        "shortName": "Gemma 4 26B A4B  (free)",
+        "providerId": "google",
+        "gatewayId": "openrouter",
+        "providerName": "Google",
+        "providerBadgeColor": "#3B82F6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Gemma 4 26B A4B IT is an instruction-tuned Mixture-of-Experts (MoE) model from Google DeepMind. Despite 25.2B total parameters, only 3.8B activate per token during inference — delivering near-31B quality at...",
+        "contextWindow": 262144,
+        "freeTierType": "100% Free",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": true,
+          "freeTierDescription": "No prompt or completion charge in the registry pricing",
+          "inputPerMillion": 0,
+          "outputPerMillion": 0,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "google/gemma-4-26b-a4b-it:free",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Free tier",
+          "Google",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": false,
+        "releaseDate": "2026-04-03",
+        "modality": "text+image+video->text",
+        "maxOutputTokens": 32768,
+        "huggingFaceId": "google/gemma-4-26B-A4B-it",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "google/gemma-4-31b-it:free",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-google__gemma-4-31b-it",
+        "name": "Google: Gemma 4 31B (free)",
+        "shortName": "Gemma 4 31B (free)",
+        "providerId": "google",
+        "gatewayId": "openrouter",
+        "providerName": "Google",
+        "providerBadgeColor": "#3B82F6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Gemma 4 31B Instruct is Google DeepMind's 30.7B dense multimodal model supporting text and image input with text output. Features a 256K token context window, configurable thinking/reasoning mode, native function...",
+        "contextWindow": 262144,
+        "freeTierType": "100% Free",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": true,
+          "freeTierDescription": "No prompt or completion charge in the registry pricing",
+          "inputPerMillion": 0,
+          "outputPerMillion": 0,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "google/gemma-4-31b-it:free",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Free tier",
+          "Google",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": false,
+        "releaseDate": "2026-04-02",
+        "modality": "text+image+video->text",
+        "maxOutputTokens": 32768,
+        "huggingFaceId": "google/gemma-4-31B-it",
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "huggingFaceId": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — Hugging Face id",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "google/lyria-3-clip-preview",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-google__lyria-3-clip-preview",
+        "name": "Google: Lyria 3 Clip Preview",
+        "shortName": "Lyria 3 Clip Preview",
+        "providerId": "google",
+        "gatewayId": "openrouter",
+        "providerName": "Google",
+        "providerBadgeColor": "#3B82F6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "30 second duration clips are priced at $0.04 per clip. Lyria 3 is Google's family of music generation models, available through the Gemini API. With Lyria 3, you can generate...",
+        "contextWindow": 1048576,
+        "freeTierType": "100% Free",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": true,
+          "freeTierDescription": "No prompt or completion charge in the registry pricing",
+          "inputPerMillion": 0,
+          "outputPerMillion": 0,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "google/lyria-3-clip-preview",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Free tier",
+          "Google",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": false,
+        "releaseDate": "2026-03-30",
+        "modality": "text+image->text+audio",
+        "maxOutputTokens": 65536,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
+          }
+        }
+      },
+      "registryMissing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ],
+      "missing": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "parameterSize",
+        "rateLimits"
+      ]
+    },
+    {
+      "registryId": "google/lyria-3-pro-preview",
+      "seenAt": "2026-12-03",
+      "model": {
+        "id": "or-google__lyria-3-pro-preview",
+        "name": "Google: Lyria 3 Pro Preview",
+        "shortName": "Lyria 3 Pro Preview",
+        "providerId": "google",
+        "gatewayId": "openrouter",
+        "providerName": "Google",
+        "providerBadgeColor": "#3B82F6",
+        "category": "vision",
+        "categoryLabel": "Vision & Multimodal",
+        "description": "Full-length songs are priced at $0.08 per song. Lyria 3 is Google's family of music generation models, available through the Gemini API. With Lyria 3, you can generate high-quality, 48kHz...",
+        "contextWindow": 1048576,
+        "freeTierType": "100% Free",
+        "status": "operational",
+        "statusMessage": "Status not observed yet — awaiting a gateway probe or status feed",
+        "lifecycle": "unverified",
+        "metrics": {
+          "latencyMs": null,
+          "ttftMs": null,
+          "tokensPerSec": null,
+          "lastChecked": "Registry listing · not probed",
+          "rttHistory": [],
+          "probed": false,
+          "lastHttpCode": null,
+          "statusVerified": false
+        },
+        "pricing": {
+          "freeTier": true,
+          "freeTierDescription": "No prompt or completion charge in the registry pricing",
+          "inputPerMillion": 0,
+          "outputPerMillion": 0,
+          "priceSource": "gateway",
+          "source": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — published price, read 2026-12-03",
+            "readAt": "2026-12-03"
+          }
+        },
+        "rateLimits": {},
+        "bestFor": [],
+        "recommendedFallbacks": [],
+        "endpointUrl": "https://openrouter.ai/api/v1/chat/completions",
+        "upstreamModelId": "google/lyria-3-pro-preview",
+        "apiFormat": "openai",
+        "tags": [
+          "OpenRouter",
+          "Free tier",
+          "Google",
+          "Discovered"
+        ],
+        "openCodeCompatible": true,
+        "requiresCreditCard": false,
+        "releaseDate": "2026-03-30",
+        "modality": "text+image->text+audio",
+        "maxOutputTokens": 65536,
+        "isModerated": false,
+        "provenance": {
+          "contextWindow": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — context window",
+            "readAt": "2026-12-03"
+          },
+          "maxOutputTokens": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — max output tokens",
+            "readAt": "2026-12-03"
+          },
+          "modality": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — modality",
+            "readAt": "2026-12-03"
+          },
+          "releaseDate": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — release date",
+            "readAt": "2026-12-03"
+          },
+          "description": {
+            "url": "https://openrouter.ai/api/v1/models",
+            "authority": "registry",
+            "title": "OpenRouter registry — description",
+            "readAt": "2026-12-03"
           }
         }
       },

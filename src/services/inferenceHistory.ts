@@ -1,5 +1,6 @@
 import type { AIModel, InferenceSample } from '../types/model';
 import { INFERENCE_SAMPLE_LIMIT } from './applyProbe';
+import { registryModelId } from '../../shared/registryListingId.mjs';
 
 /**
  * The measured generations the server keeps.
@@ -177,6 +178,21 @@ export function summariseServerMeasurements(
  * The newest sample also becomes the headline figure — the same rule the browser's own stored
  * samples follow — so a card shows the latest measurement rather than "no measurement" while
  * the chart below it has a series.
+ *
+ * ## The join is by listing, not by name
+ *
+ * A sample is matched to a catalogue row two ways, and the second is the one that matters:
+ *
+ * 1. by the catalogue id, when the two agree; and
+ * 2. by the **upstream listing id** — the id the provider itself uses, which both the sample
+ *    and the row carry.
+ *
+ * The two naming conventions cannot agree, and deliberately so. A catalogue id is a page slug,
+ * so it cannot carry OpenRouter's `:free` suffix (a colon in a slug is a different page), and
+ * the server names the listing it called with that suffix. So the server measured
+ * `or-google__gemma-4-31b-it:free` while the catalogue row is `or-google__gemma-4-31b-it` —
+ * the same listing, two names. Joining on the upstream id matches **the listing that was
+ * measured**, which is the only join that cannot copy one listing's numbers onto another.
  */
 export function applyServerInferenceHistory(
   models: AIModel[],
@@ -185,9 +201,24 @@ export function applyServerInferenceHistory(
 ): AIModel[] {
   if (!history || Object.keys(history).length === 0) return models;
 
+  // The same samples, indexed by the listing the provider was asked for.
+  const byUpstream = new Map<string, InferenceSample[]>();
+  for (const [modelId, samples] of Object.entries(history)) {
+    for (const sample of samples ?? []) {
+      const listing = sample.upstreamModelId ?? registryModelId(modelId);
+      if (!listing) continue;
+      const list = byUpstream.get(listing);
+      if (list) list.push(sample);
+      else byUpstream.set(listing, [sample]);
+    }
+  }
+
   return models.map((model) => {
-    const stored = history[model.id];
-    if (!stored || stored.length === 0) return model;
+    const stored = [
+      ...(history[model.id] ?? []),
+      ...(model.upstreamModelId ? (byUpstream.get(model.upstreamModelId) ?? []) : [])
+    ];
+    if (stored.length === 0) return model;
 
     const existing = model.metrics.inferenceSamples ?? [];
     const seen = new Set(existing.map((sample) => `${sample.source ?? 'local'}:${sample.at}`));

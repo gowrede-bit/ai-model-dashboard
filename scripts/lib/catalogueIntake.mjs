@@ -304,6 +304,26 @@ export function isNew(row, today, windowDays = DEFAULT_WINDOW_DAYS) {
 }
 
 /**
+ * May this row enter the intake?
+ *
+ * Two ways in, and the second is the one that matters:
+ *
+ * 1. **It is news** — released within the recency window. That is what the window is for.
+ * 2. **The site calls it for nothing** — the registry publishes it at zero cost, so the
+ *    measurement programme measures it. A listing like that is not news, and the window has
+ *    nothing to say about it: it is **ours**. And it has to be carried, because a measurement
+ *    with no row is a reading nobody can find — the drawer for the model shows an empty chart
+ *    while the site's own measurements sit on the status page with nothing to attach to.
+ *
+ * So the site carries every listing it can measure for free, however old the model is.
+ */
+export function isAdmissible(row, today, windowDays = DEFAULT_WINDOW_DAYS) {
+  if (isNew(row, today, windowDays)) return true;
+  const pricing = row?.model?.pricing;
+  return Number(pricing?.inputPerMillion) === 0 && Number(pricing?.outputPerMillion) === 0;
+}
+
+/**
  * Merge the rows already on disk with the ones the registry now supports.
  *
  * Append-only in effect, and self-healing in two directions:
@@ -334,11 +354,11 @@ export function mergeIntake({
   const have = new Set(surviving.map((r) => normaliseKey(r.registryId)));
 
   const additions = eligibleRows
-    .filter((r) => !have.has(normaliseKey(r.registryId)) && isNew(r, today, windowDays))
+    .filter((r) => !have.has(normaliseKey(r.registryId)) && isAdmissible(r, today, windowDays))
     .slice(0, maxNewPerRun);
 
   const deferred = eligibleRows.filter(
-    (r) => !have.has(normaliseKey(r.registryId)) && isNew(r, today, windowDays)
+    (r) => !have.has(normaliseKey(r.registryId)) && isAdmissible(r, today, windowDays)
   ).length - additions.length;
 
   const rows = [...surviving, ...additions].sort((a, b) => {
@@ -351,15 +371,38 @@ export function mergeIntake({
 
 
 /**
- * Prefer the paid listing over its `:free` variant, then the better-documented one, then the
- * lexicographically smaller id — the same tie-break `documentationScore` makes, stated narrowly.
+ * Prefer the listing the site's own measurement programme calls.
+ *
+ * That is the listing the **registry publishes at zero cost** — the same rule the recorder
+ * uses to decide what it may call for nothing (`pricing.prompt` and `pricing.completion` both
+ * zero), and not the `:free` suffix, which is only a naming convention.
+ *
+ * The paid listing used to win, and the reason it loses now is concrete: the site measures the
+ * free listing, so a row named after the paid one carries **no readings** — the drawer showed an
+ * empty chart for a model the site had measured, and the measurement sat on the status page
+ * with nothing to attach to. The row has to name the listing the evidence belongs to.
+ *
+ * Then the better-documented one, then the lexicographically smaller id — the same tie-break
+ * `documentationScore` makes, stated narrowly, so the file is stable across runs.
  */
 function isBetter(candidate, existing) {
-  if (candidate.free !== existing.free) return existing.free;
+  const candidateFree = isFreeReading(candidate.reading);
+  const existingFree = isFreeReading(existing.reading);
+  if (candidateFree !== existingFree) return candidateFree;
   const cd = candidate.reading.description ? 1 : 0;
   const ed = existing.reading.description ? 1 : 0;
   if (cd !== ed) return cd > ed;
   return candidate.id.localeCompare(existing.id) < 0;
+}
+
+/**
+ * Does the registry publish this listing at zero cost?
+ *
+ * The fact, not the naming: a listing whose price is not published is not free, and a listing
+ * whose price is zero is free whatever its id says.
+ */
+function isFreeReading(reading) {
+  return Number(reading?.input) === 0 && Number(reading?.output) === 0;
 }
 
 const REGISTRY_URL = 'https://openrouter.ai/api/v1/models';

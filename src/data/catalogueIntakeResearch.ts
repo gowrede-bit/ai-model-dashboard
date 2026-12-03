@@ -12,11 +12,108 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-11-23T21:40:04.828Z",
+  "generatedAt": "2026-12-03T14:37:29.569Z",
   "modelBudget": 6,
   "refreshDays": 30,
-  "considered": 55,
+  "considered": 66,
   "records": [
+    {
+      "registryId": "stepfun/step-5",
+      "familyKey": "step5",
+      "modelId": "or-stepfun__step-5",
+      "name": "StepFun: Step 5",
+      "researchedAt": "2026-11-15",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://huggingface.co/stepfun-ai/Step-5-Preview",
+          "authority": "vendor",
+          "title": "stepfun-ai/Step-5-Preview · Hugging Face",
+          "readAt": "2026-11-15",
+          "kind": "hugging-face",
+          "pageHash": "cf621c8b099920cd919f7d3b9b68418454c3674f12ae0d97c22fdfa3eec87ea4",
+          "pageChars": 53918
+        },
+        {
+          "url": "https://platform.stepfun.com/docs/zh/guides/models/step-5-preview",
+          "authority": "vendor",
+          "title": "Step 5 Preview - StepFun 开放平台文档中心",
+          "readAt": "2026-11-15",
+          "kind": "docs",
+          "pageHash": "50dff27d8c7bb66e94408b1d25c35e0637c37ca60a3e03c14c7f668e238688fb",
+          "pageChars": 2002
+        }
+      ],
+      "facts": [
+        {
+          "field": "parameterSize",
+          "value": "600B total parameters · 27B active parameters",
+          "quote": "Step 5 Preview is a sparse Mixture-of-Experts (MoE) model with 600B total parameters and 27B active parameters.",
+          "sourceUrl": "https://huggingface.co/stepfun-ai/Step-5-Preview"
+        },
+        {
+          "field": "officialDocUrl",
+          "value": "https://platform.stepfun.com/docs/zh/guides/models/step-5-preview",
+          "quote": "Step 5 Preview - StepFun 开放平台文档中心",
+          "sourceUrl": "https://platform.stepfun.com/docs/zh/guides/models/step-5-preview"
+        }
+      ],
+      "gaps": [
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "failedPages": [
+        {
+          "url": "https://platform.stepfun.com/docs/pricing",
+          "error": "HTTP 404"
+        },
+        {
+          "url": "https://platform.stepfun.com/docs/overview/concept",
+          "error": "HTTP 404"
+        },
+        {
+          "url": "https://www.stepfun.com",
+          "error": "only 10 characters of text"
+        },
+        {
+          "url": "https://www.stepfun.com/step-5-preview",
+          "error": "only 10 characters of text"
+        }
+      ],
+      "rejected": [
+        {
+          "field": "contextWindow",
+          "value": "1000000",
+          "quote": "Step 5 Preview is a sparse Mixture-of-Experts (MoE) model with 600B total parameters and 27B active parameters. It supports up to 1 million tokens of context",
+          "sourceUrl": "https://huggingface.co/stepfun-ai/Step-5-Preview",
+          "reason": "contextWindow <- https://huggingface.co/stepfun-ai/Step-5-Preview: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "64000",
+          "quote": "| 最大输出 | 64k tokens",
+          "sourceUrl": "https://platform.stepfun.com/docs/zh/guides/models/step-5-preview",
+          "reason": "maxOutputTokens <- https://platform.stepfun.com/docs/zh/guides/models/step-5-preview: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image+video->text",
+          "quote": "| 输入类型 | 文本、图片、视频\n| 输出类型 | 文本",
+          "sourceUrl": "https://platform.stepfun.com/docs/zh/guides/models/step-5-preview",
+          "reason": "modality <- https://platform.stepfun.com/docs/zh/guides/models/step-5-preview: registry or catalogue already states this field"
+        },
+        {
+          "field": "parameterSize",
+          "value": "600B total parameters · 27B active parameters",
+          "quote": "600B total parameters · 27B active parameters · Up to 1M context",
+          "sourceUrl": "https://huggingface.co/stepfun-ai/Step-5-Preview",
+          "reason": "parameterSize <- https://huggingface.co/stepfun-ai/Step-5-Preview: generic page quote does not name this model"
+        }
+      ],
+      "note": "Read 2 page(s): hugging-face, docs. 4 page(s) could not be read: https://platform.stepfun.com/docs/pricing, https://platform.stepfun.com/docs/overview/concept, https://www.stepfun.com, https://www.stepfun.com/step-5-preview. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 4 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained."
+    },
     {
       "registryId": "radixark/daisyrose-27b",
       "familyKey": "daisyrose27b",
@@ -1250,76 +1347,6 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "note": "Read 3 page(s): hugging-face, pricing, docs. 1 page(s) could not be read: https://cloud.tencent.com/product/tclm. Extractor: gemini-2.5-flash-lite. 2 fact(s) verified, 12 candidate(s) rejected."
     },
     {
-      "registryId": "inclusionai/ling-3.2-flash:free",
-      "familyKey": "ling32flash",
-      "modelId": "or-inclusionai__ling-3.2-flash",
-      "name": "inclusionAI: Ling 3.2 Flash (free)",
-      "researchedAt": "2026-11-19",
-      "status": "researched",
-      "sources": [
-        {
-          "url": "https://developer.ant-ling.com/en/docs/models/ling",
-          "authority": "vendor",
-          "title": "Ling",
-          "readAt": "2026-11-19",
-          "kind": "docs",
-          "pageHash": "9135340ac28152c14ce75cf8a3d49b0b7b8c243db4aa0be0643ea8cd277a4cec",
-          "pageChars": 18373
-        },
-        {
-          "url": "https://developer.ant-ling.com/en/docs/models/price",
-          "authority": "vendor",
-          "title": "Pricing",
-          "readAt": "2026-11-19",
-          "kind": "pricing",
-          "pageHash": "64cfb38af200e60bee9f3429720025fad33fe6179a4f820faaadf9bf0473b42f",
-          "pageChars": 3518
-        }
-      ],
-      "facts": [
-        {
-          "field": "parameterSize",
-          "value": "560B total (25B active)",
-          "quote": "The latest-generation native multimodal model in the Ling series, Ling-3.2-flash , is now released. With 560B total parameters and 25B activated parameters",
-          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling"
-        },
-        {
-          "field": "officialDocUrl",
-          "value": "https://developer.ant-ling.com/en/docs/models/ling",
-          "quote": "Ling-3.2-flash : Context window up to 1M , with native multimodal understanding.",
-          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling"
-        }
-      ],
-      "gaps": [
-        "knowledgeCutoff",
-        "vendorRateLimits",
-        "vendorPricing"
-      ],
-      "failedPages": [
-        {
-          "url": "https://huggingface.co/inclusionAI/ling-3.2-flash",
-          "error": "HTTP 401"
-        }
-      ],
-      "rejected": [
-        {
-          "field": "contextWindow",
-          "value": "1000000",
-          "quote": "Ling-3.2-flash : Context window up to 1M , with native multimodal understanding.",
-          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling",
-          "reason": "contextWindow <- https://developer.ant-ling.com/en/docs/models/ling: registry or catalogue already states this field"
-        },
-        {
-          "field": "modality",
-          "value": "image+text+video->text",
-          "quote": "Ling-3.2-flash | Latest-generation native multimodal model supporting image, text, and video input",
-          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling",
-          "reason": "modality <- https://developer.ant-ling.com/en/docs/models/ling: registry or catalogue already states this field"
-        }
-      ],
-      "note": "Read 2 page(s): docs, pricing. 1 page(s) could not be read: https://huggingface.co/inclusionAI/ling-3.2-flash. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 2 candidate(s) rejected."
-    },
-    {
       "registryId": "google/gemini-4-hydrogen",
       "familyKey": "gemini4hydrogen",
       "modelId": "or-google__gemini-4-hydrogen",
@@ -1678,77 +1705,6 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "note": "Read 4 page(s): docs, docs, rate-limits, pricing. 1 page(s) could not be read: https://huggingface.co/google/gemini-4-carbon. Extractor failed: gemini-3.1-flash-lite-preview: HTTP 503. 1 fact(s) verified, 0 candidate(s) rejected."
     },
     {
-      "registryId": "nex-agi/nex-n2.6",
-      "familyKey": "nexn26",
-      "modelId": "or-nex-agi__nex-n2.6",
-      "name": "Nex AGI: Nex-N2.6",
-      "researchedAt": "2026-11-19",
-      "status": "researched",
-      "sources": [
-        {
-          "url": "https://nex-agi.com/",
-          "authority": "vendor",
-          "title": "Nex-N2.5 · 所见，即行动",
-          "readAt": "2026-11-19",
-          "kind": "docs",
-          "pageHash": "6051bdd52fb8233ecc515c0647c6b6c74791280bcdbeae96c1f4a31c87e9a723",
-          "pageChars": 5916
-        },
-        {
-          "url": "https://huggingface.co/nex-agi/Nex-N2.6",
-          "authority": "vendor",
-          "title": "nex-agi/Nex-N2.6 · Hugging Face",
-          "readAt": "2026-11-19",
-          "kind": "hugging-face",
-          "pageHash": "b127b2e9a4189c059ca6a104c611683f957197a823c6965e264146428d50cdaa",
-          "pageChars": 54325
-        }
-      ],
-      "facts": [
-        {
-          "field": "parameterSize",
-          "value": "321B",
-          "quote": "Nex-N2.6 is our latest agentic model, built on GLM-5.3-Flash with about 321B parameters for computer use, coding, and long-horizon tool use.",
-          "sourceUrl": "https://nex-agi.com"
-        },
-        {
-          "field": "officialDocUrl",
-          "value": "https://huggingface.co/nex-agi/Nex-N2.6",
-          "quote": "nex-agi/Nex-N2.6 · Hugging Face",
-          "sourceUrl": "https://huggingface.co/nex-agi/Nex-N2.6"
-        }
-      ],
-      "gaps": [
-        "knowledgeCutoff",
-        "vendorRateLimits",
-        "vendorPricing"
-      ],
-      "rejected": [
-        {
-          "field": "parameterSize",
-          "value": "321B",
-          "quote": "Nex-N2.6 是最新升级的 Agent 模型，基于 GLM-5.3-Flash，约 321B 参数，面向 Computer Use、Coding 和长程工具任务。",
-          "sourceUrl": "https://nex-agi.com",
-          "reason": "parameterSize <- https://nex-agi.com: quote does not state the value"
-        },
-        {
-          "field": "modality",
-          "value": "image+text->text",
-          "quote": "Image-Text-to-Text",
-          "sourceUrl": "https://huggingface.co/nex-agi/Nex-N2.6",
-          "reason": "modality <- https://huggingface.co/nex-agi/Nex-N2.6: registry or catalogue already states this field"
-        },
-        {
-          "field": "huggingFaceId",
-          "value": "nex-agi/Nex-N2.6",
-          "quote": "nex-agi/Nex-N2.6 · Hugging Face",
-          "sourceUrl": "https://huggingface.co/nex-agi/Nex-N2.6",
-          "reason": "huggingFaceId <- https://huggingface.co/nex-agi/Nex-N2.6: registry or catalogue already states this field"
-        }
-      ],
-      "note": "Read 2 page(s): docs, hugging-face. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 3 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained."
-    },
-    {
       "registryId": "anthropic/claude-fable-5.2",
       "familyKey": "claudefable52",
       "modelId": "or-anthropic__claude-fable-5.2",
@@ -2037,10 +1993,10 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "note": "Read 2 page(s): docs, hugging-face. Extractor failed: gemini-3.1-flash-lite-preview: HTTP 503. 1 fact(s) verified, 0 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained."
     },
     {
-      "registryId": "liquid/lfm-3-1.7b",
+      "registryId": "liquid/lfm-3-1.7b:free",
       "familyKey": "lfm317b",
       "modelId": "or-liquid__lfm-3-1.7b",
-      "name": "LiquidAI: LFM3-1.7B",
+      "name": "LiquidAI: LFM3-1.7B (free)",
       "researchedAt": "2026-11-23",
       "status": "researched",
       "sources": [
@@ -3894,192 +3850,10 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "note": "Read 2 page(s): docs, docs. 2 page(s) could not be read: https://huggingface.co/meta-llama/muse-spark-open, https://huggingface.co/facebook/muse-spark-open. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 0 candidate(s) rejected."
     },
     {
-      "registryId": "moondream/moondream3-preview",
-      "familyKey": "moondream3",
-      "modelId": "or-moondream__moondream3-preview",
-      "name": "Moondream: Moondream 3 Preview",
-      "researchedAt": "2026-11-15",
-      "status": "researched",
-      "sources": [
-        {
-          "url": "https://moondream.ai/blog/moondream-3-preview",
-          "authority": "vendor",
-          "title": "Moondream 3 Preview: Frontier-level reasoning at a blazing speed | Moondream",
-          "readAt": "2026-11-15",
-          "kind": "docs",
-          "pageHash": "75d0cf8bb0aac25437b3e4f0f71c2cede597fc0e9071fdecdf3cfd64e64b03ac",
-          "pageChars": 8749
-        },
-        {
-          "url": "https://huggingface.co/moondream/moondream3-preview",
-          "authority": "vendor",
-          "title": "moondream/moondream3-preview · Hugging Face",
-          "readAt": "2026-11-15",
-          "kind": "hugging-face",
-          "pageHash": "e964195c3af60ca7373c288b4caf1dc66a61c481b4f8ee19134bcbfea3fdb471",
-          "pageChars": 11366
-        },
-        {
-          "url": "https://moondream.ai/pricing",
-          "authority": "vendor",
-          "title": "Pricing | Moondream",
-          "readAt": "2026-11-15",
-          "kind": "pricing",
-          "pageHash": "2b756e9ed6d74a76dceecf5179318c954504c4ddf72370f6293bc48d48a46d00",
-          "pageChars": 2318
-        }
-      ],
-      "facts": [
-        {
-          "field": "parameterSize",
-          "value": "9B total (2B active)",
-          "quote": "Moondream 3 (Preview) is an vision language model with a mixture-of-experts architecture (9B total parameters, 2B active).",
-          "sourceUrl": "https://huggingface.co/moondream/moondream3-preview"
-        },
-        {
-          "field": "officialDocUrl",
-          "value": "https://moondream.ai/blog/moondream-3-preview",
-          "quote": "Moondream 3 Preview: Frontier-level reasoning at a blazing speed | Moondream",
-          "sourceUrl": "https://moondream.ai/blog/moondream-3-preview"
-        }
-      ],
-      "gaps": [
-        "knowledgeCutoff",
-        "vendorRateLimits"
-      ],
-      "vendorPricing": [
-        {
-          "sourceUrl": "https://moondream.ai/pricing",
-          "quote": "Moondream 3 Preview — Real-time $0.30 / 1M input tokens $2.50 / 1M output tokens",
-          "inputPerMillion": 0.3,
-          "outputPerMillion": 2.5,
-          "condition": "Moondream 3 Preview — Real-time"
-        },
-        {
-          "sourceUrl": "https://moondream.ai/pricing",
-          "quote": "Moondream 3 Preview — Batch $0.15 / 1M input tokens $1.25 / 1M output tokens",
-          "inputPerMillion": 0.15,
-          "outputPerMillion": 1.25,
-          "condition": "Moondream 3 Preview — Batch"
-        }
-      ],
-      "rejected": [
-        {
-          "field": "contextWindow",
-          "value": "32768",
-          "quote": "Usable context length increased to 32K, with a custom efficient SuperBPE tokenizer",
-          "sourceUrl": "https://huggingface.co/moondream/moondream3-preview",
-          "reason": "contextWindow <- https://huggingface.co/moondream/moondream3-preview: registry or catalogue already states this field"
-        },
-        {
-          "field": "modality",
-          "value": "image+text->text",
-          "quote": "Image-Text-to-Text",
-          "sourceUrl": "https://huggingface.co/moondream/moondream3-preview",
-          "reason": "modality <- https://huggingface.co/moondream/moondream3-preview: registry or catalogue already states this field"
-        }
-      ],
-      "note": "Read 3 page(s): docs, hugging-face, pricing. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 2 candidate(s) rejected."
-    },
-    {
-      "registryId": "moondream/moondream3.1-9b-a2b",
-      "familyKey": "moondream319ba2b",
-      "modelId": "or-moondream__moondream3.1-9b-a2b",
-      "name": "Moondream: Moondream 3.1",
-      "researchedAt": "2026-11-15",
-      "status": "researched",
-      "sources": [
-        {
-          "url": "https://moondream.ai/blog/moondream-3-1-beyond-benchmarks",
-          "authority": "vendor",
-          "title": "Moondream 3.1: Beyond Benchmarks | Moondream",
-          "readAt": "2026-11-15",
-          "kind": "docs",
-          "pageHash": "fad624e74273b6595928f8dbd964bef376683908a18ff6ae83f551f8f5a325f3",
-          "pageChars": 11966
-        },
-        {
-          "url": "https://huggingface.co/moondream/moondream3.1-9B-A2B",
-          "authority": "vendor",
-          "title": "moondream/moondream3.1-9B-A2B · Hugging Face",
-          "readAt": "2026-11-15",
-          "kind": "hugging-face",
-          "pageHash": "5cb0d2760a1ca1f4cf57c8bf51fc45612ff1bdf2837df1381d293a8df8de1a63",
-          "pageChars": 2426
-        },
-        {
-          "url": "https://moondream.ai/pricing",
-          "authority": "vendor",
-          "title": "Pricing | Moondream",
-          "readAt": "2026-11-15",
-          "kind": "pricing",
-          "pageHash": "2b756e9ed6d74a76dceecf5179318c954504c4ddf72370f6293bc48d48a46d00",
-          "pageChars": 2318
-        }
-      ],
-      "facts": [
-        {
-          "field": "parameterSize",
-          "value": "9B total (2B active)",
-          "quote": "Moondream 3.1 is a vision language model with a mixture-of-experts architecture (9B total parameters, 2B active).",
-          "sourceUrl": "https://huggingface.co/moondream/moondream3.1-9B-A2B"
-        },
-        {
-          "field": "officialDocUrl",
-          "value": "https://moondream.ai/blog/moondream-3-1-beyond-benchmarks",
-          "quote": "Moondream 3.1: Beyond Benchmarks | Moondream",
-          "sourceUrl": "https://moondream.ai/blog/moondream-3-1-beyond-benchmarks"
-        }
-      ],
-      "gaps": [
-        "knowledgeCutoff",
-        "vendorRateLimits"
-      ],
-      "vendorPricing": [
-        {
-          "sourceUrl": "https://moondream.ai/pricing",
-          "quote": "Moondream 3.1 9B A2B — Real-time $0.30 / 1M input tokens $1.00 / 1M output tokens",
-          "inputPerMillion": 0.3,
-          "outputPerMillion": 1,
-          "condition": "Moondream 3.1 9B A2B — Real-time"
-        },
-        {
-          "sourceUrl": "https://moondream.ai/pricing",
-          "quote": "Moondream 3.1 9B A2B — Batch $0.15 / 1M input tokens $0.50 / 1M output tokens",
-          "inputPerMillion": 0.15,
-          "outputPerMillion": 0.5,
-          "condition": "Moondream 3.1 9B A2B — Batch"
-        }
-      ],
-      "rejected": [
-        {
-          "field": "modality",
-          "value": "image+text->text",
-          "quote": "Image-Text-to-Text",
-          "sourceUrl": "https://huggingface.co/moondream/moondream3.1-9B-A2B",
-          "reason": "modality <- https://huggingface.co/moondream/moondream3.1-9B-A2B: registry or catalogue already states this field"
-        },
-        {
-          "field": "huggingFaceId",
-          "value": "moondream/moondream3.1-9B-A2B",
-          "quote": "moondream/moondream3.1-9B-A2B",
-          "sourceUrl": "https://huggingface.co/moondream/moondream3.1-9B-A2B",
-          "reason": "huggingFaceId <- https://huggingface.co/moondream/moondream3.1-9B-A2B: registry or catalogue already states this field"
-        },
-        {
-          "field": "pricing",
-          "quote": "Training $0.60 / 1M training tokens",
-          "sourceUrl": "https://moondream.ai/pricing",
-          "reason": "pricing quote does not name this model"
-        }
-      ],
-      "note": "Read 3 page(s): docs, hugging-face, pricing. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 3 candidate(s) rejected."
-    },
-    {
-      "registryId": "nvidia/nemotron-3.5-super-vl",
+      "registryId": "nvidia/nemotron-3.5-super-vl:free",
       "familyKey": "nemotron35supervl",
       "modelId": "or-nvidia__nemotron-3.5-super-vl",
-      "name": "NVIDIA: Nemotron 3.5 Super VL",
+      "name": "NVIDIA: Nemotron 3.5 Super VL (free)",
       "researchedAt": "2026-11-21",
       "status": "researched",
       "sources": [
@@ -4117,16 +3891,11 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
           "value": "120B total (12B active)",
           "quote": "NVIDIA Nemotron 3.5 Super VL is an open, customizable multimodal model with a 120B-parameter mixture-of-experts architecture that activates 12B parameters per token for agentic workflows.",
           "sourceUrl": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-super-vl-powers-specialized-agents-with-multimodal-reasoning"
-        },
-        {
-          "field": "officialDocUrl",
-          "value": "https://build.nvidia.com/models",
-          "quote": "Nemotron 3.5 Bolt E4B",
-          "sourceUrl": "https://build.nvidia.com/models"
         }
       ],
       "gaps": [
         "knowledgeCutoff",
+        "officialDocUrl",
         "vendorRateLimits",
         "vendorPricing"
       ],
@@ -4150,158 +3919,6 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         }
       ],
       "note": "Read 2 page(s): docs, docs. 2 page(s) could not be read: https://build.nvidia.com/nemotron-3.5-super-vl, https://huggingface.co/nvidia/nemotron-3.5-super-vl. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 1 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained."
-    },
-    {
-      "registryId": "unbiased/pareto-26.10",
-      "familyKey": "pareto2610",
-      "modelId": "or-unbiased__pareto-26.10",
-      "name": "Pareto 26.10",
-      "researchedAt": "2026-11-15",
-      "status": "researched",
-      "sources": [
-        {
-          "url": "https://unbiased.ai/model-card/",
-          "authority": "vendor",
-          "title": "Pareto 26.10 Model Card | Unbiased",
-          "readAt": "2026-11-15",
-          "kind": "docs",
-          "pageHash": "8907056c16e4b510caa4a7813517a8f0adced5c669b4446b02ec68eef126f30c",
-          "pageChars": 6426
-        },
-        {
-          "url": "https://unbiased.ai/pricing/",
-          "authority": "vendor",
-          "title": "Unbiased plans & API pricing",
-          "readAt": "2026-11-15",
-          "kind": "pricing",
-          "pageHash": "0186d410a3f47536e467e1899f870ba148010a648af6f321f97bf1da28350f29",
-          "pageChars": 3533
-        }
-      ],
-      "facts": [
-        {
-          "field": "officialDocUrl",
-          "value": "https://unbiased.ai/model-card/",
-          "quote": "Pareto 26.10 Model Card | Unbiased",
-          "sourceUrl": "https://unbiased.ai/model-card/"
-        }
-      ],
-      "gaps": [
-        "parameterSize",
-        "knowledgeCutoff",
-        "huggingFaceId",
-        "vendorRateLimits",
-        "vendorPricing"
-      ],
-      "rejected": [
-        {
-          "field": "rateLimits",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "rate-limits source is vendor/pricing, not a vendor rate-limits page"
-        },
-        {
-          "field": "rateLimits",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "rate-limits source is vendor/pricing, not a vendor rate-limits page"
-        },
-        {
-          "field": "rateLimits",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "rate-limits source is vendor/pricing, not a vendor rate-limits page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Pay as you go Pareto is Unbiased's blended AI model: it selects frontier and open models for each request and blends their outputs into one answer. Pay-as-you-go usage is billed at these published per-token rates. Input $0.80 / Mtok Cached input $0.03 / Mtok Output $3.20 / Mtok",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "pricing quote does not name this model"
-        },
-        {
-          "field": "pricing",
-          "quote": "Pay as you go Pareto is Unbiased's blended AI model: it selects frontier and open models for each request and blends their outputs into one answer. Pay-as-you-go usage is billed at these published per-token rates. Input $0.80 / Mtok Cached input $0.03 / Mtok Output $3.20 / Mtok",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "pricing quote does not name this model"
-        },
-        {
-          "field": "pricing",
-          "quote": "Pay as you go Pareto is Unbiased's blended AI model: it selects frontier and open models for each request and blends their outputs into one answer. Pay-as-you-go usage is billed at these published per-token rates. Input $0.80 / Mtok Cached input $0.03 / Mtok Output $3.20 / Mtok",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "pricing quote does not name this model"
-        }
-      ],
-      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 6 candidate(s) rejected."
-    },
-    {
-      "registryId": "~unbiased/pareto-latest",
-      "familyKey": "pareto",
-      "modelId": "or--unbiased__pareto-latest",
-      "name": "Pareto Latest",
-      "researchedAt": "2026-11-19",
-      "status": "partial",
-      "sources": [
-        {
-          "url": "https://unbiased.ai/model-card/",
-          "authority": "vendor",
-          "title": "Pareto 26.10 Model Card | Unbiased",
-          "readAt": "2026-11-19",
-          "kind": "docs",
-          "pageHash": "8907056c16e4b510caa4a7813517a8f0adced5c669b4446b02ec68eef126f30c",
-          "pageChars": 6426
-        },
-        {
-          "url": "https://unbiased.ai/pricing/",
-          "authority": "vendor",
-          "title": "Unbiased plans & API pricing",
-          "readAt": "2026-11-19",
-          "kind": "pricing",
-          "pageHash": "0186d410a3f47536e467e1899f870ba148010a648af6f321f97bf1da28350f29",
-          "pageChars": 3533
-        }
-      ],
-      "facts": [],
-      "gaps": [
-        "parameterSize",
-        "knowledgeCutoff",
-        "huggingFaceId",
-        "officialDocUrl",
-        "vendorRateLimits",
-        "vendorPricing"
-      ],
-      "rejected": [
-        {
-          "field": "rateLimits",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "rate-limits source is vendor/pricing, not a vendor rate-limits page"
-        },
-        {
-          "field": "rateLimits",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "rate-limits source is vendor/pricing, not a vendor rate-limits page"
-        },
-        {
-          "field": "rateLimits",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "rate-limits source is vendor/pricing, not a vendor rate-limits page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Pay as you go Pareto is Unbiased's blended AI model: it selects frontier and open models for each request and blends their outputs into one answer. Pay-as-you-go usage is billed at these published per-token rates. Input $0.80 / Mtok Cached input $0.03 / Mtok Output $3.20 / Mtok",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "pricing quote does not name this model"
-        },
-        {
-          "field": "pricing",
-          "quote": "Pay as you go Pareto is Unbiased's blended AI model: it selects frontier and open models for each request and blends their outputs into one answer. Pay-as-you-go usage is billed at these published per-token rates. Input $0.80 / Mtok Cached input $0.03 / Mtok Output $3.20 / Mtok",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "pricing quote does not name this model"
-        },
-        {
-          "field": "pricing",
-          "quote": "Pay as you go Pareto is Unbiased's blended AI model: it selects frontier and open models for each request and blends their outputs into one answer. Pay-as-you-go usage is billed at these published per-token rates. Input $0.80 / Mtok Cached input $0.03 / Mtok Output $3.20 / Mtok",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "pricing quote does not name this model"
-        }
-      ],
-      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 6 candidate(s) rejected."
     },
     {
       "registryId": "google/gemini-4-argon",
@@ -4608,85 +4225,6 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 2 candidate(s) rejected."
     },
     {
-      "registryId": "unbiased/pareto-26.9",
-      "familyKey": "pareto269",
-      "modelId": "or-unbiased__pareto-26.9",
-      "name": "Pareto 26.9",
-      "researchedAt": "2026-11-19",
-      "status": "researched",
-      "sources": [
-        {
-          "url": "https://unbiased.ai/model-card/",
-          "authority": "vendor",
-          "title": "Pareto 26.10 Model Card | Unbiased",
-          "readAt": "2026-11-19",
-          "kind": "docs",
-          "pageHash": "8907056c16e4b510caa4a7813517a8f0adced5c669b4446b02ec68eef126f30c",
-          "pageChars": 6426
-        },
-        {
-          "url": "https://unbiased.ai/pricing/",
-          "authority": "vendor",
-          "title": "Unbiased plans & API pricing",
-          "readAt": "2026-11-19",
-          "kind": "pricing",
-          "pageHash": "0186d410a3f47536e467e1899f870ba148010a648af6f321f97bf1da28350f29",
-          "pageChars": 3533
-        }
-      ],
-      "facts": [
-        {
-          "field": "officialDocUrl",
-          "value": "https://unbiased.ai/model-card/",
-          "quote": "| Pareto 26.9 Sep 20, 2026 | 70.0% | $0.29",
-          "sourceUrl": "https://unbiased.ai/model-card/"
-        }
-      ],
-      "gaps": [
-        "parameterSize",
-        "knowledgeCutoff",
-        "huggingFaceId",
-        "vendorRateLimits",
-        "vendorPricing"
-      ],
-      "rejected": [
-        {
-          "field": "rateLimits",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "rate-limits source is vendor/pricing, not a vendor rate-limits page"
-        },
-        {
-          "field": "rateLimits",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "rate-limits source is vendor/pricing, not a vendor rate-limits page"
-        },
-        {
-          "field": "rateLimits",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "rate-limits source is vendor/pricing, not a vendor rate-limits page"
-        },
-        {
-          "field": "pricing",
-          "quote": "Pay as you go Pareto is Unbiased's blended AI model: it selects frontier and open models for each request and blends their outputs into one answer. Pay-as-you-go usage is billed at these published per-token rates. Input $0.80 / Mtok",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "pricing quote does not name this model"
-        },
-        {
-          "field": "pricing",
-          "quote": "Pay as you go Pareto is Unbiased's blended AI model: it selects frontier and open models for each request and blends their outputs into one answer. Pay-as-you-go usage is billed at these published per-token rates. Input $0.80 / Mtok Cached input $0.03 / Mtok",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "pricing quote does not name this model"
-        },
-        {
-          "field": "pricing",
-          "quote": "Pay as you go Pareto is Unbiased's blended AI model: it selects frontier and open models for each request and blends their outputs into one answer. Pay-as-you-go usage is billed at these published per-token rates. Input $0.80 / Mtok Cached input $0.03 / Mtok Output $3.20 / Mtok",
-          "sourceUrl": "https://unbiased.ai/pricing",
-          "reason": "pricing quote does not name this model"
-        }
-      ],
-      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 6 candidate(s) rejected."
-    },
-    {
       "registryId": "meta/muse-wonder",
       "familyKey": "musewonder",
       "modelId": "or-meta__muse-wonder",
@@ -4791,102 +4329,6 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         }
       ],
       "note": "Read 2 page(s): docs, docs. 2 page(s) could not be read: https://huggingface.co/meta-llama/muse-wonder, https://huggingface.co/facebook/muse-wonder. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 8 candidate(s) rejected."
-    },
-    {
-      "registryId": "stepfun/step-5-preview",
-      "familyKey": "step5",
-      "modelId": "or-stepfun__step-5-preview",
-      "name": "StepFun: Step 5 Preview",
-      "researchedAt": "2026-11-15",
-      "status": "researched",
-      "sources": [
-        {
-          "url": "https://huggingface.co/stepfun-ai/Step-5-Preview",
-          "authority": "vendor",
-          "title": "stepfun-ai/Step-5-Preview · Hugging Face",
-          "readAt": "2026-11-15",
-          "kind": "hugging-face",
-          "pageHash": "cf621c8b099920cd919f7d3b9b68418454c3674f12ae0d97c22fdfa3eec87ea4",
-          "pageChars": 53918
-        },
-        {
-          "url": "https://platform.stepfun.com/docs/zh/guides/models/step-5-preview",
-          "authority": "vendor",
-          "title": "Step 5 Preview - StepFun 开放平台文档中心",
-          "readAt": "2026-11-15",
-          "kind": "docs",
-          "pageHash": "50dff27d8c7bb66e94408b1d25c35e0637c37ca60a3e03c14c7f668e238688fb",
-          "pageChars": 2002
-        }
-      ],
-      "facts": [
-        {
-          "field": "parameterSize",
-          "value": "600B total parameters · 27B active parameters",
-          "quote": "Step 5 Preview is a sparse Mixture-of-Experts (MoE) model with 600B total parameters and 27B active parameters.",
-          "sourceUrl": "https://huggingface.co/stepfun-ai/Step-5-Preview"
-        },
-        {
-          "field": "officialDocUrl",
-          "value": "https://platform.stepfun.com/docs/zh/guides/models/step-5-preview",
-          "quote": "Step 5 Preview - StepFun 开放平台文档中心",
-          "sourceUrl": "https://platform.stepfun.com/docs/zh/guides/models/step-5-preview"
-        }
-      ],
-      "gaps": [
-        "knowledgeCutoff",
-        "vendorRateLimits",
-        "vendorPricing"
-      ],
-      "failedPages": [
-        {
-          "url": "https://platform.stepfun.com/docs/pricing",
-          "error": "HTTP 404"
-        },
-        {
-          "url": "https://platform.stepfun.com/docs/overview/concept",
-          "error": "HTTP 404"
-        },
-        {
-          "url": "https://www.stepfun.com",
-          "error": "only 10 characters of text"
-        },
-        {
-          "url": "https://www.stepfun.com/step-5-preview",
-          "error": "only 10 characters of text"
-        }
-      ],
-      "rejected": [
-        {
-          "field": "contextWindow",
-          "value": "1000000",
-          "quote": "Step 5 Preview is a sparse Mixture-of-Experts (MoE) model with 600B total parameters and 27B active parameters. It supports up to 1 million tokens of context",
-          "sourceUrl": "https://huggingface.co/stepfun-ai/Step-5-Preview",
-          "reason": "contextWindow <- https://huggingface.co/stepfun-ai/Step-5-Preview: registry or catalogue already states this field"
-        },
-        {
-          "field": "maxOutputTokens",
-          "value": "64000",
-          "quote": "| 最大输出 | 64k tokens",
-          "sourceUrl": "https://platform.stepfun.com/docs/zh/guides/models/step-5-preview",
-          "reason": "maxOutputTokens <- https://platform.stepfun.com/docs/zh/guides/models/step-5-preview: registry or catalogue already states this field"
-        },
-        {
-          "field": "modality",
-          "value": "text+image+video->text",
-          "quote": "| 输入类型 | 文本、图片、视频\n| 输出类型 | 文本",
-          "sourceUrl": "https://platform.stepfun.com/docs/zh/guides/models/step-5-preview",
-          "reason": "modality <- https://platform.stepfun.com/docs/zh/guides/models/step-5-preview: registry or catalogue already states this field"
-        },
-        {
-          "field": "parameterSize",
-          "value": "600B total parameters · 27B active parameters",
-          "quote": "600B total parameters · 27B active parameters · Up to 1M context",
-          "sourceUrl": "https://huggingface.co/stepfun-ai/Step-5-Preview",
-          "reason": "parameterSize <- https://huggingface.co/stepfun-ai/Step-5-Preview: generic page quote does not name this model"
-        }
-      ],
-      "note": "Read 2 page(s): hugging-face, docs. 4 page(s) could not be read: https://platform.stepfun.com/docs/pricing, https://platform.stepfun.com/docs/overview/concept, https://www.stepfun.com, https://www.stepfun.com/step-5-preview. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 4 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained."
     },
     {
       "registryId": "google/gemini-nano-banana-2.1",

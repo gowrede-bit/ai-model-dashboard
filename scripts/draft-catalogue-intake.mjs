@@ -42,7 +42,7 @@ import {
   DEFAULT_WINDOW_DAYS,
   DEFAULT_MAX_PER_RUN
 } from './lib/catalogueIntake.mjs';
-import { applyResearchToRows } from './lib/catalogueResearch.mjs';
+import { applyResearchToRows, mergeResearchRecords } from './lib/catalogueResearch.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const OUT = join(ROOT, 'src', 'data', 'catalogueIntake.ts');
@@ -146,8 +146,19 @@ async function main() {
   // Re-apply the vendor research this run did not re-read. The rebuild above is a fresh registry
   // reading, and research facts are not registry fields — dropping them here would undo the
   // research pass every day.
+  //
+  // The research is **reconciled against the rows as they are now drafted** before it is
+  // applied, because a fact can stop naming its model: another listing with the same family
+  // token joins the catalogue, and the family rule that let a shared word stand in for the
+  // model's name is withdrawn. Reconciling first means such a fact is dropped here rather than
+  // carried, and the value it had written is never written again.
   const research = await readExistingResearch();
-  const rows = applyResearchToRows(draftedRows, research);
+  const reconciled = mergeResearchRecords({
+    existingRecords: research?.records ?? [],
+    rows: draftedRows,
+    refreshedRecords: []
+  });
+  const rows = applyResearchToRows(draftedRows, { ...(research ?? {}), records: reconciled });
 
   const tooOld = eligible.filter((r) => !isNew(r, today, windowDays)).length;
   const intake = {

@@ -178,7 +178,22 @@ describe('selectIntake — what may become a row', () => {
     expect(Object.keys(rejected).some((k) => k.startsWith('self-contradictory'))).toBe(true);
   });
 
-  it('drafts one row per family, preferring the paid listing over its :free variant', () => {
+  it('drafts one row per family, naming the listing the site measures', () => {
+    // The site measures the listings the registry publishes at zero cost, so the row has to
+    // name that listing: a row named after the paid one carries no readings, and the drawer
+    // would show an empty chart for a model the site has measured.
+    const latest = {
+      'deepseek/deepseek-r1:free': reading({ released: '2026-11-02', input: 0, output: 0 }),
+      'deepseek/deepseek-r1': reading({ released: '2026-11-01' })
+    };
+    const { rows } = selectIntake({ latest, coveredKeys: new Set(), today: TODAY });
+    expect(rows).toHaveLength(1);
+    expect(rows[0].registryId).toBe('deepseek/deepseek-r1:free');
+  });
+
+  it('names the paid listing when the free one is not published as free', () => {
+    // "Free" here is the registry's own figure, not the id's suffix: a `:free` listing with a
+    // published price is not free, and the site does not call it for nothing.
     const latest = {
       'deepseek/deepseek-r1:free': reading({ released: '2026-11-02' }),
       'deepseek/deepseek-r1': reading({ released: '2026-11-01' })
@@ -245,6 +260,33 @@ describe('mergeIntake — what stays, what enters, what waits', () => {
     });
     expect(rows).toEqual([]);
     expect(dropped).toBe(1);
+  });
+
+  it('admits a listing the site measures, however old the model is', () => {
+    // The recency window decides what enters as *news*. A listing the registry publishes at
+    // zero cost is not news: the site's own measurement programme calls it, and a measurement
+    // with no row is a reading nobody can find.
+    const free = buildRow('a/free', reading({ released: '2026-01-01', input: 0, output: 0 }), TODAY);
+    const { rows, added } = mergeIntake({
+      existingRows: [],
+      eligibleRows: [free],
+      today: TODAY,
+      windowDays: 45
+    });
+    expect(added).toBe(1);
+    expect(rows.map((r) => r.registryId)).toEqual(['a/free']);
+  });
+
+  it('does not admit an old listing the site cannot call for nothing', () => {
+    const paid = buildRow('a/paid', reading({ released: '2026-01-01' }), TODAY);
+    const { rows, added } = mergeIntake({
+      existingRows: [],
+      eligibleRows: [paid],
+      today: TODAY,
+      windowDays: 45
+    });
+    expect(added).toBe(0);
+    expect(rows).toEqual([]);
   });
 
   it('adds at most maxNewPerRun and reports the rest as deferred', () => {
