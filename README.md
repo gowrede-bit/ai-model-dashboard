@@ -927,6 +927,25 @@ The drawer also **opens on the series the listing actually has readings for** �
 latency when there is one, the gateway probe when there is not — so the panel leads with the data
 rather than with an empty series, and it follows the listing when the reader switches provider.
 
+**The catalogue carries what the site measures, and the readings are joined by listing.** Two
+listings the server had measured had no catalogue row, so their readings were published on the
+status page and could not be attached to a card. Two rules caused it:
+
+- the intake preferred the **paid** listing of a family, while the site measures the listing the
+  registry publishes at zero cost — so the row named a listing nobody called, and carried no
+  readings. The row now names the listing the site calls, and "free" is the registry's own figure
+  (both prices zero) rather than the `:free` suffix, which is only a naming convention;
+- a listing had to be **news** (released within the recency window) to enter. The window decides
+  what enters as news; a listing the site measures for nothing is not news, it is ours, and its
+  readings have nowhere to live without a row. So a listing published at zero cost is admitted
+  however old the model is.
+
+The join itself is by the **upstream listing id**, because the two naming conventions cannot
+agree and deliberately do not: a catalogue id is a page slug, so it cannot carry OpenRouter's
+`:free` suffix (a colon in a slug is a different page), and the server names the listing it called
+with that suffix. The sample and the row both carry the id the provider itself uses, and that is
+the only join that cannot copy one listing's numbers onto another.
+
 **And the site publishes what it cannot measure.** The status page carries a section —
 `/status#instrumentation` — that lists each instrument, what it measures, how much it has
 measured, and, for every target the schedule calls, **the provider's own words** from the last
