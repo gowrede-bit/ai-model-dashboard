@@ -39,8 +39,8 @@ const LOCAL_ONLY_REASON =
   'This proxy runs only on the machine it is installed on. It answers on loopback (127.0.0.1 / localhost) and spends your own API keys — a published copy would have to store somebody else\'s.';
 
 /** One OpenAI-shaped error body — the shape every SDK already expects and parses. */
-function sendOpenAiError(res, status, type, message) {
-  sendJson(res, status, { error: { message, type, code: null } });
+async function sendOpenAiError(res, status, type, message) {
+  await sendJson(res, status, { error: { message, type, code: null } });
 }
 
 /** Map a router failure to the HTTP status the caller should see. */
@@ -109,12 +109,12 @@ export async function handleProxyRequest(req, res) {
 
   // Both guards, always, before parsing anything: this route spends credit and reads the vault.
   if (!hostIsLocal(req) || !originIsLocal(req)) {
-    sendJson(res, 403, { ok: false, reason: LOCAL_ONLY_REASON });
+    await sendJson(res, 403, { ok: false, reason: LOCAL_ONLY_REASON });
     return true;
   }
 
   if (path === '/v1/models' && req.method === 'GET') {
-    sendJson(res, 200, {
+    await sendJson(res, 200, {
       object: 'list',
       data: CHAT_GATEWAY_IDS.map((id) => ({ id, name: GATEWAYS[id].name, dialect: GATEWAYS[id].dialect })),
       notRouted: Object.keys(EXCLUDED_CHAT_GATEWAYS).map((id) => ({ id, reason: EXCLUDED_CHAT_GATEWAYS[id] }))
@@ -123,7 +123,7 @@ export async function handleProxyRequest(req, res) {
   }
 
   if (path !== '/v1/chat/completions' || req.method !== 'POST') {
-    sendOpenAiError(res, 404, 'invalid_request_error', `Unknown endpoint: ${path}. Use POST /v1/chat/completions.`);
+    await sendOpenAiError(res, 404, 'invalid_request_error', `Unknown endpoint: ${path}. Use POST /v1/chat/completions.`);
     return true;
   }
 
@@ -131,12 +131,12 @@ export async function handleProxyRequest(req, res) {
   try {
     body = await readJsonBody(req);
   } catch (err) {
-    sendOpenAiError(res, 400, 'invalid_request_error', String(err?.message ?? 'Malformed request body.'));
+    await sendOpenAiError(res, 400, 'invalid_request_error', String(err?.message ?? 'Malformed request body.'));
     return true;
   }
 
   if (!Array.isArray(body?.messages) || body.messages.length === 0) {
-    sendOpenAiError(res, 400, 'invalid_request_error', '`messages` must be a non-empty array.');
+    await sendOpenAiError(res, 400, 'invalid_request_error', '`messages` must be a non-empty array.');
     return true;
   }
 
@@ -144,7 +144,7 @@ export async function handleProxyRequest(req, res) {
   try {
     specs = buildSpecs(body);
   } catch (err) {
-    sendOpenAiError(res, 400, 'invalid_request_error', `${String(err?.message ?? 'Bad model spec.')} ${gatewayIdHint()}`);
+    await sendOpenAiError(res, 400, 'invalid_request_error', `${String(err?.message ?? 'Bad model spec.')} ${gatewayIdHint()}`);
     return true;
   }
 
@@ -166,7 +166,7 @@ export async function handleProxyRequest(req, res) {
 
   if (!outcome.ok) {
     if (res.writableEnded || res.destroyed) return true; // the client left; nothing to tell it
-    sendOpenAiError(res, statusForFailure(outcome.error), outcome.error.type, outcome.error.message);
+    await sendOpenAiError(res, statusForFailure(outcome.error), outcome.error.type, outcome.error.message);
     return true;
   }
 
@@ -176,12 +176,12 @@ export async function handleProxyRequest(req, res) {
   const winHeaders = { 'x-mp-used': outcome.spec.spec, 'x-mp-chain': chainHeader };
 
   if (!wantsStream) {
-    sendJson(res, 200, outcome.response, winHeaders);
+    await sendJson(res, 200, outcome.response, winHeaders);
     return true;
   }
 
   if (!outcome.stream.body) {
-    sendOpenAiError(res, 502, 'upstream', `${outcome.spec.spec} answered 200 with no stream body.`);
+    await sendOpenAiError(res, 502, 'upstream', `${outcome.spec.spec} answered 200 with no stream body.`);
     return true;
   }
 

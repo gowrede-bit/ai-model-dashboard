@@ -297,7 +297,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
     }
 
     if (!cors.ok) {
-      sendJson(res, 403, {
+      await sendJson(res, 403, {
         ok: false,
         code: 'origin_not_allowed',
         message: `This account service does not accept requests from ${cors.origin}.`
@@ -313,7 +313,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
     const isOAuthRoute = req.method === 'GET' && OAUTH_PATH.test(path);
 
     if (!PUBLIC_ROUTES.has(route) && !isOAuthRoute && !resolved) {
-      sendJson(res, 401, {
+      await sendJson(res, 401, {
         ok: false,
         code: 'unauthenticated',
         message: 'Sign in to continue.'
@@ -324,7 +324,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
     try {
       // ── health ──────────────────────────────────────────────────────────────
       if (route === 'GET /auth-api/health') {
-        sendJson(res, 200, {
+        await sendJson(res, 200, {
           ok: true,
           service: SERVICE_NAME,
           version: SERVICE_VERSION,
@@ -349,7 +349,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         const provider = providers[name];
 
         if (!provider?.configured) {
-          sendJson(res, 503, {
+          await sendJson(res, 503, {
             ok: false,
             code: `${name}_not_configured`,
             message: `${PROVIDER_LABELS[name] ?? name} sign-in is not configured on this server.`
@@ -372,7 +372,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
           const probe = typeof provider.probeRedirectRegistration === 'function'
             ? await provider.probeRedirectRegistration(origin)
             : { registered: null };
-          sendJson(res, 200, {
+          await sendJson(res, 200, {
             ok: true,
             url: provider.buildAuthorizeUrl(provider.signState({ origin }), { origin }),
             redirectUri,
@@ -450,7 +450,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         const body = await readJsonBody(req);
 
         if (!codeLimitPerIp.check(clientIp(req))) {
-          sendJson(res, 429, {
+          await sendJson(res, 429, {
             ok: false,
             code: 'rate_limited',
             message: 'Too many codes requested from this connection. Try again later.'
@@ -468,7 +468,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         });
 
         const echo = shouldEchoCode(req);
-        sendJson(res, 200, {
+        await sendJson(res, 200, {
           ok: true,
           delivery: mailer.delivery,
           expiresInSec: 600,
@@ -494,7 +494,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
           // Verified, but nobody here yet. A ticket rather than a session, because the account
           // cannot exist without a password — see `assertPassword`.
           const ticket = store.issueSignupTicket(email);
-          sendJson(res, 200, {
+          await sendJson(res, 200, {
             ok: false,
             code: 'password_required',
             message: 'That address is verified. Choose a password to finish creating the account.',
@@ -505,7 +505,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         }
 
         const session = issueSession(user, req);
-        sendJson(res, 200, { ok: true, ...session });
+        await sendJson(res, 200, { ok: true, ...session });
         return true;
       }
 
@@ -523,7 +523,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
           displayName: body?.displayName
         });
         const session = issueSession(created, req);
-        sendJson(res, 200, { ok: true, ...session });
+        await sendJson(res, 200, { ok: true, ...session });
         return true;
       }
 
@@ -532,7 +532,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         const body = await readJsonBody(req);
         const user = store.verifyPassword(body?.email, body?.password);
         const session = issueSession(user, req);
-        sendJson(res, 200, { ok: true, ...session });
+        await sendJson(res, 200, { ok: true, ...session });
         return true;
       }
 
@@ -540,7 +540,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
       if (route === 'POST /auth-api/reset') {
         const body = await readJsonBody(req);
         if (!codeLimitPerIp.check(clientIp(req))) {
-          sendJson(res, 429, {
+          await sendJson(res, 429, {
             ok: false,
             code: 'rate_limited',
             message: 'Too many requests from this connection. Try again later.'
@@ -555,11 +555,11 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
           const issued = store.issueCode(body.email, { purpose: 'reset' });
           await mailer.sendCode({ email: issued.email, code: issued.code, purpose: 'reset', minutes: 10 });
           if (shouldEchoCode(req)) {
-            sendJson(res, 200, { ok: true, delivery: mailer.delivery, devCode: issued.code });
+            await sendJson(res, 200, { ok: true, delivery: mailer.delivery, devCode: issued.code });
             return true;
           }
         }
-        sendJson(res, 200, { ok: true, delivery: mailer.delivery });
+        await sendJson(res, 200, { ok: true, delivery: mailer.delivery });
         return true;
       }
 
@@ -569,7 +569,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
 
         const user = store.findUserByEmail(body?.email);
         if (!user) {
-          sendJson(res, 404, {
+          await sendJson(res, 404, {
             ok: false,
             code: 'no_account',
             message: 'No account exists for that address.'
@@ -579,30 +579,30 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
 
         store.setPassword(user.id, body?.password);
         const session = issueSession(user, req);
-        sendJson(res, 200, { ok: true, ...session });
+        await sendJson(res, 200, { ok: true, ...session });
         return true;
       }
 
       // ── session ─────────────────────────────────────────────────────────────
       if (route === 'GET /auth-api/session') {
         if (!resolved) {
-          sendJson(res, 200, { ok: false, code: 'unauthenticated', message: 'Not signed in.' });
+          await sendJson(res, 200, { ok: false, code: 'unauthenticated', message: 'Not signed in.' });
           return true;
         }
-        sendJson(res, 200, { ok: true, user: toUser(resolved.user) });
+        await sendJson(res, 200, { ok: true, user: toUser(resolved.user) });
         return true;
       }
 
       if (route === 'POST /auth-api/signout') {
         store.deleteSession(token);
-        sendJson(res, 200, { ok: true });
+        await sendJson(res, 200, { ok: true });
         return true;
       }
 
       if (route === 'PATCH /auth-api/profile') {
         const body = await readJsonBody(req);
         const updated = store.setDisplayName(resolved.user.id, body?.displayName);
-        sendJson(res, 200, { ok: true, user: toUser(updated) });
+        await sendJson(res, 200, { ok: true, user: toUser(updated) });
         return true;
       }
 
@@ -614,10 +614,10 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
       if (route === 'GET /auth-api/export') {
         const exported = store.exportAccount(resolved.user.id);
         if (!exported) {
-          sendJson(res, 404, { ok: false, code: 'no_account', message: 'No such account.' });
+          await sendJson(res, 404, { ok: false, code: 'no_account', message: 'No such account.' });
           return true;
         }
-        sendJson(res, 200, { ok: true, export: exported });
+        await sendJson(res, 200, { ok: true, export: exported });
         return true;
       }
 
@@ -628,7 +628,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         // mis-typed URL cannot erase an account by accident — the account is not something
         // anybody can undo.
         if (body?.confirm !== 'delete my account') {
-          sendJson(res, 400, {
+          await sendJson(res, 400, {
             ok: false,
             code: 'confirmation_required',
             message: 'Send {"confirm":"delete my account"} to erase this account.'
@@ -638,13 +638,13 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         const result = store.deleteAccount(resolved.user.id);
         // The session is deleted with everything else, so the caller is signed out by the
         // erasure rather than by a separate request that could fail.
-        sendJson(res, 200, { ok: true, deleted: result.deleted, email: result.email ?? null });
+        await sendJson(res, 200, { ok: true, deleted: result.deleted, email: result.email ?? null });
         return true;
       }
 
       // ── synced state ────────────────────────────────────────────────────────
       if (route === 'GET /auth-api/state') {
-        sendJson(res, 200, { ok: true, state: store.getAllState(resolved.user.id) });
+        await sendJson(res, 200, { ok: true, state: store.getAllState(resolved.user.id) });
         return true;
       }
 
@@ -652,14 +652,14 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         const key = decodeURIComponent(path.slice('/auth-api/state/'.length));
         const body = await readJsonBody(req);
         const saved = store.putState(resolved.user.id, key, body?.value);
-        sendJson(res, 200, { ok: true, key, updatedAt: saved.updatedAt });
+        await sendJson(res, 200, { ok: true, key, updatedAt: saved.updatedAt });
         return true;
       }
 
       // ── alert subscriptions ─────────────────────────────────────────────────
       if (route === 'GET /auth-api/alerts') {
         const subs = store.getAlertSubscriptions(resolved.user.id);
-        sendJson(res, 200, { ok: true, subscriptions: subs });
+        await sendJson(res, 200, { ok: true, subscriptions: subs });
         return true;
       }
 
@@ -678,7 +678,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
             (sub) => (sub.model_id ?? null) === modelId && (sub.alert_type ?? 'all') === alertType
           );
           if (!already && following.length >= FREE_WATCHLIST_LIMIT) {
-            sendJson(res, 403, {
+            await sendJson(res, 403, {
               ok: false,
               code: 'alert_limit',
               message: `A free account can follow ${FREE_WATCHLIST_LIMIT} models. Pro removes the limit.`
@@ -688,7 +688,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         }
 
         store.subscribeAlert(resolved.user.id, { modelId, alertType });
-        sendJson(res, 200, { ok: true });
+        await sendJson(res, 200, { ok: true });
         return true;
       }
 
@@ -698,7 +698,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
           modelId: body?.modelId ?? null,
           alertType: body?.alertType ?? 'all'
         });
-        sendJson(res, 200, { ok: true });
+        await sendJson(res, 200, { ok: true });
         return true;
       }
 
@@ -721,7 +721,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         const sub = store.getUserSubscription(resolved.user.id);
         const plans = store.getSubscriptionPlans();
         const planMap = new Map(plans.map((p) => [p.id, p]));
-        sendJson(res, 200, {
+        await sendJson(res, 200, {
           ok: true,
           subscription: sub,
           currentPlan: sub ? planMap.get(sub.plan_id) ?? null : null,
@@ -732,7 +732,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
       }
 
       if (route === 'GET /auth-api/plans') {
-        sendJson(res, 200, { ok: true, plans: store.getSubscriptionPlans(), billing: billingStatus() });
+        await sendJson(res, 200, { ok: true, plans: store.getSubscriptionPlans(), billing: billingStatus() });
         return true;
       }
 
@@ -746,7 +746,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
           // A pricing page that prints its own deployment configuration teaches a customer
           // nothing and tells anyone reading over their shoulder how the server is wired.
           log('[modelpulse] checkout refused: RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are not set in this server environment.');
-          sendJson(res, 501, {
+          await sendJson(res, 501, {
             ok: false,
             code: 'billing_not_configured',
             message:
@@ -758,12 +758,12 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         try {
           const plan = store.getSubscriptionPlans().find((p) => p.id === planId);
           if (!plan) {
-            sendJson(res, 400, { ok: false, code: 'unknown_plan', message: 'No such plan.' });
+            await sendJson(res, 400, { ok: false, code: 'unknown_plan', message: 'No such plan.' });
             return true;
           }
           const amount = priceType === 'yearly' ? plan.price_yearly_inr : plan.price_monthly_inr;
           if (amount <= 0) {
-            sendJson(res, 400, { ok: false, code: 'free_plan', message: 'The free plan needs no checkout.' });
+            await sendJson(res, 400, { ok: false, code: 'free_plan', message: 'The free plan needs no checkout.' });
             return true;
           }
 
@@ -782,7 +782,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
             }
           });
 
-          sendJson(res, 200, {
+          await sendJson(res, 200, {
             ok: true,
             orderId: order.id,
             amount: order.amount,
@@ -805,7 +805,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
           } else {
             log('[modelpulse] Razorpay order creation failed:', err?.message ?? err);
           }
-          sendJson(res, 500, {
+          await sendJson(res, 500, {
             ok: false,
             code: 'checkout_failed',
             message: 'Payment is temporarily unavailable, and nothing has been charged. Try again later.'
@@ -829,7 +829,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
        */
       if (route === 'GET /auth-api/billing/check') {
         if (!razorpayConfigured()) {
-          sendJson(res, 200, {
+          await sendJson(res, 200, {
             ok: true,
             configured: false,
             accepted: false,
@@ -863,7 +863,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
                   : '(401 Authentication failed). Regenerate the key and secret together, then restart.')
             );
 
-            sendJson(res, 200, {
+            await sendJson(res, 200, {
               ok: true,
               configured: true,
               accepted: false,
@@ -877,7 +877,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
 
           if (!probe.ok) {
             log(`[modelpulse] billing check: Razorpay answered HTTP ${probe.status}`);
-            sendJson(res, 200, {
+            await sendJson(res, 200, {
               ok: true,
               configured: true,
               accepted: false,
@@ -887,7 +887,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
             return true;
           }
 
-          sendJson(res, 200, {
+          await sendJson(res, 200, {
             ok: true,
             configured: true,
             accepted: true,
@@ -897,7 +897,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
           return true;
         } catch (err) {
           log('[modelpulse] billing check failed:', err?.message ?? err);
-          sendJson(res, 200, {
+          await sendJson(res, 200, {
             ok: true,
             configured: true,
             accepted: false,
@@ -911,14 +911,14 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
       if (route === 'GET /auth-api/billing/portal') {
         if (!razorpayConfigured()) {
           log('[modelpulse] billing portal refused: Razorpay keys are not set in this server environment.');
-          sendJson(res, 501, {
+          await sendJson(res, 501, {
             ok: false,
             code: 'billing_not_configured',
             message: 'Subscription management is not available on this deployment yet.'
           });
           return true;
         }
-        sendJson(res, 200, {
+        await sendJson(res, 200, {
           ok: true,
           url: 'https://dashboard.razorpay.com/',
           message: 'Manage subscriptions and payments at the Razorpay dashboard.'
@@ -927,7 +927,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
       }
       if (route === 'POST /auth-api/billing/webhook') {
         if (!razorpayConfigured()) {
-          sendJson(res, 501, {
+          await sendJson(res, 501, {
             ok: false,
             code: 'webhook_not_configured',
             message: 'Razorpay webhooks are not configured.'
@@ -947,13 +947,13 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
           const razorpaySignature = entity.razorpay_signature;
 
           if (!razorpayPaymentId || !razorpayOrderId || !razorpaySignature) {
-            sendJson(res, 400, { ok: false, code: 'missing_signature', message: 'Missing payment verification fields.' });
+            await sendJson(res, 400, { ok: false, code: 'missing_signature', message: 'Missing payment verification fields.' });
             return true;
           }
 
           const valid = verifyPaymentSignature(razorpayOrderId, razorpayPaymentId, razorpaySignature);
           if (!valid) {
-            sendJson(res, 400, { ok: false, code: 'invalid_signature', message: 'Payment signature verification failed.' });
+            await sendJson(res, 400, { ok: false, code: 'invalid_signature', message: 'Payment signature verification failed.' });
             return true;
           }
 
@@ -962,7 +962,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
             headers: { 'authorization': 'Basic ' + Buffer.from(keyId + ':' + keySecret).toString('base64') }
           });
           if (!orderRes.ok) {
-            sendJson(res, 500, { ok: false, code: 'order_fetch_failed', message: 'Could not fetch Razorpay order.' });
+            await sendJson(res, 500, { ok: false, code: 'order_fetch_failed', message: 'Could not fetch Razorpay order.' });
             return true;
           }
           const order = await orderRes.json();
@@ -985,11 +985,11 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
               });
             }
           }
-          sendJson(res, 200, { ok: true, received: true });
+          await sendJson(res, 200, { ok: true, received: true });
           return true;
         } catch (err) {
           log('[modelpulse] Razorpay webhook failed:', err?.message ?? err);
-          sendJson(res, 400, { ok: false, code: 'webhook_failed', message: 'Invalid webhook payload.' });
+          await sendJson(res, 400, { ok: false, code: 'webhook_failed', message: 'Invalid webhook payload.' });
           return true;
         }
       }
@@ -997,7 +997,7 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
 
       if (route === 'GET /auth-api/api-keys') {
         const keys = store.listApiKeys(resolved.user.id);
-        sendJson(res, 200, { ok: true, keys });
+        await sendJson(res, 200, { ok: true, keys });
         return true;
       }
 
@@ -1006,31 +1006,31 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         const name = typeof body?.name === 'string' && body.name.trim() !== '' ? body.name.trim() : 'Untitled key';
         const expiresAt = body?.expiresAt ?? null;
         const created = store.createApiKey({ userId: resolved.user.id, name, expiresAt });
-        sendJson(res, 201, { ok: true, key: created });
+        await sendJson(res, 201, { ok: true, key: created });
         return true;
       }
 
       if (req.method === 'DELETE' && path.startsWith('/auth-api/api-keys/')) {
         const keyId = decodeURIComponent(path.slice('/auth-api/api-keys/'.length));
         const ok = store.revokeApiKey({ userId: resolved.user.id, keyId });
-        sendJson(res, 200, { ok, revoked: ok });
+        await sendJson(res, 200, { ok, revoked: ok });
         return true;
       }
 
-      sendJson(res, 404, { ok: false, code: 'unknown_endpoint', message: `Unknown endpoint: ${path}` });
+      await sendJson(res, 404, { ok: false, code: 'unknown_endpoint', message: `Unknown endpoint: ${path}` });
       return true;
     } catch (err) {
       if (err instanceof AuthError) {
         const payload = { ok: false, code: err.code, message: err.message };
         if (err.retryAfterSec) payload.retryAfterSec = err.retryAfterSec;
         if (err.attemptsLeft !== undefined) payload.attemptsLeft = err.attemptsLeft;
-        sendJson(res, err.status, payload);
+        await sendJson(res, err.status, payload);
         return true;
       }
 
       // Never echo an unexpected error to the client: it can contain SQL or a filesystem path.
       log('[modelpulse] account request failed:', err?.message ?? err);
-      sendJson(res, 500, {
+      await sendJson(res, 500, {
         ok: false,
         code: 'server_error',
         message: 'The account service hit an unexpected error. Try again.'

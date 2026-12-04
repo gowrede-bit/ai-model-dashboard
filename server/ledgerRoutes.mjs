@@ -61,14 +61,14 @@ export async function handleLedgerPriceRequest(req, res) {
 
   const ip = req.socket?.remoteAddress ?? 'unknown';
   if (rateLimited(ip)) {
-    sendJson(res, 429, { ok: false, reason: 'rate_limited' });
+    await sendJson(res, 429, { ok: false, reason: 'rate_limited' });
     return true;
   }
 
   if (!ledgerConfigured()) {
     // The honest answer: the price ledger is a sibling project's database, and it is not
     // present on this machine. Nothing is fabricated to fill the gap.
-    sendJson(res, 503, {
+    await sendJson(res, 503, {
       ok: false,
       reason: 'ledger_unavailable',
       detail: `no ledger database at ${LEDGER_DB}`,
@@ -80,10 +80,10 @@ export async function handleLedgerPriceRequest(req, res) {
   if (path === '/api/price-history' && req.method === 'GET') {
     const cov = coverage();
     if (!cov.ok) {
-      sendJson(res, 503, { ok: false, reason: cov.reason });
+      await sendJson(res, 503, { ok: false, reason: cov.reason });
       return true;
     }
-    sendJson(res, 200, {
+    await sendJson(res, 200, {
       ok: true,
       service: SERVICE_NAME,
       version: SERVICE_VERSION,
@@ -105,11 +105,11 @@ export async function handleLedgerPriceRequest(req, res) {
       // 404 rather than an empty 200: "we have no history for that model" and "this model
       // has history and here is an empty array" are different facts.
       const status = result.reason === 'ledger_unavailable' ? 503 : 404;
-      sendJson(res, status, { ok: false, reason: result.reason, id });
+      await sendJson(res, status, { ok: false, reason: result.reason, id });
       return true;
     }
     // The series itself is large and never cached by a proxy, so it says so.
-    sendJson(res, 200, {
+    await sendJson(res, 200, {
       ok: true,
       service: SERVICE_NAME,
       version: SERVICE_VERSION,
@@ -121,7 +121,7 @@ export async function handleLedgerPriceRequest(req, res) {
     return true;
   }
 
-  sendJson(res, 404, {
+  await sendJson(res, 404, {
     ok: false,
     reason: 'unknown_endpoint',
     endpoints: ['GET /api/price-history', 'GET /api/price-history/<catalogue-id>?days=N'],

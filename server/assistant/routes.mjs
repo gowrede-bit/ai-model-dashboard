@@ -258,7 +258,7 @@ export function createAssistantRoutes({
       return true;
     }
     if (!cors.ok) {
-      sendJson(res, 403, {
+      await sendJson(res, 403, {
         ok: false,
         code: 'origin_not_allowed',
         message: `This assistant service does not accept requests from ${cors.origin}.`
@@ -273,7 +273,7 @@ export function createAssistantRoutes({
     if (path === '/assistant-api/health' && req.method === 'GET') {
       // Refresh first: the entry count is only true if the digest was actually read.
       await catalog.refresh();
-      sendJson(res, 200, {
+      await sendJson(res, 200, {
         ok: true,
         service: SERVICE_NAME,
         configured: config.configured,
@@ -290,10 +290,10 @@ export function createAssistantRoutes({
     // ── stats: aggregates only ───────────────────────────────────────────────
     if (path === '/assistant-api/stats' && req.method === 'GET') {
       try {
-        sendJson(res, 200, { ok: true, ...assistantStats(db) });
+        await sendJson(res, 200, { ok: true, ...assistantStats(db) });
       } catch (err) {
         log('[assistant] stats failed:', err?.message ?? err);
-        sendJson(res, 500, { ok: false, message: 'Could not read assistant statistics.' });
+        await sendJson(res, 500, { ok: false, message: 'Could not read assistant statistics.' });
       }
       return true;
     }
@@ -301,14 +301,14 @@ export function createAssistantRoutes({
     // ── client-side event log ────────────────────────────────────────────────
     if (path === '/assistant-api/log' && req.method === 'POST') {
       if (!logLimit.check(ip)) {
-        sendJson(res, 429, { ok: false, message: 'Too many events from this connection.' });
+        await sendJson(res, 429, { ok: false, message: 'Too many events from this connection.' });
         return true;
       }
       let body;
       try {
         body = await readJsonBody(req);
       } catch {
-        sendJson(res, 400, { ok: false, message: 'Malformed request body.' });
+        await sendJson(res, 400, { ok: false, message: 'Malformed request body.' });
         return true;
       }
 
@@ -322,18 +322,18 @@ export function createAssistantRoutes({
       ) {
         recordSearch({ db, query: `@open:${body.modelId.trim()}`, ipHash });
       } else {
-        sendJson(res, 400, { ok: false, message: 'Unknown or malformed event.' });
+        await sendJson(res, 400, { ok: false, message: 'Unknown or malformed event.' });
         return true;
       }
 
-      sendJson(res, 200, { ok: true });
+      await sendJson(res, 200, { ok: true });
       return true;
     }
 
     // ── feedback: a visitor's suggestion, for the owner to read ───────────────
     if (path === '/assistant-api/feedback' && req.method === 'POST') {
       if (!feedbackLimit.check(ip)) {
-        sendJson(res, 429, {
+        await sendJson(res, 429, {
           ok: false,
           message: 'That is as many suggestions as one connection may leave in an hour.'
         });
@@ -343,14 +343,14 @@ export function createAssistantRoutes({
       try {
         body = await readJsonBody(req);
       } catch {
-        sendJson(res, 400, { ok: false, message: 'Malformed request body.' });
+        await sendJson(res, 400, { ok: false, message: 'Malformed request body.' });
         return true;
       }
 
       const text = typeof body?.text === 'string' ? body.text.trim() : '';
       const contact = typeof body?.contact === 'string' ? body.contact.trim() : '';
       if (text.length < 4) {
-        sendJson(res, 400, { ok: false, message: 'Tell us a little more than that.' });
+        await sendJson(res, 400, { ok: false, message: 'Tell us a little more than that.' });
         return true;
       }
 
@@ -362,7 +362,7 @@ export function createAssistantRoutes({
         ipHash,
         userId: reader?.id ?? null
       });
-      sendJson(res, 200, { ok: true, message: 'Thank you — it is on the owner\'s list.' });
+      await sendJson(res, 200, { ok: true, message: 'Thank you — it is on the owner\'s list.' });
       return true;
     }
 
@@ -370,14 +370,14 @@ export function createAssistantRoutes({
     if (path === '/assistant-api/insights' && req.method === 'GET') {
       const access = ownerAccess(req);
       if (!access.allowed) {
-        sendJson(res, 403, { ok: false, code: 'not_owner', message: access.message });
+        await sendJson(res, 403, { ok: false, code: 'not_owner', message: access.message });
         return true;
       }
       try {
-        sendJson(res, 200, { ok: true, ...assistantInsights(db, { days: PULSE_DAYS }) });
+        await sendJson(res, 200, { ok: true, ...assistantInsights(db, { days: PULSE_DAYS }) });
       } catch (err) {
         log('[assistant] insights failed:', err?.message ?? err);
-        sendJson(res, 500, { ok: false, message: 'Could not read the assistant insights.' });
+        await sendJson(res, 500, { ok: false, message: 'Could not read the assistant insights.' });
       }
       return true;
     }
@@ -385,7 +385,7 @@ export function createAssistantRoutes({
     // ── chat ─────────────────────────────────────────────────────────────────
     if (path === '/assistant-api/chat' && req.method === 'POST') {
       if (!config.configured) {
-        sendJson(res, 503, {
+        await sendJson(res, 503, {
           ok: false,
           code: 'not_configured',
           message:
@@ -395,7 +395,7 @@ export function createAssistantRoutes({
       }
 
       if (!chatLimit.check(ip)) {
-        sendJson(res, 429, {
+        await sendJson(res, 429, {
           ok: false,
           code: 'rate_limited',
           message: `The assistant is limited to ${CHAT_LIMIT_PER_IP} questions per hour per connection. Try again later.`
@@ -404,7 +404,7 @@ export function createAssistantRoutes({
       }
 
       if (countAsksToday(db) >= dailyLimit) {
-        sendJson(res, 429, {
+        await sendJson(res, 429, {
           ok: false,
           code: 'daily_limit',
           message: 'The assistant has reached its daily question limit. It resets at UTC midnight.'
@@ -416,13 +416,13 @@ export function createAssistantRoutes({
       try {
         body = await readJsonBody(req);
       } catch (err) {
-        sendJson(res, 400, { ok: false, message: String(err?.message ?? 'Malformed request body.') });
+        await sendJson(res, 400, { ok: false, message: String(err?.message ?? 'Malformed request body.') });
         return true;
       }
 
       const message = typeof body?.message === 'string' ? body.message.trim() : '';
       if (message === '') {
-        sendJson(res, 400, { ok: false, message: 'No question was supplied.' });
+        await sendJson(res, 400, { ok: false, message: 'No question was supplied.' });
         return true;
       }
 
@@ -511,7 +511,7 @@ export function createAssistantRoutes({
       return true;
     }
 
-    sendJson(res, 404, { ok: false, message: `Unknown endpoint: ${path}` });
+    await sendJson(res, 404, { ok: false, message: `Unknown endpoint: ${path}` });
     return true;
   };
 }

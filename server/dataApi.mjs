@@ -178,7 +178,7 @@ export function createDataApiRoutes({
 
     const apiResolved = keyHash ? store.resolveApiKey(keyHash) : null;
     if (!apiResolved) {
-      sendJson(res, 401, {
+      await sendJson(res, 401, {
         ok: false,
         code: 'unauthenticated',
         message: 'A valid API key is required. Create one at /auth-api/api-keys.'
@@ -190,7 +190,7 @@ export function createDataApiRoutes({
 
     // ── Entitlements ─────────────────────────────────────────────────────
     if (!store.canAccessDataApi(userId)) {
-      sendJson(res, 403, {
+      await sendJson(res, 403, {
         ok: false,
         code: 'entitlement_required',
         message: 'The data API is a Pro feature. Upgrade your subscription to use it.'
@@ -201,20 +201,20 @@ export function createDataApiRoutes({
     // ── GET /auth-api/data/price-history ─────────────────────────────────
     if (method === 'GET' && path === '/auth-api/data/price-history') {
       if (!priceIndexLimiter.check(`price-history:${keyHash}`)) {
-        sendJson(res, 429, { ok: false, code: 'rate_limited', message: 'Too many requests. Slow down.' });
+        await sendJson(res, 429, { ok: false, code: 'rate_limited', message: 'Too many requests. Slow down.' });
         return true;
       }
 
       const days = url.searchParams.get('days');
       const maxDays = days ? Number.parseInt(days, 10) : null;
       if (maxDays !== null && (Number.isNaN(maxDays) || maxDays < 1 || maxDays > 365)) {
-        sendJson(res, 400, { ok: false, code: 'bad_days', message: 'days must be between 1 and 365.' });
+        await sendJson(res, 400, { ok: false, code: 'bad_days', message: 'days must be between 1 and 365.' });
         return true;
       }
 
       const priceIndexData = await priceIndex();
       if (!priceIndexData) {
-        sendJson(res, 503, { ok: false, code: 'data_unavailable', message: 'The price index has not been generated yet.' });
+        await sendJson(res, 503, { ok: false, code: 'data_unavailable', message: 'The price index has not been generated yet.' });
         return true;
       }
 
@@ -224,7 +224,7 @@ export function createDataApiRoutes({
         ? daysArray.slice(-maxDays)
         : daysArray.slice(-historyDays);
 
-      sendJson(res, 200, {
+      await sendJson(res, 200, {
         ok: true,
         service: SERVICE_NAME,
         version: SERVICE_VERSION,
@@ -247,7 +247,7 @@ export function createDataApiRoutes({
     // ── GET /auth-api/data/status-history ────────────────────────────────
     if (method === 'GET' && path === '/auth-api/data/status-history') {
       if (!statusLimiter.check(`status-history:${keyHash}`)) {
-        sendJson(res, 429, { ok: false, code: 'rate_limited', message: 'Too many requests. Slow down.' });
+        await sendJson(res, 429, { ok: false, code: 'rate_limited', message: 'Too many requests. Slow down.' });
         return true;
       }
 
@@ -257,7 +257,7 @@ export function createDataApiRoutes({
       const historyDays = store.getHistoryDays(userId);
       const requestedDays = daysParam ? Number.parseInt(daysParam, 10) : historyDays;
       if (Number.isNaN(requestedDays) || requestedDays < 1 || requestedDays > historyDays) {
-        sendJson(res, 400, {
+        await sendJson(res, 400, {
           ok: false,
           code: 'bad_days',
           message: `days must be between 1 and ${historyDays} for your plan.`
@@ -277,7 +277,7 @@ export function createDataApiRoutes({
           snapshots = createSnapshotStore(db);
         }
       } catch {
-        sendJson(res, 503, { ok: false, code: 'store_unavailable', message: 'The status store could not be opened.' });
+        await sendJson(res, 503, { ok: false, code: 'store_unavailable', message: 'The status store could not be opened.' });
         return true;
       }
 
@@ -297,7 +297,7 @@ export function createDataApiRoutes({
         }));
       }
 
-      sendJson(res, 200, {
+      await sendJson(res, 200, {
         ok: true,
         service: SERVICE_NAME,
         version: SERVICE_VERSION,
@@ -310,7 +310,7 @@ export function createDataApiRoutes({
     // ── GET /auth-api/data/export ────────────────────────────────────────
     if (method === 'GET' && path === '/auth-api/data/export') {
       if (!store.canExportData(userId)) {
-        sendJson(res, 403, {
+        await sendJson(res, 403, {
           ok: false,
           code: 'entitlement_required',
           message: 'Data export is a Pro feature. Upgrade your subscription to export data.'
@@ -319,7 +319,7 @@ export function createDataApiRoutes({
       }
 
       if (!exportLimiter.check(`export:${keyHash}`)) {
-        sendJson(res, 429, { ok: false, code: 'rate_limited', message: 'Too many export requests. Slow down.' });
+        await sendJson(res, 429, { ok: false, code: 'rate_limited', message: 'Too many export requests. Slow down.' });
         return true;
       }
 
@@ -327,7 +327,7 @@ export function createDataApiRoutes({
       const format = url.searchParams.get('format'); // 'csv' | 'json'
 
       if (!type || !['price-history', 'status-history', 'catalogue'].includes(type)) {
-        sendJson(res, 400, {
+        await sendJson(res, 400, {
           ok: false,
           code: 'bad_type',
           message: 'type must be price-history, status-history or catalogue.'
@@ -335,7 +335,7 @@ export function createDataApiRoutes({
         return true;
       }
       if (!format || !['csv', 'json'].includes(format)) {
-        sendJson(res, 400, { ok: false, code: 'bad_format', message: 'format must be csv or json.' });
+        await sendJson(res, 400, { ok: false, code: 'bad_format', message: 'format must be csv or json.' });
         return true;
       }
 
@@ -349,7 +349,7 @@ export function createDataApiRoutes({
         // one dataset the site holds that no other page hands over in bulk.
         const digest = await catalogue();
         if (!digest) {
-          sendJson(res, 503, {
+          await sendJson(res, 503, {
             ok: false,
             code: 'data_unavailable',
             message: 'The catalogue digest has not been built. Run `npm run build:assistant-index`.'
@@ -372,7 +372,7 @@ export function createDataApiRoutes({
       } else if (type === 'price-history') {
         const priceIndexData = await priceIndex();
         if (!priceIndexData) {
-          sendJson(res, 503, { ok: false, code: 'data_unavailable', message: 'The price index has not been generated yet.' });
+          await sendJson(res, 503, { ok: false, code: 'data_unavailable', message: 'The price index has not been generated yet.' });
           return true;
         }
         const historyDays = store.getHistoryDays(userId);
@@ -403,7 +403,7 @@ export function createDataApiRoutes({
             snapshots = createSnapshotStore(db);
           }
         } catch {
-          sendJson(res, 503, { ok: false, code: 'store_unavailable', message: 'The status store could not be opened.' });
+          await sendJson(res, 503, { ok: false, code: 'store_unavailable', message: 'The status store could not be opened.' });
           return true;
         }
 
@@ -444,7 +444,7 @@ export function createDataApiRoutes({
       return true;
     }
 
-    sendJson(res, 404, { ok: false, code: 'unknown_endpoint', message: `Unknown data API endpoint: ${path}` });
+    await sendJson(res, 404, { ok: false, code: 'unknown_endpoint', message: `Unknown data API endpoint: ${path}` });
     return true;
   };
 }

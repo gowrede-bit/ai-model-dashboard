@@ -15,6 +15,8 @@
  * The helpers themselves are plain functions with no imports, so any module that needs to guard
  * a route can use them without dragging the whole service along.
  */
+import { gzip as gzipCallback } from 'node:zlib';
+import { promisify } from 'node:util';
 
 /** Generous enough for a full sweep payload or a long conversation, too small to exhaust memory. */
 export const MAX_BODY_BYTES = 512 * 1024;
@@ -34,15 +36,88 @@ export function canonicalPathname(pathname) {
   return trimmed === '' ? null : trimmed;
 }
 
-/** Write a JSON response, with the length set so keep-alive connections behave. */
-export function sendJson(res, status, payload, headers = {}) {
-  const body = JSON.stringify(payload);
-  res.writeHead(status, {
+/**
+ * The content types worth compressing.
+ *
+ * A built asset is text — JavaScript, CSS, HTML, JSON, XML, SVG — and text compresses by an
+ * order of magnitude. The bundle the reader downloads before the app is usable is over two
+ * megabytes of it, and it grows with the catalogue, so an uncompressed response turns every
+ * new model into a slower first load. Compressing is what makes that growth affordable.
+ */
+export const COMPRESSIBLE_TYPES = new Set([
+  'application/json',
+  'application/ld+json',
+  'application/xml',
+  'application/javascript',
+  'image/svg+xml',
+  'text/css',
+  'text/html',
+  'text/javascript',
+  'text/plain',
+  'text/xml'
+]);
+
+/** Below this size, compressing costs more than it saves. */
+export const COMPRESSION_MIN_BYTES = 1024;
+
+/**
+ * Does the reader's request accept gzip?
+ *
+ * `gzip` is checked by name rather than by a quality table because the encoding is applied
+ * to bytes the server already holds; the only decision that matters is whether the reader
+ * can read what comes back.
+ */
+export function acceptsGzip(req) {
+  const header = req?.headers?.['accept-encoding'];
+  if (typeof header !== 'string' || header.length === 0) return false;
+  return header
+    .split(',')
+    .map((part) => part.trim().toLowerCase())
+    .some((part) => part === 'gzip' || part.startsWith('gzip;'));
+}
+
+/** gzip, as a promise. `node:zlib` is in the standard library, so this costs no dependency. */
+export const gzipAsync = promisify(gzipCallback);
+
+/**
+ * The compressed body, or null when the bytes should be sent as they are.
+ *
+ * Null means "not compressed", and it is returned rather than the original bytes so the
+ * caller cannot accidentally send a body whose length does not match its header.
+ */
+export async function compressBody(body, type, req) {
+  const base = String(type ?? '').split(';')[0].trim();
+  if (!COMPRESSIBLE_TYPES.has(base)) return null;
+  if (body.length < COMPRESSION_MIN_BYTES) return null;
+  if (!acceptsGzip(req)) return null;
+  return gzipAsync(body);
+}
+
+/**
+ * Write a JSON response, with the length set so keep-alive connections behave.
+ *
+ * The body is compressed when the reader can read it back, because the JSON routes answer
+ * with the site's own measurements — the history, the price index, the status — and those are
+ * the largest things the page asks for.
+ */
+export async function sendJson(res, status, payload, headers = {}) {
+  const body = Buffer.from(JSON.stringify(payload));
+  const compressed = await compressBody(body, 'application/json', res.req);
+  const outHeaders = {
     'content-type': 'application/json; charset=utf-8',
     'cache-control': 'no-store',
-    'content-length': Buffer.byteLength(body),
     ...headers
-  });
+  };
+  if (compressed) {
+    outHeaders['content-encoding'] = 'gzip';
+    outHeaders.vary = 'Accept-Encoding';
+    outHeaders['content-length'] = compressed.length;
+    res.writeHead(status, outHeaders);
+    res.end(compressed);
+    return;
+  }
+  outHeaders['content-length'] = body.length;
+  res.writeHead(status, outHeaders);
   res.end(body);
 }
 

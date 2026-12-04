@@ -97,20 +97,20 @@ export function createErrorRoutes({ store, log = () => {} }) {
     if (!path.startsWith('/error-api/')) return false;
 
     if (!originMatchesHost(req)) {
-      sendJson(res, 403, { ok: false, reason: 'Error reports are only accepted from this site.' });
+      await sendJson(res, 403, { ok: false, reason: 'Error reports are only accepted from this site.' });
       return true;
     }
 
     if (path === '/error-api/recent' && req.method === 'GET') {
       // The owner's view. The same-origin rule already applies, and it is the owner's own
       // browser that satisfies it.
-      sendJson(res, 200, { ok: true, summary: store.summary(), errors: store.recent(50) });
+      await sendJson(res, 200, { ok: true, summary: store.summary(), errors: store.recent(50) });
       return true;
     }
 
     if (path === '/error-api/report' && req.method === 'POST') {
       if (!allow(clientKey(req))) {
-        sendJson(res, 429, { ok: false, reason: 'Too many reports.' });
+        await sendJson(res, 429, { ok: false, reason: 'Too many reports.' });
         return true;
       }
 
@@ -118,7 +118,7 @@ export function createErrorRoutes({ store, log = () => {} }) {
       try {
         body = await readJsonBody(req);
       } catch (err) {
-        sendJson(res, 400, { ok: false, reason: err?.message ?? 'Could not read the report.' });
+        await sendJson(res, 400, { ok: false, reason: err?.message ?? 'Could not read the report.' });
         return true;
       }
 
@@ -133,7 +133,7 @@ export function createErrorRoutes({ store, log = () => {} }) {
       });
 
       log(`[modelpulse] error report ${record.id}: ${record.message}`);
-      sendJson(res, 202, { ok: true, id: record.id });
+      await sendJson(res, 202, { ok: true, id: record.id });
       return true;
     }
 

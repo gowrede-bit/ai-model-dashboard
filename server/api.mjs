@@ -102,7 +102,7 @@ export async function handleApiRequest(req, res, options = {}) {
   if (path === '/api/telemetry/history' && req.method === 'GET') {
     const read = options.readRttHistory;
     if (typeof read !== 'function') {
-      sendJson(res, 503, { ok: false, reason: 'The gateway history is not available on this server.' });
+      await sendJson(res, 503, { ok: false, reason: 'The gateway history is not available on this server.' });
       return true;
     }
 
@@ -113,7 +113,7 @@ export async function handleApiRequest(req, res, options = {}) {
     const limit = clampNumber(query.get('limit'), 40, 1, 500);
 
     const history = read({ sinceMs: Date.now() - hours * 60 * 60 * 1000, limit });
-    sendJson(res, 200, {
+    await sendJson(res, 200, {
       ok: true,
       generatedAt: new Date().toISOString(),
       hours,
@@ -137,7 +137,7 @@ export async function handleApiRequest(req, res, options = {}) {
   if (path === '/api/inference/history' && req.method === 'GET') {
     const read = options.readInferenceHistory;
     if (typeof read !== 'function') {
-      sendJson(res, 503, { ok: false, reason: 'The inference history is not available on this server.' });
+      await sendJson(res, 503, { ok: false, reason: 'The inference history is not available on this server.' });
       return true;
     }
 
@@ -149,7 +149,7 @@ export async function handleApiRequest(req, res, options = {}) {
     const outcomes =
       typeof options.inferenceOutcomes === 'function' ? options.inferenceOutcomes() : {};
 
-    sendJson(res, 200, {
+    await sendJson(res, 200, {
       ok: true,
       generatedAt: new Date().toISOString(),
       hours,
@@ -173,7 +173,7 @@ export async function handleApiRequest(req, res, options = {}) {
   if (path === '/api/status' && req.method === 'GET') {
     const read = options.readStatusHistory;
     if (typeof read !== 'function') {
-      sendJson(res, 503, { ok: false, reason: 'The status history is not available on this server.' });
+      await sendJson(res, 503, { ok: false, reason: 'The status history is not available on this server.' });
       return true;
     }
 
@@ -184,7 +184,7 @@ export async function handleApiRequest(req, res, options = {}) {
     const providers = {};
     for (const [providerId, entries] of history) providers[providerId] = entries;
 
-    sendJson(res, 200, {
+    await sendJson(res, 200, {
       ok: true,
       generatedAt: new Date().toISOString(),
       days,
@@ -198,7 +198,7 @@ export async function handleApiRequest(req, res, options = {}) {
   // one. Checked first, because it is the one guard that does not depend on a header the caller
   // can leave out. See `hostIsLocal`.
   if (!hostIsLocal(req)) {
-    sendJson(res, 403, {
+    await sendJson(res, 403, {
       ok: false,
       reason:
         'This measurement service runs only on the machine it is installed on. A published copy of the app stores keys in each visitor\'s own browser instead.'
@@ -207,12 +207,12 @@ export async function handleApiRequest(req, res, options = {}) {
   }
 
   if (!originIsLocal(req)) {
-    sendJson(res, 403, { ok: false, reason: 'This service only accepts requests from the local app.' });
+    await sendJson(res, 403, { ok: false, reason: 'This service only accepts requests from the local app.' });
     return true;
   }
 
   if (path === '/api/health' && req.method === 'GET') {
-    sendJson(res, 200, {
+    await sendJson(res, 200, {
       ok: true,
       service: SERVICE_NAME,
       version: SERVICE_VERSION,
@@ -242,7 +242,7 @@ export async function handleApiRequest(req, res, options = {}) {
     const keys = readVault();
     // `exists` distinguishes "never written" from "deliberately emptied" — the client seeds the
     // former from its own copy and treats the latter as the truth. See `vaultExists`.
-    sendJson(res, 200, { ok: true, keys, providers: Object.keys(keys), exists: vaultExists() });
+    await sendJson(res, 200, { ok: true, keys, providers: Object.keys(keys), exists: vaultExists() });
     return true;
   }
 
@@ -255,7 +255,7 @@ export async function handleApiRequest(req, res, options = {}) {
    * cheap question stays cheap.
    */
   if (path === '/api/keys/revision' && req.method === 'GET') {
-    sendJson(res, 200, { ok: true, revision: vaultRevision() });
+    await sendJson(res, 200, { ok: true, revision: vaultRevision() });
     return true;
   }
 
@@ -264,18 +264,18 @@ export async function handleApiRequest(req, res, options = {}) {
     try {
       body = await readJsonBody(req);
     } catch (err) {
-      sendJson(res, 400, { ok: false, reason: String(err?.message ?? 'Malformed request body.') });
+      await sendJson(res, 400, { ok: false, reason: String(err?.message ?? 'Malformed request body.') });
       return true;
     }
 
     if (body?.keys !== undefined && (typeof body.keys !== 'object' || body.keys === null || Array.isArray(body.keys))) {
-      sendJson(res, 400, { ok: false, reason: '`keys` must be an object of provider id to key.' });
+      await sendJson(res, 400, { ok: false, reason: '`keys` must be an object of provider id to key.' });
       return true;
     }
 
     // Replace, not merge — the UI saves the whole set, so a key it dropped has to go.
     const written = writeVault(body?.keys ?? {});
-    sendJson(res, 200, { ok: true, providers: Object.keys(written) });
+    await sendJson(res, 200, { ok: true, providers: Object.keys(written) });
     return true;
   }
 
@@ -284,7 +284,7 @@ export async function handleApiRequest(req, res, options = {}) {
     try {
       body = await readJsonBody(req);
     } catch (err) {
-      sendJson(res, 400, { ok: false, reason: String(err?.message ?? 'Malformed request body.') });
+      await sendJson(res, 400, { ok: false, reason: String(err?.message ?? 'Malformed request body.') });
       return true;
     }
 
@@ -293,7 +293,7 @@ export async function handleApiRequest(req, res, options = {}) {
     const wantsStream = String(req.headers.accept ?? '').includes('application/x-ndjson');
     if (!wantsStream) {
       const probes = await probeGateways(body?.targets);
-      sendJson(res, 200, { ok: true, probes });
+      await sendJson(res, 200, { ok: true, probes });
       return true;
     }
 
@@ -336,13 +336,13 @@ export async function handleApiRequest(req, res, options = {}) {
     try {
       body = await readJsonBody(req);
     } catch (err) {
-      sendJson(res, 400, { ok: false, reason: String(err?.message ?? 'Malformed request body.') });
+      await sendJson(res, 400, { ok: false, reason: String(err?.message ?? 'Malformed request body.') });
       return true;
     }
 
     const model = body?.model;
     if (!model || typeof model.id !== 'string') {
-      sendJson(res, 400, { ok: false, kind: 'failed', reason: 'No model was supplied to measure.' });
+      await sendJson(res, 400, { ok: false, kind: 'failed', reason: 'No model was supplied to measure.' });
       return true;
     }
 
@@ -350,7 +350,7 @@ export async function handleApiRequest(req, res, options = {}) {
     // way the key stays on this machine and goes only to the provider it belongs to.
     const { key, source } = resolveKey(model.providerId, body?.apiKey);
     if (!key) {
-      sendJson(res, 200, {
+      await sendJson(res, 200, {
         ok: false,
         kind: 'no-key',
         reason: `No API key configured for ${model.providerName ?? model.providerId}. Add one under "API Keys & Config" — it is saved on this machine, so every browser here will have it — or put it in a .env file next to package.json.`
@@ -359,10 +359,10 @@ export async function handleApiRequest(req, res, options = {}) {
     }
 
     const outcome = await measureModel({ model, apiKey: key, modelsUrl: body?.modelsUrl });
-    sendJson(res, 200, { ...outcome, keySource: source });
+    await sendJson(res, 200, { ...outcome, keySource: source });
     return true;
   }
 
-  sendJson(res, 404, { ok: false, reason: `Unknown endpoint: ${path}` });
+  await sendJson(res, 404, { ok: false, reason: `Unknown endpoint: ${path}` });
   return true;
 }

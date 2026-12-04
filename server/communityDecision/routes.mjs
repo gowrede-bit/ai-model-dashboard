@@ -216,7 +216,7 @@ export function createCommunityDecisionRoutes({
       return true;
     }
     if (!cors.ok) {
-      sendJson(res, 403, {
+      await sendJson(res, 403, {
         ok: false,
         code: 'origin_not_allowed',
         message: `This decision service does not accept requests from ${cors.origin}.`
@@ -226,7 +226,7 @@ export function createCommunityDecisionRoutes({
 
     try {
       if (req.method === 'GET' && path === '/community-api/health') {
-        sendJson(res, 200, {
+        await sendJson(res, 200, {
           ok: true,
           service: SERVICE_NAME,
           limits: {
@@ -242,7 +242,7 @@ export function createCommunityDecisionRoutes({
         const reader = readerOf(req);
         const anonymous = anonymousIdentity(req);
         const identity = reader?.id ? `user:${reader.id}` : anonymous?.identity ?? null;
-        sendJson(res, 200, {
+        await sendJson(res, 200, {
           ok: true,
           decision,
           hasVoted: decision && identity ? store.hasVoted(decision.id, identity) : false
@@ -253,7 +253,7 @@ export function createCommunityDecisionRoutes({
       if (req.method === 'POST' && path === '/community-api/vote') {
         const ipKey = hashIp(clientIp(req), pepper);
         if (!ipLimit.check(ipKey)) {
-          sendJson(res, 429, {
+          await sendJson(res, 429, {
             ok: false,
             code: 'rate_limited',
             message: 'Too many voting attempts. Try again later.'
@@ -265,7 +265,7 @@ export function createCommunityDecisionRoutes({
         const token = reader?.id ? null : (existingAnonymous?.token ?? randomBytes(24).toString('base64url'));
         const identity = reader?.id ? `user:${reader.id}` : `anonymous:${token}`;
         if (!voterLimit.check(hashIp(identity, pepper))) {
-          sendJson(res, 429, {
+          await sendJson(res, 429, {
             ok: false,
             code: 'rate_limited',
             message: 'Too many votes from this voter. Try again later.'
@@ -275,7 +275,7 @@ export function createCommunityDecisionRoutes({
         const body = await readJsonBody(req);
         const decision = store.currentDecision();
         if (!decision) {
-          sendJson(res, 409, {
+          await sendJson(res, 409, {
             ok: false,
             code: 'decision_closed',
             message: 'There is no open decision right now.'
@@ -293,14 +293,14 @@ export function createCommunityDecisionRoutes({
           const secure = String(req.headers['x-forwarded-proto'] ?? '').toLowerCase() === 'https';
           headers['set-cookie'] = cookieHeader(signAnonymousToken(pepper, token), secure);
         }
-        sendJson(res, 200, { ok: true, decision: result, hasVoted: true }, headers);
+        await sendJson(res, 200, { ok: true, decision: result, hasVoted: true }, headers);
         return true;
       }
 
       if (path.startsWith('/community-api/admin/')) {
         const reader = readerOf(req);
         if (!ownerAccess(req, reader)) {
-          sendJson(res, 403, {
+          await sendJson(res, 403, {
             ok: false,
             code: 'owner_required',
             message: 'Only the site owner may administer decisions.'
@@ -308,33 +308,33 @@ export function createCommunityDecisionRoutes({
           return true;
         }
         if (req.method === 'GET' && path === '/community-api/admin/decisions') {
-          sendJson(res, 200, { ok: true, decisions: store.listDecisions() });
+          await sendJson(res, 200, { ok: true, decisions: store.listDecisions() });
           return true;
         }
         if (req.method === 'POST' && path === '/community-api/admin/decision') {
           const body = await readJsonBody(req);
           const decision = store.createDecision(body);
-          sendJson(res, 201, { ok: true, decision });
+          await sendJson(res, 201, { ok: true, decision });
           return true;
         }
         const closeMatch = /^\/community-api\/admin\/decision\/([^/]+)\/close$/.exec(path);
         if (req.method === 'POST' && closeMatch) {
           const body = await readJsonBody(req);
           const decision = store.closeDecision(closeMatch[1], body.rationale ?? null);
-          sendJson(res, 200, { ok: true, decision });
+          await sendJson(res, 200, { ok: true, decision });
           return true;
         }
       }
 
-      sendJson(res, 404, { ok: false, code: 'not_found', message: 'Decision route not found.' });
+      await sendJson(res, 404, { ok: false, code: 'not_found', message: 'Decision route not found.' });
       return true;
     } catch (err) {
       if (err instanceof CommunityDecisionError) {
-        sendJson(res, err.status, { ok: false, code: err.code, message: err.message });
+        await sendJson(res, err.status, { ok: false, code: err.code, message: err.message });
         return true;
       }
       log('[community-decision] request failed:', err?.message ?? err);
-      sendJson(res, 500, { ok: false, code: 'internal_error', message: 'The decision service failed.' });
+      await sendJson(res, 500, { ok: false, code: 'internal_error', message: 'The decision service failed.' });
       return true;
     }
   };

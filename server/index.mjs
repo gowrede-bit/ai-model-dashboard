@@ -24,7 +24,7 @@ import { handleApiRequest } from './api.mjs';
 import { createCloudServices } from './cloud/index.mjs';
 import { createDataApiRoutes } from './dataApi.mjs';
 import { loadDotEnv } from './env.mjs';
-import { canonicalPathname, hostIsLocal } from './httpUtils.mjs';
+import { canonicalPathname, compressBody, hostIsLocal } from './httpUtils.mjs';
 import { buildSecurityHeaders } from './securityHeaders.mjs';
 import { querySelectsAView } from './crawlerPolicy.mjs';
 import { createErrorStore } from './errorLog.mjs';
@@ -166,7 +166,32 @@ function cacheControlFor(filePath) {
   return 'public, max-age=3600, must-revalidate';
 }
 
-async function sendFile(res, filePath, status = 200) {
+/**
+ * Write a generated HTML page, compressed when the reader can read it.
+ *
+ * The status page and the note pages are generated per request, so they are not files and do
+ * not go through `sendFile` — but they are the same kind of text, and the status page is one of
+ * the largest documents the site serves.
+ */
+async function sendHtml(res, html, req = null, headers = {}) {
+  const body = Buffer.from(html);
+  const compressed = await compressBody(body, 'text/html; charset=utf-8', req);
+  const outHeaders = {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-cache',
+    ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {}),
+    ...headers
+  };
+  if (compressed) {
+    outHeaders['content-encoding'] = 'gzip';
+    outHeaders.vary = 'Accept-Encoding';
+  }
+  outHeaders['content-length'] = compressed ? compressed.length : body.length;
+  res.writeHead(200, outHeaders);
+  res.end(compressed ?? body);
+}
+
+async function sendFile(res, filePath, status = 200, req = null) {
   // The `Link` header the llms.txt convention recommends: it tells an agent that this
   // document is described by `/llms.txt`, and where to find the short version.
   //
@@ -178,12 +203,25 @@ async function sendFile(res, filePath, status = 200) {
     res.setHeader('link', '</llms.txt>; rel="describedby"');
   }
   const body = await readFile(filePath);
-  res.writeHead(status, {
-    'content-type': MIME_TYPES[extname(filePath).toLowerCase()] ?? 'application/octet-stream',
-    'content-length': body.length,
+  const type = MIME_TYPES[extname(filePath).toLowerCase()] ?? 'application/octet-stream';
+
+  const headers = {
+    'content-type': type,
     'cache-control': cacheControlFor(filePath)
-  });
-  res.end(body);
+  };
+
+  // The bytes are compressed when the reader can read them back and the type is text. The
+  // `vary` header is not optional: a cache in front of the server must not hand a
+  // compressed body to a reader that cannot read it.
+  const compressed = await compressBody(body, type, req);
+  if (compressed) {
+    headers['content-encoding'] = 'gzip';
+    headers.vary = 'Accept-Encoding';
+  }
+  headers['content-length'] = compressed ? compressed.length : body.length;
+
+  res.writeHead(status, headers);
+  res.end(compressed ?? body);
 }
 
 /**
@@ -276,7 +314,7 @@ async function serveStatic(req, res) {
   try {
     const info = await stat(requested);
     if (info.isFile()) {
-      await sendFile(res, requested);
+      await sendFile(res, requested, 200, req);
       return;
     }
     // A prerendered page is a directory (`dist/models/<id>/`, `dist/privacy/`) whose
@@ -285,7 +323,7 @@ async function serveStatic(req, res) {
     // through to the SPA shell would hand every crawler an empty <div id="root">.
     if (info.isDirectory()) {
       try {
-        await sendFile(res, join(requested, 'index.html'));
+        await sendFile(res, join(requested, 'index.html'), 200, req);
         return;
       } catch {
         // No index in this directory — fall through to the 404 document below.
@@ -302,7 +340,7 @@ async function serveStatic(req, res) {
   const pathname = (req.url ?? '/').split('?')[0].replace(/\/+$/, '') || '/';
   if (SPA_PATHS.has(pathname)) {
     try {
-      await sendFile(res, join(DIST_DIR, 'index.html'));
+      await sendFile(res, join(DIST_DIR, 'index.html'), 200, req);
       return;
     } catch {
       res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
@@ -313,7 +351,7 @@ async function serveStatic(req, res) {
 
   try {
     res.setHeader('x-robots-tag', 'noindex, follow');
-    await sendFile(res, join(DIST_DIR, '404.html'), 404);
+    await sendFile(res, join(DIST_DIR, '404.html'), 404, req);
     return;
   } catch {
     // An older build may not have the generated 404 document. Keep the status honest and the
@@ -448,13 +486,7 @@ async function main() {
               outcomes: cloud.inferenceRecorder.outcomes()
             })
           });
-          res.writeHead(200, {
-            'content-type': 'text/html; charset=utf-8',
-            'content-length': Buffer.byteLength(html),
-            'cache-control': 'no-cache',
-            ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
-          });
-          res.end(html);
+          await sendHtml(res, html, req);
           return;
         }
 
@@ -466,13 +498,7 @@ async function main() {
             origin: siteOrigin(req),
             noindex: PRIVATE_LAUNCH_BUILD
           });
-          res.writeHead(200, {
-            'content-type': 'text/html; charset=utf-8',
-            'content-length': Buffer.byteLength(html),
-            'cache-control': 'no-cache',
-            ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
-          });
-          res.end(html);
+          await sendHtml(res, html, req);
           return;
         }
 
@@ -489,13 +515,7 @@ async function main() {
               origin: siteOrigin(req),
               noindex: PRIVATE_LAUNCH_BUILD
             });
-            res.writeHead(200, {
-              'content-type': 'text/html; charset=utf-8',
-              'content-length': Buffer.byteLength(html),
-              'cache-control': 'no-cache',
-              ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
-            });
-            res.end(html);
+            await sendHtml(res, html, req);
             return;
           }
           res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
@@ -667,7 +687,7 @@ async function main() {
       // monitor would never see the failure.
       if (!res.headersSent) {
         try {
-          await sendFile(res, join(DIST_DIR, '500.html'), 500);
+          await sendFile(res, join(DIST_DIR, '500.html'), 500, req);
           return;
         } catch {
           // An older build may not have the generated document. Keep the status honest and
