@@ -5,6 +5,7 @@ import {
   acceptsGzip,
   compressBody,
   contentTypeFor,
+  mergeVary,
   sendJson
 } from './httpUtils.mjs';
 
@@ -160,5 +161,50 @@ describe('compressing the responses', () => {
     expect(res.headers['content-encoding']).toBeUndefined();
     expect(res.headers['content-length']).toBe(sent[0].length);
     expect(JSON.parse(sent[0].toString('utf8'))).toEqual({ ok: true });
+  });
+});
+
+/**
+ * The `vary` header.
+ *
+ * A response can vary for more than one reason — the CORS routes vary on `Origin`, and a
+ * compressed response varies on `Accept-Encoding` — and `writeHead` **replaces** a header set
+ * earlier with `setHeader` rather than merging it. So the two reasons have to be joined by
+ * hand, or the compression silently drops `Origin` from the `vary` of a CORS route, and a cache
+ * in front of the server is then free to hand one origin's answer to another.
+ */
+describe('the vary header', () => {
+  const big = 'const answer = 42;\n'.repeat(400);
+
+  it('names the reason when there is no other one', () => {
+    expect(mergeVary(null, 'Accept-Encoding')).toBe('Accept-Encoding');
+    expect(mergeVary({}, 'Accept-Encoding')).toBe('Accept-Encoding');
+  });
+
+  it('keeps a reason that was already set', () => {
+    const res = { getHeader: () => 'Origin' };
+    expect(mergeVary(res, 'Accept-Encoding')).toBe('Origin, Accept-Encoding');
+  });
+
+  it('does not repeat a reason it already carries', () => {
+    const res = { getHeader: () => 'Accept-Encoding' };
+    expect(mergeVary(res, 'Accept-Encoding')).toBe('Accept-Encoding');
+  });
+
+  it('reads a header set as a list', () => {
+    const res = { getHeader: () => ['Origin', 'Accept-Encoding'] };
+    expect(mergeVary(res, 'Accept-Encoding')).toBe('Origin, Accept-Encoding');
+  });
+
+  it('carries both reasons on a compressed JSON response', async () => {
+    const sent = [];
+    const res = {
+      req: { headers: { 'accept-encoding': 'gzip' } },
+      getHeader: () => 'Origin',
+      writeHead(status, headers) { this.status = status; this.headers = headers; },
+      end(body) { sent.push(body); }
+    };
+    await sendJson(res, 200, { ok: true, note: big });
+    expect(res.headers.vary).toBe('Origin, Accept-Encoding');
   });
 });

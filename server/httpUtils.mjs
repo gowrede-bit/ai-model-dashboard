@@ -96,6 +96,33 @@ export async function compressBody(body, type, req) {
 }
 
 /**
+ * The `vary` value for a response, with one more reason added.
+ *
+ * A response can vary for more than one reason — the CORS routes vary on `Origin`, and a
+ * compressed response varies on `Accept-Encoding` — and `writeHead` **replaces** a header set
+ * earlier with `setHeader` rather than merging it. So the two are joined here, or the
+ * compression silently drops the `Origin` from the `vary` of a CORS route, and a cache in
+ * front of the server is then free to hand one origin's answer to another.
+ */
+export function mergeVary(res, value, existingHeader) {
+  const wanted = String(value ?? '').trim();
+  const parts = [];
+  const current =
+    existingHeader ?? (typeof res?.getHeader === 'function' ? res.getHeader('vary') : undefined);
+  const existing = Array.isArray(current) ? current.join(', ') : current;
+  if (typeof existing === 'string') {
+    for (const part of existing.split(',')) {
+      const trimmed = part.trim();
+      if (trimmed) parts.push(trimmed);
+    }
+  }
+  if (wanted && !parts.some((part) => part.toLowerCase() === wanted.toLowerCase())) {
+    parts.push(wanted);
+  }
+  return parts.join(', ');
+}
+
+/**
  * Write a JSON response, with the length set so keep-alive connections behave.
  *
  * The body is compressed when the reader can read it back, because the JSON routes answer
@@ -112,7 +139,7 @@ export async function sendJson(res, status, payload, headers = {}) {
   };
   if (compressed) {
     outHeaders['content-encoding'] = 'gzip';
-    outHeaders.vary = 'Accept-Encoding';
+    outHeaders.vary = mergeVary(res, 'Accept-Encoding', headers.vary);
     outHeaders['content-length'] = compressed.length;
     res.writeHead(status, outHeaders);
     res.end(compressed);

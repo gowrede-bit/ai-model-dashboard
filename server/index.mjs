@@ -24,7 +24,14 @@ import { handleApiRequest } from './api.mjs';
 import { createCloudServices } from './cloud/index.mjs';
 import { createDataApiRoutes } from './dataApi.mjs';
 import { loadDotEnv } from './env.mjs';
-import { canonicalPathname, compressBody, contentTypeFor, hostIsLocal } from './httpUtils.mjs';
+import {
+  canonicalPathname,
+  compressBody,
+  contentTypeFor,
+  hostIsLocal,
+  mergeVary,
+  sendJson
+} from './httpUtils.mjs';
 import { buildSecurityHeaders } from './securityHeaders.mjs';
 import { querySelectsAView } from './crawlerPolicy.mjs';
 import { createErrorStore } from './errorLog.mjs';
@@ -151,6 +158,31 @@ function cacheControlFor(filePath) {
 }
 
 /**
+ * Write a generated document, compressed when the reader can read it.
+ *
+ * The status page, the note pages and the notes feed are generated per request, so they are not
+ * files and do not go through `sendFile` — but they are the same kind of text, and the feed and
+ * the status page are two of the largest documents the site serves.
+ */
+async function sendDocument(res, body, type, req = null, headers = {}) {
+  const bytes = Buffer.from(body);
+  const compressed = await compressBody(bytes, type, req);
+  const outHeaders = {
+    'content-type': type,
+    'cache-control': 'no-cache',
+    ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {}),
+    ...headers
+  };
+  if (compressed) {
+    outHeaders['content-encoding'] = 'gzip';
+    outHeaders.vary = mergeVary(res, 'Accept-Encoding');
+  }
+  outHeaders['content-length'] = compressed ? compressed.length : bytes.length;
+  res.writeHead(200, outHeaders);
+  res.end(compressed ?? bytes);
+}
+
+/**
  * Write a generated HTML page, compressed when the reader can read it.
  *
  * The status page and the note pages are generated per request, so they are not files and do
@@ -158,21 +190,7 @@ function cacheControlFor(filePath) {
  * the largest documents the site serves.
  */
 async function sendHtml(res, html, req = null, headers = {}) {
-  const body = Buffer.from(html);
-  const compressed = await compressBody(body, 'text/html; charset=utf-8', req);
-  const outHeaders = {
-    'content-type': 'text/html; charset=utf-8',
-    'cache-control': 'no-cache',
-    ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {}),
-    ...headers
-  };
-  if (compressed) {
-    outHeaders['content-encoding'] = 'gzip';
-    outHeaders.vary = 'Accept-Encoding';
-  }
-  outHeaders['content-length'] = compressed ? compressed.length : body.length;
-  res.writeHead(200, outHeaders);
-  res.end(compressed ?? body);
+  await sendDocument(res, html, 'text/html; charset=utf-8', req, headers);
 }
 
 async function sendFile(res, filePath, status = 200, req = null) {
@@ -200,7 +218,7 @@ async function sendFile(res, filePath, status = 200, req = null) {
   const compressed = await compressBody(body, type, req);
   if (compressed) {
     headers['content-encoding'] = 'gzip';
-    headers.vary = 'Accept-Encoding';
+    headers.vary = mergeVary(res, 'Accept-Encoding');
   }
   headers['content-length'] = compressed ? compressed.length : body.length;
 
@@ -438,12 +456,15 @@ async function main() {
             statusIndex: cloud.statusIndex,
             priceIndex: PRICE_INDEX
           });
-          res.writeHead(payload.ok ? 200 : 503, {
-            'content-type': 'application/json; charset=utf-8',
-            'cache-control': 'no-store',
-            ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
-          });
-          res.end(JSON.stringify(payload));
+          await sendJson(
+            res,
+            payload.ok ? 200 : 503,
+            payload,
+            {
+              'cache-control': 'no-store',
+              ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
+            }
+          );
           return;
         }
 
@@ -512,24 +533,17 @@ async function main() {
             notes: listNotes(ROOT),
             origin: siteOrigin(req)
           });
-          res.writeHead(200, {
-            'content-type': 'application/rss+xml; charset=utf-8',
-            'content-length': Buffer.byteLength(xml),
-            'cache-control': 'no-cache',
-            ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
-          });
-          res.end(xml);
+          await sendDocument(res, xml, 'application/rss+xml; charset=utf-8', req);
           return;
         }
 
         if (url.pathname === '/growth-api/notes') {
-          const body = JSON.stringify({ ok: true, notes: listNotes(ROOT).map(publicNote) });
-          res.writeHead(200, {
-            'content-type': 'application/json; charset=utf-8',
-            'content-length': Buffer.byteLength(body),
-            'cache-control': 'no-cache'
-          });
-          res.end(body);
+          await sendJson(
+            res,
+            200,
+            { ok: true, notes: listNotes(ROOT).map(publicNote) },
+            { 'cache-control': 'no-cache' }
+          );
           return;
         }
 
@@ -537,21 +551,15 @@ async function main() {
           const id = decodeURIComponent(url.pathname.slice('/growth-api/notes/'.length));
           const note = getNote(ROOT, id);
           if (!note) {
-            const body = JSON.stringify({ ok: false, reason: 'no such note' });
-            res.writeHead(404, {
-              'content-type': 'application/json; charset=utf-8',
-              'content-length': Buffer.byteLength(body)
-            });
-            res.end(body);
+            await sendJson(res, 404, { ok: false, reason: 'no such note' }, { 'cache-control': 'no-cache' });
             return;
           }
-          const body = JSON.stringify({ ok: true, note: publicNote(note) });
-          res.writeHead(200, {
-            'content-type': 'application/json; charset=utf-8',
-            'content-length': Buffer.byteLength(body),
-            'cache-control': 'no-cache'
-          });
-          res.end(body);
+          await sendJson(
+            res,
+            200,
+            { ok: true, note: publicNote(note) },
+            { 'cache-control': 'no-cache' }
+          );
           return;
         }
 
@@ -570,13 +578,7 @@ async function main() {
             index,
             origin: siteOrigin(req)
           });
-          res.writeHead(200, {
-            'content-type': 'application/rss+xml; charset=utf-8',
-            'content-length': Buffer.byteLength(xml),
-            'cache-control': 'no-cache',
-            ...(PRIVATE_LAUNCH_BUILD ? { 'x-robots-tag': 'noindex, nofollow' } : {})
-          });
-          res.end(xml);
+          await sendDocument(res, xml, 'application/rss+xml; charset=utf-8', req);
           return;
         }
       }
@@ -659,10 +661,11 @@ async function main() {
         !(req.headers.accept ?? '').includes('text/html');
 
       if (wantsJson) {
-        if (!res.headersSent) {
-          res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
+        if (res.headersSent) {
+          res.end();
+          return;
         }
-        res.end(JSON.stringify({ ok: false, reason: 'Internal server error.' }));
+        await sendJson(res, 500, { ok: false, reason: 'Internal server error.' });
         return;
       }
 

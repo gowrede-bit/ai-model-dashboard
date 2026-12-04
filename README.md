@@ -135,6 +135,8 @@ src/
   styles/fonts.css        The self-hosted @font-face rules (generated)
 
 server/                   Local measurement service. Plain .mjs — no build step.
+  httpUtils.mjs           The HTTP primitives every route surface shares: one JSON writer,
+                          compression, the content-type table, the local-host guards
   api.mjs                 HTTP surface: /api/health, /api/keys, /api/telemetry, /api/measure
   gatewayProbe.mjs        Server-side gateway probing (no CORS, real status codes)
   inferenceMeasure.mjs    Server-side real streaming measurement + upstream id resolution
@@ -1773,6 +1775,72 @@ belongs in the deploy script, before the files are copied.
 ```bash
 npm run build && npm run verify:deploy-origin   # "the build addresses https://… — one host throughout"
 ```
+
+## How the server writes a response
+
+Every route surface on this server writes its answers through the primitives in
+`server/httpUtils.mjs`. There is one writer per kind of body, and the reason for having one
+rather than three is the failure mode: a helper copied into a module looks identical to the
+original, works identically in a test, and drifts the moment one of them changes.
+
+### One JSON writer
+
+`sendJson(res, status, payload, headers)` is the **only** way a JSON response is written. It
+sets the content type, sets `content-length` so keep-alive connections behave, and compresses
+the body when the reader can read it back.
+
+Three modules used to carry their own copy of this helper — the account service, the community
+decision routes and the assistant routes — so the compression never reached them and there
+were four definitions of the same thing. They are gone. The three now import the shared one,
+which means every JSON route is compressed and there is one place to change.
+
+### Compression
+
+`compressBody` compresses when three things are true: the content type is text-like
+(`COMPRESSIBLE_TYPES`), the body is at least 1 kB (`COMPRESSION_MIN_BYTES` — below that,
+compressing costs more than it saves), and the reader sent `Accept-Encoding: gzip`. It returns
+the compressed bytes or `null`, never the original, so a caller cannot send a body whose length
+does not match its `content-length`.
+
+The types in the list are the ones the site actually serves: HTML, CSS, JavaScript, JSON, XML,
+RSS, Atom, SVG and plain text. **RSS and Atom were missing**, and the omission was worth 21 kB
+per request — the changelog feed went out as 23 KB when it could have been 2.4 KB, and the
+sitemap as 23 KB when it could have been 1.4 KB. A feed is read far more often than it
+changes, so this is the case compression exists for.
+
+Compression is applied **per response**, not per file on disk. The generated routes — the
+status page, the note pages, the notes feed — are the largest documents the site serves, and
+they are not files, so they cannot be compressed ahead of time. `sendDocument` and `sendHtml`
+in `server/index.mjs` are the generated-page equivalents of `sendFile` and `sendJson`: they
+compress, set `content-encoding` and `vary: Accept-Encoding`, and set the length of the bytes
+they actually send.
+
+### Content types
+
+`contentTypeFor(path)` names the type of a served file from its extension, with one exception:
+the feeds under `/rss/` are `application/rss+xml`, because the feed's own type is the one
+thing that says what it is, and the sitemap is plain `application/xml`.
+
+Before the table was complete, `.xml` and `.md` were missing — so the sitemap and the
+changelog feed went out as `application/octet-stream`. That tells a crawler to **download**
+them rather than read them, and it is the kind of wrongness that no test catches and no human
+notices until a feed subscription silently stops updating.
+
+The rule lives in `httpUtils.mjs` and takes the path *inside* the build, so it can be tested
+without a build. CI runs the tests before the build.
+
+### The `vary` header
+
+A response can vary for more than one reason — the CORS routes vary on `Origin`, and a
+compressed response varies on `Accept-Encoding` — and `writeHead` **replaces** a header set
+earlier with `setHeader` rather than merging it. Node was checked rather than assumed: a
+`setHeader('vary', 'Origin')` followed by a `writeHead` that names `vary` sends the
+`writeHead` value and drops the `Origin`.
+
+So the reasons are joined by hand, in `mergeVary`. Without it, compressing a CORS route's
+answer would leave the route saying it varies only on the encoding — and a cache in front of
+the server would then be free to hand one origin's answer to another. `vary: Origin,
+Accept-Encoding` is what goes out.
 
 ## Security headers
 
