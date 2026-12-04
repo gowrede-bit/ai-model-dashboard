@@ -3,7 +3,7 @@
  *
  * Regenerate with:  node scripts/catalogue-changelog.mjs
  *
- * Scope: hand-curated catalogue (src/data/modelsData.ts) — registry-sourced models are not tracked.
+ * Scope: the committed catalogue (the hand-curated rows and the registry intake) — the listings a reader’s browser merges in at runtime are not tracked.
  *
  * `evidence` says how each change is known. `commit` means a git commit records it and
  * `commit` cites the SHA. `observed` means it was found in the working tree before it was
@@ -13,21 +13,1102 @@
 import type { CatalogueLedger } from '../types/catalogue';
 
 export const CATALOGUE_CHANGELOG: CatalogueLedger = {
-  "scope": "hand-curated catalogue (src/data/modelsData.ts) — registry-sourced models are not tracked",
-  "generatedAt": "2026-10-29T13:53:59.717Z",
-  "sourceFileMtime": "2026-10-28T15:20:16.254Z",
+  "scope": "the committed catalogue (the hand-curated rows and the registry intake) — the listings a reader’s browser merges in at runtime are not tracked",
+  "generatedAt": "2026-12-04T14:28:55.172Z",
+  "sourceFileMtime": "2026-11-30T03:25:49.997Z",
   "counts": {
-    "entries": 75,
-    "added": 56,
-    "removed": 6,
-    "net": 50,
+    "entries": 187,
+    "added": 133,
+    "removed": 17,
+    "net": 116,
     "byKind": {
-      "spec-changed": 13,
-      "added": 56,
-      "removed": 6
+      "added": 133,
+      "removed": 17,
+      "spec-changed": 37
     }
   },
   "entries": [
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or--google__gemini-carbon-latest",
+      "name": "Google: Gemini Carbon Latest",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or--google__gemini-hydrogen-latest",
+      "name": "Google: Gemini Hydrogen Latest",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or--google__gemini-neon-latest",
+      "name": "Google: Gemini Neon Latest",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or--moonshotai__kimi-pro-latest",
+      "name": "MoonshotAI: Kimi Pro Latest",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "removed",
+      "modelId": "or--unbiased__pareto-latest",
+      "name": "Pareto Latest",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-amazon__ergo-1.0",
+      "name": "Amazon Ergo",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-google__gemma-4-26b-a4b-it",
+      "name": "Google: Gemma 4 26B A4B  (free)",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-google__gemma-4-31b-it",
+      "name": "Google: Gemma 4 31B (free)",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-google__lyria-3-clip-preview",
+      "name": "Google: Lyria 3 Clip Preview",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-google__lyria-3-pro-preview",
+      "name": "Google: Lyria 3 Pro Preview",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-inclusionai__ling-3.2-air",
+      "name": "inclusionAI: Ling 3.2 Air",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "removed",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "name": "inclusionAI: Ling 3.2 Flash (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-inclusionai__lingsante-3.1-air-vl",
+      "name": "inclusionAI: LingSante 3.1 Air VL",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-liquid__lfm-3-1.7b",
+      "name": "LiquidAI: LFM3-1.7B (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "freeTierType"
+      ],
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "removed",
+      "modelId": "or-moondream__moondream3-preview",
+      "name": "Moondream: Moondream 3 Preview",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "removed",
+      "modelId": "or-moondream__moondream3.1-9b-a2b",
+      "name": "Moondream: Moondream 3.1",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "removed",
+      "modelId": "or-nex-agi__nex-n2.6",
+      "name": "Nex AGI: Nex-N2.6",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-nvidia__nemotron-3-nano-omni-30b-a3b-reasoning",
+      "name": "NVIDIA: Nemotron 3 Nano Omni (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-nvidia__nemotron-3-ultra-550b-a55b",
+      "name": "NVIDIA: Nemotron 3 Ultra (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-nvidia__nemotron-3.5-lightning",
+      "name": "NVIDIA: Nemotron 3.5 Lightning (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-nvidia__nemotron-3.5-super-vl",
+      "name": "NVIDIA: Nemotron 3.5 Super VL (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "contextWindow",
+        "freeTierType"
+      ],
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-scaledown__toolcall",
+      "name": "ScaleDown: Toolcall (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-stepfun__step-5",
+      "name": "StepFun: Step 5",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "removed",
+      "modelId": "or-stepfun__step-5-preview",
+      "name": "StepFun: Step 5 Preview",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "removed",
+      "modelId": "or-unbiased__pareto-26.10",
+      "name": "Pareto 26.10",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "removed",
+      "modelId": "or-unbiased__pareto-26.9",
+      "name": "Pareto 26.9",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-upstage__solar-mini-4-5",
+      "name": "Upstage: Solar Mini 4.5 (Preview)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-upstage__solar-pro-4-contributor",
+      "name": "Upstage: Solar Pro 4 Contributor",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-12-03T20:16:16+05:30",
+      "kind": "added",
+      "modelId": "or-xiaomi__mimo-v2.6-flash-mopd",
+      "name": "Xiaomi: MiMo-V2.6-Flash-MOPD",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "b1d365a"
+    },
+    {
+      "at": "2026-11-24T03:12:37+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-inclusionai__ling-3.1-flash",
+      "name": "inclusionAI: Ling 3.1 Flash",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "contextWindow"
+      ],
+      "commit": "0c03438"
+    },
+    {
+      "at": "2026-11-22T04:01:44+05:30",
+      "kind": "added",
+      "modelId": "or-radixark__daisyrose-27b",
+      "name": "RadixArk: DaisyRose 27B",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "8879498"
+    },
+    {
+      "at": "2026-11-22T04:01:44+05:30",
+      "kind": "added",
+      "modelId": "or-thinkingmachines__inkling-2-mini",
+      "name": "Thinking Machines: Inkling 2 Mini",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "8879498"
+    },
+    {
+      "at": "2026-11-21T03:06:13+05:30",
+      "kind": "added",
+      "modelId": "or-mistralai__pixtral-large-2502",
+      "name": "Mistral: Pixtral Large 2502",
+      "providerId": "mistral",
+      "evidence": "commit",
+      "commit": "34f8a45"
+    },
+    {
+      "at": "2026-11-19T18:34:30+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-tencent__hy4-flash",
+      "name": "Tencent: Hy4 flash",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "8117182"
+    },
+    {
+      "at": "2026-11-19T03:08:17+05:30",
+      "kind": "added",
+      "modelId": "or-google__gemini-4-neon",
+      "name": "Google: Gemini 4 Neon",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "86bba8c"
+    },
+    {
+      "at": "2026-11-18T04:00:11+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-nex-agi__nex-n2.6",
+      "name": "Nex AGI: Nex-N2.6",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "b2c502b"
+    },
+    {
+      "at": "2026-11-18T04:00:11+05:30",
+      "kind": "added",
+      "modelId": "or-openai__gpt-6.2-astra",
+      "name": "OpenAI: GPT-6.2 Astra",
+      "providerId": "openai",
+      "evidence": "commit",
+      "commit": "b2c502b"
+    },
+    {
+      "at": "2026-11-18T04:00:11+05:30",
+      "kind": "added",
+      "modelId": "or-openai__gpt-6.2-astra-pro",
+      "name": "OpenAI: GPT-6.2 Astra Pro",
+      "providerId": "openai",
+      "evidence": "commit",
+      "commit": "b2c502b"
+    },
+    {
+      "at": "2026-11-18T04:00:11+05:30",
+      "kind": "added",
+      "modelId": "or-openai__gpt-6.2-sol",
+      "name": "OpenAI: GPT-6.2 Sol",
+      "providerId": "openai",
+      "evidence": "commit",
+      "commit": "b2c502b"
+    },
+    {
+      "at": "2026-11-18T04:00:11+05:30",
+      "kind": "added",
+      "modelId": "or-openai__gpt-6.2-sol-pro",
+      "name": "OpenAI: GPT-6.2 Sol Pro",
+      "providerId": "openai",
+      "evidence": "commit",
+      "commit": "b2c502b"
+    },
+    {
+      "at": "2026-11-17T03:56:43+05:30",
+      "kind": "added",
+      "modelId": "or-qwen__qwen4-max",
+      "name": "Qwen: Qwen4 Max",
+      "providerId": "qwen",
+      "evidence": "commit",
+      "commit": "dd3d287"
+    },
+    {
+      "at": "2026-11-17T03:56:43+05:30",
+      "kind": "added",
+      "modelId": "or-tencent__hy4-flash",
+      "name": "Tencent: Hy4 flash",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "dd3d287"
+    },
+    {
+      "at": "2026-11-15T11:14:33+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "name": "inclusionAI: Ling 3.2 Flash (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "4b3316e"
+    },
+    {
+      "at": "2026-11-15T11:14:33+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-liquid__lfm-2.5-24b-a2b",
+      "name": "LiquidAI: LFM2.5-24B-A2B",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "4b3316e"
+    },
+    {
+      "at": "2026-11-15T11:14:33+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-liquid__lfm-3-1.7b",
+      "name": "LiquidAI: LFM3-1.7B",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "4b3316e"
+    },
+    {
+      "at": "2026-11-15T11:14:33+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-mistralai__mistral-large-4-0",
+      "name": "Mistral: Mistral Large 4",
+      "providerId": "mistral",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "4b3316e"
+    },
+    {
+      "at": "2026-11-15T11:14:33+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-moondream__moondream3-preview",
+      "name": "Moondream: Moondream 3 Preview",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "4b3316e"
+    },
+    {
+      "at": "2026-11-15T11:14:33+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-prism-ml__ternary-bonsai-2-9b",
+      "name": "PrismML: Ternary Bonsai 2 9B",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "4b3316e"
+    },
+    {
+      "at": "2026-11-15T00:51:54+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-kt__midm-k-3.0-pro",
+      "name": "KT: Mi:dm K 3.0 Pro",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "a98b403"
+    },
+    {
+      "at": "2026-11-14T21:23:59+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "name": "inclusionAI: Ling 3.2 Flash (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "ee245f4"
+    },
+    {
+      "at": "2026-11-14T21:23:59+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-moondream__moondream3-preview",
+      "name": "Moondream: Moondream 3 Preview",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "ee245f4"
+    },
+    {
+      "at": "2026-11-14T21:23:59+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-moondream__moondream3.1-9b-a2b",
+      "name": "Moondream: Moondream 3.1",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "ee245f4"
+    },
+    {
+      "at": "2026-11-14T21:23:59+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-nvidia__nemotron-3.5-super-vl",
+      "name": "NVIDIA: Nemotron 3.5 Super VL",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "ee245f4"
+    },
+    {
+      "at": "2026-11-14T21:23:59+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-recursive__flint-v1.0",
+      "name": "Recursive: Flint (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "ee245f4"
+    },
+    {
+      "at": "2026-11-14T21:23:59+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-reflection__beam-1.0-501b-a23b",
+      "name": "Reflection: Beam 1.0 501B A23B",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "ee245f4"
+    },
+    {
+      "at": "2026-11-14T21:23:59+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-ricursiveai__ripple-65b-preview",
+      "name": "Ricursive: Ripple 65B Preview",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "ee245f4"
+    },
+    {
+      "at": "2026-11-14T21:23:59+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-stepfun__step-5-preview",
+      "name": "StepFun: Step 5 Preview",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "ee245f4"
+    },
+    {
+      "at": "2026-11-14T21:23:59+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-thinkingmachines__inkling-2-small",
+      "name": "Thinking Machines: Inkling 2 Small",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "parameterSize"
+      ],
+      "commit": "ee245f4"
+    },
+    {
+      "at": "2026-11-14T17:11:32+05:30",
+      "kind": "added",
+      "modelId": "or-google__gemini-4-hydrogen",
+      "name": "Google: Gemini 4 Hydrogen",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "5505221"
+    },
+    {
+      "at": "2026-11-14T17:11:32+05:30",
+      "kind": "added",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "name": "inclusionAI: Ling 3.2 Flash (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "5505221"
+    },
+    {
+      "at": "2026-11-14T17:11:32+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-thinkingmachines__inkling-2-small",
+      "name": "Thinking Machines: Inkling 2 Small",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "freeTierType"
+      ],
+      "commit": "5505221"
+    },
+    {
+      "at": "2026-11-14T16:47:36+05:30",
+      "kind": "removed",
+      "modelId": "or-google__gemini-4-hydrogen",
+      "name": "Google: Gemini 4 Hydrogen",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "85e56dd"
+    },
+    {
+      "at": "2026-11-14T16:47:36+05:30",
+      "kind": "removed",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "name": "inclusionAI: Ling 3.2 Flash (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "85e56dd"
+    },
+    {
+      "at": "2026-11-14T16:47:36+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-thinkingmachines__inkling-2-small",
+      "name": "Thinking Machines: Inkling 2 Small (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "freeTierType"
+      ],
+      "commit": "85e56dd"
+    },
+    {
+      "at": "2026-11-14T03:22:43+05:30",
+      "kind": "removed",
+      "modelId": "or-apodex__apodex-1.1-mini",
+      "name": "Apodex: Apodex 1.1 Mini (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "ca8b572"
+    },
+    {
+      "at": "2026-11-14T03:22:43+05:30",
+      "kind": "added",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "name": "inclusionAI: Ling 3.2 Flash (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "ca8b572"
+    },
+    {
+      "at": "2026-11-13T03:31:13+05:30",
+      "kind": "added",
+      "modelId": "or-apodex__apodex-1.1-mini",
+      "name": "Apodex: Apodex 1.1 Mini (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "cae9354"
+    },
+    {
+      "at": "2026-11-13T03:31:13+05:30",
+      "kind": "added",
+      "modelId": "or-google__gemini-4-hydrogen",
+      "name": "Google: Gemini 4 Hydrogen",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "cae9354"
+    },
+    {
+      "at": "2026-11-13T03:31:13+05:30",
+      "kind": "spec-changed",
+      "modelId": "or-thinkingmachines__inkling-2-small",
+      "name": "Thinking Machines: Inkling 2 Small",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "fields": [
+        "freeTierType"
+      ],
+      "commit": "cae9354"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or--unbiased__pareto-latest",
+      "name": "Pareto Latest",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-anthropic__claude-fable-5.2",
+      "name": "Anthropic: Claude Fable 5.2",
+      "providerId": "anthropic",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-baidu__ernie-5.5-flash-preview",
+      "name": "Baidu: ERNIE-5.5-Flash-Preview (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-baidu__ernie-light-dt-1.0-intl",
+      "name": "Baidu: ERNIE-Light-DT-1.0",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-deepseek__deepseek-v4.1-flash-1017",
+      "name": "DeepSeek: DeepSeek V4.1 Flash 1017",
+      "providerId": "deepseek",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-elorian__glimpse",
+      "name": "Elorian: Glimpse",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-google__gemini-4-argon",
+      "name": "Google: Gemini 4 Argon",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-google__gemini-4-carbon",
+      "name": "Google: Gemini 4 Carbon",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-google__gemini-nano-banana-2.1",
+      "name": "Google: Nano Banana 2.1",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-google__gemini-omni-1.1-flash",
+      "name": "Google: Gemini Omni 1.1 Flash",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-google__gemini-omni-1.2-flash",
+      "name": "Google: Gemini Omni 1.2 Flash",
+      "providerId": "google",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-inclusionai__ling-3.1-flash",
+      "name": "inclusionAI: Ling 3.1 Flash",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-kt__midm-k-3.0-pro",
+      "name": "KT: Mi:dm K 3.0 Pro",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-liquid__lfm-2.5-24b-a2b",
+      "name": "LiquidAI: LFM2.5-24B-A2B",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-liquid__lfm-3-1.7b",
+      "name": "LiquidAI: LFM3-1.7B",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-meta__muse-ember",
+      "name": "Meta: Muse Ember",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-meta__muse-spark-open",
+      "name": "Meta: Muse Spark Open",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-meta__muse-wonder",
+      "name": "Meta: Muse Wonder",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-minimax__minimax-m3.1-flash",
+      "name": "MiniMax: MiniMax M3.1 Flash",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-mistralai__mistral-large-4-0",
+      "name": "Mistral: Mistral Large 4",
+      "providerId": "mistral",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-moondream__moondream3-preview",
+      "name": "Moondream: Moondream 3 Preview",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-moondream__moondream3.1-9b-a2b",
+      "name": "Moondream: Moondream 3.1",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-moonshotai__kimi-k3.1-pro",
+      "name": "MoonshotAI: Kimi K3.1 Pro",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-motif-technologies__motif-3",
+      "name": "Motif Technologies: Motif 3",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-nex-agi__nex-n2.6",
+      "name": "Nex AGI: Nex-N2.6",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-nvidia__nemotron-3.5-super-vl",
+      "name": "NVIDIA: Nemotron 3.5 Super VL",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-openai__gpt-6.1-sol",
+      "name": "OpenAI: GPT-6.1 Sol",
+      "providerId": "openai",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-openai__gpt-6.1-sol-pro",
+      "name": "OpenAI: GPT-6.1 Sol Pro",
+      "providerId": "openai",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-openai__gpt-6.1-terra",
+      "name": "OpenAI: GPT-6.1 Terra",
+      "providerId": "openai",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-openai__gpt-6.1-terra-pro",
+      "name": "OpenAI: GPT-6.1 Terra Pro",
+      "providerId": "openai",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-particle-ai__particle-1",
+      "name": "Particle AI: Particle-1",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-prism-ml__ternary-bonsai-2-9b",
+      "name": "PrismML: Ternary Bonsai 2 9B",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-recursive__flint-v1.0",
+      "name": "Recursive: Flint (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-reflection__beam-1.0-501b-a23b",
+      "name": "Reflection: Beam 1.0 501B A23B",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-ricursiveai__ripple-65b-preview",
+      "name": "Ricursive: Ripple 65B Preview",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-scaledown__extract",
+      "name": "ScaleDown: Extract",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-scaledown__summarize",
+      "name": "ScaleDown: Summarize",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-stepfun__step-5-preview",
+      "name": "StepFun: Step 5 Preview",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-tencent__hy4",
+      "name": "Tencent: Hy4",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-thinkingmachines__inkling-2-small",
+      "name": "Thinking Machines: Inkling 2 Small (free)",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-unbiased__pareto-26.10",
+      "name": "Pareto 26.10",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-unbiased__pareto-26.9",
+      "name": "Pareto 26.9",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
+    {
+      "at": "2026-11-12T22:14:29+05:30",
+      "kind": "added",
+      "modelId": "or-z-ai__glm-5.3-flashx-legal",
+      "name": "Z.ai: GLM 5.3 FlashX Legal",
+      "providerId": "openrouter",
+      "evidence": "commit",
+      "commit": "c66e1fb"
+    },
     {
       "at": "2026-10-28T20:38:42+05:30",
       "kind": "spec-changed",

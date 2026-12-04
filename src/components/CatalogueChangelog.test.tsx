@@ -47,10 +47,11 @@ describe('CatalogueChangelog', () => {
   it('renders the heading and the scope caveat', () => {
     const out = html();
     expect(out).toContain('Catalogue changelog');
-    // The scope note is the panel's most important sentence: the ledger covers the hand-curated
-    // file only, and a reader who does not know that will assume it tracks every model shown.
-    expect(out).toContain('hand-curated');
-    expect(out).toContain('not tracked here');
+    // The scope note is the panel's most important sentence: the ledger covers the catalogue's
+    // two **committed** sources, and a reader who does not know that will assume it tracks every
+    // model the page shows.
+    expect(out).toContain('committed catalogue');
+    expect(out).toContain('not tracked');
   });
 
   it('states that an observed row is not yet committed', () => {

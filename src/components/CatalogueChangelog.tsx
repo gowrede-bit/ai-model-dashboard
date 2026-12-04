@@ -100,7 +100,7 @@ export const CatalogueChangelog: React.FC<{ now?: Date }> = ({ now: nowProp }) =
       {/* The scope note is rendered because the ledger's coverage is narrower than its title
           suggests — a reader would otherwise assume it tracks every model the site shows. */}
       <p style={{ margin: '0.35rem 0 0.75rem', fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
-        {ledger.scope}. Registry-sourced models are merged at runtime and are not tracked here.{' '}
+        {ledger.scope}.{' '}
         <a href="/rss/changelog.xml" style={{ color: 'var(--accent-blue)' }}>RSS feed</a>
       </p>
 

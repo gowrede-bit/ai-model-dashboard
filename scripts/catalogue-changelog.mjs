@@ -37,7 +37,17 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const SOURCE = 'src/data/modelsData.ts';
+// The catalogue has two committed sources, and the changelog has to cover both.
+//
+// The **hand-curated** file is the rows a curator wrote. The **registry intake** is the rows
+// drafted from OpenRouter's own registry listing — which is where most of the catalogue's
+// churn actually happens. Tracking only the first meant the panel said "no change" on days
+// when the registry had added and removed listings the reader could see on the first page,
+// which is exactly how a changelog reads as abandoned.
+const SOURCES = [
+  { path: 'src/data/modelsData.ts', kind: 'curated' },
+  { path: 'src/data/catalogueIntake.ts', kind: 'registry' }
+];
 // Emitted as a TypeScript module rather than JSON: the app's tsconfig has no
 // `resolveJsonModule`, and every other data source in this project is a `src/data/*.ts` module.
 // Matching that convention means no tsconfig change and a fully typed import.
@@ -89,6 +99,42 @@ function parseCatalogue(source) {
   return out;
 }
 
+/**
+ * Every model in a revision of the **registry intake**, as the same shape.
+ *
+ * The intake is a generated module whose rows are JSON, so it is read as JSON rather than
+ * sliced by regex. The fields the ledger records are the same ones the curated file carries,
+ * so the two sources diff identically.
+ */
+function parseIntake(source) {
+  const out = new Map();
+  const marker = 'export const CATALOGUE_INTAKE: CatalogueIntake = ';
+  const start = source.indexOf(marker);
+  if (start === -1) return out;
+  let parsed;
+  try {
+    parsed = JSON.parse(source.slice(start + marker.length).trim().replace(/;\s*$/, ''));
+  } catch {
+    return out;
+  }
+  for (const row of parsed.rows ?? []) {
+    const model = row?.model;
+    if (!model || typeof model.id !== 'string') continue;
+    out.set(model.id, {
+      id: model.id,
+      name: model.name ?? null,
+      providerId: model.providerId ?? null,
+      contextWindow: model.contextWindow ?? null,
+      parameterSize: model.parameterSize ?? null,
+      freeTierType: model.freeTierType ?? null
+    });
+  }
+  return out;
+}
+
+/** The parser for one source. */
+const parserFor = (kind) => (kind === 'registry' ? parseIntake : parseCatalogue);
+
 // ---------------------------------------------------------------------------
 // git history
 // ---------------------------------------------------------------------------
@@ -98,25 +144,27 @@ function git(args) {
 }
 
 /**
- * Every commit that touched the catalogue, oldest first, with the file's content at that commit.
+ * Every commit that touched one catalogue source, oldest first, with the file's content at
+ * that commit.
  *
  * `--follow` so the history survives a rename, and `-z`-free output because we only need the
  * metadata plus a `git show` per revision.
  */
-function committedRevisions() {
-  const log = git(['log', '--follow', '--reverse', '--format=%H%x1f%aI%x1f%s', '--', SOURCE]);
+function committedRevisions(source) {
+  const parse = parserFor(source.kind);
+  const log = git(['log', '--follow', '--reverse', '--format=%H%x1f%aI%x1f%s', '--', source.path]);
   const rows = log.split('\n').filter(Boolean).map((line) => {
     const [sha, at, subject] = line.split('\x1f');
     return { sha, at, subject };
   });
   return rows.map((row) => {
-    let source = '';
+    let content = '';
     try {
-      source = git(['show', `${row.sha}:${SOURCE}`]);
+      content = git(['show', `${row.sha}:${source.path}`]);
     } catch {
       // The path did not exist at this revision (e.g. an earlier name under --follow).
     }
-    return { ...row, models: parseCatalogue(source) };
+    return { ...row, models: parse(content) };
   });
 }
 
@@ -166,21 +214,33 @@ function diffCatalogue(prev, next, at, evidence, commit) {
 
 async function buildLedger() {
   const entries = [];
-  const revisions = committedRevisions();
 
-  for (let i = 0; i < revisions.length; i++) {
-    const rev = revisions[i];
-    const prev = i > 0 ? revisions[i - 1].models : new Map();
-    // The very first revision has no predecessor: everything in it is an addition, dated by
-    // that commit. Recorded rather than skipped, so the ledger accounts for the whole catalogue.
-    entries.push(...diffCatalogue(prev, rev.models, rev.at, 'commit', rev.sha.slice(0, 7)));
+  for (const source of SOURCES) {
+    const revisions = committedRevisions(source);
+
+    for (let i = 0; i < revisions.length; i++) {
+      const rev = revisions[i];
+      const prev = i > 0 ? revisions[i - 1].models : new Map();
+      // The very first revision has no predecessor: everything in it is an addition, dated by
+      // that commit. Recorded rather than skipped, so the ledger accounts for the whole catalogue.
+      entries.push(...diffCatalogue(prev, rev.models, rev.at, 'commit', rev.sha.slice(0, 7)));
+    }
+
+    // The working tree, against the newest committed revision.
+    const committedNow = revisions.length > 0 ? revisions[revisions.length - 1].models : new Map();
+    const parse = parserFor(source.kind);
+    const working = parse(await readFile(join(ROOT, source.path), 'utf8'));
+    const mtime = (await stat(join(ROOT, source.path))).mtime.toISOString();
+    entries.push(...diffCatalogue(committedNow, working, mtime, 'observed'));
   }
 
-  // The working tree, against the newest committed revision.
-  const committedNow = revisions.length > 0 ? revisions[revisions.length - 1].models : new Map();
-  const working = parseCatalogue(await readFile(join(ROOT, SOURCE), 'utf8'));
-  const mtime = (await stat(join(ROOT, SOURCE))).mtime.toISOString();
-  entries.push(...diffCatalogue(committedNow, working, mtime, 'observed'));
+  const working = new Map();
+  for (const source of SOURCES) {
+    const parse = parserFor(source.kind);
+    const rows = parse(await readFile(join(ROOT, source.path), 'utf8'));
+    for (const [id, model] of rows) working.set(id, model);
+  }
+  const mtime = (await stat(join(ROOT, SOURCES[0].path))).mtime.toISOString();
 
   return { entries, working, mtime };
 }
@@ -280,8 +340,11 @@ async function main() {
 
   const payload = {
     // Stated in the file itself so a reader cannot mistake the ledger's scope for the whole
-    // catalogue's history. Registry-sourced models are merged at runtime and never appear here.
-    scope: 'hand-curated catalogue (src/data/modelsData.ts) — registry-sourced models are not tracked',
+    // catalogue's history. The two **committed** sources are both tracked; the models the
+    // reader's browser merges in at runtime are not, because they are not ours to record.
+    scope:
+      'the committed catalogue (the hand-curated rows and the registry intake) — the listings a '
+      + 'reader’s browser merges in at runtime are not tracked',
     generatedAt: new Date().toISOString(),
     sourceFileMtime: mtime,
     counts: {

@@ -98,6 +98,18 @@ foreach ($step in $steps) {
     }
 }
 
+# The catalogue changelog is recorded here, because the page says "checked daily" and that has
+# to be true. The generator diffs the catalogue's two committed sources — the hand-curated rows
+# and the registry intake — and writes the freshness stamp on every run, including a run that
+# finds nothing. Without this step the changelog sat frozen while the catalogue moved, which is
+# how a maintained page reads as abandoned.
+& node scripts/catalogue-changelog.mjs 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
+if ($LASTEXITCODE -ne 0) {
+    Say 'catalogue changelog: FAILED - the changelog would keep its old entries'
+} else {
+    Say 'catalogue changelog: ok'
+}
+
 # The served site is rebuilt here, not just the projection: the server reads dist/ per request,
 # so a build is what makes today's prices visible to a reader. `npm run build` runs the index
 # projection, the type check and the prerender as one gate, so the pages and the data cannot
@@ -121,7 +133,10 @@ if ($LASTEXITCODE -ne 0) {
 
 # Commit only the data the collection writes. A day with no movement produces no commit, which
 # is the normal case - most days nothing moves.
-git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts src/data/priceIndexData.ts src/data/priceIndexData.json 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
+#
+# The changelog's two files are in the list because the step above writes them: the ledger when
+# an entry moved, and the freshness stamp on every run.
+git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts src/data/priceIndexData.ts src/data/priceIndexData.json src/data/catalogueChangelog.ts src/data/catalogueCheck.ts 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
     $stamp = Get-Date -Format 'yyyy-MM-dd'
