@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-03",
+  "generatedAt": "2026-12-04",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 469,
-  "priced": 446,
-  "free": 14,
+  "tracked": 468,
+  "priced": 444,
+  "free": 15,
   "unpriced": 9,
   "medianInput": 0.5,
   "medianOutput": 2.125,
-  "changes": 753,
-  "up": 370,
-  "down": 383,
-  "modelsChanged": 114,
+  "changes": 765,
+  "up": 379,
+  "down": 386,
+  "modelsChanged": 115,
   "days": [
     {
       "day": "2026-10-09",
@@ -223,6 +223,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-12-03",
       "up": 5,
       "down": 5
+    },
+    {
+      "day": "2026-12-04",
+      "up": 9,
+      "down": 3
     }
   ],
   "rises": [
@@ -427,7 +432,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 55,
+  "spanDays": 56,
   "unlisted": [
     [
       "qwen",
@@ -3637,15 +3642,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-12-03",
+    "asOf": "2026-12-04",
     "firstDay": "2021-11-20",
-    "readings": 4006014,
-    "identities": 26309,
-    "providers": 666,
-    "moves": 25809,
-    "up": 11864,
-    "down": 13945,
-    "modelsMoved": 4121,
+    "readings": 4023590,
+    "identities": 26381,
+    "providers": 667,
+    "moves": 25932,
+    "up": 11939,
+    "down": 13993,
+    "modelsMoved": 4130,
     "years": [
       {
         "year": "2023",
@@ -3661,7 +3666,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 22943
+        "moves": 23066
       }
     ],
     "sources": [
@@ -3675,15 +3680,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "modelsdev",
-        "moves": 3915
+        "moves": 4009
       },
       {
         "source": "litellm",
-        "moves": 2312
+        "moves": 2325
       },
       {
         "source": "openrouter",
-        "moves": 782
+        "moves": 798
       }
     ],
     "largestRises": [
@@ -3834,6 +3839,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
         "percent": -100
       }
     ],
-    "spanDays": 1839
+    "spanDays": 1840
   }
 };
