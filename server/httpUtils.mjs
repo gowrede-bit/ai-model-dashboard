@@ -45,8 +45,10 @@ export function canonicalPathname(pathname) {
  * new model into a slower first load. Compressing is what makes that growth affordable.
  */
 export const COMPRESSIBLE_TYPES = new Set([
+  'application/atom+xml',
   'application/json',
   'application/ld+json',
+  'application/rss+xml',
   'application/xml',
   'application/javascript',
   'image/svg+xml',

@@ -123,6 +123,17 @@ describe('compressing the responses', () => {
     ).toBeNull();
   });
 
+  it('compresses a feed, which is one of the largest documents the site serves', async () => {
+    const feed = '<?xml version="1.0"?><rss><channel><title>x</title></channel></rss>'.repeat(60);
+    const compressed = await compressBody(
+      Buffer.from(feed),
+      'application/rss+xml; charset=utf-8',
+      { headers: { 'accept-encoding': 'gzip' } }
+    );
+    expect(compressed).not.toBeNull();
+    expect(gunzipSync(compressed).toString('utf8')).toBe(feed);
+  });
+
   it('writes a JSON response with the length of the bytes it sends', async () => {
     const sent = [];
     const res = {
