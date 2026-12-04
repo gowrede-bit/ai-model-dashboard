@@ -685,7 +685,47 @@ modal, and Razorpay's webhook confirms the payment and activates their subscript
 | `RAZORPAY_WEBHOOK_SECRET` | Recommended | Webhook signing secret from Razorpay Dashboard |
 
 Without `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`, checkout returns `501 billing_not_configured`
-and paid features stay disabled.
+and paid features stay disabled. The free plan is untouched by this: it stays fully functional, and
+nothing has been charged.
+
+### Switching it on
+
+One command, and the secrets never touch a terminal, a log or a shell's history:
+
+```bash
+# Put the keys into the machine's .env, register the webhook, and verify the result.
+npm run billing:enable -- --keys /path/to/keys.env --webhook-url https://your-site/auth-api/billing/webhook
+
+# Then restart the server, so it reads the new .env, and check it took.
+npm run billing:check
+```
+
+The keys file holds one `KEY=value` per line, or a JSON object with the same names:
+
+```
+RAZORPAY_KEY_ID=rzp_live_...
+RAZORPAY_KEY_SECRET=...
+RAZORPAY_WEBHOOK_SECRET=...      # optional
+```
+
+**What `enable` does**, in order: it asks Razorpay whether the key pair works (a read-only
+`GET /v1/orders?count=1`, so the check costs nothing and charges nothing); it registers the
+`payment.authorized` webhook — Razorpay generates the signing secret when none is supplied, and
+that secret is written too; it writes the three values into the `.env`, keeping every other line
+exactly as it was and keeping a backup; and it prints the verdict. **Nothing is printed but the
+length of each secret and the last four characters of the key id.**
+
+**What it refuses to do.** A key pair Razorpay rejects stops the command before anything is
+written, so a half-enabled portal is not a state the machine can reach. And a webhook that cannot
+be registered stops it for the same reason.
+
+**The webhook has to point at an address Razorpay can reach.** That is the site's own public
+address plus `/auth-api/billing/webhook` — the address readers use, not a private one. The
+command takes it explicitly for exactly that reason: when the site moves to its own domain, the
+webhook is re-registered with the same command and the new address.
+
+**Do not put test keys on a public deployment.** A test checkout looks real, grants Pro for free,
+and makes the site claim a payment system it does not have. Test keys are for the test suite.
 
 ## The site assistant
 

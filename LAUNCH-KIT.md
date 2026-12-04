@@ -173,11 +173,25 @@ delta; the delisting rows are never published as a price move).
    The second line of each pair is the one that matters **today** — it is the address the site is
    actually served on. The sign-in dialog names the exact address to register before the reader
    leaves for the consent screen, and **email-code sign-in works without any of this**.
-4. Razorpay live KYC → live keys → register the `payment.authorized` webhook →
-   `RAZORPAY_WEBHOOK_SECRET`. **Do not put the test keys on the box**: a test checkout looks real,
-   grants Pro for free, and makes the site claim a payment system it does not have.
-5. Confirm the prices: ₹299/month and ₹2,990/year are still placeholders in the copy.
+4. Razorpay live KYC → live keys → **one command**:
+   `npm run billing:enable -- --keys /path/to/keys.env --webhook-url https://aimodeldashboard.com/auth-api/billing/webhook`,
+   then restart the site server and run `npm run billing:check`. The command writes the keys into
+   the machine's `.env`, registers the `payment.authorized` webhook (Razorpay returns the signing
+   secret when none is supplied, and it is written too), and verifies the pair with a read-only
+   call — so the secrets never reach a terminal, a log or a shell's history. **Do not put the test
+   keys on the box**: a test checkout looks real, grants Pro for free, and makes the site claim a
+   payment system it does not have.
+5. Confirm the prices: ₹299/month and ₹2,990/year are the plan table's figures, and the page
+   reads them from there rather than typing them into the copy — but they are still the owner's
+   to confirm before anyone is charged.
 6. On launch day: `set MODELPULSE_NOINDEX=false` then `deploy.bat`, and submit the sitemap.
+
+**A note on the order of these two.** The payment portal works on the address the site is served
+on today, so it *can* be switched on before the domain exists — and it is honest either way,
+because the free plan is untouched and the page says checkout is not switched on while it is.
+What the domain buys is a payment address a customer recognises, and a webhook URL that does not
+move. Both are worth having before the first real customer, and neither is worth blocking the
+campaign on.
 
 ---
 

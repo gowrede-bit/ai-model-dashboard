@@ -866,8 +866,16 @@ the domain itself and the Cloudflare account that fronts it.
   One token and one command fix that. **There is a public route in the meantime** — Tailscale
   Funnel, `https://sapthagiri.tail8fb3df.ts.net` — which serves the site over TLS with a valid
   certificate today; see *The site is already public (2026-11-27)* below.
-- **No live payments.** Razorpay is in test mode and its webhook secret is unset; the billing
-  routes answer `webhook_not_configured` until they are.
+- **No live payments.** Razorpay is not configured on this box at all: there are no
+  `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` or `RAZORPAY_WEBHOOK_SECRET` in the `.env`, so the
+  billing routes answer `501 billing_not_configured` and the page says checkout is not switched
+  on. The portal itself is **built and tested** — the order the server creates, the webhook that
+  verifies the signature and activates the subscription, and the plan table the page reads its
+  prices from. What is missing is the owner's Razorpay account. Switch it on with
+  `npm run billing:enable -- --keys <file> --webhook-url <address>/auth-api/billing/webhook`,
+  restart the server, and confirm with `npm run billing:check`. **Do not put the test keys on the
+  box**: a test checkout looks real, grants Pro for free, and makes the site claim a payment
+  system it does not have.
 - **No accounts yet.** `server\data\modelpulse.db` is empty — zero accounts at boot.
 
 ## The site is already public (2026-11-27)

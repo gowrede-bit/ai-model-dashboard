@@ -25,6 +25,8 @@
     "backup:offsite": "node scripts/pull-offsite-backup.mjs",
     "verify:offsite-restore": "node scripts/check-offsite-restore.mjs",
     "restore": "node scripts/restore-backup.mjs",
+    "billing:check": "node scripts/billing.mjs check",
+    "billing:enable": "node scripts/billing.mjs enable",
     "verify:lighthouse": "node scripts/lighthouse-baseline.mjs",
     "qa": "node scripts/qa-pass.mjs",
     "fonts": "node scripts/fetch-web-fonts.mjs",
