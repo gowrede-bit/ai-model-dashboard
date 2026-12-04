@@ -12,6 +12,7 @@
  */
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createRateLimiter } from '../assistant/rateLimit.mjs';
+import { sendJson } from '../httpUtils.mjs';
 import {
   CommunityDecisionError,
   createCommunityDecisionStore
@@ -24,17 +25,6 @@ const VOTES_PER_VOTER_PER_HOUR = 5;
 const COOKIE_NAME = 'mp_grow_vote';
 const COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
 
-function sendJson(res, status, payload, extraHeaders = {}) {
-  const body = JSON.stringify(payload);
-  res.writeHead(status, {
-    'content-type': 'application/json; charset=utf-8',
-    'cache-control': 'no-store',
-    'x-content-type-options': 'nosniff',
-    'content-length': Buffer.byteLength(body),
-    ...extraHeaders
-  });
-  res.end(body);
-}
 
 async function readJsonBody(req) {
   const chunks = [];

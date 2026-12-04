@@ -32,6 +32,7 @@
 import { AuthError, toUser } from './store.mjs';
 import { createOrder, verifyPaymentSignature, razorpayConfigured, razorpayKeys } from './razorpay.mjs';
 import { envFileDiffers } from '../env.mjs';
+import { sendJson } from '../httpUtils.mjs';
 
 const SERVICE_NAME = 'modelpulse-accounts';
 const SERVICE_VERSION = 1;
@@ -66,18 +67,6 @@ const PUBLIC_ROUTES = new Set([
   // `/auth-api/<provider>/{start,callback}` is matched separately — see `OAUTH_PATH`.
 ]);
 
-function sendJson(res, status, payload, extraHeaders = {}) {
-  const body = JSON.stringify(payload);
-  res.writeHead(status, {
-    'content-type': 'application/json; charset=utf-8',
-    'cache-control': 'no-store',
-    // The response can carry a session token; keep it out of any intermediary.
-    'x-content-type-options': 'nosniff',
-    'content-length': Buffer.byteLength(body),
-    ...extraHeaders
-  });
-  res.end(body);
-}
 
 async function readJsonBody(req) {
   const chunks = [];

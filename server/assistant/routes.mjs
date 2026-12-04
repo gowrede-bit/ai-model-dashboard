@@ -34,6 +34,7 @@ import {
   recordSearch
 } from './analytics.mjs';
 import { runAssistantTurn } from './engine.mjs';
+import { sendJson } from '../httpUtils.mjs';
 
 const SERVICE_NAME = 'modelpulse-assistant';
 const MAX_BODY_BYTES = 64 * 1024;
@@ -47,17 +48,6 @@ const FEEDBACK_LIMIT_PER_IP = 5; // per hour
 /** How far back the prompt's "what visitors care about" counts reach. */
 const PULSE_DAYS = 14;
 
-function sendJson(res, status, payload, extraHeaders = {}) {
-  const body = JSON.stringify(payload);
-  res.writeHead(status, {
-    'content-type': 'application/json; charset=utf-8',
-    'cache-control': 'no-store',
-    'x-content-type-options': 'nosniff',
-    'content-length': Buffer.byteLength(body),
-    ...extraHeaders
-  });
-  res.end(body);
-}
 
 async function readJsonBody(req, limit = MAX_BODY_BYTES) {
   const chunks = [];

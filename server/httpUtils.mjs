@@ -121,6 +121,43 @@ export async function sendJson(res, status, payload, headers = {}) {
   res.end(body);
 }
 
+/** The content types the build's files carry. */
+export const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.map': 'application/json; charset=utf-8'
+};
+
+/**
+ * The content type of one served file, from its path inside the build.
+ *
+ * The extension decides it, with one exception: the feeds under `/rss/` are RSS, not generic
+ * XML, and a feed served as `application/octet-stream` is a feed a reader has to download
+ * rather than one a browser reads. The sitemap is plain XML and stays that way.
+ */
+export function contentTypeFor(relativePath) {
+  const relative = String(relativePath ?? '').replace(/\\/g, '/');
+  if (relative.startsWith('/rss/') && relative.endsWith('.xml')) {
+    return 'application/rss+xml; charset=utf-8';
+  }
+  const extension = relative.slice(relative.lastIndexOf('.')).toLowerCase();
+  return MIME_TYPES[extension] ?? 'application/octet-stream';
+}
+
 /** Read and parse a JSON request body, throwing on oversized or malformed input. */
 export async function readJsonBody(req) {
   const chunks = [];

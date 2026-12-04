@@ -17,14 +17,14 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize, resolve } from 'node:path';
+import { join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { handleApiRequest } from './api.mjs';
 import { createCloudServices } from './cloud/index.mjs';
 import { createDataApiRoutes } from './dataApi.mjs';
 import { loadDotEnv } from './env.mjs';
-import { canonicalPathname, compressBody, hostIsLocal } from './httpUtils.mjs';
+import { canonicalPathname, compressBody, contentTypeFor, hostIsLocal } from './httpUtils.mjs';
 import { buildSecurityHeaders } from './securityHeaders.mjs';
 import { querySelectsAView } from './crawlerPolicy.mjs';
 import { createErrorStore } from './errorLog.mjs';
@@ -106,23 +106,7 @@ const PRIVATE_LAUNCH_BUILD = (() => {
  */
 const SPA_PATHS = new Set(['/app', '/billing']);
 
-const MIME_TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.ico': 'image/x-icon',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-  '.txt': 'text/plain; charset=utf-8',
-  '.map': 'application/json; charset=utf-8'
-};
+
 
 /**
  * Resolve a request path inside `dist`, refusing anything that escapes it.
@@ -203,7 +187,7 @@ async function sendFile(res, filePath, status = 200, req = null) {
     res.setHeader('link', '</llms.txt>; rel="describedby"');
   }
   const body = await readFile(filePath);
-  const type = MIME_TYPES[extname(filePath).toLowerCase()] ?? 'application/octet-stream';
+  const type = contentTypeFor(filePath.slice(DIST_DIR.length));
 
   const headers = {
     'content-type': type,

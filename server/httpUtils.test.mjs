@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { gunzipSync } from 'node:zlib';
-import { canonicalPathname, acceptsGzip, compressBody, sendJson } from './httpUtils.mjs';
+import {
+  canonicalPathname,
+  acceptsGzip,
+  compressBody,
+  contentTypeFor,
+  sendJson
+} from './httpUtils.mjs';
 
 describe('canonicalPathname', () => {
   it('removes the trailing slash from indexable pages', () => {
@@ -36,6 +42,40 @@ describe('canonicalPathname', () => {
   it('ignores non-strings', () => {
     expect(canonicalPathname(undefined)).toBeNull();
     expect(canonicalPathname(null)).toBeNull();
+  });
+});
+
+/**
+ * The content type of a served file.
+ *
+ * The extension decides it — and a file whose extension is not in the table used to be served
+ * as `application/octet-stream`. That is how the sitemap and the changelog feed went out: a
+ * crawler is told to download them rather than read them, and the feed's own type is the one
+ * thing that says what it is.
+ */
+describe('the content type of a served file', () => {
+  it('names the type the extension implies', () => {
+    expect(contentTypeFor('/index.html')).toBe('text/html; charset=utf-8');
+    expect(contentTypeFor('/assets/App-abc.js')).toBe('text/javascript; charset=utf-8');
+    expect(contentTypeFor('/assets/App-abc.css')).toBe('text/css; charset=utf-8');
+    expect(contentTypeFor('/llms.txt')).toBe('text/plain; charset=utf-8');
+    expect(contentTypeFor('/robots.txt')).toBe('text/plain; charset=utf-8');
+    expect(contentTypeFor('/favicon.svg')).toBe('image/svg+xml');
+    expect(contentTypeFor('/icon.png')).toBe('image/png');
+  });
+
+  it('names the sitemap XML and the feed RSS', () => {
+    expect(contentTypeFor('/sitemap.xml')).toBe('application/xml; charset=utf-8');
+    expect(contentTypeFor('/rss/changelog.xml')).toBe('application/rss+xml; charset=utf-8');
+  });
+
+  it('reads a path with Windows separators', () => {
+    expect(contentTypeFor('\\rss\\changelog.xml')).toBe('application/rss+xml; charset=utf-8');
+  });
+
+  it('falls back to a binary type for something it does not know', () => {
+    expect(contentTypeFor('/fonts/LICENSES.md')).toBe('text/markdown; charset=utf-8');
+    expect(contentTypeFor('/data/blob.bin')).toBe('application/octet-stream');
   });
 });
 

@@ -10,6 +10,11 @@ strategy. The strategy is in `COMPETITIVE-ROADMAP.md`; this is what you execute 
 
 ## 0. Where the deployment actually stands — 2026-11-11
 
+> **This table is the 2026-11-11 snapshot.** It is kept because the *reasons* in it still hold, and
+> because a dated record is worth more than a number that drifts. **The current state is in §9** —
+> the readiness, the ledger, the publications, the backups and what is still the owner's. Read §9
+> for where the site is now; read this for how it got there.
+
 Checked against the box, not against the plan. Everything below is either **done and verified** or
 **cannot be done by anyone but the owner**, and the difference is stated because a checklist that
 blurs it is how a launch slips a week.
@@ -696,8 +701,8 @@ they are the whole answer:
 | External channel | `telegram` is **active**: a real message was posted to the channel through the runtime's adapter and deleted through the same adapter's withdrawal path; the evidence is attached to the activation, the cap is 3 posts per rolling 7 days, and the ledger recorded no publication |
 | Contact route | The owner's ntfy route is **bound and drilled** from the box (`{"ok": true, "transport": "ntfy"}`); the drill proof records the deferral, not a second route |
 | Co-founder | **Deferred until 2026-12-16T23:59:59Z** with a recorded reason. Expiry closes the gate and refuses publication |
-| Readiness | `ready: true`, `actual_spend: 0.0`; the status chain is at record **161**, latest `ready: true`, chain verified |
-| The box's own suite | **120/120** checks, Windows Python 3.12 |
+| Readiness | `ready: true`, `actual_spend: 0.0`; the status chain is verified and its latest record is `ready: true` |
+| The box's own suite | **149/149** checks, Windows Python 3.12 |
 
 **2026-12-02, later — the first publications (§9.8), and what is *not* backed up.** The
 campaign's own state — the campaign ledger, the claims registry and its content-addressed
@@ -1018,8 +1023,8 @@ nobody has to guess which of the two a given question is about.
 | | |
 |---|---|
 | Claims | 8 source-bound claims: exact wording, the source, the digest of the bytes read, the read time, an expiry, and a rollback target. A claim with a stale or missing source fails closed |
-| Content | 7 prepared pieces, digest-addressed, each fact block matched to a claim's permitted wording, one variant per channel |
-| The ledger | Append-only, hash-chained, 22 records, chain verified, `actual_spend: 0.0`. A non-zero spend is refused at the ledger itself |
+| Content | 8 prepared pieces, digest-addressed, each fact block matched to a claim's permitted wording, one variant per channel |
+| The ledger | Append-only, hash-chained, **29 records**, chain verified, head `04b90bae…`, `actual_spend: 0.0`. A non-zero spend is refused at the ledger itself |
 | Caps | The 120-post monthly ceiling and every channel's own rolling-7-day cap, reserved **before** the provider is called |
 | Channels | `site` and `telegram` **activated** and used. Adapters for `dev`, `linkedin`, `bluesky`, `newsletter` and `podcast` exist and are proven in the suite, but those channels are **not activated** — the runtime refuses them until they are, with the owner's accounts and terms |
 | Escalation | The owner's route bound and drilled; the co-founder deferral recorded with an end date; a 30-minute fallback timer; five event types; `escalation notify` for an operator |
@@ -1027,7 +1032,7 @@ nobody has to guess which of the two a given question is about.
 | The widget | Persistent, one vote per account or signed anonymous cookie, append-only vote evidence, public aggregate totals, editorial categories only, enforced server-side |
 | The surfaces | `/notes`, `/notes/<id>`, `/notes/rss.xml`, `/growth-api/notes`, the per-note page, the RSS feed |
 | The backups | The site database and the campaign state, offsite, proved by content hash and by a byte-for-byte read-back of the ledger and the notes |
-| The status task | Hourly, as SYSTEM, appending to its own hash-chained evidence file; 173 records, chain verified, latest `ready: true` |
+| The status task | Hourly, as SYSTEM, appending to its own hash-chained evidence file. The chain is verified and its latest record is `ready: true` — its length grows every hour, so read the state rather than a number |
 
 **Not implemented, or not done — and why:**
 
