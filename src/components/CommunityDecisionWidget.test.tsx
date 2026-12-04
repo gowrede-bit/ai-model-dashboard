@@ -85,6 +85,36 @@ describe('CommunityDecisionWidget', () => {
     expect(container?.querySelectorAll('input[type="radio"]')).toHaveLength(2);
   });
 
+  it('names the radio group after the brand, not a retired working name', async () => {
+    // The radio group's `name` is in the HTML a reader can read, and it used to carry a
+    // working name the site retired. A radio group is only a group while the name is
+    // the same on every option, so the check is that they agree — and that the name is
+    // the current one.
+    const decision = {
+      id: 'decision-1',
+      question: 'Which format?',
+      options: [{ id: 'tutorial', label: 'Tutorial' }, { id: 'reference', label: 'Reference' }],
+      category: 'format' as const,
+      opensAt: '2026-11-25T12:00:00.000Z',
+      closesAt: '2026-12-02T12:00:00.000Z',
+      createdAt: '2026-11-25T12:00:00.000Z',
+      closedAt: null,
+      winnerOptionId: null,
+      rationale: null,
+      totalVotes: 0,
+      results: []
+    };
+    fetchDecision.mockResolvedValue({ ok: true, hasVoted: false, decision });
+    mount(<CommunityDecisionWidget />);
+    await settle();
+    const names = Array.from(container?.querySelectorAll('input[type="radio"]') ?? []).map(
+      (input) => (input as HTMLInputElement).name
+    );
+    expect(names).toHaveLength(2);
+    expect(new Set(names).size).toBe(1);
+    expect(names[0]).toBe('modelpulse-community-decision');
+  });
+
   it('submits the selected option once', async () => {
     const decision = {
       id: 'decision-1',

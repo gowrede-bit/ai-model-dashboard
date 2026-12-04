@@ -86,7 +86,7 @@ export function CommunityDecisionWidget() {
                 >
                   <input
                     type="radio"
-                    name="gowrede-community-decision"
+                    name="modelpulse-community-decision"
                     value={option.id}
                     checked={selected === option.id}
                     onChange={(event) => setSelected(event.target.value)}

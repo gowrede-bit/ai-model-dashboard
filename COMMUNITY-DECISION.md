@@ -246,3 +246,21 @@ first real reader.
 vote, so closing it would name the operator's test ballot as the "winner" — turning an acceptance
 test into an editorial decision the audience never made. A clean "closed, no winner" action needs
 a small store/route change; until then, expiry or supersession is the safe path.
+
+## The brand audit (2026-12-05)
+
+A crawl of every **live public page** — 213 of them, every URL in the sitemap plus the notes,
+the feeds, `llms.txt`, the health and decision endpoints — found the public surfaces clean: **no
+retired brand in any visible text**.
+
+One leak was in the markup rather than the prose: the radio group in the widget was named
+`gowrede-community-decision`. A reader never sees it, but it is in the HTML a reader can read,
+and the widget's own group name is now `modelpulse-community-decision` — the same name the
+service reports (`modelpulse-community-decision` in `/community-api/health`). A test now pins it:
+every radio carries the same name, and it is the current one.
+
+The two leaks on the runtime side — the dev.to adapter's default tag and the keeper's
+site-identity marker — are recorded in the Jarvis repo's `GROW-01-RUNTIME.md`, and the fix for
+the keeper's marker is the one that mattered: it looked for the bare word `modelpulse`, which
+the deployed page carried only in a `localStorage` key, so the check passed for the wrong reason
+and was one rename away from reporting the live site as a stranger's.
