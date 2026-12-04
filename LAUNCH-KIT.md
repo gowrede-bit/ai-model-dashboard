@@ -1090,7 +1090,7 @@ payment, a fake review, an undisclosed endorsement, a statistic that was not mea
 written as if it were a reader, or a channel that was not activated with its own approval,
 zero-cost terms, provider limit and recorded rollback evidence.
 
-### 9.9 What is implemented, and what is not — 2026-12-02
+### 9.9 What is implemented, and what is not — 2026-12-05
 
 The machinery is built and proved; the campaign is two posts in. This is the honest split, so
 nobody has to guess which of the two a given question is about.
@@ -1110,6 +1110,7 @@ nobody has to guess which of the two a given question is about.
 | The surfaces | `/notes`, `/notes/<id>`, `/notes/rss.xml`, `/growth-api/notes`, the per-note page, the RSS feed |
 | The backups | The site database and the campaign state, offsite, proved by content hash and by a byte-for-byte read-back of the ledger and the notes |
 | The status task | Hourly, as SYSTEM, appending to its own hash-chained evidence file. The chain is verified and its latest record is `ready: true` — its length grows every hour, so read the state rather than a number |
+| **The site's own response layer** | One JSON writer, the right content type for every file, compression on every text response including the generated ones, and a `vary` header that names every reason it varies (§9.8a) |
 
 **Not implemented, or not done — and why:**
 
@@ -1121,6 +1122,8 @@ nobody has to guess which of the two a given question is about.
 | **A second external channel** | Blocked on the owner's accounts: `dev`, `bluesky`, `linkedin` and the newsletter all need credentials and zero-cost terms. `content-003` already has a `telegram` variant and can go today; `content-002` already has `dev` and `bluesky` variants that go the moment those channels are activated |
 | **The newsletter** | Blocked on a list, consent and a webhook. The adapter exists |
 | **Four of the five pieces** | Prepared and unposted. `content-003` (TTFT), `content-004` (free tier), `content-005` (the gaps) and `content-006` (a day with no reading) are each claim-bound with a `site` variant, so they are publishable now — within the 2 remaining site posts per rolling 7 days |
+| **The payment portal** | Built and **one command away**, but not switched on. `npm run billing:enable` reads Razorpay's key pair from a file, writes it into the machine's `.env`, registers the `payment.authorized` webhook and verifies the result with a read-only call; `npm run billing:check` reports the current state. The box has **no** Razorpay keys yet, so `/auth-api/billing/check` is session-gated and the checkout answers **501**. The page handles that honestly: the paid CTAs are inert and one plain sentence says card payments are not switched on for this deployment yet, rather than offering a button whose only outcome is an error |
+| **Six open keeper PRs** | Not merged and not closed. They are the owner's to decide — §9.8b says what each one actually contains |
 
 **The one-line version:** every safety and evidence mechanism the campaign promised is built and
 proved; what is missing is reach — the domain, the channel accounts, and the hands to press
