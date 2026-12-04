@@ -952,6 +952,33 @@ Both fixed in the Jarvis repo (PRs #52 and #53).
 | The campaign ledger | **29 records**, chain verified, head `04b90bae…`, `actual_spend: 0.0` — unchanged by any of this |
 | The box's tree | At the merged SHA; the ledger, the status chain, the notes' digests, the offsite copy and all three scheduled tasks verified after the redeploy |
 
+### 9.8b Six keeper PRs are still open, and what each one is
+
+The keeper opens a PR and waits. Six are open, all from November, and a technical reader who
+sees them should know what they actually contain — because **three of the six have titles that do
+not describe their diffs**, and one of them would *revert* live data if it were merged.
+
+| PR | Title says | The diff actually is | Mergeable |
+|---|---|---|---|
+| **#15** | adds a PM2 ecosystem config for 24/7 operation | A new `ecosystem.config.js`. **PM2 is not used anywhere** — the box's supervisor is a WMI process launcher (`scripts/restart-site.bat`), and there is no `pm2` in `package.json`, in any script, or in the deployment. A second supervisor for a site that already has one | Clean |
+| **#28** | README: the documentation lists three npm commands for price collection | **No README change at all.** The diff is a regenerated `priceIndexData.json`/`.ts` from **2026-11-16** — a snapshot of the price index as it was then. Today's index is generated **2026-12-04** and carries **765 changes**; that snapshot carries **510**. Merging it would roll the published index back two and a half weeks | **Conflicting** |
+| **#30** | README: clarify that "bound to the network" means all interfaces | One line of `README.md`: `bound to the network` → `bound to all network interfaces (0.0.0.0)`. **The only one whose title matches its diff, and the only one that is a plain improvement.** The README already says `HOST=0.0.0.0` in the same block, so the line is being made consistent with itself | Clean |
+| **#31** | `directoryContent.ts`: add a `MigrationDelta` interface | A new exported interface with **nothing importing it** and no field using it. Dead code, and an exported type is a promise to keep it | Clean |
+| **#32** | `benchmarksData.ts`: add documentation to the benchmark definitions | A four-line comment above `BENCHMARKS`. The file **already has** a fourteen-line comment above the same array explaining why the catalogue is closed and why the URL lives there — and this one says the scores are "sourced from official technical reports or independent third-party audits", which is **not** what the file says. Each row names one leaderboard URL and one read date | Clean |
+| **#49** | created `src/data/hardwareCosts.ts` | A new 104-line file with **nothing importing it** (a local-vs-cloud TCO helper with no consumer), **plus a regenerated price index** that removes the whole `ledger` block — the published index carries **4,023,590 readings over 26,381 identities and 25,932 moves as of 2026-12-04**, and this PR would replace it with the 2026-11-26 snapshot | **Conflicting**, and its CI is red |
+
+**What this is, and is not.** These are the keeper's own PRs, and the keeper's policy is
+explicit: an offered PR nobody merges suppresses every later offer of the same drift, so it
+**asks the owner** to merge or close rather than deciding alone. Closing another agent's PRs
+unilaterally is not a decision this review gets to make — so it has not made one.
+
+**What is worth the owner's minute.** **#30** is a one-line README improvement and can be
+merged as it stands. **#15**, **#31** and **#32** are small and self-contained and are better
+closed than left open. **#28** and **#49** are the two that would do damage if merged blind:
+both carry a stale price-index snapshot, and #49 would strip the ledger block from the published
+index. If the keeper's daily pass is still running, closing these also unblocks it — an open PR
+with the same drift stops it from re-offering the fix.
+
 ### 9.8a Not rotating the token: what it costs, and what it does not
 
 **The owner's decision (2026-12-02): keep the token.** This section is the consequence of that
