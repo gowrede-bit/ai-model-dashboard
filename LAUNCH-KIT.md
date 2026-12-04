@@ -24,7 +24,7 @@ blurs it is how a launch slips a week.
 | | |
 |---|---|
 | Build | `SITE_ORIGIN=https://aimodeldashboard.com` + `SITE_NOINDEX=true`: 195 sitemap URLs, 50 model pages, 109 comparisons, 17 provider pages, SEO check green, `verify:deploy-origin` accepts the private build |
-| Tests | `npm test`: **123 files, 1577 passed** on the Mac (1 skipped on Windows — the POSIX-permission test, skipped by design). `npm run lint`: 0 warnings, 0 errors. The full **build** is the third gate and is run too: `tsc -b` catches what vitest's transpile does not |
+| Tests | `npm test`: **145 files, 1974 passed** on the Mac (1 skipped on Windows — the POSIX-permission test, skipped by design). `npm run lint`: 0 warnings, 0 errors. The full **build** is the third gate and is run too: `tsc -b` catches what vitest's transpile does not |
 | Ledger | `/api/price-history` 200, `/api/price-history/gpt-4o` 730 days, 14 moves; the price index carries the ledger block — **19,140 moves over 1,817 days (2021-11-20 → 2026-11-11)** |
 | Sign-in | SMTP (`smtp.gmail.com:587`), Google and GitHub OAuth configured; email-code sign-in works for a remote visitor today. The OAuth callback now follows the address the reader is on, so the interim Funnel route needs **its own** redirect URI registered in each provider's console (`https://sapthagiri.tail8fb3df.ts.net/auth-api/google/callback`, `.../github/callback`). Measured against Google on 2026-11-27, the console has **only** `http://localhost:4173/auth-api/google/callback` registered — every other address answers `400 redirect_uri_mismatch`. The sign-in dialog now asks Google whether the callback is accepted before it sends anyone there, and when the answer is no it names the address to add instead of opening an error page |
 | Assistant | on, groq / qwen, 519 catalogue entries in its digest, 20 questions per hour per IP, 500 per day |
@@ -901,6 +901,56 @@ now names the channel post, and no credential value can survive into a receipt),
 carries a **correction** record saying so, and the owner was notified on the bound route the
 same minute. The ledger was **not** rewritten — it is append-only, and a rewrite would be a
 bigger dishonesty than the one it removes.
+
+### 9.8a The engineering review (2026-12-05): what a technical reader checks
+
+Everything above is about what the site *says*. This is about how it *answers* — the things a
+technical reader checks with `curl`, and the four real defects that pass found.
+
+**The response layer.** Every JSON route now goes through **one** writer, `sendJson` in
+`server/httpUtils.mjs`. Three modules used to carry their own copy of it, so the compression
+never reached them; the site's own health and growth routes wrote their own. The generated
+documents — the status page, the note pages, the notes feed — go through `sendDocument`, which
+compresses like `sendFile` does. One place to change, and every route behaves the same way.
+
+**The content types.** The MIME table had no `.xml` and no `.md`, so the sitemap and the
+changelog feed went out as `application/octet-stream` — which tells a crawler to *download*
+them rather than read them, and is the kind of wrongness no test catches and no human notices
+until a feed subscription silently stops updating. The sitemap is now `application/xml`, the
+feed under `/rss/` is `application/rss+xml`, and a markdown file is `text/markdown`.
+
+**The compression.** The feeds were the one static file the compression did not reach, because
+`application/rss+xml` was not in the list. The sitemap went from **23 KB on the wire to 1.4 KB**;
+the changelog feed from **23 KB to 2.4 KB**. The generated feed, which is not a file and so
+cannot be compressed ahead of time, is compressed per response.
+
+**The `vary` header.** A compressed CORS answer dropped `vary: Origin`. Node was checked rather
+than assumed: `writeHead` **replaces** a header set earlier with `setHeader`, so the CORS route's
+`vary: Origin` was overwritten by the compression's `vary: Accept-Encoding` — and a cache in
+front of the server is then free to hand one origin's answer to another. The reasons are joined
+by hand now, and the response says `vary: Origin, Accept-Encoding`.
+
+**The brand.** A crawl of every live public page — **213 of them**, every URL in the sitemap plus
+the notes, the feeds, `llms.txt`, the health and decision endpoints — found **no retired brand in
+any visible text**. Two leaks were elsewhere and are fixed: the dev.to adapter's default tag
+(the Jarvis repo, PR #52) and the widget's radio-group name, which was in the HTML a reader can
+read even though it was never visible text (site PR #107).
+
+**What the review found in the runtime rather than the site.** The keeper's own site-identity
+check looked for the bare word `modelpulse`, which the deployed page carried exactly once — in
+a `localStorage` key — so the check passed for the wrong reason and was one rename away from
+reporting the live site as a stranger's. And the link check skipped **every** `.invalid` host,
+which meant a genuinely dead link written as `https://dead-host.invalid/x` was reported as fine.
+Both fixed in the Jarvis repo (PRs #52 and #53).
+
+| | |
+|---|---|
+| The site tests | **1974 passed**, 145 files. Lint clean, build green: 116 model pages, 109 comparisons, 18 providers, 8 legal, 196 sitemap URLs |
+| The GROW-01 suite | **149 checks**, 0 failed, on the box's own Windows Python 3.12 |
+| The live routes | 21 routes checked for status, content type, compression, cache policy and the security headers — all correct, including a real 404 |
+| The live brand | **213 pages**, no retired brand in any visible text |
+| The campaign ledger | **29 records**, chain verified, head `04b90bae…`, `actual_spend: 0.0` — unchanged by any of this |
+| The box's tree | At the merged SHA; the ledger, the status chain, the notes' digests, the offsite copy and all three scheduled tasks verified after the redeploy |
 
 ### 9.8a Not rotating the token: what it costs, and what it does not
 
