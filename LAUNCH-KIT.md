@@ -504,13 +504,20 @@ grep -o '<loc>[^<]*' dist/sitemap.xml | head -5
       an hour, reading the public `/healthz` route. See "The external watchdog and the
       offsite copy" below.
 - [ ] On launch day, flip `ops/launch-state.json` to `"live": true` and commit it. Until
-      then the watchdog skips itself, because the domain does not resolve and an alarm
-      about a site that has not launched is noise.
+      then the watchdog skips the **domain** check, because the domain does not resolve and
+      an alarm about a site that has not launched is noise. **The interim route is checked
+      either way** — the box's outage on 2026-12-05 showed why: the watchdog was skipping
+      itself entirely, so the one check that runs outside the machine was the one check that
+      could not see the machine had gone.
 - [x] **The site is publicly reachable today, on the interim route.**
       `https://sapthagiri.tail8fb3df.ts.net` (Tailscale Funnel on the box → `127.0.0.1:4173`)
       answers `200` from outside the network, at zero cost and without an owner account. The
       custom-domain route is still not built; when it is, turn this one off
       (`tailscale funnel --https=443 off`) so there is one public route.
+      **The Funnel is switched on by hand**, and `tailscale funnel` is not a Windows service
+      — so after a reboot it has to be switched on again by hand
+      (`tailscale funnel --https=443 on --bg`). This is the first thing to check when the
+      route stops answering while the box is up.
 - [x] **The community decision widget has a proven live vote path.** One operator
       acceptance-test vote was recorded through the public URL on 2026-11-27, a second vote
       from the same signed anonymous cookie was refused `409 already_voted`, the public
@@ -545,17 +552,20 @@ it is checking cannot report that the machine is dead.
 **The watchdog — GitHub Actions, twice an hour.** `.github/workflows/watchdog.yml` runs
 `node scripts/check-production-health.mjs` on GitHub's runners. It reads the public
 `/healthz` route (`server/health.mjs`), which answers 200 only when the server is up AND
-the generated price and status indexes are less than 72 hours old, and 503 otherwise. A
-failure opens a GitHub issue labelled `watchdog` — GitHub emails the owner — and the
-issue closes itself when a later run passes.
+the generated price and status indexes are less than 72 hours old, and 503 otherwise. It
+also checks `/`, `/status` and the widget's own `/community-api/decision` — the last one
+because the static fallback does not serve it, so a site whose pages are up and whose
+voting API is not is still broken. A failure opens a GitHub issue labelled `watchdog` —
+GitHub emails the owner — and the issue closes itself when a later run passes.
 
-Two states, deliberately:
-
-- Before launch the domain does not resolve. `ops/launch-state.json` says `live: false`,
-  and the watchdog skips itself.
-- On launch day set `"live": true` in that file and commit it. From that moment an
-  unresolvable domain is a FAILURE, because a domain that used to resolve and no longer
-  does is an outage.
+**Two addresses, and the one that serves today is checked always.** Before launch the
+domain does not resolve, so `ops/launch-state.json` says `live: false` and the **domain**
+check skips itself. But the route that actually serves the site is the Tailscale Funnel
+address, and **that one is checked on every run**. The box's outage on 2026-12-05 showed
+why: the watchdog was skipping itself entirely, so the one check that runs outside the
+machine was the one check that could not see the machine had gone. On launch day set
+`"live": true` in that file and commit it, and the domain becomes a second, independent
+check.
 
 **The offsite copy — the box pushes, Google Drive keeps.** The site's database lives on the
 box, and a backup on the same disk is not a backup. The box's `ModelPulseOffsiteBackup` task
@@ -708,7 +718,7 @@ they are the whole answer:
 | Build with `SITE_ORIGIN=https://aimodeldashboard.com` and **without** `SITE_NOINDEX` | `robots.txt` allows crawling, the sitemap names the real host, `/app` stays `noindex` because it is a tool and not a page to rank |
 | Add `https://aimodeldashboard.com/auth-api/google/callback` and the GitHub equivalent to the OAuth apps | The client is already created and the Funnel callback already works; the domain callback needs one line in each console |
 | `tailscale funnel --https=443 off` | One public route. Two addresses for one site splits the crawl and confuses the canonical |
-| Flip `ops/launch-state.json` to `"live": true` | From that moment the twice-hourly watchdog treats an unresolvable domain as an outage instead of skipping itself |
+| Flip `ops/launch-state.json` to `"live": true` | From that moment the twice-hourly watchdog treats an unresolvable **domain** as an outage instead of skipping that check. The Funnel route is checked either way |
 | Submit the sitemap in Search Console | The sitemap is written by the build; check it names the real host first |
 
 ### 9.1a What is already done (2026-11-30)

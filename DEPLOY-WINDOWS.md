@@ -136,6 +136,51 @@ tailscale funnel --https=443 off
 No script in this repository switches Funnel on or off; it was turned on by hand on the box, so
 it has to be checked — and turned off — by hand too.
 
+### When the box comes back (2026-12-05, measured)
+
+The box went **offline** at 06:36 UTC on 2026-12-05 and the public route stopped answering. The
+diagnosis, because the next time this happens it should take a minute rather than an hour:
+
+| Check | What it said |
+|---|---|
+| `curl https://sapthagiri.tail8fb3df.ts.net/` | no answer — a timeout, not a 502 |
+| A third-party fetch of the same URL (allorigins, codetabs) | **522** — connection timed out, so it is the **box** that is gone, not one route |
+| `tailscale status` | `sapthagiri … offline, last seen 06:36:09 UTC`, `tx` rising and `rx 0` |
+| `tailscale ping sapthagiri` | timed out |
+| The public internet from the owner's Mac | **fine** — so it is not the network the Mac is on |
+| `dig sapthagiri.tail8fb3df.ts.net` | still resolves to `100.70.224.7`, because the name is a CNAME into the tailnet and DNS does not know the machine is off |
+
+**So "the site is down" here means "the box is down", and the box needs power and a network.**
+Nothing on the Mac, and nothing in this repository, can bring it back: it is a machine, not a
+process.
+
+**What comes back by itself, and what does not.** The site server, the tunnel, the scheduled
+tasks and the offsite push are all **on the box**, so they come back when the box does. But:
+
+- **The Funnel was turned on by hand**, and `tailscale funnel` is not a Windows service. So
+  after a reboot it has to be switched on again by hand:
+  `tailscale funnel --https=443 on --bg`.
+- **The SITE-02 static fallback cannot take over**: its workflow is blocked until the owner
+  configures `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. It builds and verifies, and
+  the verified artifact is retained for 90 days, but **no deployment is attempted** — so
+  today the box is the only thing serving the site.
+- **The production watchdog stays quiet**, because `ops/launch-state.json` says `live: false`
+  (the domain does not resolve yet). That is the right choice before launch and the wrong one
+  now: nothing outside the box will notice an outage.
+
+**The order to bring it back.** Power the box on; check `tailscale status` shows it online;
+switch the Funnel on again (`tailscale funnel --https=443 on --bg`); check
+`curl http://127.0.0.1:4173/api/health` answers 200; check the public route answers; then
+confirm `ModelPulseSite`, `ModelPulseOffsiteBackup`, `ModelPulse prices` and `JarvisGrowthStatus`
+all report `Last Result 0`.
+
+**What is not lost.** The source is on GitHub. The site's database and the campaign state are in
+Google Drive, with the offsite restore drill proving a copy can be fetched and restored. The
+notes, the claims registry and the prepared content are in that copy too. The **campaign ledger**
+is the one exception — it carries the Telegram token in one historical record, so it was refused
+by the copy's own rule and stays on the box's disk. If that disk is lost, the append-only record
+of what was published goes with it; the head anchor and everything else are in Drive.
+
 **3. The daily collection** — `scripts\price-chain.ps1`
 
 Collects the four stores, **rebuilds the site**, commits and pushes. The rebuild is what makes
@@ -906,6 +951,21 @@ Two things this does **not** change. The **launch switch stays `live: false`**, 
 watchdog reads `https://aimodeldashboard.com`, which does not resolve — an alarm about a domain
 that has never existed is noise, not a warning. And **the noindex build stays noindex**: the
 Funnel URL is a route to the application, not a launch announcement.
+
+**But that switch has a cost, and the box's outage on 2026-12-05 showed it.** The watchdog is
+the only check that runs *outside* the box, so while it skips itself, **nothing outside the box
+notices the box going away** — which is exactly what happened: the machine went offline at
+06:36 UTC and the site stopped answering with no alarm anywhere. The right fix is not to flip
+`live` (the domain still does not resolve, and an alarm about a domain that has never existed
+is noise). The right fix is for the watchdog to check **the route that actually serves the site
+today** — the Funnel address — and to keep the domain check for launch day. That is a small
+change to `scripts/check-production-health.mjs` and the workflow, and it is worth making before
+the next outage rather than after it.
+
+**The SITE-02 static fallback cannot take over an outage.** Its workflow builds and verifies
+the artifact and retains it for 90 days, but the publication step is blocked until the owner
+configures `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, so **no deployment is
+attempted**. The site is therefore one machine deep, and the machine needs power and a network.
 
 One consequence to remember: the site now answers on a public hostname, so anything that was
 assumed to be reachable only from the tailnet is reachable from the internet. The server's own

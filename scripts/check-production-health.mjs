@@ -10,8 +10,15 @@
  * state — so `--skip-if-unresolved` turns NXDOMAIN into a clean skip. Once DNS exists,
  * every failure is a failure.
  *
+ * **`--origin` names the address to check.** The domain is the address the site will be
+ * published on, but until it is registered the route that actually serves the site is the
+ * Tailscale Funnel address — and on 2026-12-05 the box went offline and the watchdog did
+ * not notice, because it was skipping itself while the domain did not resolve. The watchdog
+ * now checks the Funnel route every time and the domain once the domain exists.
+ *
  * Run:
  *   node scripts/check-production-health.mjs --skip-if-unresolved
+ *   node scripts/check-production-health.mjs --origin https://sapthagiri.tail8fb3df.ts.net
  *   SITE_ORIGIN=http://127.0.0.1:4173 node scripts/check-production-health.mjs
  */
 
@@ -36,6 +43,14 @@ async function get(path, timeoutMs = 20_000) {
     });
     const body = await response.text();
     return { response, body };
+  } catch (error) {
+    // A timeout or a refused connection is a FAILURE, not a reason to stop quietly. The
+    // outer catch reports it — but the outer catch must not be the only thing that
+    // notices, because "the box is gone" is exactly what this watchdog exists to see.
+    return {
+      response: { status: 0 },
+      body: `${error?.name ?? 'Error'}: ${error?.message ?? error}`
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -84,12 +99,26 @@ try {
       console.log(`OK    ${path} — ${page.response.status}`);
     }
   }
+
+  // The widget's own API, because it is the one surface the static fallback does not
+  // serve — so a site whose pages are up but whose voting API is not is still broken.
+  const decision = await get('/community-api/decision');
+  if (decision.response.status !== 200) {
+    fail(`/community-api/decision answered ${decision.response.status}`);
+  } else {
+    console.log(`OK    /community-api/decision — ${decision.response.status}`);
+  }
 } catch (error) {
   fail(`${error.name}: ${error.message}`);
 }
 
 if (process.exitCode) {
   console.error(`\nThe production site at ${BASE} is not healthy.`);
+  // The exit code is the whole point of this script: the workflow reads it, and a check
+  // that prints FAIL and exits 0 is a green run with a failure in it. `process.exitCode`
+  // is set by `fail()`, so this only restates it — but it restates it as an exit, which
+  // is what a workflow reads.
+  process.exit(1);
 } else {
   console.log(`\nThe production site at ${BASE} is healthy.`);
 }
