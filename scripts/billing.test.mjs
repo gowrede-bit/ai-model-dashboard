@@ -126,17 +126,93 @@ describe('registering the webhook', () => {
       return {
         ok: true,
         status: 200,
-        json: async () => ({ id: 'wh_1', url: body.url, secret: 'generated-secret' })
+        json: async () => ({
+          id: 'wh_1',
+          url: body.url,
+          secret: 'generated-secret',
+          events: { 'payment.authorized': true }
+        })
       };
     };
     const webhook = await registerWebhook(
       { url: 'https://site.example/auth-api/billing/webhook', keyId: 'a', keySecret: 'b' },
       fetchImpl
     );
-    expect(body.events).toEqual(['payment.authorized']);
+    // A MAP, not an array. Razorpay's webhook API refuses an array with "the json request
+    // could not be decoded", and a two-element array as "Invalid event name/names: 1" —
+    // measured against the live API on 2026-12-05, because the error says nothing about the
+    // array being the problem.
+    expect(body.events).toEqual({ 'payment.authorized': true });
     expect(body.entity).toBe('event');
     expect(webhook.secret).toBe('generated-secret');
     expect(webhook.id).toBe('wh_1');
+  });
+
+  it('sends the signing secret it was given, so the value is ours', async () => {
+    let body = null;
+    const fetchImpl = async (url, options) => {
+      body = JSON.parse(options.body);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: 'wh_2',
+          url: body.url,
+          secret_exists: true,
+          events: { 'payment.authorized': true }
+        })
+      };
+    };
+    const webhook = await registerWebhook(
+      {
+        url: 'https://site.example/auth-api/billing/webhook',
+        keyId: 'a',
+        keySecret: 'b',
+        secret: 'our-own-secret'
+      },
+      fetchImpl
+    );
+    // Razorpay answers `secret_exists: true` rather than the secret itself, so a secret that
+    // was not supplied could only be read out of the dashboard. Ours is sent instead.
+    expect(body.secret).toBe('our-own-secret');
+    expect(webhook.secret).toBe('our-own-secret');
+  });
+
+  it('refuses a webhook that came back subscribed to nothing', async () => {
+    // The failure this catches is silent: a webhook with no events subscribed is accepted,
+    // comes back `active: true`, and never fires — so the customer's money is taken and the
+    // server is never told.
+    const fetchImpl = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        id: 'wh_3',
+        url: 'https://site.example/x',
+        events: { 'payment.authorized': false }
+      })
+    });
+    await expect(
+      registerWebhook({ url: 'https://site.example/x', keyId: 'a', keySecret: 'b' }, fetchImpl)
+    ).rejects.toThrow(/never fire/);
+  });
+
+  it('refuses a webhook whose signing secret Razorpay did not accept', async () => {
+    const fetchImpl = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        id: 'wh_4',
+        url: 'https://site.example/x',
+        secret_exists: false,
+        events: { 'payment.authorized': true }
+      })
+    });
+    await expect(
+      registerWebhook(
+        { url: 'https://site.example/x', keyId: 'a', keySecret: 'b', secret: 's' },
+        fetchImpl
+      )
+    ).rejects.toThrow(/did not accept the signing secret/);
   });
 
   it('refuses to pretend a webhook was registered when Razorpay says no', async () => {

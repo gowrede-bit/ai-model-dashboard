@@ -30,7 +30,13 @@
  * requires `Authorization: Bearer <token>`.
  */
 import { AuthError, toUser } from './store.mjs';
-import { createOrder, verifyPaymentSignature, razorpayConfigured, razorpayKeys } from './razorpay.mjs';
+import {
+  createOrder,
+  verifyPaymentSignature,
+  verifyWebhookSignature,
+  razorpayConfigured,
+  razorpayKeys
+} from './razorpay.mjs';
 import { envFileDiffers } from '../env.mjs';
 import { sendJson } from '../httpUtils.mjs';
 
@@ -63,7 +69,18 @@ const PUBLIC_ROUTES = new Set([
   // Pricing is public. A visitor must be able to read the price before being asked to create
   // an account — and this route returns plan metadata plus whether checkout is configured,
   // never anything about a user.
-  'GET /auth-api/plans'
+  'GET /auth-api/plans',
+  // The payment webhook. Razorpay's own delivery carries NO session, NO cookie and NO
+  // Origin — it is a server-to-server POST — so a session gate rejects every real delivery
+  // with a 401, and the customer's money is taken while their account stays on Free.
+  //
+  // It is public because it authenticates ITSELF: the route verifies Razorpay's
+  // `X-Razorpay-Signature` over the raw body under the webhook secret, and an unsigned or
+  // wrongly-signed delivery is refused. The browser's own post-payment callback uses the
+  // same route and the same proof — the checkout handler's signature over
+  // `order_id|payment_id` — so both callers are checked by a cryptographic signature rather
+  // than by a session.
+  'POST /auth-api/billing/webhook'
   // `/auth-api/<provider>/{start,callback}` is matched separately — see `OAUTH_PATH`.
 ]);
 
@@ -926,24 +943,74 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
 
         const bodyChunks = [];
         for await (const chunk of req) bodyChunks.push(chunk);
-        const payload = Buffer.concat(bodyChunks).toString('utf8');
+        const rawBody = Buffer.concat(bodyChunks);
+        const payload = rawBody.toString('utf8');
 
         try {
           const data = JSON.parse(payload);
-          const entity = data.payload?.payment?.entity ?? data;
-          const razorpayPaymentId = entity.razorpay_payment_id;
-          const razorpayOrderId = entity.razorpay_order_id;
-          const razorpaySignature = entity.razorpay_signature;
 
-          if (!razorpayPaymentId || !razorpayOrderId || !razorpaySignature) {
+          // TWO CALLERS reach this route, and each carries its own proof.
+          //
+          // 1. The BROWSER, after Razorpay's checkout returns. It sends the checkout
+          //    handler's three fields and signs `order_id|payment_id` with the KEY SECRET.
+          // 2. RAZORPAY'S OWN SERVER, delivering the `payment.authorized` event. It sends
+          //    the event payload and signs the **raw body** with the WEBHOOK SECRET, in the
+          //    `X-Razorpay-Signature` header.
+          //
+          // The second one is the one that matters when a payment succeeds and the reader's
+          // browser never comes back — which is exactly the case where the reader has paid
+          // and must not be left on the free plan. The first one is what the page calls
+          // straight after checkout, so the subscription appears without a round trip.
+          //
+          // A delivery with NO signature at all is refused. That is the whole safety of
+          // making this route public: it is unauthenticated by session and authenticated by
+          // cryptography, so an unsigned POST activates nothing.
+          const headerSignature = String(req.headers['x-razorpay-signature'] ?? '');
+          const browserSignature = String(
+            data.razorpay_signature ?? data.payload?.payment?.entity?.razorpay_signature ?? ''
+          );
+          const isWebhookDelivery = headerSignature !== '';
+
+          if (isWebhookDelivery) {
+            if (!verifyWebhookSignature(rawBody, headerSignature)) {
+              await sendJson(res, 400, {
+                ok: false,
+                code: 'invalid_webhook_signature',
+                message: 'Webhook signature verification failed.'
+              });
+              return true;
+            }
+          } else if (browserSignature === '') {
+            await sendJson(res, 400, {
+              ok: false,
+              code: 'missing_signature',
+              message: 'Missing payment verification fields.'
+            });
+            return true;
+          }
+
+          // The two shapes name the ids differently: the browser sends
+          // `razorpay_payment_id`/`razorpay_order_id`, and Razorpay's event carries
+          // `id`/`order_id` on the payment entity.
+          const entity = data.payload?.payment?.entity ?? data;
+          const razorpayPaymentId = String(
+            data.razorpay_payment_id ?? entity.razorpay_payment_id ?? entity.id ?? ''
+          );
+          const razorpayOrderId = String(
+            data.razorpay_order_id ?? entity.razorpay_order_id ?? entity.order_id ?? ''
+          );
+
+          if (!razorpayPaymentId || !razorpayOrderId) {
             await sendJson(res, 400, { ok: false, code: 'missing_signature', message: 'Missing payment verification fields.' });
             return true;
           }
 
-          const valid = verifyPaymentSignature(razorpayOrderId, razorpayPaymentId, razorpaySignature);
-          if (!valid) {
-            await sendJson(res, 400, { ok: false, code: 'invalid_signature', message: 'Payment signature verification failed.' });
-            return true;
+          if (!isWebhookDelivery) {
+            const valid = verifyPaymentSignature(razorpayOrderId, razorpayPaymentId, browserSignature);
+            if (!valid) {
+              await sendJson(res, 400, { ok: false, code: 'invalid_signature', message: 'Payment signature verification failed.' });
+              return true;
+            }
           }
 
           const { keyId, keySecret } = razorpayKeys();

@@ -815,6 +815,164 @@ describe('billing', () => {
     const sub = await get('/auth-api/subscription', auth);
     expect(sub.body.subscription?.plan_id ?? 'free').toBe('free');
   });
+
+  /**
+   * Razorpay's OWN delivery of the webhook.
+   *
+   * The browser's callback is one of two callers, and it is the one that was tested. The other
+   * is Razorpay's server, and it arrives with **no session, no cookie and no Origin** — which
+   * is the whole point: it is what confirms a payment after the reader's browser has gone.
+   *
+   * The route used to be session-gated, so every real delivery was answered **401**. The
+   * customer's money was taken, their account stayed on Free, and nothing said so — because
+   * the browser's own callback usually succeeds first, so the failure only showed up when the
+   * browser did not come back.
+   *
+   * These checks pin the shape of a real delivery: Razorpay signs the **raw body** under the
+   * webhook secret and sends it in `X-Razorpay-Signature`.
+   */
+  describe("Razorpay's own delivery", () => {
+    const WEBHOOK_SECRET = 'webhook-signing-secret';
+
+    /** A delivery exactly as Razorpay sends one: the event envelope, signed over the raw body. */
+    async function deliver(body, { secret = WEBHOOK_SECRET, signature } = {}) {
+      const raw = JSON.stringify(body);
+      const header =
+        signature !== undefined
+          ? signature
+          : createHmac('sha256', secret).update(raw).digest('hex');
+      const response = await fetch(`${base}/auth-api/billing/webhook`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-razorpay-signature': header
+        },
+        body: raw
+      });
+      return { status: response.status, body: await response.json() };
+    }
+
+    /** The event envelope Razorpay sends for `payment.authorized`. */
+    function paymentEvent(orderId, paymentId) {
+      return {
+        event: 'payment.authorized',
+        payload: {
+          payment: {
+            entity: {
+              id: paymentId,
+              order_id: orderId,
+              amount: 29900,
+              currency: 'INR',
+              status: 'authorized'
+            }
+          }
+        }
+      };
+    }
+
+    it('activates Pro, with no session and no Origin', async () => {
+      vi.stubEnv('RAZORPAY_KEY_ID', 'rzp_test_00000000mbMR');
+      vi.stubEnv('RAZORPAY_KEY_SECRET', 'super-secret-value');
+      vi.stubEnv('RAZORPAY_WEBHOOK_SECRET', WEBHOOK_SECRET);
+
+      const session = await signUp('webhook-delivery@example.com');
+      const me = await get('/auth-api/session', { authorization: `Bearer ${session.token}` });
+      const orderId = 'order_delivery_1';
+      const paymentId = 'pay_delivery_1';
+
+      const delivered = await withRazorpayAnswer(
+        {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: orderId,
+            notes: { userId: me.body.user.id, planId: 'pro', priceType: 'monthly' }
+          })
+        },
+        () => deliver(paymentEvent(orderId, paymentId))
+      );
+
+      expect(delivered.status).toBe(200);
+      expect(delivered.body.ok).toBe(true);
+
+      const sub = await get('/auth-api/subscription', {
+        authorization: `Bearer ${session.token}`
+      });
+      expect(sub.body.subscription?.plan_id).toBe('pro');
+      expect(sub.body.subscription?.status).toBe('active');
+    });
+
+    it('refuses a delivery signed with the wrong secret', async () => {
+      vi.stubEnv('RAZORPAY_KEY_ID', 'rzp_test_00000000mbMR');
+      vi.stubEnv('RAZORPAY_KEY_SECRET', 'super-secret-value');
+      vi.stubEnv('RAZORPAY_WEBHOOK_SECRET', WEBHOOK_SECRET);
+
+      const session = await signUp('webhook-forged@example.com');
+      const me = await get('/auth-api/session', { authorization: `Bearer ${session.token}` });
+
+      const forged = await withRazorpayAnswer(
+        {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: 'order_forged_delivery',
+            notes: { userId: me.body.user.id, planId: 'pro', priceType: 'monthly' }
+          })
+        },
+        () => deliver(paymentEvent('order_forged_delivery', 'pay_forged_delivery'), { secret: 'not-the-secret' })
+      );
+
+      expect(forged.status).toBe(400);
+      expect(forged.body.code).toBe('invalid_webhook_signature');
+
+      const sub = await get('/auth-api/subscription', {
+        authorization: `Bearer ${session.token}`
+      });
+      expect(sub.body.subscription?.plan_id ?? 'free').toBe('free');
+    });
+
+    it('refuses a delivery whose body was changed after it was signed', async () => {
+      vi.stubEnv('RAZORPAY_KEY_ID', 'rzp_test_00000000mbMR');
+      vi.stubEnv('RAZORPAY_KEY_SECRET', 'super-secret-value');
+      vi.stubEnv('RAZORPAY_WEBHOOK_SECRET', WEBHOOK_SECRET);
+
+      const session = await signUp('webhook-tampered@example.com');
+
+      // Sign one body, send another: the classic "replay a valid signature" attempt.
+      const signed = JSON.stringify(paymentEvent('order_signed_1', 'pay_signed_1'));
+      const signature = createHmac('sha256', WEBHOOK_SECRET).update(signed).digest('hex');
+      const tampered = JSON.stringify(paymentEvent('order_signed_1', 'pay_OTHER_1'));
+
+      const response = await fetch(`${base}/auth-api/billing/webhook`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-razorpay-signature': signature },
+        body: tampered
+      });
+
+      expect(response.status).toBe(400);
+      expect((await response.json()).code).toBe('invalid_webhook_signature');
+
+      const sub = await get('/auth-api/subscription', {
+        authorization: `Bearer ${session.token}`
+      });
+      expect(sub.body.subscription?.plan_id ?? 'free').toBe('free');
+    });
+
+    it('refuses a delivery with no signature at all', async () => {
+      vi.stubEnv('RAZORPAY_KEY_ID', 'rzp_test_00000000mbMR');
+      vi.stubEnv('RAZORPAY_KEY_SECRET', 'super-secret-value');
+      vi.stubEnv('RAZORPAY_WEBHOOK_SECRET', WEBHOOK_SECRET);
+
+      const response = await fetch(`${base}/auth-api/billing/webhook`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(paymentEvent('order_unsigned_1', 'pay_unsigned_1'))
+      });
+
+      expect(response.status).toBe(400);
+      expect((await response.json()).code).toBe('missing_signature');
+    });
+  });
 });
 
 /**

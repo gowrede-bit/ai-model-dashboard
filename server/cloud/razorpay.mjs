@@ -27,7 +27,21 @@
  * requirement entirely, so "the key is in `.env`" and "checkout works" are the same fact again.
  */
 
-import { createHmac } from 'node:crypto';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+/**
+ * Compare two hex digests in constant time.
+ *
+ * `timingSafeEqual` takes buffers, and it refuses two of different lengths — so both are
+ * checked for length first and compared as bytes. A `===` on a signature is a comparison that
+ * leaks how many leading bytes matched, and a signature is a secret.
+ */
+function equalHex(a, b) {
+  const left = String(a ?? '');
+  const right = String(b ?? '');
+  if (left.length === 0 || left.length !== right.length) return false;
+  return timingSafeEqual(Buffer.from(left, 'utf8'), Buffer.from(right, 'utf8'));
+}
 
 /** The credentials as they stand right now — not as they stood when this file was imported. */
 export function razorpayKeys() {
@@ -109,5 +123,41 @@ export function verifyPaymentSignature(orderId, paymentId, signature) {
   const expected = createHmac('sha256', keySecret)
     .update(`${orderId}|${paymentId}`)
     .digest('hex');
-  return expected === signature;
+  return equalHex(expected, signature);
+}
+
+/**
+ * The webhook's signing secret, if one is set.
+ *
+ * Razorpay signs its **webhook deliveries** with this secret, and it is a *different* secret
+ * from the key secret: the key secret signs a checkout handler's `order_id|payment_id` pair,
+ * and the webhook secret signs the whole request body. `scripts/billing.mjs` asks Razorpay
+ * for one when it registers the webhook and writes it into the `.env` beside the key pair.
+ */
+export function razorpayWebhookSecret() {
+  return String(process.env.RAZORPAY_WEBHOOK_SECRET ?? '').trim();
+}
+
+/**
+ * Verify Razorpay's signature on a webhook delivery.
+ *
+ * Razorpay sends `X-Razorpay-Signature: <hex>` — an HMAC-SHA256 of the **raw request body**
+ * under the webhook secret. It is the only thing that proves a delivery really came from
+ * Razorpay, because a webhook is unauthenticated by anything else: it carries no session, no
+ * cookie and no Origin.
+ *
+ * The comparison is in constant time. A signature is a secret, and a comparison that leaks
+ * how many leading bytes matched is a comparison that can be walked one byte at a time.
+ *
+ * @param {Buffer|string} rawBody  The request body, **exactly as received**.
+ * @param {string} signature       The value of the `X-Razorpay-Signature` header.
+ * @returns {boolean}  true when the signature is valid.
+ */
+export function verifyWebhookSignature(rawBody, signature) {
+  const secret = razorpayWebhookSecret();
+  if (secret === '') return false;
+  const provided = String(signature ?? '');
+  if (provided === '') return false;
+  const expected = createHmac('sha256', secret).update(rawBody).digest('hex');
+  return equalHex(expected, provided);
 }

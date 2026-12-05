@@ -37,6 +37,7 @@
  * has to be restarted afterwards (`scripts\restart-site.bat` on the box).
  */
 import { existsSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -169,12 +170,36 @@ export async function probeKeys(keyId, keySecret, fetchImpl = fetch) {
  * The webhook is how the server learns a payment succeeded, so it has to point at an address
  * Razorpay can reach. When no signing secret is supplied, Razorpay generates one and returns
  * it — which is why this returns the secret rather than only a status.
+ *
+ * ## The shape of `events`, and why it is a MAP
+ *
+ * Razorpay's webhook API takes the events as an **object**, not an array:
+ *
+ *     { "url": "…", "entity": "event", "events": { "payment.authorized": true } }
+ *
+ * An array — `["payment.authorized"]` — is refused with the API's own *"the json request could
+ * not be decoded"*, and a two-element array is refused as *"Invalid event name/names: 1"*.
+ * Both were measured against the live API on 2026-12-05, because the error says nothing about
+ * the array being the problem.
+ *
+ * **And the failure was silent in the worst way.** An `events` object that omits an event is
+ * accepted, and the webhook comes back `active: true` — with every event `false`. So a
+ * webhook can be registered, look healthy, and never fire. This is why the events are
+ * verified **on the response**: a webhook that is not subscribed to `payment.authorized` is a
+ * webhook that takes the customer's money and never tells the server.
+ *
+ * ## The signing secret
+ *
+ * Razorpay returns `secret_exists: true` rather than the secret itself, so a secret that was
+ * not supplied cannot be recovered from the response — it can only be read out of the account's
+ * dashboard. So this **generates one** and sends it, which means the value is ours, it is
+ * written straight into the `.env`, and it never has to travel back through a response.
  */
 export async function registerWebhook({ url, keyId, keySecret, secret }, fetchImpl = fetch) {
   const body = {
     url,
     entity: 'event',
-    events: ['payment.authorized'],
+    events: { 'payment.authorized': true },
     ...(secret ? { secret } : {})
   };
   const response = await fetchImpl(`${API}/webhooks`, {
@@ -189,6 +214,17 @@ export async function registerWebhook({ url, keyId, keySecret, secret }, fetchIm
   if (!response.ok) {
     const detail = payload?.error?.description ?? `Razorpay answered HTTP ${response.status}.`;
     throw new Error(`the webhook could not be registered: ${detail}`);
+  }
+  // The response says `secret_exists`, not the secret. And it says, event by event, what the
+  // webhook will actually be told about — so both are checked rather than assumed.
+  if (payload?.events && payload.events['payment.authorized'] !== true) {
+    throw new Error(
+      'the webhook was created but it is not subscribed to payment.authorized, so it would ' +
+      'never fire. Nothing was written.'
+    );
+  }
+  if (secret && payload?.secret_exists === false) {
+    throw new Error('the webhook was created but Razorpay did not accept the signing secret.');
   }
   return {
     id: payload?.id ?? null,
@@ -302,12 +338,18 @@ async function main(argv) {
   }
 
   let registered = null;
+  // The signing secret for the webhook. Razorpay does not return one it generated — it says
+  // `secret_exists: true` and nothing more — so a secret that was not supplied could only be
+  // read out of the account's dashboard. So one is generated here, sent with the registration,
+  // and written into the `.env` beside the key pair: ours, generated locally, and never
+  // travelling back through a response.
+  const webhookSecret = keys.webhookSecret || randomBytes(32).toString('hex');
   try {
     registered = await registerWebhook({
       url: webhookUrl,
       keyId: keys.keyId,
       keySecret: keys.keySecret,
-      secret: keys.webhookSecret
+      secret: webhookSecret
     });
   } catch (err) {
     console.error(`${err.message}\nThe keys were not written, so nothing is half-enabled.`);
@@ -317,7 +359,7 @@ async function main(argv) {
   const next = applyEnv(current, {
     RAZORPAY_KEY_ID: keys.keyId,
     RAZORPAY_KEY_SECRET: keys.keySecret,
-    RAZORPAY_WEBHOOK_SECRET: registered.secret || keys.webhookSecret
+    RAZORPAY_WEBHOOK_SECRET: registered.secret || webhookSecret
   });
 
   if (!args.dryRun) {

@@ -1,7 +1,13 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createHmac } from 'node:crypto';
 
-import { razorpayConfigured, razorpayKeys, createOrder, verifyPaymentSignature } from './razorpay.mjs';
+import {
+  razorpayConfigured,
+  razorpayKeys,
+  createOrder,
+  verifyPaymentSignature,
+  verifyWebhookSignature
+} from './razorpay.mjs';
 
 /**
  * The Razorpay client, pinned on the one thing that broke it.
@@ -119,5 +125,76 @@ describe('verifying a payment signature', () => {
     // An HMAC keyed with '' still produces a signature; answering true here would let anyone
     // forge a payment on a deployment whose secret was never set.
     expect(verifyPaymentSignature(orderId, paymentId, signatureFor(''))).toBe(false);
+  });
+
+  it('rejects a signature of the wrong length rather than throwing', () => {
+    vi.stubEnv('RAZORPAY_KEY_SECRET', 'a-test-secret');
+    // A constant-time comparison of two different lengths has no answer, and the naive
+    // implementation threw — which turned a forged signature into a 400 with the wrong code
+    // and hid the real reason.
+    expect(verifyPaymentSignature(orderId, paymentId, 'short')).toBe(false);
+    expect(verifyPaymentSignature(orderId, paymentId, '')).toBe(false);
+    expect(verifyPaymentSignature(orderId, paymentId, undefined)).toBe(false);
+  });
+});
+
+/**
+ * Verifying Razorpay's signature on a webhook delivery.
+ *
+ * A webhook is unauthenticated by anything except this signature: no session, no cookie, no
+ * Origin. It signs the **raw body** under a secret that is NOT the key secret — the key secret
+ * signs the checkout handler's `order_id|payment_id` pair, and the webhook secret signs the
+ * body — so the two are separate secrets with separate checks.
+ */
+describe('verifying a webhook signature', () => {
+  const body = Buffer.from('{"event":"payment.authorized"}', 'utf8');
+
+  function signatureFor(secret, payload = body) {
+    return createHmac('sha256', secret).update(payload).digest('hex');
+  }
+
+  it('accepts the signature Razorpay signs with the webhook secret', () => {
+    vi.stubEnv('RAZORPAY_WEBHOOK_SECRET', 'a-webhook-secret');
+    expect(verifyWebhookSignature(body, signatureFor('a-webhook-secret'))).toBe(true);
+  });
+
+  it('rejects a signature made with a different secret', () => {
+    vi.stubEnv('RAZORPAY_WEBHOOK_SECRET', 'a-webhook-secret');
+    expect(verifyWebhookSignature(body, signatureFor('some-other-secret'))).toBe(false);
+  });
+
+  it('rejects the KEY secret — it is a different secret', () => {
+    vi.stubEnv('RAZORPAY_KEY_SECRET', 'a-key-secret');
+    vi.stubEnv('RAZORPAY_WEBHOOK_SECRET', 'a-webhook-secret');
+    // Using one secret for both would mean a leaked key secret could forge a delivery.
+    expect(verifyWebhookSignature(body, signatureFor('a-key-secret'))).toBe(false);
+  });
+
+  it('rejects a body that was changed after it was signed', () => {
+    vi.stubEnv('RAZORPAY_WEBHOOK_SECRET', 'a-webhook-secret');
+    const signature = signatureFor('a-webhook-secret');
+    const tampered = Buffer.from('{"event":"payment.authorized","tampered":true}', 'utf8');
+    expect(verifyWebhookSignature(tampered, signature)).toBe(false);
+  });
+
+  it('rejects everything when no webhook secret is configured', () => {
+    vi.stubEnv('RAZORPAY_WEBHOOK_SECRET', '');
+    // An HMAC keyed with '' still produces a signature; answering true here would let anyone
+    // forge a delivery on a deployment whose webhook secret was never set.
+    expect(verifyWebhookSignature(body, signatureFor(''))).toBe(false);
+  });
+
+  it('rejects an empty or malformed signature rather than throwing', () => {
+    vi.stubEnv('RAZORPAY_WEBHOOK_SECRET', 'a-webhook-secret');
+    expect(verifyWebhookSignature(body, '')).toBe(false);
+    expect(verifyWebhookSignature(body, undefined)).toBe(false);
+    expect(verifyWebhookSignature(body, 'short')).toBe(false);
+  });
+
+  it('accepts a body given as a string as well as a buffer', () => {
+    vi.stubEnv('RAZORPAY_WEBHOOK_SECRET', 'a-webhook-secret');
+    // The route reads the body as bytes, because the signature is over the exact bytes.
+    // A string body is the same bytes for the same text, and both must work.
+    expect(verifyWebhookSignature(body.toString('utf8'), signatureFor('a-webhook-secret'))).toBe(true);
   });
 });
