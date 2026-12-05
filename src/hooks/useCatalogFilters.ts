@@ -63,6 +63,14 @@ export interface CatalogCounts {
 
 export interface CatalogDerived {
   counts: CatalogCounts;
+  /**
+   * The models that exist only because this reader holds keys for their gateways.
+   *
+   * The catalogue is reader-specific — a browser holding a key can read that gateway's own
+   * model list — so the totals differ between browsers by exactly these models. The rail says
+   * so rather than letting two browsers disagree silently.
+   */
+  keyedCatalogue?: { models: number; providers: string[] };
 }
 
 export const CatalogFiltersContext = createContext<CatalogFilters | null>(null);

@@ -104,6 +104,16 @@ interface ModelCatalogProps {
   onFallbackClick: (modelId: string) => void;
   /** Reports a manual probe so it can be merged into model state. */
   onProbeResult: (modelId: string, result: ProbeResult) => void;
+  /**
+   * The models that exist only because this reader holds keys for their gateways.
+   *
+   * The catalogue is reader-specific — with a key for OpenAI, Google, Groq or Anthropic the
+   * browser can read that gateway's own model list, so it sees models a browser without keys
+   * cannot. The live page measured **611 models with no keys and 688 with them** on
+   * 2026-12-05, so the difference has to be stated on screen rather than left for two browsers
+   * to disagree about silently.
+   */
+  keyedCatalogue?: { models: number; providers: string[] };
 }
 
 /** The recommended provider's combined published cost, or null when it publishes none. */
@@ -150,7 +160,8 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
   onInspectModel,
   onCopyConfig,
   onFallbackClick,
-  onProbeResult
+  onProbeResult,
+  keyedCatalogue
 }) => {
   const f = useCatalogFilters();
   const {
@@ -171,7 +182,7 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
   /** Every listing, flattened, for the catalogue-wide listing count. */
   const allOffers = useMemo(() => families.flatMap((family) => family.offers), [families]);
 
-  const derivedCtx = { counts };
+  const derivedCtx = { counts, keyedCatalogue };
 
   /**
    * The order the grid is holding, and the filter/sort inputs it was sorted under.
@@ -358,6 +369,8 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
 const FiltersRail: React.FC = () => {
   const f = useCatalogFilters();
   const d = useCatalogDerived();
+  /** Only shown when the reader's own keys added models to the catalogue. */
+  const keyed = d.keyedCatalogue && d.keyedCatalogue.models > 0 ? d.keyedCatalogue : null;
 
   return (
     <div className="mp-rail">
@@ -367,12 +380,30 @@ const FiltersRail: React.FC = () => {
           <span>Provider</span>
           <span className="mp-rail__heading-meta">{PROVIDERS.length}</span>
         </div>
+        {keyed && (
+          <p
+            className="mp-rail__note"
+            title={
+              `Your saved keys let this browser read ${keyed.providers.join(', ')}'s own model ` +
+              'lists, so they add models the public catalogue does not have. A browser without ' +
+              'keys shows the public catalogue only, and its counts are lower by exactly this many.'
+            }
+          >
+            {keyed.models} {keyed.models === 1 ? 'model' : 'models'} listed by the gateways your
+            keys unlock
+          </p>
+        )}
         <div className="mp-filters">
           <button
             type="button"
             className="mp-filter"
             aria-pressed={f.selectedProvider === 'all'}
             onClick={() => f.setSelectedProvider('all')}
+            title={
+              keyed
+                ? `${d.counts.byCategory.all ?? 0} models — ${Math.max(0, (d.counts.byCategory.all ?? 0) - keyed.models)} in the public catalogue, ${keyed.models} from the gateways your keys unlock`
+                : undefined
+            }
           >
             <span className="mp-filter__label">All providers</span>
             <span className="mp-filter__count">{d.counts.byCategory.all ?? 0}</span>

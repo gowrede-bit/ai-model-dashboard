@@ -1,9 +1,10 @@
-import type { AIModel, ModelCategory, ProviderId } from '../types/model';
+import type { AIModel, ModelCategory, ModelFamily, ProviderId } from '../types/model';
 import { PROVIDERS } from '../data/providersData';
 import { STATIC_PROVIDER_MODEL_IDS } from '../data/providerModelIds';
 import { PROVIDER_MODELS_URLS, fetchProviderModelIds, normaliseModelId } from './modelIdResolver';
 import { toUpstreamModelId, servingProviderId } from './apiProber';
 import type { UserApiKeys } from './apiProber';
+import { familyLifecycle } from './modelLifecycle';
 import { providerPriceFor, providerPriceSourceState } from './providerPrices';
 import { referencePriceFor, referencePriceSourceState } from './referencePrices';
 
@@ -301,6 +302,25 @@ export function toDiscoveredModel(
 }
 
 /**
+ * What one discovery pass found, and which of it the reader's own keys unlocked.
+ *
+ * The attribution matters because it is the whole explanation for a number that otherwise looks
+ * like a bug: **the catalogue is reader-specific**. A browser holding keys for OpenAI, Google,
+ * Groq and Anthropic can read those gateways' own `/models` lists, so it ends up with more
+ * models than a browser with no keys. Measured on 2026-12-05: the same live page showed **611
+ * models with no keys and 688 with them** — the same seventy-seven models, from the same
+ * gateways, in both cases. The UI has to say so rather than let two browsers disagree silently.
+ */
+export interface ProviderDiscovery {
+  /** The listings the discovery found, in the order they were read. */
+  models: AIModel[];
+  /** Ids of the listings that were fetched because the reader holds a key for that gateway. */
+  keyedListingIds: string[];
+  /** The gateways whose list was read because the reader holds a key for them. */
+  keyedProviders: ProviderId[];
+}
+
+/**
  * Fetch every keyed provider's model list and return the models the catalogue does not already
  * cover.
  *
@@ -308,10 +328,10 @@ export function toDiscoveredModel(
  * resolves to Groq's `llama-3.3-70b-versatile`, so comparing internal ids would add a second card
  * for a model that is already listed.
  */
-export async function discoverProviderModels(
+export async function discoverProviderModelsDetailed(
   apiKeys: UserApiKeys,
   existingModels: AIModel[]
-): Promise<AIModel[]> {
+): Promise<ProviderDiscovery> {
   const coveredByProvider = coveredUpstreamIdsByProvider(existingModels);
 
   const providers = (Object.keys(PROVIDER_MODELS_URLS) as ProviderId[]).filter(
@@ -329,6 +349,8 @@ export async function discoverProviderModels(
   );
 
   const discovered: AIModel[] = [];
+  const keyedListingIds: string[] = [];
+  const keyedProviders: ProviderId[] = [];
   // Deduped **per provider**, not globally. Within one provider's list the same upstream id twice
   // is a genuine duplicate and must be dropped. Across providers it is the opposite: the same
   // upstream id means *the same model served by two different gateways*, which is exactly what the
@@ -350,6 +372,13 @@ export async function discoverProviderModels(
     const seen = seenByProvider.get(providerId) ?? new Set<string>();
     seenByProvider.set(providerId, seen);
 
+    // A provider whose list was read *because* a key was present. The keyless five are read by
+    // everybody — a key for one of them changes nothing about what the reader can see — so they
+    // are not attributed to the reader's keys.
+    const keyed =
+      !KEYLESS_PROVIDERS.includes(providerId) && (apiKeys[providerId] ?? '').trim() !== '';
+    if (keyed) keyedProviders.push(providerId);
+
     for (const upstreamId of ids) {
       const normalised = normaliseModelId(upstreamId);
       const covered = coveredByProvider.get(providerId) ?? new Set<string>();
@@ -360,10 +389,39 @@ export async function discoverProviderModels(
 
       seen.add(normalised);
       discovered.push(model);
+      if (keyed) keyedListingIds.push(model.id);
     }
   }
 
-  return discovered;
+  return { models: discovered, keyedListingIds, keyedProviders };
+}
+
+/** The listings discovery found, without the attribution. */
+export async function discoverProviderModels(
+  apiKeys: UserApiKeys,
+  existingModels: AIModel[]
+): Promise<AIModel[]> {
+  return (await discoverProviderModelsDetailed(apiKeys, existingModels)).models;
+}
+
+/**
+ * How many **models** exist only because the reader's keys unlocked their gateways.
+ *
+ * Not the number of listings: several listings can be one model (the same model on two
+ * gateways), and a keyed listing that joins a model the public catalogue already lists adds
+ * nothing to the count. So this counts the models whose *every* offering came from a keyed
+ * listing — the ones a reader without keys cannot see at all. On 2026-12-05 that was 77: the
+ * catalogue went from 611 models to 688.
+ */
+export function countKeyedOnlyModels(families: ModelFamily[], keyedListingIds: string[]): number {
+  if (keyedListingIds.length === 0) return 0;
+  const keyed = new Set(keyedListingIds);
+  return families.filter(
+    (family) =>
+      family.offers.length > 0 &&
+      family.offers.every((offer) => keyed.has(offer.id)) &&
+      familyLifecycle(family) !== 'retired'
+  ).length;
 }
 
 /**

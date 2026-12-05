@@ -46,12 +46,13 @@ interface RenderPairOptions {
   selectedCategory?: string;
   selectedProvider?: string;
   searchQuery?: string;
+  keyedCatalogue?: { models: number; providers: string[] };
 }
 
 /** Renders the rail and the main stage as siblings, exactly as `App` mounts them. */
 function renderCatalogPair(
   models: ReturnType<typeof makeModel>[],
-  { selectedCategory, selectedProvider, searchQuery = '' }: RenderPairOptions = {}
+  { selectedCategory, selectedProvider, searchQuery = '', keyedCatalogue }: RenderPairOptions = {}
 ): string {
   return visibleText(
     renderToString(
@@ -64,6 +65,7 @@ function renderCatalogPair(
             families={groupModelsIntoFamilies(models)}
             searchQuery={searchQuery}
             variant="rail"
+            keyedCatalogue={keyedCatalogue}
             onInspectModel={noop}
             onCopyConfig={noop}
             onFallbackClick={noop}
@@ -75,6 +77,7 @@ function renderCatalogPair(
             families={groupModelsIntoFamilies(models)}
             searchQuery={searchQuery}
             variant="main"
+            keyedCatalogue={keyedCatalogue}
             onInspectModel={noop}
             onCopyConfig={noop}
             onFallbackClick={noop}
@@ -166,6 +169,34 @@ function chipCount(html: string, label: string): number | null {
  * subset is larger than the total, every number beside it becomes suspect. The "All free" chip
  * summed the `all` bucket into itself and reported 578 free models out of a 455-model catalogue.
  */
+/**
+ * The catalogue is reader-specific, and the rail has to say so.
+ *
+ * With a key for a gateway the browser can read that gateway's own model list, so it sees
+ * models a browser without keys cannot: the live page measured **611 models with no keys and
+ * 688 with them** on 2026-12-05. Two browsers, two totals, one correct answer each — and
+ * without a line on screen that reads as a broken count.
+ */
+describe('the rail explains a catalogue that the reader\'s keys changed', () => {
+  it('names the models that only the reader\'s keys can see', () => {
+    const html = renderCatalogPair(catalog(), {
+      keyedCatalogue: { models: 1, providers: ['OpenAI'] }
+    });
+
+    expect(html).toContain('1 model listed by the gateways your keys unlock');
+    // The chip says where the total comes from, so hovering it answers the question too.
+    expect(html).toContain(
+      '3 models — 2 in the public catalogue, 1 from the gateways your keys unlock'
+    );
+  });
+
+  it('says nothing when no key changed the catalogue', () => {
+    const html = renderCatalogPair(catalog());
+
+    expect(html).not.toContain('listed by the gateways your keys unlock');
+  });
+});
+
 describe('status counts are internally consistent', () => {
   /**
    * One model in each status bucket, plus a retired row that is hidden by default.

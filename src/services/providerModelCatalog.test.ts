@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { discoverStaticModels, discoverProviderModels, toDiscoveredModel } from './providerModelCatalog';
+import {
+  countKeyedOnlyModels,
+  discoverStaticModels,
+  discoverProviderModels,
+  discoverProviderModelsDetailed,
+  toDiscoveredModel
+} from './providerModelCatalog';
 import { clearModelListCache } from './modelIdResolver';
 import { groupModelsIntoFamilies } from './modelIdentity';
 import { priceLabel } from './metricSelectors';
@@ -194,6 +200,70 @@ describe('discoverProviderModels', () => {
     // Groq contributed nothing, so no Groq card exists — a failed list adds no sample.
     expect(models.some((m) => m.providerId === 'groq')).toBe(false);
     expect(models.some((m) => m.providerId === 'deepseek')).toBe(true);
+  });
+});
+
+describe('the catalogue follows the reader\'s keys', () => {
+  /**
+   * The whole point of the attribution.
+   *
+   * The catalogue is reader-specific: with a key for a gateway the browser can read that
+   * gateway's own model list, so it sees models a browser without keys cannot. Measured live on
+   * 2026-12-05, the same page showed **611 models with no keys and 688 with them** — which
+   * looked like a broken count until the keys were accounted for.
+   */
+  it('attributes the listings a key unlocked, and nothing else', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: unknown) =>
+      String(url).includes('groq')
+        ? listResponse(['llama-3.3-70b-versatile', 'mixtral-8x7b-32768'])
+        : listResponse(['some-router-model'])
+    ));
+
+    const discovery = await discoverProviderModelsDetailed({ groq: 'k' }, []);
+
+    // Groq's two listings came from the key. The keyless providers answered too — everybody reads
+    // those — and they are **not** the reader's doing, so they are not attributed to them.
+    expect(discovery.keyedProviders).toEqual(['groq']);
+    expect(discovery.keyedListingIds).toHaveLength(2);
+    expect(discovery.keyedListingIds.every((id) => discovery.models.some((m) => m.id === id))).toBe(
+      true
+    );
+    const keyedModels = discovery.models.filter((m) => discovery.keyedListingIds.includes(m.id));
+    expect(keyedModels.every((m) => m.providerId === 'groq')).toBe(true);
+  });
+
+  it('attributes nothing when the reader holds no key', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (_url: unknown) => listResponse(['x'])));
+
+    const discovery = await discoverProviderModelsDetailed({}, []);
+
+    expect(discovery.keyedProviders).toEqual([]);
+    expect(discovery.keyedListingIds).toEqual([]);
+    // The keyless tier was still read — it is read by everybody.
+    expect(discovery.models.length).toBeGreaterThan(0);
+  });
+
+  it('counts the models that exist only because of a key', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: unknown) =>
+      String(url).includes('groq') ? listResponse(['groq-only-model']) : listResponse([])
+    ));
+    const discovery = await discoverProviderModelsDetailed({ groq: 'k' }, []);
+
+    // A keyed listing that joins a model the public catalogue already lists adds nothing to the
+    // catalogue's size, so it is not counted as a keyed-only model.
+    const publicModel = makeModel({ id: 'public', familyId: 'public' });
+    const families = groupModelsIntoFamilies([publicModel, ...discovery.models]);
+
+    expect(countKeyedOnlyModels(families, discovery.keyedListingIds)).toBe(1);
+    expect(countKeyedOnlyModels(families, [])).toBe(0);
+  });
+
+  it('does not count a keyed listing that joins a model the catalogue already has', () => {
+    const publicModel = makeModel({ id: 'public', familyId: 'public' });
+    const keyedListing = makeModel({ id: 'keyed', familyId: 'public' });
+    const families = groupModelsIntoFamilies([publicModel, keyedListing]);
+
+    expect(countKeyedOnlyModels(families, ['keyed'])).toBe(0);
   });
 });
 

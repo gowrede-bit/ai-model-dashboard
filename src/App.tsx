@@ -121,7 +121,11 @@ import {
   summariseServerMeasurements,
   type ServerMeasuredListing
 } from './services/inferenceHistory';
-import { discoverProviderModels, discoverStaticModels } from './services/providerModelCatalog';
+import {
+  countKeyedOnlyModels,
+  discoverProviderModelsDetailed,
+  discoverStaticModels
+} from './services/providerModelCatalog';
 import { measureModelWithKey, measurableTargets } from './services/inferenceProbe';
 import type { MeasurementOutcome } from './services/inferenceProbe';
 import { detectLocalService, streamProvidersViaService, measureModelViaService } from './services/localMeasureService';
@@ -155,6 +159,17 @@ export function App() {
     const stored = loadStoredSamples();
     return Object.keys(stored).length > 0 ? applyStoredSamples(MODELS_DATA, stored) : MODELS_DATA;
   });
+  /**
+   * The listings that were read because this reader holds a key for their gateway.
+   *
+   * The catalogue is reader-specific: with a key for OpenAI, Google, Groq or Anthropic the
+   * browser can read that gateway's own model list, so it ends up with more models than a
+   * browser without keys. Measured live on 2026-12-05: **611 models with no keys, 688 with
+   * them**. Two browsers showing two totals is correct — but it has to be *said*, or it reads
+   * as a broken count.
+   */
+  const [keyedListingIds, setKeyedListingIds] = useState<string[]>([]);
+  const [keyedProviders, setKeyedProviders] = useState<ProviderId[]>([]);
   // Empty until a live feed answers. The hand-written seed incident used to render here on every
   // first paint, directly under the product claim, which made an example read as an outage.
   // Examples now live behind the sample measurement; the live banner only speaks for live feeds.
@@ -283,6 +298,22 @@ export function App() {
   const families = useMemo(
     () => groupModelsIntoFamilies(attachProviderSources(models, PROVIDERS)),
     [models]
+  );
+
+  /**
+   * How many models this reader can see only because of their own keys.
+   *
+   * Counted in **models**, not listings: several listings can be one model, and a keyed listing
+   * that joins a model the public catalogue already lists adds nothing to the total. The rail
+   * shows this beside the catalogue total so a second browser's smaller number is explained
+   * rather than disputed.
+   */
+  const keyedCatalogue = useMemo(
+    () => ({
+      models: countKeyedOnlyModels(families, keyedListingIds),
+      providers: keyedProviders.map((id) => PROVIDERS.find((p) => p.id === id)?.name ?? id)
+    }),
+    [families, keyedListingIds, keyedProviders]
   );
 
   /**
@@ -783,22 +814,33 @@ export function App() {
         // B. Fill in the models each provider publishes beyond our curated entries. Network
         // discovery covers the providers a browser can read (Google AI Studio ~30, Groq ~15, and
         // the rest); the baked list covers NVIDIA, whose endpoint sends no CORS headers.
-        const discovered = [
-          ...discoverStaticModels(modelsRef.current),
-          ...(await discoverProviderModels(getUserApiKeys(), modelsRef.current))
-        ];
+        //
+        // The discovery is asked *who* unlocked each list as well as what it found, because the
+        // catalogue is reader-specific: with a key for a gateway the browser can read that
+        // gateway's own `/models` list, so two browsers on the same page legitimately hold
+        // different numbers of models. The attribution is what lets the rail say so.
+        const discovery = await discoverProviderModelsDetailed(getUserApiKeys(), modelsRef.current);
+        const discovered = [...discoverStaticModels(modelsRef.current), ...discovery.models];
         if (discovered.length > 0) {
           console.info(`[discovery] ${discovered.length} additional model(s) listed by their providers`);
           setModels((prev) => {
             const existingIds = new Set(prev.map((m) => m.id));
             return [...prev, ...discovered.filter((m) => !existingIds.has(m.id))];
           });
-          markBootLine('discovery', 'done', `${discovered.length} listed by providers`);
+          markBootLine(
+            'discovery',
+            'done',
+            discovery.keyedProviders.length > 0
+              ? `${discovery.keyedListingIds.length} listed by the providers your keys unlock`
+              : `${discovered.length} listed by providers`
+          );
         } else {
           // Reachable only with no curated fallback and no reachable provider list. Absence is
           // still the app's normal state for most providers — a browser cannot read most of them.
           markBootLine('discovery', 'unavailable', 'none reachable from here');
         }
+        setKeyedListingIds(discovery.keyedListingIds);
+        setKeyedProviders(discovery.keyedProviders);
 
         // The model list is complete here, which is what the grid draws — so this is the point
         // the boot screen has been waiting for. Incidents and status feeds land after it and are
@@ -1586,6 +1628,7 @@ export function App() {
               families={families}
               searchQuery={searchQuery}
               variant="rail"
+              keyedCatalogue={keyedCatalogue}
               onInspectModel={handleInspectModel}
               onCopyConfig={handleCopyConfig}
               onFallbackClick={handleSelectFallback}
@@ -1646,6 +1689,7 @@ export function App() {
               variant="main"
               firstSweepProgress={firstSweepProgress}
               sortFrozen={sweepProgress !== null}
+              keyedCatalogue={keyedCatalogue}
               onOpenFilters={() => setIsFilterSheetOpen(true)}
               onInspectModel={handleInspectModel}
               onCopyConfig={handleCopyConfig}
