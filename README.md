@@ -2438,7 +2438,7 @@ nothing to do with whether the page feels fast — the metrics (FCP, LCP, TBT, C
 measurements, and they are what regress.
 
 `vitest` with a node default and jsdom for component tests — the suite covers pure logic,
-server-rendered output and the content pages (1,239 tests across 96 files):
+server-rendered output and the content pages (1,989 tests across 145 files):
 
 - `metricSelectors.test.ts` — the provenance contract. Most importantly that a reachability
   probe promotes latency to `live` but leaves TTFT and throughput `unavailable`, and that a
