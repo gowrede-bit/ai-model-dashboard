@@ -881,7 +881,7 @@ the domain itself and the Cloudflare account that fronts it.
 | The origin | `http://127.0.0.1:4173` answers `{"ok":true,…}` on `/healthz` (and 200 on `/api/health` from loopback) |
 | Elevation | the SSH session is elevated, so `cloudflared service install` will work without a desktop session |
 | The tunnel script | `scripts\start-tunnel.bat <TOKEN>` checks the origin, installs the tunnel as a Windows service (so it survives a reboot) and starts it |
-| The watchdog | `GET /healthz` is public and secret-free; `.github/workflows/watchdog.yml` runs the check from GitHub's runners twice an hour and opens a `watchdog`-labelled issue when it fails — both paths proved end-to-end on 2026-11-20 |
+| The watchdog | `GET /healthz` is public and secret-free. `.github/workflows/watchdog.yml` runs the check from GitHub's runners and opens a `watchdog`-labelled issue when it fails — proved end-to-end on 2026-11-20, and it opened **issue #114** for the outage of 2026-12-05. **But GitHub's schedule is best-effort**: it was measured running every **eight to twelve hours**, not twice an hour, so the Mac's own launchd agent (`scripts/install-uptime-watchdog-agent.sh`) checks the same route every five minutes and notifies the owner directly. See *The watchdog runs from two places* below |
 | The offsite copy | **the box** pushes the newest site backup to Google Drive every six hours (Task `ModelPulseOffsiteBackup`), verifies it with SQLite's `integrity_check`, then reads the bytes back out of Drive and hashes them again. The Mac's launchd agent may still write a second copy until the Mac is retired on 2027-03-31, but nothing depends on it — see [`scripts/GOOGLE-DRIVE-OFFSITE.md`](scripts/GOOGLE-DRIVE-OFFSITE.md) |
 | The offsite restore drill | **the box** restores the newest copy out of Google Drive into a temporary home every month (Task `ModelPulseOffsiteRestoreDrill`), with the production restore tool, checking its bytes and required row counts, and never naming the live database as the target |
 
@@ -964,6 +964,37 @@ is noise). The right fix is for the watchdog to check **the route that actually 
 today** — the Funnel address — and to keep the domain check for launch day. That is a small
 change to `scripts/check-production-health.mjs` and the workflow, and it is worth making before
 the next outage rather than after it.
+
+### The watchdog runs from two places, because one of them is not reliable
+
+The GitHub workflow now checks the Funnel route on every run, and the domain once the domain
+exists. It opened **issue #114** for this outage, which is the alert by email.
+
+**But GitHub's `schedule` trigger is best-effort, and it did not keep the promise.** The
+workflow says twice an hour, at :17 and :47. The measured history of the scheduled runs says
+otherwise — they landed at 01:55, 19:13, 09:50, 18:19, 16:15, 19:58, 02:32 UTC over the last
+two weeks: **every eight to twelve hours**, each one several minutes to half an hour past its
+slot. GitHub queues scheduled workflows on a private repository and does not promise a time.
+And between 01:55 and the manual dispatches, **nothing ran at all** — so the outage at 06:36
+was noticed by a person, not by a check.
+
+So the Mac runs the same route on a **five-minute launchd interval**:
+
+```bash
+bash scripts/install-uptime-watchdog-agent.sh
+```
+
+It notifies with a macOS notification — the same channel the price updates use — and only when
+the answer **changes**, so a site that is down says so once rather than every five minutes for
+as long as it stays down. It leaves a durable record in
+`~/.local/state/modelpulse/uptime-watchdog.json`: whether the site was reachable, when it was
+last checked, and **since when**. It follows the owner's own rule for this Mac — nothing runs
+with the lid shut — and it only *reads* the public route: it never touches this repository and
+never writes to the site.
+
+Two watchers, then, on purpose: **GitHub is the durable record** (an issue, with the evidence,
+that closes itself when the site returns) and **the Mac is the timely alarm** (a notification
+within five minutes, on a schedule the owner controls).
 
 **The SITE-02 static fallback cannot take over an outage.** Its workflow builds and verifies
 the artifact and retains it for 90 days, but the publication step is blocked until the owner

@@ -1687,6 +1687,34 @@ something moved. It runs in two places:
 schedulers would commit the same readings twice. Use it to catch up after a gap or on a day the
 Windows machine is down.
 
+### The uptime watchdog
+
+The site is watched from **two places**, because one of them is not reliable on its own.
+
+| | What it does | Why |
+|---|---|---|
+| **GitHub Actions** (`.github/workflows/watchdog.yml`) | Checks the route that serves the site today, opens a `watchdog`-labelled issue when it fails, and closes the issue itself when the site returns | A durable record, with the evidence, that anyone can read months later |
+| **The owner's Mac** (`scripts/install-uptime-watchdog-agent.sh`) | Checks the same route every five minutes and sends a macOS notification when the answer **changes** | **GitHub's `schedule` trigger is best-effort.** It was measured running every **eight to twelve hours**, not twice an hour, so the one check that runs outside the box could not be relied on to say the box had gone |
+
+That is not hypothetical. The box went offline on 2026-12-05 at 06:36 UTC and the site stopped
+answering; nothing ran between the previous scheduled check and a manual dispatch hours later, so
+the outage was noticed by a person rather than by a check.
+
+```bash
+bash scripts/install-uptime-watchdog-agent.sh
+```
+
+The Mac's agent follows the owner's own rule for this machine — **nothing runs with the lid
+shut** — and it checks `AppleClamshellState` rather than trusting sleep. It notifies only on a
+**change**, so a site that is down says so once rather than every five minutes for as long as
+it stays down. It leaves a durable record in `~/.local/state/modelpulse/uptime-watchdog.json`:
+whether the site was reachable, when it was last checked, and **since when**. It only *reads*
+the public route — it never touches this repository and never writes to the site.
+
+The route it checks is `/healthz`, the site's own public liveness route: it answers 200 only
+when the server is up **and** its price and status indexes are fresh. A 503 is a failure worth
+reporting too, because a site that is up but stale is not a working site.
+
 ### Why "nothing to commit" is meaningful
 
 Three things used to rewrite every store on every run, so the chain committed daily even when no
