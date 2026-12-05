@@ -193,6 +193,17 @@ for (const width of WIDTHS) {
     continue;
   }
 
+  // The shell is mounted under the boot screen with `opacity: 0` and a transform; the
+  // transform is also a containing block for the phone sheet's fixed position. Measure the
+  // layout the reader ends up with, not the one underneath the splash.
+  const booted = await waitFor(`!document.querySelector('.mp-shell--booting')`, {
+    timeoutMs: 15000
+  });
+  if (!booted) {
+    failures.push(`${width}px: the app did not leave its boot screen`);
+    continue;
+  }
+
   // Below 960px the rail is display:none until the toolbar's Filters button opens the sheet.
   if (width <= 960) {
     const opened = await evaluate(`(() => {
