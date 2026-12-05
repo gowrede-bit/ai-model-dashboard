@@ -2242,6 +2242,7 @@ npm run verify:restore  # a backup, destroyed, and brought back
 npm run verify:privacy  # an account exported and deleted, through the real API
 npm run verify:status-feed  # the status feed: served, well formed, advertised
 npm run verify:account-menu  # the account menu lays out, at four widths, with no overlap
+npm run verify:rail-heading  # the filter rail's label and meta never touch, at five widths
 npm run verify:deploy-origin  # the build points at a host we control, on one host throughout
 npm run verify:attribution  # every link the data-sources page publishes, in a real browser
 npm run restore        # restore the accounts database from a backup
@@ -2294,7 +2295,7 @@ different benchmark**, and the project repository link does not resolve because 
 repository is not public yet — so the page now says so rather than publishing a link that
 404s.
 
-### The account menu's layout
+### Layouts a browser has to prove
 
 `npm run verify:account-menu` renders the real menu with the real stylesheet at four widths
 and asks the browser what it actually drew: does any button's box overlap its neighbour's,
@@ -2318,6 +2319,17 @@ It found two defects, both of which the reader sees and no unit test can:
   read as a pane over the page rather than as a tinted window onto it. The glass finish stays:
   the sheen, the rim, the specular line and the cast shadow are what make it look like part of
   the app.
+
+`npm run verify:rail-heading` measures the filter rail's section headings at the four widths
+where the rail is visible, plus the phone filter sheet. The rail is 248px wide, so its 207px
+content column cannot hold a label and a long meta on one line. The heading was a
+`space-between` flex row with no wrapping and no gap, so **`STATUS` ended 0.38px from
+`95% OPERATIONAL (OBSERVED)`** — one word to the eye — and a wrapped `LIFECYCLE` meta straddled
+its label's baseline. Both boxes sat inside the heading, so no parent overflowed and no unit
+test could see it. The heading now wraps; the meta moves to its own line when the pair does not
+fit with an 8px column gap, and the meta may shrink on its own line rather than push a
+horizontal scrollbar through the rail. The check fails on overlap, on a same-line gap below
+4px, on a meta leaving the heading, or on either box scrolling horizontally.
 
 ### Account export and deletion
 

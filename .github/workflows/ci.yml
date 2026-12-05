@@ -46,8 +46,13 @@ jobs:
   # label leave the panel, does any label spill out of its own button, and does the page read
   # through the panel. It runs on the runner rather than on the owner's Mac, so the layout is
   # proved against something other than the machine that wrote the CSS.
+  #
+  # The filter rail's headings are measured the same way. `STATUS` and its long observed-
+  # status meta shared one 207px line with a 0.38px gap, so they read as a single word; a
+  # wrapped `LIFECYCLE` meta straddled its label. Both boxes were inside the heading, so no
+  # parent overflowed and no unit test could see it.
   layout:
-    name: account menu layout
+    name: layout checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -78,6 +83,9 @@ jobs:
 
       - name: The account menu lays out
         run: npm run verify:account-menu -- --url http://127.0.0.1:4173
+
+      - name: The filter rail headings lay out
+        run: npm run verify:rail-heading -- --url http://127.0.0.1:4173
 
   windows:
     # The box runs Windows PowerShell 5.1, not PowerShell 7, and the site's

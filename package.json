@@ -22,6 +22,7 @@
     "verify:attribution": "node scripts/check-attribution-links.mjs",
     "verify:status-feed": "node scripts/check-status-feed.mjs",
     "verify:account-menu": "node scripts/check-account-menu.mjs",
+    "verify:rail-heading": "node scripts/check-rail-heading.mjs",
     "verify:production-health": "node scripts/check-production-health.mjs",
     "backup:offsite": "node scripts/pull-offsite-backup.mjs",
     "verify:offsite-restore": "node scripts/check-offsite-restore.mjs",

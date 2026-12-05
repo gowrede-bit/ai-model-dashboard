@@ -974,6 +974,17 @@ any visible text**. Two leaks were elsewhere and are fixed: the dev.to adapter's
 (the Jarvis repo, PR #52) and the widget's radio-group name, which was in the HTML a reader can
 read even though it was never visible text (site PR #107).
 
+**The filter rail's headings.** The rail is 248px wide, so its 207px content column cannot
+hold a label and a long meta on one line. `STATUS` sat 0.38px from `95% operational
+(observed)` — the two read as one word — and a wrapped `LIFECYCLE` meta straddled its label.
+Both boxes were inside the heading, so nothing overflowed and no unit test could see it. The
+heading now wraps, with an 8px column gap, and the meta moves to its own line when the pair
+does not fit. `npm run verify:rail-heading` measures the label and meta boxes at 1440, 1200,
+1024, 961 and 390px (the last in the phone filter sheet) and fails on overlap, a same-line gap
+below 4px, a meta leaving the heading, or horizontal scrolling. It is wired into CI's layout
+job beside the account-menu check, and it failed against the pre-fix live build before it
+passed against the fixed one.
+
 **What the review found in the runtime rather than the site.** The keeper's own site-identity
 check looked for the bare word `modelpulse`, which the deployed page carried exactly once — in
 a `localStorage` key — so the check passed for the wrong reason and was one rename away from
