@@ -191,6 +191,18 @@ live build at every width — the label/meta gap was 0–0.4px — and passes af
 1440, 1200, 1024, 961 and 390 px. The account-menu check, the 21-route live audit and the
 213-page brand crawl are green on the same tree.
 
+**The status-count fix was deployed at 19:37 IST (14:07 UTC).** The box fast-forwarded to
+`2ea506d` (site PR #123) and rebuilt the private origin. The three status rows and the new
+`Status unknown` row now partition the visible catalogue — **611 = 551 + 3 + 57** at the moment of
+measurement, while the probes were still landing — and clicking each row returned exactly that
+many models. The heading's numerator and the `Only operational` row are the same number
+("551 of 591 models with an observed status currently report operational"), so the page no longer
+claims a status it has not measured. `verify:rail-heading`, the 21-route live audit and the
+213-page brand crawl are green on the same tree; the campaign ledger is unchanged at **29 records**
+with `actual_spend: 0.0`, the status chain is `ok` across 246 records, the GROW-01 suite is
+**149 checks / 0 failed**, the offsite copy is `verifiedRemote: true`, and all three scheduled
+tasks report `Last Result 0`.
+
 One checklist item needs a correction. `ModelPulseSite` is **not a one-shot task**: its action is
 `serve-site.ps1`, the supervisor that runs until it is stopped. Its `Last Result` is therefore
 `-1` after any deliberate restart, and that is exactly what a deploy does — `restart-site.bat`

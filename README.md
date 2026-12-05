@@ -2333,6 +2333,32 @@ fit with an 8px column gap, and the meta may shrink on its own line rather than 
 horizontal scrollbar through the rail. The check fails on overlap, on a same-line gap below
 4px, on a meta leaving the heading, or on either box scrolling horizontally.
 
+### The status counts add up, and "operational" means observed
+
+The Status section of the filter rail has three rows and a fourth for what nobody has measured
+yet, and they are a partition of the visible catalogue:
+
+| Row | What it counts |
+|---|---|
+| **All statuses** | every model the reader can currently see |
+| **Only operational** | a probe or a status feed reported it operational, no provider offering it has a health fault, and it is an active or preview model |
+| **Outages / degraded** | at least one provider offering it is degraded, down or rate-limited |
+| **Status unknown** | none of the above — never measured, or retired/unverified without a fault |
+
+`Only operational + Outages / degraded + Status unknown = All statuses`, always.
+
+**Why the operational row is smaller than it looks.** `toDiscoveredModel` gives a registry-merged
+row `status: 'operational'` before anything has been probed, so the catalogue can say "this model
+exists" without claiming it is healthy. Counting that default as evidence is what let the rail
+claim **653 operational models** while the heading beside it said **"No status observed yet"** —
+the same page, two different truths. One predicate, `familyIsOperational`, now decides both the
+row and the heading, so they cannot disagree: the heading's numerator *is* the row's count.
+
+The tests that hold this in place are `useCatalogFilters.test.ts` (the predicate and the
+partition), `ModelCatalogFilters.test.tsx` (the rendered counts and the heading, server-side) and
+`ModelCatalogFilterInteraction.test.tsx` (a real click on `Status unknown` returns exactly the
+number beside the row).
+
 ### Account export and deletion
 
 Both are in the account menu, and both are the account holder's own.

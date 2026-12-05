@@ -985,6 +985,20 @@ below 4px, a meta leaving the heading, or horizontal scrolling. It is wired into
 job beside the account-menu check, and it failed against the pre-fix live build before it
 passed against the fixed one.
 
+**The status counts.** The Status section of the rail reported **688 models, 653 of them
+operational and 2 with an outage** — and the three numbers could not be read as a set, because 33
+models sat in no row at all. The cause was an inherited field, not a measurement:
+`toDiscoveredModel` gives every registry-merged row `status: 'operational'` *before* anything has
+been probed, and the count treated that default as evidence. The same page contradicted itself in
+the heading beside it, which said **"No status observed yet"**. One predicate now decides what
+"operational" means — a probe or a status feed reported it, no provider offering it has a health
+fault, and it is an active or preview model — and the heading and the rail row read that same
+predicate, so they cannot disagree again. The rows partition the catalogue:
+**`Only operational + Outages / degraded + Status unknown = All statuses`**, and the new
+**Status unknown** row holds everything that has never been measured. The honest answer is a
+smaller number in a bigger box: a reader can now see how much of the catalogue is unknown instead
+of being told that 653 of 688 models are fine.
+
 **What the review found in the runtime rather than the site.** The keeper's own site-identity
 check looked for the bare word `modelpulse`, which the deployed page carried exactly once — in
 a `localStorage` key — so the check passed for the wrong reason and was one rename away from
@@ -994,7 +1008,7 @@ Both fixed in the Jarvis repo (PRs #52 and #53).
 
 | | |
 |---|---|
-| The site tests | **1989 passed**, 145 files. Lint clean, build green: 116 model pages, 109 comparisons, 18 providers, 8 legal, 196 sitemap URLs |
+| The site tests | **1997 passed**, 145 files. Lint clean, build green: 116 model pages, 109 comparisons, 18 providers, 8 legal, 196 sitemap URLs |
 | The GROW-01 suite | **149 checks**, 0 failed, on the box's own Windows Python 3.12 |
 | The live routes | 21 routes checked for status, content type, compression, cache policy and the security headers — all correct, including a real 404 |
 | The live brand | **213 pages**, no retired brand in any visible text |
