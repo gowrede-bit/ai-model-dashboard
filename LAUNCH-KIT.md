@@ -24,7 +24,7 @@ blurs it is how a launch slips a week.
 | | |
 |---|---|
 | Build | `SITE_ORIGIN=https://aimodeldashboard.com` + `SITE_NOINDEX=true`: 195 sitemap URLs, 50 model pages, 109 comparisons, 17 provider pages, SEO check green, `verify:deploy-origin` accepts the private build |
-| Tests | `npm test`: **145 files, 1974 passed** on the Mac (1 skipped on Windows — the POSIX-permission test, skipped by design). `npm run lint`: 0 warnings, 0 errors. The full **build** is the third gate and is run too: `tsc -b` catches what vitest's transpile does not |
+| Tests | `npm test`: **145 files, 1989 passed** on the Mac (1 skipped on Windows — the POSIX-permission test, skipped by design). `npm run lint`: 0 warnings, 0 errors. The full **build** is the third gate and is run too: `tsc -b` catches what vitest's transpile does not |
 | Ledger | `/api/price-history` 200, `/api/price-history/gpt-4o` 730 days, 14 moves; the price index carries the ledger block — **19,140 moves over 1,817 days (2021-11-20 → 2026-11-11)** |
 | Sign-in | SMTP (`smtp.gmail.com:587`), Google and GitHub OAuth configured; email-code sign-in works for a remote visitor today. The OAuth callback now follows the address the reader is on, so the interim Funnel route needs **its own** redirect URI registered in each provider's console (`https://sapthagiri.tail8fb3df.ts.net/auth-api/google/callback`, `.../github/callback`). Measured against Google on 2026-11-27, the console has **only** `http://localhost:4173/auth-api/google/callback` registered — every other address answers `400 redirect_uri_mismatch`. The sign-in dialog now asks Google whether the callback is accepted before it sends anyone there, and when the answer is no it names the address to add instead of opening an error page |
 | Assistant | on, groq / qwen, 519 catalogue entries in its digest, 20 questions per hour per IP, 500 per day |
@@ -196,7 +196,8 @@ on today, so it *can* be switched on before the domain exists — and it is hone
 because the free plan is untouched and the page says checkout is not switched on while it is.
 What the domain buys is a payment address a customer recognises, and a webhook URL that does not
 move. Both are worth having before the first real customer, and neither is worth blocking the
-campaign on.
+campaign on. **The portal is switched on now with test keys** (§9.8c), so what the domain buys
+is the *live* key pair's address — and the webhook re-registration that goes with it.
 
 ### 9.8c The payment portal is switched on, with test keys (2026-12-05)
 
@@ -972,7 +973,7 @@ Both fixed in the Jarvis repo (PRs #52 and #53).
 
 | | |
 |---|---|
-| The site tests | **1974 passed**, 145 files. Lint clean, build green: 116 model pages, 109 comparisons, 18 providers, 8 legal, 196 sitemap URLs |
+| The site tests | **1989 passed**, 145 files. Lint clean, build green: 116 model pages, 109 comparisons, 18 providers, 8 legal, 196 sitemap URLs |
 | The GROW-01 suite | **149 checks**, 0 failed, on the box's own Windows Python 3.12 |
 | The live routes | 21 routes checked for status, content type, compression, cache policy and the security headers — all correct, including a real 404 |
 | The live brand | **213 pages**, no retired brand in any visible text |
