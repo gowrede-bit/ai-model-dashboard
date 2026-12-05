@@ -2359,6 +2359,36 @@ partition), `ModelCatalogFilters.test.tsx` (the rendered counts and the heading,
 `ModelCatalogFilterInteraction.test.tsx` (a real click on `Status unknown` returns exactly the
 number beside the row).
 
+### The catalogue follows the reader's keys
+
+The model count on the page is **reader-specific**, and the rail says so.
+
+With a key for a gateway, the browser can read that gateway's own `/models` list, so the app
+merges those listings into the catalogue — a reader with keys for OpenAI, Google, Groq and
+Anthropic sees models a reader without keys cannot. Measured on the live site on 2026-12-05,
+the same page in the same minute:
+
+| Browser | Models | Provider listings |
+|---|---|---|
+| no keys | **611** | 992 |
+| keys for four gateways | **688** | 1131 |
+
+The per-provider chips show it: Google AI Studio 2 → 42, OpenAI 3 → 89, GroqCloud 2 → 11. The
+extra 77 models are the ones the keys unlocked, and the rail says **"77 models listed by the
+gateways your keys unlock"** under the Provider heading, with the "All providers" chip's tooltip
+breaking the total down: *688 models — 611 in the public catalogue, 77 from the gateways your
+keys unlock*. A browser with no keys shows neither the line nor the breakdown.
+
+The published site's measurement service is deliberately unreachable from a visitor's browser —
+`/api/health` answers **403** with *"This measurement service runs only on the machine it is
+installed on"* — so the keys that matter are the browser's own, and the catalogue cannot quietly
+inherit the server's.
+
+Two things are counted rather than guessed: `discoverProviderModelsDetailed` reports which
+listings a key unlocked, and `countKeyedOnlyModels` counts the **models** that exist only because
+of one — a keyed listing that joins a model the public catalogue already lists adds nothing, and
+several listings can be one model.
+
 ### Account export and deletion
 
 Both are in the account menu, and both are the account holder's own.

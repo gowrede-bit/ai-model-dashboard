@@ -203,6 +203,21 @@ with `actual_spend: 0.0`, the status chain is `ok` across 246 records, the GROW-
 **149 checks / 0 failed**, the offsite copy is `verifiedRemote: true`, and all three scheduled
 tasks report `Last Result 0`.
 
+**The keyed-catalogue note was deployed at 21:01 IST (15:31 UTC).** The box fast-forwarded to
+`cee600a` (site PR #125) and rebuilt the private origin. The owner had reported `All providers
+688` in Chrome against `611` in Safari; the live site reproduces it exactly — **611 models with no
+keys, 688 with them**, the difference being the 77 models the keys unlocked (Google AI Studio
+2 → 42, OpenAI 3 → 89, GroqCloud 2 → 11). The rail now carries **"77 models listed by the
+gateways your keys unlock"**, and the "All providers" chip's tooltip reads *688 models — 611 in
+the public catalogue, 77 from the gateways your keys unlock*; a browser with no keys shows neither.
+The status rows still partition the catalogue on the same build (**611 = 109 + 1 + 501** at the
+moment of measurement, each row returning exactly its count). `verify:rail-heading` and
+`verify:account-menu` are green at every width, the note was measured inside the 390px phone
+sheet (239px wide, two lines, no horizontal scroll), the 21-route live audit and the 213-page
+brand crawl are clean, and the campaign ledger is unchanged at **29 records** with
+`actual_spend: 0.0`, the GROW-01 suite is **149 checks / 0 failed**, the offsite copy is
+`verifiedRemote: true`, and all three scheduled tasks report `Last Result 0`.
+
 One checklist item needs a correction. `ModelPulseSite` is **not a one-shot task**: its action is
 `serve-site.ps1`, the supervisor that runs until it is stopped. Its `Last Result` is therefore
 `-1` after any deliberate restart, and that is exactly what a deploy does — `restart-site.bat`

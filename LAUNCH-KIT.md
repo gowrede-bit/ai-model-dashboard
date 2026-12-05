@@ -999,6 +999,19 @@ predicate, so they cannot disagree again. The rows partition the catalogue:
 smaller number in a bigger box: a reader can now see how much of the catalogue is unknown instead
 of being told that 653 of 688 models are fine.
 
+**Two browsers, two catalogues.** The owner then reported `All providers 688` in Chrome and
+`All providers 611` in Safari, on the same page, minutes apart. The cause was not a stale bundle
+and not a broken count: **the catalogue is reader-specific**. With a key for a gateway the browser
+can read that gateway's own `/models` list, so the app merges those listings in, and the keys
+live in the browser — the published site's measurement service answers **403** to a visitor
+("this measurement service runs only on the machine it is installed on"), so nothing is inherited
+from the server. Reproduced in a throwaway browser against the live site: **611 models with no
+keys, 688 with them**, the difference being Google AI Studio (2 → 42), OpenAI (3 → 89) and
+GroqCloud (2 → 11). The rail now says **"77 models listed by the gateways your keys unlock"**, and
+the "All providers" chip's tooltip breaks the total down — *688 models — 611 in the public
+catalogue, 77 from the gateways your keys unlock*. A browser with no keys shows neither. The
+catalogue follows the reader; the page now says so instead of leaving two browsers to disagree.
+
 **What the review found in the runtime rather than the site.** The keeper's own site-identity
 check looked for the bare word `modelpulse`, which the deployed page carried exactly once — in
 a `localStorage` key — so the check passed for the wrong reason and was one rename away from
@@ -1008,7 +1021,7 @@ Both fixed in the Jarvis repo (PRs #52 and #53).
 
 | | |
 |---|---|
-| The site tests | **1997 passed**, 145 files. Lint clean, build green: 116 model pages, 109 comparisons, 18 providers, 8 legal, 196 sitemap URLs |
+| The site tests | **2003 passed**, 145 files. Lint clean, build green: 116 model pages, 109 comparisons, 18 providers, 8 legal, 196 sitemap URLs |
 | The GROW-01 suite | **149 checks**, 0 failed, on the box's own Windows Python 3.12 |
 | The live routes | 21 routes checked for status, content type, compression, cache policy and the security headers — all correct, including a real 404 |
 | The live brand | **213 pages**, no retired brand in any visible text |
