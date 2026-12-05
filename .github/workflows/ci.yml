@@ -35,6 +35,50 @@ jobs:
       - name: Build
         run: npm run build
 
+  # The layout of the account menu, in a real browser.
+  #
+  # A stylesheet defect is invisible to a unit test and to a screenshot nobody looks at. The
+  # menu's buttons were forced into the header's 40px icon squares by a descendant selector,
+  # and every label spilled out of its button and sat on top of the next — a panel a reader
+  # cannot use, and every test in the repository green.
+  #
+  # So the menu is measured, not eyeballed: does any button overlap its neighbour, does any
+  # label leave the panel, does any label spill out of its own button, and does the page read
+  # through the panel. It runs on the runner rather than on the owner's Mac, so the layout is
+  # proved against something other than the machine that wrote the CSS.
+  layout:
+    name: account menu layout
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Serve the built site
+        run: |
+          npm run serve &
+          for i in $(seq 1 40); do
+            if curl -sf http://127.0.0.1:4173/api/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:4173/api/health > /dev/null
+
+      - name: The account menu lays out
+        run: npm run verify:account-menu -- --url http://127.0.0.1:4173
+
   windows:
     # The box runs Windows PowerShell 5.1, not PowerShell 7, and the site's
     # recovery scripts run there unattended. A script that only parses on the

@@ -2213,6 +2213,7 @@ npm run verify:mobile  # the real thing, on a phone over USB
 npm run verify:restore  # a backup, destroyed, and brought back
 npm run verify:privacy  # an account exported and deleted, through the real API
 npm run verify:status-feed  # the status feed: served, well formed, advertised
+npm run verify:account-menu  # the account menu lays out, at four widths, with no overlap
 npm run verify:deploy-origin  # the build points at a host we control, on one host throughout
 npm run verify:attribution  # every link the data-sources page publishes, in a real browser
 npm run restore        # restore the accounts database from a backup
@@ -2264,6 +2265,31 @@ It found two real problems: the GPQA Diamond leaderboard citation pointed at a *
 different benchmark**, and the project repository link does not resolve because the
 repository is not public yet — so the page now says so rather than publishing a link that
 404s.
+
+### The account menu's layout
+
+`npm run verify:account-menu` renders the real menu with the real stylesheet at four widths
+and asks the browser what it actually drew: does any button's box overlap its neighbour's,
+does any label reach outside the panel, does any label spill out of its own button, and is the
+panel transparent enough for the page to read through it.
+
+It found two defects, both of which the reader sees and no unit test can:
+
+- **The menu's buttons were the bar's icon buttons.** The header styles its own controls as
+  40px squares — icon, no label — with the rule `.mp-header .mp-actions .mp-btn--sm`. The
+  account menu hangs off `.mp-actions`, so that descendant selector reached **the menu's own
+  buttons** and forced each into the same 40px square with `padding: 0`. Every label then
+  spilled out of its button and the labels sat on top of each other. The rule is now scoped to
+  the bar's **direct children** (`>`), which is what it always meant.
+- **The panel let the dashboard's biggest figures read through it.** The fill was 90% opaque,
+  and the dashboard's tiles — "250 models", "240 gateways" — showed behind the menu's own
+  numbers. The blur could not fix it: **the header carries its own `backdrop-filter`, and an
+  element with one creates a backdrop root**, so the menu's `blur(30px)` sampled only what was
+  painted inside the header and never the dashboard below it. The panel is opaque now, which is
+  what a popover wants anyway — it is a separate surface with its own content, and it should
+  read as a pane over the page rather than as a tinted window onto it. The glass finish stays:
+  the sheen, the rim, the specular line and the cast shadow are what make it look like part of
+  the app.
 
 ### Account export and deletion
 

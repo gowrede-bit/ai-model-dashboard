@@ -409,8 +409,14 @@
 }
 /* The status chip sits on the same baseline as the keys, so the row has one height. */
 .mp-header .mp-live { height: var(--key); }
-.mp-header .mp-actions .mp-btn--sm,
-.mp-header .mp-actions .mp-account__trigger {
+/* Scoped to the buttons that ARE in the bar.
+   `.mp-actions` also CONTAINS the account menu, so a descendant selector reached the menu's
+   own buttons and forced them into the same 40px icon square: every label spilled out of its
+   button and the labels sat on top of each other. The `:not(.mp-account__menu *)` is what
+   says "in the bar, not in a popover that happens to be inside the bar" — the popover is a
+   separate surface with its own buttons, and it must not inherit the bar's icon sizing. */
+.mp-header .mp-actions > .mp-btn--sm,
+.mp-header .mp-actions > .mp-account__trigger {
   width: var(--key);
   min-width: var(--key);
   height: var(--key);
@@ -428,28 +434,28 @@
   color: var(--text-primary);
   transition: background var(--motion-fast), border-color var(--motion-fast);
 }
-.mp-header .mp-actions .mp-btn--sm:hover,
-.mp-header .mp-actions .mp-account__trigger:hover {
+.mp-header .mp-actions > .mp-btn--sm:hover,
+.mp-header .mp-actions > .mp-account__trigger:hover {
   background-color: var(--bg-hover);
   border-color: var(--border-strong);
   color: var(--text-primary);
 }
-.mp-header .mp-actions .mp-btn--sm:active,
-.mp-header .mp-actions .mp-account__trigger:active { background-color: var(--bg-surface-3); }
-.mp-header .mp-actions .mp-btn--sm:focus-visible,
-.mp-header .mp-actions .mp-account__trigger:focus-visible { outline-offset: 2px; }
+.mp-header .mp-actions > .mp-btn--sm:active,
+.mp-header .mp-actions > .mp-account__trigger:active { background-color: var(--bg-surface-3); }
+.mp-header .mp-actions > .mp-btn--sm:focus-visible,
+.mp-header .mp-actions > .mp-account__trigger:focus-visible { outline-offset: 2px; }
 /* The glyph scales with the key rather than staying 20px: at the phone's 34px key a 20px
    glyph fills 59% of the box and reads chunky, where the reference (24px in 56px) sits at
    43%. Half the key keeps one ratio from the desktop bar down to a 280px screen. */
-.mp-header .mp-actions .mp-btn--sm svg,
-.mp-header .mp-actions .mp-account__trigger svg {
+.mp-header .mp-actions > .mp-btn--sm svg,
+.mp-header .mp-actions > .mp-account__trigger svg {
   width: calc(var(--key) * 0.5);
   height: calc(var(--key) * 0.5);
 }
 /* Icon-only at every width: the square is 40px and a label cannot live in it. The name is
    still on the button as `aria-label`/`title`, which is where a tooltip reads it from. */
-.mp-header .mp-actions .mp-btn--sm > span:not(.sr-only) { display: none; }
-.mp-header .mp-actions .mp-account__name { display: none; }
+.mp-header .mp-actions > .mp-btn--sm > span:not(.sr-only) { display: none; }
+.mp-header .mp-actions > .mp-account__name { display: none; }
 
 /* The UTC clock. `tabular-nums` and `nowrap` because it was the one element on the bar that
    wrapped to two lines when space ran short — "13:53:59" on one line and "UTC" on the next.
@@ -472,8 +478,10 @@
    defaults to, so the bar agrees with the rest of the app instead of inventing a fifth number.
 
    Scoped to `.mp-header` deliberately: `.mp-btn--sm` is also the model card's footer action and
-   the modal's secondary button, where 26px is right and 30px would be wrong. */
-.mp-header .mp-btn--sm { min-height: 30px; padding: 0 10px; }
+   the modal's secondary button, where 26px is right and 30px would be wrong. It is scoped to the
+   bar's own children for the same reason — the account menu hangs off `.mp-actions`, and a menu
+   button in a popover is not a bar control. */
+.mp-header .mp-actions > .mp-btn--sm { min-height: 30px; padding: 0 10px; }
 .mp-header .mp-pill { height: 30px; padding: 0 10px; }
 
 /* Below this the right-side action cluster collapses to icons.
@@ -490,7 +498,10 @@
    and three icons whose `title` and `aria-label` still carry the names. So the labels return at
    1400px, not 1360px. */
 @media (max-width: 1399px) {
-  .mp-header .mp-btn > span { display: none; }
+  /* The buttons IN THE BAR. The account menu's own buttons live inside `.mp-actions` too,
+     and their labels are the whole point of them — a menu whose buttons say nothing is a
+     menu a reader cannot use. */
+  .mp-header .mp-actions > .mp-btn > span { display: none; }
 }
 
 /* At 1440px and up the eight labels stay whole. They need ~73px more than the default item
@@ -4721,13 +4732,33 @@
   top: calc(100% + var(--space-2));
   right: 0;
   width: 272px;
-  background: var(--bg-surface-3);
+  /* Opaque, and deliberately so.
+     The panel hangs over the dashboard's biggest figures, and a translucent fill let them
+     read straight through: "250", "240", "7.8s" sat behind the menu's own numbers and the
+     panel looked like a rendering fault.
+
+     The blur could not fix it, because **the header carries its own `backdrop-filter`**, and
+     an element with one creates a BACKDROP ROOT: a descendant's filter then samples only
+     what is painted inside that root — which for this menu is the header, not the dashboard
+     below it. So the menu's `blur(30px)` was sampling nothing it needed to hide, and the
+     90%-opaque fill was the only thing between the reader and the numbers behind.
+
+     An opaque panel is also what a popover wants: it is a separate surface with its own
+     content, and it should read as a pane over the page rather than as a tinted window
+     onto it. The glass finish stays — the sheen, the rim, the specular line and the cast
+     shadow are what make it look like part of the app. */
+  background-color: #161d2c;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   padding: var(--space-3);
   z-index: var(--z-tooltip);
   animation: mp-scale-up var(--motion-fast);
+}
+/* The no-glass and reduce-transparency fallbacks snap the tokens to opaque, so the fill
+   above is already opaque and the blur is doing the rest of the work. */
+@media (prefers-reduced-transparency: reduce) {
+  .mp-account__menu { background-color: #181E2C; }
 }
 
 .mp-account__identity {
