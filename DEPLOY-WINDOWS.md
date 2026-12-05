@@ -179,9 +179,17 @@ all report `Last Result 0`.
 
 **It came back at 12:03 UTC, and the recovery was measured.** The public route answered 200
 again, and the merged tree was deployed at 17:34 IST (12:04 UTC). The live account menu lays out
-at 1440, 1024, 768 and 390 px; the 213-page brand crawl found no retired name; the live audit's
-21 routes all answer with the right content type, compression and security headers; and the
-watchdog **closed issue #114** at 12:52 UTC on its next passing run.
+at 1440, 1024, 768 and 390 px; **the filter rail's headings** — `STATUS` and `LIFECYCLE` beside
+their long metas — were measured at 1440, 1200, 1024, 961 and 390 px (the last in the phone
+filter sheet) and no label touches its meta; the 213-page brand crawl found no retired name; the
+live audit's 21 routes all answer with the right content type, compression and security headers;
+and the watchdog **closed issue #114** at 12:52 UTC on its next passing run.
+
+**The rail-heading fix was deployed at 19:04 IST (13:34 UTC).** The box fast-forwarded to
+`50deab5` and rebuilt the private origin. `verify:rail-heading` had failed against the pre-fix
+live build at every width — the label/meta gap was 0–0.4px — and passes after the deploy at
+1440, 1200, 1024, 961 and 390 px. The account-menu check, the 21-route live audit and the
+213-page brand crawl are green on the same tree.
 
 One checklist item needs a correction. `ModelPulseSite` is **not a one-shot task**: its action is
 `serve-site.ps1`, the supervisor that runs until it is stopped. Its `Last Result` is therefore
