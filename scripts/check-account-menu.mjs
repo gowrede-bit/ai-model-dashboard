@@ -166,6 +166,26 @@ async function evaluate(expression) {
   return result.result?.result?.value;
 }
 
+/**
+ * Wait until an expression is true, rather than for a fixed number of milliseconds.
+ *
+ * The page is served over the public route in the live check, and the app is a large bundle:
+ * how long it takes to render the header varies with the network. A fixed 4.5-second wait made
+ * the check fail at whichever width happened to be measured while the bundle was still in
+ * flight — a different set of widths each run — which reads as a layout bug when it is only a
+ * slow page. Polling turns "the control is not there yet" into a wait, and keeps "the control
+ * is not there after thirty seconds" as a failure.
+ */
+async function waitFor(expression, { timeoutMs = 30000, intervalMs = 250 } = {}) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const value = await evaluate(expression);
+    if (value === true) return true;
+    if (Date.now() >= deadline) return false;
+    await sleep(intervalMs);
+  }
+}
+
 await send('Page.enable');
 await send('Runtime.enable');
 await send('Network.enable');
@@ -219,11 +239,22 @@ for (const width of WIDTHS) {
   // on mount.
   await send('Page.navigate', { url: `${BASE}/app` });
   await sleep(600);
+  // The token is per-origin, and on a slow connection the navigation may not have committed
+  // in 600ms. Writing it while `about:blank` is still the document would put it on the wrong
+  // origin, and the next navigation would read as signed out.
+  await waitFor(`location.origin === ${JSON.stringify(new URL(BASE).origin)}`, {
+    timeoutMs: 15000
+  });
   await evaluate(`localStorage.setItem('modelpulse_auth_token', 'layout-check-token')`);
   await send('Page.navigate', { url: 'about:blank' });
   await sleep(200);
   await send('Page.navigate', { url: `${BASE}/app` });
-  await sleep(4500);
+
+  // The app renders the header after its bundle has loaded. On the live route that is a
+  // network wait, so poll for the control instead of assuming 4.5 seconds is always enough.
+  await waitFor(
+    `Boolean(document.querySelector('.mp-account__trigger') || document.querySelector('[aria-label*="Sign in"]'))`
+  );
 
   // Open the menu the way a reader does: click the trigger.
   const opened = await evaluate(`(() => {
@@ -244,7 +275,7 @@ for (const width of WIDTHS) {
     failures.push(`${width}px: ${opened?.why ?? 'the account trigger could not be clicked'}`);
     continue;
   }
-  await sleep(500);
+  await waitFor(`Boolean(document.querySelector('.mp-account__menu'))`, { timeoutMs: 10000 });
 
   const measured = JSON.parse(
     (await evaluate(`JSON.stringify((() => {
