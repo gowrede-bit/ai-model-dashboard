@@ -678,13 +678,25 @@ modal, and Razorpay's webhook confirms the payment and activates their subscript
    `user_subscriptions` to `pro`.
 5. The digest cron (six-hourly) sends provider-outage digests to subscribers.
 
+**Two callers reach the webhook route, and each carries its own proof.** The browser calls it
+straight after checkout, with the checkout handler's signature over `order_id|payment_id` — so
+the subscription appears without waiting for a round trip. Razorpay's own server calls it
+too, with **no session, no cookie and no Origin**, signing the **raw body** under the webhook
+secret and sending the result in `X-Razorpay-Signature`. That second caller is the one that
+matters when a payment succeeds and the reader's browser never comes back — which is exactly
+the case where the reader has paid and must not be left on the free plan.
+
+So the route is **public**, and it authenticates itself cryptographically rather than by a
+session. An unsigned or wrongly-signed delivery activates nothing, and the comparison is in
+constant time.
+
 ### Environment variables
 
 | Variable | Required | What it does |
 |---|---|---|
 | `RAZORPAY_KEY_ID` | Yes | Your Razorpay key ID (`rzp_test_...` or `rzp_live_...`) |
 | `RAZORPAY_KEY_SECRET` | Yes | Your Razorpay key secret |
-| `RAZORPAY_WEBHOOK_SECRET` | Recommended | Webhook signing secret from Razorpay Dashboard |
+| `RAZORPAY_WEBHOOK_SECRET` | Yes | The secret Razorpay signs webhook deliveries with. `enable` generates one and sends it with the registration, so it is ours and never has to be read back out of the dashboard |
 
 Without `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`, checkout returns `501 billing_not_configured`
 and paid features stay disabled. The free plan is untouched by this: it stays fully functional, and
@@ -712,14 +724,23 @@ RAZORPAY_WEBHOOK_SECRET=...      # optional
 
 **What `enable` does**, in order: it asks Razorpay whether the key pair works (a read-only
 `GET /v1/orders?count=1`, so the check costs nothing and charges nothing); it registers the
-`payment.authorized` webhook — Razorpay generates the signing secret when none is supplied, and
-that secret is written too; it writes the three values into the `.env`, keeping every other line
-exactly as it was and keeping a backup; and it prints the verdict. **Nothing is printed but the
-length of each secret and the last four characters of the key id.**
+`payment.authorized` webhook with a signing secret it generated itself; it writes the three
+values into the `.env`, keeping every other line exactly as it was and keeping a backup; and it
+prints the verdict. **Nothing is printed but the length of each secret and the last four
+characters of the key id.**
+
+**The events are sent as an object, not an array.** Razorpay's webhook API takes
+`{"payment.authorized": true}`. An array is refused with the API's own *"the json request could
+not be decoded"*, and a two-element array as *"Invalid event name/names: 1"* — neither of which
+says the array is the problem. Both were measured against the live API.
 
 **What it refuses to do.** A key pair Razorpay rejects stops the command before anything is
-written, so a half-enabled portal is not a state the machine can reach. And a webhook that cannot
-be registered stops it for the same reason.
+written, so a half-enabled portal is not a state the machine can reach. A webhook that cannot
+be registered stops it for the same reason — **and so does a webhook that came back subscribed to
+nothing.** That last one matters: a webhook with no events subscribed is *accepted*, comes back
+`active: true`, and never fires — so a portal can look switched on while taking money and never
+telling the server. The registration therefore checks what Razorpay says the webhook is
+subscribed to, and refuses anything that would not fire.
 
 **The webhook has to point at an address Razorpay can reach.** That is the site's own public
 address plus `/auth-api/billing/webhook` — the address readers use, not a private one. The

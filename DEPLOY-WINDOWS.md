@@ -250,11 +250,17 @@ become the fallback hostname.
 Two files, both gitignored, both copied deliberately from the owner's Mac:
 
 - **`.env`** — SMTP (`smtp.gmail.com:587`, so sign-in codes reach real visitors), Google and
-  GitHub OAuth (with the redirect URIs pointed at `https://aimodeldashboard.com`), and
-  `SITE_NAME`. **Razorpay is deliberately commented out** until the live keys exist: test keys
-  on a published site would present a checkout that looks real, grant Pro for free, and make the
-  site claim a payment system it does not have. With them absent the free tier works and billing
-  answers `501 billing_not_configured`, which is the truth.
+  GitHub OAuth (with the redirect URIs pointed at `https://aimodeldashboard.com`),
+  `SITE_NAME`, and **Razorpay** (the owner's **test** key pair plus a webhook signing secret,
+  written by `npm run billing:enable` on 2026-12-05 — see the launch kit's §9.8c).
+
+  The Razorpay keys are **test** keys, so checkout runs in test mode and nothing is charged.
+  That is the right state while the live KYC is outstanding, but it is **not** the state a
+  published site should stay in: a test checkout looks real, grants Pro for free, and makes
+  the site claim a payment system it does not have. Swapping in the live pair is one command
+  and a restart — `npm run billing:enable -- --keys <file> --webhook-url
+  https://aimodeldashboard.com/auth-api/billing/webhook` — and the **webhook URL has to be
+  re-registered too**, because it is the address Razorpay will call back on.
 - **`.modelpulse-keys.json`** — the machine vault, five provider keys (openrouter, google,
   openai, anthropic, groq). It is what turns the assistant on and what the measurement service
   spends.
@@ -866,17 +872,22 @@ the domain itself and the Cloudflare account that fronts it.
   One token and one command fix that. **There is a public route in the meantime** — Tailscale
   Funnel, `https://sapthagiri.tail8fb3df.ts.net` — which serves the site over TLS with a valid
   certificate today; see *The site is already public (2026-11-27)* below.
-- **No live payments.** Razorpay is not configured on this box at all: there are no
-  `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` or `RAZORPAY_WEBHOOK_SECRET` in the `.env`, so the
-  billing routes answer `501 billing_not_configured` and the page says checkout is not switched
-  on. The portal itself is **built and tested** — the order the server creates, the webhook that
-  verifies the signature and activates the subscription, and the plan table the page reads its
-  prices from. What is missing is the owner's Razorpay account. Switch it on with
-  `npm run billing:enable -- --keys <file> --webhook-url <address>/auth-api/billing/webhook`,
-  restart the server, and confirm with `npm run billing:check`. **Do not put the test keys on the
-  box**: a test checkout looks real, grants Pro for free, and makes the site claim a payment
-  system it does not have.
-- **No accounts yet.** `server\data\modelpulse.db` is empty — zero accounts at boot.
+- **No live payments — only test ones.** Razorpay **is** configured on this box: the owner's
+  **test** key pair and a webhook signing secret are in the `.env`, the `payment.authorized`
+  webhook is registered against the Funnel address, and the flow was proved end to end on
+  2026-12-05 (a real order created through the site's own route, a wrongly-signed delivery
+  refused, a correctly-signed one activating Pro). `npm run billing:check` reports
+  `configured: true, accepted: true`.
+
+  What is missing is the **live** key pair and the live KYC. Until those exist, a checkout
+  looks real, grants Pro for free, and makes the site claim a payment system it does not
+  have — so the test keys are a step, not a destination. Swapping in the live pair is one
+  command and a restart: `npm run billing:enable -- --keys <file> --webhook-url
+  https://aimodeldashboard.com/auth-api/billing/webhook`, then `npm run billing:check`. **The
+  webhook URL has to be re-registered as well**, because it is the address Razorpay calls back
+  on, and the Funnel address goes away when the domain lands.
+- **Two accounts.** `server\data\modelpulse.db` has two rows — the owner's, and one created by
+  the billing proof, which was removed again afterwards.
 
 ## The site is already public (2026-11-27)
 

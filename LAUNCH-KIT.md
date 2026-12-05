@@ -181,11 +181,11 @@ delta; the delisting rows are never published as a price move).
 4. Razorpay live KYC → live keys → **one command**:
    `npm run billing:enable -- --keys /path/to/keys.env --webhook-url https://aimodeldashboard.com/auth-api/billing/webhook`,
    then restart the site server and run `npm run billing:check`. The command writes the keys into
-   the machine's `.env`, registers the `payment.authorized` webhook (Razorpay returns the signing
-   secret when none is supplied, and it is written too), and verifies the pair with a read-only
-   call — so the secrets never reach a terminal, a log or a shell's history. **Do not put the test
-   keys on the box**: a test checkout looks real, grants Pro for free, and makes the site claim a
-   payment system it does not have.
+   the machine's `.env`, registers the `payment.authorized` webhook (with a signing secret it
+   generates itself, so the value is ours and never has to be read back out of the dashboard), and
+   verifies the pair with a read-only call — so the secrets never reach a terminal, a log or a
+   shell's history. **The test keys are on the box now** (§9.8c), so what is left is the live
+   KYC and the live key pair.
 5. Confirm the prices: ₹299/month and ₹2,990/year are the plan table's figures, and the page
    reads them from there rather than typing them into the copy — but they are still the owner's
    to confirm before anyone is charged.
@@ -197,6 +197,33 @@ because the free plan is untouched and the page says checkout is not switched on
 What the domain buys is a payment address a customer recognises, and a webhook URL that does not
 move. Both are worth having before the first real customer, and neither is worth blocking the
 campaign on.
+
+### 9.8c The payment portal is switched on, with test keys (2026-12-05)
+
+The owner's **test** key pair is on the box. Razorpay accepted it, the webhook is registered and
+subscribed to `payment.authorized`, and the whole flow was proved end to end on the box's own
+server: a real Razorpay order was created through the site's own route, a delivery signed with
+the **wrong** secret was refused and left the account on Free, and a delivery signed with the
+**right** secret moved it to Pro.
+
+| | |
+|---|---|
+| The keys | `rzp_test_…`, so checkout runs in **test mode** — nothing is charged and no card is involved. They are on the box's `.env`, written by `billing:enable`, never on a command line and never in a log |
+| The webhook | One, at `https://sapthagiri.tail8fb3df.ts.net/auth-api/billing/webhook`, subscribed to `payment.authorized`, with a signing secret the command generated |
+| `billing:check` | `configured: true`, `accepted: true`, status 200 — *"Razorpay accepted the key pair. Checkout can open."* |
+| The public answer | `/auth-api/plans` reports `billing.configured: true`, so the page's paid buttons are live rather than inert |
+| The proof | A real order (`₹299` in paise, `29900 INR`) whose notes carry the reader's id and the plan; a wrongly-signed delivery → `400 invalid_webhook_signature` and the plan stays Free; a correctly-signed one → `200` and the plan becomes Pro. The proof account was removed from the database afterwards |
+
+**What a test checkout means for a reader.** A test checkout looks real, grants Pro for free, and
+makes the site claim a payment system it does not have. So **the live key pair is still the
+owner's**: the same `billing:enable` command, with the live keys and the domain's webhook URL,
+switches it from "test" to "real". Nothing else changes — the code, the routes and the signature
+verification are the same.
+
+**And the two defects that had to be fixed first** are in §9.8a and the site PR #111: the
+webhook route was session-gated, so Razorpay's own delivery — which carries no session — was
+answered **401**; and the registration sent the events as an array, which Razorpay refuses. A
+portal with either defect in place takes the money and never activates the subscription.
 
 ---
 
@@ -1122,7 +1149,7 @@ nobody has to guess which of the two a given question is about.
 | **A second external channel** | Blocked on the owner's accounts: `dev`, `bluesky`, `linkedin` and the newsletter all need credentials and zero-cost terms. `content-003` already has a `telegram` variant and can go today; `content-002` already has `dev` and `bluesky` variants that go the moment those channels are activated |
 | **The newsletter** | Blocked on a list, consent and a webhook. The adapter exists |
 | **Four of the five pieces** | Prepared and unposted. `content-003` (TTFT), `content-004` (free tier), `content-005` (the gaps) and `content-006` (a day with no reading) are each claim-bound with a `site` variant, so they are publishable now — within the 2 remaining site posts per rolling 7 days |
-| **The payment portal** | Built and **one command away**, but not switched on. `npm run billing:enable` reads Razorpay's key pair from a file, writes it into the machine's `.env`, registers the `payment.authorized` webhook and verifies the result with a read-only call; `npm run billing:check` reports the current state. The box has **no** Razorpay keys yet, so `/auth-api/billing/check` is session-gated and the checkout answers **501**. The page handles that honestly: the paid CTAs are inert and one plain sentence says card payments are not switched on for this deployment yet, rather than offering a button whose only outcome is an error |
+| **The payment portal** | **Switched on, with test keys** (§9.8c). Razorpay accepted the pair, the webhook is registered and subscribed to `payment.authorized`, and the whole flow was proved on the box: a real order created through the site's own route, a wrongly-signed delivery refused, a correctly-signed one activating Pro. Checkout runs in **test mode** — nothing is charged — so the **live** key pair and the live KYC are still the owner's. The two defects that had to be fixed first are in §9.8a |
 | **Six open keeper PRs** | Not merged and not closed. They are the owner's to decide — §9.8b says what each one actually contains |
 
 **The one-line version:** every safety and evidence mechanism the campaign promised is built and
