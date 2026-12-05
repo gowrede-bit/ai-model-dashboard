@@ -164,9 +164,12 @@ tasks and the offsite push are all **on the box**, so they come back when the bo
   configures `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. It builds and verifies, and
   the verified artifact is retained for 90 days, but **no deployment is attempted** — so
   today the box is the only thing serving the site.
-- **The production watchdog stays quiet**, because `ops/launch-state.json` says `live: false`
-  (the domain does not resolve yet). That is the right choice before launch and the wrong one
-  now: nothing outside the box will notice an outage.
+- **The production watchdog now sees it.** It used to stay quiet, because
+  `ops/launch-state.json` said `live: false` and the watchdog skipped itself entirely — so
+  the one check that runs *outside* the machine was the one check that could not see the
+  machine had gone. It now checks the **Funnel route on every run** (the route a reader is
+  actually on) and the **domain** once the domain exists. Against this outage it opened
+  **issue #114**, labelled `watchdog`, which is the alert the owner gets by email.
 
 **The order to bring it back.** Power the box on; check `tailscale status` shows it online;
 switch the Funnel on again (`tailscale funnel --https=443 on --bg`); check
