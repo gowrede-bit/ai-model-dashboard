@@ -793,6 +793,7 @@ These are reference points, not endorsement. Verify current features and licensi
 - [ ] OAuth apps configured for the production domain.
 - [ ] Email authentication (SPF, DKIM, DMARC) and deliverability test.
 - [x] Account export and delete — both are in the account menu. `npm run verify:privacy` signs up, exports and deletes through the real API, and checks that the session stops working afterwards. The export leaves out the password hash, the session tokens and the one-time codes, and says so in the file. The delete erases everything belonging to the account in one transaction.
+- [x] The account menu is usable — its buttons no longer sit on top of each other and the panel no longer lets the dashboard's figures read through it. `npm run verify:account-menu` renders it in a real browser at four widths and measures what was drawn; it runs in CI, because a stylesheet defect is invisible to a unit test and every test in the repository was green while the menu was unusable.
 
 **Distribution**
 
