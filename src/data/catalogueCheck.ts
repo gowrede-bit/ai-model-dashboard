@@ -8,7 +8,7 @@
  */
 
 export const CATALOGUE_CHECK = {
-  "checkedAt": "2026-12-04T14:28:55.172Z",
+  "checkedAt": "2026-12-05T03:30:32.051Z",
   "entries": 187,
   "models": 116,
   "added": 133,

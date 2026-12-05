@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-05",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 468,
-  "priced": 444,
-  "free": 15,
+  "tracked": 472,
+  "priced": 447,
+  "free": 16,
   "unpriced": 9,
   "medianInput": 0.5,
-  "medianOutput": 2.125,
-  "changes": 765,
-  "up": 379,
-  "down": 386,
-  "modelsChanged": 115,
+  "medianOutput": 2.25,
+  "changes": 779,
+  "up": 385,
+  "down": 394,
+  "modelsChanged": 117,
   "days": [
     {
       "day": "2026-10-09",
@@ -211,6 +211,11 @@
       "day": "2026-12-04",
       "up": 9,
       "down": 3
+    },
+    {
+      "day": "2026-12-05",
+      "up": 6,
+      "down": 8
     }
   ],
   "rises": [
@@ -415,7 +420,7 @@
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 56,
+  "spanDays": 57,
   "unlisted": [
     [
       "qwen",
@@ -723,13 +728,6 @@
       "claude-mythos-5-2",
       8,
       40,
-      "litellm"
-    ],
-    [
-      "anthropic",
-      "claude-mythos-5",
-      10,
-      50,
       "litellm"
     ],
     [
@@ -1057,8 +1055,8 @@
     [
       "groq",
       "openai/gpt-oss-20b",
-      0.075,
-      0.3,
+      0.17,
+      0.36,
       "litellm"
     ],
     [
@@ -2379,13 +2377,6 @@
     ],
     [
       "openai",
-      "gpt-5.6-cyber",
-      12.5,
-      75,
-      "litellm"
-    ],
-    [
-      "openai",
       "gpt-daybreak-red-latest",
       12.5,
       75,
@@ -3625,15 +3616,15 @@
     ]
   ],
   "ledger": {
-    "asOf": "2026-12-04",
+    "asOf": "2026-12-05",
     "firstDay": "2021-11-20",
-    "readings": 4023590,
-    "identities": 26381,
-    "providers": 667,
-    "moves": 25932,
-    "up": 11939,
-    "down": 13993,
-    "modelsMoved": 4130,
+    "readings": 4041269,
+    "identities": 26489,
+    "providers": 671,
+    "moves": 26091,
+    "up": 12028,
+    "down": 14063,
+    "modelsMoved": 4143,
     "years": [
       {
         "year": "2023",
@@ -3649,7 +3640,7 @@
       },
       {
         "year": "2026",
-        "moves": 23066
+        "moves": 23225
       }
     ],
     "sources": [
@@ -3663,15 +3654,15 @@
       },
       {
         "source": "modelsdev",
-        "moves": 4009
+        "moves": 4129
       },
       {
         "source": "litellm",
-        "moves": 2325
+        "moves": 2333
       },
       {
         "source": "openrouter",
-        "moves": 798
+        "moves": 829
       }
     ],
     "largestRises": [
@@ -3822,6 +3813,6 @@
         "percent": -100
       }
     ],
-    "spanDays": 1840
+    "spanDays": 1841
   }
 }
