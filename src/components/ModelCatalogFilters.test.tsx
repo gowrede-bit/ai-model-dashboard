@@ -166,6 +166,59 @@ function chipCount(html: string, label: string): number | null {
  * subset is larger than the total, every number beside it becomes suspect. The "All free" chip
  * summed the `all` bucket into itself and reported 578 free models out of a 455-model catalogue.
  */
+describe('status counts are internally consistent', () => {
+  /**
+   * One model in each status bucket, plus a retired row that is hidden by default.
+   *
+   * The unobserved row is the important one: `makeModel` gives it the same assumed
+   * `status: 'operational'` that `toDiscoveredModel` assigns to registry entries, but no probe
+   * or feed reading. It must land in `Status unknown`, not `Only operational`.
+   */
+  const statusCatalog = () => [
+    makeModel(
+      { id: 'status-operational', name: 'Observed Operational', lifecycle: 'active' },
+      { probed: true, statusVerified: true }
+    ),
+    makeModel(
+      { id: 'status-faulty', name: 'Observed Faulty', lifecycle: 'active', status: 'down' },
+      { probed: true, statusVerified: true }
+    ),
+    makeModel({ id: 'status-unobserved', name: 'Unobserved Registry Row', lifecycle: 'active' }),
+    makeModel({
+      id: 'status-retired',
+      name: 'Retired Row',
+      lifecycle: 'retired',
+      status: 'deprecated'
+    })
+  ];
+
+  it('partitions the visible catalogue across the three status rows', () => {
+    const html = renderCatalogPair(statusCatalog());
+
+    const all = chipCount(html, 'All statuses');
+    const operational = chipCount(html, 'Only operational');
+    const issues = chipCount(html, 'Outages / degraded');
+    const unknown = chipCount(html, 'Status unknown');
+
+    expect(all).toBe(3);
+    expect(operational).toBe(1);
+    expect(issues).toBe(1);
+    expect(unknown).toBe(1);
+    expect(operational! + issues! + unknown!).toBe(all);
+  });
+
+  it('reports observed evidence in the heading, using the same operational predicate', () => {
+    const html = renderCatalogPair(statusCatalog());
+
+    // Two rows have an observed status (one operational, one down); the unobserved registry
+    // row is not evidence either way and must not pad the denominator.
+    expect(html).toContain('50% Operational (observed)');
+    expect(html).toContain(
+      '1 of 2 models with an observed status currently report operational'
+    );
+  });
+});
+
 describe('rail counts are internally consistent', () => {
   it('never reports more free models than there are models', () => {
     const models = [

@@ -160,6 +160,43 @@ describe('clicking a rail filter changes the grid', () => {
     expect(el.textContent).not.toContain('Groq Chat');
   });
 
+  it('filters the grid to exactly the count shown for Status unknown', () => {
+    // The status rows are read as a partition, so a click must return the number next to the
+    // row. Before the fix, the unobserved registry row was counted as operational while the
+    // heading said no status had been observed — both the row and the grid were wrong.
+    const models = [
+      makeModel(
+        { id: 'status-op', name: 'Observed Operational', lifecycle: 'active' },
+        { probed: true, statusVerified: true }
+      ),
+      makeModel(
+        { id: 'status-down', name: 'Observed Down', lifecycle: 'active', status: 'down' },
+        { probed: true, statusVerified: true }
+      ),
+      makeModel({ id: 'status-unknown', name: 'Unobserved Registry Row', lifecycle: 'active' })
+    ];
+    const el = mountCatalogPair(models);
+
+    const railCount = (label: string) =>
+      Number(
+        railChip(el, label).querySelector('.mp-filter__count')?.textContent?.trim() ?? NaN
+      );
+
+    expect(railCount('All statuses')).toBe(3);
+    expect(railCount('Only operational')).toBe(1);
+    expect(railCount('Outages / degraded')).toBe(1);
+    const unknownCount = railCount('Status unknown');
+    expect(unknownCount).toBe(1);
+
+    click(railChip(el, 'Status unknown'));
+
+    expect(el.textContent).toContain(`${unknownCount} of 3 models`);
+    expect(el.textContent).toContain('Unobserved Registry Row');
+    expect(el.textContent).not.toContain('Observed Operational');
+    expect(el.textContent).not.toContain('Observed Down');
+    expect(railChip(el, 'Status unknown').getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('filters the grid from the header search box as well', () => {
     // `searchQuery` is owned by App but flows through the same provider, so the grid must
     // honour it. A single shared owner is what makes both entry points work.

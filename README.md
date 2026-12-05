@@ -287,8 +287,10 @@ Consequences worth knowing:
   perplexity redirect to HTML pages, mistral/x.ai/openrouter return 403, and deepseek 404s.
 - **A feed-reported status is a distinct instrument from a probe.** `metrics.statusFromFeed`
   records it, and the header's "Operational (observed)" counts a model only when it has been
-  probed *or* reported by a feed. An unprobed model is merely assumed operational, and the
-  fallback router now scores observed models above assumed ones.
+  probed *or* reported by a feed, the report is operational, no provider offering it has a health
+  fault, and its lifecycle is active or preview. An unprobed model is merely assumed operational,
+  and the fallback router now scores observed models above assumed ones. The same predicate backs
+  the "Only operational" rail row, so its count and the header cannot disagree.
 - **Registry-sourced models carry only published facts.** The OpenRouter listing supplies pricing,
   context length, modality, capabilities (`supported_parameters`), a creation timestamp, knowledge
   cutoff, max output and a moderation flag, so those are read straight from the API. It publishes
@@ -2712,8 +2714,11 @@ the keydown listener is actually attached and that focus is restored on close.
   and should not be used as one.
 - The quota calculator's cost baselines ($2.50/$10 GPT-4o, $3/$15 Claude) and its reset windows
   are assumptions, not measured figures.
-- Registry-merged models arrive with an assumed `status: 'operational'`. The header no longer
-  counts them and the router now ranks them below observed models, but the per-card status dot
-  still renders the assumed value until a probe lands.
+- Registry-merged models arrive with an assumed `status: 'operational'`. Neither the header nor
+  the "Only operational" rail row counts them: their count is evidence, not an inherited field.
+  They appear under **Status unknown** until a probe or feed report lands, and the three status
+  rows partition the visible catalogue — `operational + outages + unknown = all statuses`. The
+  router ranks them below observed models, but the per-card status dot still renders the assumed
+  value until a probe lands.
 - Registry model *categories* are only partly sourced: vision and reasoning come from real API
   metadata, but "coding" still falls back to matching the id.

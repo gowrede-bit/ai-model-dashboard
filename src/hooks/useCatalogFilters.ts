@@ -51,9 +51,11 @@ export interface CatalogCounts {
   retired: number;
   deprecated: number;
   unverified: number;
-  /** Models with an *observed* status (probed or feed-reported). */
+  /** Models with an *observed* operational status and no known health fault. */
   operationalObserved: number;
   observedTotal: number;
+  /** Visible models that are neither observed operational nor known to have a fault. */
+  unknown: number;
   /** Models in the catalogue, and the provider listings behind them. */
   totalFamilies: number;
   totalListings: number;
@@ -102,6 +104,23 @@ export function familyStatusObserved(family: ModelFamily): boolean {
 }
 
 /**
+ * Whether a model is **observed operational**: a real probe or feed reported the headline
+ * provider operational, no offer has a health fault, and the model is a current choice.
+ *
+ * A registry-merged row arrives with an assumed `status: 'operational'` and
+ * `metrics.probed: false` (see `toDiscoveredModel`). That assumption is not evidence, so it must
+ * not be counted as operational — otherwise the rail claimed 653 operational models while the
+ * status header said only 21 had ever been observed. Those rows are `unknown` below.
+ */
+export function familyIsOperational(family: ModelFamily): boolean {
+  const lifecycle = familyLifecycle(family);
+  if (lifecycle !== 'active' && lifecycle !== 'preview') return false;
+  if (!familyStatusObserved(family)) return false;
+  if (familyHasIssues(family)) return false;
+  return family.status === 'operational';
+}
+
+/**
  * Counts for the filter rail, over **models** rather than listings.
  *
  * Every count is now a count of cards, because that is what the reader sees in the grid. The
@@ -114,6 +133,7 @@ export function computeCatalogCounts(families: ModelFamily[], includeRetired = f
   const byCategory: Record<string, number> = { all: 0 };
   let operational = 0;
   let issues = 0;
+  let unknown = 0;
   let retired = 0;
   let deprecated = 0;
   let unverified = 0;
@@ -150,18 +170,25 @@ export function computeCatalogCounts(families: ModelFamily[], includeRetired = f
 
     byCategory[family.category] = (byCategory[family.category] ?? 0) + 1;
 
-    // "Operational" is a claim about a current model with no observed fault. Unverified rows are
-    // neither operational nor faulty; they get their own count and badge.
-    if (familyHasIssues(family)) issues += 1;
-    else if (lifecycle === 'active' || lifecycle === 'preview') operational += 1;
+    // The three status rows must partition the visible catalogue, or their numbers read as
+    // broken. `operational` is observed evidence, not the assumed status a registry row
+    // arrives with; `unknown` is everything neither observed operational nor faulty. That
+    // includes lifecycle-unverified rows and active rows nobody has probed yet.
+    const isOperational = familyIsOperational(family);
+    if (isOperational) {
+      operational += 1;
+    } else if (familyHasIssues(family)) {
+      issues += 1;
+    } else {
+      unknown += 1;
+    }
 
     if (familyStatusObserved(family)) {
       observedTotal += 1;
       // The recommended provider's status is the family's headline, so it is what "operational"
-      // means here — consistent with the badge the card shows.
-      if (family.status === 'operational' && (lifecycle === 'active' || lifecycle === 'preview')) {
-        operationalObserved += 1;
-      }
+      // means here — consistent with the badge the card shows. The same predicate as the row
+      // keeps the header's numerator and the row's count from disagreeing.
+      if (isOperational) operationalObserved += 1;
     }
   }
 
@@ -171,6 +198,7 @@ export function computeCatalogCounts(families: ModelFamily[], includeRetired = f
     byCategory,
     operational,
     issues,
+    unknown,
     retired,
     deprecated,
     unverified,

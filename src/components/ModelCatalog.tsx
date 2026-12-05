@@ -31,6 +31,7 @@ import {
   CatalogDerivedContext,
   computeCatalogCounts,
   familyHasIssues,
+  familyIsOperational,
   useCatalogFilters,
   useCatalogDerived,
   type SortKey
@@ -241,11 +242,16 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
 
       if (selectedCategory !== 'all' && family.category !== selectedCategory) return false;
 
-      if (selectedStatus === 'operational') {
-        if (familyHasIssues(family)) return false;
-        if (family.lifecycle !== 'active' && family.lifecycle !== 'preview') return false;
-      }
+      if (selectedStatus === 'operational' && !familyIsOperational(family)) return false;
       if (selectedStatus === 'issues' && !familyHasIssues(family)) return false;
+      // The complement of the two above: no observed operational evidence and no known fault.
+      // `familyIsOperational` already excludes faults, so the pair is exhaustive.
+      if (
+        selectedStatus === 'unknown' &&
+        (familyIsOperational(family) || familyHasIssues(family))
+      ) {
+        return false;
+      }
 
       return true;
     });
@@ -505,7 +511,7 @@ const FiltersRail: React.FC = () => {
             className="mp-filter"
             aria-pressed={f.selectedStatus === 'operational'}
             onClick={() => f.setSelectedStatus(f.selectedStatus === 'operational' ? 'all' : 'operational')}
-            title="Models with every provider reporting operational"
+            title="Models with an observed operational status and no known faults"
           >
             <span className="mp-status-dot mp-status-dot--live" aria-hidden="true" />
             <span className="mp-filter__label">Only operational</span>
@@ -521,6 +527,17 @@ const FiltersRail: React.FC = () => {
             <span className="mp-status-dot mp-status-dot--down" aria-hidden="true" />
             <span className="mp-filter__label">Outages / degraded</span>
             <span className="mp-filter__count">{d.counts.issues}</span>
+          </button>
+          <button
+            type="button"
+            className="mp-filter"
+            aria-pressed={f.selectedStatus === 'unknown'}
+            onClick={() => f.setSelectedStatus(f.selectedStatus === 'unknown' ? 'all' : 'unknown')}
+            title="Models with no observed operational status and no known fault"
+          >
+            <span className="mp-status-dot mp-status-dot--unknown" aria-hidden="true" />
+            <span className="mp-filter__label">Status unknown</span>
+            <span className="mp-filter__count">{d.counts.unknown}</span>
           </button>
         </div>
       </section>
