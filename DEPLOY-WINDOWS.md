@@ -996,6 +996,49 @@ Two watchers, then, on purpose: **GitHub is the durable record** (an issue, with
 that closes itself when the site returns) and **the Mac is the timely alarm** (a notification
 within five minutes, on a schedule the owner controls).
 
+### Serving the tree locally while the box is away
+
+When the box is offline, the merged `main` can still be served from the owner's Mac for testing:
+
+```bash
+SITE_ORIGIN=http://127.0.0.1:4173 npm run build
+SITE_ORIGIN=http://127.0.0.1:4173 PORT=4173 npm run serve
+```
+
+Then open <http://127.0.0.1:4173/>. It is **loopback only** — the server binds `127.0.0.1`, so
+nothing on the tailnet or the internet can reach it — and it is **not a public fallback**. It runs
+the same tree, the same CSP and the same routes, which is what makes it useful for testing the
+account menu, the notes, the status page and the APIs while the Funnel route has nothing behind
+it.
+
+The launchd agent installed on 2026-12-05 keeps it alive across a crash and a login:
+
+```bash
+bash scripts/install-local-site-agent.sh
+launchctl list | grep com.modelpulse.local-site   # is it running?
+launchctl bootout gui/$(id -u)/com.modelpulse.local-site   # stop it when the box is back
+```
+
+Five differences from production, all deliberate:
+
+- **The notes are runtime data.** The directory `server/data/growth-notes/` is written by the
+  publication runtime on the box and is gitignored, so a local checkout has no notes unless the
+  files are restored. The two published pieces (`content-002`, `content-005`) were restored
+  locally from their content records, at the publication times the ledger records, for this test.
+- **Billing is off.** The Razorpay test keys live only in the box's `.env`; they were not copied
+  to the Mac. `/billing` renders, but no checkout can start.
+- **The origin is local.** `SITE_ORIGIN=http://127.0.0.1:4173` makes the canonicals, the sitemap
+  and the feeds agree with the URL being tested. A deploy build must set the production origin,
+  or the prerenderer refuses to publish it.
+- **The price ledger block can go missing.** `npm run build` starts with `build:price-index`,
+  which reads the ledger database at `../my assistant/jarvis/data/price_history.db` and omits
+  the block when the database is absent — it does not invent a number. This Mac's copy ends on
+  2026-11-19 while the committed projection ends on 2026-12-05, so the local build **skipped**
+  `build:price-index` and kept the committed block. Expect an absent or older block if you run
+  the full `npm run build` here.
+- **Sign-in codes print to the log**, because no SMTP is configured:
+  `~/.local/state/modelpulse/local-site.log`.
+
 **The SITE-02 static fallback cannot take over an outage.** Its workflow builds and verifies
 the artifact and retains it for 90 days, but the publication step is blocked until the owner
 configures `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, so **no deployment is
