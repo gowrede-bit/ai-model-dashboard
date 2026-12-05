@@ -177,6 +177,25 @@ switch the Funnel on again (`tailscale funnel --https=443 on --bg`); check
 confirm `ModelPulseSite`, `ModelPulseOffsiteBackup`, `ModelPulse prices` and `JarvisGrowthStatus`
 all report `Last Result 0`.
 
+**It came back at 12:03 UTC, and the recovery was measured.** The public route answered 200
+again, and the merged tree was deployed at 17:34 IST (12:04 UTC). The live account menu lays out
+at 1440, 1024, 768 and 390 px; the 213-page brand crawl found no retired name; the live audit's
+21 routes all answer with the right content type, compression and security headers; and the
+watchdog **closed issue #114** at 12:52 UTC on its next passing run.
+
+One checklist item needs a correction. `ModelPulseSite` is **not a one-shot task**: its action is
+`serve-site.ps1`, the supervisor that runs until it is stopped. Its `Last Result` is therefore
+`-1` after any deliberate restart, and that is exactly what a deploy does — `restart-site.bat`
+starts the same supervisor through WMI, so the running process is not a child of the task. The
+three one-shot tasks — offsite backup, prices and growth status — reported `0` on the recovery
+run. For the site, the evidence is the listener and `/api/health`, not the task result.
+
+**The offsite copy recovered by itself.** The 06:51 push had failed because the box had no
+network — rclone could not reach Google's token endpoint. The 18:17 run succeeded: the site
+database is `integrity: ok`, 21 tables, 1,404,928 bytes; the campaign copy is **51 files /
+446,625 bytes**, `verifiedRemote: true`, with the same six refusals by design (the ledger, the
+contacts, the credentials, the emergency receipt and two lock files).
+
 **What is not lost.** The source is on GitHub. The site's database and the campaign state are in
 Google Drive, with the offsite restore drill proving a copy can be fetched and restored. The
 notes, the claims registry and the prepared content are in that copy too. The **campaign ledger**
