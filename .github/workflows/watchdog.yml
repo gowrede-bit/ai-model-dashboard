@@ -83,13 +83,14 @@ jobs:
       - name: Report the failure
         if: steps.check.outcome == 'failure' || steps.domain.outcome == 'failure'
         uses: actions/github-script@v7
+        env:
+          # `steps` is not in scope inside the script body, so the answer comes in through
+          # the environment rather than being read from there.
+          WHICH_CHECK_FAILED: ${{ steps.which.outputs.which }}
         with:
-          # `steps` is not in scope inside the script body, so the answer comes in as an
-          # input rather than being read from there.
-          which: ${{ steps.which.outputs.which }}
           script: |
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const which = core.getInput('which') || 'the site did not answer';
+            const which = process.env.WHICH_CHECK_FAILED || 'the site did not answer';
             const body = [
               'The scheduled production check failed.',
               '',
