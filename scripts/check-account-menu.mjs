@@ -19,7 +19,7 @@
  * Run:  node scripts/check-account-menu.mjs [--url http://127.0.0.1:4173]
  */
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { appendFileSync, existsSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 /**
@@ -59,11 +59,17 @@ const BASE = urlIndex !== -1 ? args[urlIndex + 1] : 'http://127.0.0.1:4173';
 /** The widths a reader actually has. The narrow one is where a menu breaks. */
 const WIDTHS = [1440, 1024, 768, 390];
 
+/** Where Chrome's own output goes, so a failure can say WHY Chrome did not come up. */
+const CHROME_LOG = process.env.MP_CHROME_LOG ?? '/tmp/mp-chrome-account-menu.log';
+
 const chrome = spawn(
   CHROME,
   [
     '--headless=new',
     `--remote-debugging-port=${PORT}`,
+    // Chrome refuses a DevTools WebSocket whose Origin it does not recognise, and the
+    // refusal looks exactly like "Chrome did not start".
+    '--remote-allow-origins=*',
     '--no-first-run',
     '--no-default-browser-check',
     '--no-sandbox',
@@ -72,13 +78,43 @@ const chrome = spawn(
     `--user-data-dir=${process.env.MP_CHROME_PROFILE ?? '/tmp/mp-chrome-account-menu'}`,
     'about:blank'
   ],
-  { stdio: 'ignore' }
+  { stdio: ['ignore', 'pipe', 'pipe'] }
 );
+
+// Chrome's stderr is kept, and printed if it never comes up. "Chrome did not expose a
+// debugging target" on its own tells the reader nothing.
+let chromeOutput = '';
+const capture = (chunk) => {
+  chromeOutput += chunk.toString();
+  if (chromeOutput.length > 8000) chromeOutput = chromeOutput.slice(-8000);
+};
+chrome.stdout?.on('data', capture);
+chrome.stderr?.on('data', capture);
+try {
+  writeFileSync(CHROME_LOG, '');
+} catch {
+  /* the log is a convenience, not a requirement */
+}
+chrome.stderr?.on('data', (chunk) => {
+  try {
+    appendFileSync(CHROME_LOG, chunk);
+  } catch {
+    /* the log is a convenience, not a requirement */
+  }
+});
 
 process.on('exit', () => chrome.kill('SIGKILL'));
 
 async function targetUrl() {
-  for (let i = 0; i < 40; i += 1) {
+  // Sixty seconds, not ten. On a cold CI runner Chrome can take longer than that to
+  // start, and a check that fails because the browser was slow is worse than no check:
+  // it teaches the reader to ignore it.
+  for (let i = 0; i < 120; i += 1) {
+    if (chrome.exitCode !== null) {
+      throw new Error(
+        `Chrome exited with ${chrome.exitCode}. Its output:\n${chromeOutput.slice(-1500)}`
+      );
+    }
     try {
       const res = await fetch(`http://127.0.0.1:${PORT}/json/list`);
       const targets = await res.json();
@@ -87,9 +123,11 @@ async function targetUrl() {
     } catch {
       /* not up yet */
     }
-    await sleep(250);
+    await sleep(500);
   }
-  throw new Error('Chrome did not expose a debugging target');
+  throw new Error(
+    `Chrome did not expose a debugging target within 60 seconds. Its output:\n${chromeOutput.slice(-1500)}`
+  );
 }
 
 const socket = new WebSocket(await targetUrl());
