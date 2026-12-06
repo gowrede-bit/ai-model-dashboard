@@ -60,16 +60,19 @@ export const INITIAL_BOOT_LINES: BootLine[] = [
  * here, and both were measured rather than guessed:
  *
  *   - The telemetry sweep alone takes ~12s — it is the sum of ~18 real round trips — so waiting
- *     for "everything" would mean a 12-second splash.
- *   - The OpenRouter registry fetch is *usually* fast and occasionally slow (~2s observed). At
- *     1800ms the screen was still up at 3.9s on a slow fetch, because dev mount adds ~1s before
- *     the timer even starts. Nothing about the app is unusable during a slow fetch — the curated
- *     catalogue is already on screen underneath — so blocking on it buys nothing.
+ *     for "everything" would mean a 12-second splash. The sweep is explicitly *not* waited for.
+ *   - The **catalogue** is waited for, because the reader's first number must be the final
+ *     number. Measured on the live site on 2026-12-06, from mount: the committed catalogue is
+ *     104 models, the OpenRouter registry merge lands at ~0.5s (369 models), and the per-gateway
+ *     provider discovery lands at ~3s (605 models, 611 with the reader's keys). The old 1100ms
+ *     ceiling ended the screen between the second and the third of those, so a reader could
+ *     watch the totals move under them — 369, then 605 — and a screenshot caught the middle.
  *
- * 1100ms keeps the worst case near 1.9s end to end and lets a fast sync end the screen early. The
- * sweep always continues in the background, exactly as it already did.
+ * 5000ms keeps the worst case inside the owner's budget (a boot of 2–5s) while letting the
+ * screen end as soon as the catalogue is synced, which is usually ~3s. If a provider's list is
+ * slow or blocked, the screen ends anyway and the rail says the catalogue is still loading.
  */
-export const BOOT_TIMEOUT_MS = 1100;
+export const BOOT_TIMEOUT_MS = 5000;
 
 /**
  * The shortest time the boot screen stays up, in ms.

@@ -250,7 +250,24 @@ export async function fetchLiveGlobalModels(
   fetchImpl: typeof fetch = fetch
 ): Promise<AIModel[]> {
   try {
-    const res = await fetchImpl(REGISTRY_URL, { signal: AbortSignal.timeout(6000) });
+    /**
+     * `cache: 'no-cache'` — revalidate, do not refuse to cache.
+     *
+     * OpenRouter answers this route with `Cache-Control: public, max-age=120,
+     * stale-while-revalidate=3600`, so a browser may serve its copy for up to an hour without
+     * asking. That made the catalogue's size depend on the browser's cache state: one reader saw
+     * the registry as it stood when they last loaded the page and another saw it as it stands
+     * now, so two browsers could show two different model totals for the same catalogue — and a
+     * screenshot could catch a listing that had been withdrawn hours ago.
+     *
+     * `'no-cache'` asks the origin whether the copy is current and lets a `304` stand in for the
+     * body, so the list is the same for every reader at the same moment without re-downloading
+     * it every time.
+     */
+    const res = await fetchImpl(REGISTRY_URL, {
+      signal: AbortSignal.timeout(6000),
+      cache: 'no-cache'
+    });
     // The date this reading was taken, stamped onto every fact copied out of it — so a derived
     // value carries the date of the observation rather than the date it was copied.
     const readAt = new Date().toISOString().slice(0, 10);

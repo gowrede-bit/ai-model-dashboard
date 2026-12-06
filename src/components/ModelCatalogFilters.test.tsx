@@ -47,12 +47,19 @@ interface RenderPairOptions {
   selectedProvider?: string;
   searchQuery?: string;
   keyedCatalogue?: { models: number; providers: string[] };
+  cataloguePending?: boolean;
 }
 
 /** Renders the rail and the main stage as siblings, exactly as `App` mounts them. */
 function renderCatalogPair(
   models: ReturnType<typeof makeModel>[],
-  { selectedCategory, selectedProvider, searchQuery = '', keyedCatalogue }: RenderPairOptions = {}
+  {
+    selectedCategory,
+    selectedProvider,
+    searchQuery = '',
+    keyedCatalogue,
+    cataloguePending
+  }: RenderPairOptions = {}
 ): string {
   return visibleText(
     renderToString(
@@ -66,6 +73,7 @@ function renderCatalogPair(
             searchQuery={searchQuery}
             variant="rail"
             keyedCatalogue={keyedCatalogue}
+            cataloguePending={cataloguePending}
             onInspectModel={noop}
             onCopyConfig={noop}
             onFallbackClick={noop}
@@ -194,6 +202,28 @@ describe('the rail explains a catalogue that the reader\'s keys changed', () => 
     const html = renderCatalogPair(catalog());
 
     expect(html).not.toContain('listed by the gateways your keys unlock');
+  });
+});
+
+/**
+ * A catalogue that is still being assembled cannot present its totals as settled.
+ *
+ * The live site was measured on 2026-12-06: the committed catalogue is 104 models, the OpenRouter
+ * registry merge lands at ~0.5s (369) and the provider discovery at ~3s (605). The boot screen now
+ * waits for that, but if a provider's list is slow or blocked the boot ends anyway — and then the
+ * rail has to say the numbers are provisional.
+ */
+describe('the rail marks a catalogue that is still loading', () => {
+  it('says the totals are not final while the catalogue is still syncing', () => {
+    const html = renderCatalogPair(catalog(), { cataloguePending: true });
+
+    expect(html).toContain('catalogue still loading — these totals are not final yet');
+  });
+
+  it('says nothing once the catalogue has synced', () => {
+    const html = renderCatalogPair(catalog());
+
+    expect(html).not.toContain('these totals are not final yet');
   });
 });
 

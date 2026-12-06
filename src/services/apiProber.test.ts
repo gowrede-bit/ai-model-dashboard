@@ -243,6 +243,22 @@ describe('fetchLiveGlobalModels registry mapping', () => {
     }) as unknown as typeof fetch;
     await expect(fetchLiveGlobalModels(failing)).resolves.toEqual([]);
   });
+
+  it('revalidates the registry rather than trusting a stale cached copy', async () => {
+    // OpenRouter sends `stale-while-revalidate=3600`, so a browser may reuse its copy for an
+    // hour. That made the catalogue's size depend on the browser's cache state — two readers,
+    // two totals — and let a withdrawn listing sit in the catalogue. `cache: 'no-cache'` asks
+    // for a fresh copy and still accepts a 304.
+    let seen: RequestInit | undefined;
+    const stub = (async (_url: unknown, init?: RequestInit) => {
+      seen = init;
+      return new Response(JSON.stringify({ data: [{ id: 'a' }] }), { status: 200 });
+    }) as unknown as typeof fetch;
+
+    await fetchLiveGlobalModels(stub);
+
+    expect(seen?.cache).toBe('no-cache');
+  });
 });
 
 describe('maskKey', () => {

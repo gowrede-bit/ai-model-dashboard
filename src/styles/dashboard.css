@@ -669,6 +669,15 @@
   line-height: 1.5;
   color: var(--text-tertiary);
 }
+/* The catalogue is still being assembled, so the totals are provisional. It sits above the
+   sections rather than inside one, because it applies to every count in the column. */
+.mp-rail__note--pending {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+}
 
 /* Filter list inside rail */
 .mp-filters {

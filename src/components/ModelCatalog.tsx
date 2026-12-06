@@ -114,6 +114,15 @@ interface ModelCatalogProps {
    * to disagree about silently.
    */
   keyedCatalogue?: { models: number; providers: string[] };
+  /**
+   * The catalogue is still being assembled — the registry merge or the provider discovery has
+   * not landed yet.
+   *
+   * The boot screen waits for this (up to its ceiling), so the usual case never shows a moving
+   * total. When a provider's list is slow or blocked the boot ends anyway, and then the rail
+   * has to say that the numbers are not final rather than present them as settled.
+   */
+  cataloguePending?: boolean;
 }
 
 /** The recommended provider's combined published cost, or null when it publishes none. */
@@ -161,7 +170,8 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
   onCopyConfig,
   onFallbackClick,
   onProbeResult,
-  keyedCatalogue
+  keyedCatalogue,
+  cataloguePending = false
 }) => {
   const f = useCatalogFilters();
   const {
@@ -182,7 +192,7 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
   /** Every listing, flattened, for the catalogue-wide listing count. */
   const allOffers = useMemo(() => families.flatMap((family) => family.offers), [families]);
 
-  const derivedCtx = { counts, keyedCatalogue };
+  const derivedCtx = { counts, keyedCatalogue, cataloguePending };
 
   /**
    * The order the grid is holding, and the filter/sort inputs it was sorted under.
@@ -374,6 +384,11 @@ const FiltersRail: React.FC = () => {
 
   return (
     <div className="mp-rail">
+      {d.cataloguePending && (
+        <p className="mp-rail__note mp-rail__note--pending">
+          catalogue still loading — these totals are not final yet
+        </p>
+      )}
       {/* Provider — now answers "which provider can serve me this model". */}
       <section className="mp-rail__section">
         <div className="mp-rail__heading">

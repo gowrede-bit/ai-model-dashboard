@@ -1629,6 +1629,7 @@ export function App() {
               searchQuery={searchQuery}
               variant="rail"
               keyedCatalogue={keyedCatalogue}
+              cataloguePending={!catalogueSynced}
               onInspectModel={handleInspectModel}
               onCopyConfig={handleCopyConfig}
               onFallbackClick={handleSelectFallback}
@@ -1690,6 +1691,7 @@ export function App() {
               firstSweepProgress={firstSweepProgress}
               sortFrozen={sweepProgress !== null}
               keyedCatalogue={keyedCatalogue}
+              cataloguePending={!catalogueSynced}
               onOpenFilters={() => setIsFilterSheetOpen(true)}
               onInspectModel={handleInspectModel}
               onCopyConfig={handleCopyConfig}

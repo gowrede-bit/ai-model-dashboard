@@ -71,6 +71,8 @@ export interface CatalogDerived {
    * so rather than letting two browsers disagree silently.
    */
   keyedCatalogue?: { models: number; providers: string[] };
+  /** True while the registry merge or the provider discovery has not landed yet. */
+  cataloguePending?: boolean;
 }
 
 export const CatalogFiltersContext = createContext<CatalogFilters | null>(null);

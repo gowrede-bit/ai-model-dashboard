@@ -45,7 +45,10 @@ describe('boot sequence', () => {
     // If the floor ever exceeded the ceiling, the screen would keep waiting for the floor after
     // it had already timed out — the one case where it would hold the app for no reason.
     expect(BOOT_MIN_MS).toBeLessThan(BOOT_TIMEOUT_MS);
-    // And the ceiling must stay short enough that a slow network is never the thing holding it.
-    expect(BOOT_TIMEOUT_MS).toBeLessThan(2500);
+    // And the ceiling must stay inside the owner's boot budget (2–5s): long enough for the
+    // catalogue to finish syncing — the reader's first number has to be the final number — and
+    // short enough that a slow provider list is never the thing holding the app.
+    expect(BOOT_TIMEOUT_MS).toBeLessThanOrEqual(5000);
+    expect(BOOT_TIMEOUT_MS).toBeGreaterThanOrEqual(2000);
   });
 });
