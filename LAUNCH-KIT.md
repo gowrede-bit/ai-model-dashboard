@@ -1012,6 +1012,20 @@ the "All providers" chip's tooltip breaks the total down — *688 models — 611
 catalogue, 77 from the gateways your keys unlock*. A browser with no keys shows neither. The
 catalogue follows the reader; the page now says so instead of leaving two browsers to disagree.
 
+**The first count has to be the final count.** The next screenshot the owner sent showed the
+Status rail reading `All statuses 275`, `Only operational 207`, `Outages / degraded 2`, `Status
+unknown 66` — and the partition was right (207 + 2 + 66 = 275), but **275 was a half-built
+catalogue**. Measured on the live site: the committed catalogue is 104 models, the OpenRouter
+registry merge lands at ~0.5s (369) and the per-gateway discovery at ~3s (605). The boot screen's
+ceiling was 1100ms, so the app appeared *between* those steps and a reader could watch the totals
+move under them. The ceiling is now 5000ms — inside the 2–5s boot budget — and the screen ends the
+moment the catalogue is synced, which is usually ~3s; the telemetry sweep is still not waited for.
+If a provider's list is slow or blocked the boot ends anyway, and then the rail says **"catalogue
+still loading — these totals are not final yet"** instead of presenting provisional numbers as
+settled. The registry read now revalidates rather than trusting the browser's copy, because
+OpenRouter's `stale-while-revalidate=3600` let one browser show an hour-old model list and another
+show the current one.
+
 **What the review found in the runtime rather than the site.** The keeper's own site-identity
 check looked for the bare word `modelpulse`, which the deployed page carried exactly once — in
 a `localStorage` key — so the check passed for the wrong reason and was one rename away from
@@ -1021,7 +1035,7 @@ Both fixed in the Jarvis repo (PRs #52 and #53).
 
 | | |
 |---|---|
-| The site tests | **2003 passed**, 145 files. Lint clean, build green: 116 model pages, 109 comparisons, 18 providers, 8 legal, 196 sitemap URLs |
+| The site tests | **2006 passed**, 145 files. Lint clean, build green: 116 model pages, 109 comparisons, 18 providers, 8 legal, 196 sitemap URLs |
 | The GROW-01 suite | **149 checks**, 0 failed, on the box's own Windows Python 3.12 |
 | The live routes | 21 routes checked for status, content type, compression, cache policy and the security headers — all correct, including a real 404 |
 | The live brand | **213 pages**, no retired brand in any visible text |

@@ -218,6 +218,18 @@ brand crawl are clean, and the campaign ledger is unchanged at **29 records** wi
 `actual_spend: 0.0`, the GROW-01 suite is **149 checks / 0 failed**, the offsite copy is
 `verifiedRemote: true`, and all three scheduled tasks report `Last Result 0`.
 
+**The boot now waits for the catalogue.** Site PR #127 (`dd04e51`) raised the boot ceiling from
+1100ms to 5000ms, so the app appears with the catalogue it is going to show instead of the
+half-merged one: measured live, the catalogue goes 104 models (committed) → 369 (registry merge,
++0.5s) → **605** (provider discovery, +3s), and the boot screen now clears at ~3.8s already showing
+605. If a provider's list is slow or blocked, the rail carries *"catalogue still loading — these
+totals are not final yet"*. The registry read revalidates (`cache: 'no-cache'`) because
+OpenRouter's `stale-while-revalidate=3600` let one browser show an hour-old model list and another
+show the current one. PR #128 gave the two layout checks 60 seconds to wait for the app instead of
+30 — the live route answered a single `/app` in 0.5s once and 42s the next time while the box was
+busy with its own probe sweep, and the shorter wait reported layout defects that were not there.
+Both checks are green against the live site at every width on the same tree.
+
 One checklist item needs a correction. `ModelPulseSite` is **not a one-shot task**: its action is
 `serve-site.ps1`, the supervisor that runs until it is stopped. Its `Last Result` is therefore
 `-1` after any deliberate restart, and that is exactly what a deploy does — `restart-site.bat`

@@ -1258,7 +1258,35 @@ Four sources are merged on load:
 
 **~600 models on a cold start**, up from 154. Only the curated 50 and NVIDIA's 82 are fixed
 numbers — the registry and discovery rows move as providers add and retire models, so the total
-drifts and should be read as the sum of the rows above rather than a constant.
+drifts and should be read as the sum of the rows above rather than a constant. The counts the
+reader sees are assembled in the open; [the boot screen waits for that](#the-catalogue-assembles-in-the-open-and-the-boot-screen-waits-for-it).
+
+### The catalogue assembles in the open, and the boot screen waits for it
+
+The catalogue is not one list; it is four lists merged in a fixed order, and the merge happens
+while the reader is watching. Measured on the live site on 2026-12-06, from mount:
+
+| Moment | Catalogue | What landed |
+|---|---|---|
+| +0.0s | 104 models | the committed catalogue (curated rows and the generated intake) |
+| +0.5s | 369 models | the OpenRouter registry merge |
+| +3.0s | **605 models** (611 with the reader's keys) | the per-gateway provider discovery |
+
+**The first number a reader sees is the final number.** The boot screen's own lines are the
+registry and the discovery, so it waits for them: `BOOT_TIMEOUT_MS` is 5000ms, inside the 2–5s
+boot budget, and the screen ends the moment the catalogue is synced — usually ~3s. The telemetry
+sweep is *not* waited for; it is ~12s of real round trips and it says so on the screen.
+
+If a provider's list is slow or blocked, the boot ends anyway and the rail carries **"catalogue
+still loading — these totals are not final yet"** rather than presenting provisional numbers as
+settled.
+
+The registry read **revalidates** rather than trusting the browser's copy. OpenRouter answers
+`/api/v1/models` with `Cache-Control: public, max-age=120, stale-while-revalidate=3600`, so a
+browser could reuse its copy for an hour — which made the catalogue's *size* depend on the
+browser's cache state (one reader saw the registry as it stood when they last loaded the page,
+another saw it as it stands now) and let a withdrawn listing sit in the catalogue. `cache:
+'no-cache'` asks for a fresh copy and still accepts a `304`; the body is 84KB compressed.
 
 ### Lifecycle is separate from health
 
