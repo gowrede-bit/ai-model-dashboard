@@ -154,7 +154,15 @@ async function evaluate(expression) {
   return result.result?.result?.value;
 }
 
-async function waitFor(expression, { timeoutMs = 30000, intervalMs = 250 } = {}) {
+/**
+ * Wait for a condition in the page.
+ *
+ * 60 seconds, not 30: the app now holds its boot screen until the catalogue has synced, and the
+ * live route is a machine on someone else's network — measured between 0.5s and 42s for a single
+ * `/app` while the box was busy with its own probe sweep. A check that gives up at 30s then
+ * reports a layout defect that is not there.
+ */
+async function waitFor(expression, { timeoutMs = 60000, intervalMs = 250 } = {}) {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     const value = await evaluate(expression);
