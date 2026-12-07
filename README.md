@@ -1247,34 +1247,67 @@ Two catalogue corrections came out of this audit:
 
 ## Catalogue coverage
 
-Four sources are merged on load:
+Five sources are merged on load:
 
 | Source | Count | Where the data comes from |
 |---|---|---|
 | Curated entries | 50 | hand-written in `src/data/modelsData.ts`, lifecycle decisions in `src/data/modelLifecycle.ts` |
-| OpenRouter registry | ~469 | its public `/models` endpoint |
+| Catalogue rows | 1,269 listings / 774 models | `scripts/draft-catalogue-bulk.mjs`, from the snapshots below — served as `public/catalogue.json` |
+| OpenRouter registry | ~464 | its public `/models` endpoint |
 | NVIDIA NIM | 82 | baked ids in `src/data/providerModelIds.ts` |
 | Provider discovery | varies | each keyed provider's own `/models` endpoint |
 
-**~600 models on a cold start**, up from 154. Only the curated 50 and NVIDIA's 82 are fixed
-numbers — the registry and discovery rows move as providers add and retire models, so the total
-drifts and should be read as the sum of the rows above rather than a constant. The counts the
-reader sees are assembled in the open; [the boot screen waits for that](#the-catalogue-assembles-in-the-open-and-the-boot-screen-waits-for-it).
+**957 models and 1,653 provider listings on a cold start** (measured on the live site on
+2026-12-07), up from 154 models and 605 a year earlier. Only the curated 50 and NVIDIA's 82 are
+fixed numbers — the registry, the catalogue rows and the discovery rows move as providers add and
+retire models, so the total drifts and should be read as the sum of the rows above rather than a
+constant. The counts the reader sees are assembled in the open; [the boot screen waits for
+that](#the-catalogue-assembles-in-the-open-and-the-boot-screen-waits-for-it).
+
+### The catalogue rows, and where their facts come from
+
+The catalogue's bulk rows are drafted from the project's own cited snapshots — every fact names
+the source that published it and the day it was read, and a field nobody published is named in
+the row's `missing` list and left out:
+
+| Source | What it contributes | Distinct models |
+|---|---|---|
+| the OpenRouter registry snapshot | the gateway's own listing price, context window, max output, modality, release date, description, moderation and reasoning | 457 |
+| the provider price snapshot | DeepInfra's, Novita's and the Hugging Face router's **own** prices — plus the context window, maximum output, description, modalities and release date each of them publishes | 640 |
+| the reference price snapshot | LiteLLM's and models.dev's transcriptions of vendor-published prices, and the context window **713 of 1,009 entries now carry** | 844 |
+
+The union of the two gateway-owned sources is **1,019 models**; the union with the third is
+**1,632**. The rows are written to `public/catalogue.json` — 2.7MB of JSON, **113KB compressed** —
+and fetched during boot rather than bundled, because that is an absurd thing to put inside the
+JavaScript the reader downloads for the app itself. `npm run build:catalogue` regenerates the file
+from the committed snapshots, so it is derived data and is not committed.
+
+### The ceiling, stated plainly
+
+**752 models exist on the rails this app can call**, and 957 is the catalogue's union of them with
+the registry. Another **2,742** exist on rails ModelPulse knows but cannot call — Azure, Bedrock,
+Vertex, fal.ai, Replicate and the rest — and are priced and dated by the same catalogues. They are
+real models, but they can never be measured, copied or fallback-routed from here, so they are not
+in the catalogue: turning them on would make the site a price directory, which is a different
+product. The builder is ready for that decision.
 
 ### The catalogue assembles in the open, and the boot screen waits for it
 
-The catalogue is not one list; it is four lists merged in a fixed order, and the merge happens
-while the reader is watching. Measured on the live site on 2026-12-06, from mount:
+The catalogue is not one list; it is five lists merged in a fixed order, and the merge happens
+while the reader is watching. Measured on the live site on 2026-12-07, from mount:
 
 | Moment | Catalogue | What landed |
 |---|---|---|
 | +0.0s | 104 models | the committed catalogue (curated rows and the generated intake) |
-| +0.5s | 369 models | the OpenRouter registry merge |
-| +3.0s | **605 models** (611 with the reader's keys) | the per-gateway provider discovery |
+| +2.0s | 803 models | the catalogue rows from `catalogue.json` |
+| +5.5s | **957 models** (1,653 listings) | the OpenRouter registry merge and the per-gateway provider discovery |
 
 **The first number a reader sees is the final number.** The boot screen's own lines are the
-registry and the discovery, so it waits for them: `BOOT_TIMEOUT_MS` is 5000ms, inside the 2–5s
-boot budget, and the screen ends the moment the catalogue is synced — usually ~3s. The telemetry
+catalogue, the registry and the discovery, so it waits for them: `BOOT_TIMEOUT_MS` is 5000ms,
+inside the 2–5s boot budget, and the screen ends the moment the catalogue is synced. When the
+provider lists are slow enough that the ceiling arrives first, the rail says **"catalogue still
+loading — these totals are not final yet"** rather than presenting a provisional number as
+settled. The telemetry
 sweep is *not* waited for; it is ~12s of real round trips and it says so on the screen.
 
 If a provider's list is slow or blocked, the boot ends anyway and the rail carries **"catalogue

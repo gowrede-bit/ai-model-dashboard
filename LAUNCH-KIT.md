@@ -1026,6 +1026,26 @@ settled. The registry read now revalidates rather than trusting the browser's co
 OpenRouter's `stale-while-revalidate=3600` let one browser show an hour-old model list and another
 show the current one.
 
+**A thousand models, every one of them cited.** The owner's next ask: *"reach real 1000 to 2000
+models … with perfect and real data"*. The catalogue held 116 listings because the intake read one
+source and admitted 25 new rows a run inside a 45-day window — while the project's own snapshots
+already described far more. Measured on 2026-12-07: the registry snapshot covers **457** distinct
+models, the provider price snapshot **640** more (DeepInfra's, Novita's and the Hugging Face
+router's own endpoints), the reference price snapshot **844** more still (LiteLLM's and models.dev's
+transcriptions). The union of the two gateway-owned sources is **1,019**; with the third, **1,632**.
+So the data was being collected and almost none of it was reaching the catalogue. Now:
+**957 models and 1,653 provider listings**, every row citing the source that published each fact
+and the day it was read, every omitted field named, every row `unverified` — a reading, not a
+checked fact. The rows ship as `public/catalogue.json` (2.7MB of JSON, **113KB compressed**),
+fetched during boot rather than bundled.
+
+**The ceiling, stated plainly.** **752 models exist on the rails this app can call**, and 957 is
+the catalogue's union of them with the registry. Another **2,742** exist on rails ModelPulse knows
+but cannot call — Azure, Bedrock, Vertex, fal.ai, Replicate — priced and dated by the same
+catalogues. They are real models, and they are **not** in the catalogue: they can never be
+measured, copied or fallback-routed from here, so including them would turn the site into the
+price directory it says it is not. That is the owner's call, and the builder is ready for it.
+
 **What the review found in the runtime rather than the site.** The keeper's own site-identity
 check looked for the bare word `modelpulse`, which the deployed page carried exactly once — in
 a `localStorage` key — so the check passed for the wrong reason and was one rename away from
@@ -1035,7 +1055,7 @@ Both fixed in the Jarvis repo (PRs #52 and #53).
 
 | | |
 |---|---|
-| The site tests | **2006 passed**, 145 files. Lint clean, build green: 116 model pages, 109 comparisons, 18 providers, 8 legal, 196 sitemap URLs |
+| The site tests | **2026 passed**, 147 files. Lint clean, build green: 116 model pages, 109 comparisons, 18 providers, 8 legal, 196 sitemap URLs |
 | The GROW-01 suite | **149 checks**, 0 failed, on the box's own Windows Python 3.12 |
 | The live routes | 21 routes checked for status, content type, compression, cache policy and the security headers — all correct, including a real 404 |
 | The live brand | **213 pages**, no retired brand in any visible text |

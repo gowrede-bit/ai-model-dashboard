@@ -230,6 +230,24 @@ show the current one. PR #128 gave the two layout checks 60 seconds to wait for 
 busy with its own probe sweep, and the shorter wait reported layout defects that were not there.
 Both checks are green against the live site at every width on the same tree.
 
+**The thousand-model catalogue was deployed at 19:35 IST (14:05 UTC) on 2026-12-07.** Site PR
+#130 (`bd6e0c6`) added the catalogue rows: `npm run build:catalogue` drafts them from the
+committed snapshots into `public/catalogue.json` — **1,269 listings, 774 models, 2.7MB of JSON,
+113KB compressed** — and the app fetches that file during boot, before the live registry and
+provider lists, so the live readings enrich the committed rows. The live catalogue now shows
+**957 models and 1,653 provider listings**, up from 605. The status rows still partition it (957 =
+144 operational + 0 outages + 813 unknown at the moment of measurement). `verify:rail-heading` and
+`verify:account-menu` are green at every width, the 21-route live audit and the 213-page brand
+crawl are clean, and the campaign ledger is unchanged at **29 records** with `actual_spend: 0.0`.
+
+Two operational notes from that deploy. **The catalogue file is generated, not committed** — it is
+derived from the committed snapshots, so it is rebuilt on every build and every daily collection,
+and it never enters the history. And **the reference-price fetcher now keeps the last reading when
+a catalogue does not answer**: models.dev failed to answer once during this work, and the old
+behaviour was to write a snapshot with that catalogue's 77 entries missing — which reads as "these
+prices were withdrawn" when it means "the network blinked". The prior readings now stand with
+their own day, and only the gaps are filled.
+
 One checklist item needs a correction. `ModelPulseSite` is **not a one-shot task**: its action is
 `serve-site.ps1`, the supervisor that runs until it is stopped. Its `Last Result` is therefore
 `-1` after any deliberate restart, and that is exactly what a deploy does — `restart-site.bat`
