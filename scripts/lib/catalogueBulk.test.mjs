@@ -94,7 +94,10 @@ describe('a row from a provider\'s own endpoint', () => {
     expect(row.releaseDate).toBeUndefined();
   });
 
-  it('is an unverified reading, never a checked fact', () => {
+  it('is a current choice on the provider, with nothing measured', () => {
+    // The provider published this listing on its own endpoint today — the same evidence the
+    // live discovery reads — so the row is a current choice on that rail, exactly as the live
+    // row for the same listing is. What has not been checked is the publisher's own model list.
     const row = buildProviderRow({
       rail: 'deepinfra',
       entry: providerEntry(),
@@ -103,7 +106,7 @@ describe('a row from a provider\'s own endpoint', () => {
       endpointUrl: ENDPOINTS.get('deepinfra')
     });
 
-    expect(row.lifecycle).toBe('unverified');
+    expect(row.lifecycle).toBe('active');
     expect(row.metrics.probed).toBe(false);
     expect(row.statusMessage).toMatch(/not observed/i);
   });
@@ -130,6 +133,21 @@ describe('a row from a third-party catalogue', () => {
     expect(row.pricing.source.authority).toBe('secondary');
     expect(row.pricing.source.readAt).toBe('2026-12-06');
     expect(row.pricing.inputPerMillion).toBe(0.22);
+  });
+
+  it('stays unverified, because nobody read that rail\'s own list', () => {
+    // The catalogue says the rail serves the model; the rail has not said so. The row says so
+    // too — and the status count does not treat the epistemic state as a veto on an observation.
+    const row = buildReferenceRow({
+      rail: 'together',
+      modelId: 'qwen3-235b',
+      entry: referenceEntry(),
+      sourceState: { sourceUrl: 'https://github.com/BerriAI/litellm', sourceDay: '2026-12-06' },
+      provider: PROVIDERS.get('together'),
+      endpointUrl: ENDPOINTS.get('together')
+    });
+
+    expect(row.lifecycle).toBe('unverified');
   });
 
   it('keeps a model the catalogue listed but priced nowhere', () => {

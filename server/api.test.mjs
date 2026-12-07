@@ -175,6 +175,27 @@ describe('GET /api/telemetry/history', () => {
     expect(seen[0].limit).toBe(1);
   });
 
+  it('publishes the server\'s verdict on each gateway beside the round trips', async () => {
+    // The reader's browser cannot always reach a gateway — some block a cross-origin read — and
+    // the models on those gateways sat in "Status unknown" while the site had measured them.
+    const res = fakeRes();
+    await handleApiRequest(
+      fakeReq({ url: '/api/telemetry/history', method: 'GET', headers: { host: 'site.example' } }),
+      res,
+      {
+        readRttHistory: () => history,
+        readGatewayStates: () => ({
+          groq: { status: 'operational', latencyMs: 143, httpCode: 200, day: '2026-12-07' }
+        })
+      }
+    );
+
+    expect(res.statusCode).toBe(200);
+    const payload = JSON.parse(res.chunks.join(''));
+    expect(payload.states.groq.status).toBe('operational');
+    expect(payload.states.groq.day).toBe('2026-12-07');
+  });
+
   it('says so plainly when the server has no history to give', async () => {
     const res = fakeRes();
     await handleApiRequest(fakeReq({ url: '/api/telemetry/history', method: 'GET' }), res);

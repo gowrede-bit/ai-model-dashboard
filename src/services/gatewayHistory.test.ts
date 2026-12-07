@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyGatewayHistory, fetchGatewayHistory } from './gatewayHistory';
+import { applyGatewayHistory, fetchGatewayHistory, fetchGatewayStates } from './gatewayHistory';
 import type { AIModel, RttSample } from '../types/model';
 
 /**
@@ -151,6 +151,63 @@ describe('reading the server response', () => {
       })) as typeof fetch;
     try {
       expect(await fetchGatewayHistory()).toEqual({});
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+});
+
+describe('the server\'s verdicts', () => {
+  it('reads the states the server recorded', async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          ok: true,
+          states: {
+            groq: { status: 'operational', latencyMs: 143, httpCode: 200, day: '2026-12-07' },
+            together: { status: 'degraded', latencyMs: 2400, httpCode: 503, day: '2026-12-07' }
+          }
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      )) as typeof fetch;
+    try {
+      const states = await fetchGatewayStates();
+      expect(states.groq.status).toBe('operational');
+      expect(states.groq.latencyMs).toBe(143);
+      expect(states.together.status).toBe('degraded');
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  it('drops a verdict it cannot read rather than guessing at it', async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          ok: true,
+          states: {
+            groq: { status: 'fine', latencyMs: 143, httpCode: 200, day: '2026-12-07' },
+            together: { status: 'operational', latencyMs: 10, httpCode: 200, day: 'yesterday' }
+          }
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      )) as typeof fetch;
+    try {
+      expect(await fetchGatewayStates()).toEqual({});
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  it('carries on without them when the server has none', async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = (async () => {
+      throw new Error('offline');
+    }) as typeof fetch;
+    try {
+      expect(await fetchGatewayStates()).toEqual({});
     } finally {
       globalThis.fetch = original;
     }

@@ -627,6 +627,9 @@ async function main() {
         // The provider uptime history, so a reader can check the status page's bars against
         // the table they are drawn from.
         readStatusHistory: cloud.readStatusHistory,
+        // The latest state of every gateway the server has probed, so a reader's browser can
+        // use the site's own measurement instead of only what it can reach itself.
+        readGatewayStates: cloud.readGatewayStates,
         inferenceOutcomes: () => cloud.inferenceRecorder.outcomes()
       });
       if (handled) return;

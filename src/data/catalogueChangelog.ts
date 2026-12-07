@@ -14,20 +14,141 @@ import type { CatalogueLedger } from '../types/catalogue';
 
 export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   "scope": "the committed catalogue (the hand-curated rows and the registry intake) — the listings a reader’s browser merges in at runtime are not tracked",
-  "generatedAt": "2026-12-04T14:28:55.172Z",
+  "generatedAt": "2026-12-07T15:32:20.867Z",
   "sourceFileMtime": "2026-11-30T03:25:49.997Z",
   "counts": {
-    "entries": 187,
-    "added": 133,
-    "removed": 17,
-    "net": 116,
+    "entries": 201,
+    "added": 143,
+    "removed": 18,
+    "net": 125,
     "byKind": {
-      "added": 133,
-      "removed": 17,
-      "spec-changed": 37
+      "added": 143,
+      "spec-changed": 40,
+      "removed": 18
     }
   },
   "entries": [
+    {
+      "at": "2026-12-07T15:32:20.560Z",
+      "kind": "added",
+      "modelId": "or--recursive__flint-latest",
+      "name": "Recursive: Flint Latest (free)",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-12-07T15:32:20.560Z",
+      "kind": "added",
+      "modelId": "or-anthropic__claude-mythos-5",
+      "name": "Anthropic: Claude Mythos 5",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-12-07T15:32:20.560Z",
+      "kind": "added",
+      "modelId": "or-anthropic__claude-mythos-5.1",
+      "name": "Anthropic: Claude Mythos 5.1",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-12-07T15:32:20.560Z",
+      "kind": "added",
+      "modelId": "or-anthropic__claude-mythos-5.2",
+      "name": "Anthropic: Claude Mythos 5.2",
+      "providerId": "anthropic",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-12-07T15:32:20.560Z",
+      "kind": "added",
+      "modelId": "or-minimax__minimax-m4",
+      "name": "MiniMax: MiniMax M4",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-12-07T15:32:20.560Z",
+      "kind": "added",
+      "modelId": "or-openai__gpt-5.6-cyber",
+      "name": "OpenAI: GPT-5.6 Cyber",
+      "providerId": "openai",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-12-07T15:32:20.560Z",
+      "kind": "spec-changed",
+      "modelId": "or-particle-ai__particle-1",
+      "name": "Particle AI: Particle-1 (free)",
+      "providerId": "openrouter",
+      "evidence": "observed",
+      "fields": [
+        "freeTierType"
+      ]
+    },
+    {
+      "at": "2026-12-07T15:32:20.560Z",
+      "kind": "added",
+      "modelId": "or-qwen__qwen4-35b-a3b",
+      "name": "Qwen: Qwen4 35B A3B",
+      "providerId": "qwen",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-12-07T15:32:20.560Z",
+      "kind": "removed",
+      "modelId": "or-recursive__flint-v1.0",
+      "name": "Recursive: Flint (free)",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-12-07T15:32:20.560Z",
+      "kind": "added",
+      "modelId": "or-recursive__flint-v1.1",
+      "name": "Recursive: Flint 1.1 (free)",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-12-07T15:32:20.560Z",
+      "kind": "spec-changed",
+      "modelId": "or-ricursiveai__ripple-65b-preview",
+      "name": "Ricursive: Ripple 65B Preview",
+      "providerId": "openrouter",
+      "evidence": "observed",
+      "fields": [
+        "contextWindow"
+      ]
+    },
+    {
+      "at": "2026-12-07T15:32:20.560Z",
+      "kind": "added",
+      "modelId": "or-stealth__tinsel-alpha",
+      "name": "Tinsel Alpha",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-12-07T15:32:20.560Z",
+      "kind": "spec-changed",
+      "modelId": "or-stepfun__step-5",
+      "name": "StepFun: Step 5",
+      "providerId": "openrouter",
+      "evidence": "observed",
+      "fields": [
+        "contextWindow"
+      ]
+    },
+    {
+      "at": "2026-12-07T15:32:20.560Z",
+      "kind": "added",
+      "modelId": "or-z-ai__glm-5.4",
+      "name": "Z.ai: GLM 5.4",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
     {
       "at": "2026-12-03T20:16:16+05:30",
       "kind": "added",

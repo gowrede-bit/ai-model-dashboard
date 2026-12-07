@@ -339,8 +339,11 @@ describe('buildRow — a row built only from published fields', () => {
     expect(row.model.shortName).toBe('Gemini 4 Carbon');
   });
 
-  it('is explicitly unverified, with nothing measured', () => {
-    expect(row.model.lifecycle).toBe('unverified');
+  it('is a current choice on the gateway, with nothing measured', () => {
+    // The gateway published this listing today — the same evidence the live registry merge
+    // reads — so the committed row and the live row for the same listing agree. What has not
+    // been checked is the publisher's own model list, and every fact says where it came from.
+    expect(row.model.lifecycle).toBe('active');
     expect(row.model.metrics.probed).toBe(false);
     expect(row.model.metrics.latencyMs).toBeNull();
     expect(row.model.statusMessage).toMatch(/not observed/i);

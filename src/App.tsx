@@ -113,8 +113,8 @@ import {
   PROVIDER_PING_TARGETS
 } from './services/providerStatusService';
 import type { ProviderProbe } from './services/providerStatusService';
-import { applyProviderProbes, applyInferenceSample, appendRttSample, mayAdoptProviderStatus } from './services/applyProbe';
-import { applyGatewayHistory, fetchGatewayHistory } from './services/gatewayHistory';
+import { applyProviderProbes, applyInferenceSample, appendRttSample, mayAdoptProviderStatus, applyGatewayStates } from './services/applyProbe';
+import { applyGatewayHistory, fetchGatewayHistory, fetchGatewayStates } from './services/gatewayHistory';
 import {
   applyServerInferenceHistory,
   fetchInferenceHistory,
@@ -779,6 +779,8 @@ export function App() {
         // server has been probing the same gateways on a schedule for the status page; this is
         // that record, loaded before the live sweep starts adding to it.
         const gatewayHistoryPromise = fetchGatewayHistory();
+        // The server's latest verdict on each gateway, asked for in parallel with the history.
+        const gatewayStatesPromise = fetchGatewayStates();
 
         // The catalogue's bulk rows, fetched as a file rather than bundled.
         //
@@ -878,6 +880,17 @@ export function App() {
         const gatewayHistory = await gatewayHistoryPromise;
         if (Object.keys(gatewayHistory).length > 0) {
           setModels((prev) => applyGatewayHistory(prev, gatewayHistory));
+        }
+
+        // The server's own verdict on each gateway, folded into every listing it serves.
+        //
+        // A reader's browser cannot always reach a gateway — some providers block a cross-origin
+        // read — and the models on those gateways sat in **Status unknown** while the site had
+        // measured them. The verdict names the server and the day, so it is read as what it is:
+        // the site's measurement, not a live one from the reader's own machine.
+        const gatewayStates = await gatewayStatesPromise;
+        if (Object.keys(gatewayStates).length > 0) {
+          setModels((prev) => applyGatewayStates(prev, gatewayStates));
         }
 
         const inferenceHistory = await inferenceHistoryPromise;

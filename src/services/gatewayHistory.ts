@@ -42,6 +42,24 @@ const HISTORY_HOURS = 24 * 30;
 export type GatewayHistory = Record<string, RttSample[]>;
 
 /**
+ * The server's latest verdict on a gateway.
+ *
+ * A different instrument from the round trips above: the *state* is a verdict (the gateway
+ * answered, and with what), while the series is a duration. Both come from the same scheduled
+ * probe on the machine that hosts the site.
+ */
+export interface GatewayState {
+  status: 'operational' | 'degraded' | 'down' | 'rate_limited' | 'unknown';
+  latencyMs: number | null;
+  httpCode: number | null;
+  /** `YYYY-MM-DD` — the day the reading was recorded. */
+  day: string;
+}
+
+/** The states of every gateway the server has probed, by gateway id. */
+export type GatewayStates = Record<string, GatewayState>;
+
+/**
  * Fetch the stored series.
  *
  * Degrades to an empty map, never throws: the app must keep working as a purely client-side
@@ -69,6 +87,55 @@ export async function fetchGatewayHistory({
     // No server, no network, a malformed body — all the same to the caller: no stored history.
     return {};
   }
+}
+
+/**
+ * Fetch the server's latest verdict on each gateway.
+ *
+ * The reader's browser cannot always reach a gateway itself: some providers block a cross-origin
+ * read, and a gateway that blocks the browser still answers the server. Without this, the models
+ * on those gateways sat in **Status unknown** while the site had measured them — the site knew,
+ * and the page said it did not.
+ */
+export async function fetchGatewayStates(): Promise<GatewayStates> {
+  try {
+    const response = await fetch('/api/telemetry/history?hours=24&limit=1', {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(HISTORY_TIMEOUT_MS)
+    });
+    if (!response.ok) return {};
+
+    const payload = (await response.json()) as { ok?: unknown; states?: unknown };
+    if (payload?.ok !== true || !payload.states || typeof payload.states !== 'object') return {};
+
+    return parseGatewayStates(payload.states as Record<string, unknown>);
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Validate the server's verdicts.
+ *
+ * The response is data, not trust: a verdict that is not one of the four the app knows, or a
+ * status the server has not actually recorded, is dropped rather than guessed at.
+ */
+function parseGatewayStates(raw: Record<string, unknown>): GatewayStates {
+  const result: GatewayStates = {};
+  const verdicts = new Set(['operational', 'degraded', 'down', 'rate_limited', 'unknown']);
+  for (const [gatewayId, value] of Object.entries(raw)) {
+    if (!value || typeof value !== 'object') continue;
+    const state = value as Partial<GatewayState>;
+    if (typeof state.status !== 'string' || !verdicts.has(state.status)) continue;
+    if (typeof state.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(state.day)) continue;
+    result[gatewayId] = {
+      status: state.status as GatewayState['status'],
+      latencyMs: typeof state.latencyMs === 'number' && Number.isFinite(state.latencyMs) ? state.latencyMs : null,
+      httpCode: typeof state.httpCode === 'number' && Number.isFinite(state.httpCode) ? state.httpCode : null,
+      day: state.day
+    };
+  }
+  return result;
 }
 
 /**

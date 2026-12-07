@@ -10,6 +10,7 @@ import {
 import { MODELS_DATA } from './modelsData';
 import { PROVIDERS } from './providersData';
 import { lifecycleOf } from '../services/modelLifecycle';
+import { makeModel } from '../test/makeModel';
 
 /**
  * The deprecation radar, the free-tier index and the provider alternatives.
@@ -163,6 +164,23 @@ describe('providerAlternatives', () => {
   it('offers no alternatives for a provider with no current model', () => {
     // Every alternative is a live model, so a provider with nothing live cannot be compared.
     const alternatives = providerAlternatives('mistral', MODELS_DATA);
+    expect(alternatives.length).toBe(0);
+  });
+
+  it('counts a listing by the gateway that serves it, not by its publisher', () => {
+    // A model published by Mistral and listed on OpenRouter's registry is served by OpenRouter:
+    // it needs an OpenRouter key, it is priced with OpenRouter's rate, and offering it as a
+    // Mistral alternative would send the reader looking for the wrong key. The rail's chips
+    // have always counted by the serving gateway; the directory pages now agree.
+    const registryListing = makeModel({
+      id: 'or-mistral__mistral-large',
+      providerId: 'mistral',
+      gatewayId: 'openrouter',
+      lifecycle: 'active'
+    });
+
+    const alternatives = providerAlternatives('mistral', [registryListing]);
+
     expect(alternatives.length).toBe(0);
   });
 

@@ -2,6 +2,7 @@ import type { AIModel, Provider } from '../types/model';
 import { MODELS_DATA } from './modelsData';
 import { PROVIDERS } from './providersData';
 import { lifecycleOf } from '../services/modelLifecycle';
+import { servingProviderId } from '../services/apiProber';
 import { catalogueFreshness } from '../services/catalogueFreshness';
 import { modelPagePath } from '../services/pageSlugs';
 import { PROVIDER_PAGES, providerPagePath } from './directoryPages';
@@ -381,13 +382,21 @@ export interface ProviderAlternative {
  * A provider is an alternative when it serves a model in the same category, or the same model
  * from a different gateway. The reason names the published dimension that differs — cheaper
  * input price, a larger context window, a free tier, or the same weights on another gateway.
+ *
+ * **The identity is the serving gateway, not the publisher.** A model published by Mistral and
+ * listed on OpenRouter's registry is served by OpenRouter — calling it a Mistral alternative
+ * would send the reader looking for a Mistral key for a listing Mistral does not serve, and
+ * would price it with OpenRouter's rate. The filter rail's chips have always counted by the
+ * serving gateway; this brings the directory pages onto the same footing.
  */
 export function providerAlternatives(
   providerId: string,
   models: AIModel[] = MODELS_DATA
 ): ProviderAlternative[] {
   const source = models.filter(
-    (model) => model.providerId === providerId && (lifecycleOf(model) === 'active' || lifecycleOf(model) === 'preview')
+    (model) =>
+      servingProviderId(model) === providerId &&
+      (lifecycleOf(model) === 'active' || lifecycleOf(model) === 'preview')
   );
   if (source.length === 0) return [];
 
@@ -396,13 +405,14 @@ export function providerAlternatives(
 
   const candidates = new Map<string, AIModel[]>();
   for (const model of models) {
-    if (model.providerId === providerId) continue;
+    const serving = servingProviderId(model);
+    if (serving === providerId) continue;
     if (lifecycleOf(model) !== 'active' && lifecycleOf(model) !== 'preview') continue;
     if (!sourceCategories.has(model.category)) continue;
 
-    const list = candidates.get(model.providerId) ?? [];
+    const list = candidates.get(serving) ?? [];
     list.push(model);
-    candidates.set(model.providerId, list);
+    candidates.set(serving, list);
   }
 
   const alternatives: ProviderAlternative[] = [];

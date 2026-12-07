@@ -115,16 +115,28 @@ export function familyStatusObserved(family: ModelFamily): boolean {
 
 /**
  * Whether a model is **observed operational**: a real probe or feed reported the headline
- * provider operational, no offer has a health fault, and the model is a current choice.
+ * provider operational, no offer has a health fault, and the publisher has not retired it.
  *
  * A registry-merged row arrives with an assumed `status: 'operational'` and
  * `metrics.probed: false` (see `toDiscoveredModel`). That assumption is not evidence, so it must
  * not be counted as operational — otherwise the rail claimed 653 operational models while the
  * status header said only 21 had ever been observed. Those rows are `unknown` below.
+ *
+ * ## Why an `unverified` row can still be operational
+ *
+ * The lifecycle answers "is this a current choice", and only the **publisher** can retire a
+ * model. `unverified` says the row's *facts* have not been checked against the publisher's own
+ * model list — which is true of every row the catalogue reads from a gateway rather than from
+ * the publisher. It is not a statement about the status, and it must not veto one.
+ *
+ * It used to: the rail counted a model as operational only when its lifecycle was `active` or
+ * `preview`, so a row whose card read **"Operational · reported by the official status feed"**
+ * sat in **Status unknown** — the rail disagreeing with the card in the same screenshot. The
+ * publisher's verdict (retired, deprecated) still wins; nothing else does.
  */
 export function familyIsOperational(family: ModelFamily): boolean {
   const lifecycle = familyLifecycle(family);
-  if (lifecycle !== 'active' && lifecycle !== 'preview') return false;
+  if (lifecycle === 'retired' || lifecycle === 'deprecated') return false;
   if (!familyStatusObserved(family)) return false;
   if (familyHasIssues(family)) return false;
   return family.status === 'operational';

@@ -113,12 +113,23 @@ export async function handleApiRequest(req, res, options = {}) {
     const limit = clampNumber(query.get('limit'), 40, 1, 500);
 
     const history = read({ sinceMs: Date.now() - hours * 60 * 60 * 1000, limit });
+
+    // The latest recorded state of each gateway, when the server has one.
+    //
+    // The round trips above are the *chart*; this is the *verdict*. A reader's browser cannot
+    // always reach a gateway itself — some block a cross-origin read — and the models on those
+    // gateways then sat in "Status unknown" while the site had measured them. The verdict comes
+    // with the day it was recorded, so it is read as what it is: the server's measurement, not a
+    // live one from the reader's own machine.
+    const states = typeof options.readGatewayStates === 'function' ? options.readGatewayStates() : {};
+
     await sendJson(res, 200, {
       ok: true,
       generatedAt: new Date().toISOString(),
       hours,
       limit,
-      ...history
+      ...history,
+      states
     });
     return true;
   }

@@ -491,7 +491,11 @@ export function buildRow(registryId, reading, today) {
     // The same unobserved-state string the rest of the app writes. Nothing about this listing has
     // been probed, and the card must not imply otherwise.
     statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
-    lifecycle: 'unverified',
+    // The gateway published this listing today, which is the same evidence the live registry
+    // merge reads — so the committed row and the live row for the same listing now agree about
+    // being a current choice. What has not been checked is the *publisher's* own model list, and
+    // that is what each fact's citation says.
+    lifecycle: 'active',
     metrics: {
       latencyMs: null,
       ttftMs: null,
@@ -533,6 +537,11 @@ export function buildRow(registryId, reading, today) {
     knowledgeCutoff: reading.knowledgeCutoff ?? undefined,
     huggingFaceId: reading.huggingFaceId ?? undefined,
     isModerated: reading.moderated ?? undefined,
+    // The day the facts were read. Every row that is not `unverified` carries one — the drawer
+    // and the static page show it, and a row older than 90 days is called out as stale. The
+    // registry reading's own date is the date these figures were true, not the date the row was
+    // drafted.
+    lastVerified: reading.at ?? today,
     provenance: facts
   };
 

@@ -334,6 +334,28 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
      * the other, and a reader with a terminal can check the drawing against the table.
      */
     readStatusHistory: (options) => snapshots.history(options),
+    /**
+     * The latest recorded state of every gateway the server has probed.
+     *
+     * The server probes ~47 gateways every six hours from the machine itself, where no CORS
+     * header can hide a response. A reader's browser cannot always do that — some gateways block
+     * a cross-origin read — so without this the models on those gateways sat in **Status unknown**
+     * while the site had measured them. Read-only: a gateway id, a verdict, a measured millisecond
+     * count, an HTTP code and the day it was recorded.
+     */
+    readGatewayStates: () => {
+      const out = {};
+      for (const [providerId, row] of snapshots.latest()) {
+        out[providerId] = {
+          status: row.status,
+          latencyMs: row.latency_ms ?? null,
+          httpCode: row.http_code ?? null,
+          day: row.day,
+          recordedAt: row.recorded_at ?? null
+        };
+      }
+      return out;
+    },
     inference,
     inferenceRecorder,
     /**

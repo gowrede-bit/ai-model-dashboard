@@ -168,7 +168,11 @@ export function buildProviderRow({
     freeTierType: isFree ? '100% Free' : 'Freemium / Paid',
     status: 'operational',
     statusMessage: 'Status not observed yet — awaiting a gateway probe or status feed',
-    lifecycle: 'unverified',
+    // The provider published this listing on its own endpoint today, which is the same evidence
+    // the live discovery reads — so the row is a current choice on that rail, exactly as the
+    // live row for the same listing is. What has *not* been checked is the publisher's own model
+    // list, and that is what the citations on each fact say.
+    lifecycle: 'active',
     metrics: {
       latencyMs: null,
       ttftMs: null,

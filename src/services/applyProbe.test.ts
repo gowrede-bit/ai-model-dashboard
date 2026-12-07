@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   applyProviderProbes,
   applyInferenceSample,
+  applyGatewayStates,
   appendRttSample,
   RTT_SWEEP_HISTORY_LIMIT,
   RTT_MANUAL_HISTORY_LIMIT
@@ -293,5 +294,91 @@ describe('applyInferenceSample', () => {
     const [updated] = applyInferenceSample(models, sample({ modelId: 'a' }), 30);
 
     expect(updated.metrics.inferenceSamples).toEqual([expect.objectContaining({ modelId: 'a' })]);
+  });
+});
+
+/**
+ * The server's verdict on a gateway.
+ *
+ * The site probes ~47 gateways every six hours from the machine that hosts it, where no CORS
+ * header can hide a response. A reader's browser cannot always do that, so without this the
+ * models on a blocked gateway sat in **Status unknown** while the site had measured them.
+ */
+describe("the server's verdict on a gateway", () => {
+  const SERVER_STATE = {
+    operational: { status: 'operational', latencyMs: 143, httpCode: 200, day: '2026-12-07' },
+    silent: { status: 'unknown', latencyMs: null, httpCode: null, day: '2026-12-07' }
+  };
+
+  it('reaches every listing that gateway serves', () => {
+    const models = [
+      makeModel({ id: 'one', providerId: 'groq', gatewayId: 'groq' }),
+      makeModel({ id: 'two', providerId: 'anthropic', gatewayId: 'anthropic' })
+    ];
+
+    const next = applyGatewayStates(models, { groq: SERVER_STATE.operational });
+
+    expect(next[0].status).toBe('operational');
+    expect(next[0].metrics.probed).toBe(true);
+    expect(next[0].metrics.latencyMs).toBe(143);
+    // The other gateway was not measured, so it is left alone.
+    expect(next[1].metrics.probed).toBe(false);
+  });
+
+  it('names the server and the day, so it is never read as the reader\'s own probe', () => {
+    const [model] = applyGatewayStates(
+      [makeModel({ id: 'one', providerId: 'groq', gatewayId: 'groq' })],
+      { groq: SERVER_STATE.operational }
+    );
+
+    expect(model.statusMessage).toContain('site server');
+    expect(model.statusMessage).toContain('2026-12-07');
+    expect(model.metrics.lastChecked).toBe('Server probe · 2026-12-07');
+  });
+
+  it('adds the reading to the server\'s own series, not the reader\'s sweep', () => {
+    const [model] = applyGatewayStates(
+      [makeModel({ id: 'one', providerId: 'groq', gatewayId: 'groq' })],
+      { groq: SERVER_STATE.operational }
+    );
+
+    expect(model.metrics.rttHistory).toHaveLength(1);
+    expect(model.metrics.rttHistory[0].source).toBe('server');
+  });
+
+  it('contributes nothing when the gateway did not answer', () => {
+    // A timeout is not evidence of an outage: the server says `unknown`, and an unknown gateway
+    // adds no status and no sample.
+    const [model] = applyGatewayStates(
+      [makeModel({ id: 'one', providerId: 'groq', gatewayId: 'groq' })],
+      { groq: SERVER_STATE.silent }
+    );
+
+    expect(model.status).toBe('operational');
+    expect(model.metrics.probed).toBe(false);
+    expect(model.metrics.rttHistory).toHaveLength(0);
+  });
+
+  it('does not lift a publisher\'s retirement', () => {
+    const [model] = applyGatewayStates(
+      [
+        makeModel({
+          id: 'one',
+          providerId: 'groq',
+          gatewayId: 'groq',
+          lifecycle: 'retired',
+          status: 'deprecated'
+        })
+      ],
+      { groq: SERVER_STATE.operational }
+    );
+
+    expect(model.status).toBe('deprecated');
+  });
+
+  it('leaves the models alone when the server measured nothing', () => {
+    const models = [makeModel({ id: 'one', providerId: 'groq', gatewayId: 'groq' })];
+
+    expect(applyGatewayStates(models, {})).toBe(models);
   });
 });

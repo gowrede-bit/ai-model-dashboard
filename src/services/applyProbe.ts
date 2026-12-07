@@ -1,4 +1,4 @@
-import type { AIModel, InferenceSample, ProviderId, RttSample } from '../types/model';
+import type { AIModel, HealthStatus, InferenceSample, ProviderId, RttSample } from '../types/model';
 import type { ProviderProbe } from './providerStatusService';
 import { isDeprecated, isRetired } from './modelLifecycle';
 
@@ -119,6 +119,63 @@ export function applyProviderProbes(
         lastChecked: 'Live probe'
       }
     };
+  });
+}
+
+/**
+ * Fold the **server's** verdict on each gateway into the models it serves.
+ *
+ * The site probes ~47 gateways every six hours from the machine that hosts it, where no CORS
+ * header can hide a response. A reader's browser cannot always do that, so without this the
+ * models on a blocked gateway sat in **Status unknown** while the site had measured them.
+ *
+ * Two rules keep it honest:
+ *
+ * - The verdict is **the gateway's**, not the model's. A publisher's retirement still wins, and
+ *   the row's status message says where the verdict came from and the day it was recorded — a
+ *   reader must never read it as their own machine's live probe.
+ * - A gateway the server could not reach at all (`unknown`) contributes no sample and no status:
+ *   a timeout is not evidence of an outage.
+ */
+export function applyGatewayStates(
+  models: AIModel[],
+  states: Record<string, { status: string; latencyMs: number | null; httpCode: number | null; day: string }>
+): AIModel[] {
+  if (!states || Object.keys(states).length === 0) return models;
+
+  return models.map((model) => {
+    const gatewayId = model.gatewayId ?? model.providerId;
+    const state = states[gatewayId];
+    if (!state) return model;
+    // A gateway that did not answer is not evidence of an outage, and it carries no measurement.
+    if (state.status === 'unknown' || state.latencyMs === null) return model;
+
+    const rttHistory =
+      state.latencyMs !== null
+        ? appendRttSample(model.metrics.rttHistory, {
+            at: Date.parse(`${state.day}T00:00:00Z`),
+            value: state.latencyMs,
+            source: 'server'
+          })
+        : model.metrics.rttHistory;
+
+    const next: AIModel = {
+      ...model,
+      status: mayAdoptProviderStatus(model) ? (state.status as HealthStatus) : model.status,
+      statusMessage: mayAdoptProviderStatus(model)
+        ? `${state.status === 'operational' ? 'Operational' : state.status === 'down' ? 'Down' : state.status === 'rate_limited' ? 'Rate-limited' : 'Degraded'} · measured by the site server on ${state.day}`
+        : model.statusMessage,
+      metrics: {
+        ...model.metrics,
+        latencyMs: state.latencyMs,
+        rttHistory,
+        lastHttpCode: state.httpCode,
+        statusVerified: state.httpCode !== null,
+        probed: true,
+        lastChecked: `Server probe · ${state.day}`
+      }
+    };
+    return next;
   });
 }
 
