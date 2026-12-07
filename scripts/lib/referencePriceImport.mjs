@@ -127,6 +127,8 @@ const MODELSDEV_SLUGS = new Set([
  * @property {number|null} input_per_m
  * @property {number|null} output_per_m
  * @property {number|null} cache_read_per_m
+ * @property {number|null} [context_window]
+ * @property {number|null} [max_output]
  * @property {string} observed_on
  */
 
@@ -134,6 +136,12 @@ const MODELSDEV_SLUGS = new Set([
 function finiteOrNull(value) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return null;
   return value;
+}
+
+/** A positive token count, or null. */
+function positiveIntOrNull(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return null;
+  return Math.round(value);
 }
 
 /**
@@ -200,6 +208,8 @@ export function toReferenceEntries(rows, source, into = {}) {
       input: finiteOrNull(row.input_per_m),
       output: finiteOrNull(row.output_per_m),
       cacheRead: finiteOrNull(row.cache_read_per_m),
+      contextWindow: positiveIntOrNull(row.context_window),
+      maxOutput: positiveIntOrNull(row.max_output),
       observedOn: row.observed_on
     };
 

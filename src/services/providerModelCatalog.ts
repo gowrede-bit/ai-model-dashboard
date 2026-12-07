@@ -32,7 +32,7 @@ import { referencePriceFor, referencePriceSourceState } from './referencePrices'
  */
 
 /** Chat-completions endpoint per provider. Matches the URLs already used by the catalogue. */
-const PROVIDER_CHAT_URL: Partial<Record<ProviderId, string>> = {
+export const PROVIDER_CHAT_URL: Partial<Record<ProviderId, string>> = {
   openai: 'https://api.openai.com/v1/chat/completions',
   groq: 'https://api.groq.com/openai/v1/chat/completions',
   deepseek: 'https://api.deepseek.com/v1/chat/completions',

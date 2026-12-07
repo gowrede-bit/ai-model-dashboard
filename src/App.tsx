@@ -126,6 +126,7 @@ import {
   discoverProviderModelsDetailed,
   discoverStaticModels
 } from './services/providerModelCatalog';
+import { fetchCatalogueJson } from './services/catalogueJson';
 import { measureModelWithKey, measurableTargets } from './services/inferenceProbe';
 import type { MeasurementOutcome } from './services/inferenceProbe';
 import { detectLocalService, streamProvidersViaService, measureModelViaService } from './services/localMeasureService';
@@ -778,6 +779,28 @@ export function App() {
         // server has been probing the same gateways on a schedule for the status page; this is
         // that record, loaded before the live sweep starts adding to it.
         const gatewayHistoryPromise = fetchGatewayHistory();
+
+        // The catalogue's bulk rows, fetched as a file rather than bundled.
+        //
+        // These are the rows drafted from the project's own cited snapshots — the OpenRouter
+        // registry, the prices DeepInfra, Novita and the Hugging Face router publish on their own
+        // endpoints, and the third-party transcriptions LiteLLM and models.dev carry. They come
+        // first, so the live registry and the live provider lists that follow can enrich them
+        // with facts only a live reading has.
+        const catalogueRows = await fetchCatalogueJson();
+        if (catalogueRows.rows.length > 0) {
+          setModels((prev) => {
+            const known = new Set(prev.map((m) => m.id));
+            return [...prev, ...catalogueRows.rows.filter((m) => !known.has(m.id))];
+          });
+          markBootLine(
+            'catalogue',
+            'done',
+            `${catalogueRows.rows.length} row(s) · ${catalogueRows.payload?.counts?.models ?? 0} model(s)`
+          );
+        } else {
+          markBootLine('catalogue', 'unavailable', 'no catalogue file');
+        }
 
         // The measured generations the server keeps: time-to-first-token and tokens per second.
         //

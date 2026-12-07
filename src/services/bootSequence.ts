@@ -42,6 +42,7 @@ export interface BootLine {
 export const INITIAL_BOOT_LINES: BootLine[] = [
   { id: 'restore', label: 'restore measurements', state: 'pending', detail: '' },
   { id: 'service', label: 'local service', state: 'pending', detail: '' },
+  { id: 'catalogue', label: 'catalogue rows', state: 'pending', detail: '' },
   { id: 'registry', label: 'openrouter registry', state: 'pending', detail: '' },
   { id: 'discovery', label: 'provider discovery', state: 'pending', detail: '' },
   { id: 'status', label: 'status feeds', state: 'pending', detail: '' },

@@ -82,11 +82,37 @@ function finiteOrNull(value) {
   return n;
 }
 
+/** A positive integer, or null. Anything else the endpoint sent is not a token count. */
+function positiveIntOrNull(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return null;
+  return Math.round(value);
+}
+
+/** The day an endpoint's timestamp states, or null. Seconds and milliseconds both occur. */
+function releasedFrom(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return null;
+  const millis = value > 1e11 ? value : value * 1000;
+  const date = new Date(millis);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toISOString().slice(0, 10);
+}
+
+/** A trimmed description, or null. An endpoint that published none published none. */
+function textOrNull(value) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed === '' ? null : trimmed;
+}
+
 /**
  * DeepInfra: one entry per model, prices under `metadata.pricing`.
  *
  * The field names say `_tokens` but the values are per 1M — see the unit note at the top of
  * this file. They are taken as published, with no scaling.
+ *
+ * The same `metadata` object publishes the context window, the maximum output and a
+ * description, so those are read from it too: they are the endpoint's own facts about the
+ * model, published in the same listing on the same day as the price.
  */
 export function parseDeepInfra(body) {
   const data = body?.data;
@@ -95,14 +121,19 @@ export function parseDeepInfra(body) {
   for (const entry of data) {
     const id = entry?.id;
     if (typeof id !== 'string' || id === '') continue;
-    const pricing = entry?.metadata?.pricing;
+    const metadata = entry?.metadata ?? {};
+    const pricing = metadata?.pricing;
     readings.push({
       source: 'deepinfra',
       modelId: id,
       provider: null,
       input: finiteOrNull(pricing?.input_tokens),
       output: finiteOrNull(pricing?.output_tokens),
-      cacheRead: finiteOrNull(pricing?.cache_read_tokens)
+      cacheRead: finiteOrNull(pricing?.cache_read_tokens),
+      context: positiveIntOrNull(metadata?.context_length),
+      maxOutput: positiveIntOrNull(metadata?.max_tokens),
+      description: textOrNull(metadata?.description),
+      released: releasedFrom(entry?.created)
     });
   }
   return readings;
@@ -114,6 +145,10 @@ export function parseDeepInfra(body) {
  *
  * Only the decimal string is read. The integer (e.g. 3000 for $0.30) encodes a scale this
  * module has no business assuming, and the decimal field states the price outright.
+ *
+ * Novita's listing also publishes the context window (`context_size`), the maximum output, the
+ * description, the input/output modalities and the creation timestamp — all read from the same
+ * listing, and null when absent.
  */
 export function parseNovita(body) {
   const data = body?.data;
@@ -123,13 +158,24 @@ export function parseNovita(body) {
     const id = entry?.id;
     if (typeof id !== 'string' || id === '') continue;
     const pricing = entry?.pricing;
+    const inputs = Array.isArray(entry?.input_modalities) ? entry.input_modalities : null;
+    const outputs = Array.isArray(entry?.output_modalities) ? entry.output_modalities : null;
+    const modality =
+      inputs && outputs
+        ? `${inputs.join('+')}->${outputs.join('+')}`
+        : null;
     readings.push({
       source: 'novita',
       modelId: id,
       provider: null,
       input: finiteOrNull(pricing?.prompt?.price_per_m_decimal),
       output: finiteOrNull(pricing?.completion?.price_per_m_decimal),
-      cacheRead: finiteOrNull(pricing?.input_cache_read?.price_per_m_decimal)
+      cacheRead: finiteOrNull(pricing?.input_cache_read?.price_per_m_decimal),
+      context: positiveIntOrNull(entry?.context_size),
+      maxOutput: positiveIntOrNull(entry?.max_output_tokens),
+      description: textOrNull(entry?.description),
+      modality,
+      released: releasedFrom(entry?.created)
     });
   }
   return readings;
@@ -141,6 +187,9 @@ export function parseNovita(body) {
  *
  * Providers without a `pricing` object are skipped, not zeroed: HF lists providers whose rate
  * is not published in this shape, and an absent price is not a free one.
+ *
+ * The context window is published per underlying provider (`providers[].context_length`) and is
+ * the same figure for every one of them, so the first provider that published it supplies it.
  */
 export function parseHuggingFace(body) {
   const data = body?.data;
@@ -151,6 +200,14 @@ export function parseHuggingFace(body) {
     if (typeof id !== 'string' || id === '') continue;
     const providers = entry?.providers;
     if (!Array.isArray(providers)) continue;
+    let context = null;
+    for (const providerEntry of providers) {
+      const published = positiveIntOrNull(providerEntry?.context_length);
+      if (published !== null) {
+        context = published;
+        break;
+      }
+    }
     for (const providerEntry of providers) {
       const provider = providerEntry?.provider;
       const pricing = providerEntry?.pricing;
@@ -161,7 +218,9 @@ export function parseHuggingFace(body) {
         provider,
         input: finiteOrNull(pricing.input),
         output: finiteOrNull(pricing.output),
-        cacheRead: finiteOrNull(pricing.cacheRead ?? pricing.cached_input)
+        cacheRead: finiteOrNull(pricing.cacheRead ?? pricing.cached_input),
+        context,
+        released: releasedFrom(entry?.created)
       });
     }
   }
@@ -242,6 +301,14 @@ export function diffReadings(priorPrices, readings, today) {
       input: reading.input,
       output: reading.output,
       cacheRead: reading.cacheRead,
+      // The facts the same listing published alongside the price. They are carried on the
+      // reading, not tracked as movements: this ledger is a price history, and a window that
+      // changed is a new fact about the model rather than a price that moved.
+      ...(reading.context === undefined ? {} : { context: reading.context }),
+      ...(reading.maxOutput === undefined ? {} : { maxOutput: reading.maxOutput }),
+      ...(reading.description === undefined ? {} : { description: reading.description }),
+      ...(reading.modality === undefined ? {} : { modality: reading.modality }),
+      ...(reading.released === undefined ? {} : { released: reading.released }),
       at: today
     };
     prices[key] = entry;

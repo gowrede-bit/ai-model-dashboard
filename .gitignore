@@ -54,3 +54,7 @@ bin/
 # A convenience copy of scripts/start-tunnel.bat at the repository root, so it is one command to
 # type from an elevated prompt. The canonical copy is the one under scripts/.
 /start-tunnel.bat
+
+# The bulk catalogue rows are generated from the committed snapshots at build time — they are
+# derived data, not source, and a 2.7MB artefact does not belong in the history.
+public/catalogue.json

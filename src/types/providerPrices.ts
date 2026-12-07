@@ -44,6 +44,23 @@ export interface ProviderPriceEntry {
   output: number | null;
   /** USD per 1M cached-read input tokens, or null. */
   cacheRead: number | null;
+  /**
+   * The context window the same endpoint published, in tokens, or null.
+   *
+   * Read from the same listing as the price, on the same day, because that is what makes it a
+   * fact about the model rather than a fact about a different document. DeepInfra publishes
+   * `metadata.context_length`, Novita `context_size`, and the HF router a per-provider
+   * `context_length`. It is null when the endpoint published none — never a guess.
+   */
+  context?: number | null;
+  /** The maximum output the endpoint published, in tokens, or null. */
+  maxOutput?: number | null;
+  /** The description the endpoint published, or null. */
+  description?: string | null;
+  /** The input/output modalities the endpoint published, e.g. `text+image->text`, or null. */
+  modality?: string | null;
+  /** The release date the endpoint published (`YYYY-MM-DD`), or null. */
+  released?: string | null;
   /** `YYYY-MM-DD` of the reading that last confirmed this price. */
   at: string;
 }

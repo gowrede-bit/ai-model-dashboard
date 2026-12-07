@@ -72,7 +72,13 @@ describe('parseDeepInfra', () => {
       provider: null,
       input: 0.02,
       output: 0.04,
-      cacheRead: null
+      cacheRead: null,
+      // The same listing publishes these, so they are read with it. The fixture publishes none,
+      // so none is stated. DeepInfra's listing has no modality field at all, so there is no key.
+      context: null,
+      maxOutput: null,
+      description: null,
+      released: null
     });
   });
 
@@ -85,8 +91,36 @@ describe('parseDeepInfra', () => {
       provider: null,
       input: null,
       output: null,
-      cacheRead: null
+      cacheRead: null,
+      context: null,
+      maxOutput: null,
+      description: null,
+      released: null
     });
+  });
+
+  it('reads the context window, the maximum output and the description the listing published', () => {
+    // The same endpoint publishes these beside the price, so a row drafted from it can state
+    // them — with the same citation and the same day, because it is the same reading.
+    const [reading] = parseDeepInfra({
+      data: [
+        {
+          id: 'anthropic/claude-fable-5',
+          created: 1_700_000_000,
+          metadata: {
+            context_length: 1_000_000,
+            max_tokens: 64_000,
+            description: 'A published description.',
+            pricing: { input_tokens: 10, output_tokens: 50 }
+          }
+        }
+      ]
+    });
+
+    expect(reading.context).toBe(1_000_000);
+    expect(reading.maxOutput).toBe(64_000);
+    expect(reading.description).toBe('A published description.');
+    expect(reading.released).toBe('2023-11-14');
   });
 
   it('treats an unparseable or negative figure as unpublished, never as zero', () => {
@@ -110,8 +144,35 @@ describe('parseNovita', () => {
       provider: null,
       input: 0.3,
       output: 1.2,
-      cacheRead: 0.006
+      cacheRead: 0.006,
+      context: null,
+      maxOutput: null,
+      description: null,
+      modality: null,
+      released: null
     });
+  });
+
+  it('reads the window, the maximum output and the modalities the listing published', () => {
+    const [flash] = parseNovita({
+      data: [
+        {
+          id: 'deepseek/deepseek-v4.1-flash-1017',
+          context_size: 131072,
+          max_output_tokens: 8192,
+          description: 'A published description.',
+          input_modalities: ['text'],
+          output_modalities: ['text'],
+          created: 1_700_000_000,
+          pricing: { prompt: { price_per_m_decimal: '0.3' }, completion: { price_per_m_decimal: '1.2' } }
+        }
+      ]
+    });
+
+    expect(flash.context).toBe(131072);
+    expect(flash.maxOutput).toBe(8192);
+    expect(flash.modality).toBe('text->text');
+    expect(flash.description).toBe('A published description.');
   });
 
   it('never derives a price from the scaled integer field', () => {
@@ -128,9 +189,44 @@ describe('parseHuggingFace', () => {
   it('fans out one entry per underlying provider, carrying its name', () => {
     const readings = parseHuggingFace(huggingFaceBody);
     expect(readings).toEqual([
-      { source: 'huggingface', modelId: 'deepseek-ai/DeepSeek-V4.1-Flash-1017', provider: 'novita', input: 0.3, output: 1.2, cacheRead: null },
-      { source: 'huggingface', modelId: 'deepseek-ai/DeepSeek-V4.1-Flash-1017', provider: 'baseten', input: 0.5, output: 2.0, cacheRead: null }
+      {
+        source: 'huggingface',
+        modelId: 'deepseek-ai/DeepSeek-V4.1-Flash-1017',
+        provider: 'novita',
+        input: 0.3,
+        output: 1.2,
+        cacheRead: null,
+        context: null,
+        released: null
+      },
+      {
+        source: 'huggingface',
+        modelId: 'deepseek-ai/DeepSeek-V4.1-Flash-1017',
+        provider: 'baseten',
+        input: 0.5,
+        output: 2.0,
+        cacheRead: null,
+        context: null,
+        released: null
+      }
     ]);
+  });
+
+  it('takes the context window from the provider entry that published one', () => {
+    const [reading] = parseHuggingFace({
+      data: [
+        {
+          id: 'qwen/qwen3-235b',
+          created: 1_700_000_000,
+          providers: [
+            { provider: 'novita', pricing: { input: 0.3, output: 1.2 }, context_length: 262144 },
+            { provider: 'baseten', pricing: { input: 0.5, output: 2.0 } }
+          ]
+        }
+      ]
+    });
+
+    expect(reading.context).toBe(262144);
   });
 
   it('skips a provider with no published price rather than zeroing it', () => {

@@ -28,8 +28,9 @@
  * Cross-checked 2026-10-26 against the ledger-derived snapshot: gpt-4o 2.5 / 10.0 on both
  * paths, so the conversion is verified rather than assumed.
  */
-import { buildSnapshot, writeSnapshot, countBySource, SOURCE_URLS } from './lib/referenceSnapshot.mjs';
+import { buildSnapshot, writeSnapshot, countBySource, SOURCE_URLS, OUT_TS, MARKER } from './lib/referenceSnapshot.mjs';
 import { toReferenceEntries } from './lib/referencePriceImport.mjs';
+import { readFile } from 'node:fs/promises';
 
 const LITELLM_URL =
   'https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json';
@@ -49,11 +50,21 @@ function perMillion(value) {
   return Number((value * 1_000_000).toFixed(6));
 }
 
+/** A positive token count, or null. Anything else the catalogue sent is not one. */
+function positiveIntOrNull(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return null;
+  return Math.round(value);
+}
+
 /**
  * LiteLLM's file → the ledger row shape the importer already understands.
  *
  * `litellm_provider` is the slug; the model key is the catalogue's own key (bare for OpenAI
  * and Anthropic, prefixed for most). `toReferenceEntries` applies the strip rule.
+ *
+ * The context window is read from the same entry (`max_input_tokens`) and the maximum output
+ * from `max_output_tokens`. Both were being dropped, which left a catalogue entry that knew
+ * the price and not the window — half a fact.
  */
 function litellmRows(body, observedOn) {
   const rows = [];
@@ -67,6 +78,8 @@ function litellmRows(body, observedOn) {
       input_per_m: perMillion(entry.input_cost_per_token),
       output_per_m: perMillion(entry.output_cost_per_token),
       cache_read_per_m: perMillion(entry.cache_read_input_token_cost),
+      context_window: positiveIntOrNull(entry.max_input_tokens),
+      max_output: positiveIntOrNull(entry.max_output_tokens),
       observed_on: observedOn
     });
   }
@@ -79,6 +92,9 @@ function litellmRows(body, observedOn) {
  * The file is keyed by provider SLUG (`openai`, `alibaba`) with a `name` display field, and
  * each provider holds `models: { id: { cost: { input, output, cache_read } } }` — already
  * per-1M. `toReferenceEntries` maps models.dev by display name, so the name is passed through.
+ *
+ * models.dev publishes the window under `limit.context` and the maximum output under
+ * `limit.output`, in the same model object as the cost.
  */
 function modelsdevRows(body, observedOn) {
   const rows = [];
@@ -96,6 +112,8 @@ function modelsdevRows(body, observedOn) {
         input_per_m: typeof cost.input === 'number' ? cost.input : null,
         output_per_m: typeof cost.output === 'number' ? cost.output : null,
         cache_read_per_m: typeof cost.cache_read === 'number' ? cost.cache_read : null,
+        context_window: positiveIntOrNull(model?.limit?.context),
+        max_output: positiveIntOrNull(model?.limit?.output),
         observed_on: observedOn
       });
     }
@@ -112,14 +130,34 @@ async function fetchJson(url, label) {
   return res.json();
 }
 
+/**
+ * The committed snapshot, read before the fetch — the source of what a failed read keeps.
+ *
+ * A catalogue that answered yesterday is still true of yesterday. Dropping its entries because
+ * today's request failed would turn a network blip into "these prices were withdrawn", which is
+ * the opposite of what a failed read means. The same rule the provider price snapshotter follows.
+ */
+async function readCommitted() {
+  try {
+    const text = await readFile(OUT_TS, 'utf8');
+    const start = text.indexOf(MARKER);
+    if (start === -1) return null;
+    return JSON.parse(text.slice(start + MARKER.length).trim().replace(/;\s*$/, ''));
+  } catch {
+    return null;
+  }
+}
+
 async function main() {
   const quiet = process.argv.includes('--quiet');
   const today = new Date().toISOString().slice(0, 10);
 
+  const committed = await readCommitted();
   const sources = {};
   const conflicts = [];
   let entries = {};
   let skipped = 0;
+  const carried = [];
 
   // LiteLLM first — the wider catalogue. models.dev fills only the gaps.
   for (const [source, url, parse] of [
@@ -134,9 +172,27 @@ async function main() {
       conflicts.push(...projected.conflicts);
       sources[source] = { sourceDay: today, sourceUrl: SOURCE_URLS[source] };
     } catch (err) {
-      // A failed fetch must not wipe the other catalogue's entries — the snapshot is written
-      // from whatever was read, and the failed source is simply absent from `sources`.
+      // A failed fetch must not wipe what the catalogue published last time it answered. The
+      // prior readings are carried over with **their own day**, so the file keeps saying when
+      // those figures were true rather than implying they are today's.
       console.error(`fetch-reference-prices: ${err?.message ?? err}`);
+      const previous = Object.entries(committed?.entries ?? {}).filter(([, entry]) => entry.source === source);
+      const previousState = committed?.sources?.[source];
+      if (previous.length > 0) {
+        // Only the gaps: the other catalogue was read today and, where both list a model, the
+        // wider catalogue's figure stands. A carried-over entry never overwrites a fresh one.
+        let carriedCount = 0;
+        for (const [key, entry] of previous) {
+          if (entries[key]) continue;
+          entries[key] = entry;
+          carriedCount += 1;
+        }
+        sources[source] = {
+          sourceDay: previousState?.sourceDay ?? today,
+          sourceUrl: SOURCE_URLS[source]
+        };
+        carried.push(`${source} (${carriedCount} entries, as of ${sources[source].sourceDay})`);
+      }
     }
   }
 
@@ -153,6 +209,9 @@ async function main() {
         + `(${Object.entries(bySource).map(([s, n]) => `${s} ${n}`).join(' · ')})`
     );
     console.log(`  sources:     ${Object.keys(sources).join(' · ')}`);
+    if (carried.length > 0) {
+      console.log(`  carried:     ${carried.join(' · ')} — the read failed, the last reading stands`);
+    }
     console.log(`  skipped:     ${skipped} rows (unmapped providers, null provider)`);
     if (conflicts.length > 0) {
       console.log(`  conflicts:   ${conflicts.length} — ${conflicts.slice(0, 3).join('; ')}`);

@@ -31,6 +31,16 @@ export interface ReferencePriceEntry {
   output: number | null;
   /** USD per 1M cached-read input tokens, or null. */
   cacheRead: number | null;
+  /**
+   * The context window the same catalogue published, in tokens, or null.
+   *
+   * LiteLLM publishes `max_input_tokens` and models.dev publishes `limit.context` for most of
+   * the models they price, and both were being thrown away — a catalogue entry that knew the
+   * price and not the window was half a fact. Null when the catalogue published none.
+   */
+  contextWindow?: number | null;
+  /** The maximum output the catalogue published, in tokens, or null. */
+  maxOutput?: number | null;
   /** `YYYY-MM-DD` — the day the catalogue reading was taken. */
   observedOn: string;
 }
