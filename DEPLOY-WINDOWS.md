@@ -248,6 +248,28 @@ behaviour was to write a snapshot with that catalogue's 77 entries missing — w
 prices were withdrawn" when it means "the network blinked". The prior readings now stand with
 their own day, and only the gaps are filled.
 
+**The catalogue rows were made known and measured on 2026-12-07 (site PR #132, `0b55f6a`).** The
+rail had been counting a model as **Status unknown** while its own card read *"Operational ·
+reported by the official status feed"* — the lifecycle gate in `familyIsOperational` demanded
+`active` or `preview`, so an observed status could not count on a row whose facts were unverified.
+The publisher's verdict (retired, deprecated) still wins; nothing else does. Three changes shipped:
+
+1. The count agrees with the cards.
+2. A listing a gateway or provider published on its own endpoint today is a **current choice** on
+   that rail — the same lifecycle the live row for that listing carries — with the reading's date
+   as `lastVerified`. The build now prerenders **125 model pages and 379 sitemap URLs** (was 116 and
+   196), and `providerAlternatives` counts by the **serving** gateway, the way the rail's chips
+   always have.
+3. **The server's verdict reaches the browser.** `/api/telemetry/history` now publishes the latest
+   recorded state of each of the 47 gateways the box probes, and the browser applies it — naming
+   the server and the day, so it is never read as the reader's own live probe. A gateway that did
+   not answer contributes nothing: a timeout is not evidence of an outage.
+
+**Measured on the live site after the deploy: 956 models = 952 operational + 2 faults + 2 never
+observed** (before: 295 / 2 / 660). The layout checks are green at every width, the 21-route live
+audit and the 396-page brand crawl are clean, and the campaign ledger is unchanged at **29 records**
+with `actual_spend: 0.0`.
+
 One checklist item needs a correction. `ModelPulseSite` is **not a one-shot task**: its action is
 `serve-site.ps1`, the supervisor that runs until it is stopped. Its `Last Result` is therefore
 `-1` after any deliberate restart, and that is exactly what a deploy does — `restart-site.bat`

@@ -1257,7 +1257,7 @@ Five sources are merged on load:
 | NVIDIA NIM | 82 | baked ids in `src/data/providerModelIds.ts` |
 | Provider discovery | varies | each keyed provider's own `/models` endpoint |
 
-**957 models and 1,653 provider listings on a cold start** (measured on the live site on
+**956 models and 1,653 provider listings on a cold start** (measured on the live site on
 2026-12-07), up from 154 models and 605 a year earlier. Only the curated 50 and NVIDIA's 82 are
 fixed numbers — the registry, the catalogue rows and the discovery rows move as providers add and
 retire models, so the total drifts and should be read as the sum of the rows above rather than a
@@ -1284,12 +1284,54 @@ from the committed snapshots, so it is derived data and is not committed.
 
 ### The ceiling, stated plainly
 
-**752 models exist on the rails this app can call**, and 957 is the catalogue's union of them with
-the registry. Another **2,742** exist on rails ModelPulse knows but cannot call — Azure, Bedrock,
-Vertex, fal.ai, Replicate and the rest — and are priced and dated by the same catalogues. They are
-real models, but they can never be measured, copied or fallback-routed from here, so they are not
-in the catalogue: turning them on would make the site a price directory, which is a different
-product. The builder is ready for that decision.
+**752 models exist on the rails this app can call**, and 956 is the catalogue's union of them with
+the registry. Another **2,742** exist on rails ModelPulse knows but cannot call — and they are
+named, because "the rest" is not an answer:
+
+| Rail | Distinct models | Why it is not a row |
+|---|---|---|
+| Amazon Bedrock | 444 | the ids are region-qualified (`us.anthropic.claude…`), so a lookup would be a coincidence |
+| Replicate | 315 | it serves model *versions*, not models; its chat surface is not OpenAI-compatible |
+| Fireworks | 312 | the catalogue knows the provider; it has no OpenAI-compatible chat route this app speaks |
+| Microsoft Azure | 276 | the ids are deployment names (`gpt-4o-deployment-42`), not model ids |
+| Perplexity | 105 | the catalogue's route answers 404 and is not an OpenAI-compatible chat surface |
+| Google Vertex | 62 | the publisher's own endpoint, region-qualified like Bedrock |
+| Cloudflare | 37 | the workers AI route is not an OpenAI-compatible chat surface |
+| Hyperbolic | 16 | the catalogue knows the provider; no compatible chat route |
+| Cerebras | 7 | the catalogue knows the provider; no compatible chat route |
+
+They are real models with real published prices, and they are **not** in the catalogue because a
+row ModelPulse cannot call cannot be measured, copied into a configuration, or fallback-routed to
+— the three things this site exists to do. Adding them would make the site a price directory,
+which is a different product. The builder is ready for that decision, and the measurement above
+is what it would add.
+
+### The rows are known and measured like the old ones
+
+A catalogue row whose card reads **"Operational · reported by the official status feed"** used to
+be counted in **Status unknown** — the rail disagreeing with the card in the same screenshot. The
+cause was the lifecycle gate in `familyIsOperational`: it demanded `active` or `preview`, so a row
+whose *facts* were unverified could not be counted as operational even when its status had been
+observed. `unverified` is a statement about the facts; it is not a veto on an observation, and
+**only the publisher can retire a model**. The publisher's verdict — retired or deprecated — still
+wins, and nothing else does.
+
+Two more changes follow from the same principle:
+
+- **A listing a gateway or provider published on its own endpoint today is a current choice on
+  that rail** — the same evidence the live discovery reads, and the same lifecycle the live row
+  for that listing carries. The committed intake rows and the catalogue rows say `active` now, with
+  the reading's date as `lastVerified`. The third-party catalogue rows stay `unverified`: nobody
+  read that rail's own list.
+- **The server's verdict reaches the browser.** The site probes ~47 gateways every six hours from
+  the box, where no CORS header can hide a response. A reader's browser cannot always do that, so
+  the models on a blocked gateway sat in **Status unknown** while the site had measured them.
+  `/api/telemetry/history` now publishes the latest recorded state per gateway, and the browser
+  applies it — naming the server and the day, so it is never read as the reader's own live probe.
+  A gateway that did not answer contributes nothing: a timeout is not evidence of an outage.
+
+**Measured on the live site on 2026-12-07, after the change: 956 models = 952 operational + 2 with
+a fault + 2 never observed.** Before it: 295 / 2 / 660.
 
 ### The catalogue assembles in the open, and the boot screen waits for it
 
@@ -1300,7 +1342,7 @@ while the reader is watching. Measured on the live site on 2026-12-07, from moun
 |---|---|---|
 | +0.0s | 104 models | the committed catalogue (curated rows and the generated intake) |
 | +2.0s | 803 models | the catalogue rows from `catalogue.json` |
-| +5.5s | **957 models** (1,653 listings) | the OpenRouter registry merge and the per-gateway provider discovery |
+| +5.5s | **956 models** (1,653 listings) | the OpenRouter registry merge and the per-gateway provider discovery |
 
 **The first number a reader sees is the final number.** The boot screen's own lines are the
 catalogue, the registry and the discovery, so it waits for them: `BOOT_TIMEOUT_MS` is 5000ms,

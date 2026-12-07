@@ -1046,6 +1046,24 @@ catalogues. They are real models, and they are **not** in the catalogue: they ca
 measured, copied or fallback-routed from here, so including them would turn the site into the
 price directory it says it is not. That is the owner's call, and the builder is ready for it.
 
+**The new rows are known and measured like the old ones.** The owner's next question was blunt: the
+rail said **Status unknown 660** while the cards of those very models read **"Operational ·
+reported by the official status feed"**. The rail was contradicting the cards in the same
+screenshot, and the reason was the lifecycle gate in `familyIsOperational`: it demanded `active`
+or `preview`, so a row whose *facts* were unverified could not be counted as operational even when
+its status had been observed. `unverified` is a statement about the facts; it is not a veto on an
+observation, and **only the publisher can retire a model**. With that fixed, plus the server's own
+verdict on its 47 gateways reaching the reader's browser (a browser cannot always read a gateway
+cross-origin, so those models were unknown while the site had measured them), the live catalogue
+now reads **956 = 952 operational + 2 faults + 2 never observed**. Before: 295 / 2 / 660.
+
+And the **2,742** the owner asked about are named rather than waved at: **Amazon Bedrock 444**
+(region-qualified ids), **Replicate 315** (model versions, not models), **Fireworks 312**,
+**Microsoft Azure 276** (deployment names), **Perplexity 105**, **Google Vertex 62**,
+**Cloudflare 37**, **Hyperbolic 16**, **Cerebras 7**. They are real models with real published
+prices, and they are not in the catalogue because a row this app cannot call cannot be measured,
+copied or fallback-routed to — the three things the site exists to do.
+
 **What the review found in the runtime rather than the site.** The keeper's own site-identity
 check looked for the bare word `modelpulse`, which the deployed page carried exactly once — in
 a `localStorage` key — so the check passed for the wrong reason and was one rename away from
@@ -1055,7 +1073,7 @@ Both fixed in the Jarvis repo (PRs #52 and #53).
 
 | | |
 |---|---|
-| The site tests | **2026 passed**, 147 files. Lint clean, build green: 116 model pages, 109 comparisons, 18 providers, 8 legal, 196 sitemap URLs |
+| The site tests | **2039 passed**, 147 files. Lint clean, build green: 125 model pages, 217 comparisons, 18 providers, 8 legal, 379 sitemap URLs |
 | The GROW-01 suite | **149 checks**, 0 failed, on the box's own Windows Python 3.12 |
 | The live routes | 21 routes checked for status, content type, compression, cache policy and the security headers — all correct, including a real 404 |
 | The live brand | **213 pages**, no retired brand in any visible text |
