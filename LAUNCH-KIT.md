@@ -1293,6 +1293,7 @@ nobody has to guess which of the two a given question is about.
 | The backups | The site database and the campaign state, offsite, proved by content hash and by a byte-for-byte read-back of the ledger and the notes |
 | The status task | Hourly, as SYSTEM, appending to its own hash-chained evidence file. The chain is verified and its latest record is `ready: true` — its length grows every hour, so read the state rather than a number |
 | **The site's own response layer** | One JSON writer, the right content type for every file, compression on every text response including the generated ones, and a `vary` header that names every reason it varies (§9.8a) |
+| **The assistant's evidence graph** | Built, deployed on 2026-12-08, and used live. One tool joins the price ledger, gateway round trips, daily status snapshots and measured generations for one model or one gateway (§9.8d). A missing fact is `null`, never a zero; every fact carries its date and source; the result is a summary, because the provider's budget clips anything larger |
 
 **Not implemented, or not done — and why:**
 
