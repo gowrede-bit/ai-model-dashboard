@@ -1333,6 +1333,36 @@ Two more changes follow from the same principle:
 **Measured on the live site on 2026-12-07, after the change: 956 models = 952 operational + 2 with
 a fault + 2 never observed.** Before it: 295 / 2 / 660.
 
+### The rail's numbers add up, or say why they cannot
+
+**Every number in the filter rail is the number of models the reader would see if they clicked
+it.** That is the only convention a reader can check, and it is now tested rather than assumed.
+
+Two sections are **exclusive** — a model is in exactly one category, and in exactly one status
+bucket — so their chips sum to their total by construction:
+
+| Section | Live on 2026-12-08 |
+|---|---|
+| Capability | 955 = 22 coding + 43 reasoning + 756 fast chat + 103 vision + 30 embeddings + 1 search |
+| Status | 955 = 951 operational + 2 with a fault + 2 never observed |
+
+The Capability section used to list three chips while the catalogue held six categories, so
+**136 models were in no row at all** and could not be reached from the rail. Every category the
+catalogue holds now gets a chip, and a category it does not hold gets none — a row of zeros reads
+like a broken count.
+
+Two sections **cannot** sum, and now say so in a line under the heading rather than leaving the
+reader to think the arithmetic is broken:
+
+- **Provider** — a model served by two gateways is counted on both, so the gateway counts overlap.
+- **Free tier** — the free tiers are a *subset* of all tiers: a model can be free on one gateway
+  and paid on another.
+
+And the **"All free (excl. paid)"** chip is now the *union* of the free tiers, counted the way
+the filter counts it. It used to add the tier counts together, which counted a model twice when
+it was free on two gateways and swept in the models whose tier is **Not published** — so the chip
+said 48 while the click produced 28.
+
 ### The catalogue assembles in the open, and the boot screen waits for it
 
 The catalogue is not one list; it is five lists merged in a fixed order, and the merge happens

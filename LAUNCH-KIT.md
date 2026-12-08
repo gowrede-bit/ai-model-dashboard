@@ -1064,6 +1064,20 @@ And the **2,742** the owner asked about are named rather than waved at: **Amazon
 prices, and they are not in the catalogue because a row this app cannot call cannot be measured,
 copied or fallback-routed to — the three things the site exists to do.
 
+**Every number in the rail is the number of models you would see if you clicked it.** The owner's
+third report of the same kind — *"why everytime the calculation is going wrong"* — came with the
+Capability section reading **All capabilities 969 · Coding 22 · Reasoning 43 · Fast Chat 768**:
+those three add up to 833, and **136 models were in no row at all**. The rail had hard-coded three
+capability chips while the catalogue held six, so every new category silently fell out of the sum
+and out of the rail's reach. The rule is now written down and **tested**: every chip counts what
+its click shows; the exclusive sections (capability, status) sum to their total; and the two
+sections that *cannot* sum — provider (a model on two gateways is counted on both) and free tier
+(the free tiers are a subset) — say so under the heading instead of leaving the reader to think
+the arithmetic is broken. The **"All free (excl. paid)"** chip was also counting a model twice
+when it was free on two gateways and was sweeping in the models whose tier is *not published*:
+it said 48 while the click produced 28. It is now the union, counted the way the filter counts it.
+Live after the fix: **955 = 22 + 43 + 756 + 103 + 30 + 1**.
+
 **What the review found in the runtime rather than the site.** The keeper's own site-identity
 check looked for the bare word `modelpulse`, which the deployed page carried exactly once — in
 a `localStorage` key — so the check passed for the wrong reason and was one rename away from
@@ -1073,7 +1087,7 @@ Both fixed in the Jarvis repo (PRs #52 and #53).
 
 | | |
 |---|---|
-| The site tests | **2039 passed**, 147 files. Lint clean, build green: 125 model pages, 217 comparisons, 18 providers, 8 legal, 379 sitemap URLs |
+| The site tests | **2045 passed**, 147 files. Lint clean, build green: 125 model pages, 217 comparisons, 18 providers, 8 legal, 379 sitemap URLs |
 | The GROW-01 suite | **149 checks**, 0 failed, on the box's own Windows Python 3.12 |
 | The live routes | 21 routes checked for status, content type, compression, cache policy and the security headers — all correct, including a real 404 |
 | The live brand | **213 pages**, no retired brand in any visible text |

@@ -270,6 +270,17 @@ observed** (before: 295 / 2 / 660). The layout checks are green at every width, 
 audit and the 396-page brand crawl are clean, and the campaign ledger is unchanged at **29 records**
 with `actual_spend: 0.0`.
 
+**The rail's sections were made to add up on 2026-12-08 (site PRs #134 and #135).** The Capability
+section listed three chips while the catalogue held six categories, so 136 models were in no row
+and the numbers could not add up; the "All free" chip counted a model twice when it was free on
+two gateways and swept in the models whose tier is *not published* (48 shown against 28 shown by
+the click). Now every chip counts what its click shows, every category the catalogue holds has a
+chip, and the two sections that cannot sum — provider and free tier — say so under the heading.
+**Measured on the live site: capability 955 = 22 + 43 + 756 + 103 + 30 + 1; status 955 = 951 + 2 +
+2; free tiers 20 + 4 + 5 = 29 = "All free".** Suite **2,045 passed**, layout checks green at
+every width, the 21-route live audit and the 396-page brand crawl clean, and the campaign ledger
+unchanged at **29 records** with `actual_spend: 0.0`.
+
 One checklist item needs a correction. `ModelPulseSite` is **not a one-shot task**: its action is
 `serve-site.ps1`, the supervisor that runs until it is stopped. Its `Last Result` is therefore
 `-1` after any deliberate restart, and that is exactly what a deploy does — `restart-site.bat`
