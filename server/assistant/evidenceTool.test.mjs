@@ -113,15 +113,18 @@ describe('runEvidenceTool', () => {
     });
     expect(Object.keys(result)).toEqual([
       'ok',
+      'window',
       'model',
       'listings',
       'priceHistory',
       'latency',
       'statuses',
-      'inferences'
+      'inferences',
+      'note'
     ]);
     expect(result).toMatchObject({
       ok: true,
+      window: { days: 14 },
       model: { id: 'qwen-2.5-coder-32b', gatewayId: 'openrouter', lifecycle: 'active' },
       priceHistory: { days: 14, firstDay: '2026-11-01', lastDay: '2026-11-14', gaps: 1 },
       latency: { count: 2, latestMs: 180, p50: 170, p95: 180 }
@@ -131,6 +134,92 @@ describe('runEvidenceTool', () => {
       { gatewayId: 'openrouter', day: '2026-11-14', status: 'operational', latencyMs: 180, httpCode: 200 }
     ]);
     expect(result.inferences[0]).toMatchObject({ modelId: 'qwen-2.5-coder-32b', ttftMs: 90 });
+  });
+
+  it('summarises rather than dumping the whole record into the prompt', async () => {
+    // Measured live on 2026-12-08: a result that overflowed the provider's request budget was
+    // clipped to a fragment, and the model asked for the same subject again and again until the
+    // tool-round cap ended the answer. The tool now returns the newest points and says so.
+    buildEvidenceGraph.mockImplementation(() => ({
+      ok: true,
+      model: { id: 'many', name: 'Many' },
+      listings: Array.from({ length: 8 }, (_, index) => ({
+        providerId: 'p',
+        providerName: 'P',
+        gatewayId: `gateway-${index}`,
+        upstreamModelId: `upstream-${index}`,
+        endpointUrl: 'https://example.test/v1',
+        price: {
+          input: 1,
+          output: 2,
+          cacheRead: null,
+          priceSource: 'gateway',
+          sourceUrl: 'https://example.test/pricing',
+          readAt: '2026-11-14'
+        },
+        contextWindow: 8192,
+        lifecycle: 'active'
+      })),
+      priceHistory: {
+        days: 30,
+        firstDay: '2026-11-01',
+        lastDay: '2026-11-14',
+        gaps: [],
+        current: { day: '2026-11-14', input: 1, output: 2 },
+        lowest: 1,
+        highest: 2,
+        moves: Array.from({ length: 12 }, (_, index) => ({
+          day: `2026-11-${String(index + 1).padStart(2, '0')}`,
+          kind: 'input',
+          from: 2,
+          to: 1
+        }))
+      },
+      latency: {
+        count: 40,
+        latestMs: 180,
+        p50: 170,
+        p95: 180,
+        oldestAt: '2026-11-01T00:00:00.000Z',
+        newestAt: '2026-11-14T00:00:00.000Z',
+        series: Array.from({ length: 40 }, (_, index) => ({
+          at: `2026-11-${String((index % 28) + 1).padStart(2, '0')}T00:00:00.000Z`,
+          latencyMs: 100 + index
+        }))
+      },
+      statuses: Array.from({ length: 14 }, (_, index) => ({
+        gatewayId: 'gateway-0',
+        day: `2026-11-${String(index + 1).padStart(2, '0')}`,
+        status: 'operational',
+        latencyMs: 180,
+        httpCode: 200
+      })),
+      inferences: Array.from({ length: 6 }, (_, index) => ({
+        modelId: 'many',
+        at: `2026-11-${String(index + 1).padStart(2, '0')}T00:00:00.000Z`,
+        ttftMs: 90,
+        totalMs: 800,
+        outputTokens: 100,
+        tokensPerSec: 140.8
+      }))
+    }));
+
+    const result = await runEvidenceTool({ modelId: 'many', days: 30 }, stores);
+
+    expect(result.listings).toHaveLength(3);
+    expect(result.priceHistory.moves).toHaveLength(5);
+    expect(result.latency.series).toHaveLength(4);
+    expect(result.statuses).toHaveLength(4);
+    expect(result.inferences).toHaveLength(2);
+    // The bounds and the shape of the record survive the trim — the model still knows how many
+    // points exist, which is what lets it say "29 points, the newest 5 shown".
+    expect(result.latency.count).toBe(40);
+    expect(result.note).toMatch(/summary/i);
+    expect(result.note).toMatch(/5 further listings/);
+    // The provider's request budget leaves roughly four thousand characters for tool results
+    // once the prompt and the tool declarations have been sent. A payload larger than that is
+    // clipped, and a clipped payload is what made the model ask for the same subject again.
+    expect(JSON.stringify(result).length).toBeLessThan(2700);
   });
 
   it.each([
