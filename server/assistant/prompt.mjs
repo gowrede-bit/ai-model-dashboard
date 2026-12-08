@@ -70,7 +70,7 @@ export const TOOL_SPECS = [
     function: {
       name: 'evidence_graph',
       description:
-        'Read recorded facts with dates for one model (an id from search_catalogue or SITE CONTEXT) or one serving gateway. Use this for trend, history, price or status questions such as "why was this model slow", "what changed in its price", and "which gateway caused it". Returns dated price history, latency, statuses and inference measurements where records exist. This is evidence of what was recorded, never a prediction; do not extrapolate it into a forecast.',
+        'Read recorded facts with dates for one model (an id from search_catalogue or SITE CONTEXT) or one serving gateway. Use this for trend, history, price or status questions such as "why was this model slow", "what changed in its price", and "which gateway caused it". Returns dated price history, latency, statuses and inference measurements where records exist. The result is a summary of the newest points in the window, with the counts beside them: answer from it, or ask for fewer days for a tighter window — do not repeat the same call. This is evidence of what was recorded, never a prediction; do not extrapolate it into a forecast.',
       parameters: {
         type: 'object',
         properties: {

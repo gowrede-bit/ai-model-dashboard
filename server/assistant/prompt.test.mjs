@@ -52,5 +52,9 @@ describe('the tool declarations', () => {
       gatewayId: { type: 'string' },
       days: { type: 'number', minimum: 1, maximum: 90, default: 30 }
     });
+    // The result is a summary, and the model has to be told so — a clipped result read as a
+    // broken tool and made it ask again, four times, for the same subject.
+    expect(evidence.function.description).toMatch(/summary of the newest points/);
+    expect(evidence.function.description).toMatch(/do not repeat the same call/);
   });
 });
