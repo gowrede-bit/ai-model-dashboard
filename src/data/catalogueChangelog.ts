@@ -14,8 +14,8 @@ import type { CatalogueLedger } from '../types/catalogue';
 
 export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   "scope": "the committed catalogue (the hand-curated rows and the registry intake) — the listings a reader’s browser merges in at runtime are not tracked",
-  "generatedAt": "2026-12-07T15:32:20.867Z",
-  "sourceFileMtime": "2026-11-30T03:25:49.997Z",
+  "generatedAt": "2026-12-08T03:30:38.238Z",
+  "sourceFileMtime": "2026-11-12T16:53:08.416Z",
   "counts": {
     "entries": 201,
     "added": 143,
@@ -29,125 +29,139 @@ export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   },
   "entries": [
     {
-      "at": "2026-12-07T15:32:20.560Z",
+      "at": "2026-12-07T21:33:34+05:30",
       "kind": "added",
       "modelId": "or--recursive__flint-latest",
       "name": "Recursive: Flint Latest (free)",
       "providerId": "openrouter",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "0b55f6a"
     },
     {
-      "at": "2026-12-07T15:32:20.560Z",
+      "at": "2026-12-07T21:33:34+05:30",
       "kind": "added",
       "modelId": "or-anthropic__claude-mythos-5",
       "name": "Anthropic: Claude Mythos 5",
       "providerId": "anthropic",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "0b55f6a"
     },
     {
-      "at": "2026-12-07T15:32:20.560Z",
+      "at": "2026-12-07T21:33:34+05:30",
       "kind": "added",
       "modelId": "or-anthropic__claude-mythos-5.1",
       "name": "Anthropic: Claude Mythos 5.1",
       "providerId": "anthropic",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "0b55f6a"
     },
     {
-      "at": "2026-12-07T15:32:20.560Z",
+      "at": "2026-12-07T21:33:34+05:30",
       "kind": "added",
       "modelId": "or-anthropic__claude-mythos-5.2",
       "name": "Anthropic: Claude Mythos 5.2",
       "providerId": "anthropic",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "0b55f6a"
     },
     {
-      "at": "2026-12-07T15:32:20.560Z",
+      "at": "2026-12-07T21:33:34+05:30",
       "kind": "added",
       "modelId": "or-minimax__minimax-m4",
       "name": "MiniMax: MiniMax M4",
       "providerId": "openrouter",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "0b55f6a"
     },
     {
-      "at": "2026-12-07T15:32:20.560Z",
+      "at": "2026-12-07T21:33:34+05:30",
       "kind": "added",
       "modelId": "or-openai__gpt-5.6-cyber",
       "name": "OpenAI: GPT-5.6 Cyber",
       "providerId": "openai",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "0b55f6a"
     },
     {
-      "at": "2026-12-07T15:32:20.560Z",
+      "at": "2026-12-07T21:33:34+05:30",
       "kind": "spec-changed",
       "modelId": "or-particle-ai__particle-1",
       "name": "Particle AI: Particle-1 (free)",
       "providerId": "openrouter",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "freeTierType"
-      ]
+      ],
+      "commit": "0b55f6a"
     },
     {
-      "at": "2026-12-07T15:32:20.560Z",
+      "at": "2026-12-07T21:33:34+05:30",
       "kind": "added",
       "modelId": "or-qwen__qwen4-35b-a3b",
       "name": "Qwen: Qwen4 35B A3B",
       "providerId": "qwen",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "0b55f6a"
     },
     {
-      "at": "2026-12-07T15:32:20.560Z",
+      "at": "2026-12-07T21:33:34+05:30",
       "kind": "removed",
       "modelId": "or-recursive__flint-v1.0",
       "name": "Recursive: Flint (free)",
       "providerId": "openrouter",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "0b55f6a"
     },
     {
-      "at": "2026-12-07T15:32:20.560Z",
+      "at": "2026-12-07T21:33:34+05:30",
       "kind": "added",
       "modelId": "or-recursive__flint-v1.1",
       "name": "Recursive: Flint 1.1 (free)",
       "providerId": "openrouter",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "0b55f6a"
     },
     {
-      "at": "2026-12-07T15:32:20.560Z",
+      "at": "2026-12-07T21:33:34+05:30",
       "kind": "spec-changed",
       "modelId": "or-ricursiveai__ripple-65b-preview",
       "name": "Ricursive: Ripple 65B Preview",
       "providerId": "openrouter",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "contextWindow"
-      ]
+      ],
+      "commit": "0b55f6a"
     },
     {
-      "at": "2026-12-07T15:32:20.560Z",
+      "at": "2026-12-07T21:33:34+05:30",
       "kind": "added",
       "modelId": "or-stealth__tinsel-alpha",
       "name": "Tinsel Alpha",
       "providerId": "openrouter",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "0b55f6a"
     },
     {
-      "at": "2026-12-07T15:32:20.560Z",
+      "at": "2026-12-07T21:33:34+05:30",
       "kind": "spec-changed",
       "modelId": "or-stepfun__step-5",
       "name": "StepFun: Step 5",
       "providerId": "openrouter",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "contextWindow"
-      ]
+      ],
+      "commit": "0b55f6a"
     },
     {
-      "at": "2026-12-07T15:32:20.560Z",
+      "at": "2026-12-07T21:33:34+05:30",
       "kind": "added",
       "modelId": "or-z-ai__glm-5.4",
       "name": "Z.ai: GLM 5.4",
       "providerId": "openrouter",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "0b55f6a"
     },
     {
       "at": "2026-12-03T20:16:16+05:30",

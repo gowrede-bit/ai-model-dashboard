@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-08",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 464,
-  "priced": 439,
-  "free": 16,
+  "tracked": 469,
+  "priced": 445,
+  "free": 15,
   "unpriced": 9,
   "medianInput": 0.5,
-  "medianOutput": 2.2,
-  "changes": 791,
-  "up": 394,
-  "down": 397,
-  "modelsChanged": 117,
+  "medianOutput": 2.1,
+  "changes": 799,
+  "up": 398,
+  "down": 401,
+  "modelsChanged": 118,
   "days": [
     {
       "day": "2026-10-09",
@@ -243,6 +243,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-12-07",
       "up": 5,
       "down": 1
+    },
+    {
+      "day": "2026-12-08",
+      "up": 4,
+      "down": 4
     }
   ],
   "rises": [
@@ -447,7 +452,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 59,
+  "spanDays": 60,
   "unlisted": [
     [
       "qwen",
@@ -3664,15 +3669,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-12-07",
+    "asOf": "2026-12-08",
     "firstDay": "2021-11-20",
-    "readings": 4147865,
-    "identities": 26739,
-    "providers": 673,
-    "moves": 27293,
-    "up": 12691,
-    "down": 14602,
-    "modelsMoved": 4222,
+    "readings": 4165648,
+    "identities": 26833,
+    "providers": 675,
+    "moves": 27425,
+    "up": 12763,
+    "down": 14662,
+    "modelsMoved": 4239,
     "years": [
       {
         "year": "2023",
@@ -3688,7 +3693,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 24427
+        "moves": 24559
       }
     ],
     "sources": [
@@ -3702,7 +3707,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "modelsdev",
-        "moves": 4225
+        "moves": 4336
       },
       {
         "source": "litellm",
@@ -3710,7 +3715,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "openrouter",
-        "moves": 855
+        "moves": 876
       }
     ],
     "largestRises": [
@@ -3861,6 +3866,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
         "percent": -100
       }
     ],
-    "spanDays": 1843
+    "spanDays": 1844
   }
 };
