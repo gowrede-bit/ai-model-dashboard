@@ -793,9 +793,63 @@ distinct, requires "not published" when a field is null, and requires a URL for 
 The catalogue digest it searches is generated from the same `src/data` files the app ships:
 
 ```bash
-npm run build:assistant-index   # → server/data/assistant-catalogue.json (514 entries)
+npm run build:assistant-index   # → server/data/assistant-catalogue.json (prints its entry count)
 npm start                       # builds the app, then the digest, then serves
 ```
+
+### What it can look up
+
+The catalogue answers "what does it cost today?". A second server-side tool, **`evidence_graph`**,
+answers "what happened?" for one model or one gateway. It is a *read*: the four stores the machine
+already writes — the price ledger, the gateway round trips, the daily status snapshots and the
+measured generations — are assembled into one graph, and nothing is collected or estimated to fill
+it.
+
+```
+evidence_graph({ modelId: "gpt-4o", days: 30 })
+{
+  model:    { id, providerId, gatewayId, lifecycle, priceSource, sources },
+  listings: [ { gatewayId, upstreamModelId,
+                price: { input, output, priceSource, sourceUrl, readAt } } ],
+  priceHistory: { days, firstDay, lastDay, gaps, current, lowest, highest, moves } | null,
+  latency:      { count, latestMs, p50, p95, oldestAt, newestAt, series } | null,
+  statuses:     [ { gatewayId, day, status, latencyMs, httpCode } ],
+  inferences:   [ { modelId, at, ttftMs, totalMs, outputTokens, tokensPerSec } ]
+}
+```
+
+The rules are the catalogue's rules applied to time:
+
+- **One listing per door.** A model sold by its publisher and again through a gateway has two
+  listings with their own price, source URL and read date. The graph never averages them into one
+  price; the difference is the fact a buyer needs.
+- **An absent fact is `null`, never a zero.** No ledger history is `priceHistory: null`; no round
+  trips is `latency: null`; no measured generation is `inferences: []`. A timeout produced no
+  reading and contributes nothing — it is not a fast reply and it is not an outage.
+- **Every fact carries its date and its source.** A price point names the day; a listing names the
+  URL it was read from; a latency point names its instant; a status names its day.
+- **The window is bounded** (1–90 days, default 30), and the payload keeps the newest points, so
+  one question cannot drag a year of history into a prompt.
+- **No forecast.** The graph reports what was recorded. If the record is empty the assistant is
+  told to say "not recorded", not to reason about why it might have been.
+
+The assembly lives in `server/evidenceGraph.mjs` (pure; every store is injected) and the
+model-facing boundary in `server/assistant/evidenceTool.mjs` (clamps the window, returns
+`evidence_unavailable` rather than inventing a catalogue). `server/cloud/index.mjs` injects the
+history readers from the same database the rest of the machine writes;
+`server/ledgerPrice.mjs` supplies the price history. The digest now carries exact `providerId`,
+`gatewayId` and `upstreamModelId` fields, because the stores are keyed by id and a brand name is
+not an id.
+
+The graph's catalogue is the digest **plus the page's provider-catalogue rows**
+(`public/catalogue.json`), deduplicated by id, so an id the page shows can be looked up even when
+the search index does not hold it. Search stays narrow on purpose — it recommends — while the graph
+resolves the subject the reader is actually looking at.
+
+The prompt's own catalogue count is read from the digest for the same reason: it used to say
+"514 entries: 45 hand-curated" long after the digest held 594 entries and 125 curated rows, so the
+assistant described a catalogue smaller than the one its tool searched. `buildSystemPrompt` now
+takes the digest's `counts`; a prompt count cannot drift from the tool again.
 
 ### Driving the page
 

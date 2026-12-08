@@ -139,6 +139,7 @@ describe('AssistantPanel', () => {
     // can call and what it promises, in one glance, in the register this audience reads.
     expect(text('modelpulse --ask --help')).toBe(true);
     expect(text('search_catalogue')).toBe(true);
+    expect(text('evidence_graph')).toBe(true);
     expect(text('web_search')).toBe(true);
     expect(text('show_model')).toBe(true);
     expect(text('never invented')).toBe(true);

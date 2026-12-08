@@ -80,7 +80,8 @@ const SUGGESTED_PROMPTS = [
  * this audience reads fluently, and because it is true: those really are the function signatures.
  */
 const CAPABILITIES: { name: string; args?: string; note: string }[] = [
-  { name: 'search_catalogue', args: '--query', note: '514 models — price, context, free tier' },
+  { name: 'search_catalogue', args: '--query', note: 'price, context, free tier' },
+  { name: 'evidence_graph', args: '--model', note: 'dated price, latency and status records' },
   { name: 'web_search', args: '--query', note: 'current facts from the open web' },
   { name: 'fetch_url', args: '--url', note: 'read one page as text' },
   { name: 'how_to_use_site', args: '--topic', note: 'this site’s own guide, so it never guesses at the UI' },

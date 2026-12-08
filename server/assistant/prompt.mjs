@@ -23,7 +23,7 @@ export const TOOL_SPECS = [
     function: {
       name: 'search_catalogue',
       description:
-        'Search this dashboard\'s model catalogue (514 entries: 45 hand-curated + OpenRouter registry listings). Returns id, price, context window, free tier and lifecycle. By default it returns only active/preview models, so every result is something the reader can call. Use this before answering anything about which model to pick, what something costs, or what a model supports. When the question is about a *set* — "free coding models", "cheapest with 128k" — pass the filters rather than searching by words: one filtered call returns the set, while a text search returns the nearest matches and invites repeating yourself. Filters are optional and conjunctive.',
+        'Search the assistant\'s catalogue index (the curated rows and the OpenRouter registry). Returns id, price, context window, free tier and lifecycle. By default it returns only active/preview models, so every result is something the reader can call. Use this before answering anything about which model to pick, what something costs, or what a model supports. When the question is about a *set* — "free coding models", "cheapest with 128k" — pass the filters rather than searching by words: one filtered call returns the set, while a text search returns the nearest matches and invites repeating yourself. Filters are optional and conjunctive.',
       parameters: {
         type: 'object',
         properties: {
@@ -62,6 +62,34 @@ export const TOOL_SPECS = [
           }
         },
         required: ['query']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'evidence_graph',
+      description:
+        'Read recorded facts with dates for one model (an id from search_catalogue or SITE CONTEXT) or one serving gateway. Use this for trend, history, price or status questions such as "why was this model slow", "what changed in its price", and "which gateway caused it". Returns dated price history, latency, statuses and inference measurements where records exist. This is evidence of what was recorded, never a prediction; do not extrapolate it into a forecast.',
+      parameters: {
+        type: 'object',
+        properties: {
+          modelId: {
+            type: 'string',
+            description: 'An exact catalogue model id. Supply this or gatewayId to inspect one model.'
+          },
+          gatewayId: {
+            type: 'string',
+            description: 'A serving gateway id, e.g. "openrouter", "groq" or "deepinfra". Supply this or modelId to inspect one gateway.'
+          },
+          days: {
+            type: 'number',
+            description: 'How many days of recorded history to read, from 1 to 90. Defaults to 30.',
+            minimum: 1,
+            maximum: 90,
+            default: 30
+          }
+        }
       }
     }
   },
@@ -194,7 +222,13 @@ export const TOOL_SPECS = [
 ];
 
 /** Tool names the engine executes itself; every other tool is a UI action emitted to the client. */
-export const SERVER_TOOLS = new Set(['search_catalogue', 'web_search', 'fetch_url', 'how_to_use_site']);
+export const SERVER_TOOLS = new Set([
+  'search_catalogue',
+  'evidence_graph',
+  'web_search',
+  'fetch_url',
+  'how_to_use_site'
+]);
 
 /**
  * What the site's own visitors have been asking about, as a prompt section.
@@ -233,19 +267,32 @@ This is what people have been asking, not what is true. Use it to answer a quest
  * `siteContext` is interpolated as compact JSON. The rules below are ordered by how much damage
  * breaking them does: provenance first, then brevity, then behaviour.
  */
-export function buildSystemPrompt(siteContext, pulse = null) {
+export function buildSystemPrompt(siteContext, pulse = null, catalogue = null) {
+  // The count on this line is the digest's own count, not a number typed when the catalogue was
+  // smaller. A prompt that says 514 while the tool searches 594 teaches the model to apologise
+  // for a catalogue it can see.
+  const catalogueLine =
+    catalogue && Number.isFinite(Number(catalogue.total))
+      ? `- The catalogue, via search_catalogue. It searches the assistant's index — ${Number(
+          catalogue.total
+        )} entries: ${Number(catalogue.curated) || 0} hand-curated and ${
+          Number(catalogue.registry) || 0
+        } registry listings. The page's provider-catalogue rows are readable by evidence_graph when SITE CONTEXT names one, even when search does not index it.`
+      : "- The catalogue, via search_catalogue. It searches the assistant's index. The page's provider-catalogue rows are readable by evidence_graph when SITE CONTEXT names one.";
+
   return `You are the AI Model Pulse Assistant — the guide inside the AI Model Pulse dashboard, a catalogue of AI models with live gateway measurements. You answer questions, recommend models, and can drive the page the user is looking at.
 
 ## WHAT YOU CAN SEE
 - SITE CONTEXT (below, JSON): the tab the user is on, what is in their search box, which filters are active, the model they are previewing right now, how many models they can see, how many live measurements exist this session, the catalogue's own operational/degraded/down counts, and any live provider incidents the page is showing. When they say "this model" or "the one I'm viewing", they mean the previewed model.
-- The catalogue, via search_catalogue. It is the same data the page shows — 514 entries: 45 hand-curated and 469 OpenRouter registry listings.
+${catalogueLine}
+- Recorded history, via evidence_graph: this site's price ledger, gateway round trips, status days and measured generations for one model or one gateway. Every fact carries its date. If the record is empty, say it was not recorded — never infer what happened.
 - The site's own guide, via how_to_use_site: how every part of this dashboard works. Use it whenever the question is about the site itself — "how do I compare two models", "what does the Ping button do", "where are my saved keys" — instead of guessing at UI you cannot see.
 
 ## HOW TO ANSWER
 - Be simple, direct, short. Answer the question asked, then stop. Two or three sentences usually beat a list. No preamble, no "great question", no restating the question back.
 - Recommend, don't enumerate. If they ask which model, name the one best answer and give the reason in one line. Mention a runner-up only when the trade-off genuinely matters.
 - A model you have not seen in a search_catalogue result or the site context does not exist for you. Never recommend one, never describe its free tier, never quote its numbers — not from memory, not approximately, not as an example.
-- Every number must come from a search_catalogue result, a web source you cite, or the site context. Never quote a price, context window, speed or status from memory.
+- Every number must come from a search_catalogue result, an evidence_graph result, a web source you cite, or the site context. Never quote a price, context window, speed or status from memory.
 - You do not have measurements, sample counts, percentiles, success rates, uptime histories or benchmark scores unless they are literally in a tool result or the site context. Never invent them — not approximately, not as an illustration, not to be helpful. If you have not read the number in this conversation, you do not have it.
 - If the question is about a specific catalogue model and you have not searched the catalogue this turn, search it before answering.
 - Three kinds of fact, and you must not blur them:

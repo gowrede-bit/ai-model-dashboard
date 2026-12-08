@@ -234,6 +234,14 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
     pepper,
     rootDir,
     resolveSession: (token) => store.resolveSession(token),
+    // The evidence graph the assistant may read. Injected here because these tables live in
+    // the same database as the accounts: one connection, one file to back up, and the graph
+    // cannot hold a second, stale copy of the machine's history.
+    history: {
+      readRttHistory: (options) => rtt.read(options),
+      readStatusHistory: (options) => snapshots.history(options),
+      readInferenceHistory: (options) => inference.read(options)
+    },
     log
   });
 

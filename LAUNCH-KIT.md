@@ -226,6 +226,29 @@ webhook route was session-gated, so Razorpay's own delivery — which carries no
 answered **401**; and the registration sent the events as an array, which Razorpay refuses. A
 portal with either defect in place takes the money and never activates the subscription.
 
+### 9.8d The assistant can read the record (2026-12-08)
+
+The assistant could search the catalogue and the web, but it could not answer the questions the
+site's own data exists for: *why was this model slow?*, *what changed in its price?*, *which
+gateway caused it?*. Those facts were already recorded across four stores, but joining them by
+hand was the reader's job.
+
+A new server-side tool, **`evidence_graph`**, assembles them for one model or one gateway. It is a
+read, not a measurement:
+
+| | |
+|---|---|
+| The stores | `ledgerPrice.queryHistory` (dated price points and recorded moves), `rttHistory` (completed gateway round trips), `statusSnapshots.history` (one status row per gateway per day) and `inferenceHistory` (measured TTFT / tokens-per-second). All are injected; the graph opens no connection of its own |
+| The shape | `model`, one `listing` per serving door (price + source URL + read date + upstream id), `priceHistory`, `latency` (count, latest, p50, p95, series), `statuses` by day, `inferences` |
+| The honesty rules | A missing fact is `null`, never a zero; a timeout contributes no row; a model on two gateways keeps two prices; the window is 1–90 days (default 30) and the payload keeps the newest points; the result is evidence, never a forecast |
+| The wiring | `server/evidenceGraph.mjs` (pure), `server/assistant/evidenceTool.mjs` (input clamp, `evidence_unavailable` if the stores were not wired), the engine's tool dispatch, and `server/cloud/index.mjs` injecting the three history readers into the assistant. The digest now carries exact `providerId`, `gatewayId` and `upstreamModelId` fields, because the stores are keyed by id, never by a display name |
+| The stale count it also fixed | The prompt said the catalogue was **514 entries: 45 hand-curated**; the digest held **594 entries: 125 curated + 469 registry**. `buildSystemPrompt` now takes the digest's own counts, and the guide no longer states a number. A prompt count cannot drift from the tool again |
+| The proof | **2,074 tests in 150 files**, including the graph's nulls (no history, no latency), the unknown model/gateway reasons, the days bound, the two-doors price, the engine dispatch with real stores, and a prompt test that fails if a hard-coded catalogue count returns |
+
+The live right now value of the graph is a read of the box's own record; the first honest answer
+may be "no price history for this id", and that is the point. The graph does not create a history
+the ledger never kept.
+
 ---
 
 ## 1. What is being launched

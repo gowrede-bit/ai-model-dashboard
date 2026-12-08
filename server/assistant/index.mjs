@@ -13,9 +13,12 @@
  * default model is used. No key means no assistant — `/assistant-api/health` says so and the chat
  * endpoint answers 503 with that explanation rather than failing confusingly.
  */
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { findCatalogueEntry, loadCatalogueDigest, searchCatalogue } from './catalog.mjs';
 import { createAssistantRoutes } from './routes.mjs';
 import { fetchUrlPage, webSearch } from './search.mjs';
+import { queryHistory } from '../ledgerPrice.mjs';
 import { resolveKey } from '../providerKeys.mjs';
 
 /** Default model per provider: small, fast, tool-capable, cheap. */
@@ -100,12 +103,67 @@ function describeSearch(env) {
 }
 
 /**
+ * One page-catalogue row as an evidence-graph entry.
+ *
+ * `public/catalogue.json` is the provider-catalogue projection the page renders. Its rows are
+ * per serving gateway and already carry the exact ids and the pricing citation, which is all the
+ * graph needs to resolve a subject and name its price. Search does not index these rows — the
+ * digest is deliberately narrower — but a question can name the model the reader is looking at,
+ * so the graph reads them.
+ */
+function pageCatalogueEntry(row) {
+  const pricing = row?.pricing && typeof row.pricing === 'object' ? row.pricing : null;
+  const source = pricing?.source && typeof pricing.source === 'object' ? pricing.source : null;
+  return {
+    id: row?.id,
+    name: row?.name ?? row?.id,
+    shortName: row?.shortName ?? null,
+    provider: row?.providerName ?? null,
+    providerId: row?.providerId ?? null,
+    servingProvider: null,
+    gatewayId: row?.gatewayId ?? null,
+    upstreamModelId: row?.upstreamModelId ?? null,
+    endpointUrl: row?.endpointUrl ?? null,
+    category: row?.category ?? null,
+    categoryLabel: row?.categoryLabel ?? null,
+    lifecycle: row?.lifecycle ?? null,
+    contextWindow: row?.contextWindow ?? null,
+    inputPerMillion: pricing?.inputPerMillion ?? null,
+    outputPerMillion: pricing?.outputPerMillion ?? null,
+    cacheReadPerMillion: pricing?.cacheReadPerMillion ?? null,
+    priceSource: pricing?.priceSource ?? null,
+    lastVerified: source?.readAt ?? null,
+    officialDocUrl: row?.officialDocUrl ?? null,
+    source,
+    origin: 'catalogue'
+  };
+}
+
+/** The page's full catalogue, read once. A missing or unreadable file is an honest empty list. */
+async function loadPageCatalogue(rootDir) {
+  try {
+    const document = JSON.parse(await readFile(join(rootDir, 'public', 'catalogue.json'), 'utf8'));
+    const rows = Array.isArray(document?.rows) ? document.rows : [];
+    return rows
+      .map(pageCatalogueEntry)
+      .filter((entry) => typeof entry.id === 'string' && entry.id !== '');
+  } catch {
+    return [];
+  }
+}
+
+/**
  * @param {{
  *   db: import('node:sqlite').DatabaseSync,
  *   env?: Record<string, string|undefined>,
  *   pepper: string,
  *   rootDir: string,
  *   resolveSession?: ((token: string) => { id?: string, email?: string } | null) | null,
+ *   history?: {
+ *     readRttHistory?: (options: { sinceMs?: number, limit?: number }) => object,
+ *     readStatusHistory?: (options: { days?: number }) => Map<string, object[]>,
+ *     readInferenceHistory?: (options: { sinceMs?: number, limit?: number }) => object
+ *   } | null,
  *   log?: (...args: any[]) => void
  * }} options
  */
@@ -115,6 +173,7 @@ export function createAssistantServices({
   pepper,
   rootDir,
   resolveSession = null,
+  history = null,
   log = console.log
 }) {
   const requested = String(env.ASSISTANT_PROVIDER ?? '')
@@ -203,6 +262,43 @@ export function createAssistantServices({
     describe: () => describeSearch(searchEnv)
   };
 
+  /**
+   * The evidence graph's stores.
+   *
+   * The graph (`server/evidenceGraph.mjs`) is pure; this is the one place its connections are
+   * chosen. Its catalogue is the search digest plus the page's provider-catalogue rows, so an id
+   * the reader can see is readable even when search does not index it; the digest wins a
+   * duplicate id. The three histories are handed in by `server/cloud/index.mjs` from the database
+   * the rest of the machine already writes — the assistant opens no second connection and
+   * records nothing.
+   *
+   * `history` is optional so a test, or a deployment built without the collectors, still gets an
+   * assistant: the graph then reports "not recorded" rather than failing the turn.
+   */
+  let pageEntries = null;
+  const stores = {
+    catalogue: async () => {
+      if (!catalog.digest) await catalog.refresh();
+      if (pageEntries === null) pageEntries = await loadPageCatalogue(rootDir);
+      const digestEntries = Array.isArray(catalog.digest?.entries) ? catalog.digest.entries : [];
+      const seen = new Set(digestEntries.map((entry) => String(entry.id).toLowerCase()));
+      return [
+        ...digestEntries,
+        ...pageEntries.filter((entry) => !seen.has(String(entry.id).toLowerCase()))
+      ];
+    },
+    queryHistory: (catalogueId, options) => queryHistory(catalogueId, options),
+    rttHistory: (options) =>
+      history?.readRttHistory?.(options) ?? {
+        gateways: {},
+        sampleCount: 0,
+        oldestAt: null,
+        newestAt: null
+      },
+    statusHistory: (options) => history?.readStatusHistory?.(options) ?? new Map(),
+    inferenceHistory: (options) => history?.readInferenceHistory?.(options) ?? { samples: {} }
+  };
+
   const handleAssistantRequest = createAssistantRoutes({
     db,
     env,
@@ -210,9 +306,10 @@ export function createAssistantServices({
     config,
     catalog,
     web,
+    stores,
     resolveSession,
     log
   });
 
-  return { config, catalog, web, handleAssistantRequest };
+  return { config, catalog, web, stores, handleAssistantRequest };
 }
