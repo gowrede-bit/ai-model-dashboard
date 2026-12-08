@@ -523,15 +523,21 @@ const FiltersRail: React.FC = () => {
             onClick={() => f.setSelectedCategory('all')}
             count={d.counts.byCategory.all ?? 0}
           />
-          {CAPABILITY_CHIPS.map((chip) => (
-            <FilterChip
-              key={chip.category}
-              label={chip.label}
-              active={f.selectedCategory === chip.category}
-              onClick={() => f.setSelectedCategory(chip.category)}
-              count={d.counts.byCategory[chip.category] ?? 0}
-            />
-          ))}
+          {CAPABILITY_CHIPS.map((chip) => {
+            const count = d.counts.byCategory[chip.category] ?? 0;
+            // A chip with nothing behind it is noise, and a row of zeros reads like a broken
+            // count. The categories that are present are shown; the ones that are not are not.
+            if (count === 0) return null;
+            return (
+              <FilterChip
+                key={chip.category}
+                label={chip.label}
+                active={f.selectedCategory === chip.category}
+                onClick={() => f.setSelectedCategory(chip.category)}
+                count={count}
+              />
+            );
+          })}
         </div>
       </section>
 

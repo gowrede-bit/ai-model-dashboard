@@ -262,6 +262,16 @@ describe('the rail adds up', () => {
     expect(chips.reduce((sum, n) => sum + n, 0)).toBe(total);
   });
 
+  it('shows no chip for a capability the catalogue does not hold', () => {
+    // A row of zeros reads like a broken count, and the provider section has always hidden its
+    // empty rails. The categories that are present are shown; the ones that are not are not.
+    const html = renderCatalogPair([makeModel({ id: 'c', name: 'Chat model', category: 'chat' })]);
+
+    expect(chipCount(html, 'Fast Chat')).toBe(1);
+    expect(chipCount(html, 'Audio')).toBeNull();
+    expect(chipCount(html, 'Vision')).toBeNull();
+  });
+
   it('counts the free set the way the free filter counts it', () => {
     // The chip used to add the tier counts together, so it showed more than the click produced.
     const models = [
