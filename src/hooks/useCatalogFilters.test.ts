@@ -65,6 +65,61 @@ describe('familyIsOperational', () => {
   });
 });
 
+describe('the counts the rail shows', () => {
+  it('counts a model free on two gateways once, and never counts an unknown tier as free', () => {
+    // The "All free" chip used to add the tier counts together, which counted a model twice when
+    // it was free on two gateways and swept in the models whose tier is *not published* — so the
+    // number and the click disagreed.
+    const freeTwice = makeModel({
+      id: 'free-twice',
+      familyId: 'free-twice',
+      freeTierType: '100% Free'
+    });
+    const freeOtherTier = makeModel({
+      id: 'free-other',
+      familyId: 'free-other',
+      freeTierType: 'Free Daily Quota'
+    });
+    const unknownTier = makeModel({
+      id: 'unknown-tier',
+      familyId: 'unknown-tier',
+      freeTierType: 'Not published'
+    });
+
+    const counts = computeCatalogCounts([
+      makeFamily(freeTwice),
+      makeFamily(freeOtherTier),
+      makeFamily(unknownTier)
+    ]);
+
+    expect(counts.freeModels).toBe(2);
+    expect(counts.byFreeTier['100% Free']).toBe(1);
+    expect(counts.byFreeTier['Free Daily Quota']).toBe(1);
+    expect(counts.byFreeTier['Not published']).toBe(1);
+  });
+
+  it('keeps every capability in the catalogue visible as a chip', () => {
+    // The rail listed three capabilities while the catalogue held six, so the numbers under
+    // "All capabilities" added up to less than the total.
+    const families = [
+      makeFamily(makeModel({ id: 'c', familyId: 'c', category: 'chat' })),
+      makeFamily(makeModel({ id: 'v', familyId: 'v', category: 'vision' })),
+      makeFamily(makeModel({ id: 'r', familyId: 'r', category: 'reasoning' })),
+      makeFamily(makeModel({ id: 'k', familyId: 'k', category: 'coding' })),
+      makeFamily(makeModel({ id: 'e', familyId: 'e', category: 'embedding' })),
+      makeFamily(makeModel({ id: 's', familyId: 's', category: 'search' }))
+    ];
+
+    const counts = computeCatalogCounts(families);
+
+    expect(counts.byCategory.all).toBe(6);
+    const chips = ['chat', 'vision', 'reasoning', 'coding', 'embedding', 'search'].map(
+      (category) => counts.byCategory[category] ?? 0
+    );
+    expect(chips.reduce((sum, n) => sum + n, 0)).toBe(counts.byCategory.all);
+  });
+});
+
 describe('computeCatalogCounts', () => {
   const families = [
     makeFamily(active),

@@ -11,7 +11,7 @@ import {
   Crown,
   ChevronDown
 } from 'lucide-react';
-import type { AIModel, ModelFamily, ProbeResult } from '../types/model';
+import type { AIModel, ModelCategory, ModelFamily, ProbeResult } from '../types/model';
 import { PROVIDERS } from '../data/providersData';
 import { ModelCard } from './ModelCard';
 import { MetricValue } from './MetricValue';
@@ -376,6 +376,25 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
 };
 
 // ─── Filters rail (consumes context) ────────────────────────────────────
+/**
+ * The capability chips, in the order the rail lists them.
+ *
+ * **Every category the catalogue holds gets a chip.** The rail used to list three of them —
+ * Coding, Reasoning and Fast Chat — while the catalogue also held vision, embedding and search
+ * models, so the numbers under "All capabilities" added up to less than the total and the
+ * missing models could not be reached from the rail at all. A capability is exclusive: one model
+ * is in one category, so the chips sum to the total by construction, and they now say so.
+ */
+const CAPABILITY_CHIPS: { category: ModelCategory; label: string }[] = [
+  { category: 'coding', label: 'Coding' },
+  { category: 'reasoning', label: 'Reasoning' },
+  { category: 'chat', label: 'Fast Chat' },
+  { category: 'vision', label: 'Vision' },
+  { category: 'embedding', label: 'Embeddings' },
+  { category: 'audio', label: 'Audio' },
+  { category: 'search', label: 'Search' }
+];
+
 const FiltersRail: React.FC = () => {
   const f = useCatalogFilters();
   const d = useCatalogDerived();
@@ -395,6 +414,9 @@ const FiltersRail: React.FC = () => {
           <span>Provider</span>
           <span className="mp-rail__heading-meta">{PROVIDERS.length}</span>
         </div>
+        <p className="mp-rail__note">
+          a model on two gateways is counted on both — these numbers do not sum
+        </p>
         {keyed && (
           <p
             className="mp-rail__note"
@@ -448,6 +470,9 @@ const FiltersRail: React.FC = () => {
         <div className="mp-rail__heading">
           <span>Free tier</span>
         </div>
+        <p className="mp-rail__note">
+          the free tiers are a subset — a model can be free on one gateway and paid on another
+        </p>
         <div className="mp-filters">
           <FilterChip
             label="All tiers"
@@ -477,16 +502,11 @@ const FiltersRail: React.FC = () => {
             label="All free (excl. paid)"
             active={f.selectedFreeTier === 'all_free'}
             onClick={() => f.setSelectedFreeTier('all_free')}
-            // `all` is excluded along with `Freemium / Paid`. It is the total, not a tier, and
-            // summing it in made this chip report 578 free models out of a catalogue of 455 — a
-            // subset larger than the whole, which is the kind of number that makes a reader stop
-            // trusting every other count on the page. The tiers can legitimately overlap (a model
-            // reachable free on one provider and on a daily quota on another counts in both), so
-            // this total can still exceed the tier chips beside it — but it can no longer exceed
-            // the catalogue.
-            count={Object.entries(d.counts.byFreeTier)
-              .filter(([k]) => k !== 'Freemium / Paid' && k !== 'all')
-              .reduce((sum, [, v]) => sum + v, 0)}
+            // The models reachable through **any** known-free tier, counted once — the same set
+            // the click produces. The old chip added the tier counts together, which counted a
+            // model free on two gateways twice and included the models whose tier is *not
+            // published*, so the number and the click disagreed.
+            count={d.counts.freeModels ?? 0}
           />
         </div>
       </section>
@@ -503,24 +523,15 @@ const FiltersRail: React.FC = () => {
             onClick={() => f.setSelectedCategory('all')}
             count={d.counts.byCategory.all ?? 0}
           />
-          <FilterChip
-            label="Coding"
-            active={f.selectedCategory === 'coding'}
-            onClick={() => f.setSelectedCategory('coding')}
-            count={d.counts.byCategory.coding ?? 0}
-          />
-          <FilterChip
-            label="Reasoning"
-            active={f.selectedCategory === 'reasoning'}
-            onClick={() => f.setSelectedCategory('reasoning')}
-            count={d.counts.byCategory.reasoning ?? 0}
-          />
-          <FilterChip
-            label="Fast Chat"
-            active={f.selectedCategory === 'chat'}
-            onClick={() => f.setSelectedCategory('chat')}
-            count={d.counts.byCategory.chat ?? 0}
-          />
+          {CAPABILITY_CHIPS.map((chip) => (
+            <FilterChip
+              key={chip.category}
+              label={chip.label}
+              active={f.selectedCategory === chip.category}
+              onClick={() => f.setSelectedCategory(chip.category)}
+              count={d.counts.byCategory[chip.category] ?? 0}
+            />
+          ))}
         </div>
       </section>
 

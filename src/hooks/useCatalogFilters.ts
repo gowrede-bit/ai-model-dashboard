@@ -9,6 +9,7 @@ import { createContext, useContext } from 'react';
 import type { ModelFamily } from '../types/model';
 import { servingProviderId } from '../services/apiProber';
 import { familyLifecycle, isHealthIssue } from '../services/modelLifecycle';
+import { KNOWN_FREE_TIERS } from '../services/metricSelectors';
 
 /**
  * `price` sorts by the recommended provider's combined published cost. It is the newest key, and
@@ -47,6 +48,16 @@ export interface CatalogCounts {
   byCategory: Record<string, number>;
   operational: number;
   issues: number;
+  /**
+   * The models reachable through **any** known-free tier.
+   *
+   * The number the "All free" filter produces, counted the same way the filter counts: a model
+   * free on one gateway and paid on another is free, and is counted **once**. The rail's chip used
+   * to add the tier counts together, which counted a model twice when it was free on two
+   * gateways and included the models whose tier is *not published* — so the chip and the click
+   * disagreed.
+   */
+  freeModels: number;
   /** Lifecycle counts. `retired` is always the full set, including rows hidden by default. */
   retired: number;
   deprecated: number;
@@ -156,6 +167,7 @@ export function computeCatalogCounts(families: ModelFamily[], includeRetired = f
   let operational = 0;
   let issues = 0;
   let unknown = 0;
+  let freeModels = 0;
   let retired = 0;
   let deprecated = 0;
   let unverified = 0;
@@ -186,9 +198,13 @@ export function computeCatalogCounts(families: ModelFamily[], includeRetired = f
 
     // Free-tier membership is "any provider offers this tier" — a model reachable for free through
     // one gateway belongs in the free list even if another gateway charges for it.
-    for (const tier of new Set(family.offers.map((offer) => offer.freeTierType))) {
+    const tiers = new Set(family.offers.map((offer) => offer.freeTierType));
+    for (const tier of tiers) {
       byFreeTier[tier] = (byFreeTier[tier] ?? 0) + 1;
     }
+    // The free set itself: a model free on *any* gateway is free, and it is counted once. The
+    // same rule the "all free" filter applies, so the chip and the click agree.
+    if ([...tiers].some((tier) => KNOWN_FREE_TIERS.includes(tier))) freeModels += 1;
 
     byCategory[family.category] = (byCategory[family.category] ?? 0) + 1;
 
@@ -217,6 +233,7 @@ export function computeCatalogCounts(families: ModelFamily[], includeRetired = f
   return {
     byProvider,
     byFreeTier,
+    freeModels,
     byCategory,
     operational,
     issues,

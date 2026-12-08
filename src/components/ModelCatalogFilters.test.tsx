@@ -227,6 +227,64 @@ describe('the rail marks a catalogue that is still loading', () => {
   });
 });
 
+/**
+ * The rail's numbers must add up, and each chip must count what its click shows.
+ *
+ * The owner reported this three times in three different sections, so the rule is now written
+ * down and tested: **every number in the rail is the number of models the reader would see if
+ * they clicked it**, and the sections whose categories are exclusive (capability, status) add up
+ * to their total.
+ */
+describe('the rail adds up', () => {
+  const everyCapability = () => [
+    makeModel({ id: 'c', name: 'Chat model', category: 'chat' }),
+    makeModel({ id: 'v', name: 'Vision model', category: 'vision' }),
+    makeModel({ id: 'r', name: 'Reasoning model', category: 'reasoning' }),
+    makeModel({ id: 'k', name: 'Coding model', category: 'coding' }),
+    makeModel({ id: 'e', name: 'Embedding model', category: 'embedding' }),
+    makeModel({ id: 's', name: 'Search model', category: 'search' })
+  ];
+
+  it('shows a chip for every capability in the catalogue, and they sum to the total', () => {
+    const html = renderCatalogPair(everyCapability());
+
+    expect(chipCount(html, 'Fast Chat')).toBe(1);
+    expect(chipCount(html, 'Vision')).toBe(1);
+    expect(chipCount(html, 'Reasoning')).toBe(1);
+    expect(chipCount(html, 'Coding')).toBe(1);
+    expect(chipCount(html, 'Embeddings')).toBe(1);
+    expect(chipCount(html, 'Search')).toBe(1);
+
+    const total = chipCount(html, 'All capabilities') ?? 0;
+    const chips = ['Fast Chat', 'Vision', 'Reasoning', 'Coding', 'Embeddings', 'Search'].map(
+      (label) => chipCount(html, label) ?? 0
+    );
+    expect(chips.reduce((sum, n) => sum + n, 0)).toBe(total);
+  });
+
+  it('counts the free set the way the free filter counts it', () => {
+    // The chip used to add the tier counts together, so it showed more than the click produced.
+    const models = [
+      makeModel({ id: 'a', name: 'Free model', freeTierType: '100% Free' }),
+      makeModel({ id: 'b', name: 'Paid model', freeTierType: 'Freemium / Paid' }),
+      makeModel({ id: 'c', name: 'Unknown tier', freeTierType: 'Not published' })
+    ];
+    const html = renderCatalogPair(models);
+
+    expect(chipCount(html, 'All free (excl. paid)')).toBe(1);
+    expect(chipCount(html, 'All tiers')).toBe(3);
+  });
+
+  it('says where the numbers do not sum, and why', () => {
+    // A model can be served by two gateways, so the provider chips overlap by design. Saying so
+    // is the difference between a reader trusting the section and a reader thinking it is broken.
+    const html = renderCatalogPair(catalog());
+
+    expect(html).toContain('a model on two gateways is counted on both');
+    expect(html).toContain('the free tiers are a subset');
+  });
+});
+
 describe('status counts are internally consistent', () => {
   /**
    * One model in each status bucket, plus a retired row that is hidden by default.
