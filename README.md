@@ -851,6 +851,12 @@ The prompt's own catalogue count is read from the digest for the same reason: it
 assistant described a catalogue smaller than the one its tool searched. `buildSystemPrompt` now
 takes the digest's `counts`; a prompt count cannot drift from the tool again.
 
+A provider can also refuse **inside a successful response**. Groq validates the tool call the model
+writes against the declared schema and, when it does not match, closes a `200` stream with one
+`data: {"error": …}` frame. A reader that looks only for `choices` sees an empty stream — the turn
+ends with no answer. `openAiChat` now raises that frame as a refusal, and the route explains it, so
+the panel says the model wrote a malformed tool call instead of showing silence.
+
 ### Driving the page
 
 Four actions, a closed whitelist declared once in `server/assistant/actions.mjs` and mirrored in

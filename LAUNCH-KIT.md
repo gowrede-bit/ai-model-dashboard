@@ -243,11 +243,20 @@ read, not a measurement:
 | The honesty rules | A missing fact is `null`, never a zero; a timeout contributes no row; a model on two gateways keeps two prices; the window is 1–90 days (default 30) and the payload keeps the newest points; the result is evidence, never a forecast |
 | The wiring | `server/evidenceGraph.mjs` (pure), `server/assistant/evidenceTool.mjs` (input clamp, `evidence_unavailable` if the stores were not wired), the engine's tool dispatch, and `server/cloud/index.mjs` injecting the three history readers into the assistant. The digest now carries exact `providerId`, `gatewayId` and `upstreamModelId` fields, because the stores are keyed by id, never by a display name |
 | The stale count it also fixed | The prompt said the catalogue was **514 entries: 45 hand-curated**; the digest held **594 entries: 125 curated + 469 registry**. `buildSystemPrompt` now takes the digest's own counts, and the guide no longer states a number. A prompt count cannot drift from the tool again |
-| The proof | **2,074 tests in 150 files**, including the graph's nulls (no history, no latency), the unknown model/gateway reasons, the days bound, the two-doors price, the engine dispatch with real stores, and a prompt test that fails if a hard-coded catalogue count returns |
+| The proof | **2,076 tests in 150 files**, including the graph's nulls (no history, no latency), the unknown model/gateway reasons, the days bound, the two-doors price, the engine dispatch with real stores, and a prompt test that fails if a hard-coded catalogue count returns |
 
 The live right now value of the graph is a read of the box's own record; the first honest answer
 may be "no price history for this id", and that is the point. The graph does not create a history
 the ledger never kept.
+
+**The first live question found a silence that predated it.** Groq validates the tool call the
+model writes against the declared schema and, when the arguments do not match, closes a **HTTP 200**
+stream with one `data: {"error": …}` frame. The OpenAI-compatible reader looked only for `choices`,
+saw none, and ended the turn with no text — the reader got `done` and an empty answer. The frame is
+now raised as a refusal, the route explains it ("the model produced a malformed tool call… ask
+again"), and the test pins the exact frame Groq sent on 2026-12-08. This is why the feature was
+tested from the published host, not only in `vitest`: the unit tests could not see a provider's
+protocol quirk.
 
 ---
 

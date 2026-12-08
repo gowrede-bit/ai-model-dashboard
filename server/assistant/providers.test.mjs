@@ -187,3 +187,28 @@ describe('openAiChat under a rate limit', () => {
     await expect(turn).rejects.toThrow(/aborted/i);
   });
 });
+
+describe('openAiChat when the provider reports an error inside a 200 stream', () => {
+  it('raises the frame instead of ending the turn with no answer', async () => {
+    // Measured against Groq on 2026-12-08: a malformed tool call produced HTTP 200 and one
+    // `data: {"error":…}` frame with no trailing blank line. The engine saw no text and no tool
+    // call and emitted `done`, so the reader got silence. The frame is a refusal, not a pause.
+    const body = `data: ${JSON.stringify({
+      error: {
+        message:
+          "tool call validation failed: parameters for tool fetch_url did not match schema: errors: [missing properties: 'url']"
+      }
+    })}`;
+    globalThis.fetch = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      headers: new Headers(),
+      body: new Response(body).body
+    }));
+
+    const turn = drain(chat());
+
+    await expect(turn).rejects.toMatchObject({ streamError: true });
+    await expect(turn).rejects.toThrow(/tool call validation failed/);
+  });
+});
