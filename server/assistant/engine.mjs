@@ -22,6 +22,7 @@
  * context, which the browser measured — and it says so, per field.
  */
 import { ASSISTANT_ACTIONS, sanitizeAction } from './actions.mjs';
+import { runEvidenceTool } from './evidenceTool.mjs';
 import { siteGuide } from './guide.mjs';
 import { buildSystemPrompt, SERVER_TOOLS, TOOL_SPECS } from './prompt.mjs';
 import { anthropicChat, openAiChat } from './providers.mjs';
@@ -132,6 +133,7 @@ export function fitMessagesToBudget({ messages, overheadChars = 0, historyCount 
 /** Human-readable progress, so the panel can show what the assistant is doing. */
 const STATUS_TEXT = {
   search_catalogue: 'Searching the catalogue…',
+  evidence_graph: 'Reading recorded evidence…',
   web_search: 'Searching the web…',
   fetch_url: 'Reading a page…',
   how_to_use_site: 'Reading the site guide…',
@@ -145,6 +147,7 @@ const STATUS_TEXT = {
  *   config: { provider: 'openrouter'|'openai'|'anthropic', apiKey: string, model: string },
  *   catalog: { digest: object|null, search: Function, find: Function },
  *   web: { search: Function, fetchPage: Function },
+ *   stores?: object,
  *   siteContext: object,
  *   history: Array<{role: string, content: string}>,
  *   message: string,
@@ -158,6 +161,7 @@ export async function runAssistantTurn({
   config,
   catalog,
   web,
+  stores = null,
   siteContext,
   pulse = null,
   history,
@@ -166,7 +170,7 @@ export async function runAssistantTurn({
   signal,
   log = console.log
 }) {
-  const system = buildSystemPrompt(siteContext, pulse);
+  const system = buildSystemPrompt(siteContext, pulse, catalog?.digest?.counts ?? null);
   const historyMessages = normalizeHistory(history);
   const messages = [
     ...historyMessages,
@@ -215,6 +219,10 @@ export async function runAssistantTurn({
           includeHistorical: args.includeHistorical === true
         });
         return JSON.stringify({ matchCount: matches.length, matches });
+      }
+
+      case 'evidence_graph': {
+        return JSON.stringify(await runEvidenceTool(args, stores));
       }
 
       case 'web_search': {

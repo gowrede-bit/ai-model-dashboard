@@ -115,6 +115,7 @@ export function explainTurnFailure(err) {
  *   config: { provider: string, model: string, configured: boolean },
  *   catalog: { digest: object|null, search: Function, find: Function },
  *   web: { search: Function, fetchPage: Function },
+ *   stores?: object|null,
  *   log?: (...args: any[]) => void
  * }} options
  */
@@ -125,6 +126,7 @@ export function createAssistantRoutes({
   config,
   catalog,
   web,
+  stores = null,
   resolveSession = null,
   log = console.log
 }) {
@@ -443,6 +445,7 @@ export function createAssistantRoutes({
           config,
           catalog,
           web,
+          stores,
           siteContext: body?.siteContext && typeof body.siteContext === 'object' ? body.siteContext : {},
           pulse: readPulse(),
           history: Array.isArray(body?.history) ? body.history : [],

@@ -133,6 +133,82 @@ describe('runAssistantTurn', () => {
     });
   });
 
+  it('answers a history question from the evidence graph, with the stores it was given', async () => {
+    const recordedAt = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const recordedDay = recordedAt.slice(0, 10);
+    const stores = {
+      catalogue: async () => ({
+        entries: [
+          {
+            id: 'qwen-2.5-coder-32b',
+            name: 'Qwen 2.5 Coder 32B',
+            shortName: 'qwen-coder',
+            provider: 'Qwen',
+            providerId: 'qwen',
+            servingProvider: 'GroqCloud',
+            gatewayId: 'groq',
+            category: 'coding',
+            lifecycle: 'active',
+            contextWindow: 131072,
+            inputPerMillion: 0,
+            outputPerMillion: 0,
+            priceSource: 'publisher',
+            source: { url: 'https://groq.com/pricing', readAt: recordedAt }
+          }
+        ]
+      }),
+      queryHistory: vi.fn(() => ({ ok: false, reason: 'no_ledger_identity' })),
+      rttHistory: vi.fn(() => ({
+        gateways: { groq: [{ at: recordedAt, ms: 90 }] },
+        sampleCount: 1,
+        oldestAt: recordedAt,
+        newestAt: recordedAt
+      })),
+      statusHistory: vi.fn(
+        () =>
+          new Map([
+            ['groq', [{ day: recordedDay, status: 'operational', latencyMs: 90, httpCode: 200 }]]
+          ])
+      ),
+      inferenceHistory: vi.fn(() => ({ samples: {} }))
+    };
+    stubFetchOnce(
+      [
+        { type: 'content_block_start', content_block: { type: 'tool_use', id: 'tu_1', name: 'evidence_graph' } },
+        {
+          type: 'content_block_delta',
+          delta: { type: 'input_json_delta', partial_json: '{"modelId":"qwen-2.5-coder-32b","days":7}' }
+        },
+        { type: 'content_block_stop' },
+        { type: 'message_delta', delta: { stop_reason: 'tool_use' } },
+        { type: 'message_stop' }
+      ],
+      [
+        { type: 'content_block_delta', delta: { type: 'text_delta', text: 'It answered in 90 ms.' } },
+        { type: 'message_delta', delta: { stop_reason: 'end_turn' } },
+        { type: 'message_stop' }
+      ]
+    );
+
+    const outcome = await runAssistantTurn(baseOptions({ stores }));
+
+    expect(outcome.text).toBe('It answered in 90 ms.');
+    expect(outcome.toolNames).toEqual(['evidence_graph']);
+    const secondRoundBody = JSON.parse(globalThis.fetch.mock.calls[1][1].body);
+    const toolResult = secondRoundBody.messages.at(-1).content.find((block) => block.type === 'tool_result');
+    const graph = JSON.parse(toolResult.content);
+    expect(graph.ok).toBe(true);
+    expect(graph.listings[0]).toMatchObject({
+      gatewayId: 'groq',
+      price: { input: 0, output: 0, sourceUrl: 'https://groq.com/pricing', readAt: recordedAt }
+    });
+    expect(graph.latency).toMatchObject({ count: 1, latestMs: 90 });
+    expect(graph.statuses).toEqual([
+      { gatewayId: 'groq', day: recordedDay, status: 'operational', latencyMs: 90, httpCode: 200 }
+    ]);
+    expect(stores.queryHistory).toHaveBeenCalledWith('qwen-2.5-coder-32b', { days: 7 });
+  });
+
   it('emits a validated UI action exactly once, and never executes it', async () => {
     stubFetchOnce(
       [

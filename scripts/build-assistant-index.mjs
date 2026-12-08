@@ -75,7 +75,12 @@ function curatedEntry(model) {
     name: model.name,
     shortName: model.shortName,
     provider: model.providerName,
+    providerId: model.providerId,
     servingProvider: model.gatewayId ? model.providerName : null,
+    // Exact ids, carried beside the display names: the assistant's evidence graph joins these
+    // to the status and round-trip stores, which are keyed by id, never by a brand name.
+    gatewayId: model.gatewayId ?? null,
+    upstreamModelId: model.upstreamModelId ?? null,
     category: model.category,
     categoryLabel: model.categoryLabel,
     description: clip(model.description),
@@ -122,7 +127,10 @@ function registryEntry(id, reading) {
     name: reading.name ?? id,
     shortName: id.slice(slash + 1),
     provider: slash > 0 ? id.slice(0, slash) : id,
+    providerId: slash > 0 ? id.slice(0, slash) : id,
     servingProvider: 'OpenRouter',
+    gatewayId: 'openrouter',
+    upstreamModelId: id,
     category: null,
     categoryLabel: null,
     description: clip(reading.description),

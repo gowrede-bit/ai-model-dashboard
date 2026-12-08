@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -33,13 +33,14 @@ function vaultWith(keys) {
   vi.stubEnv('MODELPULSE_VAULT_DIR', dir);
 }
 
-function services(env = {}) {
+function services(env = {}, options = {}) {
   return createAssistantServices({
     db: new DatabaseSync(':memory:'),
     env,
     pepper: 'test-pepper',
     rootDir: tempDir(),
-    log: () => {}
+    log: () => {},
+    ...options
   });
 }
 
@@ -134,5 +135,114 @@ describe('the assistant search instrument', () => {
     const outcome = await web.search('gemma 4 pricing');
     expect(outcome.provider).toBe('duckduckgo');
     expect(calls[0]).toContain('html.duckduckgo.com');
+  });
+});
+
+describe('evidence stores', () => {
+  it('hands the graph the same digest and delegates every history read', async () => {
+    const history = {
+      readRttHistory: vi.fn(() => ({ gateways: {}, sampleCount: 0, oldestAt: null, newestAt: null })),
+      readStatusHistory: vi.fn(() => new Map()),
+      readInferenceHistory: vi.fn(() => ({ samples: {} }))
+    };
+    const { stores } = services({}, { history });
+
+    // No digest and no page catalogue were generated in this temporary root: the graph gets an
+    // honest empty list, not a catalogue invented from seeds the assistant cannot import.
+    await expect(stores.catalogue()).resolves.toEqual([]);
+
+    expect(stores.rttHistory({ sinceMs: 0, limit: 10 })).toEqual({
+      gateways: {},
+      sampleCount: 0,
+      oldestAt: null,
+      newestAt: null
+    });
+    expect(history.readRttHistory).toHaveBeenCalledWith({ sinceMs: 0, limit: 10 });
+
+    expect(stores.statusHistory({ days: 7 })).toBeInstanceOf(Map);
+    expect(history.readStatusHistory).toHaveBeenCalledWith({ days: 7 });
+
+    expect(stores.inferenceHistory({ sinceMs: 0, limit: 10 })).toEqual({ samples: {} });
+    expect(history.readInferenceHistory).toHaveBeenCalledWith({ sinceMs: 0, limit: 10 });
+
+    // With no ledger on this machine, the price history is a named absence, never a zero.
+    expect(stores.queryHistory('not-a-catalogue-id', { days: 30 })).toMatchObject({ ok: false });
+  });
+
+  it('lets the graph read a page-catalogue row the search index does not hold', async () => {
+    const root = tempDir();
+    mkdirSync(join(root, 'public'), { recursive: true });
+    writeFileSync(
+      join(root, 'public', 'catalogue.json'),
+      JSON.stringify({
+        rows: [
+          {
+            id: 'bulk-model',
+            name: 'Bulk Model',
+            providerId: 'acme',
+            providerName: 'Acme',
+            gatewayId: 'acme',
+            lifecycle: 'active',
+            contextWindow: 8192,
+            upstreamModelId: 'bulk-1',
+            endpointUrl: 'https://acme.test/v1',
+            pricing: {
+              inputPerMillion: 1,
+              outputPerMillion: 2,
+              priceSource: 'reference',
+              source: {
+                url: 'https://acme.test/pricing',
+                readAt: '2026-12-07',
+                authority: 'secondary'
+              }
+            }
+          }
+        ]
+      })
+    );
+
+    const { stores } = services({}, { rootDir: root });
+    const entries = await stores.catalogue();
+
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      id: 'bulk-model',
+      gatewayId: 'acme',
+      upstreamModelId: 'bulk-1',
+      endpointUrl: 'https://acme.test/v1',
+      inputPerMillion: 1,
+      outputPerMillion: 2,
+      priceSource: 'reference',
+      lastVerified: '2026-12-07',
+      origin: 'catalogue'
+    });
+    expect(entries[0].source).toMatchObject({ url: 'https://acme.test/pricing' });
+  });
+
+  it('keeps the digest entry when the page repeats its id', async () => {
+    const root = tempDir();
+    mkdirSync(join(root, 'server', 'data'), { recursive: true });
+    writeFileSync(
+      join(root, 'server', 'data', 'assistant-catalogue.json'),
+      JSON.stringify({
+        counts: { total: 1, curated: 1, registry: 0 },
+        entries: [
+          { id: 'same-id', name: 'Digest', provider: 'D', providerId: 'd', origin: 'curated' }
+        ]
+      })
+    );
+    mkdirSync(join(root, 'public'), { recursive: true });
+    writeFileSync(
+      join(root, 'public', 'catalogue.json'),
+      JSON.stringify({
+        rows: [{ id: 'same-id', name: 'Page', providerId: 'p', providerName: 'P', gatewayId: 'p' }]
+      })
+    );
+
+    const { stores } = services({}, { rootDir: root });
+    const entries = await stores.catalogue();
+
+    expect(entries.filter((entry) => entry.id === 'same-id')).toHaveLength(1);
+    expect(entries[0].name).toBe('Digest');
   });
 });
