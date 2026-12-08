@@ -48,6 +48,15 @@ async function* ssePayloads(body) {
       }
     }
   }
+
+  // A stream that closes without its final blank line still carries a frame. Dropping it would
+  // lose the last text delta, or — worse — the provider's error frame.
+  for (const line of buffer.split('\n')) {
+    if (!line.startsWith('data:')) continue;
+    const payload = line.slice(5).trim();
+    if (payload === '' || payload === '[DONE]') continue;
+    yield payload;
+  }
 }
 
 /** One finished tool call, as the loop sees it. */
@@ -116,6 +125,27 @@ function sleep(ms, signal) {
     if (signal?.aborted) onAbort();
     else signal?.addEventListener?.('abort', onAbort, { once: true });
   });
+}
+
+/**
+ * An error the provider reported **inside** a 200 stream.
+ *
+ * Groq validates the tool call the model produced against the declared schema and, when it does
+ * not match, emits one `data: {"error":…}` frame and closes with HTTP 200. Ignoring that frame
+ * because it has no `choices` is how an answer became silence: the engine saw a stream with no
+ * text and no tool call, and told the reader nothing at all. The frame is a refusal, so it is
+ * raised as one.
+ */
+function streamError(label, payload) {
+  const detail =
+    typeof payload?.message === 'string'
+      ? payload.message
+      : typeof payload === 'string'
+        ? payload
+        : JSON.stringify(payload ?? {});
+  const error = new Error(`${label} refused the request mid-stream: ${detail.slice(0, 300)}`);
+  error.streamError = true;
+  return error;
 }
 
 /** One HTTP failure, carrying what the route layer needs to explain it rather than guess. */
@@ -194,6 +224,8 @@ export async function* openAiChat({ baseUrl, apiKey, model, messages, tools, sys
     } catch {
       continue;
     }
+
+    if (chunk.error) throw streamError(baseUrl, chunk.error);
 
     if (chunk.usage) usage = chunk.usage;
 

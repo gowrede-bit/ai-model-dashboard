@@ -436,4 +436,14 @@ describe('explainTurnFailure', () => {
   it('calls anything else unexpected instead of blaming a rate limit', () => {
     expect(explainTurnFailure(new Error('socket hang up'))).toMatch(/unexpected error/);
   });
+
+  it('names a refused tool call rather than answering in silence', () => {
+    // Groq validates the model's tool call against the declared schema and reports a mismatch as
+    // one frame in a 200 stream. The engine used to see an empty stream and emit no answer at all;
+    // the frame is now raised and explained here.
+    const error = new Error(
+      'https://api.groq.com/openai/v1 refused the request mid-stream: tool call validation failed: parameters for tool fetch_url did not match schema'
+    );
+    expect(explainTurnFailure(error)).toMatch(/malformed tool call/);
+  });
 });

@@ -104,6 +104,11 @@ export function explainTurnFailure(err) {
       ? `The assistant’s model is rate-limited right now — the provider says to wait about ${Math.ceil(waitMs / 1000)}s.`
       : 'The assistant’s model is rate-limited right now. Wait a few seconds and ask again.';
   }
+  // Groq checks the model's tool call against the declared schema and refuses the whole stream
+  // when it does not match. That reaches here as an error now instead of an empty answer.
+  if (/tool call validation failed/i.test(detail)) {
+    return 'The assistant’s model produced a malformed tool call and the provider refused it. That is usually a one-off — ask again.';
+  }
   return 'The assistant hit an unexpected error while answering. Try again.';
 }
 
