@@ -841,6 +841,16 @@ history readers from the same database the rest of the machine writes;
 `gatewayId` and `upstreamModelId` fields, because the stores are keyed by id and a brand name is
 not an id.
 
+**The tool returns a summary, and says so.** The graph itself keeps forty latency points and
+fourteen status days; the tool keeps the newest few of each — three doors, five price moves, four
+latency points, four status days, two generations — and returns the counts beside them. That is
+not decoration: the provider's request budget leaves about four thousand characters for tool
+results once the prompt and the tool declarations have been sent, and a result larger than that
+is **clipped**. Measured live, a clipped result made the model call `evidence_graph` four times
+for the same subject, each time asking again, until the tool-round cap ended the answer
+mid-sentence. The summary says what it is, so the model can answer from it or ask for fewer
+days.
+
 The graph's catalogue is the digest **plus the page's provider-catalogue rows**
 (`public/catalogue.json`), deduplicated by id, so an id the page shows can be looked up even when
 the search index does not hold it. Search stays narrow on purpose — it recommends — while the graph
