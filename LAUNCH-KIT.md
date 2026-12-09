@@ -1200,32 +1200,31 @@ Both fixed in the Jarvis repo (PRs #52 and #53).
 | The campaign ledger | **29 records**, chain verified, head `04b90bae…`, `actual_spend: 0.0` — unchanged by any of this |
 | The box's tree | At the merged SHA; the ledger, the status chain, the notes' digests, the offsite copy and all three scheduled tasks verified after the redeploy |
 
-### 9.8b Six keeper PRs are still open, and what each one is
+### 9.8b The six keeper PRs, and how each was resolved (2026-12-09)
 
-The keeper opens a PR and waits. Six are open, all from November, and a technical reader who
-sees them should know what they actually contain — because **three of the six have titles that do
-not describe their diffs**, and one of them would *revert* live data if it were merged.
+The keeper opens a PR and waits. Six were open, all from November, and a technical reader who
+sees them should know what they actually contained — because **three of the six had titles that
+did not describe their diffs**, and one of them would *revert* live data if it were merged.
 
-| PR | Title says | The diff actually is | Mergeable |
+On 2026-12-09 the owner delegated the decision. Every one was resolved; the record is kept here
+so the reasoning can be checked, not just the outcome.
+
+| PR | Title said | The diff actually was | Resolved |
 |---|---|---|---|
-| **#15** | adds a PM2 ecosystem config for 24/7 operation | A new `ecosystem.config.js`. **PM2 is not used anywhere** — the box's supervisor is a WMI process launcher (`scripts/restart-site.bat`), and there is no `pm2` in `package.json`, in any script, or in the deployment. A second supervisor for a site that already has one | Clean |
-| **#28** | README: the documentation lists three npm commands for price collection | **No README change at all.** The diff is a regenerated `priceIndexData.json`/`.ts` from **2026-11-16** — a snapshot of the price index as it was then. Today's index is generated **2026-12-04** and carries **765 changes**; that snapshot carries **510**. Merging it would roll the published index back two and a half weeks | **Conflicting** |
-| **#30** | README: clarify that "bound to the network" means all interfaces | One line of `README.md`: `bound to the network` → `bound to all network interfaces (0.0.0.0)`. **The only one whose title matches its diff, and the only one that is a plain improvement.** The README already says `HOST=0.0.0.0` in the same block, so the line is being made consistent with itself | Clean |
-| **#31** | `directoryContent.ts`: add a `MigrationDelta` interface | A new exported interface with **nothing importing it** and no field using it. Dead code, and an exported type is a promise to keep it | Clean |
-| **#32** | `benchmarksData.ts`: add documentation to the benchmark definitions | A four-line comment above `BENCHMARKS`. The file **already has** a fourteen-line comment above the same array explaining why the catalogue is closed and why the URL lives there — and this one says the scores are "sourced from official technical reports or independent third-party audits", which is **not** what the file says. Each row names one leaderboard URL and one read date | Clean |
-| **#49** | created `src/data/hardwareCosts.ts` | A new 104-line file with **nothing importing it** (a local-vs-cloud TCO helper with no consumer), **plus a regenerated price index** that removes the whole `ledger` block — the published index carries **4,023,590 readings over 26,381 identities and 25,932 moves as of 2026-12-04**, and this PR would replace it with the 2026-11-26 snapshot | **Conflicting**, and its CI is red |
+| **#15** | adds a PM2 ecosystem config for 24/7 operation | A new `ecosystem.config.js`. **PM2 is not used anywhere** — the box's supervisor is a WMI process launcher (`scripts/restart-site.bat`), and there is no `pm2` in `package.json`, in any script, or in the deployment. A second supervisor for a site that already has one | **Closed** — a third supervisor is the fault already measured as 237,430 `EADDRINUSE` lines |
+| **#28** | README: the documentation lists three npm commands for price collection | **No README change at all.** The diff is a regenerated `priceIndexData.json`/`.ts` from **2026-11-16** — a snapshot of the price index as it was then. Today's index is newer, and merging it would roll the published index back two and a half weeks | **Closed** — a refresh that publishes less than the build before it |
+| **#30** | README: clarify that "bound to the network" means all interfaces | One line of `README.md`: `bound to the network` → `bound to all network interfaces (0.0.0.0)`. The only one whose title matched its diff, and a plain improvement | **Merged** |
+| **#31** | `directoryContent.ts`: add a `MigrationDelta` interface | A new exported interface with **nothing importing it** and no field using it. Dead code, and an exported type is a promise to keep it | **Closed** — no producer, no renderer, no data |
+| **#32** | `benchmarksData.ts`: add documentation to the benchmark definitions | A four-line comment above `BENCHMARKS`. The file **already had** a fourteen-line comment above the same array explaining why the catalogue is closed and why the URL lives there — and this one said the scores were "sourced from official technical reports or independent third-party audits", which is **not** what the file says. Each row names one leaderboard URL and one read date | **Closed** — a blanket provenance claim the per-row citations do not support |
+| **#49** | created `src/data/hardwareCosts.ts` | A new 104-line type file with **nothing importing it**, **plus a regenerated price index** that removes the whole `ledger` block — the published index carries the five-year measurement, and this PR would replace it with a 2026-11-26 snapshot | **Closed** — an empty structure invites estimates, and it removes the ledger |
 
-**What this is, and is not.** These are the keeper's own PRs, and the keeper's policy is
-explicit: an offered PR nobody merges suppresses every later offer of the same drift, so it
-**asks the owner** to merge or close rather than deciding alone. Closing another agent's PRs
-unilaterally is not a decision this review gets to make — so it has not made one.
-
-**What is worth the owner's minute.** **#30** is a one-line README improvement and can be
-merged as it stands. **#15**, **#31** and **#32** are small and self-contained and are better
-closed than left open. **#28** and **#49** are the two that would do damage if merged blind:
-both carry a stale price-index snapshot, and #49 would strip the ledger block from the published
-index. If the keeper's daily pass is still running, closing these also unblocks it — an open PR
-with the same drift stops it from re-offering the fix.
+**The later #141.** On 2026-12-09 the keeper opened #141 for missing test coverage of
+`communityDecisionClient`. Its price-index half would delete the committed `ledger` block for the
+same reason #49 would — a build on the keeper's worktree, which has no local ledger. It was
+closed with that explanation. The test half was worth having, but its version assigned
+`global.fetch` with no restoration, so a later test file in the same worker inherited the stub;
+it landed as **#143** with `vi.stubGlobal` / `vi.unstubAllGlobals` and six assertions. That is
+the honest resolution of all seven offers.
 
 ### 9.8a Not rotating the token: what it costs, and what it does not
 
@@ -1338,7 +1337,7 @@ payment, a fake review, an undisclosed endorsement, a statistic that was not mea
 written as if it were a reader, or a channel that was not activated with its own approval,
 zero-cost terms, provider limit and recorded rollback evidence.
 
-### 9.9 What is implemented, and what is not — 2026-12-05
+### 9.9 What is implemented, and what is not — 2026-12-09
 
 The machinery is built and proved; the campaign is two posts in. This is the honest split, so
 nobody has to guess which of the two a given question is about.
@@ -1373,7 +1372,7 @@ nobody has to guess which of the two a given question is about.
 | **The newsletter** | Blocked on a list, consent and a webhook. The adapter exists |
 | **Four of the five pieces** | Prepared and unposted. `content-003` (TTFT), `content-004` (free tier), `content-005` (the gaps) and `content-006` (a day with no reading) are each claim-bound with a `site` variant, so they are publishable now — within the 2 remaining site posts per rolling 7 days |
 | **The payment portal** | **Switched on, with test keys** (§9.8c). Razorpay accepted the pair, the webhook is registered and subscribed to `payment.authorized`, and the whole flow was proved on the box: a real order created through the site's own route, a wrongly-signed delivery refused, a correctly-signed one activating Pro. Checkout runs in **test mode** — nothing is charged — so the **live** key pair and the live KYC are still the owner's. The two defects that had to be fixed first are in §9.8a |
-| **Six open keeper PRs** | Not merged and not closed. They are the owner's to decide — §9.8b says what each one actually contains |
+| **The keeper's PR backlog** | Cleared on 2026-12-09: #30 merged, #15/#28/#31/#32/#49 closed with the reasons in §9.8b. The later #141 was closed because its price-index half would delete the committed ledger; its test half landed as #143 with a scoped `fetch` stub |
 
 **The one-line version:** every safety and evidence mechanism the campaign promised is built and
 proved; what is missing is reach — the domain, the channel accounts, and the hands to press
