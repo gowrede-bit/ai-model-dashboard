@@ -45,6 +45,27 @@ function Say([string]$Message) {
     Add-Content -Path $Log -Value $line -Encoding utf8
 }
 
+# Keep the log a log.
+#
+# It grew to 117MB on 2026-12-08, and almost all of it was one line repeated: a second
+# supervisor could not bind port 4173 and said so every ten seconds for an hour (237,430
+# `EADDRINUSE` lines). A log nobody can read is not evidence, and a disk filling with it is
+# not free. The newest lines are kept and the file is trimmed on start.
+$LogMaxBytes = 5MB
+function Trim-Log {
+    if (-not (Test-Path $Log)) { return }
+    $size = (Get-Item $Log).Length
+    if ($size -le $LogMaxBytes) { return }
+    try {
+        $lines = Get-Content $Log -Tail 4000 -Encoding utf8
+        Set-Content -Path $Log -Value $lines -Encoding utf8
+        Say ("log trimmed from {0}MB to {1} lines" -f [math]::Round($size / 1MB, 1), $lines.Count)
+    } catch {
+        Write-Warning ("could not trim the log: {0}" -f $_.Exception.Message)
+    }
+}
+Trim-Log
+
 # Kaspersky intercepts TLS on this box. Node uses its own CA bundle, so every fetch() failed with
 # SELF_SIGNED_CERT_IN_CHAIN while curl (the Windows store) worked - which took the assistant and
 # every provider call down. The fix is to trust the interception root Kaspersky installs into the
@@ -63,6 +84,28 @@ if (-not (Test-Path (Join-Path $Root 'dist\index.html'))) {
     Say 'no build in dist\ - refusing to start. Run: npm run build'
     Write-Error 'No build in dist\. Run: npm run build'
     exit 1
+}
+
+# One supervisor, never two.
+#
+# There are two ways this supervisor is started: the `ModelPulseSite` scheduled task (a boot
+# trigger) and `scripts\restart-site.bat` (which starts it through WMI so it outlives the SSH
+# session). They used to fight: a deploy killed the task's instance, Task Scheduler restarted it
+# a minute later (its restart policy is 999 attempts), and the restarted supervisor could not
+# bind port 4173 because the deploy's instance held it - so it wrote `EADDRINUSE` every ten
+# seconds until something gave. The site's own log carried 237,000 of those lines, and the task
+# was left reporting a failed run for a site that was serving perfectly well.
+#
+# So the supervisor asks the port who is already there. If somebody else is serving, this
+# instance says so and exits 0 - a clean exit is not a failure, so nothing restarts it, and the
+# log stays a record of the site rather than of a fight between two copies of the site.
+$PortInUse = Get-NetTCPConnection -LocalPort $env:PORT -State Listen -ErrorAction SilentlyContinue
+if ($PortInUse) {
+    $ownerPid = ($PortInUse | Select-Object -First 1).OwningProcess
+    $owner = Get-CimInstance Win32_Process -Filter "ProcessId = $ownerPid" -ErrorAction SilentlyContinue
+    $ownerCmd = if ($owner) { ($owner.CommandLine -replace '\s+', ' ').Trim() } else { 'unknown' }
+    Say "port $($env:PORT) is already served by pid $ownerPid ($ownerCmd) - nothing to do"
+    exit 0
 }
 
 Say "supervisor start - serving $Root on http://127.0.0.1:$($env:PORT)"

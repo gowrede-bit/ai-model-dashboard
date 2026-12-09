@@ -149,11 +149,38 @@ function rcloneBaseArgs(config) {
   return path ? ['--config', path] : [];
 }
 
+/**
+ * How to run a given rclone program.
+ *
+ * The real program is an executable (`rclone`, `rclone.exe`). A **Node script** is also
+ * accepted, and is run with Node explicitly.
+ *
+ * ## Why this matters
+ *
+ * The checks that prove this machinery use a stand-in for rclone written in Node, and that
+ * stand-in cannot be executed on Windows: a `.mjs` file with a `#!/usr/bin/env node` shebang
+ * fails there with `EFTYPE`, because Windows has no shebang handler. Measured on the box on
+ * 2026-12-09, nine of the seventeen offsite checks failed for exactly that reason — and the
+ * keeper, which runs the site's own suite as its hourly baseline on that box, therefore
+ * reported `baseline_failed` every hour and asked the owner to fix a site that was green
+ * everywhere else.
+ *
+ * The offsite copy is proved on the machine that makes it. Running a Node script with Node is
+ * what makes that true on Windows as well as on a Mac.
+ */
+export function rcloneInvocation(rclone, rcloneArgs) {
+  if (/\.(mjs|cjs|js)$/i.test(String(rclone))) {
+    return { command: process.execPath, args: [String(rclone), ...rcloneArgs] };
+  }
+  return { command: rclone, args: [...rcloneArgs] };
+}
+
 export function runRclone(
   rcloneArgs,
   { encoding = 'utf8', rclone = RCLONE, config = RCLONE_CONFIG } = {}
 ) {
-  return execFileSync(rclone, [...rcloneBaseArgs(config), ...rcloneArgs], {
+  const { command, args } = rcloneInvocation(rclone, [...rcloneBaseArgs(config), ...rcloneArgs]);
+  return execFileSync(command, args, {
     encoding,
     maxBuffer: 256 * 1024 * 1024,
     timeout: 15 * 60 * 1000,
