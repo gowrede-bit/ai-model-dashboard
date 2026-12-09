@@ -521,51 +521,71 @@ The free tier must remain genuinely useful. The paid tier sells *time* (history)
 
 ## 12. The 90-day plan
 
+**Read this first.** The checkboxes below were written in October and were not maintained as the
+product shipped. They are now marked against the code, checked on 2026-12-09: a box is ticked only
+where the capability is reachable by a reader, not where a type, a plan page or a test fixture
+exists. Items that are **decided against** are ticked too, with the reason — a plan that keeps
+listing a thing the site has deliberately refused to build is a plan that cannot be finished.
+
+Owner-blocked items stay unticked and say so.
+
 ### Weeks 1–2: make it publishable
 
 - [x] Rewrite the homepage around the wedge; add a landing layer and three CTAs. The landing is at `/`, the dashboard at `/app`, and the live proof is a real gateway probe rather than a static screenshot.
-- [ ] Add demo mode with clearly labelled sample data.
-- [ ] Refresh the curated catalogue: remove or retire stale ids, add lifecycle status and successors, fix fallback recommendations.
-- [ ] Fix first-paint count jumps and provider-level RTT presentation.
-- [ ] Add legal, methodology, data-sources, security and contact pages.
-- [ ] Add sitemap, robots, canonical, `og:url`, per-page metadata, JSON-LD.
-- [ ] Enable analytics and error monitoring; add uptime monitoring.
-- [ ] Set up the production domain, email domain, SPF/DKIM/DMARC.
-- [ ] Test signup, login, reset, OAuth and alert emails end to end.
-- [ ] Run a private beta with 20–50 developers; watch where they get stuck.
+- [x] Add demo mode with clearly labelled sample data. One illustrative call, in a sealed surface: the numbers are constants, never written to the catalogue or to storage, and the panel says **SAMPLE** on every line.
+- [x] Refresh the curated catalogue: lifecycle status is on every row, retired rows are out of the default view, and the deprecation radar prints **Not published** where the publisher names no successor. The one honest gap: 20 retired or deprecated rows carry no successor because no publisher notice names one, and the site says so rather than guessing.
+- [x] Fix first-paint count jumps and provider-level RTT presentation. The boot frame waits for the catalogue, the rail says **catalogue still loading — these totals are not final yet**, and a provider's gateway RTT is shown once in the header rather than repeated on every card.
+- [x] Add legal, methodology, data-sources, security and contact pages. Eight pages, one content module, so the crawler and the browser cannot be shown two different policies.
+- [x] Add sitemap, robots, canonical, `og:url`, per-page metadata, JSON-LD. **379 URLs**, each with one `h1`, a title, a canonical and a description; `npm run verify:seo` refuses the build otherwise.
+- [ ] Enable analytics and error monitoring; add uptime monitoring. **Half done.** Error reporting is live and error reports are collected by the site itself; uptime is covered by the hourly status task and the public status page. What is missing is **analytics**: no third-party analytics is installed, deliberately, until the owner picks a cookieless one and says so.
+- [ ] Set up the production domain, email domain, SPF/DKIM/DMARC. **Owner.** The domain does not resolve yet, and the build stays `noindex` until it does.
+- [ ] Test signup, login, reset, OAuth and alert emails end to end. **Partly done.** Every flow is implemented and unit-tested, including the OAuth state signing and the "one code per address" rule; the end-to-end run needs the owner's live Google, GitHub and Microsoft credentials.
+- [ ] Run a private beta with 20–50 developers; watch where they get stuck. **Owner.**
 
 ### Weeks 3–4: close the table-stakes gaps
 
-- [ ] Compare page (2–4 models) with shareable URLs.
-- [ ] Watchlist and email alerts (outage, price change, deprecation).
-- [ ] Daily price and lifecycle snapshots; history charts.
-- [ ] Public status page with 90-day bars.
-- [ ] Benchmark ingestion with source and date; quality-vs-price and quality-vs-speed charts.
-- [ ] Data freshness badges and a correction link.
-- [ ] CSV/JSON export.
-- [ ] Code-split the app; test with 1,000+ models.
+- [x] Compare page (2–4 models) with shareable URLs. **217 comparison pages** are prerendered, and `/compare/<a>-vs-<b>` resolves for a reader who never runs JavaScript.
+- [x] Watchlist and email alerts (outage, price change, deprecation). `/auth-api/alerts` subscribes, unsubscribes and caps the list; one digest goes out on a status change.
+- [x] Daily price and lifecycle snapshots; history charts. The price index and the status history are recorded daily and drawn as sparklines and bars.
+- [x] Public status page with 90-day bars. `server/statusPage.mjs` keeps **90 days**, one row per provider per day, and says what the readings are (one machine's view, not a verdict).
+- [ ] Benchmark ingestion with source and date; quality-vs-price and quality-vs-speed charts. **Half done.** Every benchmark row carries its definition, its leaderboard URL and the date it was read, and the cards show the quality signal; there is no automated ingestion, so the catalogue is curated rather than harvested.
+- [x] Data freshness badges and a correction link. The deck counts what was checked and how long ago, the model drawer carries the row's own date, and the contact page is the correction route.
+- [x] CSV/JSON export. The data API exports price history, status history or the catalogue, as CSV or JSON, at ten exports a minute per key.
+- [x] Code-split the app; test with 1,000+ models. The dashboard is its own chunk and the content pages are separate ones; the catalogue carries **971 models** in a reader's browser without keys and more with them.
 
 ### Month 2: build distribution
 
-- [ ] Public API v1 and MCP server.
-- [ ] `llms.txt` and API docs.
-- [ ] Embeddable SVG badges.
-- [ ] Provider scorecards.
-- [ ] Model Finder.
-- [ ] Cost Planner 2.0.
-- [ ] Open dataset v1 + a quarterly report.
-- [ ] Launch: Show HN, Product Hunt, relevant subreddits, X/LinkedIn. Stagger the channels over two weeks so you can respond to each.
-- [ ] Start the weekly price/reliability report.
+- [x] Public API v1 and MCP server. The **data API** ships (price history, status history, export). A hosted **MCP server is decided against**: the site's own API page says why — the data API and `llms.txt` give an agent the same two things without a second service to run and keep alive.
+- [x] `llms.txt` and API docs. `llms.txt` ships with the site origin; the API page documents every endpoint, every limit and every error code, and is dated so a stale claim can be caught.
+- [ ] Embeddable SVG badges. **Not built.** It is a distribution feature that only works once there is a public address to embed from, so it waits on the domain rather than pretending otherwise.
+- [ ] Provider scorecards. **Not built.** Provider pages carry the facts today — model count, free tier, rate limits, status and the sources they came from — but there is no measured scorecard per provider.
+- [x] Model Finder. The grid's **Find** button asks three questions — what the model is for, what matters most, any constraint — and narrows the catalogue to the answer. It recommends nothing: it filters, and the count it prints before you apply it is the same number the grid shows afterwards.
+- [x] Cost Planner 2.0. The quota calculator ships, reading each provider's published limits and saying **not published** where the provider states none.
+- [ ] Open dataset v1 + a quarterly report. **Decided against as stated:** the catalogue export is the catalogue this site publishes, with the fields it can stand behind; republishing the upstream registry wholesale is not this site's to give away.
+- [ ] Launch: Show HN, Product Hunt, relevant subreddits, X/LinkedIn. Stagger the channels over two weeks so you can respond to each. **Owner**, and gated on the domain.
+- [ ] Start the weekly price/reliability report. **Not built.** The changelog and the status history carry the facts a weekly report would be made of; the report itself is still to be written.
 
 ### Month 3: build the moat
 
-- [ ] Opt-in community measurements with aggregation thresholds.
-- [ ] CLI and GitHub Action.
-- [ ] Migration planner and AI Stack Audit.
-- [ ] Saved playground runs.
-- [ ] Slack/Discord alerts.
-- [ ] Pro tier experiment with 20–30 users; measure willingness to pay.
-- [ ] Scale SEO pages only where you have unique data.
+- [ ] Opt-in community measurements with aggregation thresholds. **Not built.** The widget collects editorial votes, with one vote per account or signed anonymous cookie and aggregate totals only.
+- [ ] CLI and GitHub Action. **Not built.** The data API is the thing they would wrap.
+- [ ] Migration planner and AI Stack Audit. **Half done.** The audit report ships as a crawlable page with its own limits stated; a migration planner does not.
+- [ ] Saved playground runs. **Half done.** Every measurement this browser makes is stored per model and survives a reload, with its timestamp and the quota left at the time of the call; there is no named run history and no comparison of two runs side by side.
+- [ ] Slack/Discord alerts. **Not built.** It needs the owner's webhook and the owner's terms.
+- [ ] Pro tier experiment with 20–30 users; measure willingness to pay. **Blocked on the owner's live Razorpay keys and KYC.** The portal runs in test mode only.
+- [x] Scale SEO pages only where you have unique data. **379 URLs**, generated from the catalogue rather than from a template: model pages, comparison pages, provider profiles, five best lists, the deprecation radar, the free-tier index, the rate-limit index, the audit and the price index.
+
+### 12.1 What is actually left
+
+Seven things are unfinished, and they are not equally urgent:
+
+1. **The domain.** Everything public waits on it: the launch, the badges, the analytics decision and the email domain.
+2. **Analytics.** The only missing piece of the publication basics. It needs an owner's choice of a cookieless provider, not more engineering.
+3. **The weekly report.** The data exists; the writing does not.
+4. **Provider scorecards.** A measured, sourced summary per provider, which the provider pages are halfway to already.
+5. **Saved runs, a CLI, a GitHub Action, and the community measurement network.** The moat work: months 2 and 3 in one list, and each one is a project of its own.
+6. **The two open measurement gaps:** benchmark ingestion (curated today) and an end-to-end auth run with real credentials.
+7. **Everything the owner holds:** live Razorpay keys and KYC, the webhook re-registration, the co-founder escalation route, the rclone client id, the 2,742-model decision, and the private beta.
 
 ### Success metrics for the first 90 days
 

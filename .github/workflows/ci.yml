@@ -87,6 +87,9 @@ jobs:
       - name: The filter rail headings lay out
         run: npm run verify:rail-heading -- --url http://127.0.0.1:4173
 
+      - name: The model finder lays out
+        run: npm run verify:model-finder -- --url http://127.0.0.1:4173
+
   windows:
     # The box runs Windows PowerShell 5.1, not PowerShell 7, and the site's
     # recovery scripts run there unattended. A script that only parses on the

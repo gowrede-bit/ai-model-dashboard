@@ -9,7 +9,8 @@ import {
   Globe,
   Search,
   Crown,
-  ChevronDown
+  ChevronDown,
+  Compass
 } from 'lucide-react';
 import type { AIModel, ModelCategory, ModelFamily, ProbeResult } from '../types/model';
 import { PROVIDERS } from '../data/providersData';
@@ -21,8 +22,7 @@ import {
   rateLimitLabel,
   contextWindowLabel,
   contextSortValue,
-  priceSummary,
-  KNOWN_FREE_TIERS
+  priceSummary
 } from '../services/metricSelectors';
 import { servingProviderId, servingProviderName } from '../services/apiProber';
 import { recommendedOffer } from '../services/modelIdentity';
@@ -30,12 +30,12 @@ import { LIFECYCLE_RANK } from '../services/modelLifecycle';
 import {
   CatalogDerivedContext,
   computeCatalogCounts,
-  familyHasIssues,
-  familyIsOperational,
   useCatalogFilters,
   useCatalogDerived,
   type SortKey
 } from '../hooks/useCatalogFilters';
+import { matchesCatalogCriteria } from '../services/catalogFiltering';
+import { ModelFinder } from './ModelFinder';
 
 /**
  * How many models the grid opens with.
@@ -183,6 +183,15 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
     sortBy
   } = f;
 
+  /**
+   * Whether the model finder is open.
+   *
+   * Held here, in the **main** instance of this component, because the finder is opened from the
+   * grid's toolbar and the rail instance renders no toolbar. `App` mounts this component twice —
+   * once per variant — so this state has to live where the button that opens it lives.
+   */
+  const [finderOpen, setFinderOpen] = useState(false);
+
   // ─── Derived (recomputed when the catalogue changes) ──────────────────
   const counts = useMemo(
     () => computeCatalogCounts(families, showRetired),
@@ -217,65 +226,18 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
   ].join('|');
 
   const filteredFamilies = useMemo(() => {
-    const filtered = families.filter((family) => {
-      // Retired rows are history. They remain reachable through "Show retired" and through a
-      // direct model page, but they do not sit in the default catalogue pretending to be choices.
-      if (!showRetired && family.lifecycle === 'retired') return false;
-
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesName =
-          family.name.toLowerCase().includes(q) ||
-          family.shortName.toLowerCase().includes(q);
-        // Searching a provider finds the models it offers — which is the useful behaviour now
-        // that providers live inside the card rather than beside it.
-        const matchesProvider = family.offers.some(
-          (offer) =>
-            offer.providerName.toLowerCase().includes(q) ||
-            servingProviderName(offer).toLowerCase().includes(q)
-        );
-        const matchesTags = family.offers.some((offer) =>
-          offer.tags.some((tag) => tag.toLowerCase().includes(q))
-        );
-        const matchesDesc = family.description.toLowerCase().includes(q);
-        if (!matchesName && !matchesProvider && !matchesTags && !matchesDesc) {
-          return false;
-        }
-      }
-
-      // Provider filter: the model is reachable through this provider.
-      if (
-        selectedProvider !== 'all' &&
-        !family.offers.some((offer) => servingProviderId(offer) === selectedProvider)
-      ) {
-        return false;
-      }
-
-      // Free-tier filter: any provider offers this tier.
-      if (selectedFreeTier !== 'all') {
-        const tiers = family.offers.map((offer) => offer.freeTierType);
-        if (selectedFreeTier === 'all_free') {
-          if (!tiers.some((tier) => KNOWN_FREE_TIERS.includes(tier))) return false;
-        } else if (!tiers.includes(selectedFreeTier as (typeof tiers)[number])) {
-          return false;
-        }
-      }
-
-      if (selectedCategory !== 'all' && family.category !== selectedCategory) return false;
-
-      if (selectedStatus === 'operational' && !familyIsOperational(family)) return false;
-      if (selectedStatus === 'issues' && !familyHasIssues(family)) return false;
-      // The complement of the two above: no observed operational evidence and no known fault.
-      // `familyIsOperational` already excludes faults, so the pair is exhaustive.
-      if (
-        selectedStatus === 'unknown' &&
-        (familyIsOperational(family) || familyHasIssues(family))
-      ) {
-        return false;
-      }
-
-      return true;
-    });
+    // The rule set lives in `services/catalogFiltering.ts`, so the finder can count the models its
+    // own answers would show with the same function the grid filters with. One rule, one number.
+    const filtered = families.filter((family) =>
+      matchesCatalogCriteria(family, {
+        searchQuery,
+        selectedProvider,
+        selectedFreeTier,
+        selectedCategory,
+        selectedStatus,
+        showRetired
+      })
+    );
 
     const sorted = filtered.sort((a, b) => {
       const offerA = recommendedOffer(a);
@@ -366,11 +328,21 @@ export const ModelCatalog: React.FC<ModelCatalogProps> = ({
         totalListings={allOffers.length}
         firstSweepProgress={firstSweepProgress}
         onOpenFilters={onOpenFilters}
+        onOpenFinder={() => setFinderOpen(true)}
         onInspectModel={onInspectModel}
         onCopyConfig={onCopyConfig}
         onFallbackClick={onFallbackClick}
         onProbeResult={onProbeResult}
       />
+      {/* The finder is mounted only while it is open, so its answers always start from the
+          filters that are actually in force. */}
+      {finderOpen && (
+        <ModelFinder
+          families={families}
+          searchQuery={searchQuery}
+          onClose={() => setFinderOpen(false)}
+        />
+      )}
     </CatalogDerivedContext.Provider>
   );
 };
@@ -682,6 +654,8 @@ interface MainStageProps {
   totalListings: number;
   firstSweepProgress: { done: number; total: number } | null;
   onOpenFilters?: () => void;
+  /** Opens the model finder. */
+  onOpenFinder?: () => void;
   onInspectModel: (familyKey: string) => void;
   onCopyConfig: (model: ModelFamily['referenceOffer']) => void;
   onFallbackClick: (modelId: string) => void;
@@ -694,6 +668,7 @@ const MainStage: React.FC<MainStageProps> = ({
   totalListings,
   firstSweepProgress,
   onOpenFilters,
+  onOpenFinder,
   onInspectModel,
   onCopyConfig,
   onFallbackClick,
@@ -754,6 +729,19 @@ const MainStage: React.FC<MainStageProps> = ({
           </span>
         </div>
         <div className="mp-toolbar__actions">
+          {/* The finder, for a reader who does not yet know which facet they want. It asks the
+              goal-shaped questions and applies the answers to the same filters the rail uses. */}
+          {onOpenFinder && (
+            <button
+              type="button"
+              className="mp-btn mp-btn--sm mp-toolbar__finder"
+              onClick={onOpenFinder}
+              aria-label="Find a model"
+            >
+              <Compass size={13} aria-hidden="true" />
+              <span>Find</span>
+            </button>
+          )}
           {/* Phone-only: the rail is hidden below 960px, so this is the one way to reach the
               filters there. The class hides it everywhere else — see the responsive block. */}
           {onOpenFilters && (

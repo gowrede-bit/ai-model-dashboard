@@ -2412,6 +2412,103 @@
 .mp-modal__body { padding: var(--space-5); overflow-y: auto; flex: 1; }
 .mp-modal__footer { padding: var(--space-3) var(--space-5); border-top: 1px solid var(--border-default); }
 
+/* ─── Model finder ─────────────────────────────────────────────────────── */
+/* The finder reuses the modal shell; these are its own parts. */
+.mp-finder { max-width: 680px; }
+.mp-finder__title-wrap { display: flex; flex-direction: column; gap: 2px; }
+.mp-finder__title-wrap .mp-modal__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.mp-finder__subtitle {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+.mp-finder__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  /* A flex item's default `min-height: auto` refuses to shrink below its content, so a body
+     taller than the dialog would push the footer — the count and the two buttons — below the
+     fold and spill over it. `min-height: 0` lets the body scroll instead, which is what keeps
+     the confirm button reachable on a phone. */
+  min-height: 0;
+}
+.mp-finder__group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.mp-finder__legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.mp-finder__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.mp-finder__choices--stack {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+.mp-finder__choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+}
+.mp-finder__choice:hover { border-color: var(--border-default); color: var(--text-primary); }
+.mp-finder__choice[aria-pressed="true"] {
+  border-color: var(--accent-blue-border);
+  background: var(--accent-blue-soft);
+  color: var(--text-primary);
+}
+.mp-finder__choice-label { font-size: var(--fs-sm); font-weight: 600; }
+.mp-finder__choice-note { font-size: var(--fs-xs); color: var(--text-tertiary); }
+.mp-finder__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.mp-finder__count {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.mp-finder__count-wrap { display: flex; flex-direction: column; gap: 2px; }
+.mp-finder__pending {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+.mp-finder__count strong { color: var(--text-primary); }
+.mp-finder__actions { display: flex; gap: var(--space-2); }
+.mp-finder__note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+
 /* ─── Sample measurement ──────────────────────────────────────────────── */
 .mp-sample { max-width: 720px; }
 .mp-sample__title-wrap {

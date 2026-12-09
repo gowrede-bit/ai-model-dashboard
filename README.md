@@ -88,7 +88,7 @@ mid-audit, add `hold=1` (`/?intro=1&hold=1`) to hold the countdown.
 
 | Tab | What it does |
 |---|---|
-| **Model Catalog** | Grid and table views over the catalogue. Filter by provider, free tier, capability and health; sort by recommended/health, measured throughput, gateway RTT or context window. |
+| **Model Catalog** | Grid and table views over the catalogue. Filter by provider, free tier, capability and health; sort by recommended/health, measured throughput, gateway RTT or context window. The **Find** button opens a guided path for a reader who does not yet know which facet they want: what the model is for, what matters most, any constraint. It recommends nothing — it narrows the catalogue, and the count it prints before you apply it is the same number the grid shows afterwards. |
 | **Outage & Fallback Router** | Ranks healthy replacements for a degraded model and generates drop-in configs in 7 formats (OpenAI, Cursor, Continue, Cline, Python, cURL, LiteLLM). |
 | **Multi-Model Playground** | Runs one prompt across up to 4 models side-by-side and compares TTFT, throughput and cost. Real measurements need an API key for each provider; without one the tile reports the block and calls nobody — it never fabricates a response. |
 | **Free Quota & Savings Calculator** | Rate-limit reset windows and a token-workload savings estimate. |
@@ -2457,6 +2457,7 @@ npm run verify:privacy  # an account exported and deleted, through the real API
 npm run verify:status-feed  # the status feed: served, well formed, advertised
 npm run verify:account-menu  # the account menu lays out, at four widths, with no overlap
 npm run verify:rail-heading  # the filter rail's label and meta never touch, at five widths
+npm run verify:model-finder  # the model finder opens, fits the screen, and its buttons never overlap
 npm run verify:deploy-origin  # the build points at a host we control, on one host throughout
 npm run verify:attribution  # every link the data-sources page publishes, in a real browser
 npm run restore        # restore the accounts database from a backup
@@ -2544,6 +2545,17 @@ test could see it. The heading now wraps; the meta moves to its own line when th
 fit with an 8px column gap, and the meta may shrink on its own line rather than push a
 horizontal scrollbar through the rail. The check fails on overlap, on a same-line gap below
 4px, on a meta leaving the heading, or on either box scrolling horizontally.
+
+`npm run verify:model-finder` opens the model finder in a real browser at four widths and asks
+the browser what it drew. It exists because the finder is the newest filter surface and the
+newest thing to go wrong in it: it is rendered inside the catalogue grid, and the app shell
+carries a `transform`, which makes the shell the containing block for `position: fixed`. The
+dialog's backdrop was therefore positioned against the shell instead of the screen — it landed
+more than a thousand pixels down the page, with its confirm button below the fold and its
+buttons drawn over the footer's. The dialog is rendered into `document.body` now, and the check
+fails on a dialog that leaves the viewport, on a confirm button below the fold, on a button
+narrower than its own text, and on two visible buttons overlapping. A button that has been
+scrolled out of the scrolling body is not counted: it is clipped, not drawn.
 
 ### The status counts add up, and "operational" means observed
 
