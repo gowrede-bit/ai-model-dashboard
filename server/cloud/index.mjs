@@ -33,8 +33,42 @@ import { createAuthRoutes } from './routes.mjs';
 import { createAssistantServices } from '../assistant/index.mjs';
 import { createCommunityDecisionRoutes } from '../communityDecision/index.mjs';
 
+/**
+ * How old a backup may get before a new one is taken.
+ *
+ * Six hours is the promise the site makes: the offsite copy runs on the same clock, and the
+ * heartbeat calls a backup older than twelve hours a problem.
+ */
 const BACKUP_INTERVAL_MS = 6 * 60 * 60 * 1000;
+/**
+ * How often the schedule is *checked*.
+ *
+ * The check used to be on the same six-hour clock as the backup, which anchored it to the
+ * moment the process started. A restart therefore pushed the next backup out: the timer was
+ * reset, and the boot backup was skipped because a recent one existed. Measured on the box
+ * on 2026-12-08, a day of deploys left the site with **no local backup for 22 hours**, and the
+ * heartbeat said so — correctly — for four runs in a row.
+ *
+ * So the schedule is checked often and the *age* decides: a backup is taken when the newest
+ * one is older than the interval, whatever the process has been doing. The worst gap is now
+ * the interval plus one check.
+ */
+const BACKUP_CHECK_MS = 15 * 60 * 1000;
 const BACKUP_KEEP = 14;
+
+/**
+ * Is a backup due?
+ *
+ * The rule is the site's promise, not the process's memory: a backup is due once the newest one
+ * is older than the interval. Exported so the rule can be pinned by a test without starting the
+ * whole service, and so the answer does not depend on when the process last started.
+ */
+export function backupDue(newestMtimeMs, nowMs = Date.now()) {
+  if (!Number.isFinite(newestMtimeMs)) return true;
+  return nowMs - newestMtimeMs >= BACKUP_INTERVAL_MS;
+}
+
+export { BACKUP_INTERVAL_MS, BACKUP_CHECK_MS };
 
 /**
  * The OTP pepper.
@@ -283,8 +317,8 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
 
     if (!force && backups.length > 0) {
       const newest = backups[backups.length - 1];
-      const age = Date.now() - (await stat(join(backupDir, newest)).catch(() => ({ mtimeMs: 0 }))).mtimeMs;
-      if (age < BACKUP_INTERVAL_MS) {
+      const mtimeMs = (await stat(join(backupDir, newest)).catch(() => ({ mtimeMs: 0 }))).mtimeMs;
+      if (!backupDue(mtimeMs)) {
         return null;
       }
     }
@@ -318,7 +352,7 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
 
   const timer = setInterval(() => {
     runBackup().catch(() => {});
-  }, BACKUP_INTERVAL_MS);
+  }, BACKUP_CHECK_MS);
   // Do not hold the process open for a backup timer.
   timer.unref?.();
 

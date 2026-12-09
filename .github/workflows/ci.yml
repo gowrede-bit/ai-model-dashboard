@@ -96,10 +96,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The suite runs here too, because the box runs it. The keeper takes the site's own
+      # tests as its hourly baseline *on that machine*, so a check that only passes on Linux is
+      # a red baseline every hour and an owner asked to fix a green site. Measured on
+      # 2026-12-09: nine of the seventeen offsite checks failed on Windows alone, because the
+      # stand-in rclone is a Node script and Windows cannot execute a shebang.
+      - name: The suite passes on Windows
+        run: npm test
+
       - name: Parse the Windows scripts
         shell: cmd
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -Command "$files = @('scripts\sync-site.ps1','scripts\sync-site.test.ps1','scripts\price-chain.ps1','scripts\redeploy.ps1'); foreach ($f in $files) { $e = $null; $t = $null; [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$t, [ref]$e) | Out-Null; if ($e -and $e.Count -gt 0) { Write-Host ('PARSE FAIL: ' + $f); $e | ForEach-Object { Write-Host $_.Message }; exit 1 } else { Write-Host ('parse ok: ' + $f) } }"
+          powershell -NoProfile -ExecutionPolicy Bypass -Command "$files = @('scripts\sync-site.ps1','scripts\sync-site.test.ps1','scripts\price-chain.ps1','scripts\redeploy.ps1','scripts\serve-site.ps1'); foreach ($f in $files) { $e = $null; $t = $null; [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$t, [ref]$e) | Out-Null; if ($e -and $e.Count -gt 0) { Write-Host ('PARSE FAIL: ' + $f); $e | ForEach-Object { Write-Host $_.Message }; exit 1 } else { Write-Host ('parse ok: ' + $f) } }"
 
       # The failure this guards against is real: on 2026-11-25 the box's
       # checkout was found mid-rebase, which refused every later pull, build

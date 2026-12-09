@@ -35,6 +35,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
 import { findDestination, sha256, verifyDatabase } from './pull-offsite-backup.mjs';
+import { rcloneInvocation } from './push-offsite-backup.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = process.argv.slice(2);
@@ -177,13 +178,18 @@ export class OffsiteDrillBlockedError extends Error {
  */
 export function fetchRemoteBackup({ remote, dir, rclone = 'rclone', config = null }) {
   const base = config ? ['--config', config] : [];
-  const run = (remoteArgs, encoding = 'utf8') =>
-    execFileSync(rclone, [...base, ...remoteArgs], {
+  const run = (remoteArgs, encoding = 'utf8') => {
+    // A Node script cannot be executed by Windows (no shebang handler), so it is run with Node.
+    // The reason is in `rcloneInvocation` — and the reason it matters is that this drill is the
+    // only proof the offsite copy can be read back.
+    const { command, args } = rcloneInvocation(rclone, [...base, ...remoteArgs]);
+    return execFileSync(command, args, {
       encoding,
       maxBuffer: 256 * 1024 * 1024,
       timeout: 15 * 60 * 1000,
       windowsHide: true
     });
+  };
 
   let remotes = [];
   try {

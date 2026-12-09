@@ -9,6 +9,7 @@ import {
   newestBackup,
   pushBackup,
   pushCampaignState,
+  rcloneInvocation,
   selectCampaignFiles
 } from './push-offsite-backup.mjs';
 import { runOffsiteRestoreDrill } from './check-offsite-restore.mjs';
@@ -156,6 +157,26 @@ function makeSiteDb(file, rows = 2) {
 }
 
 describe('the offsite copy to Google Drive', () => {
+  it('runs a Node script rclone with Node, because Windows cannot execute a shebang', () => {
+    // Measured on the box on 2026-12-09: the fake rclone below is a `.mjs` file with a
+    // `#!/usr/bin/env node` shebang, and Windows cannot execute that — it answers EFTYPE. Nine
+    // of these checks failed there for that reason alone, which is what kept the keeper's
+    // hourly baseline red and had it asking the owner about a green site.
+    expect(rcloneInvocation('/tmp/rclone-fake.mjs', ['listremotes'])).toEqual({
+      command: process.execPath,
+      args: ['/tmp/rclone-fake.mjs', 'listremotes']
+    });
+    // The real program is an executable and is still run as one.
+    expect(rcloneInvocation('rclone', ['listremotes'])).toEqual({
+      command: 'rclone',
+      args: ['listremotes']
+    });
+    expect(rcloneInvocation('C:\\ProgramData\\ModelPulse\\rclone.exe', ['copyto'])).toEqual({
+      command: 'C:\\ProgramData\\ModelPulse\\rclone.exe',
+      args: ['copyto']
+    });
+  });
+
   it('finds the newest backup by name', () => {
     const dir = tempDir();
     writeFileSync(join(dir, 'modelpulse-2026-11-25T00-00-00-000Z.db'), 'x');
