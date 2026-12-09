@@ -301,6 +301,23 @@ problems, and the second one was the red one:
 | **The keeper's baseline failed every hour** | The keeper runs the site's own suite on the box as its hourly baseline. Nine of the seventeen offsite checks failed **there and only there**: the stand-in rclone is a Node script, and Windows cannot execute a `#!/usr/bin/env node` shebang — it answers `EFTYPE`. The site was green everywhere else; the keeper reported `baseline_failed` every hour and asked the owner to fix it. A Node-script rclone is now run with Node, and CI runs the suite on Windows so it cannot hide again. **Verified on the box: 151 files, 2,082 passed, 1 skipped — all green** |
 | **The backup went 22 hours without one** | The schedule was checked on the same six-hour clock as the backup, which anchored it to the moment the server started: a restart reset the timer and skipped the boot backup, so a day of deploys left the site with no local backup for **22 hours**, and the heartbeat said so — correctly — for four runs in a row (`13.4 h` → `16.4 h` → `19.4 h` → `22.4 h`). The schedule is now checked every fifteen minutes and the *age* of the newest backup decides, so the worst gap is the interval plus one check |
 
+**And fixing the baseline uncovered the reason the daily catalogue pass had been dead since
+2026-11-27.** With the suite green on the box at last, the keeper ran its catalogue pass for the
+first time in a fortnight — and discarded the result, because *the pass itself* failed the site's
+own checks. Two separate reasons, both found by reading the keeper's notes and then reproducing
+its chain locally:
+
+| | |
+|---|---|
+| **A rebuild without a ledger erased the committed one** | The keeper's worktree has no price ledger, so the build wrote `"ledger": null` over the committed five-year block, and the site's own drift check (*"keeps the committed ledger boundary for the SITE-02 static fallback"*) answered `expected null to be truthy`. A rebuild that publishes **less** than the build before it is the thing the deploy script warns about, so the committed block is now carried over when the machine has no ledger of its own — and the build says so |
+| **The ledger dropped a later observation** | The duplicate rule let any committed entry beat any observed one, even when the observation was *newer* — and an observation newer than every commit is a later event, not a duplicate. A registry listing removed on 2026-12-03 and drafted again on 2026-12-09 was therefore recorded as removed, so the ledger's `net` (126) stopped matching the catalogue (127) |
+
+Reproduced locally with the keeper's own chain (`snapshot-registry` → `draft-catalogue-intake` →
+`verify-catalogue --record` → `catalogue-changelog` → build): before the fix, `expected 127 to be
+126`; after it, **153 files and 2,093 tests pass** with freshly generated catalogue data. The
+regenerated data is deliberately **not** committed here — the keeper's pass produces it with the
+research step (the vendor quotes), and publishing it is that pass's job.
+
 **What the heartbeat's own checks now say.** The heartbeat is right to be strict: a backup it
 cannot read, and a keeper that cannot pass its own baseline, are both failures whether or not
 the site is up. It is also worth saying plainly what it does **not** check: `check_keeper`
@@ -1343,7 +1360,7 @@ nobody has to guess which of the two a given question is about.
 | The status task | Hourly, as SYSTEM, appending to its own hash-chained evidence file. The chain is verified and its latest record is `ready: true` — its length grows every hour, so read the state rather than a number |
 | **The site's own response layer** | One JSON writer, the right content type for every file, compression on every text response including the generated ones, and a `vary` header that names every reason it varies (§9.8a) |
 | **The assistant's evidence graph** | Built, deployed on 2026-12-08, and used live. One tool joins the price ledger, gateway round trips, daily status snapshots and measured generations for one model or one gateway (§9.8d). A missing fact is `null`, never a zero; every fact carries its date and source; the result is a summary, because the provider's budget clips anything larger |
-| **The box's own tasks** | Read and fixed on 2026-12-09 (§9.8e). The suite now passes **on the box** (151 files, 2,082 passed, 1 skipped), so the keeper's hourly baseline is green; backups keep a wall-clock cadence; one supervisor serves the site, and the log is 0.2MB instead of 117MB |
+| **The box's own tasks** | Read and fixed on 2026-12-09 (§9.8e). The suite now passes **on the box** (151 files, 2,082 passed, 1 skipped), so the keeper's hourly baseline is green; backups keep a wall-clock cadence; one supervisor serves the site, and the log is 0.2MB instead of 117MB. The keeper's daily catalogue pass — dead since 2026-11-27 — can verify itself again |
 
 **Not implemented, or not done — and why:**
 
