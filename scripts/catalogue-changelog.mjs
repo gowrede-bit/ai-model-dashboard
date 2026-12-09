@@ -279,8 +279,16 @@ function merge(existing, incoming) {
  * Among committed duplicates one per SHA survives, so a model genuinely added, removed and
  * added again keeps both additions. Falling back to observation, the earliest survives — the
  * first time the change was seen.
+ *
+ * **A commit does not beat a LATER observation.** The rule is about the same event, and an
+ * observation that is newer than every committed entry is a *later* event: the model was
+ * removed by a commit and is present again in the working tree, uncommitted. Dropping that
+ * observation made the ledger say the model was gone while the catalogue had it, so the
+ * ledger's `net` stopped matching `added − removed` — and the site's own test caught it.
+ * Measured on 2026-12-09, one registry listing removed on 2026-12-03 and drafted again that
+ * day was the whole difference: 127 models, 126 accounted for.
  */
-function collapse(entries) {
+export function collapse(entries) {
   const groupKey = (e) =>
     e.kind === 'spec-changed'
       ? `${e.kind}|${e.modelId}|${(e.fields ?? []).join(',')}`
@@ -300,6 +308,16 @@ function collapse(entries) {
       const bySha = new Map();
       for (const e of committed) if (!bySha.has(e.commit)) bySha.set(e.commit, e);
       out.push(...bySha.values());
+
+      // An observation newer than every committed entry is a later change, not a duplicate.
+      const latestCommitted = committed.reduce(
+        (latest, e) => (String(e.at) > String(latest.at) ? e : latest),
+        committed[0]
+      );
+      for (const e of group) {
+        if (e.evidence === 'commit') continue;
+        if (String(e.at) > String(latestCommitted.at)) out.push(e);
+      }
       continue;
     }
     const observed = [...group].sort((a, b) => String(a.at).localeCompare(String(b.at)));

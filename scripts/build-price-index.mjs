@@ -22,7 +22,7 @@
  * Run:  node scripts/build-price-index.mjs
  */
 import { register } from 'node:module';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -124,8 +124,35 @@ function readLedger() {
   }
 }
 
+/**
+ * The committed ledger block, for a machine that has no ledger of its own.
+ *
+ * The block is the five-year measurement, and the committed file is the source the SITE-02
+ * static fallback reads for its boundary date. A build on a machine that has never collected a
+ * price — CI, a fresh clone, the keeper's worktree — would otherwise replace that block with
+ * `null`, and the rebuild would publish **less** than the build before it, which is the thing
+ * the deploy script warns about.
+ *
+ * So the committed block is carried over: the registry part of the index is refreshed from the
+ * snapshot this machine has, and the measurement history stays exactly as it was recorded.
+ *
+ * This is also what lets the keeper's daily catalogue pass be verified. It runs in a worktree
+ * with no ledger, and it regenerated the index without one — which failed the site's own
+ * `priceIndexDataDrift` check and made the keeper discard the whole pass, on 2026-11-27 and
+ * every day since.
+ */
+export function committedLedger(path = OUT_JSON) {
+  try {
+    const previous = JSON.parse(readFileSync(path, 'utf8'));
+    return previous?.ledger ?? null;
+  } catch {
+    return null;
+  }
+}
+
 const ledger = readLedger();
-index.ledger = ledger ? ledgerPriceIndex(ledger.totals, ledger.rows) : null;
+const carriedLedger = ledger ? null : committedLedger();
+index.ledger = ledger ? ledgerPriceIndex(ledger.totals, ledger.rows) : carriedLedger;
 
 const header = `/**
  * Price index data — GENERATED FILE, do not edit by hand.
@@ -155,6 +182,9 @@ console.log(
     `${unlisted.length} catalogue-only` +
     (index.ledger
       ? `; ledger ${index.ledger.moves} moves over ${index.ledger.spanDays} days ` +
-        `(${index.ledger.firstDay} → ${index.ledger.asOf})`
+        `(${index.ledger.firstDay} → ${index.ledger.asOf})` +
+        (carriedLedger
+          ? ' — kept from the committed file: this machine has no ledger of its own'
+          : '')
       : '; ledger not available')
 );
