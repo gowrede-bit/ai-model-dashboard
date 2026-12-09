@@ -10,7 +10,8 @@ import {
   pushBackup,
   pushCampaignState,
   rcloneInvocation,
-  selectCampaignFiles
+  selectCampaignFiles,
+  stateFileFor
 } from './push-offsite-backup.mjs';
 import { runOffsiteRestoreDrill } from './check-offsite-restore.mjs';
 
@@ -157,6 +158,16 @@ function makeSiteDb(file, rows = 2) {
 }
 
 describe('the offsite copy to Google Drive', () => {
+  it('never writes the production state file from a check', () => {
+    // The state file is the owner's record of the real copy. A check pushes to a stand-in
+    // remote, so its result must not land there. Measured on the box on 2026-12-09, the suite
+    // had been overwriting it: the production file said `"remote": "fake:ModelPulse Backups"`.
+    expect(stateFileFor(undefined)).toContain('modelpulse-offsite-state-');
+    expect(stateFileFor(undefined).startsWith(tmpdir())).toBe(true);
+    // An explicit path is honoured, so a caller can keep its own record wherever it likes.
+    expect(stateFileFor('/tmp/explicit-state.json')).toBe('/tmp/explicit-state.json');
+  });
+
   it('runs a Node script rclone with Node, because Windows cannot execute a shebang', () => {
     // Measured on the box on 2026-12-09: the fake rclone below is a `.mjs` file with a
     // `#!/usr/bin/env node` shebang, and Windows cannot execute that — it answers EFTYPE. Nine

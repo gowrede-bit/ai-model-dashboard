@@ -70,7 +70,7 @@ import {
   statSync,
   writeFileSync
 } from 'node:fs';
-import { homedir, platform } from 'node:os';
+import { homedir, platform, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -473,9 +473,29 @@ export function pushCampaignState({
   };
 }
 
-function writeState(state) {
-  mkdirSync(dirname(STATE_FILE), { recursive: true });
-  writeFileSync(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
+/**
+ * Where the state file goes.
+ *
+ * The default is this machine's production record — the file the owner reads to see whether
+ * the offsite copy happened. **Under the test runner it is a temporary file instead.**
+ *
+ * That distinction is not tidiness. The checks push a copy to a *stand-in* remote, and the
+ * result of a stand-in remote must never be written over the record of the real one.
+ * Measured on the box on 2026-12-09, the suite had been doing exactly that: the production
+ * state file said `"remote": "fake:ModelPulse Backups"`, because the state path was fixed at
+ * import time and the checks called the same function the production run calls. The owner's
+ * record of a real backup had been replaced by a test's record of a fake one.
+ */
+export function stateFileFor(stateFile) {
+  if (stateFile) return stateFile;
+  if (process.env.VITEST) return join(tmpdir(), `modelpulse-offsite-state-${process.pid}.json`);
+  return STATE_FILE;
+}
+
+function writeState(state, stateFile = undefined) {
+  const path = stateFileFor(stateFile);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
 }
 
 /** Delete the oldest remote copies beyond `keep`, and their manifests. */
@@ -516,6 +536,7 @@ export function pushBackup({
   rclone = RCLONE,
   config = RCLONE_CONFIG,
   now = new Date(),
+  stateFile = undefined,
   campaign = { stateDir: CAMPAIGN_STATE_DIR, notesDir: CAMPAIGN_NOTES_DIR }
 } = {}) {
   const started = Date.now();
@@ -581,7 +602,7 @@ export function pushBackup({
         state.campaign = { ok: false, error: err.message };
       }
     }
-    writeState(state);
+    writeState(state, stateFile);
     return state;
   }
 
@@ -632,7 +653,7 @@ export function pushBackup({
     }
   }
 
-  writeState(state);
+  writeState(state, stateFile);
   return state;
 }
 
