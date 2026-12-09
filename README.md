@@ -67,7 +67,7 @@ npm run decision -- list            # owner-local community decision administrat
 sh scripts/price-chain.sh          # all four steps, then commit + push (macOS; refuses a shut lid)
 ```
 
-Set `SITE_ORIGIN=https://aimodeldashboard.com` before building for production. That is the domain the site is published under, and the one every canonical, sitemap URL and RSS link must name — the box's Tailscale name (`sapthagiri.tail8fb3df.ts.net`) is the private route *in*, never the canonical origin. A deploy gate refuses any build whose origin is the placeholder (`https://modelpulse.invalid`), localhost, plain HTTP, or that mixes hosts across sitemap/landing/llms.txt/robots.txt.
+Set `SITE_ORIGIN=https://<your-domain>` before building for production, with the registered domain in place of `<your-domain>` (the intended one is `aimodeldashboard.com`, which does not resolve yet). That is the domain the site is published under, and the one every canonical, sitemap URL and RSS link must name — the box's Tailscale name (`sapthagiri.tail8fb3df.ts.net`) is the private route *in*, never the canonical origin. A deploy gate refuses any build whose origin is the placeholder (`https://modelpulse.invalid`), localhost, plain HTTP, or that mixes hosts across sitemap/landing/llms.txt/robots.txt.
 
 `npm run dev` and `npm run serve` both expose the [local measurement service](#the-local-measurement-service),
 including the machine key vault — so one key set is shared by every browser on this machine.
@@ -546,7 +546,7 @@ would be a hole, not a convenience.
 
 **Google allows a plain-`http` redirect only for `localhost`.** So it works on this machine, on a
 phone through `adb reverse`, and on a published HTTPS domain once that domain is added to the same
-client — but not over a plain-HTTP LAN address such as `http://192.168.31.39:4173`.
+client — but not over a plain-HTTP LAN address such as `192.168.31.39:4173`.
 
 ### Continue with GitHub
 
@@ -568,7 +568,7 @@ and it is not guaranteed verified, so trusting it would let someone claim a mail
 Scope is the minimum: `read:user user:email`.
 
 GitHub permits a plain-`http` callback on **any** host, so unlike Google this one also works over a
-LAN address such as `http://192.168.31.39:4173`.
+LAN address such as `192.168.31.39:4173`.
 
 Both providers share one handshake (`server/cloud/oauthState.mjs` for the signed `state`,
 `/auth-api/<provider>/{start,callback}` for the routes), so adding a third is one module and one
@@ -710,7 +710,7 @@ One command, and the secrets never touch a terminal, a log or a shell's history:
 
 ```bash
 # Put the keys into the machine's .env, register the webhook, and verify the result.
-npm run billing:enable -- --keys /path/to/keys.env --webhook-url https://your-site/auth-api/billing/webhook
+npm run billing:enable -- --keys /path/to/keys.env --webhook-url https://your-site.example.com/auth-api/billing/webhook
 
 # Then restart the server, so it reads the new .env, and check it took.
 npm run billing:check
@@ -2015,7 +2015,7 @@ page that is still indexable, or a relative social image.
 Two environment variables control the launch:
 
 ```bash
-SITE_ORIGIN=https://your-domain.example npm run build   # canonicals, sitemap, RSS
+SITE_ORIGIN=https://<your-domain> npm run build   # canonicals, sitemap, RSS
 SITE_NOINDEX=true npm run build                         # private launch: every page noindex
 ```
 
@@ -2035,7 +2035,7 @@ the local server, or plain HTTP — and refuses a build that mixes hosts across 
 belongs in the deploy script, before the files are copied.
 
 ```bash
-npm run build && npm run verify:deploy-origin   # "the build addresses https://… — one host throughout"
+npm run build && npm run verify:deploy-origin   # "the build addresses one host throughout"
 ```
 
 ## How the server writes a response
@@ -2263,7 +2263,8 @@ files:
 | `_headers` | `noindex`, a script-free CSP, HSTS, `nosniff`, frame and permissions protections |
 | `manifest.json` | An audit record of the source dates and row evidence, not an installable app manifest |
 
-The canonical URL remains `https://aimodeldashboard.com/price-index`, and both documents carry
+The canonical URL remains the production domain's `https://<your-domain>/price-index` (today's
+intended host is `aimodeldashboard.com/price-index`), and both documents carry
 `noindex`. The fallback is deliberately outside the main application’s route space: `/` is public;
 application-style paths return 404.
 
