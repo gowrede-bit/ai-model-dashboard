@@ -1189,7 +1189,15 @@ Operating the server is scripted too, because both operations have a trap:
 - `scripts/restart-site.bat` restarts the supervisor through WMI. A `Start-Process` child of an
   SSH session dies with the session, so the site would come up and then vanish. The server reads
   `.env` once at boot, which is why a restart — not just a reload — is what picks up new
-  credentials.
+  credentials. It stops the `ModelPulseSite` scheduled task **as a task** first: that task is a
+  boot trigger that runs the same supervisor, and its restart policy is 999 attempts a minute
+  apart, so killing its process used to make the scheduler bring it back into a fight for port
+  4173 (237,430 `EADDRINUSE` lines in the site's log in one hour on 2026-12-08).
+- `scripts/serve-site.ps1` is the supervisor, and it is a **singleton**: if the port is already
+  served, it says so in the log and exits 0 rather than restarting a server that cannot bind.
+  A clean exit is not a failure, so nothing resurrects it, and the log stays a record of the site
+  rather than of two copies of it arguing. The log is also trimmed on start — it reached 117MB
+  of crash noise before that.
 - `scripts/start-tunnel.bat <token>` installs a Cloudflare Tunnel as a Windows service, so the
   public route comes up on boot without a login and without opening a port.
 
@@ -2617,9 +2625,13 @@ account's sessions, readings and alert subscriptions behind with no owner to del
 ### Backups and the restore
 
 The accounts database is backed up at boot and every six hours into
-`server/data/backups/`, keeping the most recent 14. `npm run verify:restore` proves the
+`server/data/backups/`, keeping the most recent 14. **The six hours is the age of the newest
+backup, not the age of the process**: the schedule is checked every fifteen minutes, and a
+backup is taken when the newest one has passed six hours. The schedule used to be anchored to
+the moment the server started, so a restart reset it and skipped the boot backup — and a day of
+deploys on 2026-12-08 left the site with no local backup for **22 hours**, which the box's own
+heartbeat reported, correctly, four times in a row. `npm run verify:restore` proves the
 round trip on every run, on a database that is thrown away afterwards:
-
 1. A database is created with rows of every kind — a user, a session, a one-time code, a
    signup ticket, an alert subscription, a saved state entry.
 2. A backup is taken **by the server's own backup function**, not by calling SQLite
@@ -2657,6 +2669,14 @@ token still uses rclone's shared client ID, which retires during 2026 — replac
 One thing the test found: the backup used to run on **every boot**, so fourteen restarts
 inside an hour would have pushed out every backup from the previous three days. A backup is
 now taken only if the newest one is older than the interval.
+
+The offsite copy is proved on the machine that makes it. The checks that stand in for rclone
+are written in Node, and Windows cannot execute a Node script with a `#!/usr/bin/env node`
+shebang — it answers `EFTYPE`. That made nine of the seventeen offsite checks fail on the box
+and only on the box, which is where the keeper runs the site's own suite as its hourly
+baseline; the keeper therefore reported `baseline_failed` every hour about a site that was
+green everywhere else. A Node-script rclone is now run with Node, and CI runs the suite on
+Windows so this cannot hide again.
 
 ### The browser checks, and what each one is for
 

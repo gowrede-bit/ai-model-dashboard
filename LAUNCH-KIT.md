@@ -266,6 +266,55 @@ answer. The tool now returns a summary — three doors, five price moves, four l
 status days, two generations, with the counts beside them and a note saying it is a summary. The
 full graph is unchanged; the model-facing view is the one that fits.
 
+### 9.8e The box's own tasks, read on 2026-12-09
+
+Three task results looked like faults: `JarvisHeartbeat` **1**, `JarvisPortal`/`JarvisServer`
+**267009**, and `ModelPulseSite` **4294967295**. Read properly, they were three different things —
+one of them a crash of the machine, one a stale number, and one a real defect that had been
+red for hours every day.
+
+**The machine lost power.** Event 6008: *"the previous system shutdown at 18:16:45 on 08/12/2026
+was unexpected"*, and Kernel-Power 41: *"the system has rebooted without cleanly shutting down
+first"*. It came back at 18:25:29, and every boot trigger fired. `JarvisPortal` and
+`JarvisServer` were killed with the machine, which is what **267009** (`SCHED_S_TASK_TERMINATED`,
+"terminated by the user") records — a reboot's wreckage, not a fault. Both are **Running** and
+healthy now, and nothing needed fixing. The box came back by itself, so its restart-on-failure
+setting is working.
+
+**`ModelPulseSite` was left reporting `-1` for a site that was serving perfectly.** The task's
+instance was killed during a deploy (`restart-site.bat` stopped its powershell process), which
+the scheduler read as a failure. And because that task's restart policy is *999 attempts a
+minute apart*, the scheduler kept bringing it back — into a fight with the deploy's own
+supervisor over port 4173. The site log carries **237,430 `EADDRINUSE` lines** from that fight
+and had grown to **117MB**. Three changes, all in the site's own scripts: the deploy now stops
+the task *as a task*; the supervisor asks the port who is already there and exits 0 if somebody
+else is serving (a clean exit is not a failure, so nothing resurrects it); and the log is trimmed
+on start. Verified on the box: the log is now **0.2MB**, the task reports **0** with a last run
+of 05:46:20, and the log line says *"port 4173 is already served by pid 10056 … nothing to do"*.
+
+**`JarvisHeartbeat` reported `1` for a real reason, and the reason was the site's fault.** The
+heartbeat said: *keeper: last cycle 1.0 h ago (error); backup: ok, 21 tables, 13.4 h old*. Two
+problems, and the second one was the red one:
+
+| | |
+|---|---|
+| **The keeper's baseline failed every hour** | The keeper runs the site's own suite on the box as its hourly baseline. Nine of the seventeen offsite checks failed **there and only there**: the stand-in rclone is a Node script, and Windows cannot execute a `#!/usr/bin/env node` shebang — it answers `EFTYPE`. The site was green everywhere else; the keeper reported `baseline_failed` every hour and asked the owner to fix it. A Node-script rclone is now run with Node, and CI runs the suite on Windows so it cannot hide again. **Verified on the box: 151 files, 2,082 passed, 1 skipped — all green** |
+| **The backup went 22 hours without one** | The schedule was checked on the same six-hour clock as the backup, which anchored it to the moment the server started: a restart reset the timer and skipped the boot backup, so a day of deploys left the site with no local backup for **22 hours**, and the heartbeat said so — correctly — for four runs in a row (`13.4 h` → `16.4 h` → `19.4 h` → `22.4 h`). The schedule is now checked every fifteen minutes and the *age* of the newest backup decides, so the worst gap is the interval plus one check |
+
+**What the heartbeat's own checks now say.** The heartbeat is right to be strict: a backup it
+cannot read, and a keeper that cannot pass its own baseline, are both failures whether or not
+the site is up. It is also worth saying plainly what it does **not** check: `check_keeper`
+fails only when the keeper has been silent for three hours, so a keeper that runs hourly and
+*fails* every cycle reads as green there — which is exactly what happened between the first
+`error` and the later `baseline_failed` labels. The loop's own work is checked separately by
+`check_self_drive` ("did the loop actually *do* something"), so the two together cover liveness
+and usefulness — but the owner reading a single line should know which one is which.
+
+**The one thing still worth a human eye:** the box's crash was not explained. It came back on
+its own, it has been up for eleven hours since, and the heartbeat has been green throughout
+(`site: HTTP 200; daemons: all up; disk: 367 GB free`). If another unexpected shutdown appears
+in the event log, the machine's power and its disk are the two things to check first.
+
 ---
 
 ## 1. What is being launched
@@ -1294,6 +1343,7 @@ nobody has to guess which of the two a given question is about.
 | The status task | Hourly, as SYSTEM, appending to its own hash-chained evidence file. The chain is verified and its latest record is `ready: true` — its length grows every hour, so read the state rather than a number |
 | **The site's own response layer** | One JSON writer, the right content type for every file, compression on every text response including the generated ones, and a `vary` header that names every reason it varies (§9.8a) |
 | **The assistant's evidence graph** | Built, deployed on 2026-12-08, and used live. One tool joins the price ledger, gateway round trips, daily status snapshots and measured generations for one model or one gateway (§9.8d). A missing fact is `null`, never a zero; every fact carries its date and source; the result is a summary, because the provider's budget clips anything larger |
+| **The box's own tasks** | Read and fixed on 2026-12-09 (§9.8e). The suite now passes **on the box** (151 files, 2,082 passed, 1 skipped), so the keeper's hourly baseline is green; backups keep a wall-clock cadence; one supervisor serves the site, and the log is 0.2MB instead of 117MB |
 
 **Not implemented, or not done — and why:**
 
