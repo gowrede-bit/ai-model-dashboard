@@ -8,8 +8,13 @@
 import { createContext, useContext } from 'react';
 import type { ModelFamily } from '../types/model';
 import { servingProviderId } from '../services/apiProber';
-import { familyLifecycle, isHealthIssue } from '../services/modelLifecycle';
+import {
+  familyHasIssues,
+  familyIsOperational,
+  familyStatusObserved
+} from '../services/catalogFiltering';
 import { KNOWN_FREE_TIERS } from '../services/metricSelectors';
+import { familyLifecycle } from '../services/modelLifecycle';
 
 /**
  * `price` sorts by the recommended provider's combined published cost. It is the newest key, and
@@ -101,57 +106,15 @@ export function useCatalogDerived(): CatalogDerived {
   return ctx;
 }
 
-/** Pure helpers kept here so tests and components share one implementation. */
-
 /**
- * Whether a model should be surfaced as having problems.
+ * The status predicates, re-exported from the module that owns them.
  *
- * Only a health fault counts. `deprecated` is a publisher lifecycle fact, not an outage; treating
- * it as one is what put retired models under "Outages / degraded" and made the page's operational
- * percentage fall for a reason the reader could not see.
- *
- * True when **any** provider offering it has a health fault. Using the recommended provider alone
- * would hide a model whose best option is healthy but whose alternatives are down — and the
- * alternatives are exactly what the family view just made visible, so filtering them out of the
- * "outages" list would be a step backwards.
+ * They used to be defined here, next to the state. The finder needed the same rules to count the
+ * models its own answers would show, and a second copy of a filter rule is how a chip and a click
+ * disagree. The rules now live in `services/catalogFiltering.ts`; this keeps the old import path
+ * working for the components and tests that already use it.
  */
-export function familyHasIssues(family: ModelFamily): boolean {
-  return family.offers.some((offer) => isHealthIssue(offer.status));
-}
-
-/** Whether a model has an *observed* status: a completed probe or a status-feed report. */
-export function familyStatusObserved(family: ModelFamily): boolean {
-  return family.offers.some((offer) => offer.metrics.probed || offer.metrics.statusFromFeed);
-}
-
-/**
- * Whether a model is **observed operational**: a real probe or feed reported the headline
- * provider operational, no offer has a health fault, and the publisher has not retired it.
- *
- * A registry-merged row arrives with an assumed `status: 'operational'` and
- * `metrics.probed: false` (see `toDiscoveredModel`). That assumption is not evidence, so it must
- * not be counted as operational — otherwise the rail claimed 653 operational models while the
- * status header said only 21 had ever been observed. Those rows are `unknown` below.
- *
- * ## Why an `unverified` row can still be operational
- *
- * The lifecycle answers "is this a current choice", and only the **publisher** can retire a
- * model. `unverified` says the row's *facts* have not been checked against the publisher's own
- * model list — which is true of every row the catalogue reads from a gateway rather than from
- * the publisher. It is not a statement about the status, and it must not veto one.
- *
- * It used to: the rail counted a model as operational only when its lifecycle was `active` or
- * `preview`, so a row whose card read **"Operational · reported by the official status feed"**
- * sat in **Status unknown** — the rail disagreeing with the card in the same screenshot. The
- * publisher's verdict (retired, deprecated) still wins; nothing else does.
- */
-export function familyIsOperational(family: ModelFamily): boolean {
-  const lifecycle = familyLifecycle(family);
-  if (lifecycle === 'retired' || lifecycle === 'deprecated') return false;
-  if (!familyStatusObserved(family)) return false;
-  if (familyHasIssues(family)) return false;
-  return family.status === 'operational';
-}
+export { familyHasIssues, familyIsOperational, familyStatusObserved };
 
 /**
  * Counts for the filter rail, over **models** rather than listings.
