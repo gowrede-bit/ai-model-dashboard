@@ -12,11 +12,592 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-12-03T14:37:29.569Z",
+  "generatedAt": "2026-12-09T21:49:37.275Z",
   "modelBudget": 6,
   "refreshDays": 30,
-  "considered": 66,
+  "considered": 77,
   "records": [
+    {
+      "registryId": "google/gemini-nano-banana-3",
+      "familyKey": "gemininanobanana3",
+      "modelId": "or-google__gemini-nano-banana-3",
+      "name": "Google: Nano Banana 3",
+      "researchedAt": "2026-12-09",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+          "authority": "vendor",
+          "title": "Gemini Nano Banana 3 - Gemini API | Google AI Studio",
+          "readAt": "2026-12-09",
+          "kind": "docs",
+          "pageHash": "f17609b5bc9f00bc60b7d4c250e9be8158257932ddefe71552657490ca3b40b2",
+          "pageChars": 7908
+        },
+        {
+          "url": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "authority": "vendor",
+          "title": "Rate limits - Gemini API | Google AI Studio",
+          "readAt": "2026-12-09",
+          "kind": "rate-limits",
+          "pageHash": "44b9c389189f7ffad4fa171289f1445cea75a0a456cbdb984cbea72e8ef549c0",
+          "pageChars": 14174
+        },
+        {
+          "url": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "authority": "vendor",
+          "title": "Gemini Developer API pricing - Gemini API | Google AI Studio",
+          "readAt": "2026-12-09",
+          "kind": "pricing",
+          "pageHash": "c350c3bcbc009e7ca12112ff6b77539114e4752a53be13fa7499dc0c5d12d1f0",
+          "pageChars": 104300
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+          "quote": "Gemini Nano Banana 3 - Gemini API | Google AI Studio",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-nano-banana-3"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "failedPages": [
+        {
+          "url": "https://deepmind.google/models/model-cards/gemini-nano-banana-3",
+          "error": "HTTP 404"
+        },
+        {
+          "url": "https://huggingface.co/google/gemini-nano-banana-3",
+          "error": "HTTP 401"
+        }
+      ],
+      "rejected": [
+        {
+          "field": "modality",
+          "value": "text+image+video->image+text",
+          "quote": "Inputs Text, Image, and Video\n\nOutput Image and Text",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+          "reason": "modality <- https://aistudio.google.com/docs/models/gemini-nano-banana-3: registry or catalogue already states this field"
+        },
+        {
+          "field": "contextWindow",
+          "value": "131072",
+          "quote": "Input token limit 131,072",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+          "reason": "contextWindow <- https://aistudio.google.com/docs/models/gemini-nano-banana-3: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "65536",
+          "quote": "Output token limit 65,536",
+          "sourceUrl": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+          "reason": "maxOutputTokens <- https://aistudio.google.com/docs/models/gemini-nano-banana-3: registry or catalogue already states this field"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Free Not supported Not supported Not supported",
+          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "reason": "rate-limits quote does not name this model"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Tier 1 100 500,000 1,000",
+          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "reason": "rate-limits quote does not name this model"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Tier 2 1,000 1,000,000 15,000",
+          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "reason": "rate-limits quote does not name this model"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Tier 3 5,000 10,000,000 Unlimited",
+          "sourceUrl": "https://aistudio.google.com/docs/rate-limits?auto_signin=false",
+          "reason": "rate-limits quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Input price Not available $1.50 (text/image/video)",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Output price Not available $7.50 (text and thinking) $30.00 (images)",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Grounding with Google Search Not available 5,000 free search requests per month (shared across all Gemini 3 and newer models), then $14 per 1,000 requests (subject to a [daily cap](/docs/pricing#pricing-for-tools) of 1,500 requests per day).",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Input price Not available $0.75 (text/image/video)",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Output price Not available $3.75 (text and thinking) $15.00 (images)",
+          "sourceUrl": "https://aistudio.google.com/docs/pricing?auto_signin=false",
+          "reason": "pricing quote does not name this model"
+        }
+      ],
+      "note": "Read 3 page(s): docs, rate-limits, pricing. 2 page(s) could not be read: https://deepmind.google/models/model-cards/gemini-nano-banana-3, https://huggingface.co/google/gemini-nano-banana-3. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 12 candidate(s) rejected."
+    },
+    {
+      "registryId": "meta/muse-ember-1.1:free",
+      "familyKey": "museember11",
+      "modelId": "or-meta__muse-ember-1.1",
+      "name": "Meta: Muse Ember 1.1 (free)",
+      "researchedAt": "2026-12-09",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://dev.meta.ai/",
+          "authority": "vendor",
+          "title": "Products & Solutions for AI Developers | Meta",
+          "readAt": "2026-12-09",
+          "kind": "docs",
+          "pageHash": "5f82e14883c789771226988427ac4696fb69dd97fa55bef75cb233422ac23c98",
+          "pageChars": 327
+        },
+        {
+          "url": "https://dev.meta.ai/models/muse-ember",
+          "authority": "vendor",
+          "title": "Muse Ember | Meta",
+          "readAt": "2026-12-09",
+          "kind": "docs",
+          "pageHash": "1ee925fd0583eba71abddf5ef0d62037567fc6be14fe761f6ca12b19a202b271",
+          "pageChars": 5939
+        },
+        {
+          "url": "https://dev.meta.ai/docs/muse-ember",
+          "authority": "vendor",
+          "title": "Muse Ember - Meta Model API",
+          "readAt": "2026-12-09",
+          "kind": "docs",
+          "pageHash": "39fe13201efd737c79dee4f2825b4ebf9e1072ff7f86710a01798f863fd8dab2",
+          "pageChars": 4386
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://dev.meta.ai/models/muse-ember",
+          "quote": "Muse Ember 1.1 is our smallest and most cost-efficient multimodal model, built to keep your agents moving at scale across high-volume agentic workflows.",
+          "sourceUrl": "https://dev.meta.ai/models/muse-ember"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "failedPages": [
+        {
+          "url": "https://www.llama.com/models/muse-ember-1.1",
+          "error": "HTTP 404"
+        },
+        {
+          "url": "https://huggingface.co/meta-llama/muse-ember-1.1",
+          "error": "HTTP 401"
+        },
+        {
+          "url": "https://huggingface.co/facebook/muse-ember-1.1",
+          "error": "HTTP 401"
+        }
+      ],
+      "rejected": [
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "Context window | 1,048,576 tokens",
+          "sourceUrl": "https://dev.meta.ai/docs/muse-ember",
+          "reason": "contextWindow <- https://dev.meta.ai/docs/muse-ember: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "524288",
+          "quote": "Max output | 524,288 tokens",
+          "sourceUrl": "https://dev.meta.ai/docs/muse-ember",
+          "reason": "maxOutputTokens <- https://dev.meta.ai/docs/muse-ember: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image+video+audio+pdf->text",
+          "quote": "Input | Text, image, video, audio, and PDF\n| Output | Text",
+          "sourceUrl": "https://dev.meta.ai/docs/muse-ember",
+          "reason": "modality <- https://dev.meta.ai/docs/muse-ember: registry or catalogue already states this field"
+        }
+      ],
+      "note": "Read 3 page(s): docs, docs, docs. 3 page(s) could not be read: https://www.llama.com/models/muse-ember-1.1, https://huggingface.co/meta-llama/muse-ember-1.1, https://huggingface.co/facebook/muse-ember-1.1. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 3 candidate(s) rejected."
+    },
+    {
+      "registryId": "qwen/qwen4-35b-a3b",
+      "familyKey": "qwen435ba3b",
+      "modelId": "or-qwen__qwen4-35b-a3b",
+      "name": "Qwen: Qwen4 35B A3B",
+      "researchedAt": "2026-12-09",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+          "authority": "vendor",
+          "title": "Qwen/Qwen4-35B-A3B · Hugging Face",
+          "readAt": "2026-12-09",
+          "kind": "hugging-face",
+          "pageHash": "c6d6d83aa237fb9707863da77944f398fe83d1c193717b91952c9b1d1c3bc0fd",
+          "pageChars": 50883
+        },
+        {
+          "url": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "authority": "vendor",
+          "title": "Rate limiting - Alibaba Cloud Model Studio - Alibaba Cloud Documentation Center",
+          "readAt": "2026-12-09",
+          "kind": "rate-limits",
+          "pageHash": "395e857b487d30654064fbade0fb7f1a08b7b31bf33829514e220b8270f08b69",
+          "pageChars": 87757
+        },
+        {
+          "url": "https://www.alibabacloud.com/help/en/model-studio/models",
+          "authority": "vendor",
+          "title": "View supported models and feature overview - Model Studio -Alibaba Cloud_Model Studio - Alibaba Cloud Model Studio - Alibaba Cloud Documentation Center",
+          "readAt": "2026-12-09",
+          "kind": "docs",
+          "pageHash": "ae9337cb558f157b301d644e85a8e06ed4550d3b5b07528147c597d9ead5c41b",
+          "pageChars": 4002
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+          "quote": "Qwen/Qwen4-35B-A3B · Hugging Face",
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "vendorPricing"
+      ],
+      "failedPages": [
+        {
+          "url": "https://www.alibabacloud.com/help/en/model-studio/getting-started/billing-description",
+          "error": "only 27 characters of text"
+        },
+        {
+          "url": "https://qwen.ai",
+          "error": "only 10 characters of text"
+        }
+      ],
+      "vendorRateLimits": [
+        {
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "quote": "Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tier | qwen4-max | 5,000,000 | 10,000,000 | 20 million | qwen4-35b-a3b | 5,000,000 | 10,000,000 | 20 million",
+          "tpm": 5000000,
+          "tier": "Tier 1 (current) ≤$8,000"
+        },
+        {
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "quote": "Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tier | qwen4-max | 5,000,000 | 10,000,000 | 20 million | qwen4-35b-a3b | 5,000,000 | 10,000,000 | 20 million",
+          "tpm": 10000000,
+          "tier": "Tier 2 $8,000~$140,000"
+        },
+        {
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "quote": "Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tier | qwen4-max | 5,000,000 | 10,000,000 | 20 million | qwen4-35b-a3b | 5,000,000 | 10,000,000 | 20 million",
+          "tpm": 5000000,
+          "tier": "Tier 1 (current) ≤$8,000"
+        },
+        {
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "quote": "Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tier | qwen4-max | 5,000,000 | 10,000,000 | 20 million | qwen4-35b-a3b | 5,000,000 | 10,000,000 | 20 million",
+          "tpm": 10000000,
+          "tier": "Tier 2 $8,000~$140,000"
+        }
+      ],
+      "rejected": [
+        {
+          "field": "parameterSize",
+          "value": "57B",
+          "quote": "Model size 57B params",
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+          "reason": "parameterSize <- https://huggingface.co/Qwen/Qwen4-35B-A3B: generic page quote does not name this model"
+        },
+        {
+          "field": "modality",
+          "value": "image->text",
+          "quote": "image-text-to-text",
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+          "reason": "modality <- https://huggingface.co/Qwen/Qwen4-35B-A3B: registry or catalogue already states this field"
+        },
+        {
+          "field": "rateLimits.tpm",
+          "value": "20000000",
+          "quote": "Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tier | qwen4-max | 5,000,000 | 10,000,000 | 20 million | qwen4-35b-a3b | 5,000,000 | 10,000,000 | 20 million",
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "reason": "rate-limit quote does not state this number"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tier | qwen4-max | 5,000,000 | 10,000,000 | 20 million | qwen4-35b-a3b | 5,000,000 | 10,000,000 | 20 million",
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "reason": "rate-limit quote states no numeric limit"
+        },
+        {
+          "field": "rateLimits.tpm",
+          "value": "20000000",
+          "quote": "Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tier | qwen4-max | 5,000,000 | 10,000,000 | 20 million | qwen4-35b-a3b | 5,000,000 | 10,000,000 | 20 million",
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "reason": "rate-limit quote does not state this number"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Tier 1 (current) ≤$8,000 | Tier 2 $8,000~$140,000 | Tier 3 >$140,000 | Supported models | TPM rate limit tier | qwen4-max | 5,000,000 | 10,000,000 | 20 million | qwen4-35b-a3b | 5,000,000 | 10,000,000 | 20 million",
+          "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
+          "reason": "rate-limit quote states no numeric limit"
+        }
+      ],
+      "note": "Read 3 page(s): hugging-face, rate-limits, docs. 2 page(s) could not be read: https://www.alibabacloud.com/help/en/model-studio/getting-started/billing-description, https://qwen.ai. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 6 candidate(s) rejected."
+    },
+    {
+      "registryId": "minimax/minimax-m4",
+      "familyKey": "minimaxm4",
+      "modelId": "or-minimax__minimax-m4",
+      "name": "MiniMax: MiniMax M4",
+      "researchedAt": "2026-12-09",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://platform.minimax.cn/docs/guides/text-generation",
+          "authority": "vendor",
+          "title": "模型调用 - MiniMax 开放平台文档中心",
+          "readAt": "2026-12-09",
+          "kind": "docs",
+          "pageHash": "ec4aabd15218f9ab8b1f10903ebeeffaaf231f53bbed64f4d7713c1e2a117273",
+          "pageChars": 5172
+        },
+        {
+          "url": "https://platform.minimax.cn/docs/pricing/overview",
+          "authority": "vendor",
+          "title": "定价概览 - MiniMax 开放平台文档中心",
+          "readAt": "2026-12-09",
+          "kind": "pricing",
+          "pageHash": "20ebc8eceb89d63bf493c826bca064aba7fa299e58f0d839d5a0976e85d562f9",
+          "pageChars": 9098
+        },
+        {
+          "url": "https://platform.minimax.cn/docs/pricing/overview",
+          "authority": "vendor",
+          "title": "定价概览 - MiniMax 开放平台文档中心",
+          "readAt": "2026-12-09",
+          "kind": "pricing",
+          "pageHash": "20ebc8eceb89d63bf493c826bca064aba7fa299e58f0d839d5a0976e85d562f9",
+          "pageChars": 9098
+        },
+        {
+          "url": "https://platform.minimax.cn/docs/faq/models",
+          "authority": "vendor",
+          "title": "模型列表 - MiniMax 开放平台文档中心",
+          "readAt": "2026-12-09",
+          "kind": "docs",
+          "pageHash": "3e38b09b7e89daaf4ee5e76f6a4e68775f0b7615c691b3ba734fe6fa9fb68e04",
+          "pageChars": 2428
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://platform.minimax.cn/docs/guides/text-generation",
+          "quote": "MiniMax M4 是一款总参数 2.74T、单 Token 激活 66B 参数的原生多模态模型，支持 1M 上下文，也是我们迄今最智能的模型。在我们能观测的大多数任务上，M4 站在了国内与开源模型的智能前沿，涵盖编程、专业知识、RSI、芯片设计、金融与商业、设计（3D 建模、游戏、视频制作）以及 Computer Use。",
+          "sourceUrl": "https://platform.minimax.cn/docs/guides/text-generation"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "vendorRateLimits"
+      ],
+      "failedPages": [
+        {
+          "url": "https://huggingface.co/minimaxai/minimax-m4",
+          "error": "HTTP 401"
+        },
+        {
+          "url": "https://huggingface.co/minimax/minimax-m4",
+          "error": "HTTP 401"
+        }
+      ],
+      "vendorPricing": [
+        {
+          "sourceUrl": "https://platform.minimax.cn/docs/pricing/overview",
+          "quote": "语言模型 立即充值 | 模型 | 输入价格 元/百万 tokens | 输出价格 元/百万 tokens | 缓存读取 元/百万 tokens | MiniMax-M4 | 5.00 | 20.00 | 0.30",
+          "inputPerMillion": 5,
+          "condition": "输入价格",
+          "currency": "元"
+        },
+        {
+          "sourceUrl": "https://platform.minimax.cn/docs/pricing/overview",
+          "quote": "语言模型 立即充值 | 模型 | 输入价格 元/百万 tokens | 输出价格 元/百万 tokens | 缓存读取 元/百万 tokens | MiniMax-M4 | 5.00 | 20.00 | 0.30",
+          "outputPerMillion": 20,
+          "condition": "输出价格",
+          "currency": "元"
+        }
+      ],
+      "rejected": [
+        {
+          "field": "parameterSize",
+          "value": "2.74T total (66B active)",
+          "quote": "MiniMax M4 是一款总参数 2.74T、单 Token 激活 66B 参数的原生多模态模型，支持 1M 上下文，也是我们迄今最智能的模型。",
+          "sourceUrl": "https://platform.minimax.cn/docs/guides/text-generation",
+          "reason": "parameterSize <- https://platform.minimax.cn/docs/guides/text-generation: quote does not state the value"
+        },
+        {
+          "field": "contextWindow",
+          "value": "1000000",
+          "quote": "| MiniMax-M4 | 1,000,000 | 2.74T 总参数原生多模态开源旗舰模型，支持 1M 上下文，长程编码能力全面进阶",
+          "sourceUrl": "https://platform.minimax.cn/docs/guides/text-generation",
+          "reason": "contextWindow <- https://platform.minimax.cn/docs/guides/text-generation: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "4096",
+          "quote": "\"max_tokens\": 4096,",
+          "sourceUrl": "https://platform.minimax.cn/docs/guides/text-generation",
+          "reason": "maxOutputTokens <- https://platform.minimax.cn/docs/guides/text-generation: registry or catalogue already states this field"
+        },
+        {
+          "field": "pricing",
+          "quote": "语言模型 立即充值 | 模型 | 输入价格 元/百万 tokens | 输出价格 元/百万 tokens | 缓存读取 元/百万 tokens | MiniMax-M4 | 5.00 | 20.00 | 0.30",
+          "sourceUrl": "https://platform.minimax.cn/docs/pricing/overview",
+          "reason": "a cache rate needs a cache condition; input/output pricing cannot carry it"
+        }
+      ],
+      "note": "Read 4 page(s): docs, pricing, pricing, docs. 2 page(s) could not be read: https://huggingface.co/minimaxai/minimax-m4, https://huggingface.co/minimax/minimax-m4. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 4 candidate(s) rejected."
+    },
+    {
+      "registryId": "~recursive/flint-latest:free",
+      "familyKey": "flint",
+      "modelId": "or--recursive__flint-latest",
+      "name": "Recursive: Flint Latest (free)",
+      "researchedAt": "2026-12-09",
+      "status": "not-found",
+      "sources": [],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "huggingFaceId",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [],
+      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
+    },
+    {
+      "registryId": "recursive/flint-v1.1:free",
+      "familyKey": "flintv11",
+      "modelId": "or-recursive__flint-v1.1",
+      "name": "Recursive: Flint 1.1 (free)",
+      "researchedAt": "2026-12-09",
+      "status": "partial",
+      "sources": [
+        {
+          "url": "https://recursive.com/updates/introducing-recursive-flint",
+          "authority": "vendor",
+          "title": "Introducing Flint - Recursive",
+          "readAt": "2026-12-09",
+          "kind": "docs",
+          "pageHash": "ec710638761bec8c97eb545ebe8bf210995d2abb7a8d4dbec7315702fe10a775",
+          "pageChars": 9576
+        },
+        {
+          "url": "https://huggingface.co/RecursiveSI/flint-v1.1",
+          "authority": "vendor",
+          "title": "RecursiveSI/flint-v1.1 · Hugging Face",
+          "readAt": "2026-12-09",
+          "kind": "hugging-face",
+          "pageHash": "92db0624a17ea1c6d3e5f6dea5d3ef57421af9b8cd88625ede27ba2e7047f440",
+          "pageChars": 35949
+        }
+      ],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [
+        {
+          "field": "parameterSize",
+          "value": "39.8B",
+          "quote": "Flint has 40 billion total parameters and activates just 2.5 billion per token.",
+          "sourceUrl": "https://recursive.com/updates/introducing-recursive-flint",
+          "reason": "parameterSize <- https://recursive.com/updates/introducing-recursive-flint: generic page quote does not name this model"
+        },
+        {
+          "field": "parameterSize",
+          "value": "Approximately 2.5B",
+          "quote": "Active parameters per token | Approximately 2.5B, including the output head¹",
+          "sourceUrl": "https://huggingface.co/RecursiveSI/flint-v1.1",
+          "reason": "parameterSize <- https://huggingface.co/RecursiveSI/flint-v1.1: generic page quote does not name this model"
+        },
+        {
+          "field": "contextWindow",
+          "value": "512000",
+          "quote": "Flint supports context windows of up to 512k tokens.",
+          "sourceUrl": "https://recursive.com/updates/introducing-recursive-flint",
+          "reason": "contextWindow <- https://recursive.com/updates/introducing-recursive-flint: registry or catalogue already states this field"
+        },
+        {
+          "field": "contextWindow",
+          "value": "262144",
+          "quote": "Documented context configuration\n| Flint 1.1\n| 262,144 tokens, including prompt and generated output",
+          "sourceUrl": "https://huggingface.co/RecursiveSI/flint-v1.1",
+          "reason": "contextWindow <- https://huggingface.co/RecursiveSI/flint-v1.1: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text->text",
+          "quote": "Flint 1.1 supports text input and output, reasoning, and multi-turn tool use.",
+          "sourceUrl": "https://huggingface.co/RecursiveSI/flint-v1.1",
+          "reason": "modality <- https://huggingface.co/RecursiveSI/flint-v1.1: registry or catalogue already states this field"
+        },
+        {
+          "field": "knowledgeCutoff",
+          "value": "2026-06",
+          "quote": "Stated knowledge cutoff\n| June 2026",
+          "sourceUrl": "https://huggingface.co/RecursiveSI/flint-v1.1",
+          "reason": "knowledgeCutoff <- https://huggingface.co/RecursiveSI/flint-v1.1: registry or catalogue already states this field"
+        },
+        {
+          "field": "huggingFaceId",
+          "value": "RecursiveSI/flint-v1.1",
+          "quote": "vllm serve \"RecursiveSI/flint-v1.1\"",
+          "sourceUrl": "https://huggingface.co/RecursiveSI/flint-v1.1",
+          "reason": "huggingFaceId <- https://huggingface.co/RecursiveSI/flint-v1.1: registry or catalogue already states this field"
+        }
+      ],
+      "note": "Read 2 page(s): docs, hugging-face. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 7 candidate(s) rejected."
+    },
     {
       "registryId": "stepfun/step-5",
       "familyKey": "step5",
@@ -60,7 +641,6 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       ],
       "gaps": [
         "knowledgeCutoff",
-        "huggingFaceId",
         "vendorRateLimits",
         "vendorPricing"
       ],
@@ -1549,10 +2129,10 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "note": "Read 4 page(s): docs, docs, rate-limits, pricing. 1 page(s) could not be read: https://huggingface.co/google/gemini-4-hydrogen. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 21 candidate(s) rejected."
     },
     {
-      "registryId": "baidu/ernie-5.5-flash-preview:free",
+      "registryId": "baidu/ernie-5.5-flash-preview",
       "familyKey": "ernie55flash",
       "modelId": "or-baidu__ernie-5.5-flash-preview",
-      "name": "Baidu: ERNIE-5.5-Flash-Preview (free)",
+      "name": "Baidu: ERNIE-5.5-Flash-Preview",
       "researchedAt": "2026-11-22",
       "status": "not-found",
       "sources": [],
@@ -2774,10 +3354,10 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "note": "Read 3 page(s): pricing, pricing, docs. 4 page(s) could not be read: https://docs.z.ai/guides/vlm/glm-5.3-flashx-legal, https://docs.z.ai/guides/vlm/glm-5.3-flashx, https://huggingface.co/zai-org/glm-5.3-flashx-legal, https://huggingface.co/thudm/glm-5.3-flashx-legal. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 0 candidate(s) rejected."
     },
     {
-      "registryId": "particle-ai/particle-1",
+      "registryId": "particle-ai/particle-1:free",
       "familyKey": "particle1",
       "modelId": "or-particle-ai__particle-1",
-      "name": "Particle AI: Particle-1",
+      "name": "Particle AI: Particle-1 (free)",
       "researchedAt": "2026-11-19",
       "status": "researched",
       "sources": [
@@ -3269,83 +3849,6 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         }
       ],
       "note": "Read 3 page(s): docs, hugging-face, pricing. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 2 candidate(s) rejected."
-    },
-    {
-      "registryId": "recursive/flint-v1.0:free",
-      "familyKey": "flintv10",
-      "modelId": "or-recursive__flint-v1.0",
-      "name": "Recursive: Flint (free)",
-      "researchedAt": "2026-11-15",
-      "status": "researched",
-      "sources": [
-        {
-          "url": "https://recursive.com/updates/introducing-recursive-flint",
-          "authority": "vendor",
-          "title": "Introducing Flint - Recursive",
-          "readAt": "2026-11-15",
-          "kind": "docs",
-          "pageHash": "ec710638761bec8c97eb545ebe8bf210995d2abb7a8d4dbec7315702fe10a775",
-          "pageChars": 9576
-        },
-        {
-          "url": "https://docs.recursive.com/models/flint",
-          "authority": "vendor",
-          "title": "Using Flint locally - Recursive",
-          "readAt": "2026-11-15",
-          "kind": "docs",
-          "pageHash": "637243c4a0f93c2a907e9631ded70b9bd8bd8223828125396aba8a8870403a7f",
-          "pageChars": 2322
-        }
-      ],
-      "facts": [
-        {
-          "field": "parameterSize",
-          "value": "40 billion total parameters",
-          "quote": "Flint has 40 billion total parameters and activates just 2.5 billion per token.",
-          "sourceUrl": "https://recursive.com/updates/introducing-recursive-flint"
-        },
-        {
-          "field": "officialDocUrl",
-          "value": "https://recursive.com/updates/introducing-recursive-flint",
-          "quote": "Introducing Flint - Recursive",
-          "sourceUrl": "https://recursive.com/updates/introducing-recursive-flint"
-        }
-      ],
-      "gaps": [
-        "knowledgeCutoff",
-        "vendorRateLimits",
-        "vendorPricing"
-      ],
-      "failedPages": [
-        {
-          "url": "https://huggingface.co/RecursiveSI/flint-v1.0",
-          "error": "HTTP 401"
-        }
-      ],
-      "rejected": [
-        {
-          "field": "contextWindow",
-          "value": "262144",
-          "quote": "The hosted Flint configuration uses a 262,144-token context window",
-          "sourceUrl": "https://docs.recursive.com/models/flint",
-          "reason": "contextWindow <- https://docs.recursive.com/models/flint: registry or catalogue already states this field"
-        },
-        {
-          "field": "maxOutputTokens",
-          "value": "65536",
-          "quote": "with an output budget of up to 65,536 tokens",
-          "sourceUrl": "https://docs.recursive.com/models/flint",
-          "reason": "maxOutputTokens <- https://docs.recursive.com/models/flint: registry or catalogue already states this field"
-        },
-        {
-          "field": "modality",
-          "value": "text->text",
-          "quote": "| Input and output | Text",
-          "sourceUrl": "https://docs.recursive.com/models/flint",
-          "reason": "modality <- https://docs.recursive.com/models/flint: registry or catalogue already states this field"
-        }
-      ],
-      "note": "Read 2 page(s): docs, docs. 1 page(s) could not be read: https://huggingface.co/RecursiveSI/flint-v1.0. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 3 candidate(s) rejected."
     },
     {
       "registryId": "minimax/minimax-m3.1-flash",

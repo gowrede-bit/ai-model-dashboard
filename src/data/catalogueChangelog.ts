@@ -14,20 +14,63 @@ import type { CatalogueLedger } from '../types/catalogue';
 
 export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   "scope": "the committed catalogue (the hand-curated rows and the registry intake) — the listings a reader’s browser merges in at runtime are not tracked",
-  "generatedAt": "2026-12-08T03:30:38.238Z",
-  "sourceFileMtime": "2026-11-12T16:53:08.416Z",
+  "generatedAt": "2026-12-09T21:50:59.410Z",
+  "sourceFileMtime": "2026-12-09T00:36:44.559Z",
   "counts": {
-    "entries": 201,
-    "added": 143,
-    "removed": 18,
-    "net": 125,
+    "entries": 206,
+    "added": 146,
+    "removed": 19,
+    "net": 127,
     "byKind": {
-      "added": 143,
-      "spec-changed": 40,
-      "removed": 18
+      "spec-changed": 41,
+      "added": 146,
+      "removed": 19
     }
   },
   "entries": [
+    {
+      "at": "2026-12-09T21:49:37.302Z",
+      "kind": "spec-changed",
+      "modelId": "or-baidu__ernie-5.5-flash-preview",
+      "name": "Baidu: ERNIE-5.5-Flash-Preview",
+      "providerId": "openrouter",
+      "evidence": "observed",
+      "fields": [
+        "freeTierType"
+      ]
+    },
+    {
+      "at": "2026-12-09T21:49:37.302Z",
+      "kind": "added",
+      "modelId": "or-google__gemini-nano-banana-3",
+      "name": "Google: Nano Banana 3",
+      "providerId": "google",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-12-09T21:49:37.302Z",
+      "kind": "added",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "name": "inclusionAI: Ling 3.2 Flash",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-12-09T21:49:37.302Z",
+      "kind": "added",
+      "modelId": "or-meta__muse-ember-1.1",
+      "name": "Meta: Muse Ember 1.1 (free)",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
+    {
+      "at": "2026-12-09T21:49:37.302Z",
+      "kind": "removed",
+      "modelId": "or-stealth__tinsel-alpha",
+      "name": "Tinsel Alpha",
+      "providerId": "openrouter",
+      "evidence": "observed"
+    },
     {
       "at": "2026-12-07T21:33:34+05:30",
       "kind": "added",

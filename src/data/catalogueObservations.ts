@@ -11,7 +11,7 @@ import type { ObservationLedger } from '../types/catalogue';
 
 export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
   "scope": "Values observed by scripts/verify-catalogue.mjs from keyless public sources. Only changes are appended, so the ledger begins at its first run and records movement rather than state. openrouterPrice* is OpenRouter's own listing price, not the publisher's.",
-  "generatedAt": "2026-11-23T21:40:04.995Z",
+  "generatedAt": "2026-12-09T21:49:37.517Z",
   "observations": [
     {
       "at": "2026-10-07",
@@ -1660,6 +1660,934 @@ export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
       "value": "1048576",
       "source": "openrouter:inclusionai/ling-3.1-flash",
       "catalogue": "1048576"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "phi-4-14b",
+      "field": "availability",
+      "value": "expires 2026-12-31",
+      "source": "openrouter:microsoft/phi-4",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-google__gemini-nano-banana-3",
+      "field": "contextWindow",
+      "value": "131072",
+      "source": "openrouter:google/gemini-nano-banana-3",
+      "catalogue": "131072"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-google__gemini-nano-banana-3",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:google/gemini-nano-banana-3",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-google__gemini-nano-banana-3",
+      "field": "openrouterPriceInput",
+      "value": "1.5",
+      "source": "openrouter:google/gemini-nano-banana-3",
+      "catalogue": "1.5"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-google__gemini-nano-banana-3",
+      "field": "openrouterPriceOutput",
+      "value": "7.5",
+      "source": "openrouter:google/gemini-nano-banana-3",
+      "catalogue": "7.5"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-meta__muse-ember-1.1",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:meta/muse-ember-1.1:free",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-meta__muse-ember-1.1",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:meta/muse-ember-1.1:free",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-meta__muse-ember-1.1",
+      "field": "openrouterPriceInput",
+      "value": "0",
+      "source": "openrouter:meta/muse-ember-1.1:free",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-meta__muse-ember-1.1",
+      "field": "openrouterPriceOutput",
+      "value": "0",
+      "source": "openrouter:meta/muse-ember-1.1:free",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-minimax__minimax-m4",
+      "field": "contextWindow",
+      "value": "1000000",
+      "source": "openrouter:minimax/minimax-m4",
+      "catalogue": "1000000"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-minimax__minimax-m4",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:minimax/minimax-m4",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-minimax__minimax-m4",
+      "field": "openrouterPriceInput",
+      "value": "0.8",
+      "source": "openrouter:minimax/minimax-m4",
+      "catalogue": "0.8"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-minimax__minimax-m4",
+      "field": "openrouterPriceOutput",
+      "value": "3.1",
+      "source": "openrouter:minimax/minimax-m4",
+      "catalogue": "3.1"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--recursive__flint-latest",
+      "field": "contextWindow",
+      "value": "262144",
+      "source": "openrouter:~recursive/flint-latest:free",
+      "catalogue": "262144"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--recursive__flint-latest",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:~recursive/flint-latest:free",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--recursive__flint-latest",
+      "field": "openrouterPriceInput",
+      "value": "0",
+      "source": "openrouter:~recursive/flint-latest:free",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--recursive__flint-latest",
+      "field": "openrouterPriceOutput",
+      "value": "0",
+      "source": "openrouter:~recursive/flint-latest:free",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-recursive__flint-v1.1",
+      "field": "contextWindow",
+      "value": "262144",
+      "source": "openrouter:recursive/flint-v1.1:free",
+      "catalogue": "262144"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-recursive__flint-v1.1",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:recursive/flint-v1.1:free",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-recursive__flint-v1.1",
+      "field": "openrouterPriceInput",
+      "value": "0",
+      "source": "openrouter:recursive/flint-v1.1:free",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-recursive__flint-v1.1",
+      "field": "openrouterPriceOutput",
+      "value": "0",
+      "source": "openrouter:recursive/flint-v1.1:free",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-z-ai__glm-5.4",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:z-ai/glm-5.4",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-z-ai__glm-5.4",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:z-ai/glm-5.4",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-z-ai__glm-5.4",
+      "field": "openrouterPriceInput",
+      "value": "1.4",
+      "source": "openrouter:z-ai/glm-5.4",
+      "catalogue": "1.4"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-z-ai__glm-5.4",
+      "field": "openrouterPriceOutput",
+      "value": "4.4",
+      "source": "openrouter:z-ai/glm-5.4",
+      "catalogue": "4.4"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-scaledown__toolcall",
+      "field": "contextWindow",
+      "value": "1000000",
+      "source": "openrouter:scaledown/toolcall:free",
+      "catalogue": "1000000"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-scaledown__toolcall",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:scaledown/toolcall:free",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-scaledown__toolcall",
+      "field": "openrouterPriceInput",
+      "value": "0",
+      "source": "openrouter:scaledown/toolcall:free",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-scaledown__toolcall",
+      "field": "openrouterPriceOutput",
+      "value": "0",
+      "source": "openrouter:scaledown/toolcall:free",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--google__gemini-carbon-latest",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:~google/gemini-carbon-latest",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--google__gemini-carbon-latest",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:~google/gemini-carbon-latest",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--google__gemini-carbon-latest",
+      "field": "openrouterPriceInput",
+      "value": "4",
+      "source": "openrouter:~google/gemini-carbon-latest",
+      "catalogue": "4"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--google__gemini-carbon-latest",
+      "field": "openrouterPriceOutput",
+      "value": "20",
+      "source": "openrouter:~google/gemini-carbon-latest",
+      "catalogue": "20"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--google__gemini-hydrogen-latest",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:~google/gemini-hydrogen-latest",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--google__gemini-hydrogen-latest",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:~google/gemini-hydrogen-latest",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--google__gemini-hydrogen-latest",
+      "field": "openrouterPriceInput",
+      "value": "1.5",
+      "source": "openrouter:~google/gemini-hydrogen-latest",
+      "catalogue": "1.5"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--google__gemini-hydrogen-latest",
+      "field": "openrouterPriceOutput",
+      "value": "7.5",
+      "source": "openrouter:~google/gemini-hydrogen-latest",
+      "catalogue": "7.5"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--google__gemini-neon-latest",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:~google/gemini-neon-latest",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--google__gemini-neon-latest",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:~google/gemini-neon-latest",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--google__gemini-neon-latest",
+      "field": "openrouterPriceInput",
+      "value": "3",
+      "source": "openrouter:~google/gemini-neon-latest",
+      "catalogue": "3"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--google__gemini-neon-latest",
+      "field": "openrouterPriceOutput",
+      "value": "15",
+      "source": "openrouter:~google/gemini-neon-latest",
+      "catalogue": "15"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--moonshotai__kimi-pro-latest",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:~moonshotai/kimi-pro-latest",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--moonshotai__kimi-pro-latest",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:~moonshotai/kimi-pro-latest",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--moonshotai__kimi-pro-latest",
+      "field": "openrouterPriceInput",
+      "value": "0.2403",
+      "source": "openrouter:~moonshotai/kimi-pro-latest",
+      "catalogue": "0.2403"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or--moonshotai__kimi-pro-latest",
+      "field": "openrouterPriceOutput",
+      "value": "8.1523",
+      "source": "openrouter:~moonshotai/kimi-pro-latest",
+      "catalogue": "8.1523"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-stepfun__step-5",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:stepfun/step-5",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-stepfun__step-5",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:stepfun/step-5",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-stepfun__step-5",
+      "field": "openrouterPriceInput",
+      "value": "1",
+      "source": "openrouter:stepfun/step-5",
+      "catalogue": "1"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-stepfun__step-5",
+      "field": "openrouterPriceOutput",
+      "value": "2.7",
+      "source": "openrouter:stepfun/step-5",
+      "catalogue": "2.7"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-inclusionai__lingsante-3.1-air-vl",
+      "field": "contextWindow",
+      "value": "131072",
+      "source": "openrouter:inclusionai/lingsante-3.1-air-vl",
+      "catalogue": "131072"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-inclusionai__lingsante-3.1-air-vl",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:inclusionai/lingsante-3.1-air-vl",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-inclusionai__lingsante-3.1-air-vl",
+      "field": "openrouterPriceInput",
+      "value": "0.12",
+      "source": "openrouter:inclusionai/lingsante-3.1-air-vl",
+      "catalogue": "0.12"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-inclusionai__lingsante-3.1-air-vl",
+      "field": "openrouterPriceOutput",
+      "value": "0.36",
+      "source": "openrouter:inclusionai/lingsante-3.1-air-vl",
+      "catalogue": "0.36"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-inclusionai__ling-3.2-air",
+      "field": "contextWindow",
+      "value": "262144",
+      "source": "openrouter:inclusionai/ling-3.2-air",
+      "catalogue": "262144"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-inclusionai__ling-3.2-air",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:inclusionai/ling-3.2-air",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-inclusionai__ling-3.2-air",
+      "field": "openrouterPriceInput",
+      "value": "0.5",
+      "source": "openrouter:inclusionai/ling-3.2-air",
+      "catalogue": "0.5"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-inclusionai__ling-3.2-air",
+      "field": "openrouterPriceOutput",
+      "value": "1",
+      "source": "openrouter:inclusionai/ling-3.2-air",
+      "catalogue": "1"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-upstage__solar-mini-4-5",
+      "field": "contextWindow",
+      "value": "524288",
+      "source": "openrouter:upstage/solar-mini-4-5",
+      "catalogue": "524288"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-upstage__solar-mini-4-5",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:upstage/solar-mini-4-5",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-upstage__solar-mini-4-5",
+      "field": "openrouterPriceInput",
+      "value": "0.01",
+      "source": "openrouter:upstage/solar-mini-4-5",
+      "catalogue": "0.01"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-upstage__solar-mini-4-5",
+      "field": "openrouterPriceOutput",
+      "value": "0.04",
+      "source": "openrouter:upstage/solar-mini-4-5",
+      "catalogue": "0.04"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-upstage__solar-pro-4-contributor",
+      "field": "contextWindow",
+      "value": "524288",
+      "source": "openrouter:upstage/solar-pro-4-contributor",
+      "catalogue": "524288"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-upstage__solar-pro-4-contributor",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:upstage/solar-pro-4-contributor",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-upstage__solar-pro-4-contributor",
+      "field": "openrouterPriceInput",
+      "value": "0.09",
+      "source": "openrouter:upstage/solar-pro-4-contributor",
+      "catalogue": "0.09"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-upstage__solar-pro-4-contributor",
+      "field": "openrouterPriceOutput",
+      "value": "0.36",
+      "source": "openrouter:upstage/solar-pro-4-contributor",
+      "catalogue": "0.36"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-xiaomi__mimo-v2.6-flash-mopd",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:xiaomi/mimo-v2.6-flash-mopd",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-xiaomi__mimo-v2.6-flash-mopd",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:xiaomi/mimo-v2.6-flash-mopd",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-xiaomi__mimo-v2.6-flash-mopd",
+      "field": "openrouterPriceInput",
+      "value": "0.5",
+      "source": "openrouter:xiaomi/mimo-v2.6-flash-mopd",
+      "catalogue": "0.5"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-xiaomi__mimo-v2.6-flash-mopd",
+      "field": "openrouterPriceOutput",
+      "value": "1",
+      "source": "openrouter:xiaomi/mimo-v2.6-flash-mopd",
+      "catalogue": "1"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-tencent__hy4-flash",
+      "field": "openrouterPriceInput",
+      "value": "0.07",
+      "source": "openrouter:tencent/hy4-flash",
+      "catalogue": "0.07"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-tencent__hy4-flash",
+      "field": "openrouterPriceOutput",
+      "value": "0.281",
+      "source": "openrouter:tencent/hy4-flash",
+      "catalogue": "0.281"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "field": "contextWindow",
+      "value": "262144",
+      "source": "openrouter:inclusionai/ling-3.2-flash",
+      "catalogue": "262144"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "field": "openrouterPriceInput",
+      "value": "0.3",
+      "source": "openrouter:inclusionai/ling-3.2-flash",
+      "catalogue": "0.3"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "field": "openrouterPriceOutput",
+      "value": "0.9",
+      "source": "openrouter:inclusionai/ling-3.2-flash",
+      "catalogue": "0.9"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-baidu__ernie-5.5-flash-preview",
+      "field": "openrouterPriceInput",
+      "value": "0.28",
+      "source": "openrouter:baidu/ernie-5.5-flash-preview",
+      "catalogue": "0.28"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-baidu__ernie-5.5-flash-preview",
+      "field": "openrouterPriceOutput",
+      "value": "1.13",
+      "source": "openrouter:baidu/ernie-5.5-flash-preview",
+      "catalogue": "1.13"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-anthropic__claude-mythos-5.2",
+      "field": "contextWindow",
+      "value": "1000000",
+      "source": "openrouter:anthropic/claude-mythos-5.2",
+      "catalogue": "1000000"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-anthropic__claude-mythos-5.2",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:anthropic/claude-mythos-5.2",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-anthropic__claude-mythos-5.2",
+      "field": "openrouterPriceInput",
+      "value": "8",
+      "source": "openrouter:anthropic/claude-mythos-5.2",
+      "catalogue": "8"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-anthropic__claude-mythos-5.2",
+      "field": "openrouterPriceOutput",
+      "value": "40",
+      "source": "openrouter:anthropic/claude-mythos-5.2",
+      "catalogue": "40"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-thinkingmachines__inkling-2-small",
+      "field": "openrouterPriceInput",
+      "value": "0.15",
+      "source": "openrouter:thinkingmachines/inkling-2-small",
+      "catalogue": "0.15"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-thinkingmachines__inkling-2-small",
+      "field": "openrouterPriceOutput",
+      "value": "0.5",
+      "source": "openrouter:thinkingmachines/inkling-2-small",
+      "catalogue": "0.5"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-ricursiveai__ripple-65b-preview",
+      "field": "contextWindow",
+      "value": "131072",
+      "source": "openrouter:ricursiveai/ripple-65b-preview",
+      "catalogue": "131072"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-ricursiveai__ripple-65b-preview",
+      "field": "openrouterPriceInput",
+      "value": "0.2",
+      "source": "openrouter:ricursiveai/ripple-65b-preview",
+      "catalogue": "0.2"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-ricursiveai__ripple-65b-preview",
+      "field": "openrouterPriceOutput",
+      "value": "0.6",
+      "source": "openrouter:ricursiveai/ripple-65b-preview",
+      "catalogue": "0.6"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-tencent__hy4",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:tencent/hy4",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-tencent__hy4",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:tencent/hy4",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-tencent__hy4",
+      "field": "openrouterPriceInput",
+      "value": "0.834",
+      "source": "openrouter:tencent/hy4",
+      "catalogue": "0.834"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-tencent__hy4",
+      "field": "openrouterPriceOutput",
+      "value": "2.501",
+      "source": "openrouter:tencent/hy4",
+      "catalogue": "2.501"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-anthropic__claude-mythos-5",
+      "field": "contextWindow",
+      "value": "1000000",
+      "source": "openrouter:anthropic/claude-mythos-5",
+      "catalogue": "1000000"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-anthropic__claude-mythos-5",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:anthropic/claude-mythos-5",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-anthropic__claude-mythos-5",
+      "field": "openrouterPriceInput",
+      "value": "10",
+      "source": "openrouter:anthropic/claude-mythos-5",
+      "catalogue": "10"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-anthropic__claude-mythos-5",
+      "field": "openrouterPriceOutput",
+      "value": "50",
+      "source": "openrouter:anthropic/claude-mythos-5",
+      "catalogue": "50"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-anthropic__claude-mythos-5.1",
+      "field": "contextWindow",
+      "value": "1000000",
+      "source": "openrouter:anthropic/claude-mythos-5.1",
+      "catalogue": "1000000"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-anthropic__claude-mythos-5.1",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:anthropic/claude-mythos-5.1",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-anthropic__claude-mythos-5.1",
+      "field": "openrouterPriceInput",
+      "value": "10",
+      "source": "openrouter:anthropic/claude-mythos-5.1",
+      "catalogue": "10"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-anthropic__claude-mythos-5.1",
+      "field": "openrouterPriceOutput",
+      "value": "50",
+      "source": "openrouter:anthropic/claude-mythos-5.1",
+      "catalogue": "50"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-openai__gpt-5.6-cyber",
+      "field": "contextWindow",
+      "value": "400000",
+      "source": "openrouter:openai/gpt-5.6-cyber",
+      "catalogue": "400000"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-openai__gpt-5.6-cyber",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:openai/gpt-5.6-cyber",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-openai__gpt-5.6-cyber",
+      "field": "openrouterPriceInput",
+      "value": "12.5",
+      "source": "openrouter:openai/gpt-5.6-cyber",
+      "catalogue": "12.5"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-openai__gpt-5.6-cyber",
+      "field": "openrouterPriceOutput",
+      "value": "75",
+      "source": "openrouter:openai/gpt-5.6-cyber",
+      "catalogue": "75"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-reflection__beam-1.0-501b-a23b",
+      "field": "openrouterPriceInput",
+      "value": "0.3",
+      "source": "openrouter:reflection/beam-1.0-501b-a23b",
+      "catalogue": "0.3"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-inclusionai__ling-3.1-flash",
+      "field": "openrouterPriceInput",
+      "value": "0.3",
+      "source": "openrouter:inclusionai/ling-3.1-flash",
+      "catalogue": "0.3"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-inclusionai__ling-3.1-flash",
+      "field": "openrouterPriceOutput",
+      "value": "0.9",
+      "source": "openrouter:inclusionai/ling-3.1-flash",
+      "catalogue": "0.9"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-nvidia__nemotron-3-nano-omni-30b-a3b-reasoning",
+      "field": "contextWindow",
+      "value": "256000",
+      "source": "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "catalogue": "256000"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-nvidia__nemotron-3-nano-omni-30b-a3b-reasoning",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-nvidia__nemotron-3-nano-omni-30b-a3b-reasoning",
+      "field": "openrouterPriceInput",
+      "value": "0",
+      "source": "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-nvidia__nemotron-3-nano-omni-30b-a3b-reasoning",
+      "field": "openrouterPriceOutput",
+      "value": "0",
+      "source": "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-google__lyria-3-clip-preview",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:google/lyria-3-clip-preview",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-google__lyria-3-clip-preview",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:google/lyria-3-clip-preview",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-google__lyria-3-clip-preview",
+      "field": "openrouterPriceInput",
+      "value": "0",
+      "source": "openrouter:google/lyria-3-clip-preview",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-google__lyria-3-clip-preview",
+      "field": "openrouterPriceOutput",
+      "value": "0",
+      "source": "openrouter:google/lyria-3-clip-preview",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-google__lyria-3-pro-preview",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:google/lyria-3-pro-preview",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-google__lyria-3-pro-preview",
+      "field": "availability",
+      "value": "present",
+      "source": "openrouter:google/lyria-3-pro-preview",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-google__lyria-3-pro-preview",
+      "field": "openrouterPriceInput",
+      "value": "0",
+      "source": "openrouter:google/lyria-3-pro-preview",
+      "catalogue": "0"
+    },
+    {
+      "at": "2026-12-09",
+      "modelId": "or-google__lyria-3-pro-preview",
+      "field": "openrouterPriceOutput",
+      "value": "0",
+      "source": "openrouter:google/lyria-3-pro-preview",
+      "catalogue": "0"
     }
   ]
 };
