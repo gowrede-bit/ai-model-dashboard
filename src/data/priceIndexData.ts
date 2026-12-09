@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 469,
-  "priced": 445,
+  "tracked": 476,
+  "priced": 452,
   "free": 15,
   "unpriced": 9,
   "medianInput": 0.5,
-  "medianOutput": 2.1,
-  "changes": 799,
-  "up": 398,
-  "down": 401,
-  "modelsChanged": 118,
+  "medianOutput": 2.175,
+  "changes": 814,
+  "up": 406,
+  "down": 408,
+  "modelsChanged": 123,
   "days": [
     {
       "day": "2026-10-09",
@@ -248,6 +248,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-12-08",
       "up": 4,
       "down": 4
+    },
+    {
+      "day": "2026-12-09",
+      "up": 8,
+      "down": 7
     }
   ],
   "rises": [
@@ -452,7 +457,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 60,
+  "spanDays": 61,
   "unlisted": [
     [
       "qwen",
@@ -473,7 +478,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "qwen3.5-flash",
       0.1,
       0.4,
-      "modelsdev"
+      "litellm"
     ],
     [
       "qwen",
@@ -519,17 +524,24 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
-      "deepseek-v4-flash-0731",
-      0.2,
-      0.4,
-      "litellm"
-    ],
-    [
-      "qwen",
       "qwen3-vl-30b-a3b",
       0.2,
       0.8,
       "modelsdev"
+    ],
+    [
+      "qwen",
+      "deepseek-v4.1-flash",
+      0.3,
+      1.2,
+      "litellm"
+    ],
+    [
+      "qwen",
+      "deepseek-v4.1-flash-1017",
+      0.3,
+      1.2,
+      "litellm"
     ],
     [
       "qwen",
@@ -582,6 +594,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
+      "deepseek-v4-flash-0731",
+      0.44,
+      1.32,
+      "litellm"
+    ],
+    [
+      "qwen",
       "mindlab/macaron-v1-tall",
       0.45,
       2.6,
@@ -631,6 +650,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
+      "deepseek-v4-pro-0813",
+      1.32,
+      3.96,
+      "litellm"
+    ],
+    [
+      "qwen",
       "glm-5.1",
       1.4,
       4.4,
@@ -639,6 +665,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "qwen",
       "glm-5.2",
+      1.4,
+      4.4,
+      "litellm"
+    ],
+    [
+      "qwen",
+      "glm-5.3",
       1.4,
       4.4,
       "litellm"
@@ -683,7 +716,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "kimi-k3.1-pro",
       2,
       10,
-      "modelsdev"
+      "litellm"
     ],
     [
       "qwen",
@@ -715,6 +748,27 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
+      "qwen3.7-max-2026-05-20",
+      2.5,
+      7.5,
+      "litellm"
+    ],
+    [
+      "qwen",
+      "qwen3.7-max-2026-06-08",
+      2.5,
+      7.5,
+      "litellm"
+    ],
+    [
+      "qwen",
+      "glm-5.2-fast-preview",
+      2.8,
+      8.8,
+      "litellm"
+    ],
+    [
+      "qwen",
       "glm-5.3-prime",
       2.8,
       8.8,
@@ -725,7 +779,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "kimi-k3",
       3,
       15,
-      "modelsdev"
+      "litellm"
     ],
     [
       "qwen",
@@ -2521,6 +2575,34 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "tencent_hunyuan",
+      "hy4-flash",
+      0.07,
+      0.281,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/glm-5.3-flash",
+      0.11116,
+      0.38907,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "hy3",
+      0.132,
+      0.528,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/minimax-m3.1-flash",
+      0.139,
+      0.556,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
       "deepseek-v4-flash",
       0.14,
       0.28,
@@ -2535,7 +2617,42 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "tencent_hunyuan",
+      "minimax-m3.1-flash",
+      0.15,
+      0.6,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/deepseek-v3.2",
+      0.28,
+      0.42,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/glm-5.3-flashx",
+      0.28,
+      0.97,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "deepseek-v4-flash-202605",
+      0.3,
+      1.2,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
       "deepseek-v4.1-flash",
+      0.3,
+      1.2,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "deepseek-v4.1-flash-1017",
       0.3,
       1.2,
       "litellm"
@@ -2563,6 +2680,48 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "tencent_hunyuan",
+      "ap-guangzhou/kimi-k2.5",
+      0.56,
+      2.94,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "deepseek-v3.2",
+      0.57,
+      1.71,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "kimi-k2.5",
+      0.6,
+      3,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/minimax-m4",
+      0.695,
+      2.779,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "minimax-m4",
+      0.8,
+      3.1,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "kimi-k2.6",
+      0.858,
+      3.566,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
       "kimi-k2.7-code",
       0.95,
       4,
@@ -2577,7 +2736,35 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "tencent_hunyuan",
+      "ap-guangzhou/glm-5.3",
+      1.1116,
+      3.8907,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/glm-5.4",
+      1.1116,
+      3.8907,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/glm-5.2",
+      1.12,
+      3.92,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
       "deepseek-v4-pro-0813",
+      1.32,
+      3.96,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "deepseek-v4-pro-202606",
       1.32,
       3.96,
       "litellm"
@@ -2598,9 +2785,23 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "tencent_hunyuan",
+      "glm-5.4",
+      1.4,
+      4.4,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
       "deepseek-v4-pro",
       1.74,
       3.48,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/kimi-k3.1-pro",
+      1.775,
+      9.284,
       "litellm"
     ],
     [
@@ -2612,9 +2813,37 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "tencent_hunyuan",
+      "kimi-k3.1-pro",
+      2,
+      10,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/kimi-k3",
+      2.731,
+      13.653,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
       "kimi-k3",
       3,
       15,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/kimi-k3.1-pro-highspeed",
+      3.55,
+      18.567,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "kimi-k3.1-pro-highspeed",
+      4,
+      20,
       "litellm"
     ],
     [
@@ -3669,15 +3898,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-12-08",
+    "asOf": "2026-12-09",
     "firstDay": "2021-11-20",
-    "readings": 4165648,
-    "identities": 26833,
-    "providers": 675,
-    "moves": 27425,
-    "up": 12763,
-    "down": 14662,
-    "modelsMoved": 4239,
+    "readings": 4183596,
+    "identities": 26999,
+    "providers": 676,
+    "moves": 27633,
+    "up": 12840,
+    "down": 14793,
+    "modelsMoved": 4290,
     "years": [
       {
         "year": "2023",
@@ -3693,7 +3922,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 24559
+        "moves": 24767
       }
     ],
     "sources": [
@@ -3707,15 +3936,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "modelsdev",
-        "moves": 4336
+        "moves": 4495
       },
       {
         "source": "litellm",
-        "moves": 2333
+        "moves": 2355
       },
       {
         "source": "openrouter",
-        "moves": 876
+        "moves": 903
       }
     ],
     "largestRises": [
@@ -3866,6 +4095,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
         "percent": -100
       }
     ],
-    "spanDays": 1844
+    "spanDays": 1845
   }
 };
