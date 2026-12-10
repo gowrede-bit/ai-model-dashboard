@@ -14,20 +14,42 @@ import type { CatalogueLedger } from '../types/catalogue';
 
 export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   "scope": "the committed catalogue (the hand-curated rows and the registry intake) — the listings a reader’s browser merges in at runtime are not tracked",
-  "generatedAt": "2026-12-10T03:30:23.804Z",
-  "sourceFileMtime": "2026-11-12T16:53:08.416Z",
+  "generatedAt": "2026-12-10T22:34:00.417Z",
+  "sourceFileMtime": "2026-12-09T21:50:59.791Z",
   "counts": {
-    "entries": 206,
+    "entries": 208,
     "added": 146,
     "removed": 19,
     "net": 127,
     "byKind": {
-      "spec-changed": 41,
+      "spec-changed": 43,
       "added": 146,
       "removed": 19
     }
   },
   "entries": [
+    {
+      "at": "2026-12-10T22:32:40.825Z",
+      "kind": "spec-changed",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "name": "inclusionAI: Ling 3.2 Flash",
+      "providerId": "openrouter",
+      "evidence": "observed",
+      "fields": [
+        "contextWindow"
+      ]
+    },
+    {
+      "at": "2026-12-10T22:32:40.825Z",
+      "kind": "spec-changed",
+      "modelId": "or-particle-ai__particle-1",
+      "name": "Particle AI: Particle-1",
+      "providerId": "openrouter",
+      "evidence": "observed",
+      "fields": [
+        "freeTierType"
+      ]
+    },
     {
       "at": "2026-12-10T03:22:35+05:30",
       "kind": "spec-changed",

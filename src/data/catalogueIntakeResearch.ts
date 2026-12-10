@@ -12,7 +12,7 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-12-09T21:49:37.275Z",
+  "generatedAt": "2026-12-10T22:32:40.801Z",
   "modelBudget": 6,
   "refreshDays": 30,
   "considered": 77,
@@ -597,6 +597,288 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         }
       ],
       "note": "Read 2 page(s): docs, hugging-face. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 7 candidate(s) rejected."
+    },
+    {
+      "registryId": "z-ai/glm-5.4",
+      "familyKey": "glm54",
+      "modelId": "or-z-ai__glm-5.4",
+      "name": "Z.ai: GLM 5.4",
+      "researchedAt": "2026-12-10",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://docs.z.ai/guides/llm/glm-5.4",
+          "authority": "vendor",
+          "title": "GLM-5.4 - Overview - Z.AI DEVELOPER DOCUMENT",
+          "readAt": "2026-12-10",
+          "kind": "docs",
+          "pageHash": "5e34eaaf9391da9da2846596d0677dfee88f51b45c03be1be11a4568d7082c23",
+          "pageChars": 10807
+        },
+        {
+          "url": "https://z.ai/model-api",
+          "authority": "vendor",
+          "title": "Z.ai API Platform — Start building with GLM-5.3",
+          "readAt": "2026-12-10",
+          "kind": "pricing",
+          "pageHash": "b0452cafcc96d15204bb34917cc2cf9f8605ae35b8409c51fcb1bc5137c0736f",
+          "pageChars": 2391
+        },
+        {
+          "url": "https://docs.z.ai/guides/overview/pricing",
+          "authority": "vendor",
+          "title": "Pricing - Overview - Z.AI DEVELOPER DOCUMENT",
+          "readAt": "2026-12-10",
+          "kind": "pricing",
+          "pageHash": "402d6b71a414fd013bb4dfa51b83a4be1617c70dab7541194cbe6c64018471dc",
+          "pageChars": 2694
+        },
+        {
+          "url": "https://docs.z.ai/devpack/overview",
+          "authority": "vendor",
+          "title": "Overview - Overview - Z.AI DEVELOPER DOCUMENT",
+          "readAt": "2026-12-10",
+          "kind": "docs",
+          "pageHash": "644c413f088d3329d39bd0af798fd40902ed43b850fd2c0668efb25561f482c7",
+          "pageChars": 6429
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://docs.z.ai/guides/llm/glm-5.4",
+          "quote": "GLM-5.4 - Overview - Z.AI DEVELOPER DOCUMENT",
+          "sourceUrl": "https://docs.z.ai/guides/llm/glm-5.4"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "vendorRateLimits"
+      ],
+      "failedPages": [
+        {
+          "url": "https://huggingface.co/zai-org/glm-5.4",
+          "error": "HTTP 401"
+        },
+        {
+          "url": "https://huggingface.co/thudm/glm-5.4",
+          "error": "HTTP 401"
+        }
+      ],
+      "vendorPricing": [
+        {
+          "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
+          "quote": "Latest Models Prices per 1M tokens. | Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.4 | $1.4 | $0.26 | Limited-time Free | $4.4",
+          "condition": "Latest Models · Cached Input",
+          "cacheReadPerMillion": 0.26
+        },
+        {
+          "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
+          "quote": "Latest Models Prices per 1M tokens. | Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.4 | $1.4 | $0.26 | Limited-time Free | $4.4",
+          "condition": "Latest Models",
+          "inputPerMillion": 1.4,
+          "outputPerMillion": 4.4
+        }
+      ],
+      "rejected": [
+        {
+          "field": "contextWindow",
+          "value": "1000000",
+          "quote": "Context Length\n1M",
+          "sourceUrl": "https://docs.z.ai/guides/llm/glm-5.4",
+          "reason": "contextWindow <- https://docs.z.ai/guides/llm/glm-5.4: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "128000",
+          "quote": "Maximum Output Tokens\n128K",
+          "sourceUrl": "https://docs.z.ai/guides/llm/glm-5.4",
+          "reason": "maxOutputTokens <- https://docs.z.ai/guides/llm/glm-5.4: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "video+image+text+file->text",
+          "quote": "Input Modality\nVideo / Image / Text / File\n\nOutput Modality\nText",
+          "sourceUrl": "https://docs.z.ai/guides/llm/glm-5.4",
+          "reason": "modality <- https://docs.z.ai/guides/llm/glm-5.4: registry or catalogue already states this field"
+        },
+        {
+          "field": "parameterSize",
+          "value": "2T-3T",
+          "quote": "GLM-5.4 is Z.ai’s latest flagship model and the first built on the Loop Transformer architecture, reaching intelligence levels comparable to 2T-3T parameter models.",
+          "sourceUrl": "https://docs.z.ai/guides/llm/glm-5.4",
+          "reason": "parameterSize <- https://docs.z.ai/guides/llm/glm-5.4: quote does not state the value"
+        },
+        {
+          "field": "pricing.inputPerMillion",
+          "value": "1400",
+          "quote": "Latest Models Prices per 1M tokens. | Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.4 | $1.4 | $0.26 | Limited-time Free | $4.4",
+          "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.cacheReadPerMillion",
+          "value": "260",
+          "quote": "Latest Models Prices per 1M tokens. | Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.4 | $1.4 | $0.26 | Limited-time Free | $4.4",
+          "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing.outputPerMillion",
+          "value": "4400",
+          "quote": "Latest Models Prices per 1M tokens. | Model | Input | Cached Input | Cached Input Storage | Output | GLM-5.4 | $1.4 | $0.26 | Limited-time Free | $4.4",
+          "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
+          "reason": "pricing quote does not state this number"
+        }
+      ],
+      "note": "Read 4 page(s): docs, pricing, pricing, docs. 2 page(s) could not be read: https://huggingface.co/zai-org/glm-5.4, https://huggingface.co/thudm/glm-5.4. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 7 candidate(s) rejected."
+    },
+    {
+      "registryId": "amazon/ergo-1.0",
+      "familyKey": "ergo10",
+      "modelId": "or-amazon__ergo-1.0",
+      "name": "Amazon Ergo",
+      "researchedAt": "2026-12-10",
+      "status": "not-found",
+      "sources": [],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [],
+      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
+    },
+    {
+      "registryId": "scaledown/toolcall:free",
+      "familyKey": "toolcall",
+      "modelId": "or-scaledown__toolcall",
+      "name": "ScaleDown: Toolcall (free)",
+      "researchedAt": "2026-12-10",
+      "status": "partial",
+      "sources": [
+        {
+          "url": "https://docs.scaledown.ai/api-reference/extract-overview",
+          "authority": "vendor",
+          "title": "Extract overview - ScaleDown",
+          "readAt": "2026-12-10",
+          "kind": "docs",
+          "pageHash": "4e411ed93a457b5800eb80de06663bc365a5ba5edc3655d5633ad9b0f56a528a",
+          "pageChars": 5802
+        },
+        {
+          "url": "https://scaledown.ai/",
+          "authority": "vendor",
+          "title": "ScaleDown AI | Constrained Decoding Models",
+          "readAt": "2026-12-10",
+          "kind": "pricing",
+          "pageHash": "2b17f6e05d205d8328980e68dd25b560e98554782202d2eb3cba3c568e8556c7",
+          "pageChars": 563
+        }
+      ],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [
+        {
+          "field": "modality",
+          "value": "text->text",
+          "quote": "The extract model, called through the OpenAI-compatible POST /v1/chat/completions endpoint, runs Named Entity Recognition (NER) over arbitrary text - but instead of a fixed set of entity types (person, place, organization), you define exactly what you’re looking for in plain English.",
+          "sourceUrl": "https://docs.scaledown.ai/api-reference/extract-overview",
+          "reason": "modality <- https://docs.scaledown.ai/api-reference/extract-overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "image->text",
+          "quote": "Your source is an image or scan, not text. Send a base64-encoded photo, scan, or PDF in the document field (via extra_body ) and Extract reads the text before extraction - so receipts, invoices, IDs, business cards, and scanned forms work without a separate preprocessing step.",
+          "sourceUrl": "https://docs.scaledown.ai/api-reference/extract-overview",
+          "reason": "modality <- https://docs.scaledown.ai/api-reference/extract-overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "1M context window, unlimited compression",
+          "sourceUrl": "https://scaledown.ai",
+          "reason": "contextWindow <- https://scaledown.ai: registry or catalogue already states this field"
+        },
+        {
+          "field": "pricing",
+          "quote": "API: $0.05 per 1M tokens 50M free tokens to start, no credit card needed All four models included",
+          "sourceUrl": "https://scaledown.ai",
+          "reason": "pricing quote does not name this model"
+        }
+      ],
+      "note": "Read 2 page(s): docs, pricing. Extractor: gemini-2.5-flash-lite. 0 fact(s) verified, 4 candidate(s) rejected."
+    },
+    {
+      "registryId": "~google/gemini-carbon-latest",
+      "familyKey": "geminicarbon",
+      "modelId": "or--google__gemini-carbon-latest",
+      "name": "Google: Gemini Carbon Latest",
+      "researchedAt": "2026-12-10",
+      "status": "not-found",
+      "sources": [],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [],
+      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
+    },
+    {
+      "registryId": "~google/gemini-hydrogen-latest",
+      "familyKey": "geminihydrogen",
+      "modelId": "or--google__gemini-hydrogen-latest",
+      "name": "Google: Gemini Hydrogen Latest",
+      "researchedAt": "2026-12-10",
+      "status": "not-found",
+      "sources": [],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [],
+      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
+    },
+    {
+      "registryId": "~google/gemini-neon-latest",
+      "familyKey": "geminineon",
+      "modelId": "or--google__gemini-neon-latest",
+      "name": "Google: Gemini Neon Latest",
+      "researchedAt": "2026-12-10",
+      "status": "not-found",
+      "sources": [],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [],
+      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
     },
     {
       "registryId": "stepfun/step-5",
@@ -3354,10 +3636,10 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "note": "Read 3 page(s): pricing, pricing, docs. 4 page(s) could not be read: https://docs.z.ai/guides/vlm/glm-5.3-flashx-legal, https://docs.z.ai/guides/vlm/glm-5.3-flashx, https://huggingface.co/zai-org/glm-5.3-flashx-legal, https://huggingface.co/thudm/glm-5.3-flashx-legal. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 0 candidate(s) rejected."
     },
     {
-      "registryId": "particle-ai/particle-1:free",
+      "registryId": "particle-ai/particle-1",
       "familyKey": "particle1",
       "modelId": "or-particle-ai__particle-1",
-      "name": "Particle AI: Particle-1 (free)",
+      "name": "Particle AI: Particle-1",
       "researchedAt": "2026-11-19",
       "status": "researched",
       "sources": [

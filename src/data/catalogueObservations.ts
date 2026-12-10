@@ -11,7 +11,7 @@ import type { ObservationLedger } from '../types/catalogue';
 
 export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
   "scope": "Values observed by scripts/verify-catalogue.mjs from keyless public sources. Only changes are appended, so the ledger begins at its first run and records movement rather than state. openrouterPrice* is OpenRouter's own listing price, not the publisher's.",
-  "generatedAt": "2026-12-09T21:49:37.517Z",
+  "generatedAt": "2026-12-10T22:32:40.948Z",
   "observations": [
     {
       "at": "2026-10-07",
@@ -2588,6 +2588,22 @@ export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
       "value": "0",
       "source": "openrouter:google/lyria-3-pro-preview",
       "catalogue": "0"
+    },
+    {
+      "at": "2026-12-10",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "field": "contextWindow",
+      "value": "1048576",
+      "source": "openrouter:inclusionai/ling-3.2-flash",
+      "catalogue": "1048576"
+    },
+    {
+      "at": "2026-12-10",
+      "modelId": "or-particle-ai__particle-1",
+      "field": "openrouterPriceInput",
+      "value": "0.07",
+      "source": "openrouter:particle-ai/particle-1",
+      "catalogue": "0.07"
     }
   ]
 };
