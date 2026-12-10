@@ -25,9 +25,22 @@ Transport is **rclone**, not a Google Drive desktop client: rclone runs unattend
 SYSTEM, needs no GUI sign-in on the box, and can be pointed at the Google account with
 either an OAuth token or a service account.
 
-The Mac's launchd agents may keep running until the Mac is retired — they write to the
-same folder, so they are a second, independent copy, not a duplicate of the same bytes.
+The Mac's launchd agent may keep running until the Mac is retired — it writes to the
+same folder, so it is a second, independent copy, not a duplicate of the same bytes.
 They are not the primary copy and nothing depends on them.
+
+**Since 2026-12-10 the Mac's copy is the path that survives the shared client.** The box's push
+uses rclone, whose shared client id is being retired; the Mac's agent uses the **Google Drive
+desktop app**, which is signed in with the owner's own Google credential, so it does not depend
+on rclone at all. That makes it the fallback that matters — and it had quietly stopped: the last
+copy arrived on 2026-12-08, every run after that failed with an SSH timeout, and the error went
+to a log while the primary push carried on. It now **retries three times, two minutes apart**,
+and runs **every two hours** rather than four times a day, so one missed window costs two hours
+of age instead of six. Its state file (`~/.config/modelpulse/offsite-backup.json`) says when the
+last copy succeeded, so "is the second copy fresh?" has an answer on disk.
+
+The box's own state file records which credential made the copy: `"clientId": "shared"` (or
+`"own"`), alongside `ok` and `verifiedRemote`.
 
 ## What the push actually proves
 
