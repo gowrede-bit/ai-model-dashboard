@@ -110,64 +110,86 @@ export const KNOWN_MODEL_RAILS: KnownRail[] = [
     slugs: ['vercel_ai_gateway'],
     kind: 'platform',
     why:
-      'A gateway that routes to other providers’ models. This site indexes publishers and their ' +
-      'own listings, not resellers.'
+      'The chat route is live — it answers 401 without a key — and its model list is **keyless**: ' +
+      '535 models with the gateway’s own prices, context windows and types, read from its own ' +
+      'endpoint. The price catalogue’s rows for it are fifty models the gateway no longer lists, ' +
+      'plus ten embedding and four evaluation endpoints, so this site does not take its rows ' +
+      'from a transcription. The next pass reads Vercel’s own list and publishes the 329 ' +
+      'language models it actually serves, at the gateway’s own prices.'
   },
   {
     id: 'databricks',
     label: 'Databricks',
     slugs: ['databricks'],
     kind: 'platform',
-    why: "The host's serving endpoints are model-specific, and this site has no adapter for them."
+    why:
+      'Its models are served from per-deployment endpoints — `/serving-endpoints/<deployment>` — ' +
+      'so there is no single route to call and no single list to read. The host answers its ' +
+      'web interface where an API route would be.'
   },
   {
     id: 'github-copilot',
     label: 'GitHub Copilot',
     slugs: ['github_copilot'],
     kind: 'platform',
-    why: "A coding product's model list rather than a public inference rail."
+    why:
+      'The host the catalogue names answers every path with a plain `OK`, so this site cannot ' +
+      'confirm a chat route there. Copilot’s models are served inside a coding product, not as ' +
+      'a public rail.'
   },
   {
     id: 'oci',
     label: 'Oracle Cloud Infrastructure',
     slugs: ['oci'],
     kind: 'platform',
-    why: "The publisher's own endpoint, and this site has no adapter for it."
+    why:
+      'The route answers 401 in Oracle’s own request format (`{"code": "401", …}`), which this ' +
+      'app does not speak — it speaks OpenAI’s shape and Anthropic’s.'
   },
   {
     id: 'snowflake',
     label: 'Snowflake',
     slugs: ['snowflake'],
     kind: 'platform',
-    why: "The host's serving endpoints are model-specific, and this site has no adapter for them."
+    why:
+      'Snowflake serves models from per-account endpoints, so there is no shared host to call, ' +
+      'and the host the catalogue names does not resolve.'
   },
   {
     id: 'baseten',
     label: 'Baseten',
     slugs: ['baseten'],
     kind: 'platform',
-    why: "The host's serving endpoints are model-specific, and this site has no adapter for them."
+    why:
+      'The chat route is live — it answers 401 "Authentication required" — but the price ' +
+      'catalogue’s rows for it are deployment names (`decision-models/baseten-bison-latest`), ' +
+      'not models, and the model list needs a key. A reader with a Baseten key reaches the rail ' +
+      'through discovery; the catalogue’s rows are not rows this site can call.'
   },
   {
     id: 'inference-apis',
     label: 'Inference APIs',
     slugs: ['inferenceapis'],
     kind: 'platform',
-    why: "The host's serving endpoints are model-specific, and this site has no adapter for them."
+    why:
+      'The route answers 500 to a request this site cannot shape correctly, so this site cannot ' +
+      'call it and cannot say what the failure means.'
   },
   {
     id: 'watsonx',
     label: 'IBM watsonx',
     slugs: ['watsonx'],
     kind: 'platform',
-    why: "The publisher's own endpoint, and this site has no adapter for it."
+    why:
+      'The route is live — it answers 401 with IBM’s error shape — but it is IBM’s own request ' +
+      'format, which this app does not speak.'
   },
   {
     id: 'wandb',
     label: 'Weights & Biases',
     slugs: ['wandb'],
     kind: 'platform',
-    why: "An inference service's model list rather than a public rail."
+    why: 'The host the catalogue names does not resolve.'
   },
   {
     id: 'cloudflare',
@@ -175,7 +197,8 @@ export const KNOWN_MODEL_RAILS: KnownRail[] = [
     slugs: ['cloudflare'],
     kind: 'platform',
     why:
-      'The Workers AI route is account-scoped, and this site has no adapter for it.'
+      'The Workers AI route is account-scoped — it lives under `/accounts/<account-id>/` — so ' +
+      'there is no shared endpoint to call.'
   },
   {
     id: 'qwen-platforms',
@@ -183,8 +206,9 @@ export const KNOWN_MODEL_RAILS: KnownRail[] = [
     slugs: ['qwen_ai_platform', 'qwencloud'],
     kind: 'platform',
     why:
-      'Alibaba serves these models from platforms this site does not read — it reads DashScope, ' +
-      'which is a different endpoint.'
+      'Alibaba serves these from Model Studio and Qwen Cloud, which are different endpoints from ' +
+      'the DashScope rail this site reads — and the catalogue’s rows for them are the consumer ' +
+      'product’s, not the API’s.'
   },
   {
     id: 'hyperbolic',
