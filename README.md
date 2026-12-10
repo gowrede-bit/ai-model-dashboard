@@ -1379,7 +1379,17 @@ catalogues that publish it, and they are cited by name.
 | Replicate | 324 | its chat route exists (it answers 401), but it serves model *versions*, not models |
 | Google Vertex | 217 | the publisher's own endpoint, region-qualified like Bedrock |
 | Perplexity | 107 | its catalogue route answers 404 and its chat surface is its own shape |
-| Vercel AI Gateway, Databricks, GitHub Copilot, OCI, Snowflake, Baseten, Inference APIs, watsonx, W&B, Cloudflare, Alibaba's Qwen platforms | 529 | hosts whose routes this site has no adapter for, or whose ids are not model ids |
+| Vercel AI Gateway | 103 | the chat route is live and its model list is **keyless with the gateway’s own prices** — but the price catalogue’s rows for it are fifty models the gateway no longer lists, plus ten embedding and four evaluation endpoints. The next pass reads Vercel’s own list: **329 language models at the gateway’s own prices** |
+| Databricks | 99 | per-deployment endpoints (`/serving-endpoints/<deployment>`) — no single route to call, no single list to read |
+| GitHub Copilot | 58 | the host answers every path with a plain `OK`, so no chat route can be confirmed there |
+| Oracle OCI | 50 | the route answers 401 in Oracle’s own request format, which this app does not speak |
+| Cloudflare Workers AI | 41 | account-scoped — the route lives under `/accounts/<account-id>/` |
+| Inference APIs | 40 | the route answers 500 to a request this site cannot shape correctly |
+| Baseten | 39 | the chat route is live, but the catalogue’s rows are deployment names, and the model list needs a key |
+| Weights & Biases | 34 | the host the catalogue names does not resolve |
+| IBM watsonx | 31 | the route is live but speaks IBM’s own request format |
+| Snowflake | 46 | per-account endpoints; the catalogue’s host does not resolve |
+| Alibaba Qwen platforms | 81 | Model Studio and Qwen Cloud — different endpoints from the DashScope rail this site reads |
 | Hyperbolic | 26 | its inference endpoint answers 404: *"This inference endpoint has been decommissioned and is no longer available"* |
 | Cerebras | 8 | the chat route is live, but the price catalogue prices eight models its shared endpoint no longer serves — its catalogue is two models today |
 
@@ -1396,6 +1406,17 @@ deployed"*, which is a route that parsed the request and then complained about t
 382 rows are catalogue rows now, measurable by a reader with a Fireworks key. The old README
 claimed the rail had "no OpenAI-compatible chat route this app speaks"; that was wrong, and the
 probe is what found it.
+
+**Every other rail was probed the same way, and the reason on the page is now a fact rather than
+a guess.** Two of them turned out to be routes this app cannot speak — Oracle's and IBM's own
+request formats — one is decommissioned, one answers 500, one answers a plain `OK` to every
+path, two are per-account or per-deployment hosts with no shared endpoint, and one does not
+resolve at all. **Vercel AI Gateway is the find**: its chat route is live *and* its model list is
+keyless, carrying **535 models with the gateway's own prices, context windows and types** —
+329 of them language models. Its rows are not taken from the price catalogue's transcription,
+because half of that transcription is stale and ten of its entries are embedding endpoints; the
+next pass reads Vercel's own list and publishes the 329 language models at the gateway's own
+prices.
 
 The builder that produces the index is `npm run build:known-models`, and the rows it publishes
 come from `src/data/knownModelSnapshot.ts` — which the daily price fetch now writes, instead of
