@@ -162,11 +162,14 @@ export function stripProviderPrefix(slug, modelKey) {
  * @param {LedgerRow[]} rows one source's latest-day rows
  * @param {'litellm'|'modelsdev'} source which catalogue the rows came from
  * @param {Record<string, Object>} [into] entries already projected, to fill without overwriting
- * @returns {{ entries: Record<string, Object>, skipped: number, filled: number, conflicts: string[] }}
+ * @returns {{ entries: Record<string, Object>, skipped: number, filled: number, conflicts: string[], unmapped: Array<Object> }}
+ *   `unmapped` holds the rows whose rail the app cannot call — kept, dated and sourced, for
+ *   the site's index of known-but-not-callable models.
  */
 export function toReferenceEntries(rows, source, into = {}) {
   const entries = { ...into };
   const conflicts = [];
+  const unmapped = [];
   let skipped = 0;
   let filled = 0;
 
@@ -196,6 +199,27 @@ export function toReferenceEntries(rows, source, into = {}) {
     // rail it prices.
     if (!providerId) {
       skipped += 1;
+      // …but do not throw the row away. These are the models on rails the app cannot call:
+      // Bedrock's region-qualified ids, Azure's deployment names, Replicate's model versions,
+      // and the rails that publish an OpenAI-compatible route the app has no adapter for.
+      // They are real models with real published prices, and the site's own index of
+      // "known but not callable" is built from exactly these rows.
+      //
+      // A row whose *provider name* maps but whose key slug is a gateway's is NOT one of them:
+      // that is a gateway row wearing a vendor's name, and it is recorded as such rather than
+      // as a rail the app cannot call.
+      if (source === 'litellm' && typeof slug === 'string' && slug !== '') {
+        unmapped.push({
+          source,
+          modelKey: row.model_key,
+          catalogueProvider: slug,
+          input: finiteOrNull(row.input_per_m),
+          output: finiteOrNull(row.output_per_m),
+          contextWindow: positiveIntOrNull(row.context_window),
+          maxOutput: positiveIntOrNull(row.max_output),
+          observedOn: row.observed_on
+        });
+      }
       continue;
     }
 
@@ -242,5 +266,5 @@ export function toReferenceEntries(rows, source, into = {}) {
     }
   }
 
-  return { entries, skipped, filled, conflicts };
+  return { entries, skipped, filled, conflicts, unmapped };
 }

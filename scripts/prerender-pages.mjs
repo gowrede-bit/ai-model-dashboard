@@ -118,6 +118,29 @@ const { CATALOGUE_INTAKE_RESEARCH } = await import(src('data/catalogueIntakeRese
 const { CATALOGUE_NAME, catalogueProviderName } = await import(
   src('services/catalogueOnly.ts')
 );
+const {
+  KNOWN_MODELS_DESCRIPTION,
+  KNOWN_MODELS_TITLE,
+  KNOWN_INDEX_SCOPE_NOTE
+} = await import(src('data/knownModels.ts'));
+
+/**
+ * The known-models index, read from the built file.
+ *
+ * The browser page fetches the same file, so a crawler and a reader see the same rails, the
+ * same counts and the same sample rows. A build without the file says the index is unavailable
+ * rather than pretending it is empty.
+ */
+const knownModelsPayload = await (async () => {
+  for (const path of [join(ROOT, 'dist', 'known-models.json'), join(ROOT, 'public', 'known-models.json')]) {
+    try {
+      return JSON.parse(await readFile(path, 'utf8'));
+    } catch {
+      /* try the next one */
+    }
+  }
+  return null;
+})();
 
 // ── helpers ────────────────────────────────────────────────────────────────────
 
@@ -1963,6 +1986,145 @@ function freeTierIndexDocument() {
 }
 
 /**
+ * The known-models index, as a static document.
+ *
+ * The rows come from the same built file the browser page fetches — `public/known-models.json`,
+ * written by `scripts/build-known-models.mjs` — so a crawler and a reader see the same rails,
+ * the same counts and the same sample rows.
+ *
+ * It is an index, not a dump: the rails, how many models each holds, why this site cannot call
+ * it, and a sample of the rows with the price and the day it was read. The full table belongs
+ * to the catalogues that publish it, and they are cited by name.
+ */
+function knownModelsBody() {
+  const payload = knownModelsPayload;
+  const rails = payload?.rails ?? [];
+  const totalModels = rails.reduce((sum, rail) => sum + rail.count, 0);
+
+  const sections = rails
+    .map((rail) => {
+      const countLabel =
+        rail.kind === 'deployment'
+          ? `${rail.count} deployment${rail.count === 1 ? '' : 's'}`
+          : rail.kind === 'versions'
+            ? `${rail.count} listing${rail.count === 1 ? '' : 's'}`
+            : `${rail.count} model${rail.count === 1 ? '' : 's'}`;
+      const note =
+        rail.kind === 'region-qualified'
+          ? `${rail.listings} region-qualified id${rail.listings === 1 ? '' : 's'}`
+          : rail.kind === 'deployment'
+            ? 'the ids are deployment names, so each row is somebody’s deployment'
+            : rail.kind === 'versions'
+              ? 'the catalogue publishes model versions here, not models'
+              : `${rail.priced} of ${rail.listings} listing${rail.listings === 1 ? '' : 's'} carry a price`;
+
+      const rows = rail.rows
+        .map(
+          (row) => `<tr>
+            <td>${esc(row.modelId)}<div class="pr-note">${
+              row.source === 'litellm' ? 'litellm listing' : 'models.dev listing'
+            }</div></td>
+            <td>${usd(row.input)}</td>
+            <td>${usd(row.output)}</td>
+            <td>${
+              row.contextWindow === null
+                ? '<span class="pr-absent">Not published</span>'
+                : `${row.contextWindow.toLocaleString('en-US')} tokens`
+            }</td>
+            <td>${esc(row.observedOn)}</td>
+          </tr>`
+        )
+        .join('\n');
+
+      const shown = rail.complete
+        ? `Every listing the catalogue publishes for this rail is shown (${rail.rows.length}).`
+        : `Showing ${rail.rows.length} of ${rail.listings} listings the catalogue publishes for this rail — ${
+            rail.sampleRule ?? 'the rows with a published price'
+          }. The full table belongs to the catalogue, which is cited below.`;
+
+      return `<section>
+        <h2>${esc(rail.label)}</h2>
+        <p>${esc(countLabel)} — ${esc(note)}. ${esc(rail.why)}</p>
+        <table>
+          <thead><tr><th>Model</th><th>Input / 1M</th><th>Output / 1M</th><th>Context</th><th>Read</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <p class="pr-note">${esc(shown)}</p>
+      </section>`;
+    })
+    .join('\n');
+
+  const sources = Object.entries(payload?.sources ?? {})
+    .map(
+      ([id, source]) =>
+        `<li><a href="${esc(source.sourceUrl)}" rel="noreferrer">${
+          id === 'litellm' ? 'LiteLLM’s model price catalogue' : 'models.dev'
+        }</a><div class="pr-note">read ${esc(source.sourceDay)}</div></li>`
+    )
+    .join('\n');
+
+  return `<div class="pr-page">
+    <p class="pr-eyebrow">Index · ${esc(BUILD_DATE)}</p>
+    <h1>Known, but not callable from here</h1>
+    <p class="pr-sub">${esc(KNOWN_MODELS_DESCRIPTION)}</p>
+
+    <section>
+      <h2>Why these are not in the catalogue</h2>
+      <p>A model on a rail this site can call is measured, priced with the provider’s own figure,
+      copied into a drop-in configuration and fallback-routed to when its provider fails. A model
+      on a rail this site <em>cannot</em> call can be none of those things. Listing it beside the
+      others would turn the catalogue into a price directory — a different product, and one whose
+      rows could never answer the question the site is for.</p>
+      <p>So the catalogue keeps the models this site can call and this page names the rest:
+      ${esc(totalModels)} across ${esc(rails.length)} rail${rails.length === 1 ? '' : 's'}. Nothing
+      here is a catalogue row, nothing here can be measured from this site, and no number on this
+      page changes a number in the catalogue’s filter rail.</p>
+    </section>
+
+    ${sections}
+
+    <section>
+      <h2>What this index does not claim</h2>
+      <p>A row here is a price a catalogue published, on a day the catalogue was read. It is not a
+      measurement, not a status, and not a recommendation: this site has never called any of these
+      models, so it knows nothing about their latency, their throughput or whether they are
+      working today.</p>
+      <p>${esc(KNOWN_INDEX_SCOPE_NOTE)}</p>
+    </section>
+
+    <section>
+      <h2>Where the prices come from</h2>
+      <ul>${sources}</ul>
+      <p class="pr-note">These are third-party transcriptions of vendor-published prices, not the
+      vendors’ own endpoints. Every row on this page carries the catalogue it came from and the
+      day it was read.</p>
+    </section>
+
+    <p><a class="pr-cta" href="/deprecations">Deprecation radar</a>
+    <a class="pr-cta" href="/free-tiers">Free-tier index</a>
+    <a class="pr-cta" href="/app">All models</a></p>
+  </div>`;
+}
+
+function knownModelsDocument() {
+  const title = KNOWN_MODELS_TITLE;
+  const description = KNOWN_MODELS_DESCRIPTION;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Thing',
+    name: 'Known but not callable AI models',
+    description
+  };
+  return buildDocument({
+    title,
+    description,
+    path: '/known-models',
+    body: knownModelsBody(),
+    jsonLd
+  });
+}
+
+/**
  * The consumer-subscription index, as a static document.
  *
  * Same rows, same order, same rule as the app page: what each provider publishes,
@@ -2218,6 +2380,7 @@ await rm(join(DIST, 'providers'), { recursive: true, force: true });
 await rm(join(DIST, 'best'), { recursive: true, force: true });
 await rm(join(DIST, 'deprecations'), { recursive: true, force: true });
 await rm(join(DIST, 'free-tiers'), { recursive: true, force: true });
+await rm(join(DIST, 'known-models'), { recursive: true, force: true });
 
 /** The newest real check date, never a fabricated build date when a source has one. */
 function sitemapDate(...dates) {
@@ -2291,7 +2454,8 @@ for (const [path, document] of [
   ['/rate-limits', rateLimitIndexDocument],
   ['/api', apiPlanDocument],
   ['/audit', auditReportDocument],
-  ['/price-index', priceIndexDocument]
+  ['/price-index', priceIndexDocument],
+  ['/known-models', knownModelsDocument]
 ]) {
   const dir = join(DIST, path);
   await mkdir(dir, { recursive: true });

@@ -64,6 +64,19 @@ export const DATA_SOURCES_PAGE: LegalPageContent = {
       ]
     },
     {
+      heading: 'The models this site knows about and cannot call',
+      blocks: [
+        {
+          kind: 'p',
+          text: 'The price catalogues also publish models for hosts this site cannot reach: Bedrock’s region-qualified ids, Azure’s deployment names, Replicate’s model versions, and the hosts whose OpenAI-compatible routes this site has no adapter for. They are real models with real published prices, and they are not catalogue rows — a row this site cannot call cannot be measured, copied into a drop-in configuration or fallback-routed to, which are the three things this site exists to do.'
+        },
+        {
+          kind: 'p',
+          text: 'They are indexed rather than hidden, on the known-models page: each rail, how many models the catalogue publishes for it, the reason it is not callable, and a sample of its rows with the price and the day it was read. The full table belongs to the catalogues that publish it, and is cited by name. Nothing on that page is a measurement, and nothing on it changes a number in the catalogue.'
+        }
+      ]
+    },
+    {
       heading: 'OpenRouter \u2014 the registry snapshot',
       blocks: [
         {

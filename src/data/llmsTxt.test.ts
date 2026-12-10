@@ -41,6 +41,7 @@ describe('the llms.txt file', () => {
       '/',
       '/deprecations',
       '/free-tiers',
+      '/known-models',
       '/status',
       '/price-index',
       '/audit',

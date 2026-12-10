@@ -29,6 +29,10 @@
  * paths, so the conversion is verified rather than assumed.
  */
 import { buildSnapshot, writeSnapshot, countBySource, SOURCE_URLS, OUT_TS, MARKER } from './lib/referenceSnapshot.mjs';
+import {
+  buildKnownModelSnapshot,
+  writeKnownModelSnapshot
+} from './lib/referenceSnapshot.mjs';
 import { toReferenceEntries } from './lib/referencePriceImport.mjs';
 import { readFile } from 'node:fs/promises';
 
@@ -158,6 +162,8 @@ async function main() {
   let entries = {};
   let skipped = 0;
   const carried = [];
+  /** The rows for rails this site cannot call — kept for the known-model index. */
+  const unmapped = [];
 
   // LiteLLM first — the wider catalogue. models.dev fills only the gaps.
   for (const [source, url, parse] of [
@@ -169,6 +175,7 @@ async function main() {
       const projected = toReferenceEntries(parse(body, today), source, entries);
       entries = projected.entries;
       skipped += projected.skipped;
+      unmapped.push(...projected.unmapped);
       conflicts.push(...projected.conflicts);
       sources[source] = { sourceDay: today, sourceUrl: SOURCE_URLS[source] };
     } catch (err) {
@@ -201,6 +208,7 @@ async function main() {
   }
 
   await writeSnapshot(buildSnapshot({ entries, sources }));
+  await writeKnownModelSnapshot(buildKnownModelSnapshot({ rows: unmapped, sources }));
 
   if (!quiet) {
     const bySource = countBySource(entries);
@@ -213,6 +221,9 @@ async function main() {
       console.log(`  carried:     ${carried.join(' · ')} — the read failed, the last reading stands`);
     }
     console.log(`  skipped:     ${skipped} rows (unmapped providers, null provider)`);
+    console.log(
+      `  known:       ${unmapped.length} row(s) on rails this site cannot call → knownModelSnapshot.ts`
+    );
     if (conflicts.length > 0) {
       console.log(`  conflicts:   ${conflicts.length} — ${conflicts.slice(0, 3).join('; ')}`);
     }

@@ -78,3 +78,56 @@ export interface ReferencePriceSnapshot {
   /** One current reading per key. */
   entries: Record<string, ReferencePriceEntry>;
 }
+
+/**
+ * One model on a rail ModelPulse cannot call.
+ *
+ * These are the rows the reference import used to drop: the catalogue priced them, and the app
+ * has no rail to call them on. They are kept here — with the catalogue's own key, the price it
+ * published and the day it was read — because a reader who finds a model here deserves to know
+ * it exists and what it costs, even though this site cannot measure it, copy it into a
+ * configuration or route to it.
+ *
+ * The file this lives in is **not** part of the reader's bundle. It is read by the build, and
+ * the page it feeds fetches its rows at runtime; a bulk catalogue of other people's price
+ * tables has no business inside the JavaScript every reader downloads.
+ */
+export interface KnownModelRow {
+  /** Which catalogue published the row. */
+  source: ReferencePriceSourceId;
+  /** The catalogue's own key, verbatim — `bedrock/us.anthropic.claude-3-5-haiku-20241022-v1:0`. */
+  modelKey: string;
+  /** The catalogue's provider slug for the row — `bedrock`, `azure`, `replicate`. */
+  catalogueProvider: string;
+  /** USD per 1M input tokens, or null when the catalogue published none. */
+  input: number | null;
+  /** USD per 1M output tokens, or null. */
+  output: number | null;
+  /** The context window the catalogue published, in tokens, or null. */
+  contextWindow?: number | null;
+  /** The maximum output the catalogue published, in tokens, or null. */
+  maxOutput?: number | null;
+  /** `YYYY-MM-DD` — the day the catalogue was read. */
+  observedOn: string;
+}
+
+/**
+ * The whole store of models on rails the app cannot call.
+ *
+ * One row per catalogue listing. The *rail* a row belongs to is decided by the site's own
+ * `knownModels.ts`, not here: this file records what the catalogue published, and that file
+ * records what each rail is and why it is not callable.
+ */
+export interface KnownModelSnapshot {
+  /** What this file is, in the file itself. */
+  scope: string;
+  /**
+   * When the snapshot was written. **Not written into the committed file**: a timestamp that
+   * changes on every run makes every run a commit, even when nothing moved.
+   */
+  generatedAt?: string;
+  /** Per catalogue: the day its readings were taken and where they were read from. */
+  sources: Record<ReferencePriceSourceId, ReferencePriceSourceState>;
+  /** One row per catalogue listing on a rail the app cannot call. */
+  rows: KnownModelRow[];
+}

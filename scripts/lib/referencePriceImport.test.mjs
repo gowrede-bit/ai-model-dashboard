@@ -107,6 +107,21 @@ describe('toReferenceEntries — litellm', () => {
     expect(skipped).toBe(3); // azure, bedrock, and the null-provider row
   });
 
+  it('keeps the rows for rails this site cannot call, dated and sourced', () => {
+    // The rows are skipped from the catalogue — they are not models this site could measure —
+    // but they are not thrown away either: the known-models index is built from exactly these.
+    const { unmapped } = toReferenceEntries(litellmRows, 'litellm');
+    expect(unmapped.map((row) => row.catalogueProvider).sort()).toEqual(['azure', 'bedrock']);
+    const bedrock = unmapped.find((row) => row.catalogueProvider === 'bedrock');
+    expect(bedrock).toMatchObject({
+      source: 'litellm',
+      modelKey: 'bedrock/us.anthropic.claude-3-5-haiku-20241022-v1:0',
+      input: 0.8,
+      output: 4,
+      observedOn: '2026-10-25'
+    });
+  });
+
   it('keeps a listed-but-unpriced model as nulls, never as zero', () => {
     const entry = entries['openai:some-unpriced-model'];
     expect(entry).toBeDefined();
@@ -145,6 +160,15 @@ describe('toReferenceEntries — models.dev', () => {
     // And a vendor-direct slug under a name that does not map is skipped as well.
     expect(entries['groq:llama-3.1-8b-instant']).toBeUndefined();
     expect(skipped).toBe(2);
+  });
+
+  it('keeps nothing for the known-models index from models.dev', () => {
+    // The index is built from the catalogues' own provider slugs. models.dev keys its rows by
+    // slug and labels them by display name, so a row there cannot be attributed to a rail the
+    // app cannot call — and a row whose *name* maps but whose *key* is a gateway's is not a
+    // rail at all. So models.dev contributes no rows to the index.
+    const { unmapped } = toReferenceEntries(modelsdevRows, 'modelsdev');
+    expect(unmapped).toEqual([]);
   });
 
   it('fills only the gaps — the first catalogue’s figure stands', () => {

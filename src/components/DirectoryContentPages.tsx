@@ -128,6 +128,9 @@ export function DeprecationRadarPage() {
             <a href="/free-tiers" className="mp-btn mp-btn--sm">
               Free-tier index
             </a>
+            <a href="/known-models" className="mp-btn mp-btn--sm">
+              Known but not callable
+            </a>
           </div>
 
           {upcoming.length > 0 && (
