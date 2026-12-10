@@ -66,22 +66,76 @@ NOTICE: gdrive: This remote uses rclone's shared Google Drive client_id, which i
 retired and will stop working during 2026. Create your own client_id to avoid interruption.
 ```
 
-That is a dated risk, not a current failure. The site's own OAuth client was tried as a
-replacement and Google returned **`403 access_denied`**, because that app is in Testing
-(or internal/unverified) and the account is not on its test-user list; using it would
-need console changes. A dedicated desktop client is the cleaner fix.
+**Measured on the box on 2026-12-10.** The config is at `C:\ProgramData\ModelPulse\rclone.conf`
+and holds one remote:
+
+```ini
+[gdrive]
+type = drive
+scope = drive
+token = <set>
+```
+
+There is **no `client_id`**, so rclone falls back to its shared application, and the NOTICE
+appears on every single command — including every offsite push. The remote itself answers: the
+`ModelPulse Backups` folder is listed and the copy is current.
+
+### The deadline, as a fact the site can state
+
+The notice has been scrolling past in a log since November. This repository can now answer the
+question on demand, from the config itself:
+
+```powershell
+npm run verify:offsite-client            # exit 0 = your own client, exit 3 = still shared
+```
+
+Exit **3** means the copy works today but is riding on a credential that is being retired. It
+is reported as **blocked**, not as a failure — the same shape as a remote that is not configured
+at all, and the same discipline: a known, dated risk is stated rather than hidden. The push also
+writes `"clientId": "shared"` (or `"own"`) into `offsite-backup.json`, so the credential that
+made the copy is in the site's own evidence rather than in a log line.
 
 ### Replace it with your own desktop client (before 2026-12-31)
 
+Two steps, one on the Mac and one on the box.
+
+**1. On the Mac (any machine with a browser), make a new config:**
+
 1. In Google Cloud Console → **APIs & Services → Credentials → Create credentials →
-   OAuth client ID → Desktop app**, create a client. Enable the **Google Drive API** in
-   that project if it is not already enabled.
-2. On the Mac (or any machine with a browser), run `rclone config`, create a `gdrive`
-   remote with that client ID and secret, choose scope `drive`, and approve the sign-in.
-3. Copy the new `rclone.conf` to `C:\ProgramData\ModelPulse\rclone.conf`, apply the ACL
-   below, and re-run `scripts\install-offsite-backup-task.ps1` for an acceptance push.
-4. Re-run `scripts\install-offsite-restore-drill-task.ps1` (or the forced drill) so the
-   restore proof uses the new token too.
+   OAuth client ID → Desktop app**, create a client. Enable the **Google Drive API** in that
+   project if it is not already enabled.
+2. Run `rclone config`, create a `gdrive` remote with that client ID and secret, choose scope
+   `drive`, and approve the sign-in as `gowrede@gmail.com`.
+3. The config rclone writes is the one to hand over. **Do not edit the old config**: the token
+   in it was issued by rclone's shared client, and a refresh token belongs to the OAuth client
+   that issued it, so a new `client_id` beside the old token produces a remote that cannot
+   refresh and fails with `invalid_grant`.
+
+**2. On the box, install it and prove it:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install-rclone-config.ps1 `
+  -Config C:\path\to\new-rclone.conf
+```
+
+That script:
+
+- reads the new config and **refuses to install it** unless it names its own client id;
+- keeps the old config beside the new one, so a bad change is one rename to undo;
+- copies it to `C:\ProgramData\ModelPulse\rclone.conf` and applies the ACL the SYSTEM task
+  needs (`icacls … /inheritance:r /grant:r "SYSTEM:(R)" "Administrators:(F)"`);
+- asks the remote directly and **fails if the shared-client NOTICE is still printed**;
+- runs the acceptance push, which reads the bytes back out of Google Drive and hashes them,
+  and fails if that did not verify.
+
+Then re-run the restore drill so the proof uses the new token too:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install-offsite-restore-drill-task.ps1
+```
+
+The script never prints the client secret or the token; the client id is shown only as its last
+four characters, which is enough to tell two clients apart in a log.
 
 If the shared client stops first, both tasks fail closed: the push writes `ok: false` and
 exits non-zero, and no copy is claimed.

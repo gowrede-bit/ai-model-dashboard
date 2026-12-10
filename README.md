@@ -2496,6 +2496,7 @@ npm run verify:status-feed  # the status feed: served, well formed, advertised
 npm run verify:account-menu  # the account menu lays out, at four widths, with no overlap
 npm run verify:rail-heading  # the filter rail's label and meta never touch, at five widths
 npm run verify:model-finder  # the model finder opens, fits the screen, and its buttons never overlap
+npm run verify:offsite-client  # the offsite copy's Google credential: the owner's own, or rclone's shared one
 npm run verify:deploy-origin  # the build points at a host we control, on one host throughout
 npm run verify:attribution  # every link the data-sources page publishes, in a real browser
 npm run restore        # restore the accounts database from a backup
