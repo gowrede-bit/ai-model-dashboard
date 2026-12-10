@@ -59,6 +59,7 @@ async function checkStatuses() {
     '/billing',
     '/deprecations',
     '/free-tiers',
+    '/known-models',
     '/status',
     '/privacy',
     '/terms',
@@ -246,6 +247,7 @@ async function checkClaims() {
   const free = await readFile(join(DIST, 'free-tiers', 'index.html'), 'utf8');
   const audit = await readFile(join(DIST, 'audit', 'index.html'), 'utf8');
   const price = await readFile(join(DIST, 'price-index', 'index.html'), 'utf8');
+  const known = await readFile(join(DIST, 'known-models', 'index.html'), 'utf8');
 
   // Every page that publishes a table has to state what it does not claim. A page that
   // publishes a table without its limits is the failure this project exists to avoid.
@@ -253,7 +255,8 @@ async function checkClaims() {
     ['the deprecation radar', radar],
     ['the free-tier index', free],
     ['the publisher audit', audit],
-    ['the price index', price]
+    ['the price index', price],
+    ['the known-models index', known]
   ]) {
     if (!html.includes('does not claim')) fail(`${name} is missing its "what this does not claim" section`);
   }
@@ -280,8 +283,28 @@ async function checkClaims() {
   const freeRows = (free.match(/<tr>/g) ?? []).length;
   if (freeRows < 12) fail(`the free-tier index has ${freeRows} rows, expected every provider`);
 
+  // The known-models index must carry its rails and say what it does not cover. An index that
+  // lists a rail without its reason is an assertion; one that lists rows without saying they
+  // cannot be measured is a promise the site cannot keep.
+  //
+  // The prose is read with the tags stripped and the whitespace collapsed: a sentence that
+  // wraps across lines in the document is still one sentence, and a check that missed it
+  // because of a newline would be a check that lies.
+  const knownRows = (known.match(/<tr>/g) ?? []).length;
+  if (knownRows < 20) fail(`the known-models index has ${knownRows} rows, expected every rail`);
+  const knownText = known.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  if (!knownText.includes('measured from this site')) {
+    fail('the known-models index does not say that these models cannot be measured from here');
+  }
+  if (!knownText.includes('not a measurement')) {
+    fail('the known-models index does not say that its rows are not measurements');
+  }
+  if (!knownText.includes('The catalogues carry rows for other hosts')) {
+    fail('the known-models index does not say what it does not cover');
+  }
+
   pass(
-    'the radar, the free-tier index, the audit and the price index state their limits and carry their rows'
+    'the radar, the free-tier index, the audit, the price index and the known-models index state their limits and carry their rows'
   );
 }
 
