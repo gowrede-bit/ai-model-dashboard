@@ -75,6 +75,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { cleanupSidecars, sha256, verifyDatabase } from './pull-offsite-backup.mjs';
+import { rcloneClientState } from './lib/rcloneClient.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = process.argv.slice(2);
@@ -147,6 +148,29 @@ export class OffsiteBlockedError extends Error {
 function rcloneBaseArgs(config) {
   const path = config === undefined ? RCLONE_CONFIG : config;
   return path ? ['--config', path] : [];
+}
+
+/**
+ * Which Google credential the remote is using, read from the config.
+ *
+ * `own` means the owner's own desktop client; `shared` means rclone's shared application, which
+ * is being retired during 2026; `unknown` means the config could not be read or does not hold
+ * this remote.
+ *
+ * The config is read, not guessed: the point is that the state's own line is evidence rather
+ * than a line in a NOTICE that scrolls past.
+ *
+ * @param {string | undefined | null} config
+ * @param {string} remoteName
+ * @returns {'own' | 'shared' | 'unknown'}
+ */
+export function credentialMode(config, remoteName) {
+  if (!config) return 'unknown';
+  try {
+    return rcloneClientState(readFileSync(config, 'utf8'), remoteName).mode;
+  } catch {
+    return 'unknown';
+  }
 }
 
 /**
@@ -635,6 +659,15 @@ export function pushBackup({
     ok: true,
     remote,
     verifiedRemote: true,
+    /**
+     * Which Google credential made this copy.
+     *
+     * `own` means the owner's own desktop client; `shared` means rclone's shared application,
+     * which is being retired during 2026. It is recorded here so the fact is in the site's own
+     * evidence rather than in a NOTICE line in a log nobody reads — and so the restore drill can
+     * say which credential the copy it fetched was made with.
+     */
+    clientId: credentialMode(config, remoteName),
     pruned: removed,
     durationMs: Date.now() - started,
     liveDatabaseTouched: false
