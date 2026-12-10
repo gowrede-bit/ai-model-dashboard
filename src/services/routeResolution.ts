@@ -22,7 +22,8 @@ export type DirectoryPageSlug =
   | 'rate-limits'
   | 'api'
   | 'audit'
-  | 'price-index';
+  | 'price-index'
+  | 'known-models';
 
 const DIRECTORY_PAGES: readonly DirectoryPageSlug[] = [
   'deprecations',
@@ -31,7 +32,8 @@ const DIRECTORY_PAGES: readonly DirectoryPageSlug[] = [
   'rate-limits',
   'api',
   'audit',
-  'price-index'
+  'price-index',
+  'known-models'
 ];
 
 /** The canonical path for a directory page. No trailing slash — same rule as every other path. */

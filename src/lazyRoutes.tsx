@@ -70,6 +70,9 @@ const LazyAudit = lazy(() =>
 const LazyPriceIndex = lazy(() =>
   import('./components/DirectoryContentPages').then((m) => ({ default: m.PriceIndexPage }))
 );
+const LazyKnownModels = lazy(() =>
+  import('./components/KnownModelsPage').then((m) => ({ default: m.KnownModelsPage }))
+);
 
 export function DashboardRoute() {
   return (
@@ -139,6 +142,20 @@ export function RateLimitsRoute() {
   return (
     <Suspense fallback={null}>
       <LazyRateLimits />
+    </Suspense>
+  );
+}
+
+/**
+ * The known-models index.
+ *
+ * Its own chunk rather than a member of the directory-pages chunk: it is a different question
+ * from the deprecation radar or the free-tier index, and it reads a different file.
+ */
+export function KnownModelsRoute() {
+  return (
+    <Suspense fallback={null}>
+      <LazyKnownModels />
     </Suspense>
   );
 }

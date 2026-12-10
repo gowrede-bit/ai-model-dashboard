@@ -59,6 +59,9 @@ const SOURCE_URLS = {
 };
 
 const { toReferenceEntries } = await import('./lib/referencePriceImport.mjs');
+const { buildKnownModelSnapshot, writeKnownModelSnapshot } = await import(
+  './lib/referenceSnapshot.mjs'
+);
 
 /** One source's latest day and rows, or null when the ledger holds none. */
 function readSource(db, source) {
@@ -116,6 +119,8 @@ async function main() {
   const conflicts = [];
   let entries = {};
   let skipped = 0;
+  /** The rows for rails this site cannot call — kept for the known-model index. */
+  const unmapped = [];
   try {
     // LiteLLM first — the wider transcription. models.dev fills only the gaps.
     for (const source of ['litellm', 'modelsdev']) {
@@ -127,6 +132,7 @@ async function main() {
       const projected = toReferenceEntries(read.rows, source, entries);
       entries = projected.entries;
       skipped += projected.skipped;
+      unmapped.push(...projected.unmapped);
       conflicts.push(...projected.conflicts);
       sources[source] = { sourceDay: read.day, sourceUrl: SOURCE_URLS[source] };
     }
@@ -163,6 +169,7 @@ async function main() {
   await writeLedger(payload);
   await mkdir(dirname(MIRROR), { recursive: true });
   await writeFile(MIRROR, JSON.stringify(payload, null, 2), 'utf8');
+  await writeKnownModelSnapshot(buildKnownModelSnapshot({ rows: unmapped, sources }));
 
   if (!quiet) {
     console.log(

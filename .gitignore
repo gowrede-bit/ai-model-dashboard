@@ -58,3 +58,6 @@ bin/
 # The bulk catalogue rows are generated from the committed snapshots at build time — they are
 # derived data, not source, and a 2.7MB artefact does not belong in the history.
 public/catalogue.json
+
+# The known-models index is built the same way from the committed known-model snapshot.
+public/known-models.json

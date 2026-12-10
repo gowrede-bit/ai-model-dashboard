@@ -16,11 +16,11 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
   "scope": "LiteLLM's and models.dev's model catalogues — third-party transcriptions of vendor-published prices — normalised to USD per 1M tokens. One entry per (provider, model), keyed `${providerId}:${upstreamModelId}` for exact lookup. LiteLLM is the wider catalogue and is imported first; models.dev fills only what it lacks. These are NOT the vendors' own endpoints and NOT this project's observations: they render as \"(litellm listing)\" / \"(models.dev listing)\" with read dates, and a model absent here keeps \"Not published\". Provider slugs that price a rail ModelPulse cannot discover are skipped, as are Azure (deployment-named keys) and Bedrock (region-qualified ids) — a coincidence is not a match.",
   "sources": {
     "litellm": {
-      "sourceDay": "2026-12-09",
+      "sourceDay": "2026-12-10",
       "sourceUrl": "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json"
     },
     "modelsdev": {
-      "sourceDay": "2026-12-09",
+      "sourceDay": "2026-12-10",
       "sourceUrl": "https://github.com/sst/models.dev"
     }
   },
@@ -34,7 +34,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-fable-5-1": {
       "source": "litellm",
@@ -45,7 +45,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.25,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-fable-5-2": {
       "source": "litellm",
@@ -56,7 +56,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-haiku-4-5": {
       "source": "litellm",
@@ -67,7 +67,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 200000,
       "maxOutput": 64000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-haiku-4-5-20251001": {
       "source": "litellm",
@@ -78,7 +78,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 200000,
       "maxOutput": 64000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-haiku-5-5": {
       "source": "litellm",
@@ -89,7 +89,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-mythos-5": {
       "source": "litellm",
@@ -100,7 +100,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-mythos-5-1": {
       "source": "litellm",
@@ -111,7 +111,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.25,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-mythos-5-2": {
       "source": "litellm",
@@ -122,7 +122,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-mythos-preview": {
       "source": "litellm",
@@ -133,7 +133,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-opus-4-5": {
       "source": "litellm",
@@ -144,7 +144,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 200000,
       "maxOutput": 64000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-opus-4-5-20251101": {
       "source": "litellm",
@@ -155,7 +155,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 200000,
       "maxOutput": 64000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-opus-4-6": {
       "source": "litellm",
@@ -166,7 +166,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-opus-4-6-20260205": {
       "source": "litellm",
@@ -177,7 +177,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-opus-4-7": {
       "source": "litellm",
@@ -188,7 +188,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-opus-4-7-20260416": {
       "source": "litellm",
@@ -199,7 +199,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-opus-4-8": {
       "source": "litellm",
@@ -210,7 +210,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-opus-5": {
       "source": "litellm",
@@ -221,7 +221,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-opus-5-5": {
       "source": "litellm",
@@ -232,7 +232,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-sonnet-4-5": {
       "source": "litellm",
@@ -243,7 +243,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.3,
       "contextWindow": 200000,
       "maxOutput": 64000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-sonnet-4-5-20250929": {
       "source": "litellm",
@@ -254,7 +254,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.3,
       "contextWindow": 200000,
       "maxOutput": 64000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-sonnet-4-6": {
       "source": "litellm",
@@ -265,7 +265,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.3,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-sonnet-5": {
       "source": "litellm",
@@ -276,7 +276,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "anthropic:claude-sonnet-5-5": {
       "source": "litellm",
@@ -287,7 +287,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "cohere:c4ai-aya-expanse-32b": {
       "source": "modelsdev",
@@ -298,7 +298,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 4000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "cohere:command-a-03-2025": {
       "source": "modelsdev",
@@ -309,7 +309,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 256000,
       "maxOutput": 8000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "cohere:command-a-plus-05-2026": {
       "source": "modelsdev",
@@ -320,7 +320,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 64000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "cohere:command-a-reasoning-08-2025": {
       "source": "modelsdev",
@@ -331,7 +331,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 256000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "cohere:command-a-translate-08-2025": {
       "source": "modelsdev",
@@ -342,7 +342,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8000,
       "maxOutput": 8000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "cohere:command-a-vision-07-2025": {
       "source": "modelsdev",
@@ -353,7 +353,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 8000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "cohere:command-r-08-2024": {
       "source": "modelsdev",
@@ -364,7 +364,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 4000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "cohere:command-r-plus-08-2024": {
       "source": "modelsdev",
@@ -375,7 +375,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 4000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "cohere:command-r7b-12-2024": {
       "source": "modelsdev",
@@ -386,7 +386,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 4000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "cohere:command-r7b-arabic-02-2025": {
       "source": "modelsdev",
@@ -397,7 +397,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 4000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "cohere:north-mini-code-1-0": {
       "source": "modelsdev",
@@ -408,7 +408,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 256000,
       "maxOutput": 64000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "cohere:north-mini-code-1.0": {
       "source": "modelsdev",
@@ -419,7 +419,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 256000,
       "maxOutput": 64000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "cohere:north-small-translate-09-2026": {
       "source": "modelsdev",
@@ -430,7 +430,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 16000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "cohere:north-small-translate-1.0": {
       "source": "modelsdev",
@@ -441,7 +441,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 16000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "deepseek:deepseek-chat": {
       "source": "litellm",
@@ -452,7 +452,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.028,
       "contextWindow": 131072,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "deepseek:deepseek-coder": {
       "source": "litellm",
@@ -463,7 +463,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.014,
       "contextWindow": 128000,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "deepseek:deepseek-flash": {
       "source": "litellm",
@@ -474,7 +474,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.006,
       "contextWindow": 1000000,
       "maxOutput": 393216,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "deepseek:deepseek-r1": {
       "source": "litellm",
@@ -485,7 +485,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.14,
       "contextWindow": 65536,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "deepseek:deepseek-reasoner": {
       "source": "litellm",
@@ -496,7 +496,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.028,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "deepseek:deepseek-v3": {
       "source": "litellm",
@@ -507,7 +507,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.07,
       "contextWindow": 65536,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "deepseek:deepseek-v3.2": {
       "source": "litellm",
@@ -518,7 +518,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.028,
       "contextWindow": 163840,
       "maxOutput": 163840,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "deepseek:deepseek-v4-flash": {
       "source": "litellm",
@@ -529,7 +529,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.006,
       "contextWindow": 1000000,
       "maxOutput": 393216,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "deepseek:deepseek-v4-flash-vision-exp": {
       "source": "litellm",
@@ -540,7 +540,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.006,
       "contextWindow": 1000000,
       "maxOutput": 393216,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "deepseek:deepseek-v4-pro": {
       "source": "litellm",
@@ -551,7 +551,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.044,
       "contextWindow": 1000000,
       "maxOutput": 393216,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "deepseek:search": {
       "source": "litellm",
@@ -562,7 +562,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:deep-research-max-preview-04-2026": {
       "source": "litellm",
@@ -573,7 +573,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:deep-research-preview-04-2026": {
       "source": "litellm",
@@ -584,7 +584,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:deep-research-pro-preview-12-2025": {
       "source": "litellm",
@@ -595,7 +595,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-2.5-computer-use-preview-10-2025": {
       "source": "litellm",
@@ -606,7 +606,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 64000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-2.5-flash": {
       "source": "litellm",
@@ -617,7 +617,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-2.5-flash-image": {
       "source": "litellm",
@@ -628,7 +628,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 65536,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-2.5-flash-lite": {
       "source": "litellm",
@@ -639,7 +639,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-2.5-flash-native-audio-latest": {
       "source": "litellm",
@@ -650,7 +650,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-2.5-flash-native-audio-preview-09-2025": {
       "source": "litellm",
@@ -661,7 +661,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-2.5-flash-native-audio-preview-12-2025": {
       "source": "litellm",
@@ -672,7 +672,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-2.5-flash-preview-tts": {
       "source": "litellm",
@@ -683,7 +683,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-2.5-pro": {
       "source": "litellm",
@@ -694,7 +694,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.125,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-2.5-pro-preview-tts": {
       "source": "litellm",
@@ -705,7 +705,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.125,
       "contextWindow": 8192,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3-flash-preview": {
       "source": "litellm",
@@ -716,7 +716,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.05,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3-pro-image": {
       "source": "litellm",
@@ -727,7 +727,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 65536,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3-pro-image-preview": {
       "source": "litellm",
@@ -738,7 +738,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.1-flash-image": {
       "source": "litellm",
@@ -749,7 +749,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.1-flash-image-preview": {
       "source": "litellm",
@@ -760,7 +760,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 65536,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.1-flash-lite": {
       "source": "litellm",
@@ -771,7 +771,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.025,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.1-flash-lite-image": {
       "source": "litellm",
@@ -782,7 +782,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 65536,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.1-flash-lite-preview": {
       "source": "litellm",
@@ -793,7 +793,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.025,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.1-flash-live-preview": {
       "source": "litellm",
@@ -804,7 +804,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.1-flash-tts-preview": {
       "source": "litellm",
@@ -815,7 +815,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.1-pro-preview": {
       "source": "litellm",
@@ -826,7 +826,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.1-pro-preview-customtools": {
       "source": "litellm",
@@ -837,7 +837,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.5-flash": {
       "source": "litellm",
@@ -848,7 +848,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.5-flash-lite": {
       "source": "litellm",
@@ -859,7 +859,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.5-live-translate-preview": {
       "source": "litellm",
@@ -870,7 +870,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.5-transcribe": {
       "source": "litellm",
@@ -881,7 +881,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 98304,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.5-transcribe-live": {
       "source": "litellm",
@@ -892,7 +892,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.6-flash": {
       "source": "litellm",
@@ -903,7 +903,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.7-flash": {
       "source": "litellm",
@@ -914,7 +914,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.8-flash": {
       "source": "litellm",
@@ -925,7 +925,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.8-flash-lite-tts": {
       "source": "litellm",
@@ -936,7 +936,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.8-flash-tts": {
       "source": "litellm",
@@ -947,7 +947,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.8-live": {
       "source": "litellm",
@@ -958,7 +958,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-3.8-live-extended-thinking": {
       "source": "litellm",
@@ -969,7 +969,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-4-argon": {
       "source": "litellm",
@@ -980,7 +980,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-4-carbon": {
       "source": "litellm",
@@ -991,7 +991,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-4-hydrogen": {
       "source": "litellm",
@@ -1002,7 +1002,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-4-live": {
       "source": "litellm",
@@ -1013,7 +1013,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-4-live-translate": {
       "source": "litellm",
@@ -1024,7 +1024,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16384,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-4-neon": {
       "source": "litellm",
@@ -1035,7 +1035,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-decision-1": {
       "source": "litellm",
@@ -1046,7 +1046,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-embedding-001": {
       "source": "litellm",
@@ -1057,7 +1057,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 2048,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-embedding-2": {
       "source": "litellm",
@@ -1068,7 +1068,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-embedding-2-preview": {
       "source": "litellm",
@@ -1079,7 +1079,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-exp-1114": {
       "source": "litellm",
@@ -1090,7 +1090,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1048576,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-exp-1206": {
       "source": "litellm",
@@ -1101,7 +1101,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 2097152,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-flash-latest": {
       "source": "litellm",
@@ -1112,7 +1112,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-flash-lite-latest": {
       "source": "litellm",
@@ -1123,7 +1123,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-gemma-2-27b-it": {
       "source": "litellm",
@@ -1134,7 +1134,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-gemma-2-9b-it": {
       "source": "litellm",
@@ -1145,7 +1145,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-live-2.5-flash-preview-native-audio-09-2025": {
       "source": "litellm",
@@ -1156,7 +1156,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1048576,
       "maxOutput": 65535,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-nano-banana-2.1": {
       "source": "litellm",
@@ -1167,7 +1167,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-nano-banana-3": {
       "source": "litellm",
@@ -1178,7 +1178,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-omni-1.1-flash": {
       "source": "litellm",
@@ -1189,7 +1189,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-omni-1.2-flash": {
       "source": "litellm",
@@ -1200,7 +1200,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-omni-flash-preview": {
       "source": "litellm",
@@ -1211,7 +1211,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-pro-latest": {
       "source": "litellm",
@@ -1222,7 +1222,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-robotics-er-2-preview": {
       "source": "litellm",
@@ -1233,7 +1233,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemini-robotics-er-2-streaming-preview": {
       "source": "litellm",
@@ -1244,7 +1244,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemma-3-27b-it": {
       "source": "litellm",
@@ -1255,7 +1255,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemma-4-26b-a4b-it": {
       "source": "litellm",
@@ -1266,7 +1266,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:gemma-4-31b-it": {
       "source": "litellm",
@@ -1277,7 +1277,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:genie-4": {
       "source": "litellm",
@@ -1288,7 +1288,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:learnlm-1.5-pro-experimental": {
       "source": "litellm",
@@ -1299,7 +1299,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32767,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:lyria-3-clip-preview": {
       "source": "litellm",
@@ -1310,7 +1310,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:lyria-3-pro-preview": {
       "source": "litellm",
@@ -1321,7 +1321,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:lyria-3.5": {
       "source": "litellm",
@@ -1332,7 +1332,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:lyria-3.5-clip-preview": {
       "source": "litellm",
@@ -1343,7 +1343,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:lyria-3.5-pro-preview": {
       "source": "litellm",
@@ -1354,7 +1354,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:lyria-realtime-exp": {
       "source": "litellm",
@@ -1365,7 +1365,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:nano-banana-pro-preview": {
       "source": "litellm",
@@ -1376,7 +1376,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:veo-3.1-fast-generate-001": {
       "source": "litellm",
@@ -1387,7 +1387,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1024,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:veo-3.1-fast-generate-preview": {
       "source": "litellm",
@@ -1398,7 +1398,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1024,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:veo-3.1-generate-001": {
       "source": "litellm",
@@ -1409,7 +1409,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1024,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:veo-3.1-generate-preview": {
       "source": "litellm",
@@ -1420,7 +1420,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1024,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "google:veo-3.1-lite-generate-preview": {
       "source": "litellm",
@@ -1431,7 +1431,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1024,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:allam-2-7b": {
       "source": "modelsdev",
@@ -1442,7 +1442,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 4096,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:canopylabs/orpheus-arabic-saudi": {
       "source": "litellm",
@@ -1453,7 +1453,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 4000,
       "maxOutput": 50000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:canopylabs/orpheus-v1-english": {
       "source": "litellm",
@@ -1464,7 +1464,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 4000,
       "maxOutput": 50000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:llama-3.1-8b-instant": {
       "source": "modelsdev",
@@ -1475,7 +1475,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:llama-3.3-70b-versatile": {
       "source": "modelsdev",
@@ -1486,7 +1486,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:meta-llama/llama-prompt-guard-2-22m": {
       "source": "litellm",
@@ -1497,7 +1497,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 512,
       "maxOutput": 512,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:meta-llama/llama-prompt-guard-2-86m": {
       "source": "litellm",
@@ -1508,7 +1508,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 512,
       "maxOutput": 512,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:meta-models/muse-spark-open": {
       "source": "litellm",
@@ -1519,7 +1519,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:minimaxai/minimax-m2.7": {
       "source": "litellm",
@@ -1530,7 +1530,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 196608,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:openai/gpt-oss-120b": {
       "source": "litellm",
@@ -1541,7 +1541,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.165,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:openai/gpt-oss-20b": {
       "source": "litellm",
@@ -1552,7 +1552,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.09,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:openai/gpt-oss-safeguard-20b": {
       "source": "litellm",
@@ -1563,7 +1563,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.09,
       "contextWindow": 131072,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:qwen/qwen3.8-27b": {
       "source": "litellm",
@@ -1574,7 +1574,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:whisper-large-v3": {
       "source": "litellm",
@@ -1585,7 +1585,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "groq:whisper-large-v3-turbo": {
       "source": "litellm",
@@ -1596,7 +1596,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "jina:jina-clip-v2": {
       "source": "litellm",
@@ -1607,7 +1607,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "jina:jina-embeddings-v3": {
       "source": "litellm",
@@ -1618,7 +1618,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "jina:jina-embeddings-v5-omni-nano": {
       "source": "litellm",
@@ -1629,7 +1629,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "jina:jina-embeddings-v5-omni-small": {
       "source": "litellm",
@@ -1640,7 +1640,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "jina:jina-embeddings-v5-text-nano": {
       "source": "litellm",
@@ -1651,7 +1651,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "jina:jina-embeddings-v5-text-small": {
       "source": "litellm",
@@ -1662,7 +1662,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "jina:jina-reranker-m0": {
       "source": "litellm",
@@ -1673,7 +1673,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 10240,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "jina:jina-reranker-v2-base-multilingual": {
       "source": "litellm",
@@ -1684,7 +1684,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1024,
       "maxOutput": 1024,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "jina:jina-reranker-v3": {
       "source": "litellm",
@@ -1695,7 +1695,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "jina:jina-reranker-v3.5": {
       "source": "litellm",
@@ -1706,7 +1706,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "minimax:MiniMax-M2": {
       "source": "modelsdev",
@@ -1717,7 +1717,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 204800,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "minimax:MiniMax-M2.1": {
       "source": "modelsdev",
@@ -1728,7 +1728,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 204800,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "minimax:MiniMax-M2.5": {
       "source": "modelsdev",
@@ -1739,7 +1739,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 204800,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "minimax:MiniMax-M2.5-highspeed": {
       "source": "modelsdev",
@@ -1750,7 +1750,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 204800,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "minimax:MiniMax-M2.7": {
       "source": "modelsdev",
@@ -1761,7 +1761,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "contextWindow": 204800,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "minimax:MiniMax-M2.7-highspeed": {
       "source": "modelsdev",
@@ -1772,7 +1772,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "contextWindow": 204800,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "minimax:MiniMax-M3": {
       "source": "modelsdev",
@@ -1783,7 +1783,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "contextWindow": 1000000,
       "maxOutput": 524288,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "minimax:MiniMax-M3.1-Flash": {
       "source": "modelsdev",
@@ -1794,7 +1794,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.015,
       "contextWindow": 1000000,
       "maxOutput": 524288,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "minimax:MiniMax-M4": {
       "source": "modelsdev",
@@ -1805,7 +1805,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.05,
       "contextWindow": 1000000,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:codestral-2508": {
       "source": "litellm",
@@ -1816,7 +1816,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:codestral-embed": {
       "source": "litellm",
@@ -1827,7 +1827,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.015,
       "contextWindow": 8192,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:codestral-embed-2505": {
       "source": "litellm",
@@ -1838,7 +1838,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.015,
       "contextWindow": 8192,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:codestral-latest": {
       "source": "litellm",
@@ -1849,7 +1849,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:codestral-mamba-latest": {
       "source": "litellm",
@@ -1860,7 +1860,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.025,
       "contextWindow": 256000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:deepseek-v4-1-flash-1017": {
       "source": "litellm",
@@ -1871,7 +1871,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.007,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:devstral-latest": {
       "source": "litellm",
@@ -1882,7 +1882,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.04,
       "contextWindow": 256000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:devstral-medium-latest": {
       "source": "litellm",
@@ -1893,7 +1893,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.04,
       "contextWindow": 256000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:devstral-small-latest": {
       "source": "litellm",
@@ -1904,7 +1904,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 256000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:glm-5-2": {
       "source": "litellm",
@@ -1915,7 +1915,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.14,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:glm-5-latest": {
       "source": "litellm",
@@ -1926,7 +1926,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.14,
       "contextWindow": 1048576,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:labs-leanstral-1-5": {
       "source": "litellm",
@@ -1937,7 +1937,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:labs-leanstral-1-5-1": {
       "source": "litellm",
@@ -1948,7 +1948,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:magistral-medium-latest": {
       "source": "litellm",
@@ -1959,7 +1959,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:magistral-small-latest": {
       "source": "litellm",
@@ -1970,7 +1970,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.015,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:ministral-14b-2512": {
       "source": "litellm",
@@ -1981,7 +1981,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.02,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:ministral-14b-latest": {
       "source": "litellm",
@@ -1992,7 +1992,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.02,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:ministral-3-14b-2512": {
       "source": "litellm",
@@ -2003,7 +2003,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.02,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:ministral-3-3b-2512": {
       "source": "litellm",
@@ -2014,7 +2014,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:ministral-3-8b-2512": {
       "source": "litellm",
@@ -2025,7 +2025,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.015,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:ministral-3b-2512": {
       "source": "litellm",
@@ -2036,7 +2036,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 262144,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:ministral-3b-latest": {
       "source": "litellm",
@@ -2047,7 +2047,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 262144,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:ministral-8b-2512": {
       "source": "litellm",
@@ -2058,7 +2058,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.015,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:ministral-8b-latest": {
       "source": "litellm",
@@ -2069,7 +2069,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.015,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-code-agent-latest": {
       "source": "litellm",
@@ -2080,7 +2080,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.04,
       "contextWindow": 256000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-code-fim-latest": {
       "source": "litellm",
@@ -2091,7 +2091,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-code-latest": {
       "source": "litellm",
@@ -2102,7 +2102,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-embed": {
       "source": "litellm",
@@ -2113,7 +2113,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 8192,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-embed-2312": {
       "source": "litellm",
@@ -2124,7 +2124,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 8192,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-large-2512": {
       "source": "litellm",
@@ -2135,7 +2135,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.05,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-large-3": {
       "source": "litellm",
@@ -2146,7 +2146,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.05,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-large-4": {
       "source": "litellm",
@@ -2157,7 +2157,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.07,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-large-4-0": {
       "source": "litellm",
@@ -2168,7 +2168,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.07,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-large-latest": {
       "source": "litellm",
@@ -2179,7 +2179,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.07,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-medium": {
       "source": "litellm",
@@ -2190,7 +2190,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-medium-2604": {
       "source": "litellm",
@@ -2201,7 +2201,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-medium-3": {
       "source": "litellm",
@@ -2212,7 +2212,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-medium-3-5": {
       "source": "litellm",
@@ -2223,7 +2223,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-medium-3.5": {
       "source": "litellm",
@@ -2234,7 +2234,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-medium-latest": {
       "source": "litellm",
@@ -2245,7 +2245,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-moderation-2603": {
       "source": "litellm",
@@ -2256,7 +2256,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-ocr-2512": {
       "source": "litellm",
@@ -2267,7 +2267,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-ocr-3": {
       "source": "litellm",
@@ -2278,7 +2278,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-ocr-3-0": {
       "source": "litellm",
@@ -2289,7 +2289,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-ocr-4": {
       "source": "litellm",
@@ -2300,7 +2300,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-ocr-4-0": {
       "source": "litellm",
@@ -2311,7 +2311,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-ocr-4-1": {
       "source": "litellm",
@@ -2322,7 +2322,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-ocr-latest": {
       "source": "litellm",
@@ -2333,7 +2333,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-small": {
       "source": "litellm",
@@ -2344,7 +2344,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 32000,
       "maxOutput": 8191,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-small-2603": {
       "source": "litellm",
@@ -2355,7 +2355,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.015,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-small-latest": {
       "source": "litellm",
@@ -2366,7 +2366,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.015,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-tiny": {
       "source": "litellm",
@@ -2377,7 +2377,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.025,
       "contextWindow": 32000,
       "maxOutput": 8191,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-vibe-cli-fast": {
       "source": "litellm",
@@ -2388,7 +2388,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.015,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-vibe-cli-latest": {
       "source": "litellm",
@@ -2399,7 +2399,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:mistral-vibe-cli-with-tools": {
       "source": "litellm",
@@ -2410,7 +2410,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:open-mistral-nemo": {
       "source": "litellm",
@@ -2421,7 +2421,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:pixtral-large-latest": {
       "source": "litellm",
@@ -2432,7 +2432,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-2602": {
       "source": "litellm",
@@ -2443,7 +2443,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-latest": {
       "source": "litellm",
@@ -2454,7 +2454,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-realtime-2602": {
       "source": "litellm",
@@ -2465,7 +2465,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-realtime-latest": {
       "source": "litellm",
@@ -2476,7 +2476,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-transcribe-3": {
       "source": "litellm",
@@ -2487,7 +2487,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-transcribe-3-0": {
       "source": "litellm",
@@ -2498,7 +2498,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-transcribe-latest": {
       "source": "litellm",
@@ -2509,7 +2509,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-transcribe-realtime-2602": {
       "source": "litellm",
@@ -2520,7 +2520,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-transcribe-realtime-3": {
       "source": "litellm",
@@ -2531,7 +2531,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-transcribe-realtime-3-0": {
       "source": "litellm",
@@ -2542,7 +2542,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-transcribe-realtime-latest": {
       "source": "litellm",
@@ -2553,7 +2553,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-tts-2603": {
       "source": "litellm",
@@ -2564,7 +2564,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-tts-3": {
       "source": "litellm",
@@ -2575,7 +2575,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-tts-3-0": {
       "source": "litellm",
@@ -2586,7 +2586,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-mini-tts-latest": {
       "source": "litellm",
@@ -2597,7 +2597,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-small-2507": {
       "source": "litellm",
@@ -2608,7 +2608,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-small-latest": {
       "source": "litellm",
@@ -2619,7 +2619,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-small-transcribe-3": {
       "source": "litellm",
@@ -2630,7 +2630,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-small-transcribe-3-0": {
       "source": "litellm",
@@ -2641,7 +2641,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:voxtral-small-transcribe-latest": {
       "source": "litellm",
@@ -2652,7 +2652,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:zai-glm-5": {
       "source": "litellm",
@@ -2663,7 +2663,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.14,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:zai-glm-5-2": {
       "source": "litellm",
@@ -2674,7 +2674,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.14,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:zai-glm-5-3": {
       "source": "litellm",
@@ -2685,7 +2685,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.14,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:zai-glm-5-3-flash": {
       "source": "litellm",
@@ -2696,7 +2696,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:zai-glm-5-4": {
       "source": "litellm",
@@ -2707,7 +2707,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.14,
       "contextWindow": 1048576,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "mistral:zai-glm-latest": {
       "source": "litellm",
@@ -2718,7 +2718,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.14,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "moonshot:kimi-k2.6": {
       "source": "modelsdev",
@@ -2729,7 +2729,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.16,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "moonshot:kimi-k2.7-code": {
       "source": "modelsdev",
@@ -2740,7 +2740,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.19,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "moonshot:kimi-k2.7-code-highspeed": {
       "source": "modelsdev",
@@ -2751,7 +2751,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.38,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "moonshot:kimi-k3": {
       "source": "modelsdev",
@@ -2762,7 +2762,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.3,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "moonshot:kimi-k3.1-pro": {
       "source": "modelsdev",
@@ -2773,7 +2773,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "moonshot:kimi-k3.1-pro-highspeed": {
       "source": "modelsdev",
@@ -2784,7 +2784,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:BAAI/bge-en-icl": {
       "source": "litellm",
@@ -2795,7 +2795,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:BAAI/bge-multilingual-gemma2": {
       "source": "litellm",
@@ -2806,7 +2806,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:deepseek-ai/DeepSeek-R1": {
       "source": "litellm",
@@ -2817,7 +2817,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:deepseek-ai/DeepSeek-R1-0528": {
       "source": "litellm",
@@ -2828,7 +2828,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 164000,
       "maxOutput": 164000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:deepseek-ai/DeepSeek-R1-Distill-Llama-70B": {
       "source": "litellm",
@@ -2839,7 +2839,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:deepseek-ai/DeepSeek-V3": {
       "source": "litellm",
@@ -2850,7 +2850,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:deepseek-ai/DeepSeek-V3-0324": {
       "source": "litellm",
@@ -2861,7 +2861,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:deepseek-ai/DeepSeek-V4-Flash": {
       "source": "litellm",
@@ -2872,7 +2872,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:deepseek-ai/DeepSeek-V4-Flash-0731": {
       "source": "litellm",
@@ -2883,7 +2883,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 1048576,
       "maxOutput": 1024000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:deepseek-ai/DeepSeek-V4-Pro": {
       "source": "litellm",
@@ -2894,7 +2894,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.14,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:deepseek-ai/DeepSeek-V4-Pro-0813": {
       "source": "litellm",
@@ -2905,7 +2905,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.04,
       "contextWindow": 1048576,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:deepseek-ai/DeepSeek-V4.1-Flash": {
       "source": "litellm",
@@ -2916,7 +2916,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 1048576,
       "maxOutput": 384000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:deepseek-ai/DeepSeek-V4.1-Flash-1017": {
       "source": "litellm",
@@ -2927,7 +2927,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.006,
       "contextWindow": 1048576,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:deepseek-ai/DeepSeek-V4.1-Flash-1017-fast": {
       "source": "litellm",
@@ -2938,7 +2938,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.012,
       "contextWindow": 1048576,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:google/gemma-3-27b-it": {
       "source": "litellm",
@@ -2949,7 +2949,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.04,
       "contextWindow": 110000,
       "maxOutput": 110000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:intfloat/e5-mistral-7b-instruct": {
       "source": "litellm",
@@ -2960,7 +2960,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:meta-llama/Llama-3.3-70B-Instruct": {
       "source": "litellm",
@@ -2971,7 +2971,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:meta-llama/Llama-Guard-3-8B": {
       "source": "litellm",
@@ -2982,7 +2982,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:meta-llama/Meta-Llama-3.1-405B-Instruct": {
       "source": "litellm",
@@ -2993,7 +2993,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:meta-llama/Meta-Llama-3.1-70B-Instruct": {
       "source": "litellm",
@@ -3004,7 +3004,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:meta-llama/Meta-Llama-3.1-8B-Instruct": {
       "source": "litellm",
@@ -3015,7 +3015,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:meta-models/muse-spark-open": {
       "source": "litellm",
@@ -3026,7 +3026,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 1048576,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:MiniMaxAI/MiniMax-M2.5": {
       "source": "litellm",
@@ -3037,7 +3037,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 196608,
       "maxOutput": 196608,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:MiniMaxAI/MiniMax-M3": {
       "source": "litellm",
@@ -3048,7 +3048,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:MiniMaxAI/MiniMax-M3.1-Flash": {
       "source": "litellm",
@@ -3059,7 +3059,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.015,
       "contextWindow": 1048576,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:mistralai/Mistral-Nemo-Instruct-2407": {
       "source": "litellm",
@@ -3070,7 +3070,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:moonshotai/Kimi-K2.6": {
       "source": "litellm",
@@ -3081,7 +3081,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.16,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:moonshotai/Kimi-K2.7-Code": {
       "source": "litellm",
@@ -3092,7 +3092,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:moonshotai/Kimi-K3": {
       "source": "litellm",
@@ -3103,7 +3103,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.3,
       "contextWindow": 1048576,
       "maxOutput": 1024000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:moonshotai/Kimi-K3.1-Pro": {
       "source": "litellm",
@@ -3114,7 +3114,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1048576,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:NousResearch/Hermes-3-Llama-3.1-405B": {
       "source": "litellm",
@@ -3125,7 +3125,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:NousResearch/Hermes-4-405B": {
       "source": "litellm",
@@ -3136,7 +3136,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:NousResearch/Hermes-4-70B": {
       "source": "litellm",
@@ -3147,7 +3147,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:nvidia/Cosmos3-Super-Reasoner": {
       "source": "litellm",
@@ -3158,7 +3158,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:nvidia/Llama-3_1-Nemotron-Ultra-253B-v1": {
       "source": "litellm",
@@ -3169,7 +3169,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:nvidia/Llama-3.1-Nemotron-Ultra-253B-v1": {
       "source": "litellm",
@@ -3180,7 +3180,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:nvidia/Llama-3.3-Nemotron-Super-49B-v1": {
       "source": "litellm",
@@ -3191,7 +3191,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:nvidia/Nemotron-3_5-Lightning": {
       "source": "litellm",
@@ -3202,7 +3202,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:nvidia/Nemotron-3-Nano-Omni": {
       "source": "litellm",
@@ -3213,7 +3213,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:nvidia/nemotron-3-super-120b-a12b": {
       "source": "litellm",
@@ -3224,7 +3224,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:nvidia/Nemotron-3-Ultra-550b-a55b": {
       "source": "litellm",
@@ -3235,7 +3235,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.12,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:nvidia/Nemotron-3.5-Super-VL": {
       "source": "litellm",
@@ -3246,7 +3246,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "contextWindow": 1048576,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B": {
       "source": "litellm",
@@ -3257,7 +3257,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.012,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:openai/gpt-oss-120b": {
       "source": "litellm",
@@ -3268,7 +3268,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:openbmb/MiniCPM-V-4_5": {
       "source": "litellm",
@@ -3279,7 +3279,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.13,
       "contextWindow": 32000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen2-VL-72B-Instruct": {
       "source": "litellm",
@@ -3290,7 +3290,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen2-VL-7B-Instruct": {
       "source": "litellm",
@@ -3301,7 +3301,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen2.5-32B-Instruct": {
       "source": "litellm",
@@ -3312,7 +3312,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen2.5-72B-Instruct": {
       "source": "litellm",
@@ -3323,7 +3323,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen2.5-Coder-7B": {
       "source": "litellm",
@@ -3334,7 +3334,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen2.5-VL-72B-Instruct": {
       "source": "litellm",
@@ -3345,7 +3345,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen3-14B": {
       "source": "litellm",
@@ -3356,7 +3356,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen3-235B-A22B": {
       "source": "litellm",
@@ -3367,7 +3367,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen3-235B-A22B-Instruct-2507": {
       "source": "litellm",
@@ -3378,7 +3378,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.05,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen3-30B-A3B": {
       "source": "litellm",
@@ -3389,7 +3389,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen3-30B-A3B-Instruct-2507": {
       "source": "litellm",
@@ -3400,7 +3400,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen3-32B": {
       "source": "litellm",
@@ -3411,7 +3411,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 40960,
       "maxOutput": 40960,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen3-4B": {
       "source": "litellm",
@@ -3422,7 +3422,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen3-Embedding-8B": {
       "source": "litellm",
@@ -3433,7 +3433,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 40960,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen3-Next-80B-A3B-Thinking": {
       "source": "litellm",
@@ -3444,7 +3444,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen3.5-397B-A17B": {
       "source": "litellm",
@@ -3455,7 +3455,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.12,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/Qwen3.8-27B": {
       "source": "litellm",
@@ -3466,7 +3466,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 1000000,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:Qwen/QwQ-32B": {
       "source": "litellm",
@@ -3477,7 +3477,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:reflection/beam": {
       "source": "litellm",
@@ -3488,7 +3488,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.05,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:thinkingmachines/Inkling-2-Small": {
       "source": "litellm",
@@ -3499,7 +3499,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "contextWindow": 1048576,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:zai-org/GLM-5.1": {
       "source": "litellm",
@@ -3510,7 +3510,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 202752,
       "maxOutput": 202752,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:zai-org/GLM-5.2": {
       "source": "litellm",
@@ -3521,7 +3521,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.14,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:zai-org/GLM-5.3": {
       "source": "litellm",
@@ -3532,7 +3532,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 1048576,
       "maxOutput": 1024000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:zai-org/GLM-5.3-Flash": {
       "source": "litellm",
@@ -3543,7 +3543,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 1048576,
       "maxOutput": 1024000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nebius:zai-org/GLM-5.4": {
       "source": "litellm",
@@ -3554,7 +3554,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 1048576,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:01-ai/yi-large": {
       "source": "litellm",
@@ -3565,7 +3565,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:adept/fuyu-8b": {
       "source": "litellm",
@@ -3576,7 +3576,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:ai21labs/jamba-1.5-large-instruct": {
       "source": "litellm",
@@ -3587,7 +3587,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:aisingapore/sea-lion-7b-instruct": {
       "source": "litellm",
@@ -3598,7 +3598,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:bigcode/starcoder2-15b": {
       "source": "litellm",
@@ -3609,7 +3609,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:databricks/dbrx-instruct": {
       "source": "litellm",
@@ -3620,7 +3620,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:deepseek-ai/deepseek-coder-6.7b-instruct": {
       "source": "litellm",
@@ -3631,7 +3631,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:deepseek-ai/deepseek-v4.1-flash": {
       "source": "litellm",
@@ -3642,7 +3642,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:google/codegemma-1.1-7b": {
       "source": "litellm",
@@ -3653,7 +3653,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:google/codegemma-7b": {
       "source": "litellm",
@@ -3664,7 +3664,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:google/deplot": {
       "source": "litellm",
@@ -3675,7 +3675,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:google/diffusiongemma-26b-a4b-it": {
       "source": "litellm",
@@ -3686,7 +3686,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:google/gemma-2b": {
       "source": "litellm",
@@ -3697,7 +3697,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:google/gemma-3-12b-it": {
       "source": "litellm",
@@ -3708,7 +3708,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:google/gemma-3-4b-it": {
       "source": "litellm",
@@ -3719,7 +3719,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:google/gemma-4-31b-it": {
       "source": "litellm",
@@ -3730,7 +3730,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:google/recurrentgemma-2b": {
       "source": "litellm",
@@ -3741,7 +3741,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:ibm/granite-3.0-3b-a800m-instruct": {
       "source": "litellm",
@@ -3752,7 +3752,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:ibm/granite-3.0-8b-instruct": {
       "source": "litellm",
@@ -3763,7 +3763,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:ibm/granite-34b-code-instruct": {
       "source": "litellm",
@@ -3774,7 +3774,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:ibm/granite-8b-code-instruct": {
       "source": "litellm",
@@ -3785,7 +3785,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:meta/codellama-70b": {
       "source": "litellm",
@@ -3796,7 +3796,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:meta/llama-3.2-90b-vision-instruct": {
       "source": "litellm",
@@ -3807,7 +3807,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:meta/llama-guard-4-12b": {
       "source": "litellm",
@@ -3818,7 +3818,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:meta/llama2-70b": {
       "source": "litellm",
@@ -3829,7 +3829,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:meta/muse-glimmer-30b": {
       "source": "litellm",
@@ -3840,7 +3840,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:microsoft/kosmos-2": {
       "source": "litellm",
@@ -3851,7 +3851,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:microsoft/phi-3-vision-128k-instruct": {
       "source": "litellm",
@@ -3862,7 +3862,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:microsoft/phi-3.5-moe-instruct": {
       "source": "litellm",
@@ -3873,7 +3873,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:minimaxai/minimax-m3.1-flash": {
       "source": "litellm",
@@ -3884,7 +3884,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1048576,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:mistralai/codestral-22b-instruct-v0.1": {
       "source": "litellm",
@@ -3895,7 +3895,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:mistralai/mistral-7b-instruct-v0.3": {
       "source": "litellm",
@@ -3906,7 +3906,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:mistralai/mistral-large": {
       "source": "litellm",
@@ -3917,7 +3917,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:mistralai/mistral-large-2-instruct": {
       "source": "litellm",
@@ -3928,7 +3928,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:mistralai/mistral-large-4-1t-a52b": {
       "source": "litellm",
@@ -3939,7 +3939,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:mistralai/mixtral-8x22b-v0.1": {
       "source": "litellm",
@@ -3950,7 +3950,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:moonshotai/kimi-k2.6": {
       "source": "litellm",
@@ -3961,7 +3961,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:moonshotai/kimi-k3.1-pro": {
       "source": "litellm",
@@ -3972,7 +3972,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nv-mistralai/mistral-nemo-12b-instruct": {
       "source": "litellm",
@@ -3983,7 +3983,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/ai-synthetic-video-detector": {
       "source": "litellm",
@@ -3994,7 +3994,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/cosmos-reason2-8b": {
       "source": "litellm",
@@ -4005,7 +4005,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/embed-qa-4": {
       "source": "litellm",
@@ -4016,7 +4016,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/ising-calibration-1.5-31b": {
       "source": "litellm",
@@ -4027,7 +4027,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/llama-3_2-nv-rerankqa-1b-v2": {
       "source": "litellm",
@@ -4038,7 +4038,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/llama-3.1-nemoguard-8b-content-safety": {
       "source": "litellm",
@@ -4049,7 +4049,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/llama-3.1-nemoguard-8b-topic-control": {
       "source": "litellm",
@@ -4060,7 +4060,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/llama-3.1-nemotron-51b-instruct": {
       "source": "litellm",
@@ -4071,7 +4071,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/llama-3.1-nemotron-70b-instruct": {
       "source": "litellm",
@@ -4082,7 +4082,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/llama-3.1-nemotron-safety-guard-8b-v3": {
       "source": "litellm",
@@ -4093,7 +4093,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/llama-3.1-nemotron-ultra-253b-v1": {
       "source": "litellm",
@@ -4104,7 +4104,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1": {
       "source": "litellm",
@@ -4115,7 +4115,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/llama-3.2-nv-embedqa-1b-v1": {
       "source": "litellm",
@@ -4126,7 +4126,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/llama-nemotron-embed-vl-1b-v2": {
       "source": "litellm",
@@ -4137,7 +4137,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/llama3-chatqa-1.5-70b": {
       "source": "litellm",
@@ -4148,7 +4148,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/mistral-nemo-minitron-8b-8k-instruct": {
       "source": "litellm",
@@ -4159,7 +4159,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-3-embed-1b": {
       "source": "litellm",
@@ -4170,7 +4170,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": {
       "source": "litellm",
@@ -4181,7 +4181,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-3-super-120b-a12b": {
       "source": "litellm",
@@ -4192,7 +4192,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-3-ultra-550b-a55b": {
       "source": "litellm",
@@ -4203,7 +4203,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-3.5-bolt-e4b": {
       "source": "litellm",
@@ -4214,7 +4214,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-3.5-content-safety": {
       "source": "litellm",
@@ -4225,7 +4225,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-3.5-embed-1b": {
       "source": "litellm",
@@ -4236,7 +4236,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-3.5-embed-8b": {
       "source": "litellm",
@@ -4247,7 +4247,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-3.5-lightning-30b-a3b": {
       "source": "litellm",
@@ -4258,7 +4258,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-3.5-super-vl-120b-a12b": {
       "source": "litellm",
@@ -4269,7 +4269,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-4-340b-instruct": {
       "source": "litellm",
@@ -4280,7 +4280,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-4-340b-reward": {
       "source": "litellm",
@@ -4291,7 +4291,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-nano-3-30b-a3b": {
       "source": "litellm",
@@ -4302,7 +4302,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-parse": {
       "source": "litellm",
@@ -4313,7 +4313,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nemotron-parse-2.0": {
       "source": "litellm",
@@ -4324,7 +4324,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/neva-22b": {
       "source": "litellm",
@@ -4335,7 +4335,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nv-embedqa-mistral-7b-v2": {
       "source": "litellm",
@@ -4346,7 +4346,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nv-rerankqa-mistral-4b-v3": {
       "source": "litellm",
@@ -4357,7 +4357,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/nvclip": {
       "source": "litellm",
@@ -4368,7 +4368,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/riva-translate-4b-instruct": {
       "source": "litellm",
@@ -4379,7 +4379,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/riva-translate-4b-instruct-v2": {
       "source": "litellm",
@@ -4390,7 +4390,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:nvidia/vila": {
       "source": "litellm",
@@ -4401,7 +4401,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:openai/gpt-oss-20b": {
       "source": "litellm",
@@ -4412,7 +4412,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:poolside/laguna-xs-2.1": {
       "source": "litellm",
@@ -4423,7 +4423,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:ranking/nvidia/llama-3.2-nv-rerankqa-1b-v2": {
       "source": "litellm",
@@ -4434,7 +4434,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:snowflake/arctic-embed-l": {
       "source": "litellm",
@@ -4445,7 +4445,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:stepfun-ai/step-5-preview": {
       "source": "litellm",
@@ -4456,7 +4456,18 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
+    },
+    "nvidia_nim:thinkingmachines/inkling-2-mini": {
+      "source": "litellm",
+      "modelKey": "nvidia_nim/thinkingmachines/inkling-2-mini",
+      "catalogueProvider": "nvidia_nim",
+      "input": null,
+      "output": null,
+      "cacheRead": null,
+      "contextWindow": 1048576,
+      "maxOutput": null,
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:thinkingmachines/inkling-2-small": {
       "source": "litellm",
@@ -4467,7 +4478,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:writer/palmyra-creative-122b": {
       "source": "litellm",
@@ -4478,7 +4489,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:writer/palmyra-fin-70b-32k": {
       "source": "litellm",
@@ -4489,7 +4500,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:writer/palmyra-med-70b": {
       "source": "litellm",
@@ -4500,7 +4511,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:writer/palmyra-med-70b-32k": {
       "source": "litellm",
@@ -4511,7 +4522,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:z-ai/glm-5.3-flash": {
       "source": "litellm",
@@ -4522,7 +4533,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "nvidia_nim:zyphra/zamba2-7b-instruct": {
       "source": "litellm",
@@ -4533,7 +4544,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:1024-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -4544,7 +4555,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:1024-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4555,7 +4566,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:1024-x-1536/gpt-image-1.5": {
       "source": "litellm",
@@ -4566,7 +4577,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:1024-x-1536/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4577,7 +4588,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:1536-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -4588,7 +4599,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:1536-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -4599,7 +4610,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:chat-latest": {
       "source": "litellm",
@@ -4610,7 +4621,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:chatgpt-image-latest": {
       "source": "litellm",
@@ -4621,7 +4632,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:computer-use-preview": {
       "source": "litellm",
@@ -4632,7 +4643,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": 1024,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:computer-use-preview-2025-03-11": {
       "source": "litellm",
@@ -4643,7 +4654,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": 1024,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:container": {
       "source": "litellm",
@@ -4654,7 +4665,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:daybreak-blue-latest": {
       "source": "litellm",
@@ -4665,7 +4676,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:daybreak-red-latest": {
       "source": "litellm",
@@ -4676,7 +4687,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:ft:gpt-3.5-turbo": {
       "source": "litellm",
@@ -4687,7 +4698,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16385,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:ft:gpt-3.5-turbo-0125": {
       "source": "litellm",
@@ -4698,7 +4709,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16385,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:ft:gpt-3.5-turbo-0613": {
       "source": "litellm",
@@ -4709,7 +4720,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 4096,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:ft:gpt-3.5-turbo-1106": {
       "source": "litellm",
@@ -4720,7 +4731,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16385,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:ft:gpt-4-0613": {
       "source": "litellm",
@@ -4731,7 +4742,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:ft:gpt-4.1-2025-04-14": {
       "source": "litellm",
@@ -4742,7 +4753,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.75,
       "contextWindow": 1047576,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:ft:gpt-4.1-mini-2025-04-14": {
       "source": "litellm",
@@ -4753,7 +4764,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1047576,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:ft:gpt-4.1-nano-2025-04-14": {
       "source": "litellm",
@@ -4764,7 +4775,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.05,
       "contextWindow": 1047576,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:ft:gpt-4o-2024-08-06": {
       "source": "litellm",
@@ -4775,7 +4786,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.875,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:ft:gpt-4o-2024-11-20": {
       "source": "litellm",
@@ -4786,7 +4797,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:ft:gpt-4o-mini-2024-07-18": {
       "source": "litellm",
@@ -4797,7 +4808,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:ft:o4-mini-2025-04-16": {
       "source": "litellm",
@@ -4808,7 +4819,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-3.5-turbo": {
       "source": "litellm",
@@ -4819,7 +4830,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16385,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-3.5-turbo-0125": {
       "source": "litellm",
@@ -4830,7 +4841,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16385,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-3.5-turbo-1106": {
       "source": "litellm",
@@ -4841,7 +4852,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16385,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-3.5-turbo-16k": {
       "source": "litellm",
@@ -4852,7 +4863,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16385,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4": {
       "source": "litellm",
@@ -4863,7 +4874,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4-0613": {
       "source": "litellm",
@@ -4874,7 +4885,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4-1106-preview": {
       "source": "litellm",
@@ -4885,7 +4896,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4-turbo": {
       "source": "litellm",
@@ -4896,7 +4907,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4-turbo-2024-04-09": {
       "source": "litellm",
@@ -4907,7 +4918,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4.1": {
       "source": "litellm",
@@ -4918,7 +4929,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 1047576,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4.1-2025-04-14": {
       "source": "litellm",
@@ -4929,7 +4940,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 1047576,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4.1-mini": {
       "source": "litellm",
@@ -4940,7 +4951,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 1047576,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4.1-mini-2025-04-14": {
       "source": "litellm",
@@ -4951,7 +4962,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 1047576,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4.1-nano": {
       "source": "litellm",
@@ -4962,7 +4973,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.025,
       "contextWindow": 1047576,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4.1-nano-2025-04-14": {
       "source": "litellm",
@@ -4973,7 +4984,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.025,
       "contextWindow": 1047576,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o": {
       "source": "litellm",
@@ -4984,7 +4995,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-2024-05-13": {
       "source": "litellm",
@@ -4995,7 +5006,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-2024-08-06": {
       "source": "litellm",
@@ -5006,7 +5017,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-2024-11-20": {
       "source": "litellm",
@@ -5017,7 +5028,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-audio-preview-2024-12-17": {
       "source": "litellm",
@@ -5028,7 +5039,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-audio-preview-2025-06-03": {
       "source": "litellm",
@@ -5039,7 +5050,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-mini": {
       "source": "litellm",
@@ -5050,7 +5061,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-mini-2024-07-18": {
       "source": "litellm",
@@ -5061,7 +5072,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-mini-audio-preview-2024-12-17": {
       "source": "litellm",
@@ -5072,7 +5083,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-mini-realtime-preview-2024-12-17": {
       "source": "litellm",
@@ -5083,7 +5094,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.3,
       "contextWindow": 128000,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-mini-search-preview": {
       "source": "litellm",
@@ -5094,7 +5105,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-mini-search-preview-2025-03-11": {
       "source": "litellm",
@@ -5105,7 +5116,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-mini-transcribe": {
       "source": "litellm",
@@ -5116,7 +5127,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16000,
       "maxOutput": 2000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-mini-transcribe-2025-03-20": {
       "source": "litellm",
@@ -5127,7 +5138,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16000,
       "maxOutput": 2000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-mini-transcribe-2025-12-15": {
       "source": "litellm",
@@ -5138,7 +5149,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16000,
       "maxOutput": 2000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-mini-tts": {
       "source": "litellm",
@@ -5149,7 +5160,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-mini-tts-2025-03-20": {
       "source": "litellm",
@@ -5160,7 +5171,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-mini-tts-2025-12-15": {
       "source": "litellm",
@@ -5171,7 +5182,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-search-preview": {
       "source": "litellm",
@@ -5182,7 +5193,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-search-preview-2025-03-11": {
       "source": "litellm",
@@ -5193,7 +5204,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-transcribe": {
       "source": "litellm",
@@ -5204,7 +5215,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16000,
       "maxOutput": 2000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-4o-transcribe-diarize": {
       "source": "litellm",
@@ -5215,7 +5226,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16000,
       "maxOutput": 2000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5": {
       "source": "litellm",
@@ -5226,7 +5237,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.125,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5-2025-08-07": {
       "source": "litellm",
@@ -5237,7 +5248,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.125,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5-chat": {
       "source": "litellm",
@@ -5248,7 +5259,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.125,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5-chat-latest": {
       "source": "litellm",
@@ -5259,7 +5270,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.125,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5-codex": {
       "source": "litellm",
@@ -5270,7 +5281,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.125,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5-mini": {
       "source": "litellm",
@@ -5281,7 +5292,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.025,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5-mini-2025-08-07": {
       "source": "litellm",
@@ -5292,7 +5303,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.025,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5-nano": {
       "source": "litellm",
@@ -5303,7 +5314,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.005,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5-nano-2025-08-07": {
       "source": "litellm",
@@ -5314,7 +5325,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.005,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5-pro": {
       "source": "litellm",
@@ -5325,7 +5336,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 400000,
       "maxOutput": 272000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5-pro-2025-10-06": {
       "source": "litellm",
@@ -5336,7 +5347,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 400000,
       "maxOutput": 272000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5-search-api": {
       "source": "litellm",
@@ -5347,7 +5358,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.125,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5-search-api-2025-10-14": {
       "source": "litellm",
@@ -5358,7 +5369,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.125,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.1": {
       "source": "litellm",
@@ -5369,7 +5380,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.125,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.1-2025-11-13": {
       "source": "litellm",
@@ -5380,7 +5391,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.125,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.1-chat-latest": {
       "source": "litellm",
@@ -5391,7 +5402,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.125,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.1-codex": {
       "source": "litellm",
@@ -5402,7 +5413,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.125,
       "contextWindow": 400000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.1-codex-max": {
       "source": "litellm",
@@ -5413,7 +5424,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.125,
       "contextWindow": 400000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.1-codex-mini": {
       "source": "litellm",
@@ -5424,7 +5435,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.025,
       "contextWindow": 400000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.2": {
       "source": "litellm",
@@ -5435,7 +5446,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.175,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.2-2025-12-11": {
       "source": "litellm",
@@ -5446,7 +5457,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.175,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.2-chat-latest": {
       "source": "litellm",
@@ -5457,7 +5468,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.175,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.2-codex": {
       "source": "litellm",
@@ -5468,7 +5479,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.175,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.2-pro": {
       "source": "litellm",
@@ -5479,7 +5490,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.2-pro-2025-12-11": {
       "source": "litellm",
@@ -5490,7 +5501,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.3-chat-latest": {
       "source": "litellm",
@@ -5501,7 +5512,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.175,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.3-codex": {
       "source": "litellm",
@@ -5512,7 +5523,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.175,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.4": {
       "source": "litellm",
@@ -5523,7 +5534,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.25,
       "contextWindow": 1050000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.4-2026-03-05": {
       "source": "litellm",
@@ -5534,7 +5545,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.25,
       "contextWindow": 1050000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.4-mini": {
       "source": "litellm",
@@ -5545,7 +5556,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.4-mini-2026-03-17": {
       "source": "litellm",
@@ -5556,7 +5567,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.4-nano": {
       "source": "litellm",
@@ -5567,7 +5578,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.02,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.4-nano-2026-03-17": {
       "source": "litellm",
@@ -5578,7 +5589,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.02,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.4-pro": {
       "source": "litellm",
@@ -5589,7 +5600,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1050000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.4-pro-2026-03-05": {
       "source": "litellm",
@@ -5600,7 +5611,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1050000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.5": {
       "source": "litellm",
@@ -5611,7 +5622,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 1050000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.5-2026-04-23": {
       "source": "litellm",
@@ -5622,7 +5633,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 1050000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.5-cyber": {
       "source": "litellm",
@@ -5633,7 +5644,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.5-cyber-preview": {
       "source": "litellm",
@@ -5644,7 +5655,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.5-pro": {
       "source": "litellm",
@@ -5655,7 +5666,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1050000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.5-pro-2026-04-23": {
       "source": "litellm",
@@ -5666,7 +5677,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1050000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.6": {
       "source": "litellm",
@@ -5677,7 +5688,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.6-cyber": {
       "source": "litellm",
@@ -5688,7 +5699,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.6-luna": {
       "source": "litellm",
@@ -5699,7 +5710,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.02,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.6-sol": {
       "source": "litellm",
@@ -5710,7 +5721,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-5.6-terra": {
       "source": "litellm",
@@ -5721,7 +5732,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6-astra": {
       "source": "litellm",
@@ -5732,7 +5743,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6-astra-healthcare": {
       "source": "litellm",
@@ -5743,7 +5754,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6-astra-law": {
       "source": "litellm",
@@ -5754,7 +5765,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6-cyber": {
       "source": "litellm",
@@ -5765,7 +5776,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 2,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6-luna": {
       "source": "litellm",
@@ -5776,7 +5787,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6-rosalind": {
       "source": "litellm",
@@ -5787,7 +5798,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6-sol": {
       "source": "litellm",
@@ -5798,7 +5809,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6.1-sol": {
       "source": "litellm",
@@ -5809,7 +5820,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6.1-sol-healthcare": {
       "source": "litellm",
@@ -5820,7 +5831,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6.1-terra": {
       "source": "litellm",
@@ -5831,7 +5842,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.05,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6.2-astra": {
       "source": "litellm",
@@ -5842,7 +5853,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.4,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6.2-astra-healthcare": {
       "source": "litellm",
@@ -5853,7 +5864,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.4,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6.2-astra-law": {
       "source": "litellm",
@@ -5864,7 +5875,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.4,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6.2-sol": {
       "source": "litellm",
@@ -5875,7 +5886,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-6.2-sol-healthcare": {
       "source": "litellm",
@@ -5886,7 +5897,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-audio": {
       "source": "litellm",
@@ -5897,7 +5908,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-audio-1.5": {
       "source": "litellm",
@@ -5908,7 +5919,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-audio-2025-08-28": {
       "source": "litellm",
@@ -5919,7 +5930,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-audio-mini": {
       "source": "litellm",
@@ -5930,7 +5941,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-audio-mini-2025-10-06": {
       "source": "litellm",
@@ -5941,7 +5952,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-audio-mini-2025-12-15": {
       "source": "litellm",
@@ -5952,7 +5963,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-daybreak-blue-latest": {
       "source": "litellm",
@@ -5963,7 +5974,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 922000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-daybreak-red-latest": {
       "source": "litellm",
@@ -5974,7 +5985,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-image-1": {
       "source": "litellm",
@@ -5985,7 +5996,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-image-1-mini": {
       "source": "litellm",
@@ -5996,7 +6007,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-image-1.5": {
       "source": "litellm",
@@ -6007,7 +6018,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -6018,7 +6029,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-image-2": {
       "source": "litellm",
@@ -6029,7 +6040,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-image-2-2026-04-21": {
       "source": "litellm",
@@ -6040,7 +6051,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-image-2.5-flare": {
       "source": "litellm",
@@ -6051,7 +6062,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-image-2.5-flare-2026-09-08": {
       "source": "litellm",
@@ -6062,7 +6073,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-image-2.5-sunburst": {
       "source": "litellm",
@@ -6073,7 +6084,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-image-2.5-sunburst-2026-09-08": {
       "source": "litellm",
@@ -6084,7 +6095,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-image-2.6-flare": {
       "source": "litellm",
@@ -6095,7 +6106,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-image-2.6-sunburst": {
       "source": "litellm",
@@ -6106,7 +6117,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 1.25,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-live-1": {
       "source": "litellm",
@@ -6117,7 +6128,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-live-1.1": {
       "source": "litellm",
@@ -6128,7 +6139,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-live-transcribe": {
       "source": "litellm",
@@ -6139,7 +6150,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-realtime": {
       "source": "litellm",
@@ -6150,7 +6161,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.4,
       "contextWindow": 32000,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-realtime-1.5": {
       "source": "litellm",
@@ -6161,7 +6172,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.4,
       "contextWindow": 32000,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-realtime-2": {
       "source": "litellm",
@@ -6172,7 +6183,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.4,
       "contextWindow": 128000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-realtime-2.1": {
       "source": "litellm",
@@ -6183,7 +6194,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.4,
       "contextWindow": 128000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-realtime-2.1-mini": {
       "source": "litellm",
@@ -6194,7 +6205,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "contextWindow": 128000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-realtime-2025-08-28": {
       "source": "litellm",
@@ -6205,7 +6216,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.4,
       "contextWindow": 32000,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-realtime-mini": {
       "source": "litellm",
@@ -6216,7 +6227,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "contextWindow": 32000,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-realtime-mini-2025-12-15": {
       "source": "litellm",
@@ -6227,7 +6238,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "contextWindow": 128000,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-realtime-translate": {
       "source": "litellm",
@@ -6238,7 +6249,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16000,
       "maxOutput": 2000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-realtime-whisper": {
       "source": "litellm",
@@ -6249,7 +6260,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-rosalind-discovery": {
       "source": "litellm",
@@ -6260,7 +6271,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-rosalind-research": {
       "source": "litellm",
@@ -6271,7 +6282,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:gpt-transcribe": {
       "source": "litellm",
@@ -6282,7 +6293,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:high/1024-x-1024/gpt-image-1": {
       "source": "litellm",
@@ -6293,7 +6304,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:high/1024-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -6304,7 +6315,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:high/1024-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -6315,7 +6326,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:high/1024-x-1536/gpt-image-1": {
       "source": "litellm",
@@ -6326,7 +6337,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:high/1024-x-1536/gpt-image-1.5": {
       "source": "litellm",
@@ -6337,7 +6348,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:high/1024-x-1536/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -6348,7 +6359,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:high/1536-x-1024/gpt-image-1": {
       "source": "litellm",
@@ -6359,7 +6370,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:high/1536-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -6370,7 +6381,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:high/1536-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -6381,7 +6392,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:low/1024-x-1024/gpt-image-1": {
       "source": "litellm",
@@ -6392,7 +6403,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:low/1024-x-1024/gpt-image-1-mini": {
       "source": "litellm",
@@ -6403,7 +6414,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:low/1024-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -6414,7 +6425,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:low/1024-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -6425,7 +6436,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:low/1024-x-1536/gpt-image-1": {
       "source": "litellm",
@@ -6436,7 +6447,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:low/1024-x-1536/gpt-image-1-mini": {
       "source": "litellm",
@@ -6447,7 +6458,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:low/1024-x-1536/gpt-image-1.5": {
       "source": "litellm",
@@ -6458,7 +6469,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:low/1024-x-1536/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -6469,7 +6480,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:low/1536-x-1024/gpt-image-1": {
       "source": "litellm",
@@ -6480,7 +6491,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:low/1536-x-1024/gpt-image-1-mini": {
       "source": "litellm",
@@ -6491,7 +6502,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:low/1536-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -6502,7 +6513,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:low/1536-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -6513,7 +6524,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:medium/1024-x-1024/gpt-image-1": {
       "source": "litellm",
@@ -6524,7 +6535,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:medium/1024-x-1024/gpt-image-1-mini": {
       "source": "litellm",
@@ -6535,7 +6546,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:medium/1024-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -6546,7 +6557,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:medium/1024-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -6557,7 +6568,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:medium/1024-x-1536/gpt-image-1": {
       "source": "litellm",
@@ -6568,7 +6579,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:medium/1024-x-1536/gpt-image-1-mini": {
       "source": "litellm",
@@ -6579,7 +6590,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:medium/1024-x-1536/gpt-image-1.5": {
       "source": "litellm",
@@ -6590,7 +6601,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:medium/1024-x-1536/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -6601,7 +6612,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:medium/1536-x-1024/gpt-image-1": {
       "source": "litellm",
@@ -6612,7 +6623,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:medium/1536-x-1024/gpt-image-1-mini": {
       "source": "litellm",
@@ -6623,7 +6634,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:medium/1536-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -6634,7 +6645,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:medium/1536-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -6645,7 +6656,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o1": {
       "source": "litellm",
@@ -6656,7 +6667,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 7.5,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o1-2024-12-17": {
       "source": "litellm",
@@ -6667,7 +6678,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 7.5,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o1-pro": {
       "source": "litellm",
@@ -6678,7 +6689,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o1-pro-2025-03-19": {
       "source": "litellm",
@@ -6689,7 +6700,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o3": {
       "source": "litellm",
@@ -6700,7 +6711,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o3-2025-04-16": {
       "source": "litellm",
@@ -6711,7 +6722,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o3-deep-research": {
       "source": "litellm",
@@ -6722,7 +6733,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 2.5,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o3-deep-research-2025-06-26": {
       "source": "litellm",
@@ -6733,7 +6744,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 2.5,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o3-mini": {
       "source": "litellm",
@@ -6744,7 +6755,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.55,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o3-mini-2025-01-31": {
       "source": "litellm",
@@ -6755,7 +6766,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.55,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o3-pro": {
       "source": "litellm",
@@ -6766,7 +6777,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o3-pro-2025-06-10": {
       "source": "litellm",
@@ -6777,7 +6788,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o4-mini": {
       "source": "litellm",
@@ -6788,7 +6799,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.275,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o4-mini-2025-04-16": {
       "source": "litellm",
@@ -6799,7 +6810,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.275,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o4-mini-deep-research": {
       "source": "litellm",
@@ -6810,7 +6821,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:o4-mini-deep-research-2025-06-26": {
       "source": "litellm",
@@ -6821,7 +6832,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 200000,
       "maxOutput": 100000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:omni-moderation-2024-09-26": {
       "source": "litellm",
@@ -6832,7 +6843,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:omni-moderation-csam-latest": {
       "source": "litellm",
@@ -6843,7 +6854,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:omni-moderation-latest": {
       "source": "litellm",
@@ -6854,7 +6865,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:Qwen/Qwen3-ASR-1.7B": {
       "source": "litellm",
@@ -6865,7 +6876,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:sora-2": {
       "source": "litellm",
@@ -6876,7 +6887,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:sora-2-pro": {
       "source": "litellm",
@@ -6887,7 +6898,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:sora-2-pro-high-res": {
       "source": "litellm",
@@ -6898,7 +6909,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:standard/1024-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -6909,7 +6920,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:standard/1024-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -6920,7 +6931,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:standard/1024-x-1536/gpt-image-1.5": {
       "source": "litellm",
@@ -6931,7 +6942,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:standard/1024-x-1536/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -6942,7 +6953,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:standard/1536-x-1024/gpt-image-1.5": {
       "source": "litellm",
@@ -6953,7 +6964,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:standard/1536-x-1024/gpt-image-1.5-2025-12-16": {
       "source": "litellm",
@@ -6964,7 +6975,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:text-embedding-3-large": {
       "source": "litellm",
@@ -6975,7 +6986,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8191,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:text-embedding-3-small": {
       "source": "litellm",
@@ -6986,7 +6997,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8191,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:text-embedding-ada-002": {
       "source": "litellm",
@@ -6997,7 +7008,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8191,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:text-embedding-ada-002-v2": {
       "source": "litellm",
@@ -7008,7 +7019,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8191,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:tts-1": {
       "source": "litellm",
@@ -7019,7 +7030,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:tts-1-1106": {
       "source": "litellm",
@@ -7030,7 +7041,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:tts-1-hd": {
       "source": "litellm",
@@ -7041,7 +7052,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:tts-1-hd-1106": {
       "source": "litellm",
@@ -7052,7 +7063,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "openai:whisper-1": {
       "source": "litellm",
@@ -7063,7 +7074,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "perplexity:sonar": {
       "source": "modelsdev",
@@ -7074,7 +7085,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "perplexity:sonar-deep-research": {
       "source": "modelsdev",
@@ -7085,7 +7096,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "perplexity:sonar-pro": {
       "source": "modelsdev",
@@ -7096,7 +7107,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 200000,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "perplexity:sonar-reasoning-pro": {
       "source": "modelsdev",
@@ -7107,7 +7118,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:deepseek-v4-flash": {
       "source": "litellm",
@@ -7118,7 +7129,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.04,
       "contextWindow": 1000000,
       "maxOutput": 393216,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:deepseek-v4-flash-0731": {
       "source": "litellm",
@@ -7129,7 +7140,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.044,
       "contextWindow": 1000000,
       "maxOutput": 393216,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:deepseek-v4-pro": {
       "source": "litellm",
@@ -7140,7 +7151,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 393216,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:deepseek-v4-pro-0813": {
       "source": "litellm",
@@ -7151,7 +7162,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.132,
       "contextWindow": 1000000,
       "maxOutput": 393216,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:deepseek-v4.1-flash": {
       "source": "litellm",
@@ -7162,7 +7173,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.006,
       "contextWindow": 1000000,
       "maxOutput": 393216,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:deepseek-v4.1-flash-1017": {
       "source": "litellm",
@@ -7173,7 +7184,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.006,
       "contextWindow": 1000000,
       "maxOutput": 393216,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:glm-5.1": {
       "source": "litellm",
@@ -7184,7 +7195,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 202745,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:glm-5.2": {
       "source": "litellm",
@@ -7195,7 +7206,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.28,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:glm-5.2-fast-preview": {
       "source": "litellm",
@@ -7206,7 +7217,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.56,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:glm-5.3": {
       "source": "litellm",
@@ -7217,7 +7228,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.28,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:glm-5.3-prime": {
       "source": "modelsdev",
@@ -7228,7 +7239,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.56,
       "contextWindow": 1000000,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:glm-5.4": {
       "source": "modelsdev",
@@ -7239,7 +7250,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.28,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:happyhorse-1.0-i2v": {
       "source": "litellm",
@@ -7250,7 +7261,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:happyhorse-1.0-r2v": {
       "source": "litellm",
@@ -7261,7 +7272,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:happyhorse-1.0-t2v": {
       "source": "litellm",
@@ -7272,7 +7283,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:happyhorse-1.1-i2v": {
       "source": "litellm",
@@ -7283,7 +7294,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:happyhorse-1.1-r2v": {
       "source": "litellm",
@@ -7294,7 +7305,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:happyhorse-1.1-t2v": {
       "source": "litellm",
@@ -7305,7 +7316,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:kimi-k2.7-code": {
       "source": "litellm",
@@ -7316,7 +7327,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.19,
       "contextWindow": 229376,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:kimi-k3": {
       "source": "litellm",
@@ -7327,7 +7338,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.3,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:kimi-k3.1-pro": {
       "source": "litellm",
@@ -7338,7 +7349,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:kimi-k3.1-pro-prime": {
       "source": "modelsdev",
@@ -7349,7 +7360,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:kimi/kimi-k3": {
       "source": "modelsdev",
@@ -7360,7 +7371,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.3,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:mindlab/macaron-v1-tall": {
       "source": "modelsdev",
@@ -7371,7 +7382,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.08,
       "contextWindow": 262144,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:mindlab/macaron-v1.1-coding-venti": {
       "source": "modelsdev",
@@ -7382,7 +7393,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.22,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:mindlab/macaron-v1.1-venti": {
       "source": "modelsdev",
@@ -7393,7 +7404,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.22,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:mindlab/macaron-v1.1-venti-pro": {
       "source": "modelsdev",
@@ -7404,7 +7415,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 1048576,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-audio-3.0-tts-flash": {
       "source": "litellm",
@@ -7415,7 +7426,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-audio-3.0-tts-plus": {
       "source": "litellm",
@@ -7426,7 +7437,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-audio-3.1-tts-flash": {
       "source": "litellm",
@@ -7437,7 +7448,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-audio-3.1-tts-plus": {
       "source": "litellm",
@@ -7448,7 +7459,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-coder": {
       "source": "litellm",
@@ -7459,7 +7470,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1000000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-flash": {
       "source": "litellm",
@@ -7470,7 +7481,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 997952,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-flash-2025-07-28": {
       "source": "litellm",
@@ -7481,7 +7492,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 997952,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-flash-character": {
       "source": "modelsdev",
@@ -7492,7 +7503,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-image-2.0": {
       "source": "litellm",
@@ -7503,7 +7514,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-image-2.0-pro": {
       "source": "litellm",
@@ -7514,7 +7525,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-image-3.0": {
       "source": "litellm",
@@ -7525,7 +7536,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-image-3.0-pro": {
       "source": "litellm",
@@ -7536,7 +7547,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-max": {
       "source": "litellm",
@@ -7547,7 +7558,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.32,
       "contextWindow": 30720,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-mt-flash": {
       "source": "modelsdev",
@@ -7558,7 +7569,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16384,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-mt-lite": {
       "source": "modelsdev",
@@ -7569,7 +7580,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16384,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-mt-plus": {
       "source": "modelsdev",
@@ -7580,7 +7591,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16384,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-plus": {
       "source": "litellm",
@@ -7591,7 +7602,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 997952,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-plus-2025-01-25": {
       "source": "litellm",
@@ -7602,7 +7613,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 129024,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-plus-2025-04-28": {
       "source": "litellm",
@@ -7613,7 +7624,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 129024,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-plus-2025-07-14": {
       "source": "litellm",
@@ -7624,7 +7635,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 129024,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-plus-2025-07-28": {
       "source": "litellm",
@@ -7635,7 +7646,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 997952,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-plus-2025-09-11": {
       "source": "litellm",
@@ -7646,7 +7657,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 997952,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-plus-2025-12-01": {
       "source": "litellm",
@@ -7657,7 +7668,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 997952,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-plus-character": {
       "source": "modelsdev",
@@ -7668,7 +7679,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 131072,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-plus-character-ja": {
       "source": "modelsdev",
@@ -7679,7 +7690,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 8192,
       "maxOutput": 512,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-plus-latest": {
       "source": "litellm",
@@ -7690,7 +7701,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 997952,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-turbo": {
       "source": "litellm",
@@ -7701,7 +7712,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 129024,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-turbo-2024-11-01": {
       "source": "litellm",
@@ -7712,7 +7723,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1000000,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-turbo-2025-04-28": {
       "source": "litellm",
@@ -7723,7 +7734,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1000000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-turbo-latest": {
       "source": "litellm",
@@ -7734,7 +7745,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1000000,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen-vl-ocr": {
       "source": "modelsdev",
@@ -7745,7 +7756,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 38192,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-30b-a3b": {
       "source": "litellm",
@@ -7756,7 +7767,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 129024,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-coder-flash": {
       "source": "litellm",
@@ -7767,7 +7778,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 997952,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-coder-flash-2025-07-28": {
       "source": "litellm",
@@ -7778,7 +7789,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 997952,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-coder-plus": {
       "source": "litellm",
@@ -7789,7 +7800,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 997952,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-coder-plus-2025-07-22": {
       "source": "litellm",
@@ -7800,7 +7811,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 997952,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-max": {
       "source": "litellm",
@@ -7811,7 +7822,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 258048,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-max-2026-01-23": {
       "source": "litellm",
@@ -7822,7 +7833,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 258048,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-max-preview": {
       "source": "litellm",
@@ -7833,7 +7844,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 258048,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-next-80b-a3b-instruct": {
       "source": "litellm",
@@ -7844,7 +7855,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-next-80b-a3b-thinking": {
       "source": "litellm",
@@ -7855,7 +7866,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-omni-flash": {
       "source": "modelsdev",
@@ -7866,7 +7877,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 65536,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-tts-flash": {
       "source": "litellm",
@@ -7877,7 +7888,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-vl-235b-a22b-instruct": {
       "source": "litellm",
@@ -7888,7 +7899,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-vl-235b-a22b-thinking": {
       "source": "litellm",
@@ -7899,7 +7910,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-vl-30b-a3b": {
       "source": "modelsdev",
@@ -7910,7 +7921,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-vl-32b-instruct": {
       "source": "litellm",
@@ -7921,7 +7932,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-vl-32b-thinking": {
       "source": "litellm",
@@ -7932,7 +7943,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3-vl-plus": {
       "source": "litellm",
@@ -7943,7 +7954,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 260096,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.5-122b-a10b": {
       "source": "modelsdev",
@@ -7954,7 +7965,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.5-27b": {
       "source": "modelsdev",
@@ -7965,7 +7976,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.5-35b-a3b": {
       "source": "modelsdev",
@@ -7976,7 +7987,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.5-397b-a17b": {
       "source": "modelsdev",
@@ -7987,7 +7998,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.5-flash": {
       "source": "litellm",
@@ -7998,7 +8009,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 991808,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.5-flash-2026-02-23": {
       "source": "litellm",
@@ -8009,7 +8020,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 991808,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.5-omni-flash": {
       "source": "modelsdev",
@@ -8020,7 +8031,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.5-omni-plus": {
       "source": "modelsdev",
@@ -8031,7 +8042,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.5-plus": {
       "source": "litellm",
@@ -8042,7 +8053,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 991808,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.5-plus-2026-02-15": {
       "source": "litellm",
@@ -8053,7 +8064,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 991808,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.5-plus-2026-04-20": {
       "source": "litellm",
@@ -8064,7 +8075,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 991808,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.6-27b": {
       "source": "modelsdev",
@@ -8075,7 +8086,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.6-35b-a3b": {
       "source": "modelsdev",
@@ -8086,7 +8097,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.6-flash": {
       "source": "litellm",
@@ -8097,7 +8108,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 991808,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.6-flash-2026-04-16": {
       "source": "litellm",
@@ -8108,7 +8119,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 991808,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.6-plus": {
       "source": "litellm",
@@ -8119,7 +8130,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 991808,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.6-plus-2026-04-02": {
       "source": "litellm",
@@ -8130,7 +8141,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 991808,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.7-flash": {
       "source": "litellm",
@@ -8141,7 +8152,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 991808,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.7-flash-2026-07-15": {
       "source": "litellm",
@@ -8152,7 +8163,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 991808,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.7-max": {
       "source": "litellm",
@@ -8163,7 +8174,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 991808,
       "maxOutput": 65536,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.7-max-2026-05-20": {
       "source": "litellm",
@@ -8174,7 +8185,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 991808,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.7-max-2026-06-08": {
       "source": "litellm",
@@ -8185,7 +8196,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 991808,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.7-plus": {
       "source": "litellm",
@@ -8196,7 +8207,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 991808,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.7-plus-2026-05-26": {
       "source": "litellm",
@@ -8207,7 +8218,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 991808,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.8-flash": {
       "source": "litellm",
@@ -8218,7 +8229,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.016,
       "contextWindow": 991808,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.8-max": {
       "source": "litellm",
@@ -8229,7 +8240,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.25,
       "contextWindow": 991808,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen3.8-omni-flash": {
       "source": "litellm",
@@ -8240,7 +8251,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.016,
       "contextWindow": 991808,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen4-35b-a3b": {
       "source": "modelsdev",
@@ -8251,7 +8262,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.003,
       "contextWindow": 1000000,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwen4-max": {
       "source": "litellm",
@@ -8262,7 +8273,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 991808,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:qwq-plus": {
       "source": "litellm",
@@ -8273,7 +8284,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 98304,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:wan2.7-i2v": {
       "source": "litellm",
@@ -8284,7 +8295,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:wan2.7-r2v": {
       "source": "litellm",
@@ -8295,7 +8306,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:wan2.7-t2v": {
       "source": "litellm",
@@ -8306,7 +8317,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:wan3.0-video": {
       "source": "litellm",
@@ -8317,7 +8328,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:wan3.0-video-prime": {
       "source": "litellm",
@@ -8328,7 +8339,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:ZHIPU/GLM-5.2": {
       "source": "modelsdev",
@@ -8339,7 +8350,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 1000000,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "qwen:ZHIPU/GLM-5.3": {
       "source": "modelsdev",
@@ -8350,7 +8361,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 1000000,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "sambanova:DeepSeek-R1": {
       "source": "litellm",
@@ -8361,7 +8372,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "sambanova:DeepSeek-V3.1": {
       "source": "litellm",
@@ -8372,7 +8383,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "sambanova:DeepSeek-V3.2": {
       "source": "litellm",
@@ -8383,7 +8394,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "sambanova:gemma-4-31B-it": {
       "source": "litellm",
@@ -8394,7 +8405,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "sambanova:gpt-oss-120b": {
       "source": "litellm",
@@ -8405,7 +8416,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "sambanova:Llama-4-Maverick-17B-128E-Instruct": {
       "source": "litellm",
@@ -8416,7 +8427,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "sambanova:Meta-Llama-3.3-70B-Instruct": {
       "source": "litellm",
@@ -8427,7 +8438,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "sambanova:MiniMax-M2.7": {
       "source": "litellm",
@@ -8438,7 +8449,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 196608,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:ap-guangzhou/deepseek-v3.2": {
       "source": "litellm",
@@ -8449,7 +8460,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.056,
       "contextWindow": 96000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:ap-guangzhou/glm-5.2": {
       "source": "litellm",
@@ -8460,7 +8471,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.28,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:ap-guangzhou/glm-5.3": {
       "source": "litellm",
@@ -8471,7 +8482,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2779,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:ap-guangzhou/glm-5.3-flash": {
       "source": "litellm",
@@ -8482,7 +8493,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03196,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:ap-guangzhou/glm-5.3-flashx": {
       "source": "litellm",
@@ -8493,7 +8504,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.079,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:ap-guangzhou/glm-5.4": {
       "source": "litellm",
@@ -8504,7 +8515,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2779,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:ap-guangzhou/kimi-k2.5": {
       "source": "litellm",
@@ -8515,7 +8526,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.098,
       "contextWindow": 224000,
       "maxOutput": 16000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:ap-guangzhou/kimi-k3": {
       "source": "litellm",
@@ -8526,7 +8537,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2731,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:ap-guangzhou/kimi-k3.1-pro": {
       "source": "litellm",
@@ -8537,7 +8548,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.177,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:ap-guangzhou/kimi-k3.1-pro-highspeed": {
       "source": "litellm",
@@ -8548,7 +8559,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.177,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:ap-guangzhou/minimax-m3.1-flash": {
       "source": "litellm",
@@ -8559,7 +8570,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.014,
       "contextWindow": 1000000,
       "maxOutput": 512000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:ap-guangzhou/minimax-m4": {
       "source": "litellm",
@@ -8570,7 +8581,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.042,
       "contextWindow": 1000000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:deepseek-v3.2": {
       "source": "litellm",
@@ -8581,7 +8592,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.114,
       "contextWindow": 96000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:deepseek-v4-flash": {
       "source": "litellm",
@@ -8592,7 +8603,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.0028,
       "contextWindow": 1000000,
       "maxOutput": 384000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:deepseek-v4-flash-202605": {
       "source": "litellm",
@@ -8603,7 +8614,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.006,
       "contextWindow": 1000000,
       "maxOutput": 384000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:deepseek-v4-pro": {
       "source": "litellm",
@@ -8614,7 +8625,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.145,
       "contextWindow": 1000000,
       "maxOutput": 384000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:deepseek-v4-pro-0813": {
       "source": "litellm",
@@ -8625,7 +8636,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.044,
       "contextWindow": 1000000,
       "maxOutput": 384000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:deepseek-v4-pro-202606": {
       "source": "litellm",
@@ -8636,7 +8647,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.044,
       "contextWindow": 1000000,
       "maxOutput": 384000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:deepseek-v4.1-flash": {
       "source": "litellm",
@@ -8647,7 +8658,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.006,
       "contextWindow": 1000000,
       "maxOutput": 384000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:deepseek-v4.1-flash-1017": {
       "source": "litellm",
@@ -8658,7 +8669,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.006,
       "contextWindow": 1000000,
       "maxOutput": 384000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:glm-5.2": {
       "source": "litellm",
@@ -8669,7 +8680,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:glm-5.3": {
       "source": "litellm",
@@ -8680,7 +8691,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:glm-5.3-flash": {
       "source": "litellm",
@@ -8691,7 +8702,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:glm-5.3-flashx": {
       "source": "litellm",
@@ -8702,7 +8713,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:glm-5.4": {
       "source": "litellm",
@@ -8713,7 +8724,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:hy3": {
       "source": "litellm",
@@ -8724,7 +8735,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.033,
       "contextWindow": 192000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:hy4": {
       "source": "litellm",
@@ -8735,7 +8746,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.021,
       "contextWindow": 960000,
       "maxOutput": 64000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:hy4-flash": {
       "source": "litellm",
@@ -8746,7 +8757,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.003,
       "contextWindow": 960000,
       "maxOutput": 64000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:hy4-preview": {
       "source": "litellm",
@@ -8757,7 +8768,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.021,
       "contextWindow": 960000,
       "maxOutput": 64000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:kimi-k2.5": {
       "source": "litellm",
@@ -8768,7 +8779,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 224000,
       "maxOutput": 16000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:kimi-k2.6": {
       "source": "litellm",
@@ -8779,7 +8790,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.145,
       "contextWindow": 256000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:kimi-k2.7-code": {
       "source": "litellm",
@@ -8790,7 +8801,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.19,
       "contextWindow": 256000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:kimi-k2.7-code-highspeed": {
       "source": "litellm",
@@ -8801,7 +8812,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.38,
       "contextWindow": 256000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:kimi-k2.8-preview": {
       "source": "litellm",
@@ -8812,7 +8823,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.25,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:kimi-k3": {
       "source": "litellm",
@@ -8823,7 +8834,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.3,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:kimi-k3.1-pro": {
       "source": "litellm",
@@ -8834,7 +8845,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:kimi-k3.1-pro-highspeed": {
       "source": "litellm",
@@ -8845,7 +8856,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:minimax-m3": {
       "source": "litellm",
@@ -8856,7 +8867,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "contextWindow": 1000000,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:minimax-m3.1-flash": {
       "source": "litellm",
@@ -8867,7 +8878,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.015,
       "contextWindow": 1000000,
       "maxOutput": 512000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:minimax-m4": {
       "source": "litellm",
@@ -8878,7 +8889,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.05,
       "contextWindow": 1000000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:seedream-image-v5.0-flash": {
       "source": "litellm",
@@ -8889,7 +8900,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:seedream-image-v5.0-lite": {
       "source": "litellm",
@@ -8900,7 +8911,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "tencent_hunyuan:seedream-image-v5.0-pro": {
       "source": "litellm",
@@ -8911,7 +8922,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:arcee-ai/trinity-mini": {
       "source": "litellm",
@@ -8922,7 +8933,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:arize-ai/qwen-2-1.5b-instruct": {
       "source": "litellm",
@@ -8933,7 +8944,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:BAAI/bge-base-en-v1.5": {
       "source": "litellm",
@@ -8944,7 +8955,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 512,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:black-forest-labs/FLUX.1-kontext-max": {
       "source": "litellm",
@@ -8955,7 +8966,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:black-forest-labs/FLUX.1-kontext-pro": {
       "source": "litellm",
@@ -8966,7 +8977,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:black-forest-labs/FLUX.1.1-pro": {
       "source": "litellm",
@@ -8977,7 +8988,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:black-forest-labs/FLUX.2-dev": {
       "source": "litellm",
@@ -8988,7 +8999,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:black-forest-labs/FLUX.2-flex": {
       "source": "litellm",
@@ -8999,7 +9010,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:black-forest-labs/FLUX.2-max": {
       "source": "litellm",
@@ -9010,7 +9021,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:black-forest-labs/FLUX.2-pro": {
       "source": "litellm",
@@ -9021,7 +9032,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:ByteDance-Seed/Seedream-3.0": {
       "source": "litellm",
@@ -9032,7 +9043,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:ByteDance-Seed/Seedream-4.0": {
       "source": "litellm",
@@ -9043,7 +9054,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:ByteDance/Seedream-5.0-lite": {
       "source": "litellm",
@@ -9054,7 +9065,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:canopylabs/orpheus-3b-0.1-ft": {
       "source": "litellm",
@@ -9065,7 +9076,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:cartesia/sonic": {
       "source": "litellm",
@@ -9076,7 +9087,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:cartesia/sonic-3": {
       "source": "litellm",
@@ -9087,7 +9098,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:deepseek-ai/DeepSeek-R1-0528": {
       "source": "litellm",
@@ -9098,7 +9109,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 163840,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:deepseek-ai/DeepSeek-V3": {
       "source": "litellm",
@@ -9109,7 +9120,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 65536,
       "maxOutput": 8192,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:deepseek-ai/DeepSeek-V3.1": {
       "source": "litellm",
@@ -9120,7 +9131,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:deepseek-ai/DeepSeek-V4-Flash-0731": {
       "source": "litellm",
@@ -9131,7 +9142,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:deepseek-ai/DeepSeek-V4-Pro-0813": {
       "source": "litellm",
@@ -9142,7 +9153,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.13,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:deepseek-ai/DeepSeek-V4.1-Flash": {
       "source": "litellm",
@@ -9153,7 +9164,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.006,
       "contextWindow": 1000000,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:deepseek-ai/DeepSeek-V4.1-Flash-1017": {
       "source": "litellm",
@@ -9164,7 +9175,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.006,
       "contextWindow": 1000000,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:deepseek-ai/DeepSeek-V4.1-Flash-1017-fast": {
       "source": "litellm",
@@ -9175,7 +9186,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.012,
       "contextWindow": 1000000,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:elorian-labs/glimpse-1.0": {
       "source": "litellm",
@@ -9186,7 +9197,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:essentialai/rnj-1-instruct": {
       "source": "litellm",
@@ -9197,7 +9208,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:google/flash-image-2.5": {
       "source": "litellm",
@@ -9208,7 +9219,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:google/flash-image-3.1": {
       "source": "litellm",
@@ -9219,7 +9230,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:google/flash-image-3.1-lite": {
       "source": "litellm",
@@ -9230,7 +9241,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:google/gemini-3-pro-image": {
       "source": "litellm",
@@ -9241,7 +9252,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:google/gemma-4-31B-it": {
       "source": "litellm",
@@ -9252,7 +9263,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:hexgrad/Kokoro-82M": {
       "source": "litellm",
@@ -9263,7 +9274,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:ideogram/ideogram-3.0": {
       "source": "litellm",
@@ -9274,7 +9285,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:ideogram/ideogram-4.0": {
       "source": "litellm",
@@ -9285,7 +9296,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:meta-llama/Llama-3.1-405B-Instruct": {
       "source": "litellm",
@@ -9296,7 +9307,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 4096,
       "maxOutput": 4096,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:meta-llama/Llama-3.2-1B-Instruct": {
       "source": "litellm",
@@ -9307,7 +9318,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:meta-llama/Llama-3.2-3B-Instruct": {
       "source": "litellm",
@@ -9318,7 +9329,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:meta-llama/Llama-3.3-70B-Instruct-Turbo": {
       "source": "litellm",
@@ -9329,7 +9340,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:meta-llama/Llama-4-Scout-17B-16E-Instruct": {
       "source": "litellm",
@@ -9340,7 +9351,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo": {
       "source": "litellm",
@@ -9351,7 +9362,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:meta-llama/Meta-Llama-3.1-8B": {
       "source": "litellm",
@@ -9362,7 +9373,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 16384,
       "maxOutput": 16384,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo": {
       "source": "litellm",
@@ -9373,7 +9384,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:meta-models/Muse-Glimmer-30B": {
       "source": "litellm",
@@ -9384,7 +9395,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.04,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:meta-models/Muse-Spark-Open-816B-A42B": {
       "source": "litellm",
@@ -9395,7 +9406,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.15,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:MiniMaxAI/MiniMax-M2.7": {
       "source": "litellm",
@@ -9406,7 +9417,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "contextWindow": 196608,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:MiniMaxAI/MiniMax-M3": {
       "source": "litellm",
@@ -9417,7 +9428,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.06,
       "contextWindow": 524288,
       "maxOutput": 524288,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:MiniMaxAI/MiniMax-M3.1-Flash": {
       "source": "litellm",
@@ -9428,7 +9439,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.015,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:mistralai/Ministral-3-14B-Instruct-2512": {
       "source": "litellm",
@@ -9439,7 +9450,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:mistralai/Mistral-7B-Instruct-v0.3": {
       "source": "litellm",
@@ -9450,7 +9461,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:mistralai/Mistral-Small-24B-Instruct-2501": {
       "source": "litellm",
@@ -9461,7 +9472,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:mistralai/Mixtral-8x7B-Instruct-v0.1": {
       "source": "litellm",
@@ -9472,7 +9483,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:moonshotai/Kimi-K2-Instruct": {
       "source": "litellm",
@@ -9483,7 +9494,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:moonshotai/Kimi-K2.5-fp4": {
       "source": "litellm",
@@ -9494,7 +9505,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:moonshotai/Kimi-K2.6": {
       "source": "litellm",
@@ -9505,7 +9516,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:moonshotai/Kimi-K2.7-Code": {
       "source": "litellm",
@@ -9516,7 +9527,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.19,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:moonshotai/Kimi-K3": {
       "source": "litellm",
@@ -9527,7 +9538,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.3,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:moonshotai/Kimi-K3.1-Pro": {
       "source": "litellm",
@@ -9538,7 +9549,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:nvidia/nemotron-3-asr-streaming-0.6b": {
       "source": "litellm",
@@ -9549,7 +9560,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:nvidia/nemotron-3-ultra-550b-a55b": {
       "source": "litellm",
@@ -9560,7 +9571,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 512288,
       "maxOutput": 512288,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:nvidia/nemotron-3.5-asr-streaming-0.6b": {
       "source": "litellm",
@@ -9571,7 +9582,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:nvidia/NVIDIA-Nemotron-3.5-Super-VL": {
       "source": "litellm",
@@ -9582,7 +9593,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.02,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:nvidia/NVIDIA-Nemotron-Nano-9B-v2": {
       "source": "litellm",
@@ -9593,7 +9604,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:nvidia/parakeet-tdt-0.6b-v3": {
       "source": "litellm",
@@ -9604,7 +9615,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:openai/gpt-image-1.5": {
       "source": "litellm",
@@ -9615,7 +9626,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:openai/gpt-image-2": {
       "source": "litellm",
@@ -9626,7 +9637,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:openai/gpt-oss-120b": {
       "source": "litellm",
@@ -9637,7 +9648,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:openai/gpt-oss-20b": {
       "source": "litellm",
@@ -9648,7 +9659,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:openai/whisper-large-v3": {
       "source": "litellm",
@@ -9659,7 +9670,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Prism-ML/Ternary-Bonsai-27B": {
       "source": "litellm",
@@ -9670,7 +9681,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:prunaai/p-image-ideogram": {
       "source": "litellm",
@@ -9681,7 +9692,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen-Image": {
       "source": "litellm",
@@ -9692,7 +9703,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen-Image-2.0": {
       "source": "litellm",
@@ -9703,7 +9714,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen-Image-2.0-Pro": {
       "source": "litellm",
@@ -9714,7 +9725,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen2-1.5B-Instruct": {
       "source": "litellm",
@@ -9725,7 +9736,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen2.5-14B-Instruct": {
       "source": "litellm",
@@ -9736,7 +9747,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen2.5-72B-Instruct": {
       "source": "litellm",
@@ -9747,7 +9758,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen2.5-72B-Instruct-Turbo": {
       "source": "litellm",
@@ -9758,7 +9769,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen2.5-7B-Instruct-Turbo": {
       "source": "litellm",
@@ -9769,7 +9780,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen2.5-VL-72B-Instruct": {
       "source": "litellm",
@@ -9780,7 +9791,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8": {
       "source": "litellm",
@@ -9791,7 +9802,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen3-Coder-Next-FP8": {
       "source": "litellm",
@@ -9802,7 +9813,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen3-Next-80B-A3B-Instruct": {
       "source": "litellm",
@@ -9813,7 +9824,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen3-Next-80B-A3B-Thinking": {
       "source": "litellm",
@@ -9824,7 +9835,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen3-TTS-12Hz-1.7B": {
       "source": "litellm",
@@ -9835,7 +9846,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen3-VL-32B-Instruct": {
       "source": "litellm",
@@ -9846,7 +9857,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen3-VL-8B-Instruct": {
       "source": "litellm",
@@ -9857,7 +9868,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen3.5-397B-A17B": {
       "source": "litellm",
@@ -9868,7 +9879,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.35,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen3.5-9B": {
       "source": "litellm",
@@ -9879,7 +9890,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 262144,
       "maxOutput": 262144,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen3.6-Plus": {
       "source": "litellm",
@@ -9890,7 +9901,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen3.7-Max": {
       "source": "litellm",
@@ -9901,7 +9912,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen3.7-Plus": {
       "source": "litellm",
@@ -9912,7 +9923,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen3.8-2.4T-A95B": {
       "source": "litellm",
@@ -9923,7 +9934,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.25,
       "contextWindow": 1010000,
       "maxOutput": 1010000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen3.8-Flash": {
       "source": "litellm",
@@ -9934,7 +9945,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Qwen/Qwen4-Max": {
       "source": "litellm",
@@ -9945,7 +9956,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:reflection/Beam-1.0-501B-A23B": {
       "source": "litellm",
@@ -9956,7 +9967,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.04,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:ricursive-ai/Ripple-65B-Preview": {
       "source": "litellm",
@@ -9967,7 +9978,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.02,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Rundiffusion/Juggernaut-Lightning-Flux": {
       "source": "litellm",
@@ -9978,7 +9989,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:RunDiffusion/Juggernaut-pro-flux": {
       "source": "litellm",
@@ -9989,7 +10000,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Salesforce/Llama-Rank-V1": {
       "source": "litellm",
@@ -10000,7 +10011,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 8192,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:stabilityai/stable-diffusion-xl-base-1.0": {
       "source": "litellm",
@@ -10011,7 +10022,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:stepfun-ai/Step-5": {
       "source": "litellm",
@@ -10022,7 +10033,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:tencent/Hy4": {
       "source": "litellm",
@@ -10033,7 +10044,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.042,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:thinkingmachines/inkling": {
       "source": "litellm",
@@ -10044,7 +10055,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.17,
       "contextWindow": 524288,
       "maxOutput": 524288,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:thinkingmachines/Inkling": {
       "source": "litellm",
@@ -10055,7 +10066,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.17,
       "contextWindow": 524288,
       "maxOutput": 524288,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:thinkingmachines/Inkling-2-Small": {
       "source": "litellm",
@@ -10066,7 +10077,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 1048576,
       "maxOutput": 1048576,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:together-ai-21.1b-41b": {
       "source": "litellm",
@@ -10077,7 +10088,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:together-ai-4.1b-8b": {
       "source": "litellm",
@@ -10088,7 +10099,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:together-ai-41.1b-80b": {
       "source": "litellm",
@@ -10099,7 +10110,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:together-ai-8.1b-21b": {
       "source": "litellm",
@@ -10110,7 +10121,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 1000,
       "maxOutput": 1000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:together-ai-81.1b-110b": {
       "source": "litellm",
@@ -10121,7 +10132,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:together-ai-embedding-151m-to-350m": {
       "source": "litellm",
@@ -10132,7 +10143,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:together-ai-embedding-up-to-150m": {
       "source": "litellm",
@@ -10143,7 +10154,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:together-ai-up-to-4b": {
       "source": "litellm",
@@ -10154,7 +10165,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:together/Tev1-4B-experimental": {
       "source": "litellm",
@@ -10165,7 +10176,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 32768,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:togethercomputer/CodeLlama-34b-Instruct": {
       "source": "litellm",
@@ -10176,7 +10187,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:Wan-AI/Wan2.6-image": {
       "source": "litellm",
@@ -10187,7 +10198,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:zai-org/GLM-4.5-Air-FP8": {
       "source": "litellm",
@@ -10198,7 +10209,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 131072,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:zai-org/GLM-4.6": {
       "source": "litellm",
@@ -10209,7 +10220,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 202752,
       "maxOutput": 202752,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:zai-org/GLM-4.7": {
       "source": "litellm",
@@ -10220,7 +10231,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 202752,
       "maxOutput": 202752,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:zai-org/GLM-5": {
       "source": "litellm",
@@ -10231,7 +10242,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 202752,
       "maxOutput": 202752,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:zai-org/GLM-5.1": {
       "source": "litellm",
@@ -10242,7 +10253,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 202752,
       "maxOutput": 202752,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:zai-org/GLM-5.2": {
       "source": "litellm",
@@ -10253,18 +10264,18 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 1048575,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:zai-org/GLM-5.3": {
       "source": "litellm",
       "modelKey": "together_ai/zai-org/GLM-5.3",
       "catalogueProvider": "together_ai",
-      "input": 1.4,
-      "output": 4.4,
-      "cacheRead": 0.26,
+      "input": 1.26,
+      "output": 3.96,
+      "cacheRead": 0.234,
       "contextWindow": 1048575,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "together:zai-org/GLM-5.3-Flash": {
       "source": "litellm",
@@ -10275,7 +10286,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 1048575,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:deepseek-v3-2-251201": {
       "source": "litellm",
@@ -10286,7 +10297,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 98304,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:dola-seedream-5-0-flash-260915": {
       "source": "litellm",
@@ -10297,7 +10308,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:dola-seedream-5-0-pro-260628": {
       "source": "litellm",
@@ -10308,7 +10319,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:dola-seedream-5-5-261028": {
       "source": "litellm",
@@ -10319,7 +10330,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-embedding": {
       "source": "litellm",
@@ -10330,7 +10341,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 4096,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-embedding-large": {
       "source": "litellm",
@@ -10341,7 +10352,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 4096,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-embedding-large-text-240915": {
       "source": "litellm",
@@ -10352,7 +10363,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 4096,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-embedding-large-text-250515": {
       "source": "litellm",
@@ -10363,7 +10374,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 4096,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-embedding-text-240715": {
       "source": "litellm",
@@ -10374,7 +10385,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 4096,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seed-2-0-code-preview-260215": {
       "source": "litellm",
@@ -10385,7 +10396,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 256000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seed-2-0-lite-260215": {
       "source": "litellm",
@@ -10396,7 +10407,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 256000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seed-2-0-mini-260215": {
       "source": "litellm",
@@ -10407,7 +10418,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 256000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seed-2-0-pro-260215": {
       "source": "litellm",
@@ -10418,7 +10429,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 256000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seed-2-1-lite-260915": {
       "source": "litellm",
@@ -10429,7 +10440,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.023,
       "contextWindow": 1024000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seed-2-1-pro-260628": {
       "source": "litellm",
@@ -10440,7 +10451,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1725,
       "contextWindow": 256000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seed-2-1-pro-260915": {
       "source": "litellm",
@@ -10451,7 +10462,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.1725,
       "contextWindow": 1024000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seed-2-1-turbo-260628": {
       "source": "litellm",
@@ -10462,7 +10473,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.08625,
       "contextWindow": 256000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seedance-2-0-260128": {
       "source": "litellm",
@@ -10473,7 +10484,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seedance-2-0-fast-260128": {
       "source": "litellm",
@@ -10484,7 +10495,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seedance-2-0-mini-260615": {
       "source": "litellm",
@@ -10495,7 +10506,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seedance-2-5-260628": {
       "source": "litellm",
@@ -10506,7 +10517,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seedream-4-0-20260415": {
       "source": "litellm",
@@ -10517,7 +10528,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seedream-4-0-260415": {
       "source": "litellm",
@@ -10528,7 +10539,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seedream-5-0-flash-260915": {
       "source": "litellm",
@@ -10539,7 +10550,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seedream-5-0-pro-260628": {
       "source": "litellm",
@@ -10550,7 +10561,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:doubao-seedream-5-5-261028": {
       "source": "litellm",
@@ -10561,7 +10572,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:glm-4-7-251222": {
       "source": "litellm",
@@ -10572,7 +10583,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 204800,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:kimi-k2-thinking-251104": {
       "source": "litellm",
@@ -10583,7 +10594,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 229376,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:seedream-4-0-250828": {
       "source": "litellm",
@@ -10594,7 +10605,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:seedream-4-5-251128": {
       "source": "litellm",
@@ -10605,7 +10616,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "volcengine_ark:seedream-5-0-lite-260128": {
       "source": "litellm",
@@ -10616,7 +10627,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20": {
       "source": "litellm",
@@ -10627,7 +10638,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-0309": {
       "source": "litellm",
@@ -10638,7 +10649,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-0309-non-reasoning": {
       "source": "litellm",
@@ -10649,7 +10660,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-0309-reasoning": {
       "source": "litellm",
@@ -10660,7 +10671,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-beta": {
       "source": "litellm",
@@ -10671,7 +10682,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-beta-0309": {
       "source": "litellm",
@@ -10682,7 +10693,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-beta-0309-non-reasoning": {
       "source": "litellm",
@@ -10693,7 +10704,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-beta-0309-reasoning": {
       "source": "litellm",
@@ -10704,7 +10715,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-beta-latest": {
       "source": "litellm",
@@ -10715,7 +10726,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-beta-latest-non-reasoning": {
       "source": "litellm",
@@ -10726,7 +10737,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-beta-latest-reasoning": {
       "source": "litellm",
@@ -10737,7 +10748,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-beta-non-reasoning": {
       "source": "litellm",
@@ -10748,7 +10759,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-beta-reasoning": {
       "source": "litellm",
@@ -10759,7 +10770,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-experimental-beta-0304": {
       "source": "litellm",
@@ -10770,7 +10781,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-experimental-beta-0304-non-reasoning": {
       "source": "litellm",
@@ -10781,7 +10792,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-experimental-beta-0304-reasoning": {
       "source": "litellm",
@@ -10792,7 +10803,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-experimental-beta-latest": {
       "source": "litellm",
@@ -10803,7 +10814,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-experimental-beta-non-reasoning-latest": {
       "source": "litellm",
@@ -10814,7 +10825,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-experimental-beta-reasoning-latest": {
       "source": "litellm",
@@ -10825,7 +10836,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-multi-agent": {
       "source": "litellm",
@@ -10836,7 +10847,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-multi-agent-0309": {
       "source": "litellm",
@@ -10847,7 +10858,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-multi-agent-beta-0309": {
       "source": "litellm",
@@ -10858,7 +10869,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-multi-agent-beta-latest": {
       "source": "litellm",
@@ -10869,7 +10880,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-multi-agent-experimental-beta-0304": {
       "source": "litellm",
@@ -10880,7 +10891,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-multi-agent-experimental-beta-latest": {
       "source": "litellm",
@@ -10891,7 +10902,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-multi-agent-latest": {
       "source": "litellm",
@@ -10902,7 +10913,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-non-reasoning": {
       "source": "litellm",
@@ -10913,7 +10924,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-non-reasoning-gv2": {
       "source": "litellm",
@@ -10924,7 +10935,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-non-reasoning-latest": {
       "source": "litellm",
@@ -10935,7 +10946,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-reasoning": {
       "source": "litellm",
@@ -10946,7 +10957,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-reasoning-gv2": {
       "source": "litellm",
@@ -10957,7 +10968,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.20-reasoning-latest": {
       "source": "litellm",
@@ -10968,7 +10979,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.3": {
       "source": "litellm",
@@ -10979,7 +10990,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.3-latest": {
       "source": "litellm",
@@ -10990,7 +11001,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 1000000,
       "maxOutput": 1000000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.5": {
       "source": "litellm",
@@ -11001,7 +11012,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.3,
       "contextWindow": 500000,
       "maxOutput": 500000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.5-latest": {
       "source": "litellm",
@@ -11012,7 +11023,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.3,
       "contextWindow": 500000,
       "maxOutput": 500000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.6": {
       "source": "litellm",
@@ -11023,7 +11034,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 500000,
       "maxOutput": 500000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.6-latest": {
       "source": "litellm",
@@ -11034,7 +11045,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 500000,
       "maxOutput": 500000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.7": {
       "source": "litellm",
@@ -11045,7 +11056,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 500000,
       "maxOutput": 500000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-4.7-latest": {
       "source": "litellm",
@@ -11056,7 +11067,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.5,
       "contextWindow": 500000,
       "maxOutput": 500000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-build-0.1": {
       "source": "litellm",
@@ -11067,7 +11078,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 256000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-build-latest": {
       "source": "litellm",
@@ -11078,7 +11089,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.3,
       "contextWindow": 500000,
       "maxOutput": 500000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-code-fast": {
       "source": "litellm",
@@ -11089,7 +11100,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 256000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-code-fast-1": {
       "source": "litellm",
@@ -11100,7 +11111,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 256000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-code-fast-1-0825": {
       "source": "litellm",
@@ -11111,7 +11122,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 256000,
       "maxOutput": 256000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-imagine-image": {
       "source": "litellm",
@@ -11122,7 +11133,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-imagine-image-2.0": {
       "source": "litellm",
@@ -11133,7 +11144,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-imagine-image-2026-03-02": {
       "source": "litellm",
@@ -11144,7 +11155,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-imagine-image-pro": {
       "source": "litellm",
@@ -11155,7 +11166,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-imagine-image-quality": {
       "source": "litellm",
@@ -11166,7 +11177,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-imagine-image-quality-20260403": {
       "source": "litellm",
@@ -11177,7 +11188,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-imagine-image-quality-latest": {
       "source": "litellm",
@@ -11188,7 +11199,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-imagine-video": {
       "source": "litellm",
@@ -11199,7 +11210,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-imagine-video-1.5": {
       "source": "litellm",
@@ -11210,7 +11221,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-imagine-video-1.5-2026-05-30": {
       "source": "litellm",
@@ -11221,7 +11232,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-imagine-video-1.5-lite": {
       "source": "litellm",
@@ -11232,7 +11243,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-imagine-video-1.5-preview": {
       "source": "litellm",
@@ -11243,7 +11254,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-voice-2.0": {
       "source": "litellm",
@@ -11254,7 +11265,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-voice-3.0": {
       "source": "litellm",
@@ -11265,7 +11276,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-voice-latest": {
       "source": "litellm",
@@ -11276,7 +11287,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-voice-transcribe-1.0": {
       "source": "litellm",
@@ -11287,7 +11298,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:grok-voice-transcribe-2.0": {
       "source": "litellm",
@@ -11298,7 +11309,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "xai:low/1024-x-1024/grok-imagine-image-2.0": {
       "source": "litellm",
@@ -11309,7 +11320,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": null,
       "maxOutput": null,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-4-32b-0414-128k": {
       "source": "litellm",
@@ -11320,7 +11331,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-4.5": {
       "source": "litellm",
@@ -11331,7 +11342,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-4.5-air": {
       "source": "litellm",
@@ -11342,7 +11353,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-4.5-airx": {
       "source": "litellm",
@@ -11353,7 +11364,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-4.5-flash": {
       "source": "litellm",
@@ -11364,7 +11375,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-4.5-x": {
       "source": "litellm",
@@ -11375,7 +11386,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-4.5v": {
       "source": "litellm",
@@ -11386,7 +11397,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": null,
       "contextWindow": 128000,
       "maxOutput": 32000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-4.6": {
       "source": "litellm",
@@ -11397,7 +11408,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.11,
       "contextWindow": 200000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-4.6v": {
       "source": "modelsdev",
@@ -11408,7 +11419,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.05,
       "contextWindow": 131072,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-4.6v-flash": {
       "source": "modelsdev",
@@ -11419,7 +11430,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0,
       "contextWindow": 131072,
       "maxOutput": 32768,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-4.7": {
       "source": "litellm",
@@ -11430,7 +11441,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.11,
       "contextWindow": 200000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-4.7-flash": {
       "source": "litellm",
@@ -11441,7 +11452,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0,
       "contextWindow": 200000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-4.7-flashx": {
       "source": "modelsdev",
@@ -11452,7 +11463,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "contextWindow": 202752,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-5": {
       "source": "litellm",
@@ -11463,7 +11474,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.2,
       "contextWindow": 200000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-5-code": {
       "source": "litellm",
@@ -11474,7 +11485,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.3,
       "contextWindow": 200000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-5-turbo": {
       "source": "modelsdev",
@@ -11485,7 +11496,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.24,
       "contextWindow": 202752,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-5.1": {
       "source": "litellm",
@@ -11496,7 +11507,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 200000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-5.2": {
       "source": "litellm",
@@ -11507,7 +11518,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-5.3": {
       "source": "litellm",
@@ -11518,7 +11529,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-5.3-flash": {
       "source": "litellm",
@@ -11529,7 +11540,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.03,
       "contextWindow": 1048576,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-5.3-flashx": {
       "source": "modelsdev",
@@ -11540,7 +11551,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 1000000,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-5.3-flashx-legal": {
       "source": "modelsdev",
@@ -11551,7 +11562,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.075,
       "contextWindow": 1000000,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-5.4": {
       "source": "modelsdev",
@@ -11562,7 +11573,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.26,
       "contextWindow": 1000000,
       "maxOutput": 131072,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     },
     "z_ai:glm-5v-turbo": {
       "source": "litellm",
@@ -11573,7 +11584,7 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.24,
       "contextWindow": 200000,
       "maxOutput": 128000,
-      "observedOn": "2026-12-09"
+      "observedOn": "2026-12-10"
     }
   }
 };

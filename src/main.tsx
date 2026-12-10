@@ -19,7 +19,8 @@ import {
   LegalRoute,
   NotFoundRoute,
   ProviderRoute,
-  RadarRoute
+  RadarRoute,
+  KnownModelsRoute
 } from './lazyRoutes'
 import { isForcedIntro, shouldSkipLanding } from './services/landingVisit'
 import { installErrorReporter } from './services/errorReporter'
@@ -155,6 +156,8 @@ if (legacyRootView) {
           <ApiPlanRoute />
         ) : route.slug === 'audit' ? (
           <AuditRoute />
+        ) : route.slug === 'known-models' ? (
+          <KnownModelsRoute />
         ) : (
           <PriceIndexRoute />
         )

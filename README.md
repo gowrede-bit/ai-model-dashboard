@@ -96,12 +96,13 @@ mid-audit, add `hold=1` (`/?intro=1&hold=1`) to hold the countdown.
 | **Fastest** | The models with the best observed speed and health, measured from this machine. |
 | **Changelog** | Catalogue additions, removals and specification changes. |
 
-Two crawlable pages answer the questions that come up when a provider changes something:
+Three crawlable pages answer the questions that come up when a provider changes something:
 
 | Path | What it is |
 |---|---|
 | `/deprecations` | The **deprecation radar** — every deprecated and retired row, ordered by the date the change happens, with the model the publisher names in its place. Rows the publisher never served are in their own section, because that is not a deprecation and there is no migration to plan. |
 | `/free-tiers` | The **free-tier index** — every provider's published free-tier terms, the credit-card requirement, and the date the page was read. Providers nobody has checked are listed apart from providers that publish no free tier: "we do not know" and "they say there is none" are different answers. |
+| `/known-models` | The **known-but-not-callable index** — the models the price catalogues publish for hosts this site cannot reach, each rail with its count and its reason, and a sample of its rows with the published price and the day it was read. An index, not a dump: the full table belongs to the catalogues that publish it. |
 
 Provider profiles carry an **Alternatives** block: other providers serving the same work, where
 the reason is always a published figure — a price, a context window, a free tier, or the same
@@ -1363,26 +1364,34 @@ from the committed snapshots, so it is derived data and is not committed.
 ### The ceiling, stated plainly
 
 **752 models exist on the rails this app can call**, and 956 is the catalogue's union of them with
-the registry. Another **2,742** exist on rails ModelPulse knows but cannot call — and they are
-named, because "the rest" is not an answer:
+the registry. Another **3,275** exist on rails ModelPulse knows but cannot call — and they are
+indexed, on their own page: **`/known-models`**.
+
+The page names every rail, how many models the price catalogue publishes for it, the reason it
+is not callable, and a sample of its rows with the published price and the day it was read. It
+is an **index**, not a copy of somebody else's price table: the full table belongs to the
+catalogues that publish it, and they are cited by name.
 
 | Rail | Distinct models | Why it is not a row |
 |---|---|---|
-| Amazon Bedrock | 444 | the ids are region-qualified (`us.anthropic.claude…`), so a lookup would be a coincidence |
-| Replicate | 315 | it serves model *versions*, not models; its chat surface is not OpenAI-compatible |
-| Fireworks | 312 | the catalogue knows the provider; it has no OpenAI-compatible chat route this app speaks |
-| Microsoft Azure | 276 | the ids are deployment names (`gpt-4o-deployment-42`), not model ids |
-| Perplexity | 105 | the catalogue's route answers 404 and is not an OpenAI-compatible chat surface |
-| Google Vertex | 62 | the publisher's own endpoint, region-qualified like Bedrock |
-| Cloudflare | 37 | the workers AI route is not an OpenAI-compatible chat surface |
-| Hyperbolic | 16 | the catalogue knows the provider; no compatible chat route |
-| Cerebras | 7 | the catalogue knows the provider; no compatible chat route |
+| Amazon Bedrock | 1,113 | the ids are region-qualified (`us.anthropic.claude…`), so a lookup would be a coincidence |
+| Microsoft Azure | 473 | the ids are deployment names (`gpt-4o-deployment-42`), not model ids |
+| Fireworks | 385 | the rail publishes an OpenAI-compatible chat route **this site has no adapter for** — the route exists, so this is a gap here, not a limit of the rail |
+| Replicate | 324 | it serves model *versions*, not models; its chat surface is not OpenAI-compatible |
+| Google Vertex | 217 | the publisher's own endpoint, region-qualified like Bedrock |
+| Perplexity | 107 | its catalogue route answers 404 and its chat surface is its own shape |
+| Vercel AI Gateway, Databricks, GitHub Copilot, OCI, Snowflake, Baseten, Inference APIs, watsonx, W&B, Cloudflare, Alibaba's Qwen platforms, Hyperbolic, Cerebras | 607 | hosts whose routes this site has no adapter for, or whose ids are not model ids |
 
 They are real models with real published prices, and they are **not** in the catalogue because a
 row ModelPulse cannot call cannot be measured, copied into a configuration, or fallback-routed to
-— the three things this site exists to do. Adding them would make the site a price directory,
-which is a different product. The builder is ready for that decision, and the measurement above
-is what it would add.
+— the three things this site exists to do. Adding them to the catalogue would make the site a
+price directory, which is a different product. The index adds them without that lie: every row
+on it is a price a catalogue published, on a day the catalogue was read, and nothing on it is a
+measurement, a status or a recommendation.
+
+The builder that produces the index is `npm run build:known-models`, and the rows it publishes
+come from `src/data/knownModelSnapshot.ts` — which the daily price fetch now writes, instead of
+throwing those rows away.
 
 ### The rows are known and measured like the old ones
 

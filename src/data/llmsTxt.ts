@@ -81,6 +81,9 @@ export function renderLlmsTxt(origin: string): string {
   lines.push(
     `- [Provider status](${base}/status): What each provider's API host was doing, measured from this site's own server every six hours, one host at a time. A day with no bar was not measured, which is different from a day the provider was down.`
   );
+  lines.push(
+    `- [Known but not callable](${base}/known-models): The models the price catalogues publish for hosts this site cannot call — Bedrock, Azure, Vertex, Replicate and the hosts with no adapter here. Each rail's count and reason, a sample of its rows with the published price and the day it was read, and a statement that none of them can be measured, copied into a configuration or routed to from here.`
+  );
   lines.push('');
 
   lines.push('## Machine-readable');

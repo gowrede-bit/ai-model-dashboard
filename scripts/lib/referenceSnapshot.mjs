@@ -19,7 +19,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 export const OUT_TS = join(ROOT, 'src', 'data', 'referencePriceSnapshot.ts');
+export const KNOWN_OUT_TS = join(ROOT, 'src', 'data', 'knownModelSnapshot.ts');
 export const MIRROR = join(ROOT, '.workbuddy-ai', 'registry', 'reference-prices.json');
+export const KNOWN_MIRROR = join(ROOT, '.workbuddy-ai', 'registry', 'known-models.json');
 export const MARKER = 'export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = ';
 
 export const SOURCE_URLS = {
@@ -100,4 +102,68 @@ export function countBySource(entries) {
     bySource[entry.source] = (bySource[entry.source] ?? 0) + 1;
   }
   return bySource;
+}
+
+/**
+ * The known-but-not-callable snapshot, with the scope statement that travels inside it.
+ *
+ * A separate file from the reference snapshot on purpose. The reference snapshot is imported by
+ * the browser bundle; four thousand rows of other people's price tables have no business
+ * inside the JavaScript every reader downloads. This one is read by the build, and the page it
+ * feeds fetches its rows at runtime.
+ */
+export function buildKnownModelSnapshot({ rows, sources, generatedAt = new Date().toISOString() }) {
+  return {
+    scope:
+      "The models the third-party price catalogues publish for rails ModelPulse cannot call — " +
+      'Bedrock, Azure, Vertex, Replicate and the hosts with no adapter here. Each row keeps ' +
+      "the catalogue's own key, the price it published and the day it was read. These are " +
+      "NOT catalogue rows: this site cannot measure them, copy them into a configuration or " +
+      'route to them, and the index that publishes them says so on every row.',
+    generatedAt,
+    sources,
+    rows
+  };
+}
+
+/**
+ * Write the known-model snapshot and its JSON mirror.
+ *
+ * The rows are sorted by their key so a reordering upstream is not a whole-file diff, and the
+ * timestamp is left out of the committed file for the same reason the reference snapshot leaves
+ * it out: a timestamp that changes on every run makes every run a commit, even when nothing
+ * moved. The mirror keeps it.
+ */
+export async function writeKnownModelSnapshot(payload) {
+  const { generatedAt: _generatedAt, ...committed } = payload;
+  const header = [
+    '/**',
+    ' * Known-model snapshot - GENERATED FILE, do not edit by hand.',
+    ' *',
+    ' * Written by:  node scripts/import-reference-prices.mjs  (local, from Jarvis\'s ledger)',
+    ' *         or:  node scripts/fetch-reference-prices.mjs   (public catalogues)',
+    ' *',
+    ' * The models the price catalogues publish for rails this site cannot call. Each row keeps',
+    ' * the catalogue\'s own key, its price and the day it was read. This file is NOT part of',
+    ' * the reader\'s bundle: the build reads it, and the page it feeds fetches its rows.',
+    ' */',
+    "import type { KnownModelSnapshot } from '../types/referencePrices';",
+    '',
+    'export const KNOWN_MODEL_SNAPSHOT: KnownModelSnapshot = ' +
+      JSON.stringify(
+        {
+          ...committed,
+          rows: [...(committed.rows ?? [])].sort((a, b) =>
+            `${a.catalogueProvider}/${a.modelKey}`.localeCompare(`${b.catalogueProvider}/${b.modelKey}`)
+          )
+        },
+        null,
+        2
+      ) +
+      ';',
+    ''
+  ].join('\n');
+  await writeFile(KNOWN_OUT_TS, header, 'utf8');
+  await mkdir(dirname(KNOWN_MIRROR), { recursive: true });
+  await writeFile(KNOWN_MIRROR, JSON.stringify(payload, null, 2), 'utf8');
 }
