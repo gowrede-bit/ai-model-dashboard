@@ -14,8 +14,8 @@ import type { CatalogueLedger } from '../types/catalogue';
 
 export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   "scope": "the committed catalogue (the hand-curated rows and the registry intake) — the listings a reader’s browser merges in at runtime are not tracked",
-  "generatedAt": "2026-12-09T21:50:59.410Z",
-  "sourceFileMtime": "2026-12-09T00:36:44.559Z",
+  "generatedAt": "2026-12-10T03:30:23.804Z",
+  "sourceFileMtime": "2026-11-12T16:53:08.416Z",
   "counts": {
     "entries": 206,
     "added": 146,
@@ -29,47 +29,52 @@ export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   },
   "entries": [
     {
-      "at": "2026-12-09T21:49:37.302Z",
+      "at": "2026-12-10T03:22:35+05:30",
       "kind": "spec-changed",
       "modelId": "or-baidu__ernie-5.5-flash-preview",
       "name": "Baidu: ERNIE-5.5-Flash-Preview",
       "providerId": "openrouter",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "freeTierType"
-      ]
+      ],
+      "commit": "6e21374"
     },
     {
-      "at": "2026-12-09T21:49:37.302Z",
+      "at": "2026-12-10T03:22:35+05:30",
       "kind": "added",
       "modelId": "or-google__gemini-nano-banana-3",
       "name": "Google: Nano Banana 3",
       "providerId": "google",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "6e21374"
     },
     {
-      "at": "2026-12-09T21:49:37.302Z",
+      "at": "2026-12-10T03:22:35+05:30",
       "kind": "added",
       "modelId": "or-inclusionai__ling-3.2-flash",
       "name": "inclusionAI: Ling 3.2 Flash",
       "providerId": "openrouter",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "6e21374"
     },
     {
-      "at": "2026-12-09T21:49:37.302Z",
+      "at": "2026-12-10T03:22:35+05:30",
       "kind": "added",
       "modelId": "or-meta__muse-ember-1.1",
       "name": "Meta: Muse Ember 1.1 (free)",
       "providerId": "openrouter",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "6e21374"
     },
     {
-      "at": "2026-12-09T21:49:37.302Z",
+      "at": "2026-12-10T03:22:35+05:30",
       "kind": "removed",
       "modelId": "or-stealth__tinsel-alpha",
       "name": "Tinsel Alpha",
       "providerId": "openrouter",
-      "evidence": "observed"
+      "evidence": "commit",
+      "commit": "6e21374"
     },
     {
       "at": "2026-12-07T21:33:34+05:30",

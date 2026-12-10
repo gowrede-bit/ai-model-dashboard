@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-10",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 476,
-  "priced": 452,
+  "tracked": 475,
+  "priced": 451,
   "free": 15,
   "unpriced": 9,
   "medianInput": 0.5,
-  "medianOutput": 2.175,
-  "changes": 814,
-  "up": 406,
-  "down": 408,
-  "modelsChanged": 123,
+  "medianOutput": 2.1,
+  "changes": 839,
+  "up": 416,
+  "down": 423,
+  "modelsChanged": 126,
   "days": [
     {
       "day": "2026-10-09",
@@ -251,8 +251,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     },
     {
       "day": "2026-12-09",
-      "up": 8,
-      "down": 7
+      "up": 13,
+      "down": 17
+    },
+    {
+      "day": "2026-12-10",
+      "up": 5,
+      "down": 5
     }
   ],
   "rises": [
@@ -457,7 +462,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 61,
+  "spanDays": 62,
   "unlisted": [
     [
       "qwen",
@@ -3324,6 +3329,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
+      "zai-org/GLM-5.3",
+      1.26,
+      3.96,
+      "litellm"
+    ],
+    [
+      "together",
       "deepseek-ai/DeepSeek-V4-Pro-0813",
       1.32,
       3.96,
@@ -3339,13 +3351,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "together",
       "zai-org/GLM-5.2",
-      1.4,
-      4.4,
-      "litellm"
-    ],
-    [
-      "together",
-      "zai-org/GLM-5.3",
       1.4,
       4.4,
       "litellm"
@@ -3898,15 +3903,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-12-09",
+    "asOf": "2026-12-10",
     "firstDay": "2021-11-20",
-    "readings": 4183596,
-    "identities": 26999,
-    "providers": 676,
-    "moves": 27633,
-    "up": 12840,
-    "down": 14793,
-    "modelsMoved": 4290,
+    "readings": 4201596,
+    "identities": 27055,
+    "providers": 677,
+    "moves": 27862,
+    "up": 12963,
+    "down": 14899,
+    "modelsMoved": 4338,
     "years": [
       {
         "year": "2023",
@@ -3922,7 +3927,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 24767
+        "moves": 24996
       }
     ],
     "sources": [
@@ -3936,15 +3941,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "source": "modelsdev",
-        "moves": 4495
+        "moves": 4684
       },
       {
         "source": "litellm",
-        "moves": 2355
+        "moves": 2361
       },
       {
         "source": "openrouter",
-        "moves": 903
+        "moves": 937
       }
     ],
     "largestRises": [
@@ -4095,6 +4100,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
         "percent": -100
       }
     ],
-    "spanDays": 1845
+    "spanDays": 1846
   }
 };
