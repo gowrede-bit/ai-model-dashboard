@@ -58,6 +58,14 @@ interface KeyField {
  *  - `amazon` (Bedrock) and `cohere` use request shapes this app cannot speak, so a key would
  *    not make them measurable. Cohere is listed below only because its models are still
  *    catalogue entries; measuring them is not supported.
+ *  - `hyperbolic` is not a provider at all any more: its inference endpoint answers 404 with
+ *    "This inference endpoint has been decommissioned and is no longer available", so a key
+ *    would not make it measurable either.
+ *
+ * Fireworks and Cerebras joined the list on 2026-12-10, after their chat routes were probed
+ * directly: Fireworks answers 404 with "Model not found, inaccessible, and/or not deployed" and
+ * Cerebras answers 401 "Wrong API Key" — both are routes that exist and speak the shape this
+ * app sends. A rail without a field here could never be measured, whatever its route says.
  */
 const KEY_FIELDS: KeyField[] = [
   {
@@ -171,6 +179,20 @@ const KEY_FIELDS: KeyField[] = [
     placeholder: '...',
     color: '#14b8a6',
     helpUrl: 'https://dashboard.cohere.com/api-keys'
+  },
+  {
+    key: 'fireworks',
+    label: 'Fireworks AI — serverless inference (key required)',
+    placeholder: 'fw_...',
+    color: '#f97316',
+    helpUrl: 'https://app.fireworks.ai/settings/users/api-keys'
+  },
+  {
+    key: 'cerebras',
+    label: 'Cerebras — wafer-scale inference (key required)',
+    placeholder: 'csk-...',
+    color: '#f59e0b',
+    helpUrl: 'https://cloud.cerebras.ai'
   }
 ];
 

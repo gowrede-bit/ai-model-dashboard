@@ -57,11 +57,24 @@ export const PROVIDER_CHAT_URL: Partial<Record<ProviderId, string>> = {
   // it gates on `PROVIDER_CHAT_URL[providerId]` — so six listed models were invisible.
   sambanova: 'https://api.sambanova.ai/v1/chat/completions',
   // Auth-gated today, path verified by curl 2026-10-17: a POST to each of these returned 401, not
-  // 404, so the route exists and discovery fills in as soon as a key is in the vault. Fireworks,
-  // Hyperbolic, Stability, Oracle OCI and Replicate are deliberately absent — their `/models` route
-  // is verified but their chat surface is not OpenAI-compatible (or 404'd), and a discovered card
-  // claiming an endpoint it cannot use is worse than no card.
+  // 404, so the route exists and discovery fills in as soon as a key is in the vault.
+  //
+  // **Fireworks and Cerebras joined that list on 2026-12-10**, after their chat routes were
+  // probed directly: Fireworks answers 404 with *"Model not found, inaccessible, and/or not
+  // deployed"* — a route that parsed the request and then complained about the model, which is
+  // exactly what a live OpenAI-compatible endpoint does — and Cerebras answers 401 *"Wrong API
+  // Key"*. Both are therefore real rails this site can call.
+  //
+  // What the old comment got wrong: it said Fireworks' chat surface is "not OpenAI-compatible".
+  // It is. The exclusion was a gap in this site, and it is closed.
+  //
+  // Hyperbolic stays absent, and the reason is now the verified one: its inference endpoint
+  // answers 404 — *"This inference endpoint has been decommissioned and is no longer available"*
+  // — so a card on that rail would name an endpoint that cannot answer. Replicate stays absent
+  // too: its chat route exists (401), but it serves model versions rather than models.
   siliconflow: 'https://api.siliconflow.cn/v1/chat/completions',
+  fireworks: 'https://api.fireworks.ai/inference/v1/chat/completions',
+  cerebras: 'https://api.cerebras.ai/v1/chat/completions',
   nebius: 'https://api.studio.nebius.com/v1/chat/completions',
   stepfun: 'https://api.stepfun.com/v1/chat/completions',
   z_ai: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
