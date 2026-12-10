@@ -1364,7 +1364,7 @@ from the committed snapshots, so it is derived data and is not committed.
 ### The ceiling, stated plainly
 
 **752 models exist on the rails this app can call**, and 956 is the catalogue's union of them with
-the registry. Another **3,275** exist on rails ModelPulse knows but cannot call — and they are
+the registry. Another **2,890** exist on rails ModelPulse knows but cannot call — and they are
 indexed, on their own page: **`/known-models`**.
 
 The page names every rail, how many models the price catalogue publishes for it, the reason it
@@ -1376,11 +1376,12 @@ catalogues that publish it, and they are cited by name.
 |---|---|---|
 | Amazon Bedrock | 1,113 | the ids are region-qualified (`us.anthropic.claude…`), so a lookup would be a coincidence |
 | Microsoft Azure | 473 | the ids are deployment names (`gpt-4o-deployment-42`), not model ids |
-| Fireworks | 385 | the rail publishes an OpenAI-compatible chat route **this site has no adapter for** — the route exists, so this is a gap here, not a limit of the rail |
-| Replicate | 324 | it serves model *versions*, not models; its chat surface is not OpenAI-compatible |
+| Replicate | 324 | its chat route exists (it answers 401), but it serves model *versions*, not models |
 | Google Vertex | 217 | the publisher's own endpoint, region-qualified like Bedrock |
 | Perplexity | 107 | its catalogue route answers 404 and its chat surface is its own shape |
-| Vercel AI Gateway, Databricks, GitHub Copilot, OCI, Snowflake, Baseten, Inference APIs, watsonx, W&B, Cloudflare, Alibaba's Qwen platforms, Hyperbolic, Cerebras | 607 | hosts whose routes this site has no adapter for, or whose ids are not model ids |
+| Vercel AI Gateway, Databricks, GitHub Copilot, OCI, Snowflake, Baseten, Inference APIs, watsonx, W&B, Cloudflare, Alibaba's Qwen platforms | 529 | hosts whose routes this site has no adapter for, or whose ids are not model ids |
+| Hyperbolic | 26 | its inference endpoint answers 404: *"This inference endpoint has been decommissioned and is no longer available"* |
+| Cerebras | 8 | the chat route is live, but the price catalogue prices eight models its shared endpoint no longer serves — its catalogue is two models today |
 
 They are real models with real published prices, and they are **not** in the catalogue because a
 row ModelPulse cannot call cannot be measured, copied into a configuration, or fallback-routed to
@@ -1388,6 +1389,13 @@ row ModelPulse cannot call cannot be measured, copied into a configuration, or f
 price directory, which is a different product. The index adds them without that lie: every row
 on it is a price a catalogue published, on a day the catalogue was read, and nothing on it is a
 measurement, a status or a recommendation.
+
+**And one rail joined the catalogue instead of the index.** Fireworks' chat route was probed on
+2026-12-10 and found live — it answers 404 with *"Model not found, inaccessible, and/or not
+deployed"*, which is a route that parsed the request and then complained about the model. Its
+382 rows are catalogue rows now, measurable by a reader with a Fireworks key. The old README
+claimed the rail had "no OpenAI-compatible chat route this app speaks"; that was wrong, and the
+probe is what found it.
 
 The builder that produces the index is `npm run build:known-models`, and the rows it publishes
 come from `src/data/knownModelSnapshot.ts` — which the daily price fetch now writes, instead of

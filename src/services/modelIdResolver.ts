@@ -55,6 +55,10 @@ export const PROVIDER_MODELS_URLS: Partial<Record<ProviderId, string>> = {
   // for it lands in the vault. Verified by curl, 2026-10-17. They stay at zero models until then —
   // which is the honest state, and better than having no path at all.
   fireworks: 'https://api.fireworks.ai/inference/v1/models',
+  // Cerebras' list answers 403 to an anonymous caller rather than 401 — it completes the round
+  // trip and refuses — so the path is real and discovery fills in as soon as a key lands in the
+  // vault. Verified 2026-12-10.
+  cerebras: 'https://api.cerebras.ai/v1/models',
   siliconflow: 'https://api.siliconflow.cn/v1/models',
   hyperbolic: 'https://api.hyperbolic.xyz/v1/models',
   nebius: 'https://api.studio.nebius.com/v1/models',

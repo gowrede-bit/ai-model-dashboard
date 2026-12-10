@@ -7,6 +7,7 @@ import {
   knownRailForSlug,
   withoutRegionPrefix
 } from './knownModels';
+import { LITELLM_PROVIDER_MAP } from '../../scripts/lib/referencePriceImport.mjs';
 
 /**
  * The known-models index.
@@ -41,7 +42,9 @@ describe('the known-model rails', () => {
     expect(knownRailForSlug('bedrock_converse')?.id).toBe('bedrock');
     expect(knownRailForSlug('azure_ai')?.id).toBe('azure');
     expect(knownRailForSlug('vertex_ai-anthropic_models')?.id).toBe('vertex');
-    expect(knownRailForSlug('fireworks_ai')?.id).toBe('fireworks');
+    // Fireworks left the index on 2026-12-10: its chat route is live, so its models are
+    // catalogue rows now.
+    expect(knownRailForSlug('fireworks_ai')).toBeNull();
   });
 
   it('claims no slug it does not own', () => {
@@ -51,6 +54,33 @@ describe('the known-model rails', () => {
     expect(knownRailForSlug('empiolabs')).toBeNull();
     expect(knownRailForSlug('gmi')).toBeNull();
     expect(knownRailForSlug('')).toBeNull();
+  });
+
+  it('lists no rail whose rows are already catalogue rows', () => {
+    // The index says "these models cannot be called from here". A rail that *is* callable and
+    // still sits on the index is the index lying — and the reason it would happen is the
+    // ordinary one: a provider's chat route gets probed, found live, and wired up, and the
+    // index is not updated with it.
+    //
+    // Fireworks was exactly that case. Its chat route was probed on 2026-12-10 and found live,
+    // so its models moved into the catalogue and the rail left this list. The check is on the
+    // **mapping**, not on the provider id: a mapped slug means the catalogue's rows for that
+    // rail are catalogue rows, and a rail cannot be both.
+    //
+    // Cerebras is the case that needs the distinction. Its chat route is live too, so this site
+    // can call it — but the price catalogue prices eight models its shared endpoint no longer
+    // serves, and those rows are not mapped into the catalogue. It stays on the index with that
+    // reason, because a reader who finds a Cerebras price for a Llama model the rail has
+    // retired deserves to be told why.
+    for (const rail of KNOWN_MODEL_RAILS) {
+      for (const slug of rail.slugs) {
+        const bare = slug.replace('*', '');
+        expect(
+          LITELLM_PROVIDER_MAP[bare],
+          `${rail.label} is on the known-models index but its rows are mapped into the catalogue`
+        ).toBeUndefined();
+      }
+    }
   });
 
   it('strips the region from a region-qualified id and nothing else', () => {

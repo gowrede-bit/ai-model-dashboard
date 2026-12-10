@@ -66,7 +66,13 @@ export const LITELLM_PROVIDER_MAP = {
   siliconflow: 'siliconflow',
   stepfun: 'stepfun',
   baichuan: 'baichuan',
-  modelscope: 'modelscope'
+  modelscope: 'modelscope',
+  // Fireworks joined on 2026-12-10, after its chat route was probed directly: it answers 404
+  // with "Model not found, inaccessible, and/or not deployed", which is a route that parsed the
+  // request and then complained about the model. LiteLLM's keys for this rail are Fireworks'
+  // own invocation ids — `accounts/fireworks/models/<name>` — so a row here addresses a model
+  // the reader can actually call.
+  fireworks_ai: 'fireworks'
 };
 
 /**

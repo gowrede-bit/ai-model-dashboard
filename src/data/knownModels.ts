@@ -54,6 +54,11 @@ export interface KnownRail {
  * The rails this index covers.
  *
  * Ordered by size, largest first, because that is the order a reader wants them in.
+ *
+ * **Fireworks left this list on 2026-12-10.** Its chat route was probed directly and it is
+ * live — it answers 404 with *"Model not found, inaccessible, and/or not deployed"*, which is a
+ * route that parsed the request and then complained about the model — so its models are now
+ * catalogue rows the reader can measure, not index rows.
  */
 export const KNOWN_MODEL_RAILS: KnownRail[] = [
   {
@@ -75,23 +80,13 @@ export const KNOWN_MODEL_RAILS: KnownRail[] = [
       'deployment somebody created, not a model to choose between.'
   },
   {
-    id: 'fireworks',
-    label: 'Fireworks',
-    slugs: ['fireworks_ai'],
-    kind: 'platform',
-    why:
-      'The rail publishes an OpenAI-compatible chat route this site has no adapter for. The ' +
-      'route exists — it answers 401 without a key — so this is a gap in this site, not a limit ' +
-      'of the rail.'
-  },
-  {
     id: 'replicate',
     label: 'Replicate',
     slugs: ['replicate'],
     kind: 'versions',
     why:
-      'It serves model versions rather than models, and its chat surface is not ' +
-      'OpenAI-compatible.'
+      'Its chat route exists — it answers 401 without a key — but it serves model versions rather ' +
+      'than models, so a row here is a version somebody pinned.'
   },
   {
     id: 'perplexity',
@@ -197,8 +192,9 @@ export const KNOWN_MODEL_RAILS: KnownRail[] = [
     slugs: ['hyperbolic'],
     kind: 'platform',
     why:
-      'The rail publishes an OpenAI-compatible chat route this site has no adapter for. The ' +
-      'route exists — it answers 401 without a key — so this is a gap in this site.'
+      'Its inference endpoint answers 404 — *"This inference endpoint has been decommissioned and ' +
+      'is no longer available"* — so a card on this rail would name an endpoint that cannot ' +
+      'answer. Verified 2026-12-10.'
   },
   {
     id: 'cerebras',
@@ -206,8 +202,11 @@ export const KNOWN_MODEL_RAILS: KnownRail[] = [
     slugs: ['cerebras'],
     kind: 'platform',
     why:
-      'The rail publishes an OpenAI-compatible chat route this site has no adapter for. The ' +
-      'route exists — it answers 403 without a key — so this is a gap in this site.'
+      'The chat route is live — it answers 401 without a key — but the price catalogue prices ' +
+      'eight models the shared endpoint no longer serves: its catalogue lists two models today ' +
+      '(`gpt-oss-120b` and `qwen-3.8-27b`), and the catalogue’s rows are mostly the older Llama ' +
+      'and Gemma entries. A reader with a Cerebras key reaches the rail through discovery, ' +
+      'from Cerebras’ own list.'
   }
 ];
 
@@ -233,7 +232,9 @@ export const KNOWN_INDEX_SCOPE_NOTE =
   'The catalogues carry rows for other hosts too — search and tool endpoints, transcription and ' +
   'image models, resellers, and the test rows LiteLLM publishes for its own suite. None of them ' +
   'is a chat model this site could measure, and LiteLLM’s test rows are not models at all, so ' +
-  'none of them is listed here. The catalogue this index draws on is cited by name below.';
+  'none of them is listed here. The catalogue this index draws on is cited by name below. ' +
+  'Rails this site can call are not here at all: Fireworks joined the catalogue on 2026-12-10, ' +
+  'when its chat route was probed and found live.';
 
 /** The page's own path. */
 export const KNOWN_MODELS_PATH = '/known-models';

@@ -555,8 +555,9 @@ export const PROVIDERS: Provider[] = [
     apiKeyHelpUrl: 'https://app.fireworks.ai/settings/users/api-keys',
     officialPricingUrl: 'https://fireworks.ai/pricing',
     rateLimitsUrl: 'https://docs.fireworks.ai/serverless/serverless-modes',
-    sourcesReadAt: '2026-10-15',
-    description: 'Serverless inference and fine-tuning for open-weight models.',
+    sourcesReadAt: '2026-12-10',
+    description:
+      'Serverless inference and fine-tuning for open-weight models. Its chat route was probed on 2026-12-10: it answers 404 with "Model not found, inaccessible, and/or not deployed", which is a route that parsed the request and then complained about the model — so the rail is real and this site can call it.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
     freeTierStatus: 'unknown',
@@ -571,8 +572,9 @@ export const PROVIDERS: Provider[] = [
     dashboardUrl: 'https://cloud.cerebras.ai',
     apiKeyHelpUrl: 'https://cloud.cerebras.ai',
     officialPricingUrl: 'https://www.cerebras.net/pricing',
-    sourcesReadAt: '2026-10-15',
-    description: 'Wafer-scale inference. Answers its model-list endpoint with 403 rather than 401, which still completes a round trip.',
+    sourcesReadAt: '2026-12-10',
+    description:
+      'Wafer-scale inference. Its chat route answers 401 "Wrong API Key" without a credential, so the rail is live; its model-list endpoint answers 403 rather than 401, which still completes a round trip.',
     overallStatus: 'operational',
     freeTierSummary: 'Not established — no free-tier page was read for this provider.',
     freeTierStatus: 'unknown',
