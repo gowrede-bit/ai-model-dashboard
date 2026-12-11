@@ -11,7 +11,7 @@ import type { ObservationLedger } from '../types/catalogue';
 
 export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
   "scope": "Values observed by scripts/verify-catalogue.mjs from keyless public sources. Only changes are appended, so the ledger begins at its first run and records movement rather than state. openrouterPrice* is OpenRouter's own listing price, not the publisher's.",
-  "generatedAt": "2026-12-10T22:32:40.948Z",
+  "generatedAt": "2026-12-11T21:52:34.875Z",
   "observations": [
     {
       "at": "2026-10-07",
@@ -2604,6 +2604,38 @@ export const CATALOGUE_OBSERVATIONS: ObservationLedger = {
       "value": "0.07",
       "source": "openrouter:particle-ai/particle-1",
       "catalogue": "0.07"
+    },
+    {
+      "at": "2026-12-11",
+      "modelId": "or-inclusionai__lingsante-3.1-air-vl",
+      "field": "availability",
+      "value": "expires 2027-01-10",
+      "source": "openrouter:inclusionai/lingsante-3.1-air-vl",
+      "catalogue": "listed as current"
+    },
+    {
+      "at": "2026-12-11",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "field": "contextWindow",
+      "value": "262144",
+      "source": "openrouter:inclusionai/ling-3.2-flash",
+      "catalogue": "262144"
+    },
+    {
+      "at": "2026-12-11",
+      "modelId": "or-tencent__hy4",
+      "field": "openrouterPriceInput",
+      "value": "0.417",
+      "source": "openrouter:tencent/hy4",
+      "catalogue": "0.417"
+    },
+    {
+      "at": "2026-12-11",
+      "modelId": "or-tencent__hy4",
+      "field": "openrouterPriceOutput",
+      "value": "1.2505",
+      "source": "openrouter:tencent/hy4",
+      "catalogue": "1.2505"
     }
   ]
 };

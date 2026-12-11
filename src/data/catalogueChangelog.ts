@@ -14,20 +14,50 @@ import type { CatalogueLedger } from '../types/catalogue';
 
 export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   "scope": "the committed catalogue (the hand-curated rows and the registry intake) — the listings a reader’s browser merges in at runtime are not tracked",
-  "generatedAt": "2026-12-11T03:30:24.622Z",
-  "sourceFileMtime": "2026-11-12T16:53:08.416Z",
+  "generatedAt": "2026-12-11T21:54:06.145Z",
+  "sourceFileMtime": "2026-12-10T22:34:00.778Z",
   "counts": {
-    "entries": 208,
-    "added": 146,
+    "entries": 211,
+    "added": 147,
     "removed": 19,
-    "net": 127,
+    "net": 128,
     "byKind": {
-      "spec-changed": 43,
-      "added": 146,
+      "spec-changed": 45,
+      "added": 147,
       "removed": 19
     }
   },
   "entries": [
+    {
+      "at": "2026-12-11T21:52:34.745Z",
+      "kind": "spec-changed",
+      "modelId": "or-inclusionai__ling-3.2-air",
+      "name": "inclusionAI: Ling 3.2 Air",
+      "providerId": "openrouter",
+      "evidence": "observed",
+      "fields": [
+        "parameterSize"
+      ]
+    },
+    {
+      "at": "2026-12-11T21:52:34.745Z",
+      "kind": "spec-changed",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "name": "inclusionAI: Ling 3.2 Flash",
+      "providerId": "openrouter",
+      "evidence": "observed",
+      "fields": [
+        "contextWindow"
+      ]
+    },
+    {
+      "at": "2026-12-11T21:52:34.745Z",
+      "kind": "added",
+      "modelId": "or-openai__gpt-6.3-astra",
+      "name": "OpenAI: GPT-6.3 Astra",
+      "providerId": "openai",
+      "evidence": "observed"
+    },
     {
       "at": "2026-12-11T04:05:50+05:30",
       "kind": "spec-changed",

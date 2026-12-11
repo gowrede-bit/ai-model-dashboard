@@ -12,11 +12,201 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-12-10T22:32:40.801Z",
+  "generatedAt": "2026-12-11T21:52:34.722Z",
   "modelBudget": 6,
   "refreshDays": 30,
-  "considered": 77,
+  "considered": 78,
   "records": [
+    {
+      "registryId": "openai/gpt-6.3-astra",
+      "familyKey": "gpt63astra",
+      "modelId": "or-openai__gpt-6.3-astra",
+      "name": "OpenAI: GPT-6.3 Astra",
+      "researchedAt": "2026-12-11",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "authority": "vendor",
+          "title": "GPT-6.3 Astra Model | OpenAI API",
+          "readAt": "2026-12-11",
+          "kind": "docs",
+          "pageHash": "141176a824d5979fce87370f6735a93cdb9c298d1356f3ff9950b9132cd4f131",
+          "pageChars": 3101
+        },
+        {
+          "url": "https://developers.openai.com/api/docs/guides/rate-limits",
+          "authority": "vendor",
+          "title": "Rate limits | OpenAI API",
+          "readAt": "2026-12-11",
+          "kind": "rate-limits",
+          "pageHash": "6981cfb18384c598ed8e8e56f5e62299580f0527ed8b63f615ce6633cd808a48",
+          "pageChars": 22886
+        },
+        {
+          "url": "https://developers.openai.com/api/docs/pricing",
+          "authority": "vendor",
+          "title": "Pricing | OpenAI API",
+          "readAt": "2026-12-11",
+          "kind": "pricing",
+          "pageHash": "76185075e87d2956c162cadae1fd1791cd30261b8231855d1974c3be7c13b1d6",
+          "pageChars": 8070
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "quote": "GPT-6.3 Astra Model | OpenAI API",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.3-astra"
+        },
+        {
+          "field": "knowledgeCutoff",
+          "value": "2026-05-18",
+          "quote": "May 18, 2026 knowledge cutoff",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.3-astra"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "huggingFaceId",
+        "vendorRateLimits"
+      ],
+      "failedPages": [
+        {
+          "url": "https://openai.com/index/gpt-6.3-astra",
+          "error": "HTTP 404"
+        }
+      ],
+      "vendorPricing": [
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.3-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00",
+          "condition": "Standard · Cached input",
+          "cacheReadPerMillion": 0.4
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.3-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00",
+          "condition": "Standard · 30m write",
+          "cacheWritePerMillion": 10
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.3-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00",
+          "condition": "Standard · 12h write",
+          "cacheWritePerMillion": 20
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Standard | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.3-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00",
+          "condition": "Standard",
+          "inputPerMillion": 8,
+          "outputPerMillion": 40
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.3-astra | $16.00 | $80.00 | $0.80 | $20.00 | $40.00",
+          "condition": "Fast · Cached input",
+          "cacheReadPerMillion": 0.8
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.3-astra | $16.00 | $80.00 | $0.80 | $20.00 | $40.00",
+          "condition": "Fast · 30m write",
+          "cacheWritePerMillion": 20
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.3-astra | $16.00 | $80.00 | $0.80 | $20.00 | $40.00",
+          "condition": "Fast · 12h write",
+          "cacheWritePerMillion": 40
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Fast | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.3-astra | $16.00 | $80.00 | $0.80 | $20.00 | $40.00",
+          "condition": "Fast",
+          "inputPerMillion": 16,
+          "outputPerMillion": 80
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Batch For GPT‑6.3 Astra, GPT‑6.2 Astra, and GPT‑6.2 Sol, these rates apply only to the Batch API. These models don’t support Flex processing. | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.3-astra | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "condition": "Batch · Cached input",
+          "cacheReadPerMillion": 0.2
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Batch For GPT‑6.3 Astra, GPT‑6.2 Astra, and GPT‑6.2 Sol, these rates apply only to the Batch API. These models don’t support Flex processing. | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.3-astra | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "condition": "Batch · 30m write",
+          "cacheWritePerMillion": 5
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Batch For GPT‑6.3 Astra, GPT‑6.2 Astra, and GPT‑6.2 Sol, these rates apply only to the Batch API. These models don’t support Flex processing. | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.3-astra | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "condition": "Batch · 12h write",
+          "cacheWritePerMillion": 10
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Batch For GPT‑6.3 Astra, GPT‑6.2 Astra, and GPT‑6.2 Sol, these rates apply only to the Batch API. These models don’t support Flex processing. | | Prompt caching | Model | Input | Output | Cached input | 30m write | 12h write | gpt-6.3-astra | $4.00 | $20.00 | $0.20 | $5.00 | $10.00",
+          "condition": "Batch",
+          "inputPerMillion": 4,
+          "outputPerMillion": 20
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Audio understanding | Model | Modality | Input | Cached input | gpt-6.3-astra | Audio | $8.00 | $0.40",
+          "condition": "Audio understanding · Cached input",
+          "cacheReadPerMillion": 0.4
+        },
+        {
+          "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+          "quote": "Audio understanding | Model | Modality | Input | Cached input | gpt-6.3-astra | Audio | $8.00 | $0.40",
+          "condition": "Audio understanding",
+          "inputPerMillion": 8
+        }
+      ],
+      "rejected": [
+        {
+          "field": "contextWindow",
+          "value": "1050000",
+          "quote": "1,050,000 context window",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "reason": "contextWindow <- https://developers.openai.com/api/docs/models/gpt-6.3-astra: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "128000",
+          "quote": "128,000 max output tokens",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "reason": "maxOutputTokens <- https://developers.openai.com/api/docs/models/gpt-6.3-astra: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image+audio->text",
+          "quote": "Input\n\nText, Image, Audio\n\nOutput\n\nText",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "reason": "modality <- https://developers.openai.com/api/docs/models/gpt-6.3-astra: registry or catalogue already states this field"
+        },
+        {
+          "field": "rateLimits",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "reason": "rate-limits source is vendor/docs, not a vendor rate-limits page"
+        },
+        {
+          "field": "rateLimits",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "reason": "rate-limits source is vendor/docs, not a vendor rate-limits page"
+        },
+        {
+          "field": "rateLimits",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "reason": "rate-limits source is vendor/docs, not a vendor rate-limits page"
+        }
+      ],
+      "note": "Read 3 page(s): docs, rate-limits, pricing. 1 page(s) could not be read: https://openai.com/index/gpt-6.3-astra. Extractor: gemini-2.5-flash-lite. 2 fact(s) verified, 6 candidate(s) rejected."
+    },
     {
       "registryId": "google/gemini-nano-banana-3",
       "familyKey": "gemininanobanana3",
@@ -881,6 +1071,26 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
     },
     {
+      "registryId": "~moonshotai/kimi-pro-latest",
+      "familyKey": "kimipro",
+      "modelId": "or--moonshotai__kimi-pro-latest",
+      "name": "MoonshotAI: Kimi Pro Latest",
+      "researchedAt": "2026-12-11",
+      "status": "not-found",
+      "sources": [],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [],
+      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
+    },
+    {
       "registryId": "stepfun/step-5",
       "familyKey": "step5",
       "modelId": "or-stepfun__step-5",
@@ -975,6 +1185,270 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         }
       ],
       "note": "Read 2 page(s): hugging-face, docs. 4 page(s) could not be read: https://platform.stepfun.com/docs/pricing, https://platform.stepfun.com/docs/overview/concept, https://www.stepfun.com, https://www.stepfun.com/step-5-preview. Extractor: gemini-3.1-flash-lite-preview. 1 fact(s) verified, 4 candidate(s) rejected. Earlier verified evidence this refresh did not reproduce is retained."
+    },
+    {
+      "registryId": "inclusionai/lingsante-3.1-air-vl",
+      "familyKey": "lingsante31airvl",
+      "modelId": "or-inclusionai__lingsante-3.1-air-vl",
+      "name": "inclusionAI: LingSante 3.1 Air VL",
+      "researchedAt": "2026-12-11",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://developer.ant-ling.com/en/docs/models/ling",
+          "authority": "vendor",
+          "title": "Ling",
+          "readAt": "2026-12-11",
+          "kind": "docs",
+          "pageHash": "55221ae8bead8770dfb1be4f446506b64807a022731c1319bf534509c0ab862b",
+          "pageChars": 20068
+        },
+        {
+          "url": "https://huggingface.co/inclusionAI/LingSante-3.1-air-VL",
+          "authority": "vendor",
+          "title": "inclusionAI/LingSante-3.1-air-VL · Hugging Face",
+          "readAt": "2026-12-11",
+          "kind": "hugging-face",
+          "pageHash": "0d0f83234ecda05c68790ef835d8998484c6411cb2149114fce9c6058e461b03",
+          "pageChars": 52045
+        },
+        {
+          "url": "https://developer.ant-ling.com/en/docs/models/price",
+          "authority": "vendor",
+          "title": "Pricing",
+          "readAt": "2026-12-11",
+          "kind": "pricing",
+          "pageHash": "116c878f9e092526ef25b335232b669275253ca89098617f868289e445ebbb78",
+          "pageChars": 3825
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://huggingface.co/inclusionAI/LingSante-3.1-air-VL",
+          "quote": "inclusionAI/LingSante-3.1-air-VL · Hugging Face",
+          "sourceUrl": "https://huggingface.co/inclusionAI/LingSante-3.1-air-VL"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [
+        {
+          "field": "parameterSize",
+          "value": "124B total (5.5B activated)",
+          "quote": "It has 124B total parameters and 5.5B activated parameters.",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling",
+          "reason": "parameterSize <- https://developer.ant-ling.com/en/docs/models/ling: generic page quote does not name this model"
+        },
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "The context window is 1M and the maximum output length is 256K.",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling",
+          "reason": "contextWindow <- https://developer.ant-ling.com/en/docs/models/ling: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image+video->text",
+          "quote": "It accepts text and images and supports 256K-token context window .",
+          "sourceUrl": "https://huggingface.co/inclusionAI/LingSante-3.1-air-VL",
+          "reason": "modality <- https://huggingface.co/inclusionAI/LingSante-3.1-air-VL: registry or catalogue already states this field"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.2-air | New native multimodal | ¥0.50 | 1M tokens | ¥1.50 | 1M tokens | ¥0.10 | 1M tokens",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.2-air | New native multimodal | ¥0.50 | 1M tokens | ¥1.50 | 1M tokens | ¥0.10 | 1M tokens",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.2-air | New native multimodal | ¥0.50 | 1M tokens | ¥1.50 | 1M tokens | ¥0.10 | 1M tokens",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.2-air | $0.075 | $0.22 | $0.015",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.2-air | $0.075 | $0.22 | $0.015",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "pricing quote does not name this model"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.2-air | $0.075 | $0.22 | $0.015",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "pricing quote does not name this model"
+        }
+      ],
+      "note": "Read 3 page(s): docs, hugging-face, pricing. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 9 candidate(s) rejected."
+    },
+    {
+      "registryId": "inclusionai/ling-3.2-air",
+      "familyKey": "ling32air",
+      "modelId": "or-inclusionai__ling-3.2-air",
+      "name": "inclusionAI: Ling 3.2 Air",
+      "researchedAt": "2026-12-11",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://developer.ant-ling.com/en/docs/models/ling",
+          "authority": "vendor",
+          "title": "Ling",
+          "readAt": "2026-12-11",
+          "kind": "docs",
+          "pageHash": "55221ae8bead8770dfb1be4f446506b64807a022731c1319bf534509c0ab862b",
+          "pageChars": 20068
+        },
+        {
+          "url": "https://huggingface.co/inclusionAI/Ling-3.2-air",
+          "authority": "vendor",
+          "title": "inclusionAI/Ling-3.2-air · Hugging Face",
+          "readAt": "2026-12-11",
+          "kind": "hugging-face",
+          "pageHash": "32f2bdb2face5674b3785b0c9ab130ea404c618397092a35c1e9bdcf16ba874a",
+          "pageChars": 74006
+        },
+        {
+          "url": "https://developer.ant-ling.com/en/docs/models/price",
+          "authority": "vendor",
+          "title": "Pricing",
+          "readAt": "2026-12-11",
+          "kind": "pricing",
+          "pageHash": "116c878f9e092526ef25b335232b669275253ca89098617f868289e445ebbb78",
+          "pageChars": 3825
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://huggingface.co/inclusionAI/Ling-3.2-air",
+          "quote": "inclusionAI/Ling-3.2-air · Hugging Face",
+          "sourceUrl": "https://huggingface.co/inclusionAI/Ling-3.2-air"
+        },
+        {
+          "field": "parameterSize",
+          "value": "124B total (5.5B activated)",
+          "quote": "The native multimodal model Ling-3.2-air is now open-sourced. It extends the architecture of Ling-3.0-flash-VL, with 124B total parameters and 5.5B activated parameters.",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling"
+        }
+      ],
+      "gaps": [
+        "knowledgeCutoff",
+        "vendorRateLimits"
+      ],
+      "vendorPricing": [
+        {
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "quote": "Model Pricing All prices below are in CNY. | Model | Use Case | Input Price | Unit | Output Price | Unit | Cache Read | Unit | Ling-3.2-flash | Latest native multimodal | ¥2.00 | 1M tokens | ¥6.00 | 1M tokens | ¥0.40 | 1M tokens | Ling-3.2-air | New native multimodal | ¥0.50 | 1M tokens | ¥1.50 | 1M tokens | ¥0.10 | 1M tokens",
+          "inputPerMillion": 0.5,
+          "condition": "Input Price",
+          "currency": "CNY"
+        },
+        {
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "quote": "Model Pricing All prices below are in CNY. | Model | Use Case | Input Price | Unit | Output Price | Unit | Cache Read | Unit | Ling-3.2-flash | Latest native multimodal | ¥2.00 | 1M tokens | ¥6.00 | 1M tokens | ¥0.40 | 1M tokens | Ling-3.2-air | New native multimodal | ¥0.50 | 1M tokens | ¥1.50 | 1M tokens | ¥0.10 | 1M tokens",
+          "outputPerMillion": 1.5,
+          "condition": "Output Price",
+          "currency": "CNY"
+        },
+        {
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "quote": "Model Pricing All prices below are in CNY. | Model | Use Case | Input Price | Unit | Output Price | Unit | Cache Read | Unit | Ling-3.2-flash | Latest native multimodal | ¥2.00 | 1M tokens | ¥6.00 | 1M tokens | ¥0.40 | 1M tokens | Ling-3.2-air | New native multimodal | ¥0.50 | 1M tokens | ¥1.50 | 1M tokens | ¥0.10 | 1M tokens",
+          "cacheReadPerMillion": 0.1,
+          "condition": "Cache Read",
+          "currency": "CNY"
+        }
+      ],
+      "rejected": [
+        {
+          "field": "modality",
+          "value": "text+image+video->text",
+          "quote": "Native multimodal input : Supports text, image, and video input.",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling",
+          "reason": "modality <- https://developer.ant-ling.com/en/docs/models/ling: registry or catalogue already states this field"
+        },
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "Ling-3.2-air : Context window up to 1M , with native multimodal understanding.",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling",
+          "reason": "contextWindow <- https://developer.ant-ling.com/en/docs/models/ling: registry or catalogue already states this field"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.2-air | $0.075 | $0.22 | $0.015",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.2-air | $0.075 | $0.22 | $0.015",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.2-air | $0.075 | $0.22 | $0.015",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "condition label is not in the quote"
+        }
+      ],
+      "note": "Read 3 page(s): docs, hugging-face, pricing. Extractor: gemini-2.5-flash-lite. 2 fact(s) verified, 5 candidate(s) rejected."
+    },
+    {
+      "registryId": "upstage/solar-mini-4-5",
+      "familyKey": "solarmini45",
+      "modelId": "or-upstage__solar-mini-4-5",
+      "name": "Upstage: Solar Mini 4.5",
+      "researchedAt": "2026-12-11",
+      "status": "not-found",
+      "sources": [],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [],
+      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
+    },
+    {
+      "registryId": "upstage/solar-pro-4-contributor",
+      "familyKey": "solarpro4contributor",
+      "modelId": "or-upstage__solar-pro-4-contributor",
+      "name": "Upstage: Solar Pro 4 Contributor",
+      "researchedAt": "2026-12-11",
+      "status": "not-found",
+      "sources": [],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "huggingFaceId",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [],
+      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
     },
     {
       "registryId": "radixark/daisyrose-27b",
