@@ -14,8 +14,8 @@ import type { CatalogueLedger } from '../types/catalogue';
 
 export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   "scope": "the committed catalogue (the hand-curated rows and the registry intake) — the listings a reader’s browser merges in at runtime are not tracked",
-  "generatedAt": "2026-12-10T22:34:00.417Z",
-  "sourceFileMtime": "2026-12-09T21:50:59.791Z",
+  "generatedAt": "2026-12-11T03:30:24.622Z",
+  "sourceFileMtime": "2026-11-12T16:53:08.416Z",
   "counts": {
     "entries": 208,
     "added": 146,
@@ -29,26 +29,28 @@ export const CATALOGUE_CHANGELOG: CatalogueLedger = {
   },
   "entries": [
     {
-      "at": "2026-12-10T22:32:40.825Z",
+      "at": "2026-12-11T04:05:50+05:30",
       "kind": "spec-changed",
       "modelId": "or-inclusionai__ling-3.2-flash",
       "name": "inclusionAI: Ling 3.2 Flash",
       "providerId": "openrouter",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "contextWindow"
-      ]
+      ],
+      "commit": "81305ec"
     },
     {
-      "at": "2026-12-10T22:32:40.825Z",
+      "at": "2026-12-11T04:05:50+05:30",
       "kind": "spec-changed",
       "modelId": "or-particle-ai__particle-1",
       "name": "Particle AI: Particle-1",
       "providerId": "openrouter",
-      "evidence": "observed",
+      "evidence": "commit",
       "fields": [
         "freeTierType"
-      ]
+      ],
+      "commit": "81305ec"
     },
     {
       "at": "2026-12-10T03:22:35+05:30",
