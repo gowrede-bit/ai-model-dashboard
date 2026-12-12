@@ -64,6 +64,16 @@ describe('rcloneClientState', () => {
     expect(JSON.stringify(state)).not.toContain('{"a":1}');
   });
 
+  it('recognises a service account as a credential of its own, with no expiry', () => {
+    const state = rcloneClientState(
+      ['[gdrive]', 'type = drive', 'scope = drive', 'service_account_file = C:\\keys\\sa.json'].join('\n'),
+      'gdrive'
+    );
+    expect(state.mode).toBe('service-account');
+    expect(state.serviceAccountFile).toBe('C:\\keys\\sa.json');
+    expect(state.hasClientId).toBe(false);
+  });
+
   it('says unknown for a remote that is not in the config', () => {
     const state = rcloneClientState(['[gdrive]', 'type = drive'].join('\n'), 'other');
     expect(state.mode).toBe('unknown');

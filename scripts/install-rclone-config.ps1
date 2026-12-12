@@ -64,11 +64,15 @@ Write-Step 'Reading the new config'
 $check = & $node (Join-Path $Root 'scripts\check-offsite-client-id.mjs') `
     --config $Config --remote $Remote 2>&1
 $check | ForEach-Object { Write-Host "    $_" }
-$mode = ($check | Select-String -Pattern 'offsite credential: (\w+)').Matches.Groups[1].Value
-if ($mode -ne 'own') {
-    throw "the new config does not use its own client id (mode: '$mode') — refusing to install it."
+$mode = ($check | Select-String -Pattern 'offsite credential: ([A-Za-z-]+)').Matches.Groups[1].Value
+if ($mode -ne 'own' -and $mode -ne 'service-account') {
+    throw "the new config does not use its own client id or a service account (mode: '$mode') — refusing to install it."
 }
-Write-Ok 'the new config names its own Google client id'
+if ($mode -eq 'own') {
+    Write-Ok 'the new config names its own Google client id'
+} else {
+    Write-Ok 'the new config names a Google service account — nothing to expire'
+}
 
 # ── 2. The old config, kept ────────────────────────────────────────────────────
 $backup = "$RcloneConfig.replaced-$(Get-Date -Format 'yyyyMMdd-HHmmss')"

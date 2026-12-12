@@ -108,47 +108,47 @@ at all, and the same discipline: a known, dated risk is stated rather than hidde
 writes `"clientId": "shared"` (or `"own"`) into `offsite-backup.json`, so the credential that
 made the copy is in the site's own evidence rather than in a log line.
 
-### Replace it with your own desktop client (before 2026-12-31)
+### Replace it with a service account (before 2026-12-31)
 
-Two steps, one on the Mac and one on the box.
+A service account is the right credential for an unattended backup: **no OAuth consent screen,
+no test users, no verification, and nothing to expire**. The desktop-OAuth-client alternative
+looks simpler and is a dead end: `https://www.googleapis.com/auth/drive` is a **restricted**
+scope, an app in **Testing** loses its refresh token after **7 days**, and moving it to
+**In production** means Google's verification and security assessment for that scope. A backup
+that dies in a week is not a backup.
 
-**1. On the Mac (any machine with a browser), make a new config:**
+**1. Create the service account and its key (2 minutes):**
 
-1. In Google Cloud Console → **APIs & Services → Credentials → Create credentials →
-   OAuth client ID → Desktop app**, create a client. Enable the **Google Drive API** in that
-   project if it is not already enabled.
-2. Run `rclone config`, create a `gdrive` remote with that client ID and secret, choose scope
-   `drive`, and approve the sign-in as `gowrede@gmail.com`.
-3. The config rclone writes is the one to hand over. **Do not edit the old config**: the token
-   in it was issued by rclone's shared client, and a refresh token belongs to the OAuth client
-   that issued it, so a new `client_id` beside the old token produces a remote that cannot
-   refresh and fails with `invalid_grant`.
+1. **Google Cloud Console** → the project → **IAM & Admin → Service Accounts → Create service
+   account** → name `modelpulse-offsite` → **Create and continue** → **Done**. No role is needed.
+2. That service account → **Keys → Add key → Create new key → JSON → Create**. The JSON
+   downloads, with `"type": "service_account"`.
+3. **APIs & Services → Library → Google Drive API → Enable** in the same project.
 
-**2. On the box, install it and prove it:**
+**2. Share the backup folder with it (30 seconds):**
+
+**drive.google.com** → right-click **`ModelPulse Backups`** → **Share** → paste the service
+account's `client_email` (it is in the JSON, and in the **Email** column of the service-account
+list) → role **Editor** → **Send**.
+
+**3. On the box, install it and prove it:**
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\install-rclone-config.ps1 `
   -Config C:\path\to\new-rclone.conf
 ```
 
-That script:
+That script reads the new config and **refuses to install it** unless it names its own client id
+**or a service account**, keeps the old config beside the new one, applies the ACL the SYSTEM
+task needs, **fails if the shared-client NOTICE is still printed**, and runs the acceptance
+push — which reads the bytes back out of Google Drive and hashes them. It never prints the
+client secret, the token or the private key.
 
-- reads the new config and **refuses to install it** unless it names its own client id;
-- keeps the old config beside the new one, so a bad change is one rename to undo;
-- copies it to `C:\ProgramData\ModelPulse\rclone.conf` and applies the ACL the SYSTEM task
-  needs (`icacls … /inheritance:r /grant:r "SYSTEM:(R)" "Administrators:(F)"`);
-- asks the remote directly and **fails if the shared-client NOTICE is still printed**;
-- runs the acceptance push, which reads the bytes back out of Google Drive and hashes them,
-  and fails if that did not verify.
-
-Then re-run the restore drill so the proof uses the new token too:
+Then re-run the restore drill so the proof uses the new credential too:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\install-offsite-restore-drill-task.ps1
 ```
-
-The script never prints the client secret or the token; the client id is shown only as its last
-four characters, which is enough to tell two clients apart in a log.
 
 If the shared client stops first, both tasks fail closed: the push writes `ok: false` and
 exits non-zero, and no copy is claimed.
