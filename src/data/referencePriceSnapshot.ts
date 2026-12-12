@@ -4759,6 +4759,15 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "cacheRead": 0.01,
       "observedOn": "2026-12-12"
     },
+    "openai:gpt-6-luna-healthcare": {
+      "source": "modelsdev",
+      "modelKey": "openai/gpt-6-luna-healthcare",
+      "catalogueProvider": "OpenAI",
+      "input": 0.1,
+      "output": 0.5,
+      "cacheRead": 0.01,
+      "observedOn": "2026-12-12"
+    },
     "openai:gpt-6-rosalind": {
       "source": "litellm",
       "modelKey": "gpt-6-rosalind",
@@ -4799,6 +4808,15 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "source": "litellm",
       "modelKey": "gpt-6.1-terra",
       "catalogueProvider": "openai",
+      "input": 1,
+      "output": 5,
+      "cacheRead": 0.05,
+      "observedOn": "2026-12-12"
+    },
+    "openai:gpt-6.1-terra-healthcare": {
+      "source": "modelsdev",
+      "modelKey": "openai/gpt-6.1-terra-healthcare",
+      "catalogueProvider": "OpenAI",
       "input": 1,
       "output": 5,
       "cacheRead": 0.05,
@@ -4853,6 +4871,15 @@ export const REFERENCE_PRICE_SNAPSHOT: ReferencePriceSnapshot = {
       "source": "litellm",
       "modelKey": "gpt-6.3-astra",
       "catalogueProvider": "openai",
+      "input": 8,
+      "output": 40,
+      "cacheRead": 0.4,
+      "observedOn": "2026-12-12"
+    },
+    "openai:gpt-6.3-astra-healthcare": {
+      "source": "modelsdev",
+      "modelKey": "openai/gpt-6.3-astra-healthcare",
+      "catalogueProvider": "OpenAI",
       "input": 8,
       "output": 40,
       "cacheRead": 0.4,
