@@ -74,6 +74,19 @@ async function main() {
     return;
   }
 
+  if (state.mode === 'service-account') {
+    console.log('offsite credential: SERVICE ACCOUNT (a Google service account, not an OAuth client)');
+    console.log(`  config: ${CONFIG}`);
+    console.log(`  remote: ${REMOTE}`);
+    console.log(`  service_account_file: ${state.serviceAccountFile}`);
+    if (state.scope) console.log(`  scope: ${state.scope}`);
+    console.log(
+      '  No OAuth consent screen, no test users, and no refresh token to expire — the copy ' +
+        'does not depend on rclone’s shared application.'
+    );
+    return;
+  }
+
   if (state.mode === 'shared') {
     console.error(`offsite credential: SHARED (rclone's own Google client id, ending "shared")`);
     console.error(`  config: ${CONFIG}`);

@@ -26,7 +26,7 @@
 /**
  * How a remote's credential is set up.
  *
- * @typedef {'own' | 'shared' | 'unknown'} RcloneClientMode
+ * @typedef {'own' | 'shared' | 'service-account' | 'unknown'} RcloneClientMode
  */
 
 /**
@@ -85,10 +85,16 @@ export function rcloneClientState(configText, remoteName) {
   const clientSecret = section.get('client_secret') ?? '';
   const hasClientId = clientId !== '';
   const hasClientSecret = clientSecret !== '';
+  // A service account is a third kind of credential, and it is the one that does not expire:
+  // no OAuth consent screen, no test users, no refresh token to lose. When the remote names a
+  // service-account file, that is what it authenticates with — and the shared client is not
+  // involved at all.
+  const serviceAccountFile = section.get('service_account_file') ?? '';
   return {
-    mode: hasClientId ? 'own' : 'shared',
+    mode: hasClientId ? 'own' : serviceAccountFile !== '' ? 'service-account' : 'shared',
     hasClientId,
     hasClientSecret,
+    serviceAccountFile: serviceAccountFile !== '' ? serviceAccountFile : null,
     fingerprint: hasClientId ? clientId.slice(-4) : null,
     scope: section.get('scope') ?? null
   };
