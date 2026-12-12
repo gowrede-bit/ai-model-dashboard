@@ -12,7 +12,7 @@ import type { CatalogueIntakeResearch } from '../types/catalogue';
 
 export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
   "scope": "Vendor pages read for the automatically drafted intake rows. A fact is kept only when its quote is a contiguous substring of a fetched page and the quote states the value. Vendor rate limits and prices are recorded as the vendor-direct API’s, never as the gateway listing’s. A field not present here is UNKNOWN, not zero and not unchanged.",
-  "generatedAt": "2026-12-11T21:52:34.722Z",
+  "generatedAt": "2026-12-12T22:13:16.814Z",
   "modelBudget": 6,
   "refreshDays": 30,
   "considered": 78,
@@ -1451,6 +1451,25 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
     },
     {
+      "registryId": "xiaomi/mimo-v2.6-flash-mopd",
+      "familyKey": "mimov26flashmopd",
+      "modelId": "or-xiaomi__mimo-v2.6-flash-mopd",
+      "name": "Xiaomi: MiMo-V2.6-Flash-MOPD",
+      "researchedAt": "2026-12-12",
+      "status": "not-found",
+      "sources": [],
+      "facts": [],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "officialDocUrl",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [],
+      "note": "No fetchable official page was found; nothing is guessed. 0 fact(s) verified, 0 candidate(s) rejected."
+    },
+    {
       "registryId": "radixark/daisyrose-27b",
       "familyKey": "daisyrose27b",
       "modelId": "or-radixark__daisyrose-27b",
@@ -2683,6 +2702,115 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       "note": "Read 3 page(s): hugging-face, pricing, docs. 1 page(s) could not be read: https://cloud.tencent.com/product/tclm. Extractor: gemini-2.5-flash-lite. 2 fact(s) verified, 12 candidate(s) rejected."
     },
     {
+      "registryId": "inclusionai/ling-3.2-flash",
+      "familyKey": "ling32flash",
+      "modelId": "or-inclusionai__ling-3.2-flash",
+      "name": "inclusionAI: Ling 3.2 Flash",
+      "researchedAt": "2026-12-12",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://developer.ant-ling.com/en/docs/models/ling",
+          "authority": "vendor",
+          "title": "Ling",
+          "readAt": "2026-12-12",
+          "kind": "docs",
+          "pageHash": "55221ae8bead8770dfb1be4f446506b64807a022731c1319bf534509c0ab862b",
+          "pageChars": 20068
+        },
+        {
+          "url": "https://huggingface.co/inclusionAI/Ling-3.2-flash",
+          "authority": "vendor",
+          "title": "inclusionAI/Ling-3.2-flash · Hugging Face",
+          "readAt": "2026-12-12",
+          "kind": "hugging-face",
+          "pageHash": "d97037d6f236c0724d6f4dc93fbb3934eafd03b8b901d64b527d8aa9e49ce478",
+          "pageChars": 80428
+        },
+        {
+          "url": "https://developer.ant-ling.com/en/docs/models/price",
+          "authority": "vendor",
+          "title": "Pricing",
+          "readAt": "2026-12-12",
+          "kind": "pricing",
+          "pageHash": "116c878f9e092526ef25b335232b669275253ca89098617f868289e445ebbb78",
+          "pageChars": 3825
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://huggingface.co/inclusionAI/Ling-3.2-flash",
+          "quote": "inclusionAI/Ling-3.2-flash · Hugging Face",
+          "sourceUrl": "https://huggingface.co/inclusionAI/Ling-3.2-flash"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "knowledgeCutoff",
+        "vendorRateLimits"
+      ],
+      "vendorPricing": [
+        {
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "quote": "Model Pricing All prices below are in CNY. | Model | Use Case | Input Price | Unit | Output Price | Unit | Cache Read | Unit | Ling-3.2-flash | Latest native multimodal | ¥2.00 | 1M tokens | ¥6.00 | 1M tokens | ¥0.40 | 1M tokens",
+          "condition": "Model Pricing · Cache Read",
+          "currency": "CNY",
+          "cacheReadPerMillion": 0.4
+        },
+        {
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "quote": "Model Pricing All prices below are in CNY. | Model | Use Case | Input Price | Unit | Output Price | Unit | Cache Read | Unit | Ling-3.2-flash | Latest native multimodal | ¥2.00 | 1M tokens | ¥6.00 | 1M tokens | ¥0.40 | 1M tokens",
+          "condition": "Model Pricing",
+          "currency": "CNY",
+          "inputPerMillion": 2,
+          "outputPerMillion": 6
+        }
+      ],
+      "rejected": [
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "Ling-3.2-flash : Context window up to 1M , with native multimodal understanding.",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling",
+          "reason": "contextWindow <- https://developer.ant-ling.com/en/docs/models/ling: registry or catalogue already states this field"
+        },
+        {
+          "field": "parameterSize",
+          "value": "560B total (25B activated)",
+          "quote": "With 560B total parameters and 25B activated parameters, it targets complex real-world tasks, focusing on four key capabilities: complex visual understanding, multimodal long-horizon Agent, 3D understanding & interaction, and medical multimodal — tightly integrating multimodal perception, deep reasoning, and autonomous execution:",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling",
+          "reason": "parameterSize <- https://developer.ant-ling.com/en/docs/models/ling: generic page quote does not name this model"
+        },
+        {
+          "field": "modality",
+          "value": "image+text+video->text",
+          "quote": "Native support for image, text, and video input : Goes beyond simple image captioning — multimodal information serves as a foundational input for reasoning, enabling deeper cross-modal understanding.",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/ling",
+          "reason": "modality <- https://developer.ant-ling.com/en/docs/models/ling: registry or catalogue already states this field"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.2-flash | $0.30 | $0.90 | $0.06",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.2-flash | $0.30 | $0.90 | $0.06",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing",
+          "quote": "Ling-3.2-flash | $0.30 | $0.90 | $0.06",
+          "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+          "reason": "condition label is not in the quote"
+        }
+      ],
+      "note": "Read 3 page(s): docs, hugging-face, pricing. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 6 candidate(s) rejected."
+    },
+    {
       "registryId": "google/gemini-4-hydrogen",
       "familyKey": "gemini4hydrogen",
       "modelId": "or-google__gemini-4-hydrogen",
@@ -3194,6 +3322,169 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
         }
       ],
       "note": "Read 4 page(s): docs, rate-limits, pricing, docs. Extractor: gemini-3.1-flash-lite-preview. 2 fact(s) verified, 4 candidate(s) rejected."
+    },
+    {
+      "registryId": "anthropic/claude-mythos-5.2",
+      "familyKey": "claudemythos52",
+      "modelId": "or-anthropic__claude-mythos-5.2",
+      "name": "Anthropic: Claude Mythos 5.2",
+      "researchedAt": "2026-12-12",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+          "authority": "vendor",
+          "title": "Claude Mythos 5.2 - Claude Platform Docs",
+          "readAt": "2026-12-12",
+          "kind": "docs",
+          "pageHash": "435928be47b88e8ed9a0813d2ad1eec6584182821dec4c1bd1aa9e1a45840911",
+          "pageChars": 3723
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/api/rate-limits",
+          "authority": "vendor",
+          "title": "Rate limits - Claude Platform Docs",
+          "readAt": "2026-12-12",
+          "kind": "rate-limits",
+          "pageHash": "8528a956cd51b1d4395cd5b20a9b1a5d4b6c3ced162b7c35d0d2ffee94fade55",
+          "pageChars": 24445
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "authority": "vendor",
+          "title": "Pricing - Claude Platform Docs",
+          "readAt": "2026-12-12",
+          "kind": "pricing",
+          "pageHash": "82e7e7b64ad04b5757734c0d7ca845a8377fec7dc29be9eadf842c5725f01715",
+          "pageChars": 31863
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/models/overview",
+          "authority": "vendor",
+          "title": "Models overview - Claude Platform Docs",
+          "readAt": "2026-12-12",
+          "kind": "docs",
+          "pageHash": "c3a0a134896747a70829638a68f2fc4fe21e1cbc4583df9c9cba6891609dc887",
+          "pageChars": 11405
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+          "quote": "Claude Mythos 5.2 - Claude Platform Docs",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-2/overview"
+        },
+        {
+          "field": "knowledgeCutoff",
+          "value": "2026-06",
+          "quote": "Knowledge cutoff  | Claude Fable 5.2 | 1M | 128K | $8 / $40 | Moderate | Adaptive (always on) | high | Jun 2026 | Claude Mythos 5.2 This model | 1M | 128K | $8 / $40 | Moderate | Adaptive (always on) | high | Jun 2026",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-2/overview"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "huggingFaceId",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "Context window 1M tokens",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+          "reason": "contextWindow <- https://platform.claude.com/docs/en/models/mythos-5-2/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "131072",
+          "quote": "Max output 128K tokens",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+          "reason": "maxOutputTokens <- https://platform.claude.com/docs/en/models/mythos-5-2/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "releaseDate",
+          "value": "2026-11-09",
+          "quote": "Released November 9, 2026",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+          "reason": "releaseDate <- https://platform.claude.com/docs/en/models/mythos-5-2/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image->text",
+          "quote": "Input → output Text and images → text",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+          "reason": "modality <- https://platform.claude.com/docs/en/models/mythos-5-2/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Start tier | Model | Maximum requests per minute (RPM) | Maximum input tokens per minute (ITPM) | Maximum output tokens per minute (OTPM) | Claude Fable 5.2 | 4,000 | 500,000 | 100,000 | Claude Fable 5.1 and Claude Fable 5 1 | 4,000 | 500,000 | 100,000 | Claude Opus 5.5 | 4,000 | 2,000,000 | 400,000 | Claude Opus 5 | 1,000 | 2,000,000 | 400,000",
+          "sourceUrl": "https://platform.claude.com/docs/en/api/rate-limits",
+          "reason": "rate-limits quote does not name this model"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Build tier\n\n| Model | Maximum requests per minute (RPM) | Maximum input tokens per minute (ITPM) | Maximum output tokens per minute (OTPM)\n\n| Claude Fable 5.2 | 10,000 | 1,500,000 | 300,000\n| Claude Fable 5.1 and Claude Fable 5 1 | 10,000 | 1,500,000 | 300,000\n| Claude Opus 5.5 | 10,000 | 5,000,000 | 1,000,000\n| Claude Opus 5 | 5,000 | 5,000,000 | 1,000,000\n| Claude Opus 4.x 2 | 5,000 | 5,000,000 | 1,000,000\n| Claude Sonnet 5.5 | 10,000 | 5,000,000 | 1,000,000\n| Claude Sonnet 5 | 5,000 | 5,000,000 | 1,000,000\n| Claude Sonnet 4.6 | 5,000 | 5,000,000 | 1,000,000\n| Claude Haiku 5.5 | 10,000 | 5,000,000 | 1,000,000\n| Claude Haiku 4.5 | 5,000 | 5,000,000 | 1,000,000",
+          "sourceUrl": "https://platform.claude.com/docs/en/api/rate-limits",
+          "reason": "rate-limits quote is not a contiguous substring of the page"
+        },
+        {
+          "field": "rateLimits",
+          "quote": "Scale tier\n\n| Model | Maximum requests per minute (RPM) | Maximum input tokens per minute (ITPM) | Maximum output tokens per minute (OTPM)\n\n| Claude Fable 5.2 | 13,000 | 4,000,000 | 800,000\n| Claude Fable 5.1 and Claude Fable 5 1 | 13,000 | 4,000,000 | 800,000\n| Claude Opus 5.5 | 13,000 | 10,000,000 | 2,000,000\n| Claude Opus 5 | 10,000 | 10,000,000 | 2,000,000\n| Claude Opus 4.x 2 | 10,000 | 10,000,000 | 2,000,000\n| Claude Sonnet 5.5 | 13,000 | 10,000,000 | 2,000,000\n| Claude Sonnet 5 | 10,000 | 10,000,000 | 2,000,000\n| Claude Sonnet 4.6 | 10,000 | 10,000,000 | 2,000,000\n| Claude Haiku 5.5 | 13,000 | 10,000,000 | 2,000,000\n| Claude Haiku 4.5 | 10,000 | 10,000,000 | 2,000,000",
+          "sourceUrl": "https://platform.claude.com/docs/en/api/rate-limits",
+          "reason": "rate-limits quote is not a contiguous substring of the page"
+        },
+        {
+          "field": "pricing",
+          "quote": "Claude Mythos 5.2  | $8 / MTok | $40 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing",
+          "quote": "Claude Mythos 5.2  | $8 / MTok | $40 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing",
+          "quote": "Claude Mythos 5.2  | $8 / MTok | $40 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing",
+          "quote": "Claude Mythos 5.2  | $8 / MTok | $40 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Claude Mythos 5.2  | $4 / MTok | $20 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Claude Mythos 5.2  | $4 / MTok | $20 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Claude Mythos 5.2 | $16 USD / MTok | $80 USD / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Claude Mythos 5.2 | $16 USD / MTok | $80 USD / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        }
+      ],
+      "note": "Read 4 page(s): docs, rate-limits, pricing, docs. Extractor: gemini-2.5-flash-lite. 2 fact(s) verified, 15 candidate(s) rejected."
     },
     {
       "registryId": "meta/muse-ember",
@@ -4108,6 +4399,621 @@ export const CATALOGUE_INTAKE_RESEARCH: CatalogueIntakeResearch = {
       ],
       "rejected": [],
       "note": "Read 3 page(s): pricing, pricing, docs. 4 page(s) could not be read: https://docs.z.ai/guides/vlm/glm-5.3-flashx-legal, https://docs.z.ai/guides/vlm/glm-5.3-flashx, https://huggingface.co/zai-org/glm-5.3-flashx-legal, https://huggingface.co/thudm/glm-5.3-flashx-legal. Extractor: gemini-3.1-flash-lite-preview. 0 fact(s) verified, 0 candidate(s) rejected."
+    },
+    {
+      "registryId": "anthropic/claude-mythos-5",
+      "familyKey": "claudemythos5",
+      "modelId": "or-anthropic__claude-mythos-5",
+      "name": "Anthropic: Claude Mythos 5",
+      "researchedAt": "2026-12-12",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/models/mythos-5/overview",
+          "authority": "vendor",
+          "title": "Claude Mythos 5 - Claude Platform Docs",
+          "readAt": "2026-12-12",
+          "kind": "docs",
+          "pageHash": "8639b29afb4ab3ff5d49a248468692dc013bb53230046ebf4212165825be36b2",
+          "pageChars": 3562
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/api/rate-limits",
+          "authority": "vendor",
+          "title": "Rate limits - Claude Platform Docs",
+          "readAt": "2026-12-12",
+          "kind": "rate-limits",
+          "pageHash": "8528a956cd51b1d4395cd5b20a9b1a5d4b6c3ced162b7c35d0d2ffee94fade55",
+          "pageChars": 24445
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "authority": "vendor",
+          "title": "Pricing - Claude Platform Docs",
+          "readAt": "2026-12-12",
+          "kind": "pricing",
+          "pageHash": "82e7e7b64ad04b5757734c0d7ca845a8377fec7dc29be9eadf842c5725f01715",
+          "pageChars": 31863
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/models/overview",
+          "authority": "vendor",
+          "title": "Models overview - Claude Platform Docs",
+          "readAt": "2026-12-12",
+          "kind": "docs",
+          "pageHash": "c3a0a134896747a70829638a68f2fc4fe21e1cbc4583df9c9cba6891609dc887",
+          "pageChars": 11405
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://platform.claude.com/docs/en/models/mythos-5/overview",
+          "quote": "Claude Mythos 5 - Claude Platform Docs",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5/overview"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "huggingFaceId",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "Context window 1M tokens",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5/overview",
+          "reason": "contextWindow <- https://platform.claude.com/docs/en/models/mythos-5/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "131072",
+          "quote": "Max output 128K tokens",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5/overview",
+          "reason": "maxOutputTokens <- https://platform.claude.com/docs/en/models/mythos-5/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "knowledgeCutoff",
+          "value": "2026-01-01",
+          "quote": "Knowledge cutoff  | Jan 2026",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5/overview",
+          "reason": "knowledgeCutoff <- https://platform.claude.com/docs/en/models/mythos-5/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "knowledgeCutoff",
+          "value": "2026-01-01",
+          "quote": "Reliable knowledge cutoff Jan 2026",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5/overview",
+          "reason": "knowledgeCutoff <- https://platform.claude.com/docs/en/models/mythos-5/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "releaseDate",
+          "value": "2026-06-09",
+          "quote": "Released June 9, 2026",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5/overview",
+          "reason": "releaseDate <- https://platform.claude.com/docs/en/models/mythos-5/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image->text",
+          "quote": "Input → output Text and images → text",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5/overview",
+          "reason": "modality <- https://platform.claude.com/docs/en/models/mythos-5/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5/overview",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5/overview",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5/overview",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5/overview",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5/overview",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing.inputPerMillion",
+          "value": "10000",
+          "quote": "| Claude Mythos 5  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Claude Mythos 5  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing.outputPerMillion",
+          "value": "50000",
+          "quote": "| Claude Mythos 5  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Claude Mythos 5  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing.cacheWritePerMillion",
+          "value": "12500",
+          "quote": "| Claude Mythos 5  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Claude Mythos 5  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing.cacheWritePerMillion",
+          "value": "20000",
+          "quote": "| Claude Mythos 5  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Claude Mythos 5  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing.cacheReadPerMillion",
+          "value": "1000",
+          "quote": "| Claude Mythos 5  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Claude Mythos 5  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        }
+      ],
+      "note": "Read 4 page(s): docs, rate-limits, pricing, docs. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 21 candidate(s) rejected."
+    },
+    {
+      "registryId": "anthropic/claude-mythos-5.1",
+      "familyKey": "claudemythos51",
+      "modelId": "or-anthropic__claude-mythos-5.1",
+      "name": "Anthropic: Claude Mythos 5.1",
+      "researchedAt": "2026-12-12",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "authority": "vendor",
+          "title": "Claude Mythos 5.1 - Claude Platform Docs",
+          "readAt": "2026-12-12",
+          "kind": "docs",
+          "pageHash": "5050cc427534c92ec4baa795a0e459c8f452bace9eec35ab5464fbb7839c692b",
+          "pageChars": 3692
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/api/rate-limits",
+          "authority": "vendor",
+          "title": "Rate limits - Claude Platform Docs",
+          "readAt": "2026-12-12",
+          "kind": "rate-limits",
+          "pageHash": "8528a956cd51b1d4395cd5b20a9b1a5d4b6c3ced162b7c35d0d2ffee94fade55",
+          "pageChars": 24445
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "authority": "vendor",
+          "title": "Pricing - Claude Platform Docs",
+          "readAt": "2026-12-12",
+          "kind": "pricing",
+          "pageHash": "82e7e7b64ad04b5757734c0d7ca845a8377fec7dc29be9eadf842c5725f01715",
+          "pageChars": 31863
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/models/overview",
+          "authority": "vendor",
+          "title": "Models overview - Claude Platform Docs",
+          "readAt": "2026-12-12",
+          "kind": "docs",
+          "pageHash": "c3a0a134896747a70829638a68f2fc4fe21e1cbc4583df9c9cba6891609dc887",
+          "pageChars": 11405
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "quote": "Claude Mythos 5.1 - Claude Platform Docs",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "huggingFaceId",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "rejected": [
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "Context window 1M tokens",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "contextWindow <- https://platform.claude.com/docs/en/models/mythos-5-1/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "131072",
+          "quote": "Max output 128K tokens",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "maxOutputTokens <- https://platform.claude.com/docs/en/models/mythos-5-1/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "knowledgeCutoff",
+          "value": "2026-06",
+          "quote": "Reliable knowledge cutoff Jun 2026",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "knowledgeCutoff <- https://platform.claude.com/docs/en/models/mythos-5-1/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "releaseDate",
+          "value": "2026-09-01",
+          "quote": "Released September 1, 2026",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "releaseDate <- https://platform.claude.com/docs/en/models/mythos-5-1/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image->text",
+          "quote": "Input → output Text and images → text",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "modality <- https://platform.claude.com/docs/en/models/mythos-5-1/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "knowledgeCutoff",
+          "value": "2026-06",
+          "quote": "Training data cutoff Jun 2026",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "knowledgeCutoff <- https://platform.claude.com/docs/en/models/mythos-5-1/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "Context window 1M tokens",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "contextWindow <- https://platform.claude.com/docs/en/models/mythos-5-1/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "131072",
+          "quote": "Max output 128K tokens",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "maxOutputTokens <- https://platform.claude.com/docs/en/models/mythos-5-1/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "knowledgeCutoff",
+          "value": "2026-06",
+          "quote": "Knowledge cutoff  Jun 2026",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "knowledgeCutoff <- https://platform.claude.com/docs/en/models/mythos-5-1/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "1M",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "contextWindow <- https://platform.claude.com/docs/en/models/mythos-5-1/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "131072",
+          "quote": "128K",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "maxOutputTokens <- https://platform.claude.com/docs/en/models/mythos-5-1/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "knowledgeCutoff",
+          "value": "2026-06",
+          "quote": "Jun 2026",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "knowledgeCutoff <- https://platform.claude.com/docs/en/models/mythos-5-1/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "1M tokens",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "contextWindow <- https://platform.claude.com/docs/en/models/mythos-5-1/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "131072",
+          "quote": "128K tokens",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "maxOutputTokens <- https://platform.claude.com/docs/en/models/mythos-5-1/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "knowledgeCutoff",
+          "value": "2026-06",
+          "quote": "Jun 2026",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/overview",
+          "reason": "knowledgeCutoff <- https://platform.claude.com/docs/en/models/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "contextWindow",
+          "value": "1048576",
+          "quote": "1M tokens",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/overview",
+          "reason": "contextWindow <- https://platform.claude.com/docs/en/models/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "131072",
+          "quote": "128K tokens",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/overview",
+          "reason": "maxOutputTokens <- https://platform.claude.com/docs/en/models/overview: registry or catalogue already states this field"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing.inputPerMillion",
+          "value": "10000",
+          "quote": "| Claude Mythos 5.1  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Claude Mythos 5.1  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing.outputPerMillion",
+          "value": "50000",
+          "quote": "| Claude Mythos 5.1  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Claude Mythos 5.1  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing.cacheWritePerMillion",
+          "value": "12500",
+          "quote": "| Claude Mythos 5.1  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Claude Mythos 5.1  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing.cacheWritePerMillion",
+          "value": "20000",
+          "quote": "| Claude Mythos 5.1  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Claude Mythos 5.1  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing.cacheReadPerMillion",
+          "value": "250",
+          "quote": "| Claude Mythos 5.1  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "pricing quote does not state this number"
+        },
+        {
+          "field": "pricing",
+          "quote": "| Claude Mythos 5.1  | $10 / MTok | $50 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok",
+          "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "reason": "condition label is not in the quote"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/overview",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://platform.claude.com/docs/en/models/overview",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        }
+      ],
+      "note": "Read 4 page(s): docs, rate-limits, pricing, docs. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 36 candidate(s) rejected."
+    },
+    {
+      "registryId": "openai/gpt-5.6-cyber",
+      "familyKey": "gpt56cyber",
+      "modelId": "or-openai__gpt-5.6-cyber",
+      "name": "OpenAI: GPT-5.6 Cyber",
+      "researchedAt": "2026-12-12",
+      "status": "researched",
+      "sources": [
+        {
+          "url": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+          "authority": "vendor",
+          "title": "GPT-5.6 Cyber Model | OpenAI API",
+          "readAt": "2026-12-12",
+          "kind": "docs",
+          "pageHash": "40c1439ed9090ec2747477611804401d9519f30ce68901fc4a44acd6d8ac5346",
+          "pageChars": 2983
+        },
+        {
+          "url": "https://developers.openai.com/api/docs/guides/rate-limits",
+          "authority": "vendor",
+          "title": "Rate limits | OpenAI API",
+          "readAt": "2026-12-12",
+          "kind": "rate-limits",
+          "pageHash": "6981cfb18384c598ed8e8e56f5e62299580f0527ed8b63f615ce6633cd808a48",
+          "pageChars": 22886
+        },
+        {
+          "url": "https://developers.openai.com/api/docs/pricing",
+          "authority": "vendor",
+          "title": "Pricing | OpenAI API",
+          "readAt": "2026-12-12",
+          "kind": "pricing",
+          "pageHash": "8ea25b27e3127b985efacb3301884d8b186d7e63b40a6fcd92ac7c3938ab16b6",
+          "pageChars": 8291
+        }
+      ],
+      "facts": [
+        {
+          "field": "officialDocUrl",
+          "value": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+          "quote": "GPT-5.6 Cyber Model | OpenAI API",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber"
+        }
+      ],
+      "gaps": [
+        "parameterSize",
+        "huggingFaceId",
+        "vendorRateLimits",
+        "vendorPricing"
+      ],
+      "failedPages": [
+        {
+          "url": "https://openai.com/index/gpt-5.6-cyber",
+          "error": "HTTP 404"
+        }
+      ],
+      "rejected": [
+        {
+          "field": "contextWindow",
+          "value": "400000",
+          "quote": "400,000 context window",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+          "reason": "contextWindow <- https://developers.openai.com/api/docs/models/gpt-5.6-cyber: registry or catalogue already states this field"
+        },
+        {
+          "field": "maxOutputTokens",
+          "value": "128000",
+          "quote": "128,000 max output tokens",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+          "reason": "maxOutputTokens <- https://developers.openai.com/api/docs/models/gpt-5.6-cyber: registry or catalogue already states this field"
+        },
+        {
+          "field": "knowledgeCutoff",
+          "value": "2026-02-16",
+          "quote": "Feb 16, 2026 knowledge cutoff",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+          "reason": "knowledgeCutoff <- https://developers.openai.com/api/docs/models/gpt-5.6-cyber: registry or catalogue already states this field"
+        },
+        {
+          "field": "modality",
+          "value": "text+image->text",
+          "quote": "Input\n\nText, Image\n\nOutput\n\nText",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+          "reason": "modality <- https://developers.openai.com/api/docs/models/gpt-5.6-cyber: registry or catalogue already states this field"
+        },
+        {
+          "field": "rateLimits",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+          "reason": "rate-limits source is vendor/docs, not a vendor rate-limits page"
+        },
+        {
+          "field": "rateLimits",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+          "reason": "rate-limits source is vendor/docs, not a vendor rate-limits page"
+        },
+        {
+          "field": "rateLimits",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+          "reason": "rate-limits source is vendor/docs, not a vendor rate-limits page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        },
+        {
+          "field": "pricing",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+          "reason": "pricing source is vendor/docs, not a vendor pricing page"
+        }
+      ],
+      "note": "Read 3 page(s): docs, rate-limits, pricing. 1 page(s) could not be read: https://openai.com/index/gpt-5.6-cyber. Extractor: gemini-2.5-flash-lite. 1 fact(s) verified, 12 candidate(s) rejected."
     },
     {
       "registryId": "particle-ai/particle-1",
