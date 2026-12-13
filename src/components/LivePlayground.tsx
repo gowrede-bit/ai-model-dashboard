@@ -21,7 +21,13 @@ import { throughputOf, ttftOf } from '../services/metricSelectors';
 import { track } from '../services/analytics';
 import { readToken } from '../services/authClient';
 import { saveRun, type SavedRunResult } from '../services/runClient';
-import { communityOptIn, setCommunityOptIn, submitCommunitySample } from '../services/communityClient';
+import {
+  communityOptIn,
+  fetchCommunityAggregate,
+  setCommunityOptIn,
+  submitCommunitySample,
+  type CommunityAggregate
+} from '../services/communityClient';
 
 interface LivePlaygroundProps {
   models: AIModel[];
@@ -73,6 +79,7 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [savedLink, setSavedLink] = useState<string | null>(null);
   const [savePublic, setSavePublic] = useState<boolean>(true);
+  const [network, setNetwork] = useState<Record<string, CommunityAggregate | null>>({});
 
   /**
    * Providers with a non-blank key in the set App handed down.
@@ -114,6 +121,29 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
       return changed ? next : prev;
     });
   }, [keyedProviders, models]);
+
+  // The network baseline, when there are enough samples to publish one. Below the threshold the
+  // tile says so rather than drawing a p95 over three readings.
+  useEffect(() => {
+    // Only a reader who opted in sees the network baseline. That keeps a non-consenting visit
+    // from making the request at all, and it keeps the panel's default state one load lighter.
+    if (!shareMeasurements || !communityOptIn()) {
+      // oxlint-disable-next-line react/set-state-in-effect
+      setNetwork({});
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const entries = await Promise.all(
+        selectedModelIds.map(async (id) => [id, await fetchCommunityAggregate(id)] as const)
+      );
+      if (cancelled) return;
+      setNetwork(Object.fromEntries(entries));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedModelIds, shareMeasurements]);
 
   const handleAddModel = (modelId: string) => {
     if (selectedModelIds.length >= 4 || selectedModelIds.includes(modelId)) return;
@@ -479,7 +509,7 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(3, 1fr)',
+                  gridTemplateColumns: 'repeat(4, 1fr)',
                   gap: 'var(--space-2)',
                   padding: 'var(--space-2) var(--space-4)',
                   background: 'var(--bg-canvas-alt)',
@@ -514,6 +544,16 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
                     {exec && (exec.status === 'completed' || exec.status === 'running')
                       ? `$${(exec.cost ?? 0).toFixed(4)}`
                       : '—'}
+                  </div>
+                </div>
+                <div title="Aggregate of opt-in community measurements; shown only at 20 or more samples">
+                  <div style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Network p95 TTFT</div>
+                  <div className="mp-metric__value" style={{ fontSize: 'var(--fs-sm)' }}>
+                    {network[modelId]?.sufficient
+                      ? `${network[modelId]?.ttft?.p95 ?? '—'}ms`
+                      : network[modelId]
+                        ? `${network[modelId]?.sampleCount ?? 0}/20`
+                        : '—'}
                   </div>
                 </div>
               </div>

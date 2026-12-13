@@ -407,6 +407,10 @@ export function LandingPage({
             </p>
             <h2 id="closing-title">Stop guessing which model is up.</h2>
             <p>Measure yours, save the stack, then route around the next outage.</p>
+            <p className="mp-landing__fineprint">
+              In CI: <code>npx modelpulse check . --fail-on retired</code> — and the same report
+              comes from the MCP server and <a href="/api/v1">the public API</a>.
+            </p>
           </div>
           <div className="mp-landing__actions">
             <a href={`${APP_PATH}?tab=stack`} className="mp-btn mp-btn--primary mp-landing__action">
@@ -458,6 +462,8 @@ export function LandingPage({
               <a href="/cost">Cost Planner</a>
               <a href="/scorecards">Provider scorecards</a>
               <a href="/status">Provider status</a>
+              <a href="/api/v1">Public API</a>
+              <a href="/data/index.json">Open data</a>
               <a href="/api">API plan</a>
             </div>
             <div>
