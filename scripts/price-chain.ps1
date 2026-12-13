@@ -43,6 +43,12 @@ $LogDir = Join-Path $Root '.workbuddy-ai\logs'
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $Log = Join-Path $LogDir 'price-chain.log'
 
+# Bound the log: an unattended file that grows forever eventually fails to write, and the first
+# sign of that is a silent day rather than a full disk.
+if ((Test-Path $Log) -and ((Get-Item $Log).Length -gt 5MB)) {
+    Move-Item -LiteralPath $Log -Destination ($Log + '.' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.old') -Force
+}
+
 function Say([string]$Message) {
     $line = "{0} {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Message
     Add-Content -Path $Log -Value $line
