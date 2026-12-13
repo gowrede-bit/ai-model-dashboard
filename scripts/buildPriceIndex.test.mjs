@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { committedLedger } from './build-price-index.mjs';
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const generatedIndex = join(ROOT, 'src', 'data', 'priceIndexData.ts');
 
 /**
  * A build on a machine that has no ledger must not erase the one that is committed.
@@ -39,5 +44,21 @@ describe('the committed ledger block', () => {
 
   it('is null when the committed file cannot be read', () => {
     expect(committedLedger(tempIndex('not json at all'))).toBeNull();
+  });
+
+  /**
+   * The regression this guards is not in `committedLedger`; it is in how the module is loaded.
+   * The builder used to run its whole build at import time, so this test's own import rewrote
+   * `src/data/priceIndexData.ts` and `.json` — every `npm test` left the tree dirty, and a
+   * collection commit could carry an index nobody had asked for.
+   */
+  it('does not rebuild the generated files just because it was imported', () => {
+    const before = statSync(generatedIndex).mtimeMs;
+    execFileSync(
+      process.execPath,
+      ['--input-type=module', '-e', "await import('./scripts/build-price-index.mjs');"],
+      { cwd: ROOT, stdio: 'ignore' }
+    );
+    expect(statSync(generatedIndex).mtimeMs).toBe(before);
   });
 });
