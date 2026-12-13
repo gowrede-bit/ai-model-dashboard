@@ -48,6 +48,7 @@ npm run verify:auth-e2e      # drive signup, reset, trial, stack publish and del
 npm run verify:uptime        # check /healthz and the public API from outside the process
 npm run report:weekly        # generate the weekly price/reliability report
 npm run report:quarterly     # the same, over a 90-day window, for the quarterly report
+npm run export:open-data     # build the DOI / Hugging Face / Kaggle upload bundle
 npm run verify:deploy-origin   # refuses a build whose origin is the placeholder, localhost or plain HTTP
 
 # Price collection — the four steps the daily chain runs, one at a time

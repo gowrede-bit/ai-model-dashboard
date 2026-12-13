@@ -54,3 +54,6 @@ __pycache__/
 # A convenience copy of scripts/start-tunnel.bat at the repository root, so it is one command to
 # type from an elevated prompt. The canonical copy is the one under scripts/.
 /start-tunnel.bat
+
+# Generated open-data bundles for DOI/mirror publication.
+exports/
