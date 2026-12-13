@@ -34,7 +34,7 @@
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 // The catalogue has two committed sources, and the changelog has to cover both.
@@ -451,7 +451,12 @@ async function main() {
   console.log(`  ledger: ${LEDGER}`);
 }
 
-main().catch((err) => {
-  console.error(`catalogue changelog FAILED: ${err?.stack || err}`);
-  process.exitCode = 1;
-});
+// Only a direct run writes the ledger and the freshness stamp. Importing this module for
+// `collapse` — as the tests do — used to run `main()` as a side effect and move
+// `src/data/catalogueCheck.ts` on every `npm test`.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error(`catalogue changelog FAILED: ${err?.stack || err}`);
+    process.exitCode = 1;
+  });
+}

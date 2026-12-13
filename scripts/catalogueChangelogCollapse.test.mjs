@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { collapse } from './catalogue-changelog.mjs';
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const CHECK = join(ROOT, 'src', 'data', 'catalogueCheck.ts');
 
 /**
  * The ledger's duplicate rule.
@@ -78,5 +85,22 @@ describe('collapsing duplicate entries', () => {
 
     expect(out).toHaveLength(1);
     expect(out[0].at).toBe('2026-12-05T00:00:00.000Z');
+  });
+});
+
+/**
+ * The generator used to call `main()` at import time. These tests import it for one pure
+ * function, so every `npm test` moved the freshness stamp (`src/data/catalogueCheck.ts`) and
+ * left the tree dirty — the same landmine the price-index builder had.
+ */
+describe('importing the generator', () => {
+  it('does not rewrite the freshness stamp', () => {
+    const before = statSync(CHECK).mtimeMs;
+    execFileSync(
+      process.execPath,
+      ['--input-type=module', '-e', "await import('./scripts/catalogue-changelog.mjs');"],
+      { cwd: ROOT, stdio: 'ignore' }
+    );
+    expect(statSync(CHECK).mtimeMs).toBe(before);
   });
 });
