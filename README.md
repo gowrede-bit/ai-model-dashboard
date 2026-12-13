@@ -2392,3 +2392,28 @@ the keydown listener is actually attached and that focus is restored on close.
   still renders the assumed value until a probe lands.
 - Registry model *categories* are only partly sourced: vision and reasoning come from real API
   metadata, but "coding" still falls back to matching the id.
+
+---
+
+## Licence
+
+The code in this repository is licensed under the **GNU Affero General Public License, version 3
+or later** — the full text is in [`LICENSE`](LICENSE).
+
+That choice is deliberate. Self-hosting it is allowed; running your own copy of it is allowed
+too, but if you offer it to other people over a network you have to publish your changes. It
+keeps the useful part available to anyone while stopping the hosted service from being copied
+wholesale.
+
+The **data** is a separate question from the code, and it does not travel with the licence above:
+
+- The curated catalogue and the published datasets are copyright AI Model Pulse. Link and cite
+  them freely; attribution is appreciated, and the open-data endpoints carry it in the payload
+  so a downstream user carries it by construction.
+- Model names, provider names and logos are trademarks of their respective owners, used to
+  identify the services being measured.
+- The price ledger, the measurement database, the account service's secrets and the deployed
+  servers are **not in this repository** and are not covered by the licence.
+
+Third-party code keeps its own licence: React and Vite (MIT), Lucide (ISC), Inter and JetBrains
+Mono (SIL Open Font License 1.1).

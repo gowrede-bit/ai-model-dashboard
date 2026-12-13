@@ -2,6 +2,7 @@
   "name": "modelpulse",
   "version": "1.0.0",
   "description": "Check the AI models a repository depends on for retirement, deprecation and provider risk. Offline, no account, one command.",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "bin": {
     "modelpulse": "./bin/modelpulse.mjs"
