@@ -27,6 +27,7 @@ export const COOKIES_PAGE: LegalPageContent = {
             'Measurements with their timestamps.',
             'The sign-in session token, if you use an account.',
             'A random analytics session id in sessionStorage, which disappears when the tab closes.',
+            'An opt-in switch for anonymous community measurements. Turning it on is the only consent; it never sends a prompt, a key, an account id or an IP.',
             'Your filters and preferences.'
           ]
         },

@@ -75,7 +75,8 @@ export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }
           scorecards: '/scorecards.json',
           badges: '/badge/model/<id>.svg',
           finder: '/find.json',
-          costPlanner: '/cost.json'
+          costPlanner: '/cost.json',
+          community: '/api/v1/community/<modelId>'
         },
         attribution: ATTRIBUTION,
         generatedAt: new Date().toISOString()

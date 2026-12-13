@@ -451,6 +451,15 @@ export interface AccountExport {
     lastSentAt: string | null;
   }>;
   trial?: { startedAt: string; endsAt: string } | null;
+  playgroundRuns?: Array<{
+    title: string;
+    prompt: string;
+    models: string[];
+    results: Array<Record<string, unknown>>;
+    isPublic: boolean;
+    publicSlug: string | null;
+    createdAt: string;
+  }>;
   notIncluded: string[];
 }
 

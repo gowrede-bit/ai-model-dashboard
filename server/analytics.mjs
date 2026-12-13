@@ -25,6 +25,7 @@ export const ANALYTICS_EVENTS = new Set([
   'search',
   'filter_apply',
   'model_measure',
+  'run_saved',
   'fallback_copy',
   'alert_subscribed',
   'stack_created',

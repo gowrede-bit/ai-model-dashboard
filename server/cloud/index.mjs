@@ -36,6 +36,10 @@ import { createPublicApiRoutes } from '../publicApi.mjs';
 import { createBadgeRoutes } from '../badges.mjs';
 import { createScorecardRoutes } from '../scorecardPage.mjs';
 import { createToolRoutes } from '../toolsPage.mjs';
+import { createRunStore } from './runs.mjs';
+import { createRunRoutes } from './runRoutes.mjs';
+import { createCommunityStore } from '../community.mjs';
+import { createCommunityRoutes } from '../communityRoutes.mjs';
 import { loadCatalogueDigest } from '../catalogue.mjs';
 import { createAssistantServices } from '../assistant/index.mjs';
 
@@ -123,6 +127,9 @@ export async function createCloudServices({ rootDir, env = process.env, noindex 
   const channels = createChannelStore(db, { pepper });
   const analytics = createAnalyticsStore(db);
   analytics.prune();
+  const runs = createRunStore(db);
+  const community = createCommunityStore(db);
+  community.prune();
 
   // The provider status history. One row per provider per day, written by a background
   // probe of the same gateways the browser measures for the dashboard's live sweep.
@@ -174,6 +181,8 @@ export async function createCloudServices({ rootDir, env = process.env, noindex 
     log
   });
   const handleAnalyticsRequest = createAnalyticsRoutes({ store: analytics, log });
+  const handleRunRequest = createRunRoutes({ store, runs, noindex });
+  const handleCommunityRequest = createCommunityRoutes({ store: community });
   const handleOpenDataRequest = createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex });
   // The versioned public API and the embeddable badges. Both read-only, both keyless, and both
   // mounted before the `/api/*` loopback guard in `server/index.mjs`.
@@ -296,12 +305,18 @@ export async function createCloudServices({ rootDir, env = process.env, noindex 
     handleStackRequest,
     handleAnalyticsRequest,
     handleOpenDataRequest,
+    // Community aggregates live under `/api/v1/community`, so they must answer before the
+    // general public API router.
+    handleCommunityRequest,
     handlePublicApiRequest,
+    handleRunRequest,
     handleBadgeRequest,
     handleScorecardRequest,
     handleToolRequest,
     stacks,
     channels,
+    runs,
+    community,
     analytics,
     handleAssistantRequest: assistant.handleAssistantRequest,
     assistant,

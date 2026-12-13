@@ -27,6 +27,8 @@ const cloud = await createCloudServices({ rootDir: ROOT, env: process.env, log: 
 const server = createServer((req, res) => {
   void (async () => {
     if (await cloud.handleStackRequest(req, res)) return;
+    if (await cloud.handleRunRequest(req, res)) return;
+    if (await cloud.handleCommunityRequest(req, res)) return;
     if (await cloud.handlePublicApiRequest(req, res)) return;
     if (await cloud.handleAuthRequest(req, res)) return;
     res.writeHead(404, { 'content-type': 'application/json' });
@@ -109,6 +111,44 @@ try {
 
   const api = await call('/api/v1/models?limit=1');
   ok('the public API answers without a key', api.status === 200 && Array.isArray(api.payload?.models));
+
+  const run = await call('/auth-api/runs', {
+    method: 'POST',
+    token,
+    body: {
+      title: 'E2E run',
+      prompt: 'prompt that must not appear publicly',
+      models: ['gpt-4o'],
+      results: [{ id: 'gpt-4o', status: 'completed', ttftMs: 120, tokensPerSec: 45, totalTimeMs: 900 }],
+      isPublic: true
+    }
+  });
+  const runSlug = run.payload?.run?.publicSlug ?? null;
+  ok('a playground run can be saved and published', Boolean(runSlug), `status ${run.status}`);
+  if (runSlug) {
+    const page = await fetch(`${base}/r/${runSlug}`);
+    const html = await page.text();
+    ok(
+      'the public run page shows the numbers and withholds the prompt',
+      page.status === 200 && html.includes('E2E run') && !html.includes('prompt that must not appear publicly')
+    );
+  }
+
+  const noConsent = await call('/measurements-api/sample', {
+    method: 'POST',
+    body: { modelId: 'gpt-4o', ttftMs: 100 }
+  });
+  ok('a community sample without consent is refused', noConsent.status === 400);
+  const consented = await call('/measurements-api/sample', {
+    method: 'POST',
+    body: { modelId: 'gpt-4o', providerId: 'openai', ttftMs: 100, tokensPerSec: 40, consent: true }
+  });
+  ok('a consented community sample is accepted', consented.status === 202);
+  const community = await call('/api/v1/community/gpt-4o');
+  ok(
+    'community aggregates below the threshold publish no statistic',
+    community.status === 200 && community.payload?.aggregate?.sufficient === false
+  );
 
   // The HTTP reset request is cooldown-gated (a code was issued minutes ago for signup), so the
   // reset code is minted through the same store method and the HTTP confirm/password path is

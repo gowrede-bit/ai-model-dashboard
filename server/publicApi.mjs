@@ -166,7 +166,8 @@ export function createPublicApiRoutes({ rootDir, snapshots, statusIndex }) {
           status: '/api/v1/status?days=30',
           priceIndex: '/api/v1/price-index',
           compare: '/api/v1/compare?models=a,b',
-          fallback: '/api/v1/fallback/:id'
+          fallback: '/api/v1/fallback/:id',
+          community: '/api/v1/community/:modelId'
         },
         notes: [
           'No key is required and there is no rate limit beyond basic burst protection.',

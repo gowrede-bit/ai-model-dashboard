@@ -118,15 +118,19 @@ A published stack is a server-rendered page at `/s/<slug>`, with `.json` beside 
 not listed.
 
 The versioned public API is `/api/v1` — `models`, `models/:id`, `providers`, `providers/:id`,
-`status`, `price-index`, `compare` and `fallback`. It needs no key, sends CORS `*`, and answers
-conditional requests with ETag/304. `/scorecards` is the human page for the same provider
+`status`, `price-index`, `compare`, `fallback` and `community/:modelId`. It needs no key, sends
+CORS `*`, and answers conditional requests with ETag/304. `/scorecards` is the human page for the same provider
 components. Embeddable badges live at `/badge/model/<id>.svg` and `/badge/provider/<id>.svg`, and
 the high-intent tools at `/find` (Model Finder) and `/cost` (Cost Planner) share their logic with
-the CLI so a page and a terminal cannot disagree. A private stack has no slug to find. The open-data routes
-(`/data/catalogue.json`, `/data/status.json?days=30`, `/data/price-index.json`,
-`/data/stacks.json`) expose the same figures with attribution and CORS, and first-party analytics
-lives at `/events-api/event` — no cookie, no IP, no identifier beyond a tab-scoped random id,
-dropped under Do Not Track.
+the CLI so a page and a terminal cannot disagree.
+
+Saved playground runs live at `/r/<slug>`; the public page shows the measured numbers and never the
+prompt. Opt-in community measurements arrive at `/measurements-api/sample` — no prompt, no key, no
+account, no IP — and are published at `/api/v1/community/<modelId>` only once 20 samples exist.
+A private stack has no slug to find. The open-data routes (`/data/catalogue.json`,
+`/data/status.json?days=30`, `/data/price-index.json`, `/data/stacks.json`) expose the same figures
+with attribution and CORS, and first-party analytics lives at `/events-api/event` — no cookie, no
+IP, no identifier beyond a tab-scoped random id, dropped under Do Not Track.
 
 Two crawlable pages answer the questions that come up when a provider changes something:
 

@@ -903,6 +903,11 @@ export class AuthStore {
     const trialRow = hasTable('pro_trials')
       ? this.db.prepare('SELECT started_at, ends_at FROM pro_trials WHERE user_id = ?').get(userId)
       : null;
+    const runRows = hasTable('playground_runs')
+      ? this.db
+          .prepare('SELECT title, prompt, models, results, is_public, public_slug, created_at FROM playground_runs WHERE user_id = ? ORDER BY created_at ASC')
+          .all(userId)
+      : [];
 
     return {
       exportedAt: this.iso(),
@@ -953,6 +958,15 @@ export class AuthStore {
         lastSentAt: row.last_sent_at ?? null
       })),
       trial: trialRow ? { startedAt: trialRow.started_at, endsAt: trialRow.ends_at } : null,
+      playgroundRuns: runRows.map((row) => ({
+        title: row.title,
+        prompt: row.prompt,
+        models: JSON.parse(row.models),
+        results: JSON.parse(row.results),
+        isPublic: row.is_public === 1,
+        publicSlug: row.public_slug ?? null,
+        createdAt: row.created_at
+      })),
       notIncluded: [
         'The password hash — it is a credential, not account data.',
         'Session tokens — they are the session, so including them would let the recipient sign in.',
@@ -1015,6 +1029,9 @@ export class AuthStore {
         this.db.prepare('DELETE FROM alert_channels WHERE user_id = ?').run(userId);
       }
       if (tableExists('pro_trials')) this.db.prepare('DELETE FROM pro_trials WHERE user_id = ?').run(userId);
+      if (tableExists('playground_runs')) {
+        this.db.prepare('DELETE FROM playground_runs WHERE user_id = ?').run(userId);
+      }
       this.db.prepare('DELETE FROM otp_codes WHERE email = ?').run(address);
       this.db.prepare('DELETE FROM signup_tickets WHERE email = ?').run(address);
       this.db.prepare('DELETE FROM users WHERE id = ?').run(userId);

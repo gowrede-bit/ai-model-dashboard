@@ -494,9 +494,17 @@ async function main() {
       const handledStacks = await cloud.handleStackRequest(req, res);
       if (handledStacks) return;
 
+      // Saved playground runs: their public pages and their account API.
+      const handledRuns = await cloud.handleRunRequest(req, res);
+      if (handledRuns) return;
+
       // Open data. Public, CORS-open and independent of an account.
       const handledOpenData = await cloud.handleOpenDataRequest(req, res);
       if (handledOpenData) return;
+
+      // Opt-in community samples and their aggregate.
+      const handledCommunity = await cloud.handleCommunityRequest(req, res);
+      if (handledCommunity) return;
 
       // The versioned public API and badges. They must answer before `/api/*`, whose guard
       // refuses every route on a published hostname.

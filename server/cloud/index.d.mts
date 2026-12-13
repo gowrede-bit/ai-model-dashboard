@@ -34,6 +34,10 @@ export interface CloudServices {
   handleScorecardRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
   /** The Model Finder and Cost Planner pages at `/find` and `/cost`. */
   handleToolRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
+  /** Saved playground runs: `/r/*` and `/auth-api/runs*`. */
+  handleRunRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
+  /** Opt-in community samples at `/measurements-api/sample` and their aggregate. */
+  handleCommunityRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
   /** The assistant's own surface, under `/assistant-api/*`. */
   handleAssistantRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
   assistant: AssistantServicesLike;

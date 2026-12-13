@@ -21,6 +21,13 @@ import { buildStackReport, moneyLabel, reportHeadline, renderStackReportMarkdown
 import { createCatalogueIndex, priceLabel } from '../../shared/stack.mjs';
 import type { StackReport } from '../../shared/stack.mjs';
 import {
+  deleteRun,
+  fetchRuns,
+  publishRun,
+  publicRunUrl,
+  type SavedRun
+} from '../services/runClient';
+import {
   createChannel,
   createStack,
   deleteChannel,
@@ -83,6 +90,8 @@ export function StackPanel({ signedIn, onSignIn }: StackPanelProps) {
   const [channelLabel, setChannelLabel] = useState('');
   const [channelUrl, setChannelUrl] = useState('');
   const [copyState, setCopyState] = useState<'idle' | 'copied'>('idle');
+  const [runs, setRuns] = useState<SavedRun[]>([]);
+  const [runBusy, setRunBusy] = useState<string | null>(null);
   const [reportCopied, setReportCopied] = useState(false);
   const reportRef = useRef<HTMLDivElement | null>(null);
 
@@ -139,6 +148,15 @@ export function StackPanel({ signedIn, onSignIn }: StackPanelProps) {
     };
   }, [signedIn]);
 
+  const loadRuns = useCallback(async () => {
+    if (!signedIn) return;
+    try {
+      setRuns(await fetchRuns());
+    } catch {
+      // Saved runs are optional; the panel still works without the account service.
+    }
+  }, [signedIn]);
+
   const loadChannels = useCallback(async () => {
     if (!signedIn) return;
     try {
@@ -153,6 +171,11 @@ export function StackPanel({ signedIn, onSignIn }: StackPanelProps) {
     // oxlint-disable-next-line react/set-state-in-effect
     void loadChannels();
   }, [loadChannels]);
+
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
+    void loadRuns();
+  }, [loadRuns]);
 
   const report: StackReport = useMemo(
     () =>
@@ -649,6 +672,76 @@ export function StackPanel({ signedIn, onSignIn }: StackPanelProps) {
               </div>
             )}
           </div>
+
+          <section className="mp-stack__channels" aria-labelledby="runs-title">
+            <div className="mp-stack__channels-head">
+              <h3 id="runs-title">Saved playground runs</h3>
+              <span>{runs.length}</span>
+            </div>
+            {runs.length === 0 ? (
+              <p className="mp-stack__muted">
+                No saved runs yet. Run a prompt in the playground and press Save run to keep the
+                measurements.
+              </p>
+            ) : (
+              <ul className="mp-stack__channel-list">
+                {runs.map((run) => {
+                  const link = publicRunUrl(run, origin);
+                  return (
+                    <li key={run.id}>
+                      <div>
+                        <strong>{run.title}</strong>
+                        <small>
+                          {run.models.length} model{run.models.length === 1 ? '' : 's'} ·{' '}
+                          {formatDate(run.createdAt)} · {run.isPublic ? 'public' : 'private'}
+                        </small>
+                      </div>
+                      <div className="mp-stack__channel-actions">
+                        {link && (
+                          <a className="mp-btn mp-btn--sm mp-btn--ghost" href={link} target="_blank" rel="noreferrer">
+                            Open
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          className="mp-btn mp-btn--sm mp-btn--ghost"
+                          disabled={runBusy === run.id}
+                          onClick={async () => {
+                            setRunBusy(run.id);
+                            try {
+                              const updated = await publishRun(run.id, !run.isPublic);
+                              setRuns((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+                            } finally {
+                              setRunBusy(null);
+                            }
+                          }}
+                        >
+                          {run.isPublic ? 'Make private' : 'Publish'}
+                        </button>
+                        <button
+                          type="button"
+                          className="mp-stack__icon"
+                          aria-label={`Delete ${run.title}`}
+                          disabled={runBusy === run.id}
+                          onClick={async () => {
+                            setRunBusy(run.id);
+                            try {
+                              await deleteRun(run.id);
+                              setRuns((current) => current.filter((item) => item.id !== run.id));
+                            } finally {
+                              setRunBusy(null);
+                            }
+                          }}
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
 
           <section className="mp-stack__channels" aria-labelledby="channels-title">
             <div className="mp-stack__channels-head">

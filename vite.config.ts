@@ -126,6 +126,8 @@ function accountService(): Plugin {
           pathname.startsWith('/auth-api/') ||
           pathname.startsWith('/assistant-api/') ||
           pathname.startsWith('/events-api/') ||
+          pathname.startsWith('/measurements-api/') ||
+          pathname.startsWith('/r/') ||
           pathname.startsWith('/data/') ||
           pathname.startsWith('/api/v1') ||
           pathname.startsWith('/badge/') ||
@@ -151,7 +153,9 @@ function accountService(): Plugin {
           .then(
             async (cloud) =>
               (await cloud.handleStackRequest(req, res)) ||
+              (await cloud.handleRunRequest(req, res)) ||
               (await cloud.handleOpenDataRequest(req, res)) ||
+              (await cloud.handleCommunityRequest(req, res)) ||
               (await cloud.handlePublicApiRequest(req, res)) ||
               (await cloud.handleBadgeRequest(req, res)) ||
               (await cloud.handleScorecardRequest(req, res)) ||
