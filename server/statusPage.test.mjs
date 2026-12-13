@@ -158,6 +158,27 @@ describe('the status page', () => {
   });
 
   /**
+   * A status link is shared most often while something is broken, and a preview built from a
+   * title alone is the weakest possible card. The image has to be absolute: Slack and X do not
+   * resolve a root-relative path.
+   */
+  it('carries a complete social card with an absolute image', () => {
+    const { db, snapshots } = store();
+    try {
+      const html = page(snapshots);
+      expect(html).toContain('<meta property="og:image" content="https://modelpulse.ai/og-image.png" />');
+      expect(html).toContain('<meta property="og:image:alt"');
+      expect(html).toContain('<meta property="og:description"');
+      expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
+      expect(html).toContain('<meta name="twitter:image" content="https://modelpulse.ai/og-image.png" />');
+      expect(html).toContain('<meta name="twitter:description"');
+      expect(html).not.toContain('content="/og-image.png"');
+    } finally {
+      db.close();
+    }
+  });
+
+  /**
    * The page builds its own document instead of starting from the Vite shell, so it is the one
    * page that has to be told a launch is private. It was not, and a `SITE_NOINDEX=true` build
    * therefore shipped this page indexable while every other document said `noindex,nofollow` —

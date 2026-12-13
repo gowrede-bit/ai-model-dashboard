@@ -74,3 +74,28 @@ describe('FallbackGenerator copy', () => {
     expect(html).not.toMatch(/guaranteed|zero downtime/i);
   });
 });
+
+/** The JSON snippet rendered in the code panel, decoded back out of server-rendered HTML. */
+function renderedOpenAiConfig(html: string): { model: string; fallbacks: string[] } {
+  const snippets = [...html.matchAll(/<pre class="mp-code__pre">([\s\S]*?)<\/pre>/g)].map((match) =>
+    match[1]
+      .replaceAll('&quot;', '"')
+      .replaceAll('&#x27;', "'")
+      .replaceAll('&amp;', '&')
+  );
+  const json = snippets.find((snippet) => snippet.trimStart().startsWith('{'));
+  if (!json) throw new Error('no JSON config snippet rendered');
+  return JSON.parse(json);
+}
+
+describe('FallbackGenerator failover chain', () => {
+  it('never lists the selected replacement as its own fallback', () => {
+    // The router always returns three alternates and the first one is the default replacement.
+    // Passing the whole chain through named `alt-a` as both the configured model and the first
+    // entry in its own `fallbacks` — a config that can retry the endpoint it is escaping.
+    const config = renderedOpenAiConfig(renderTab());
+    expect(config.model).toBe('alt-a');
+    expect(config.fallbacks).toEqual(['alt-b', 'alt-c']);
+    expect(config.fallbacks).not.toContain(config.model);
+  });
+});

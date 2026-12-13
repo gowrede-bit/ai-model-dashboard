@@ -298,6 +298,39 @@
   color: var(--status-operational);
 }
 
+/* The scale proof sits under the fine print rather than only in "How it works", because a
+   first-time reader decides whether the site is real before they scroll. The numbers are
+   computed from the catalogue, never typed into this file. */
+.mp-landing__proof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  letter-spacing: 0.02em;
+}
+
+.mp-landing__proof strong {
+  color: var(--text-primary);
+  font-size: var(--fs-mono-lg);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.mp-landing__proof > span[aria-hidden] {
+  color: var(--text-muted);
+}
+
+.mp-landing__proof time {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
 /* ── Live product window ──────────────────────────────────────────────── */
 
 .mp-landing__visual {
@@ -812,6 +845,96 @@
 
 .mp-landing__decision {
   padding: clamp(40px, 6vw, 72px) 28px 0;
+}
+
+/* ── Failover example ─────────────────────────────────────────────────── */
+
+.mp-landing__config {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(28px, 4vw, 56px);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 28px clamp(48px, 6vw, 76px);
+}
+
+.mp-landing__config .mp-landing__section-head > p:last-child strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.mp-landing__config-window {
+  min-width: 0;
+}
+
+.mp-landing__config-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+}
+
+.mp-landing__config-file svg {
+  color: var(--text-link);
+}
+
+.mp-landing__config-tag {
+  padding: 2px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The code panel is not a screenshot: the full generated config is rendered as selectable text,
+   so a reader can read or copy it without opening the app. */
+.mp-landing__config-code {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: var(--space-5);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  line-height: 1.7;
+  tab-size: 2;
+  /* Wrap rather than clip: the generated attribution line is longer than the panel, and a
+     horizontally cut-off config reads as broken in the one place the page is showing a real
+     artefact. The whole snippet is shown — the `fallbacks` line is the payoff, so it must not
+     sit below an internal scrollbar. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mp-landing__config-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--border-divider);
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.mp-landing__config-foot > span {
+  max-width: 32ch;
+  color: var(--text-tertiary);
+  font-size: var(--fs-mono-xs);
+  line-height: 1.5;
+}
+
+.mp-landing__config-foot .mp-landing__action {
+  min-height: 40px;
+  flex-shrink: 0;
 }
 
 /* ── Trust strip ──────────────────────────────────────────────────────── */
@@ -1520,6 +1643,11 @@
   .mp-landing__headline {
     font-size: clamp(40px, 6.2vw, 58px);
   }
+
+  .mp-landing__config {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
 }
 
 @media (max-width: 900px) {
@@ -1587,6 +1715,15 @@
     margin-top: var(--space-4);
   }
 
+  .mp-landing__proof {
+    margin-top: var(--space-4);
+    gap: 4px 8px;
+  }
+
+  .mp-landing__proof strong {
+    font-size: var(--fs-mono);
+  }
+
   .mp-landing__window-bar {
     min-height: 40px;
   }
@@ -1618,6 +1755,26 @@
   .mp-landing__how {
     padding-left: var(--space-4);
     padding-right: var(--space-4);
+  }
+
+  .mp-landing__config {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+
+  .mp-landing__config-code {
+    padding: var(--space-4);
+    font-size: 11px;
+  }
+
+  .mp-landing__config-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-4);
+  }
+
+  .mp-landing__config-foot > span {
+    max-width: none;
   }
 
   .mp-landing__steps {

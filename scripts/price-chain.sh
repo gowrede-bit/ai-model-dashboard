@@ -42,11 +42,35 @@ fi
 
 say "=== price chain start ==="
 
+# A clone can be left mid-rebase by an interrupted pull, or detached by an interrupted rebase.
+# Committing on top of that state is how a day's readings used to disappear: the chain wrote a
+# commit to a detached HEAD, `git push` failed, and the next pull stashed the regenerated index,
+# so the price data drifted a little further every day. Refuse to collect in that state and
+# leave the day open for a retry instead of manufacturing another orphan commit.
+if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+  say "skipped: clone is mid-rebase — finish or abort the rebase before collecting"
+  exit 1
+fi
+branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+if [ "$branch" != "main" ]; then
+  say "skipped: HEAD is ${branch:-detached}, not main — check out main before collecting"
+  exit 1
+fi
+
 # Bring the clone up to date first: the repository is the record, and a stale clone would
-# rewrite yesterday's numbers. --autostash because the previous run leaves its data behind.
-# Run from a LaunchAgent, this is also what makes a wake-up catch-up safe: if the Windows
-# machine already collected today, this finds nothing to commit and does nothing.
-git pull --rebase --autostash >>"$LOG" 2>&1 && say "pull: ok" || say "pull: FAILED"
+# rewrite yesterday's numbers. Fast-forward only: a real divergence is a human decision, and the
+# old `--rebase --autostash` turned every divergence into a stuck rebase that stranded the day.
+#
+# The generated files are reset first so a crashed run — or `npm test`, whose index test imports
+# the builder and rewrites them — cannot block the fast-forward. Every one is regenerated below.
+git restore --staged --worktree -- \
+  src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts \
+  src/data/priceIndexData.ts src/data/priceIndexData.json >>"$LOG" 2>&1 || true
+if ! git pull --ff-only >>"$LOG" 2>&1; then
+  say "pull: FAILED — the clone has diverged; leaving the day open"
+  exit 1
+fi
+say "pull: ok"
 
 # 1. OpenRouter registry — every listing, every published field.
 if node scripts/snapshot-registry.mjs >>"$LOG" 2>&1; then
@@ -78,11 +102,17 @@ if node scripts/build-price-index.mjs >>"$LOG" 2>&1; then
   say "price index: ok"
 else
   say "price index: FAILED"
+  # The snapshots moved but the page still reads the old index. Committing that pair is the
+  # partial collection that made the page disagree with the data it claims to render, so leave
+  # the day open for a retry instead.
+  say "no commit: the index did not rebuild"
+  exit 1
 fi
 
-# Commit only the data the collection writes. A day with no movement produces no commit,
-# which is the normal case — most days nothing moves.
-if git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts >>"$LOG" 2>&1 &&
+# Commit only the data the collection writes, including the index the last step regenerated.
+# A day with no movement produces no commit, which is the normal case — most days nothing moves.
+if git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts \
+      src/data/priceIndexData.ts src/data/priceIndexData.json >>"$LOG" 2>&1 &&
    ! git diff --cached --quiet; then
   # The body is what the notification shows, so it says what moved. Taken from the index step's
   # own line rather than re-derived here, and cut to the two clauses a banner can hold.
@@ -92,16 +122,25 @@ if git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/da
   if git -c user.name="ModelPulse" -c user.email="gowthamreddy@users.noreply.github.com" \
        commit -m "prices: daily collection $(date +%Y-%m-%d) [skip ci]" -m "$summary" >>"$LOG" 2>&1; then
     say "commit: ok"
-    if git push >>"$LOG" 2>&1; then
-      say "push: ok"
-    else
-      say "push: FAILED"
-    fi
   else
     say "commit: FAILED"
+    exit 1
   fi
 else
   say "no price movement — nothing to commit"
+fi
+
+# Push whatever is ahead, including a commit an earlier run left behind. Naming the branch
+# explicitly matters: the old bare `git push` failed on a detached HEAD while the commit stayed
+# local, and the failure read the same as a network hiccup in the log.
+ahead=$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)
+if [ "$ahead" -gt 0 ]; then
+  if git push origin main >>"$LOG" 2>&1; then
+    say "push: ok"
+  else
+    say "push: FAILED — $ahead commit(s) still local; the next run will retry"
+    exit 1
+  fi
 fi
 
 # Mark the day as attempted. Two things start this chain - the 09:00 calendar job and the

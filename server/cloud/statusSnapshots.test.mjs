@@ -112,6 +112,31 @@ describe('the snapshot store', () => {
     }
   });
 
+  it('returns exactly the requested number of UTC dates', () => {
+    // The query includes its start date, so a 90-day window must start 89 days ago. Starting
+    // 90 days ago returned 91 bars: one more than the page's caption and the API promise.
+    const db = new DatabaseSync(':memory:');
+    const nowMs = Date.parse('2026-12-13T12:00:00Z');
+    const snapshots = createSnapshotStore(db, { now: () => nowMs });
+    try {
+      const insert = db.prepare(
+        `INSERT INTO provider_snapshots (provider_id, day, status, recorded_at)
+         VALUES (?, ?, 'operational', ?)`
+      );
+      for (let offset = 0; offset < 92; offset += 1) {
+        const day = new Date(nowMs - offset * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        insert.run('openai', day, new Date(nowMs).toISOString());
+      }
+
+      const days = snapshots.history({ days: 90 }).get('openai');
+      expect(days).toHaveLength(90);
+      expect(days[0].day).toBe('2026-09-15');
+      expect(days[days.length - 1].day).toBe('2026-12-13');
+    } finally {
+      db.close();
+    }
+  });
+
   it('does not soften a state it was given', () => {
     // A state outside the vocabulary becomes `unknown`, which says "we did not know".
     // It does not become `operational`, which would be a lie.

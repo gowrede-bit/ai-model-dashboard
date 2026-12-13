@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-11",
+  "generatedAt": "2026-12-12",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 474,
-  "priced": 451,
+  "tracked": 466,
+  "priced": 443,
   "free": 14,
   "unpriced": 9,
   "medianInput": 0.5,
   "medianOutput": 2,
-  "changes": 859,
-  "up": 426,
-  "down": 433,
-  "modelsChanged": 127,
+  "changes": 882,
+  "up": 439,
+  "down": 443,
+  "modelsChanged": 130,
   "days": [
     {
       "day": "2026-10-09",
@@ -261,7 +261,12 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     },
     {
       "day": "2026-12-11",
-      "up": 5,
+      "up": 10,
+      "down": 10
+    },
+    {
+      "day": "2026-12-12",
+      "up": 8,
       "down": 4
     }
   ],
@@ -467,7 +472,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 63,
+  "spanDays": 64,
   "unlisted": [
     [
       "qwen",
@@ -4776,7 +4781,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
-      "o3-2025-04-16",
+      "o3",
       2,
       8,
       "litellm"
@@ -5000,7 +5005,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
-      "gpt-5-pro-2025-10-06",
+      "gpt-5-pro",
       15,
       120,
       "litellm"
@@ -5021,7 +5026,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
-      "o3-pro-2025-06-10",
+      "o3-pro",
       20,
       80,
       "litellm"
@@ -6421,15 +6426,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-12-11",
+    "asOf": "2026-11-19",
     "firstDay": "2021-11-20",
-    "readings": 4219627,
-    "identities": 27095,
-    "providers": 677,
-    "moves": 28117,
-    "up": 13042,
-    "down": 15075,
-    "modelsMoved": 4370,
+    "readings": 3227686,
+    "identities": 20569,
+    "providers": 547,
+    "moves": 18024,
+    "up": 8117,
+    "down": 9907,
+    "modelsMoved": 3129,
     "years": [
       {
         "year": "2023",
@@ -6445,29 +6450,29 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 25251
+        "moves": 15158
       }
     ],
     "sources": [
       {
         "source": "modelsdev-history",
-        "moves": 14849
+        "moves": 10993
       },
       {
         "source": "openrouter-archive",
-        "moves": 5031
-      },
-      {
-        "source": "modelsdev",
-        "moves": 4910
+        "moves": 4178
       },
       {
         "source": "litellm",
-        "moves": 2365
+        "moves": 2141
       },
       {
         "source": "openrouter",
-        "moves": 962
+        "moves": 480
+      },
+      {
+        "source": "modelsdev",
+        "moves": 232
       }
     ],
     "largestRises": [
@@ -6546,78 +6551,78 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     "largestFalls": [
       {
-        "id": "deepseek-chat-v3-1",
-        "day": "2025-12-06",
-        "source": "openrouter-archive",
-        "kind": "input",
-        "from": 0.2,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "deepseek-chat-v3-1",
-        "day": "2025-12-06",
-        "source": "openrouter-archive",
+        "id": "azure-ai/microsoft-decision-1",
+        "day": "2026-10-10",
+        "source": "litellm",
         "kind": "output",
-        "from": 0.8,
+        "from": 0.042,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "gemini-2-0-flash-exp:free",
-        "day": "2026-01-26",
-        "source": "openrouter-archive",
-        "kind": "input",
-        "from": 0.1,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "gemini-2-0-flash-exp:free",
-        "day": "2026-01-26",
-        "source": "openrouter-archive",
+        "id": "databricks-mpt-7b-instruct",
+        "day": "2024-09-11",
+        "source": "litellm",
         "kind": "output",
-        "from": 0.4,
+        "from": 0.5,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "llama-4-maverick",
-        "day": "2025-07-19",
-        "source": "openrouter-archive",
-        "kind": "input",
-        "from": 0.15,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "llama-4-maverick",
-        "day": "2025-07-19",
-        "source": "openrouter-archive",
+        "id": "gemini-1-5-flash",
+        "day": "2026-03-12",
+        "source": "litellm",
         "kind": "output",
-        "from": 0.6,
+        "from": 0.3,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "minimax/minimax-m1:extended",
-        "day": "2025-06-24",
-        "source": "openrouter-archive",
+        "id": "gemini-1-5-pro-exp-0827",
+        "day": "2024-09-14",
+        "source": "litellm",
         "kind": "input",
-        "from": 0.55,
+        "from": 3.5,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "minimax/minimax-m1:extended",
-        "day": "2025-06-24",
-        "source": "openrouter-archive",
+        "id": "gemini-1-5-pro-exp-0827",
+        "day": "2024-09-14",
+        "source": "litellm",
         "kind": "output",
-        "from": 2.2,
+        "from": 10.5,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "jina-reranker-v2-base-multilingual",
+        "day": "2026-09-10",
+        "source": "litellm",
+        "kind": "output",
+        "from": 0.018,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "amd/deepseek-v4-flash",
+        "day": "2026-10-21",
+        "source": "modelsdev-history",
+        "kind": "input",
+        "from": 0.14,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "amd/deepseek-v4-flash",
+        "day": "2026-10-21",
+        "source": "modelsdev-history",
+        "kind": "output",
+        "from": 0.28,
         "to": 0,
         "percent": -100
       }
     ],
-    "spanDays": 1847
+    "spanDays": 1825
   }
 };

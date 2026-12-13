@@ -223,6 +223,12 @@ export function renderStatusPage({ snapshots, index, origin, noindex = false, in
         ? `All ${operational} providers answered`
         : 'Nothing has been measured yet';
 
+  // The title and description are shared by the document and its social card. A link to this page
+  // is most likely to be opened *during* an outage, so a preview with no image or no description
+  // is the one case where the card matters more than the page.
+  const pageTitle = 'AI API uptime and status — measured every six hours';
+  const description = `Uptime for every AI model provider, measured from this site's own server every six hours: the share of measured days each gateway answered, with the history behind the percentage. ${operational} of ${ordered.length} answered on the last recorded day.`;
+
   const rowHtml = (entry) => `
         <tr class="st-row st-row--${esc(entry.summary.state)}">
           <th scope="row" class="st-name">
@@ -354,14 +360,24 @@ export function renderStatusPage({ snapshots, index, origin, noindex = false, in
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AI API uptime and status — measured every six hours | AI Model Pulse</title>
+  <title>${esc(pageTitle)} | AI Model Pulse</title>
   ${noindex ? '<meta name="robots" content="noindex,nofollow" />' : ''}
-  <meta name="description" content="Uptime for every AI model provider, measured from this site's own server every six hours: the share of recorded days each gateway answered, with the history behind the percentage. ${operational} of ${ordered.length} answered on the last recorded day." />
+  <meta name="description" content="${esc(description)}" />
   <link rel="canonical" href="${esc(origin)}/status" />
   <link rel="alternate" type="application/rss+xml" title="Provider status changes" href="${esc(origin)}/status/rss.xml" />
-  <meta property="og:title" content="AI API uptime and status — measured every six hours" />
+  <meta property="og:title" content="${esc(pageTitle)}" />
+  <meta property="og:description" content="${esc(description)}" />
   <meta property="og:url" content="${esc(origin)}/status" />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AI Model Pulse" />
+  <meta property="og:image" content="${esc(origin)}/og-image.png" />
+  <meta property="og:image:width" content="2400" />
+  <meta property="og:image:height" content="1260" />
+  <meta property="og:image:alt" content="AI Model Pulse — AI model and provider status, measured every six hours" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${esc(pageTitle)}" />
+  <meta name="twitter:description" content="${esc(description)}" />
+  <meta name="twitter:image" content="${esc(origin)}/og-image.png" />
   <style>
     :root { color-scheme: dark; --bg: #07090e; --panel: #0d111a; --line: rgba(255,255,255,.09);
       --text: #e8ebf2; --dim: #9ba3b4; --faint: #767e90; --ok: #10b981; --warn: #f59e0b; --bad: #ef4444; --none: #4b5364; }

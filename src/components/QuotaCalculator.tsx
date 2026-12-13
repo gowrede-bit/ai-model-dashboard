@@ -24,6 +24,37 @@ const FREE_BADGE_CLASS: Record<FreeTierType, string> = {
   'Not published': 'freemium'
 };
 
+/**
+ * The estimator's rate table, in dollars per 1M tokens.
+ *
+ * Both baselines use the same 3:1 input:output mix. An earlier version did not: its GPT-4o
+ * figure implied a 40% output share while its Claude figure implied 25%, so the two tiles
+ * compared different workloads and neither matched the rates printed beneath them.
+ */
+const INPUT_SHARE = 0.75;
+const GPT4O_INPUT_PER_MILLION = 2.5;
+const GPT4O_OUTPUT_PER_MILLION = 10;
+const CLAUDE_INPUT_PER_MILLION = 3;
+const CLAUDE_OUTPUT_PER_MILLION = 15;
+const GPT4O_BLENDED_PER_MILLION =
+  GPT4O_INPUT_PER_MILLION * INPUT_SHARE + GPT4O_OUTPUT_PER_MILLION * (1 - INPUT_SHARE);
+const CLAUDE_BLENDED_PER_MILLION =
+  CLAUDE_INPUT_PER_MILLION * INPUT_SHARE + CLAUDE_OUTPUT_PER_MILLION * (1 - INPUT_SHARE);
+
+/** Whole minutes from `now` to the next UTC midnight. */
+function minutesUntilUtcMidnight(now: Date): number {
+  return 24 * 60 - (now.getUTCHours() * 60 + now.getUTCMinutes());
+}
+
+/** "0h 30m", "23h", "45m" — minutes kept so the countdown does not jump an hour at :59. */
+function formatMinutes(totalMinutes: number): string {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (hours === 0) return `${minutes}m`;
+  if (minutes === 0) return `${hours}h`;
+  return `${hours}h ${minutes}m`;
+}
+
 export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
   const [monthlyTokensMillions, setMonthlyTokensMillions] = useState<number>(10);
 
@@ -50,27 +81,28 @@ export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
   // boundary is an estimate of when a per-minute or per-day limit typically clears, and the UI
   // says so rather than dressing it up as live vendor telemetry.
   const [minuteResetSec, setMinuteResetSec] = useState<number>(60);
-  const [dayResetHours, setDayResetHours] = useState<number>(14);
+  const [dayResetMinutes, setDayResetMinutes] = useState<number>(() =>
+    minutesUntilUtcMidnight(new Date())
+  );
 
   useEffect(() => {
     const timer = setInterval(() => {
       const now = new Date();
       setMinuteResetSec(60 - now.getSeconds());
-      setDayResetHours(23 - now.getUTCHours());
+      setDayResetMinutes(minutesUntilUtcMidnight(now));
     }, 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // Cost estimates:
-  // GPT-4o baseline: $2.50 input / $10.00 output per 1M tokens (~$5.00 blended avg)
-  // Claude 3.5 Sonnet: $3.00 input / $15.00 output (~$6.00 blended avg)
-  const gpt4oCost = monthlyTokensMillions * 5.5;
-  const claudeCost = monthlyTokensMillions * 6.0;
-  
-  // ModelPulse Free Tier Optimized Cost:
-  // Using Google Gemini 2.0 Flash (Free 1M TPM) + Groq (30 RPM free) + NVIDIA NIM (1,000 free credits)
-  const freeTierCost = 0.0;
-  const totalSaved = gpt4oCost - freeTierCost;
+  // Cost estimates at each vendor's published rates, with the same 3:1 input:output blend:
+  // GPT-4o: $2.50 input / $10.00 output → $4.375 blended per 1M.
+  // Claude 3.5 Sonnet: $3.00 input / $15.00 output → $6.00 blended per 1M.
+  const gpt4oCost = monthlyTokensMillions * GPT4O_BLENDED_PER_MILLION;
+  const claudeCost = monthlyTokensMillions * CLAUDE_BLENDED_PER_MILLION;
+  const gpt4oAnnual = gpt4oCost * 12;
+  const claudeAnnual = claudeCost * 12;
+  const lowerAnnual = Math.min(gpt4oAnnual, claudeAnnual);
+  const upperAnnual = Math.max(gpt4oAnnual, claudeAnnual);
 
   return (
     <div>
@@ -128,12 +160,12 @@ export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
           <div className="mp-card mp-quota-reset">
             <div className="mp-quota-reset__row">
               <span className="mp-quota-reset__label">Next UTC midnight</span>
-              <span className="mp-metric__value mp-metric__value--ok">{dayResetHours}h</span>
+              <span className="mp-metric__value mp-metric__value--ok">{formatMinutes(dayResetMinutes)}</span>
             </div>
             <div className="mp-quota-reset__track">
               <div
                 className="mp-quota-reset__fill"
-                style={{ width: `${(dayResetHours / 24) * 100}%`, background: 'var(--status-operational)' }}
+                style={{ width: `${(dayResetMinutes / (24 * 60)) * 100}%`, background: 'var(--status-operational)' }}
               />
             </div>
             <div className="mp-quota-reset__note">
@@ -221,7 +253,7 @@ export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
               ${gpt4oCost.toFixed(2)}<span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-tertiary)' }}> / mo</span>
             </div>
             <div className="mp-metric__label" style={{ marginTop: 'var(--space-1)' }}>
-              Based on $2.50 / $10.00 standard rate
+              Based on $2.50 / $10.00 per 1M · 3:1 input:output
             </div>
           </div>
 
@@ -231,7 +263,7 @@ export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
               ${claudeCost.toFixed(2)}<span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-tertiary)' }}> / mo</span>
             </div>
             <div className="mp-metric__label" style={{ marginTop: 'var(--space-1)' }}>
-              Based on $3.00 / $15.00 standard rate
+              Based on $3.00 / $15.00 per 1M · 3:1 input:output
             </div>
           </div>
 
@@ -252,10 +284,10 @@ export const QuotaCalculator: React.FC<QuotaCalculatorProps> = ({ models }) => {
               Your annual savings
             </div>
             <div className="mp-metric__value" style={{ color: 'var(--accent-blue)' }}>
-              +${(totalSaved * 12).toFixed(2)}<span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-tertiary)' }}> / yr</span>
+              +${lowerAnnual.toFixed(2)}–${upperAnnual.toFixed(2)}<span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-tertiary)' }}> / yr</span>
             </div>
             <div className="mp-metric__label" style={{ marginTop: 'var(--space-1)' }}>
-              Saved in API inference costs
+              vs GPT-4o and Claude list prices
             </div>
           </div>
         </div>

@@ -121,6 +121,35 @@ describe('rankOffers — the composite', () => {
     expect(ranking.recommended?.id).toBe('mid');
   });
 
+  it('charges an absent dimension at the neutral 0.5, not at the worst value', () => {
+    // All three offers publish a price and none has a measured round trip. With one dimension,
+    // each score must be `0.25 + 0.5 × priceIndex`: the missing half contributes 0.5 × 0.5, not
+    // 0.5 × 1.0. The old formula added 0.5 outright and scored these 0.5, 0.75 and 1.0.
+    const ranking = rankOffers([
+      priced('cheap', 1, 1),
+      priced('middle', 5.5, 5.5),
+      priced('dear', 10, 10)
+    ]);
+    const scoreOf = (id: string) => ranking.scores.find((entry) => entry.model.id === id)?.score;
+
+    expect(scoreOf('cheap')).toBeCloseTo(0.25, 6);
+    expect(scoreOf('middle')).toBeCloseTo(0.5, 6);
+    expect(scoreOf('dear')).toBeCloseTo(0.75, 6);
+  });
+
+  it('lets the neutral charge keep a cheap unmeasured offer competitive', () => {
+    // `cheap` is the cheapest offer but has no RTT; `mid` and `fast` are fully measured. The
+    // documented neutral charge gives `cheap` 0.25 and lets it win. Charging the absent RTT at
+    // the worst value gave it 0.5, tying the measured offers and handing them the tie-break.
+    const ranking = rankOffers([
+      priced('cheap', 1, 1),
+      priced('mid', 5.5, 5.5, 500),
+      priced('fast', 10, 10, 100),
+      priced('slow', 10, 10, 900)
+    ]);
+    expect(ranking.recommended?.id).toBe('cheap');
+  });
+
   it('states its basis as the dimensions the pool could compare', () => {
     const both = rankOffers([priced('a', 1, 1, 100), priced('b', 2, 2, 200)]);
     expect(both.basis.sort()).toEqual(['price', 'rtt']);

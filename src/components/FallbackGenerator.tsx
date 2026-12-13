@@ -54,9 +54,17 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
 
   const currentTarget = models.find((m) => m.id === targetId);
 
-  /** The ranked alternates, in order, for the proxy config's failover list. */
+  /**
+   * The ranked alternates, in order, for the proxy config's failover list.
+   *
+   * The active replacement is filtered out because `generateDropinConfig` treats its `model`
+   * argument as the entry that receives traffic. Leaving it here emitted the replacement twice —
+   * as `primary` and as its own first fallback — so a retry could land on the endpoint the
+   * config exists to escape.
+   */
   const failoverChain = fallbackInfo
     ? [fallbackInfo.primaryFallback, fallbackInfo.secondaryFallback, fallbackInfo.tertiaryFallback]
+        .filter((model) => model.id !== activeReplacement?.id)
     : [];
 
   const handleCopy = () => {
