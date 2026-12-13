@@ -52,7 +52,8 @@
     "verify:auth-e2e": "node scripts/verify-auth-e2e.mjs",
     "verify:uptime": "node scripts/check-uptime.mjs",
     "report:weekly": "node scripts/weekly-report.mjs",
-    "report:quarterly": "node scripts/weekly-report.mjs --quarterly"
+    "report:quarterly": "node scripts/weekly-report.mjs --quarterly",
+    "verify:mail": "node scripts/test-mail.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.34.0",
