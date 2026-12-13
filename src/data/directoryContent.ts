@@ -122,10 +122,16 @@ export function upcomingDeprecations(
   models: AIModel[] = MODELS_DATA,
   now: Date = new Date()
 ): DeprecationEntry[] {
-  const horizon = now.getTime() + UPCOMING_WINDOW_DAYS * DAY_MS;
-  return deprecationRadar(models).filter(
-    (entry) => entry.date !== null && Date.parse(entry.date) <= horizon
-  );
+  // Both bounds are day-granular: the window is today through 90 days from today. Without the
+  // lower bound, rows whose removal date has already passed (retired models and deprecated
+  // rows the catalogue has not caught up with) were listed as "upcoming".
+  const startOfToday = Date.parse(now.toISOString().slice(0, 10));
+  const horizon = startOfToday + UPCOMING_WINDOW_DAYS * DAY_MS;
+  return deprecationRadar(models).filter((entry) => {
+    if (entry.date === null) return false;
+    const at = Date.parse(entry.date);
+    return at >= startOfToday && at <= horizon;
+  });
 }
 
 /** One row of the free-tier index. */

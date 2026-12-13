@@ -65,7 +65,10 @@ function normalise(value: number, min: number, max: number): number {
   return (value - min) / (max - min);
 }
 
-/** The neutral charge for a dimension an offer does not carry. See the module comment. */
+/** The weight each of the two dimensions carries in the composite. */
+const DIMENSION_WEIGHT = 0.5;
+
+/** The neutral value charged for a dimension an offer does not carry. See the module comment. */
 const MISSING_DIMENSION_COST = 0.5;
 
 export function rankOffers(offers: AIModel[]): OfferRanking {
@@ -134,11 +137,14 @@ export function rankOffers(offers: AIModel[]): OfferRanking {
 
     let score: number | null = null;
     if (priceIndex !== null && rttIndex !== null) {
-      score = 0.5 * priceIndex + 0.5 * rttIndex;
+      score = DIMENSION_WEIGHT * priceIndex + DIMENSION_WEIGHT * rttIndex;
     } else if (priceIndex !== null) {
-      score = MISSING_DIMENSION_COST + 0.5 * priceIndex;
+      // The missing dimension contributes its neutral value times its weight (0.5 × 0.5 = 0.25),
+      // not the whole weight. Charging the whole weight would price the absent reading at 1.0 —
+      // the worst value in the pool — which is the opposite of the documented rule.
+      score = DIMENSION_WEIGHT * MISSING_DIMENSION_COST + DIMENSION_WEIGHT * priceIndex;
     } else if (rttIndex !== null) {
-      score = MISSING_DIMENSION_COST + 0.5 * rttIndex;
+      score = DIMENSION_WEIGHT * MISSING_DIMENSION_COST + DIMENSION_WEIGHT * rttIndex;
     }
 
     return {

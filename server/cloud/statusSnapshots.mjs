@@ -179,7 +179,12 @@ export function createSnapshotStore(db, { now = () => Date.now() } = {}) {
    * page draws, and what a reader would want to see.
    */
   function history({ days = 90 } = {}) {
-    const since = new Date(now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    // The query is day-granular, so the start date is inclusive. Subtracting `days` would
+    // return today plus `days` earlier dates — 91 rows for a 90-day window — so subtract
+    // `days - 1` and let the start date supply the final day.
+    const since = new Date(now() - Math.max(0, days - 1) * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
     const rows = db
       .prepare(
         `SELECT provider_id, day, status, latency_ms, http_code, detail,
