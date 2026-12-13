@@ -380,3 +380,26 @@ node scripts/check-email-dns.mjs --domain aimodeldashboard.com \
   key under the selector. It prints the exact record to add.
 - Neither replaces the real end-to-end test: send a sign-in code to Gmail, Outlook and Yahoo and
   confirm it lands in the inbox, not spam.
+
+## The iPhone check (Mobile Safari)
+
+One-time on this Mac: `brew install libimobiledevice ios-webkit-debug-proxy`. On the iPhone:
+**Settings → Safari → Advanced → Web Inspector** on. Connect by USB and tap **Trust**.
+
+```bash
+# 1. Keep this running (it exposes the phone's Safari tabs).
+ios_webkit_debug_proxy -c "$(idevice_id -l | head -1):9322"
+
+# 2. Open the site in Safari on the phone, then:
+npm run verify:mobile-safari -- --url https://aimodeldashboard.com
+```
+
+Run it against an **HTTPS** origin. iOS Safari does not exempt loopback from the CSP's
+`upgrade-insecure-requests`, so a plain-HTTP local origin fails its own assets — the same
+engine rule that desktop Safari exposed in `verify:cross-browser`. For a local run before the
+domain exists, put a quick tunnel in front of the server (`cloudflared tunnel --url
+http://127.0.0.1:4188`) and point the phone and the check at that HTTPS URL.
+
+The check reuses the shared tap-target audit and adds the iOS-specific ones: the viewport meta,
+horizontal overflow, that the server-rendered hero is present and the boot frame is hidden, and
+that the engine refused no resource.

@@ -18,6 +18,7 @@
     "verify:cross-browser": "node scripts/check-cross-browser.mjs",
     "verify:firefox": "node scripts/check-firefox.mjs",
     "verify:mobile": "node scripts/check-mobile-chrome.mjs",
+    "verify:mobile-safari": "node scripts/check-mobile-safari.mjs",
     "verify:restore": "node scripts/check-backup-restore.mjs",
     "verify:privacy": "node scripts/check-account-privacy.mjs",
     "verify:attribution": "node scripts/check-attribution-links.mjs",
