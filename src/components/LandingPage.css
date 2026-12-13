@@ -1730,3 +1730,13 @@
     display: none;
   }
 }
+
+/* ── Prerendered landing ──────────────────────────────────────────────── */
+
+/* When the hero is in the server-rendered HTML (scripts/prerender-pages.mjs sets `data-ssr` on
+   <html> and the inline guard adds this class on `/`), the boot frame would cover it until React
+   removes the frame. Hiding it lets the hero be the first paint — and the LCP — while `/app`
+   still gets the startup frame. */
+html.mp-landing-first #mp-boot-static {
+  display: none;
+}

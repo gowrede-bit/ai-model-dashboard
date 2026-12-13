@@ -1,5 +1,5 @@
 import { StrictMode, Suspense } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 // The base layer only: the reset, the document defaults, the focus ring, the accessibility
 // helpers and the shared button. The dashboard's own 200 kB of stylesheet is imported by
 // `App.tsx`, so the landing page and the content pages do not pay for a catalogue grid they
@@ -107,14 +107,22 @@ if (legacyRootView) {
    * directory data — including the 231 kB model catalogue — to validate model and comparison
    * paths. Rendering the landing before that import keeps it off the first bundle; the landing
    * tracks its own page view, so there is nothing else here to do.
+   *
+   * The production HTML already contains the server-rendered landing (see entry-server.tsx and
+   * prerender-pages.mjs), so hydrate it when it is there. `createRoot` clears the container and
+   * would throw that first paint away; `hydrateRoot` keeps it and attaches the handlers.
    */
-  createRoot(document.getElementById('root')!).render(
+  const rootElement = document.getElementById('root')!
+  const landing = (
     <StrictMode>
-      <Suspense fallback={null}>
-        <LandingPage />
-      </Suspense>
-    </StrictMode>,
+      <LandingPage />
+    </StrictMode>
   )
+  if (rootElement.childElementCount > 0) {
+    hydrateRoot(rootElement, landing)
+  } else {
+    createRoot(rootElement).render(landing)
+  }
 } else {
   void (async () => {
     const { resolveSiteRoute } = await import('./services/routeResolution')

@@ -2350,6 +2350,28 @@ await writeFile(join(DIST, '404.html'), notFoundDocument(), 'utf8');
 await writeFile(join(DIST, '500.html'), errorDocument(), 'utf8');
 
 /**
+ * The landing's hero, server-rendered into the shell.
+ *
+ * This is what makes the largest text on the page a first-paint element instead of something that
+ * waits for the bundle. `main.tsx` hydrates the same tree, so React keeps this markup rather than
+ * replacing it. The `data-ssr` marker lets the inline guard hide the boot frame on `/` only —
+ * `/app` keeps the startup frame it needs.
+ */
+const { renderLanding } = await import(
+  new URL('../dist-ssr/entry-server.js', import.meta.url).href
+);
+const landingHtml = renderLanding();
+const shellPath = join(DIST, 'index.html');
+const shellWithLanding = (await readFile(shellPath, 'utf8'))
+  .replace('<html lang="en">', '<html lang="en" data-ssr="1">')
+  .replace('<div id="root"></div>', `<div id="root">${landingHtml}</div>`);
+if (!shellWithLanding.includes('data-ssr="1"') || !shellWithLanding.includes('id="root">')) {
+  throw new Error('[prerender] the server-rendered landing could not be injected into dist/index.html');
+}
+await writeFile(shellPath, shellWithLanding, 'utf8');
+console.log(`[prerender] server-rendered landing: ${landingHtml.length} chars injected`);
+
+/**
  * The hash of the inline returning-visitor guard, for the CSP.
  *
  * The one piece of inline JavaScript on the site is the script in `index.html` that sends a
