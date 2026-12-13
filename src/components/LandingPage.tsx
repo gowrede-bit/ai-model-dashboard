@@ -440,6 +440,7 @@ export function LandingPage({
               <a href={`${APP_PATH}?tab=compare`}>Compare</a>
               <a href={`${APP_PATH}?tab=fastest`}>Fastest models</a>
               <a href={`${APP_PATH}?tab=stack`}>Your stack</a>
+              <a href="/stacks">Public stacks</a>
               <a href={`${APP_PATH}?tab=changelog`}>Changelog</a>
             </div>
             <div>

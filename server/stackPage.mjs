@@ -176,7 +176,83 @@ export function renderStackPage({ report, stack, origin, catalogueGeneratedAt, n
 
     <footer class="s-foot">
       <p><strong>Measured or explicitly unknown — never estimated.</strong> Prices are publisher or registry figures per million tokens; a model with no published price is shown as such. Provider state is a probe of the API host from the ModelPulse server, not a claim about your network.</p>
-      <p><a href="/app?tab=stack">Build and share your own stack</a> · <a href="/status">All provider status</a> · <a href="/">ModelPulse AI</a></p>
+      <p><a href="/app?tab=stack">Build and share your own stack</a> · <a href="/stacks">Public stacks</a> · <a href="/status">All provider status</a> · <a href="/">ModelPulse AI</a></p>
+    </footer>
+  </main>
+</body>
+</html>`;
+}
+/**
+ * The directory of public stacks.
+ *
+ * Only stacks their owner explicitly published appear here. An empty directory is shown as an
+ * empty directory with a way to create one, not as a marketing page pretending there are users.
+ */
+export function renderStacksIndex({ entries, origin, noindex = false }) {
+  const cards = entries
+    .map(({ stack, summary, headline, risk }) => {
+      const colour = RISK_COLOUR[risk] ?? RISK_COLOUR.unknown;
+      return `<a class="s-card-link" href="/s/${esc(stack.slug)}">
+        <span class="s-pill" style="--risk:${colour}">${esc(headline)}</span>
+        <strong>${esc(stack.name)}</strong>
+        <span>${summary.models} model${summary.models === 1 ? '' : 's'} · ${summary.atRisk} needing attention${
+          summary.monthlyCost === null ? '' : ` · ${money(summary.monthlyCost)}/month`
+        }</span>
+        <small>Updated ${esc(stack.updatedAt)}</small>
+      </a>`;
+    })
+    .join('');
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Public AI stacks — ModelPulse</title>
+  <meta name="description" content="AI model stacks published by ModelPulse readers, with lifecycle risk, provider status and published prices." />
+  <link rel="canonical" href="${esc(origin)}/stacks" />
+  ${noindex ? '<meta name="robots" content="noindex, nofollow" />' : '<meta name="robots" content="index, follow" />'}
+  <style>
+    :root { color-scheme: dark; --bg:#070b12; --panel:#0d1420; --line:#1e2a3d; --text:#e8eef8; --muted:#94a3b8; --brand:#38bdf8; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:radial-gradient(1200px 600px at 20% -10%,#0c2233 0,var(--bg) 55%); color:var(--text); font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color:var(--brand); text-decoration:none; }
+    .s-wrap { max-width:1040px; margin:0 auto; padding:28px 20px 64px; }
+    .s-nav { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:44px; }
+    .s-brand { color:var(--text); font-weight:700; letter-spacing:-.02em; }
+    .s-brand span { color:var(--brand); }
+    .s-nav-cta { border:1px solid var(--line); border-radius:999px; padding:8px 14px; font-size:13px; font-weight:600; }
+    .s-eyebrow { margin:0 0 10px; color:var(--brand); font:600 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; }
+    h1 { margin:0 0 10px; font-size:clamp(30px,5vw,52px); line-height:1.05; letter-spacing:-.035em; }
+    .s-lede { margin:0 0 30px; color:var(--muted); font-size:18px; max-width:65ch; }
+    .s-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+    .s-card-link { display:flex; flex-direction:column; gap:7px; padding:18px; border:1px solid var(--line); border-radius:14px; background:var(--panel); color:var(--text); }
+    .s-card-link:hover { border-color:var(--brand); }
+    .s-card-link strong { font-size:18px; letter-spacing:-.02em; }
+    .s-card-link span:not(.s-pill) { color:var(--muted); font-size:13px; }
+    .s-card-link small { color:#64748b; font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .s-pill { align-self:flex-start; display:inline-block; border:1px solid var(--risk); color:var(--risk); border-radius:999px; padding:2px 9px; font:10px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+    .s-empty { border:1px dashed var(--line); border-radius:14px; padding:28px; color:var(--muted); }
+    .s-empty a { font-weight:600; }
+    .s-foot { margin-top:40px; color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <main class="s-wrap">
+    <nav class="s-nav" aria-label="ModelPulse">
+      <a class="s-brand" href="/">ModelPulse <span>·ai</span></a>
+      <a class="s-nav-cta" href="/app?tab=stack">Check your own stack</a>
+    </nav>
+    <p class="s-eyebrow">Public stacks</p>
+    <h1>Stacks people have published.</h1>
+    <p class="s-lede">Each page is generated from the same catalogue and status report as the dashboard. Private stacks are not listed.</p>
+    ${
+      entries.length === 0
+        ? '<div class="s-empty">No public stacks yet. <a href="/app?tab=stack">Build and publish the first one.</a></div>'
+        : `<div class="s-grid">${cards}</div>`
+    }
+    <footer class="s-foot">
+      <p><a href="/status">All provider status</a> · <a href="/data/index.json">Open data</a> · <a href="/">ModelPulse AI</a></p>
     </footer>
   </main>
 </body>

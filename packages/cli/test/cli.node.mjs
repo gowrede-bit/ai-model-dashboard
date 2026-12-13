@@ -1,5 +1,6 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -126,6 +127,71 @@ describe('MCP dispatch', () => {
       params: { name: 'nope', arguments: {} }
     });
     assert.equal(missing.error.code, -32603);
+  });
+});
+
+describe('push', () => {
+  it('posts the scanned stack with the session token and prints the public page', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'modelpulse-push-'));
+    await writeFile(join(directory, '.env'), 'OPENAI_MODEL=gpt-4o\n');
+    const received = {};
+    const server = createServer((req, res) => {
+      received.method = req.method;
+      received.url = req.url;
+      received.authorization = req.headers.authorization;
+      let body = '';
+      req.on('data', (chunk) => {
+        body += chunk;
+      });
+      req.on('end', () => {
+        received.body = JSON.parse(body);
+        res.writeHead(201, { 'content-type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            ok: true,
+            stack: {
+              id: 'stk_test',
+              name: received.body.name,
+              isPublic: received.body.isPublic,
+              publicSlug: 'cli-stack-abc123',
+              models: received.body.models
+            }
+          })
+        );
+      });
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const port = server.address().port;
+
+    try {
+      const result = await run(
+        process.execPath,
+        [
+          BIN,
+          'push',
+          directory,
+          '--site',
+          `http://127.0.0.1:${port}`,
+          '--token',
+          'test-session-token',
+          '--name',
+          'CLI stack',
+          '--public'
+        ],
+        { maxBuffer: 8 * 1024 * 1024 }
+      );
+      assert.equal(received.method, 'POST');
+      assert.equal(received.url, '/auth-api/stacks');
+      assert.equal(received.authorization, 'Bearer test-session-token');
+      assert.equal(received.body.name, 'CLI stack');
+      assert.deepEqual(received.body.models, ['gpt-4o']);
+      assert.equal(received.body.isPublic, true);
+      assert.match(result.stdout, /http:\/\/127\.0\.0\.1:\d+\/s\/cli-stack-abc123/);
+      assert.match(result.stdout, /badge\.svg/);
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+      await rm(directory, { recursive: true, force: true });
+    }
   });
 });
 

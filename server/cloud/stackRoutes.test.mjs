@@ -121,6 +121,18 @@ describe('public stack routes', () => {
     assert.match(badge.body, /<svg/);
     assert.match(badge.body, /retired/);
 
+    stacks.createStack(user.id, {
+      name: 'Private Stack',
+      models: [{ id: 'claude-sonnet-4-5' }],
+      isPublic: false,
+      limits: { stacks: 5, models: 5 }
+    });
+    const directory = response();
+    await handler(request('/stacks'), directory);
+    assert.equal(directory.status, 200);
+    assert.match(directory.body, /Production/);
+    assert.doesNotMatch(directory.body, /Private Stack/);
+
     stacks.updateStack(user.id, stack.id, { isPublic: false });
     const hidden = response();
     await handler(request(`/s/${stack.publicSlug}`), hidden);

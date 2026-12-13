@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Bell, Check, Copy, ExternalLink, Plus, Search, Trash2, X } from 'lucide-react';
 
 import { MODELS_DATA } from '../data/modelsData';
-import { buildStackReport, moneyLabel, reportHeadline } from '../../shared/stack.mjs';
+import { buildStackReport, moneyLabel, reportHeadline, renderStackReportMarkdown } from '../../shared/stack.mjs';
 import { createCatalogueIndex, priceLabel } from '../../shared/stack.mjs';
 import type { StackReport } from '../../shared/stack.mjs';
 import {
@@ -83,6 +83,7 @@ export function StackPanel({ signedIn, onSignIn }: StackPanelProps) {
   const [channelLabel, setChannelLabel] = useState('');
   const [channelUrl, setChannelUrl] = useState('');
   const [copyState, setCopyState] = useState<'idle' | 'copied'>('idle');
+  const [reportCopied, setReportCopied] = useState(false);
   const reportRef = useRef<HTMLDivElement | null>(null);
 
   const applyStack = useCallback((stack: SavedStack | null) => {
@@ -269,6 +270,17 @@ export function StackPanel({ signedIn, onSignIn }: StackPanelProps) {
       setTimeout(() => setCopyState('idle'), 1600);
     } catch {
       setProblem('Could not copy the link. Select it from the box instead.');
+    }
+  };
+
+  const copyReport = async () => {
+    try {
+      await navigator.clipboard.writeText(renderStackReportMarkdown(report));
+      setReportCopied(true);
+      setTimeout(() => setReportCopied(false), 1600);
+      track('stack_exported', { format: 'markdown' });
+    } catch {
+      setProblem('Could not copy the report. Use Download report instead.');
     }
   };
 
@@ -554,6 +566,10 @@ export function StackPanel({ signedIn, onSignIn }: StackPanelProps) {
             <div className="mp-stack__actions">
               <button type="button" className="mp-btn mp-btn--primary" onClick={() => void save()} disabled={busy === 'save'}>
                 {busy === 'save' ? 'Saving…' : selectedId ? 'Save changes' : 'Create stack'}
+              </button>
+              <button type="button" className="mp-btn mp-btn--ghost" onClick={() => void copyReport()} disabled={models.length === 0}>
+                {reportCopied ? <Check size={13} /> : <Copy size={13} />}
+                {reportCopied ? 'Copied' : 'Copy report'}
               </button>
               <button type="button" className="mp-btn mp-btn--ghost" onClick={download} disabled={models.length === 0}>
                 Download report

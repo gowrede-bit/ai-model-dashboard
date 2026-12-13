@@ -95,6 +95,7 @@ stack of five models; Pro and the 14-day trial keep five of fifty, with Slack an
 npx modelpulse check .              # scan a repo for catalogue model ids
 npx modelpulse check . --fail-on retired   # CI gate
 npx modelpulse check . --live               # add the site's current provider status
+npx modelpulse push . --token <session> --public   # save it and get a /s/<slug> page
 npx modelpulse info gpt-4o
 npx modelpulse fallback claude-3-5-sonnet
 npx modelpulse mcp                  # MCP stdio server for agent hosts
@@ -107,7 +108,8 @@ same command as a composite action that writes the Markdown report to the job su
 a pull request at a chosen risk level.
 
 A published stack is a server-rendered page at `/s/<slug>`, with `.json` beside it and a badge at
-`/s/<slug>/badge.svg`. A private stack has no slug to find. The open-data routes
+`/s/<slug>/badge.svg`. `/stacks` lists the stacks their owners have published; private stacks are
+not listed. A private stack has no slug to find. The open-data routes
 (`/data/catalogue.json`, `/data/status.json?days=30`, `/data/price-index.json`,
 `/data/stacks.json`) expose the same figures with attribution and CORS, and first-party analytics
 lives at `/events-api/event` — no cookie, no IP, no identifier beyond a tab-scoped random id,

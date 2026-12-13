@@ -454,6 +454,21 @@ export class AuthStore {
     return new Date(ms).toISOString();
   }
 
+  /** Tables added after a database was first created may not exist yet. */
+  hasTable(name) {
+    return Boolean(
+      this.db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name)
+    );
+  }
+
+  /** The one trial row, but only while it is still running. */
+  getActiveTrial(userId) {
+    if (!this.hasTable('pro_trials')) return null;
+    const row = this.db.prepare('SELECT started_at, ends_at FROM pro_trials WHERE user_id = ?').get(userId);
+    if (!row) return null;
+    return Date.parse(row.ends_at) > this.now() ? row : null;
+  }
+
   // ── accounts ────────────────────────────────────────────────────────────────
 
   findUserByEmail(email) {
@@ -1253,13 +1268,30 @@ export class AuthStore {
    */
   getUserPlan(userId) {
     const sub = this.getUserSubscription(userId);
-    if (!sub) {
-      const free = this.db
-        .prepare("SELECT * FROM subscription_plans WHERE id = 'free'")
-        .get();
-      return { ...free, subscription: null };
+    const base = sub
+      ? sub
+      : this.db.prepare("SELECT * FROM subscription_plans WHERE id = 'free'").get();
+    const planId = sub?.plan_id ?? 'free';
+
+    // A trial is an entitlement window, not a subscription row. It must lift every Pro gate,
+    // not only the stack gates: the data API, exports, history depth and alert cap all read
+    // this method, and a trial that unlocked only saved stacks would be a false promise on the
+    // billing page.
+    const trial = planId !== 'pro' ? this.getActiveTrial(userId) : null;
+    if (trial) {
+      const pro = this.db.prepare("SELECT * FROM subscription_plans WHERE id = 'pro'").get();
+      return {
+        ...pro,
+        id: base.id,
+        plan_id: planId,
+        status: sub?.status ?? 'active',
+        subscription: sub ?? null,
+        trialActive: true,
+        trialEndsAt: trial.ends_at
+      };
     }
-    return { ...sub, subscription: sub };
+
+    return { ...base, subscription: sub ?? null };
   }
 
   /** Can this user call the data API endpoints? */

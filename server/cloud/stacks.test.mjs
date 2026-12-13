@@ -9,7 +9,8 @@ import {
   createChannelStore,
   decryptSecret,
   encryptSecret,
-  isPrivateAddress
+  isPrivateAddress,
+  deliverToChannel
 } from './channels.mjs';
 
 function boot() {
@@ -94,6 +95,17 @@ describe('stack store', () => {
     assert.equal(first.endsAt, second.endsAt);
     assert.equal(stacks.getTrial(user.id).active, true);
   });
+
+  it('lifts every Pro gate during the trial, not only stacks', () => {
+    assert.equal(auth.canAccessDataApi(user.id), false);
+    stacks.startTrial(user.id, { days: 14 });
+    const plan = auth.getUserPlan(user.id);
+    assert.equal(plan.trialActive, true);
+    assert.equal(auth.canAccessDataApi(user.id), true);
+    assert.equal(auth.canExportData(user.id), true);
+    assert.equal(auth.canUseProAlerts(user.id), true);
+    assert.equal(auth.getHistoryDays(user.id), 365);
+  });
 });
 
 describe('alert channels', () => {
@@ -121,6 +133,21 @@ describe('alert channels', () => {
     );
     const safe = await assertSafeChannelUrl('https://example.com/hook', { resolve });
     assert.equal(safe.url, 'https://example.com/hook');
+  });
+
+  it('refuses to deliver to a private address even if it was stored earlier', async () => {
+    let called = false;
+    const result = await deliverToChannel({
+      kind: 'webhook',
+      url: 'https://127.0.0.1/hook',
+      message: { text: 'should not leave the process' },
+      fetchImpl: async () => {
+        called = true;
+        return { ok: true, status: 200 };
+      }
+    });
+    assert.equal(result.ok, false);
+    assert.equal(called, false);
   });
 
   it('recognises private address literals', () => {

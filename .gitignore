@@ -49,7 +49,7 @@ __pycache__/
 
 # The tunnel binary lives on the box, downloaded by scripts/start-tunnel.bat. It is 20 MB of
 # machine-specific executable: not source, and not something to review as source.
-bin/
+/bin/
 
 # A convenience copy of scripts/start-tunnel.bat at the repository root, so it is one command to
 # type from an elevated prompt. The canonical copy is the one under scripts/.

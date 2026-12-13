@@ -166,6 +166,9 @@ function payloadFor(kind, message) {
  */
 export async function deliverToChannel({ kind, url, message, fetchImpl = fetch, timeoutMs = 10_000 }) {
   try {
+    // Re-check the destination at delivery time. Validation at creation cannot see a DNS record
+    // that changed afterwards; a host that now resolves privately must not be posted to.
+    await assertSafeChannelUrl(url);
     const payload = payloadFor(kind, message);
     const response = await fetchImpl(url, {
       method: 'POST',

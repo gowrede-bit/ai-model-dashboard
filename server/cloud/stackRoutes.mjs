@@ -19,8 +19,8 @@
  * Everything under `/auth-api/` needs a bearer session. The `/s/` routes are public by definition,
  * and a stack that is not published has no slug to find.
  */
-import { buildStackReport, renderStackBadge, STACK_LIMITS } from '../../shared/stack.mjs';
-import { renderStackPage } from '../stackPage.mjs';
+import { buildStackReport, renderStackBadge, reportHeadline, STACK_LIMITS } from '../../shared/stack.mjs';
+import { renderStackPage, renderStacksIndex } from '../stackPage.mjs';
 import { loadCatalogueDigest } from '../catalogue.mjs';
 import { deliverToChannel } from './channels.mjs';
 import { StackError } from './stacks.mjs';
@@ -191,6 +191,29 @@ export function createStackRoutes({ store, stacks, channels, snapshots, rootDir,
     }
 
     const origin = siteOrigin(req);
+    if (path === '/stacks' || path === '/stacks/') {
+      const published = stacks.listPublicStacks({ limit: 60 });
+      const entries = [];
+      for (const stack of published) {
+        const built = await reportFor(stack);
+        const view = publicView(built.report);
+        entries.push({
+          stack,
+          summary: view.summary,
+          headline: reportHeadline(view),
+          risk: view.summary.worstRisk
+        });
+      }
+      const html = renderStacksIndex({ entries, origin });
+      res.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'public, max-age=60, stale-while-revalidate=300',
+        'content-length': Buffer.byteLength(html)
+      });
+      res.end(html);
+      return true;
+    }
+
     const badge = /^\/s\/([a-z0-9-]{3,80})\/badge\.svg$/.exec(path);
     if (badge) {
       const found = await publicReport(badge[1]);
@@ -449,7 +472,7 @@ export function createStackRoutes({ store, stacks, channels, snapshots, rootDir,
 
   return async function handleStackRequest(req, res) {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-    if (url.pathname.startsWith('/s/')) {
+    if (url.pathname === '/stacks' || url.pathname === '/stacks/' || url.pathname.startsWith('/s/')) {
       try {
         return await handlePublic(req, res, url.pathname);
       } catch (err) {

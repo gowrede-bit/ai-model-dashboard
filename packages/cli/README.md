@@ -8,6 +8,7 @@ npx modelpulse check . --markdown # a pull-request comment
 npx modelpulse check . --fail-on retired   # exit 1 when a retired model is in use
 npx modelpulse info claude-sonnet-4-5
 npx modelpulse fallback gpt-4o
+npx modelpulse push . --token <session-token> --public  # save it to an account
 npx modelpulse mcp                # an MCP server for agent hosts
 ```
 

@@ -121,12 +121,15 @@ function accountService(): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = req.url ?? ''
+        const pathname = url.split('?')[0]
         const ours =
-          url.startsWith('/auth-api/') ||
-          url.startsWith('/assistant-api/') ||
-          url.startsWith('/events-api/') ||
-          url.startsWith('/data/') ||
-          url.startsWith('/s/')
+          pathname.startsWith('/auth-api/') ||
+          pathname.startsWith('/assistant-api/') ||
+          pathname.startsWith('/events-api/') ||
+          pathname.startsWith('/data/') ||
+          pathname === '/stacks' ||
+          pathname === '/stacks/' ||
+          pathname.startsWith('/s/')
         if (!ours) return next()
 
         pending ??= createCloudServices({ rootDir: process.cwd(), env: process.env });
