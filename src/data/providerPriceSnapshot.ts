@@ -26,7 +26,8 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "label": "DeepInfra",
       "note": "DeepInfra's own listing price, from its public /models endpoint (keyless). USD per 1M tokens, verified against deepinfra.com/pricing.",
       "readAt": "2026-12-12",
-      "ok": true,
+      "ok": false,
+      "error": "fetch failed",
       "listings": 167
     },
     "novita": {
@@ -35,7 +36,8 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "label": "Novita AI",
       "note": "Novita's own listing price, from its public /models endpoint (keyless). USD per 1M tokens, from the endpoint's own per-million decimal field.",
       "readAt": "2026-12-12",
-      "ok": true,
+      "ok": false,
+      "error": "fetch failed",
       "listings": 45
     },
     "huggingface": {
@@ -44,7 +46,8 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "label": "Hugging Face Inference Providers",
       "note": "The HF router's published price for the named underlying provider — a pass-through of that provider's own rate, no markup (HF docs), cross-checked against DeepInfra and Novita directly.",
       "readAt": "2026-12-12",
-      "ok": true,
+      "ok": false,
+      "error": "fetch failed",
       "listings": 434
     }
   },
