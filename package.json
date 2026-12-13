@@ -31,6 +31,7 @@
     "verify:offsite-restore": "node scripts/check-offsite-restore.mjs",
     "verify:offsite-client": "node scripts/check-offsite-client-id.mjs",
     "verify:mail": "node scripts/check-mail-transport.mjs",
+    "verify:razorpay": "node scripts/check-razorpay-test-mode.mjs",
     "restore": "node scripts/restore-backup.mjs",
     "billing:check": "node scripts/billing.mjs check",
     "billing:enable": "node scripts/billing.mjs enable",

@@ -2498,6 +2498,7 @@ npm run verify:rail-heading  # the filter rail's label and meta never touch, at 
 npm run verify:model-finder  # the model finder opens, fits the screen, and its buttons never overlap
 npm run verify:offsite-client  # the offsite copy's credential: a GitHub token, the owner's own client, or rclone's shared one
 npm run verify:mail  # the sign-in email's transport: real SMTP, or the console (a code nobody receives)
+npm run verify:razorpay  # the checkout keys' mode: test (₹1 probe order must succeed), never live in the first 90 days
 
 npm run verify:deploy-origin  # the build points at a host we control, on one host throughout
 npm run verify:attribution  # every link the data-sources page publishes, in a real browser
