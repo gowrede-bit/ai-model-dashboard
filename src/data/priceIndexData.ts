@@ -16,7 +16,7 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-12",
+  "generatedAt": "2026-12-13",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
   "tracked": 466,
   "priced": 443,
@@ -24,10 +24,10 @@ export const PRICE_INDEX_DATA: PriceIndex = {
   "unpriced": 9,
   "medianInput": 0.5,
   "medianOutput": 2,
-  "changes": 882,
-  "up": 439,
-  "down": 443,
-  "modelsChanged": 130,
+  "changes": 887,
+  "up": 442,
+  "down": 445,
+  "modelsChanged": 131,
   "days": [
     {
       "day": "2026-10-09",
@@ -268,6 +268,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-12-12",
       "up": 8,
       "down": 4
+    },
+    {
+      "day": "2026-12-13",
+      "up": 3,
+      "down": 2
     }
   ],
   "rises": [
@@ -293,6 +298,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "id": "z-ai/glm-5.2",
       "name": "Z.ai: GLM 5.2",
       "day": "2026-11-19",
+      "from": 0.007,
+      "to": 0.62,
+      "percent": 8757.142857142857,
+      "delta": 0.613
+    },
+    {
+      "id": "z-ai/glm-5.2",
+      "name": "Z.ai: GLM 5.2",
+      "day": "2026-12-13",
       "from": 0.007,
       "to": 0.62,
       "percent": 8757.142857142857,
@@ -351,15 +365,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.3,
       "percent": 1263.6363636363635,
       "delta": 0.27799999999999997
-    },
-    {
-      "id": "z-ai/glm-5.2",
-      "name": "Z.ai: GLM 5.2",
-      "day": "2026-10-17",
-      "from": 0.06,
-      "to": 0.62,
-      "percent": 933.3333333333334,
-      "delta": 0.56
     }
   ],
   "falls": [
@@ -472,7 +477,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 64,
+  "spanDays": 65,
   "unlisted": [
     [
       "qwen",
@@ -4585,6 +4590,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
+      "gpt-6-luna-healthcare",
+      0.1,
+      0.5,
+      "modelsdev"
+    ],
+    [
+      "openai",
       "gpt-4o-mini-audio-preview-2024-12-17",
       0.15,
       0.6,
@@ -4680,6 +4692,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       1,
       2,
       "litellm"
+    ],
+    [
+      "openai",
+      "gpt-6.1-terra-healthcare",
+      1,
+      5,
+      "modelsdev"
     ],
     [
       "openai",
@@ -4939,6 +4958,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       8,
       40,
       "litellm"
+    ],
+    [
+      "openai",
+      "gpt-6.3-astra-healthcare",
+      8,
+      40,
+      "modelsdev"
     ],
     [
       "openai",
@@ -6415,7 +6441,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "glm-5.4",
       1.4,
       4.4,
-      "modelsdev"
+      "litellm"
     ],
     [
       "z_ai",
