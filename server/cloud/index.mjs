@@ -27,6 +27,11 @@ import { createGoogleProvider } from './google.mjs';
 import { createGitHubProvider } from './github.mjs';
 import { createMicrosoftProvider } from './microsoft.mjs';
 import { createAuthRoutes } from './routes.mjs';
+import { createStackStore } from './stacks.mjs';
+import { createChannelStore } from './channels.mjs';
+import { createStackRoutes } from './stackRoutes.mjs';
+import { createAnalyticsStore, createAnalyticsRoutes } from '../analytics.mjs';
+import { createOpenDataRoutes } from '../openData.mjs';
 import { createAssistantServices } from '../assistant/index.mjs';
 
 const BACKUP_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -106,6 +111,14 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
   const store = new AuthStore(db, { pepper });
   store.pruneExpired();
 
+  // Saved stacks, alert channels and the one Pro trial. They share the account database so an
+  // account deletion is still one file to remove, and a channel's encrypted URL sits beside the
+  // account that owns it rather than in a second store with its own backup policy.
+  const stacks = createStackStore(db);
+  const channels = createChannelStore(db, { pepper });
+  const analytics = createAnalyticsStore(db);
+  analytics.prune();
+
   // The provider status history. One row per provider per day, written by a background
   // probe of the same gateways the browser measures for the dashboard's live sweep.
   //
@@ -144,6 +157,19 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
   const google = createGoogleProvider({ env, pepper, log });
   const github = createGitHubProvider({ env, pepper, log });
   const microsoft = createMicrosoftProvider({ env, pepper, log });
+  // Stacks answer before accounts: `/auth-api/*` returns 404 for prefixes it does not own, so a
+  // router that only knows accounts would swallow `/auth-api/stacks` and `/auth-api/trial`.
+  const handleStackRequest = createStackRoutes({
+    store,
+    stacks,
+    channels,
+    snapshots,
+    rootDir,
+    log
+  });
+  const handleAnalyticsRequest = createAnalyticsRoutes({ store: analytics, log });
+  const handleOpenDataRequest = createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex });
+
   const handleAuthRequest = createAuthRoutes({
     store,
     mailer,
@@ -155,6 +181,7 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
     // So the billing check can tell "the keys are wrong" from "the keys on disk are newer than
     // the ones this process loaded" — the difference between editing .env and restarting.
     rootDir,
+    stacks,
     log
   });
 
@@ -249,6 +276,12 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
     github,
     microsoft,
     handleAuthRequest,
+    handleStackRequest,
+    handleAnalyticsRequest,
+    handleOpenDataRequest,
+    stacks,
+    channels,
+    analytics,
     handleAssistantRequest: assistant.handleAssistantRequest,
     assistant,
     dbPath,

@@ -39,6 +39,10 @@ npm run serve    # serve dist + the measurement service on one origin
 npm run serve:public   # same, but bound to the network — for a machine that IS the server
 npm start        # build, then serve
 npm run lint     # oxlint
+npm run test     # vitest, then the CLI's node:test suite
+npm run test:cli # the CLI and shared stack engine only
+npm run build:cli-catalogue  # refresh the snapshot the published CLI carries
+npm run send:stack-alerts    # deliver stack alerts to Slack/Discord/webhooks
 npm run verify:deploy-origin   # refuses a build whose origin is the placeholder, localhost or plain HTTP
 
 # Price collection — the four steps the daily chain runs, one at a time
@@ -78,6 +82,36 @@ mid-audit, add `hold=1` (`/?intro=1&hold=1`) to hold the countdown.
 | **Compare** | Side-by-side comparison of up to four models, with a shareable `/compare/<a>-vs-<b>` page. |
 | **Fastest** | The models with the best observed speed and health, measured from this machine. |
 | **Changelog** | Catalogue additions, removals and specification changes. |
+| **Stack** | Save the models you ship on, see lifecycle and provider risk, declare monthly token volumes for a cost estimate, publish a shareable `/s/<slug>` page, and connect Slack/webhook alerts. |
+
+### The stack, the CLI and the public page
+
+A **stack** is the set of models that depend on each other, not another name for a watchlist. It is
+stored against an optional account (`/auth-api/stacks`), rendered by the same shared report engine
+as the terminal and the public page, and it is the unit the paid plan sells more of: free keeps one
+stack of five models; Pro and the 14-day trial keep five of fifty, with Slack and webhook alerts.
+
+```bash
+npx modelpulse check .              # scan a repo for catalogue model ids
+npx modelpulse check . --fail-on retired   # CI gate
+npx modelpulse check . --live               # add the site's current provider status
+npx modelpulse info gpt-4o
+npx modelpulse fallback claude-3-5-sonnet
+npx modelpulse mcp                  # MCP stdio server for agent hosts
+```
+
+The CLI is free, stateless and offline: it reads a dated snapshot that ships with the binary. It is
+the acquisition wedge, not a replacement for the paid product — continuous history, alert delivery
+and team-visible pages are what Pro adds. `.github/actions/modelpulse-check/action.yml` wraps the
+same command as a composite action that writes the Markdown report to the job summary and can fail
+a pull request at a chosen risk level.
+
+A published stack is a server-rendered page at `/s/<slug>`, with `.json` beside it and a badge at
+`/s/<slug>/badge.svg`. A private stack has no slug to find. The open-data routes
+(`/data/catalogue.json`, `/data/status.json?days=30`, `/data/price-index.json`,
+`/data/stacks.json`) expose the same figures with attribution and CORS, and first-party analytics
+lives at `/events-api/event` — no cookie, no IP, no identifier beyond a tab-scoped random id,
+dropped under Do Not Track.
 
 Two crawlable pages answer the questions that come up when a provider changes something:
 
@@ -607,16 +641,17 @@ the SHA-256 hash is written to disk.
 
 ## Paid subscriptions (Razorpay)
 
-Paid subscriptions unlock provider-outage alerting, programmatic data access, CSV/JSON exports,
-and one year of status history. The free tier remains fully functional; paying unlocks the data
-API and priority alerts.
+Paid subscriptions unlock saved stacks beyond the free ceiling, Slack/webhook alert delivery,
+programmatic data access, CSV/JSON exports, and one year of status history. The free tier remains
+fully functional; paying is about continuity and automation, not about hiding the first answer.
+A new account can start a **14-day Pro trial with no card**, once.
 
 ### Pricing
 
 | Plan | Price | What it adds |
 |---|---|---|
-| Free | ₹0 | Read the catalogue, status page and price index. Email alerts for models you follow. |
-| Pro | ₹299/month or ₹2,990/year | Everything in Free, plus programmatic data access, CSV/JSON exports, one year of status history, and priority email alerts. |
+| Free | ₹0 | Read the catalogue, status page and price index. One saved stack of five models. Email alerts for models you follow. |
+| Pro | ₹299/month or ₹2,990/year | Everything in Free, plus five saved stacks of 50 models with public `/s/<slug>` pages, Slack and webhook alert channels, programmatic data access, CSV/JSON exports, unlimited watched models, and up to a year of status history as it accrues. |
 
 ### How it works
 
@@ -630,6 +665,8 @@ modal, and Razorpay's webhook confirms the payment and activates their subscript
 4. Razorpay calls `/auth-api/billing/webhook`, which verifies the signature and updates
    `user_subscriptions` to `pro`.
 5. The digest cron (six-hourly) sends provider-outage digests to subscribers.
+6. A separate `npm run send:stack-alerts` run delivers stack risk to Slack/Discord/webhooks, with
+   one message per changed risk signature rather than one per cron tick.
 
 ### Environment variables
 

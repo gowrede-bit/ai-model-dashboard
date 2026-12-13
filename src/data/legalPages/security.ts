@@ -14,7 +14,7 @@ export const SECURITY_PAGE: LegalPageContent = {
         {
           kind: 'ul',
           items: [
-            'This browser \u2014 local storage, scoped to this origin. A key here is readable by any script running on this origin, which is why the app ships no third-party scripts and analytics is off by default.',
+            'This browser \u2014 local storage, scoped to this origin. A key here is readable by any script running on this origin, which is why the app ships no third-party scripts and its analytics is first-party and cookieless.',
             'The local service\u2019s machine vault \u2014 a SQLite database on the machine running the service, on 127.0.0.1 only, in a directory that is gitignored.',
             'The service machine\u2019s .env file \u2014 for unattended runs.'
           ]

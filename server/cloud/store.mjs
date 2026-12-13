@@ -289,11 +289,11 @@ export function createSchema(db) {
       {
         id: 'free',
         name: 'Free',
-        description: 'Read the catalogue, the status page and the price index. Email alerts for models you follow.',
+        description: 'Read the catalogue, the status page and the price index. One saved stack with five models, and email alerts for the models you follow.',
         price_monthly_inr: 0,
         price_yearly_inr: 0,
         currency: 'INR',
-        features: JSON.stringify(['email_alerts', 'status_page', 'price_index']),
+        features: JSON.stringify(['email_alerts', 'status_page', 'price_index', 'stack_basic']),
         history_days: 30,
         data_api_access: 0,
         export_access: 0,
@@ -303,11 +303,11 @@ export function createSchema(db) {
       {
         id: 'pro',
         name: 'Pro',
-        description: 'Everything in Free, plus the data API, CSV/JSON exports, unlimited watched models, and up to a year of history as it accrues.',
+        description: 'Everything in Free, plus five saved stacks with 50 models each, Slack and webhook alerts, the data API, CSV/JSON exports, unlimited watched models, and up to a year of history as it accrues.',
         price_monthly_inr: 299,
         price_yearly_inr: 2990,
         currency: 'INR',
-        features: JSON.stringify(['email_alerts', 'status_page', 'price_index', 'data_api', 'data_export', 'pro_alerts', 'history_365']),
+        features: JSON.stringify(['email_alerts', 'status_page', 'price_index', 'stack_basic', 'data_api', 'data_export', 'pro_alerts', 'history_365', 'stack_pro', 'alert_channels']),
         history_days: 365,
         data_api_access: 1,
         export_access: 1,
@@ -360,13 +360,48 @@ export function createSchema(db) {
 
   // The Pro description promised "priority email alerts", which nothing implemented — there is one
   // digest and it goes to everyone. What Pro actually lifts is the watchlist cap, so the sentence
-  // says that instead. Matched on the old text, so an edited description is left alone.
+  // says that instead. Matched on the old text, so an edited description is left alone. Two
+  // historical variants shipped, so both are matched: the one that still carried the promise, and
+  // the one that had removed it but not the sentence that replaced it.
   db.prepare(
     `UPDATE subscription_plans
-        SET description = 'Everything in Free, plus the data API, CSV/JSON exports, unlimited watched models, and up to a year of history as it accrues.'
+        SET description = 'Everything in Free, plus five saved stacks with 50 models each, Slack and webhook alerts, the data API, CSV/JSON exports, unlimited watched models, and up to a year of history as it accrues.'
       WHERE id = 'pro'
-        AND description = 'Everything in Free, plus programmatic data access, CSV/JSON exports, one year of status history, and priority email alerts.'`
+        AND (
+          description LIKE '%priority email alerts%'
+          OR description = 'Everything in Free, plus the data API, CSV/JSON exports, unlimited watched models, and up to a year of history as it accrues.'
+        )`
   ).run();
+  db.prepare(
+    `UPDATE subscription_plans
+        SET description = 'Read the catalogue, the status page and the price index. One saved stack with five models, and email alerts for the models you follow.'
+      WHERE id = 'free'
+        AND description = 'Read the catalogue, the status page and the price index. Email alerts for models you follow.'`
+  ).run();
+
+  // Entitlements added after these plans were first seeded. The feature list is copy on the
+  // pricing page, but it is also the contract the UI reads, so a deployment that already has rows
+  // gets the new ids merged in rather than only new installations seeing them.
+  const featureAdditions = {
+    free: ['stack_basic'],
+    pro: ['stack_basic', 'stack_pro', 'alert_channels']
+  };
+  for (const [planId, additions] of Object.entries(featureAdditions)) {
+    const row = db.prepare('SELECT features FROM subscription_plans WHERE id = ?').get(planId);
+    if (!row) continue;
+    let features;
+    try {
+      features = JSON.parse(row.features);
+    } catch {
+      features = [];
+    }
+    if (!Array.isArray(features)) continue;
+    const merged = [...features];
+    for (const addition of additions) if (!merged.includes(addition)) merged.push(addition);
+    if (merged.length !== features.length) {
+      db.prepare('UPDATE subscription_plans SET features = ? WHERE id = ?').run(JSON.stringify(merged), planId);
+    }
+  }
 
   // The status half of a digest.
   //
@@ -836,6 +871,24 @@ export class AuthStore {
 
     const alerts = this.getAlertSubscriptions(userId);
 
+    // Stacks, channels and trial may not exist in a database created before they were added.
+    // The export asks the schema rather than assuming, so it still works on a fresh checkout.
+    const hasTable = (name) =>
+      Boolean(
+        this.db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name)
+      );
+    const stackRows = hasTable('stacks')
+      ? this.db.prepare('SELECT * FROM stacks WHERE user_id = ? ORDER BY created_at ASC').all(userId)
+      : [];
+    const channelRows = hasTable('alert_channels')
+      ? this.db
+          .prepare('SELECT kind, label, url_hint, created_at, last_sent_at FROM alert_channels WHERE user_id = ?')
+          .all(userId)
+      : [];
+    const trialRow = hasTable('pro_trials')
+      ? this.db.prepare('SELECT started_at, ends_at FROM pro_trials WHERE user_id = ?').get(userId)
+      : null;
+
     return {
       exportedAt: this.iso(),
       format: 'modelpulse-account-export/1',
@@ -859,10 +912,37 @@ export class AuthStore {
         createdAt: row.created_at
       })),
       syncedReadings: this.getAllState(userId),
+      stacks: stackRows.map((row) => ({
+        name: row.name,
+        isPublic: row.is_public === 1,
+        publicSlug: row.public_slug ?? null,
+        // A public stack is exported by its address, not by its internal id: the id is not
+        // anything the owner ever sees, and the slug is the identifier they do see.
+        models: (() => {
+          try {
+            return JSON.parse(row.models);
+          } catch {
+            return [];
+          }
+        })(),
+        createdAt: row.created_at,
+        updatedAt: row.updated_at
+      })),
+      alertChannels: channelRows.map((row) => ({
+        kind: row.kind,
+        label: row.label,
+        // The URL itself is the credential and is never exported. The hint says which host it
+        // posts to, which is enough to identify the channel without handing back the secret.
+        hint: row.url_hint,
+        createdAt: row.created_at,
+        lastSentAt: row.last_sent_at ?? null
+      })),
+      trial: trialRow ? { startedAt: trialRow.started_at, endsAt: trialRow.ends_at } : null,
       notIncluded: [
         'The password hash — it is a credential, not account data.',
         'Session tokens — they are the session, so including them would let the recipient sign in.',
-        'One-time sign-in codes — they expire in minutes and are authentication artefacts rather than account data.'
+        'One-time sign-in codes — they expire in minutes and are authentication artefacts rather than account data.',
+        'Alert channel URLs — the URL is the credential; the export names the channel and its host instead.'
       ]
     };
   }
@@ -872,7 +952,7 @@ export class AuthStore {
    *
    * ## Why it is one transaction
    *
-   * The rows live in seven tables. A delete that removed the user first and then failed
+   * The rows live in the account tables and, when they exist, the stack and channel tables. A delete that removed the user first and then failed
    * halfway would leave the account's sessions, readings and alert subscriptions behind with
    * no owner to delete them. A transaction makes it all-or-nothing: either the account is
    * gone, or it is untouched.
@@ -895,6 +975,31 @@ export class AuthStore {
       this.db.prepare('DELETE FROM alert_subscriptions WHERE user_id = ?').run(userId);
       this.db.prepare('DELETE FROM user_subscriptions WHERE user_id = ?').run(userId);
       this.db.prepare('DELETE FROM api_keys WHERE user_id = ?').run(userId);
+      // The stack tables were added after the account store, so a database that predates them
+      // must not make deletion fail. They are checked rather than assumed.
+      const tableExists = (name) =>
+        Boolean(
+          this.db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name)
+        );
+      if (tableExists('stack_notifications') && tableExists('stacks')) {
+        this.db
+          .prepare(
+            'DELETE FROM stack_notifications WHERE stack_id IN (SELECT id FROM stacks WHERE user_id = ?)'
+          )
+          .run(userId);
+      }
+      if (tableExists('stack_notifications') && tableExists('alert_channels')) {
+        this.db
+          .prepare(
+            'DELETE FROM stack_notifications WHERE channel_id IN (SELECT id FROM alert_channels WHERE user_id = ?)'
+          )
+          .run(userId);
+      }
+      if (tableExists('stacks')) this.db.prepare('DELETE FROM stacks WHERE user_id = ?').run(userId);
+      if (tableExists('alert_channels')) {
+        this.db.prepare('DELETE FROM alert_channels WHERE user_id = ?').run(userId);
+      }
+      if (tableExists('pro_trials')) this.db.prepare('DELETE FROM pro_trials WHERE user_id = ?').run(userId);
       this.db.prepare('DELETE FROM otp_codes WHERE email = ?').run(address);
       this.db.prepare('DELETE FROM signup_tickets WHERE email = ?').run(address);
       this.db.prepare('DELETE FROM users WHERE id = ?').run(userId);

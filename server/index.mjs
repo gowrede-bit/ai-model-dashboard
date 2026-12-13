@@ -485,6 +485,20 @@ async function main() {
       const handledLedger = await handleLedgerPriceRequest(req, res);
       if (handledLedger) return;
 
+      // Stacks own `/s/*` and three `/auth-api/*` prefixes. They answer before the account router,
+      // which returns 404 for anything under `/auth-api/` it does not know.
+      const handledStacks = await cloud.handleStackRequest(req, res);
+      if (handledStacks) return;
+
+      // Open data. Public, CORS-open and independent of an account.
+      const handledOpenData = await cloud.handleOpenDataRequest(req, res);
+      if (handledOpenData) return;
+
+      // First-party analytics. Its own prefix so a missing event store cannot make an account
+      // request fail, and so the privacy policy has one URL to name.
+      const handledAnalytics = await cloud.handleAnalyticsRequest(req, res);
+      if (handledAnalytics) return;
+
       // Accounts first: they are the one surface that must answer on a published hostname, and
       // `/auth-api/*` carries its own origin policy rather than inheriting the local-only guard.
       const handledAuth = await cloud.handleAuthRequest(req, res);

@@ -25,6 +25,7 @@ import { legalPagePath } from '../data/legalPages';
 import { BEST_TOPICS, bestPagePath } from '../data/directoryPages';
 import { isCrawler, isTimerHoldRequested, markLandingVisited } from '../services/landingVisit';
 import { APP_PATH } from '../services/siteRoutes';
+import { track } from '../services/analytics';
 
 interface LandingPageProps {
   /**
@@ -132,6 +133,10 @@ export function LandingPage({
     };
   }, []);
 
+  useEffect(() => {
+    track('page_view', { surface: 'landing' });
+  }, []);
+
   const offer = catalogue.proofOffer;
   const hasPublishedPrice =
     offer?.pricing.inputPerMillion !== undefined || offer?.pricing.outputPerMillion !== undefined;
@@ -152,6 +157,7 @@ export function LandingPage({
 
           <nav className="mp-landing__nav-links" aria-label="Primary">
             <a href={APP_PATH}>Catalogue</a>
+            <a href={`${APP_PATH}?tab=stack`}>Your stack</a>
             <a href={`${APP_PATH}?tab=compare`}>Compare</a>
             <a href="#how-it-works">How it works</a>
             <a href={legalPagePath('methodology')}>Methodology</a>
@@ -187,7 +193,7 @@ export function LandingPage({
 
             <p className="mp-landing__lede">
               Measure real latency, throughput and cost from your machine, with your own keys.
-              Ship a fallback config before the next outage costs you.
+              Track the models you ship on, and get the warning before a retirement breaks them.
             </p>
 
             <div className="mp-landing__actions">
@@ -199,6 +205,10 @@ export function LandingPage({
               <a href="#live-status" className="mp-btn mp-landing__action">
                 <Radio size={15} aria-hidden="true" />
                 See live status
+              </a>
+              <a href={`${APP_PATH}?tab=stack`} className="mp-landing__text-link">
+                Check your stack
+                <ArrowRight size={14} aria-hidden="true" />
               </a>
               <a href={APP_PATH} className="mp-landing__text-link">
                 Explore the catalogue
@@ -396,12 +406,17 @@ export function LandingPage({
               No account required to start
             </p>
             <h2 id="closing-title">Stop guessing which model is up.</h2>
-            <p>Measure yours, then route around the next outage.</p>
+            <p>Measure yours, save the stack, then route around the next outage.</p>
           </div>
-          <a href={APP_PATH} className="mp-btn mp-btn--primary mp-landing__action">
-            Open the dashboard
-            <ArrowRight size={15} aria-hidden="true" />
-          </a>
+          <div className="mp-landing__actions">
+            <a href={`${APP_PATH}?tab=stack`} className="mp-btn mp-btn--primary mp-landing__action">
+              Build your stack
+              <ArrowRight size={15} aria-hidden="true" />
+            </a>
+            <a href={APP_PATH} className="mp-btn mp-landing__action">
+              Open the dashboard
+            </a>
+          </div>
         </section>
       </main>
 
@@ -424,6 +439,7 @@ export function LandingPage({
               <a href={APP_PATH}>Catalogue</a>
               <a href={`${APP_PATH}?tab=compare`}>Compare</a>
               <a href={`${APP_PATH}?tab=fastest`}>Fastest models</a>
+              <a href={`${APP_PATH}?tab=stack`}>Your stack</a>
               <a href={`${APP_PATH}?tab=changelog`}>Changelog</a>
             </div>
             <div>

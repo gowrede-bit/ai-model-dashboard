@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-23",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 478,
-  "priced": 455,
+  "tracked": 476,
+  "priced": 453,
   "free": 15,
   "unpriced": 8,
-  "medianInput": 0.5,
-  "medianOutput": 2.2,
-  "changes": 599,
-  "up": 296,
-  "down": 303,
-  "modelsChanged": 101,
+  "medianInput": 0.55,
+  "medianOutput": 2.25,
+  "changes": 658,
+  "up": 319,
+  "down": 339,
+  "modelsChanged": 104,
   "days": [
     {
       "day": "2026-10-09",
@@ -166,8 +166,23 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     },
     {
       "day": "2026-11-20",
-      "up": 10,
+      "up": 13,
+      "down": 20
+    },
+    {
+      "day": "2026-11-21",
+      "up": 6,
       "down": 7
+    },
+    {
+      "day": "2026-11-22",
+      "up": 8,
+      "down": 6
+    },
+    {
+      "day": "2026-11-23",
+      "up": 6,
+      "down": 10
     }
   ],
   "rises": [
@@ -293,6 +308,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     {
       "id": "deepseek/deepseek-v4-pro-0813",
       "name": "DeepSeek V4 Pro 0813",
+      "day": "2026-11-23",
+      "from": 1.32,
+      "to": 0.111,
+      "percent": -91.5909090909091,
+      "delta": -1.209
+    },
+    {
+      "id": "deepseek/deepseek-v4-pro-0813",
+      "name": "DeepSeek V4 Pro 0813",
       "day": "2026-11-04",
       "from": 1.32,
       "to": 0.115,
@@ -343,15 +367,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.2375,
       "percent": -88.125,
       "delta": -1.7625
-    },
-    {
-      "id": "moonshotai/kimi-k3.1-pro",
-      "name": "MoonshotAI: Kimi K3.1 Pro",
-      "day": "2026-11-15",
-      "from": 2,
-      "to": 0.2375,
-      "percent": -88.125,
-      "delta": -1.7625
     }
   ],
   "largestAbsolute": {
@@ -372,8 +387,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 42,
+  "spanDays": 45,
   "unlisted": [
+    [
+      "qwen",
+      "qwen-flash-character",
+      0.05,
+      0.4,
+      "modelsdev"
+    ],
     [
       "qwen",
       "qwen-turbo",
@@ -383,16 +405,9 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
-      "qwen-omni-turbo",
-      0.07,
-      0.27,
-      "modelsdev"
-    ],
-    [
-      "qwen",
-      "qwen2-5-omni-7b",
-      0.1,
-      0.4,
+      "qwen4-35b-a3b",
+      0.06,
+      0.36,
       "modelsdev"
     ],
     [
@@ -400,6 +415,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "qwen3.5-flash",
       0.1,
       0.4,
+      "litellm"
+    ],
+    [
+      "qwen",
+      "qwen-mt-lite",
+      0.12,
+      0.36,
       "modelsdev"
     ],
     [
@@ -411,7 +433,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
-      "qwen-mt-turbo",
+      "qwen-mt-flash",
       0.16,
       0.49,
       "modelsdev"
@@ -432,21 +454,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
-      "qwen3-8b",
-      0.18,
-      0.7,
-      "modelsdev"
-    ],
-    [
-      "qwen",
       "deepseek-v4-flash",
-      0.2,
-      0.4,
-      "litellm"
-    ],
-    [
-      "qwen",
-      "deepseek-v4-flash-0731",
       0.2,
       0.4,
       "litellm"
@@ -460,17 +468,17 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
-      "qwen-vl-plus",
-      0.21,
-      0.63,
-      "modelsdev"
+      "deepseek-v4.1-flash",
+      0.3,
+      1.2,
+      "litellm"
     ],
     [
       "qwen",
-      "qwen-omni-turbo-realtime",
-      0.27,
-      1.07,
-      "modelsdev"
+      "deepseek-v4.1-flash-1017",
+      0.3,
+      1.2,
+      "litellm"
     ],
     [
       "qwen",
@@ -509,6 +517,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
+      "qwen3.5-omni-flash",
+      0.4,
+      2.2,
+      "modelsdev"
+    ],
+    [
+      "qwen",
       "qwen3-omni-flash",
       0.43,
       1.66,
@@ -516,37 +531,30 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
-      "qwen-plus-character-ja",
+      "deepseek-v4-flash-0731",
+      0.44,
+      1.32,
+      "litellm"
+    ],
+    [
+      "qwen",
+      "mindlab/macaron-v1-tall",
+      0.45,
+      2.6,
+      "modelsdev"
+    ],
+    [
+      "qwen",
+      "qwen-plus-character",
       0.5,
       1.4,
       "modelsdev"
     ],
     [
       "qwen",
-      "qwen3-omni-flash-realtime",
-      0.52,
-      1.99,
-      "modelsdev"
-    ],
-    [
-      "qwen",
-      "qwen3-235b-a22b",
-      0.7,
-      2.8,
-      "modelsdev"
-    ],
-    [
-      "qwen",
-      "qwen3-vl-235b-a22b",
-      0.7,
-      2.8,
-      "modelsdev"
-    ],
-    [
-      "qwen",
-      "qwen-vl-max",
-      0.8,
-      3.2,
+      "qwen-plus-character-ja",
+      0.5,
+      1.4,
       "modelsdev"
     ],
     [
@@ -565,17 +573,24 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
-      "qvq-max",
-      1.2,
-      4.8,
+      "mindlab/macaron-v1.1-coding-venti",
+      1.19,
+      3.74,
       "modelsdev"
     ],
     [
       "qwen",
-      "qwen3.6-max-preview",
-      1.3,
-      7.8,
+      "mindlab/macaron-v1.1-venti",
+      1.19,
+      3.74,
       "modelsdev"
+    ],
+    [
+      "qwen",
+      "deepseek-v4-pro-0813",
+      1.32,
+      3.96,
+      "litellm"
     ],
     [
       "qwen",
@@ -593,9 +608,37 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
-      "qwen3-coder-480b-a35b-instruct",
-      1.5,
-      7.5,
+      "glm-5.3",
+      1.4,
+      4.4,
+      "litellm"
+    ],
+    [
+      "qwen",
+      "glm-5.4",
+      1.4,
+      4.4,
+      "modelsdev"
+    ],
+    [
+      "qwen",
+      "qwen3.5-omni-plus",
+      1.4,
+      8.3,
+      "modelsdev"
+    ],
+    [
+      "qwen",
+      "ZHIPU/GLM-5.2",
+      1.4,
+      4.4,
+      "modelsdev"
+    ],
+    [
+      "qwen",
+      "ZHIPU/GLM-5.3",
+      1.4,
+      4.4,
       "modelsdev"
     ],
     [
@@ -604,6 +647,20 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       1.6,
       6.4,
       "litellm"
+    ],
+    [
+      "qwen",
+      "kimi-k3.1-pro",
+      2,
+      10,
+      "litellm"
+    ],
+    [
+      "qwen",
+      "mindlab/macaron-v1.1-venti-pro",
+      2,
+      10,
+      "modelsdev"
     ],
     [
       "qwen",
@@ -628,16 +685,51 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
+      "qwen3.7-max-2026-05-20",
+      2.5,
+      7.5,
+      "litellm"
+    ],
+    [
+      "qwen",
+      "qwen3.7-max-2026-06-08",
+      2.5,
+      7.5,
+      "litellm"
+    ],
+    [
+      "qwen",
+      "glm-5.2-fast-preview",
+      2.8,
+      8.8,
+      "litellm"
+    ],
+    [
+      "qwen",
+      "glm-5.3-prime",
+      2.8,
+      8.8,
+      "modelsdev"
+    ],
+    [
+      "qwen",
       "kimi-k3",
+      3,
+      15,
+      "litellm"
+    ],
+    [
+      "qwen",
+      "kimi/kimi-k3",
       3,
       15,
       "modelsdev"
     ],
     [
       "qwen",
-      "qwen3-livetranslate-flash-realtime",
-      10,
-      10,
+      "kimi-k3.1-pro-prime",
+      4,
+      20,
       "modelsdev"
     ],
     [
@@ -691,6 +783,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "cohere",
+      "command-a-plus-05-2026",
+      0,
+      0,
+      "modelsdev"
+    ],
+    [
+      "cohere",
       "north-mini-code-1-0",
       0,
       0,
@@ -698,7 +797,21 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "cohere",
+      "north-mini-code-1.0",
+      0,
+      0,
+      "modelsdev"
+    ],
+    [
+      "cohere",
       "north-small-translate-09-2026",
+      0,
+      0,
+      "modelsdev"
+    ],
+    [
+      "cohere",
+      "north-small-translate-1.0",
       0,
       0,
       "modelsdev"
@@ -720,13 +833,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "cohere",
       "command-a-03-2025",
-      2.5,
-      10,
-      "modelsdev"
-    ],
-    [
-      "cohere",
-      "command-a-plus-05-2026",
       2.5,
       10,
       "modelsdev"
@@ -880,6 +986,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "google",
+      "gemini-4-live",
+      0.75,
+      4.5,
+      "litellm"
+    ],
+    [
+      "google",
       "gemini-flash-latest",
       0.75,
       3.75,
@@ -972,8 +1085,8 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "groq",
       "openai/gpt-oss-20b",
-      0.075,
-      0.3,
+      0.17,
+      0.36,
       "litellm"
     ],
     [
@@ -985,16 +1098,16 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "groq",
-      "qwen/qwen3.6-27b",
-      0.6,
-      3,
-      "modelsdev"
-    ],
-    [
-      "groq",
       "qwen/qwen3.8-27b",
       0.8,
       4,
+      "litellm"
+    ],
+    [
+      "jina",
+      "jina-clip-v2",
+      0.05,
+      0,
       "litellm"
     ],
     [
@@ -1026,10 +1139,10 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "modelsdev"
     ],
     [
-      "mistral",
-      "labs-devstral-small-2512",
-      0,
-      0,
+      "minimax",
+      "MiniMax-M4",
+      0.8,
+      3.1,
       "modelsdev"
     ],
     [
@@ -1083,23 +1196,16 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "mistral",
-      "mistral-small-2506",
-      0.1,
-      0.3,
-      "modelsdev"
-    ],
-    [
-      "mistral",
       "voxtral-small-2507",
       0.1,
-      0.4,
+      0.3,
       "litellm"
     ],
     [
       "mistral",
       "voxtral-small-latest",
       0.1,
-      0.4,
+      0.3,
       "litellm"
     ],
     [
@@ -1143,13 +1249,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       0.15,
       0.6,
       "litellm"
-    ],
-    [
-      "mistral",
-      "pixtral-12b",
-      0.15,
-      0.15,
-      "modelsdev"
     ],
     [
       "mistral",
@@ -1237,13 +1336,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "mistral",
-      "devstral-2512",
-      0.4,
-      2,
-      "modelsdev"
-    ],
-    [
-      "mistral",
       "devstral-latest",
       0.4,
       2,
@@ -1262,20 +1354,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       0.4,
       2,
       "litellm"
-    ],
-    [
-      "mistral",
-      "mistral-medium-2505",
-      0.4,
-      2,
-      "modelsdev"
-    ],
-    [
-      "mistral",
-      "mistral-medium-2508",
-      0.4,
-      2,
-      "modelsdev"
     ],
     [
       "mistral",
@@ -1304,13 +1382,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       0.7,
       2.1,
       "litellm"
-    ],
-    [
-      "mistral",
-      "mistral-large-4-0-8",
-      0.7,
-      2.1,
-      "modelsdev"
     ],
     [
       "mistral",
@@ -1343,6 +1414,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "mistral",
       "zai-glm-5-3",
+      1.4,
+      4.4,
+      "litellm"
+    ],
+    [
+      "mistral",
+      "zai-glm-5-4",
       1.4,
       4.4,
       "litellm"
@@ -1762,6 +1840,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "nebius",
+      "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+      0.6,
+      2.4,
+      "litellm"
+    ],
+    [
+      "nebius",
       "nvidia/Llama-3_1-Nemotron-Ultra-253B-v1",
       0.6,
       1.8,
@@ -1881,6 +1966,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "nebius",
+      "zai-org/GLM-5.4",
+      1.4,
+      4.4,
+      "litellm"
+    ],
+    [
+      "nebius",
       "deepseek-ai/DeepSeek-V4-Pro",
       1.75,
       3.5,
@@ -1913,6 +2005,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       0.1,
       0.4,
       "litellm"
+    ],
+    [
+      "openai",
+      "gpt-6-luna-healthcare",
+      0.1,
+      0.5,
+      "modelsdev"
     ],
     [
       "openai",
@@ -2014,6 +2113,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
+      "gpt-6.1-terra-healthcare",
+      1,
+      5,
+      "modelsdev"
+    ],
+    [
+      "openai",
       "o3-mini",
       1.1,
       4.4,
@@ -2091,16 +2197,23 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
-      "gpt-5.3-codex-spark",
-      1.75,
-      14,
-      "modelsdev"
-    ],
-    [
-      "openai",
       "gpt-4.1-2025-04-14",
       2,
       8,
+      "litellm"
+    ],
+    [
+      "openai",
+      "gpt-6.1-sol-healthcare",
+      2,
+      10,
+      "litellm"
+    ],
+    [
+      "openai",
+      "gpt-6.2-sol-healthcare",
+      2,
+      10,
       "litellm"
     ],
     [
@@ -2168,27 +2281,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
-      "daybreak-blue-latest",
-      4,
-      20,
-      "litellm"
-    ],
-    [
-      "openai",
-      "gpt-5.6",
-      4,
-      20,
-      "litellm"
-    ],
-    [
-      "openai",
-      "gpt-daybreak-blue-latest",
-      4,
-      20,
-      "litellm"
-    ],
-    [
-      "openai",
       "gpt-realtime",
       4,
       16,
@@ -2224,7 +2316,28 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
+      "daybreak-blue-latest",
+      5,
+      30,
+      "litellm"
+    ],
+    [
+      "openai",
       "gpt-5.5-2026-04-23",
+      5,
+      30,
+      "litellm"
+    ],
+    [
+      "openai",
+      "gpt-5.6",
+      5,
+      30,
+      "litellm"
+    ],
+    [
+      "openai",
+      "gpt-daybreak-blue-latest",
       5,
       30,
       "litellm"
@@ -2245,10 +2358,31 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
+      "gpt-6.2-astra-healthcare",
+      8,
+      40,
+      "litellm"
+    ],
+    [
+      "openai",
       "gpt-6.2-astra-law",
       8,
       40,
       "litellm"
+    ],
+    [
+      "openai",
+      "gpt-6.3-astra",
+      8,
+      40,
+      "litellm"
+    ],
+    [
+      "openai",
+      "gpt-6.3-astra-healthcare",
+      8,
+      40,
+      "modelsdev"
     ],
     [
       "openai",
@@ -2262,6 +2396,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "gpt-4-turbo",
       10,
       30,
+      "litellm"
+    ],
+    [
+      "openai",
+      "gpt-6-astra-healthcare",
+      10,
+      50,
       "litellm"
     ],
     [
@@ -2399,6 +2540,34 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "tencent_hunyuan",
+      "hy4-flash",
+      0.07,
+      0.281,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/glm-5.3-flash",
+      0.11116,
+      0.38907,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "hy3",
+      0.132,
+      0.528,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/minimax-m3.1-flash",
+      0.139,
+      0.556,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
       "deepseek-v4-flash",
       0.14,
       0.28,
@@ -2413,7 +2582,42 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "tencent_hunyuan",
+      "minimax-m3.1-flash",
+      0.15,
+      0.6,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/deepseek-v3.2",
+      0.28,
+      0.42,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/glm-5.3-flashx",
+      0.28,
+      0.97,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "deepseek-v4-flash-202605",
+      0.3,
+      1.2,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
       "deepseek-v4.1-flash",
+      0.3,
+      1.2,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "deepseek-v4.1-flash-1017",
       0.3,
       1.2,
       "litellm"
@@ -2441,6 +2645,48 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "tencent_hunyuan",
+      "ap-guangzhou/kimi-k2.5",
+      0.56,
+      2.94,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "deepseek-v3.2",
+      0.57,
+      1.71,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "kimi-k2.5",
+      0.6,
+      3,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/minimax-m4",
+      0.695,
+      2.779,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "minimax-m4",
+      0.8,
+      3.1,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "kimi-k2.6",
+      0.858,
+      3.566,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
       "kimi-k2.7-code",
       0.95,
       4,
@@ -2455,7 +2701,35 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "tencent_hunyuan",
+      "ap-guangzhou/glm-5.3",
+      1.1116,
+      3.8907,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/glm-5.4",
+      1.1116,
+      3.8907,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/glm-5.2",
+      1.12,
+      3.92,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
       "deepseek-v4-pro-0813",
+      1.32,
+      3.96,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "deepseek-v4-pro-202606",
       1.32,
       3.96,
       "litellm"
@@ -2476,9 +2750,23 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "tencent_hunyuan",
+      "glm-5.4",
+      1.4,
+      4.4,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
       "deepseek-v4-pro",
       1.74,
       3.48,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/kimi-k3.1-pro",
+      1.775,
+      9.284,
       "litellm"
     ],
     [
@@ -2490,9 +2778,37 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "tencent_hunyuan",
+      "kimi-k3.1-pro",
+      2,
+      10,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/kimi-k3",
+      2.731,
+      13.653,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
       "kimi-k3",
       3,
       15,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "ap-guangzhou/kimi-k3.1-pro-highspeed",
+      3.55,
+      18.567,
+      "litellm"
+    ],
+    [
+      "tencent_hunyuan",
+      "kimi-k3.1-pro-highspeed",
+      4,
+      20,
       "litellm"
     ],
     [
@@ -2665,6 +2981,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
+      "deepseek-ai/DeepSeek-V4.1-Flash-1017-spot",
+      0.2,
+      0.8,
+      "litellm"
+    ],
+    [
+      "together",
       "meta-llama/Meta-Llama-3.1-8B",
       0.2,
       0.2,
@@ -2819,6 +3142,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
+      "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+      0.6,
+      2.4,
+      "litellm"
+    ],
+    [
+      "together",
       "elorian-labs/glimpse-1.0",
       0.6,
       3,
@@ -2903,6 +3233,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
+      "stepfun-ai/Step-5",
+      1,
+      2.7,
+      "litellm"
+    ],
+    [
+      "together",
       "thinkingmachines/inkling",
       1,
       4.05,
@@ -2920,13 +3257,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "meta-llama/Llama-3.3-70B-Instruct-Turbo",
       1.04,
       1.04,
-      "litellm"
-    ],
-    [
-      "together",
-      "Qwen/Qwen4-Max",
-      1.05,
-      3.15,
       "litellm"
     ],
     [
@@ -2966,6 +3296,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
+      "zai-org/GLM-5.3",
+      1.26,
+      3.96,
+      "litellm"
+    ],
+    [
+      "together",
       "deepseek-ai/DeepSeek-V4-Pro-0813",
       1.32,
       3.96,
@@ -2987,9 +3324,9 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
-      "zai-org/GLM-5.3",
-      1.4,
-      4.4,
+      "Qwen/Qwen4-Max",
+      1.5,
+      4.5,
       "litellm"
     ],
     [
@@ -3351,6 +3688,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "xai",
+      "grok-4.7-latest",
+      2,
+      6,
+      "litellm"
+    ],
+    [
+      "xai",
       "grok-build-latest",
       2,
       6,
@@ -3415,6 +3759,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "z_ai",
       "glm-5.3-flashx",
+      0.37,
+      1.25,
+      "modelsdev"
+    ],
+    [
+      "z_ai",
+      "glm-5.3-flashx-legal",
       0.37,
       1.25,
       "modelsdev"
@@ -3505,6 +3856,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "z_ai",
+      "glm-5.4",
+      1.4,
+      4.4,
+      "litellm"
+    ],
+    [
+      "z_ai",
       "glm-4.5-x",
       2.2,
       8.9,
@@ -3512,15 +3870,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-11-20",
+    "asOf": "2026-11-19",
     "firstDay": "2021-11-20",
-    "readings": 3634790,
-    "identities": 24992,
-    "providers": 650,
-    "moves": 21825,
-    "up": 9990,
-    "down": 11835,
-    "modelsMoved": 3701,
+    "readings": 3227686,
+    "identities": 20569,
+    "providers": 547,
+    "moves": 18024,
+    "up": 8117,
+    "down": 9907,
+    "modelsMoved": 3129,
     "years": [
       {
         "year": "2023",
@@ -3536,29 +3894,29 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 18959
+        "moves": 15158
       }
     ],
     "sources": [
       {
         "source": "modelsdev-history",
-        "moves": 12143
+        "moves": 10993
       },
       {
         "source": "openrouter-archive",
-        "moves": 4478
-      },
-      {
-        "source": "modelsdev",
-        "moves": 2464
+        "moves": 4178
       },
       {
         "source": "litellm",
-        "moves": 2237
+        "moves": 2141
       },
       {
         "source": "openrouter",
-        "moves": 503
+        "moves": 480
+      },
+      {
+        "source": "modelsdev",
+        "moves": 232
       }
     ],
     "largestRises": [
@@ -3637,6 +3995,60 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     "largestFalls": [
       {
+        "id": "azure-ai/microsoft-decision-1",
+        "day": "2026-10-10",
+        "source": "litellm",
+        "kind": "output",
+        "from": 0.042,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "databricks-mpt-7b-instruct",
+        "day": "2024-09-11",
+        "source": "litellm",
+        "kind": "output",
+        "from": 0.5,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "gemini-1-5-flash",
+        "day": "2026-03-12",
+        "source": "litellm",
+        "kind": "output",
+        "from": 0.3,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "gemini-1-5-pro-exp-0827",
+        "day": "2024-09-14",
+        "source": "litellm",
+        "kind": "input",
+        "from": 3.5,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "gemini-1-5-pro-exp-0827",
+        "day": "2024-09-14",
+        "source": "litellm",
+        "kind": "output",
+        "from": 10.5,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "jina-reranker-v2-base-multilingual",
+        "day": "2026-09-10",
+        "source": "litellm",
+        "kind": "output",
+        "from": 0.018,
+        "to": 0,
+        "percent": -100
+      },
+      {
         "id": "amd/deepseek-v4-flash",
         "day": "2026-10-21",
         "source": "modelsdev-history",
@@ -3651,64 +4063,10 @@ export const PRICE_INDEX_DATA: PriceIndex = {
         "source": "modelsdev-history",
         "kind": "output",
         "from": 0.28,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "amd/deepseek-v4-flash-vision-exp",
-        "day": "2026-10-21",
-        "source": "modelsdev-history",
-        "kind": "input",
-        "from": 0.14,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "amd/deepseek-v4-flash-vision-exp",
-        "day": "2026-10-21",
-        "source": "modelsdev-history",
-        "kind": "output",
-        "from": 0.28,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "amd/deepseek-v4-1-flash",
-        "day": "2026-10-21",
-        "source": "modelsdev-history",
-        "kind": "input",
-        "from": 0.14,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "amd/deepseek-v4-1-flash",
-        "day": "2026-10-21",
-        "source": "modelsdev-history",
-        "kind": "output",
-        "from": 0.28,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "amd/minicpm5-2b",
-        "day": "2026-10-21",
-        "source": "modelsdev-history",
-        "kind": "input",
-        "from": 0.124,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "amd/minicpm5-2b",
-        "day": "2026-10-21",
-        "source": "modelsdev-history",
-        "kind": "output",
-        "from": 0.7425,
         "to": 0,
         "percent": -100
       }
     ],
-    "spanDays": 1826
+    "spanDays": 1825
   }
 };

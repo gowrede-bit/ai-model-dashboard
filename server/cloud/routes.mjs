@@ -32,6 +32,7 @@
 import { AuthError, toUser } from './store.mjs';
 import { createOrder, verifyPaymentSignature, razorpayConfigured, razorpayKeys } from './razorpay.mjs';
 import { envFileDiffers } from '../env.mjs';
+import { STACK_LIMITS } from '../../shared/stack.mjs';
 
 const SERVICE_NAME = 'modelpulse-accounts';
 const SERVICE_VERSION = 1;
@@ -160,7 +161,7 @@ function clientIp(req) {
  *   log?: (...args: any[]) => void
  * }} options
  */
-export function createAuthRoutes({ store, mailer, google, github, microsoft, env, isLoopback, rootDir = null, log = console.log }) {
+export function createAuthRoutes({ store, mailer, google, github, microsoft, env, isLoopback, rootDir = null, stacks = null, log = console.log }) {
   const allowedOrigins = parseOrigins(env.AUTH_ALLOWED_ORIGINS);
   const codeLimitPerIp = createRateLimiter({ limit: 40, windowMs: 60 * 60 * 1000 });
 
@@ -684,12 +685,21 @@ export function createAuthRoutes({ store, mailer, google, github, microsoft, env
         const sub = store.getUserSubscription(resolved.user.id);
         const plans = store.getSubscriptionPlans();
         const planMap = new Map(plans.map((p) => [p.id, p]));
+        const trial = stacks?.getTrial(resolved.user.id) ?? null;
+        const trialActive = trial?.active === true;
+        const paid = sub?.plan_id === 'pro' && sub?.status === 'active';
         sendJson(res, 200, {
           ok: true,
           subscription: sub,
           currentPlan: sub ? planMap.get(sub.plan_id) ?? null : null,
           allPlans: plans,
-          billing: billingStatus()
+          billing: billingStatus(),
+          // A trial is not a subscription row. It is an entitlement window, reported beside the
+          // plan so the page can say "Pro until 27 Dec" without pretending a payment happened.
+          trial,
+          trialActive,
+          effectivePlanId: paid || trialActive ? 'pro' : 'free',
+          stackLimits: paid || trialActive ? STACK_LIMITS.pro : STACK_LIMITS.free
         });
         return true;
       }

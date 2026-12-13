@@ -12,7 +12,7 @@ import { readPathView } from './pageSlugs';
  */
 
 /** The tabs, as they appear in `?tab=`. */
-export const TAB_KEYS = ['catalog', 'fallbacks', 'playground', 'quota', 'compare', 'fastest', 'changelog', 'watchlist'] as const;
+export const TAB_KEYS = ['catalog', 'fallbacks', 'playground', 'quota', 'compare', 'fastest', 'changelog', 'watchlist', 'stack'] as const;
 export type TabKey = (typeof TAB_KEYS)[number];
 
 /**

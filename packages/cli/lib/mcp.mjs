@@ -1,0 +1,207 @@
+/**
+ * A ModelPulse MCP server over stdio.
+ *
+ * ## Why this exists
+ *
+ * An agent writing or reviewing an integration has the same question a reader has: is any of the
+ * models in this repository retired, and what should replace it? The MCP server answers that with
+ * the same report the CLI prints and the site draws, so an agent never sees a second, friendlier
+ * answer than a human would.
+ *
+ * ## What it will not do
+ *
+ * It does not fetch. The status tool reports what the bundled snapshot knows, and says so. Live
+ * provider state belongs to the site, which is the thing that actually probes providers.
+ *
+ * The transport is newline-delimited JSON-RPC 2.0, which is what the stdio MCP transport is.
+ * Nothing writes to stdout except responses; diagnostics go to stderr.
+ */
+import { createInterface } from 'node:readline';
+
+import { loadSnapshot, resolveModel } from './catalogue.mjs';
+import { renderStackReportText } from './stack.mjs';
+import { reportFromScan } from './output.mjs';
+
+export const PROTOCOL_VERSION = '2024-11-05';
+
+export const TOOLS = [
+  {
+    name: 'check_stack',
+    description:
+      'Scan a local repository for AI model ids it uses, and report lifecycle risk, published price and a cheaper alternative for each. Returns the same report the ModelPulse CLI prints.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        path: { type: 'string', description: 'Directory to scan. Defaults to the current directory.' },
+        name: { type: 'string', description: 'A label for the stack in the report.' },
+        json: { type: 'boolean', description: 'Return the structured report instead of text.' }
+      }
+    }
+  },
+  {
+    name: 'get_model',
+    description:
+      'Look up one model in the ModelPulse catalogue by catalogue id or provider model id. Returns lifecycle, published price, context window and successor.',
+    inputSchema: {
+      type: 'object',
+      properties: { model: { type: 'string', description: 'Model id, e.g. claude-sonnet-4-5 or gpt-4o.' } },
+      required: ['model']
+    }
+  },
+  {
+    name: 'find_fallback',
+    description:
+      'Given a model, return catalogue alternatives that are cheaper, larger-context, or in the same category. States the reason for each and never claims a quality ordering.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        model: { type: 'string', description: 'The model to replace.' },
+        limit: { type: 'number', description: 'How many alternatives to return. Defaults to 3.' }
+      },
+      required: ['model']
+    }
+  },
+  {
+    name: 'list_models',
+    description: 'Search the ModelPulse catalogue by name, id or provider.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Search text. Empty lists the first models.' },
+        limit: { type: 'number', description: 'Maximum results. Defaults to 10.' },
+        includeRetired: { type: 'boolean', description: 'Include retired and deprecated models.' }
+      }
+    }
+  }
+];
+
+function text(value) {
+  return { content: [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }] };
+}
+
+async function callTool(name, args = {}) {
+  if (name === 'get_model') {
+    const entry = resolveModel(args.model, null);
+    if (!entry) throw new Error(`No catalogue entry matches ${String(args.model)}.`);
+    return text(entry);
+  }
+
+  if (name === 'find_fallback') {
+    const entry = resolveModel(args.model, null);
+    if (!entry) throw new Error(`No catalogue entry matches ${String(args.model)}.`);
+    const limit = Number.isFinite(args.limit) ? Math.max(1, Math.min(10, Math.floor(args.limit))) : 3;
+    const scan = {
+      root: process.cwd(),
+      name: `Fallbacks for ${entry.name}`,
+      models: [entry.id],
+      locations: {},
+      filesScanned: 0,
+      filesExamined: 0,
+      unreadable: 0,
+      truncated: false
+    };
+    const report = reportFromScan(scan, { catalogue: loadSnapshot().entries });
+    return text({
+      model: entry.id,
+      risk: report.models[0]?.risk ?? 'unknown',
+      alternatives: report.models[0]?.alternatives.slice(0, limit) ?? []
+    });
+  }
+
+  if (name === 'list_models') {
+    const { createCatalogueIndex } = await import('./stack.mjs');
+    const index = createCatalogueIndex(loadSnapshot().entries);
+    const limit = Number.isFinite(args.limit) ? Math.max(1, Math.min(50, Math.floor(args.limit))) : 10;
+    const results = index.search(String(args.query ?? ''), {
+      limit,
+      includeRetired: args.includeRetired === true
+    });
+    return text(
+      results.map((entry) => ({
+        id: entry.id,
+        name: entry.name,
+        provider: entry.provider,
+        lifecycle: entry.lifecycle,
+        inputPerMillion: entry.inputPerMillion,
+        outputPerMillion: entry.outputPerMillion
+      }))
+    );
+  }
+
+  if (name === 'check_stack') {
+    const { scanRepository } = await import('./scan.mjs');
+    const scan = await scanRepository(args.path ?? process.cwd(), { name: args.name ?? null });
+    const report = reportFromScan(scan, { catalogue: loadSnapshot().entries });
+    if (args.json === true) return text({ report, scan: { ...scan, locations: scan.locations } });
+    return text(renderStackReportText(report));
+  }
+
+  throw new Error(`Unknown tool: ${name}`);
+}
+
+function respond(id, result) {
+  return { jsonrpc: '2.0', id: id ?? null, result };
+}
+
+function failure(id, code, message) {
+  return { jsonrpc: '2.0', id: id ?? null, error: { code, message } };
+}
+
+/**
+ * Handle one JSON-RPC message. Exported so the dispatch table can be tested without a process.
+ */
+export async function handleMessage(message) {
+  if (!message || message.jsonrpc !== '2.0' || typeof message.method !== 'string') {
+    return failure(message?.id, -32600, 'Invalid Request');
+  }
+  const { method, id, params } = message;
+
+  if (method === 'initialize') {
+    return respond(id, {
+      protocolVersion: PROTOCOL_VERSION,
+      capabilities: { tools: {} },
+      serverInfo: { name: 'modelpulse', version: '1.0.0' }
+    });
+  }
+  if (method === 'notifications/initialized' || method === 'notifications/cancelled') return null;
+  if (method === 'ping') return respond(id, {});
+  if (method === 'tools/list') return respond(id, { tools: TOOLS });
+  if (method === 'tools/call') {
+    const name = params?.name;
+    if (typeof name !== 'string') return failure(id, -32602, 'Invalid params: name is required');
+    try {
+      return respond(id, await callTool(name, params?.arguments ?? {}));
+    } catch (err) {
+      return failure(id, -32603, err instanceof Error ? err.message : String(err));
+    }
+  }
+  return failure(id, -32601, `Method not found: ${method}`);
+}
+
+/** Run the stdio loop until stdin closes. */
+export function runMcpServer({ input = process.stdin, output = process.stdout, log = console.error } = {}) {
+  const reader = createInterface({ input, crlfDelay: Infinity });
+  let queue = Promise.resolve();
+
+  reader.on('line', (line) => {
+    const trimmed = line.trim();
+    if (trimmed === '') return;
+    queue = queue.then(async () => {
+      let message;
+      try {
+        message = JSON.parse(trimmed);
+      } catch {
+        output.write(`${JSON.stringify(failure(null, -32700, 'Parse error'))}\n`);
+        return;
+      }
+      const response = await handleMessage(message);
+      if (response) output.write(`${JSON.stringify(response)}\n`);
+    });
+  });
+
+  reader.on('close', () => {
+    log('[modelpulse-mcp] stdin closed');
+  });
+
+  return reader;
+}

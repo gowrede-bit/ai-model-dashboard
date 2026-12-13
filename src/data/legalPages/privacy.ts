@@ -6,7 +6,7 @@ export const PRIVACY_PAGE: LegalPageContent = {
   navLabel: 'Privacy',
   lead: 'What this site stores, what it measures, and what never leaves your machine.',
   metaDescription:
-    'ModelPulse AI privacy policy: measurements and API keys stay in your browser or on your own machine; the optional account store holds hashes and synced readings, never keys; no cookies, no analytics by default.',
+    'ModelPulse AI privacy policy: measurements and API keys stay in your browser or on your own machine; the optional account store holds hashes and synced readings, never keys; no cookies, and first-party cookieless analytics that honours Do Not Track.',
   sections: [
     {
       heading: 'The short version',
@@ -101,7 +101,7 @@ export const PRIVACY_PAGE: LegalPageContent = {
       blocks: [
         {
           kind: 'p',
-          text: 'None by default. No cookies are set, and no third-party script loads on page view. The build supports opt-in, cookieless analytics (Cloudflare or Plausible) and it stays off until the operator turns it on. See the Cookies page for the full statement.'
+          text: 'No cookies and no third-party script. There is one first-party counter, and it is cookieless: it records an allowlisted event name, the day, a random id that lives in this tab\u2019s sessionStorage, and a few primitive properties. It does not store your IP address, it does not follow you across sites, and it is dropped entirely when your browser sends Do Not Track or Global Privacy Control. Aggregate counts are kept for 120 days, and there is no per-reader view. See the Cookies page for the full statement.'
         }
       ]
     },

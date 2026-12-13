@@ -13,7 +13,7 @@ export const COOKIES_PAGE: LegalPageContent = {
       blocks: [
         {
           kind: 'p',
-          text: 'Not for analytics, not for advertising, not for sessions. Nothing on this site writes a cookie, and no third-party script loads on page view. The analytics the build supports is opt-in and cookieless; it stays off until it is turned on.'
+          text: 'Not for analytics, not for advertising, not for sessions. Nothing on this site writes a cookie, and no third-party script loads on page view. The analytics is first-party and cookieless: an allowlisted event name, the day, a tab-scoped random id kept in sessionStorage, and a few primitive properties \u2014 no IP address, no cross-site identifier, and nothing sent under Do Not Track or Global Privacy Control.'
         }
       ]
     },
@@ -26,6 +26,7 @@ export const COOKIES_PAGE: LegalPageContent = {
             'API keys you add \u2014 this browser only.',
             'Measurements with their timestamps.',
             'The sign-in session token, if you use an account.',
+            'A random analytics session id in sessionStorage, which disappears when the tab closes.',
             'Your filters and preferences.'
           ]
         },

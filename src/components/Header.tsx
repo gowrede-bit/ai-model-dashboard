@@ -205,6 +205,7 @@ export const Header: React.FC<HeaderProps> = ({
     { key: 'quota',      label: 'Quota',      full: 'Free Quota calculator',   icon: <TabGlyph name="quota" size={14} /> },
     { key: 'compare',    label: 'Compare',    full: 'Side-by-side model comparison', icon: <TabGlyph name="compare" size={14} /> },
     { key: 'watchlist',  label: 'Watchlist',  full: 'Models you are following',      icon: <TabGlyph name="watchlist" size={14} /> },
+    { key: 'stack',      label: 'Stack',      full: 'Your saved AI stack',           icon: <TabGlyph name="stack" size={14} /> },
     { key: 'fastest',    label: 'Fastest',    full: 'Fastest models, ranked by measured output speed', icon: <TabGlyph name="fastest" size={14} /> },
     { key: 'changelog',  label: 'Changelog',  full: 'Catalogue changelog',     icon: <TabGlyph name="changelog" size={14} /> }
   ];

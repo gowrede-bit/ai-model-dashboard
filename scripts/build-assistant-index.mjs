@@ -75,7 +75,12 @@ function curatedEntry(model) {
     name: model.name,
     shortName: model.shortName,
     provider: model.providerName,
+    providerId: model.providerId ?? null,
+    // The id a provider's own API expects. It is not always the catalogue id, and a repo
+    // configured for the provider will contain *this* string rather than ours.
+    upstreamModelId: model.upstreamModelId ?? null,
     servingProvider: model.gatewayId ? model.providerName : null,
+    servingProviderId: model.gatewayId ?? model.providerId ?? null,
     category: model.category,
     categoryLabel: model.categoryLabel,
     description: clip(model.description),
@@ -122,7 +127,13 @@ function registryEntry(id, reading) {
     name: reading.name ?? id,
     shortName: id.slice(slash + 1),
     provider: slash > 0 ? id.slice(0, slash) : id,
+    // A registry row is owned by whoever OpenRouter says, but the catalogue does not map every
+    // registry owner onto the `ProviderId` enum. Null is the honest answer, and status lookup
+    // falls back to the serving provider (OpenRouter) rather than guessing.
+    providerId: null,
+    upstreamModelId: id,
     servingProvider: 'OpenRouter',
+    servingProviderId: 'openrouter',
     category: null,
     categoryLabel: null,
     description: clip(reading.description),

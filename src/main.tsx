@@ -23,6 +23,7 @@ import {
 } from './lazyRoutes'
 import { isForcedIntro, shouldSkipLanding } from './services/landingVisit'
 import { installErrorReporter } from './services/errorReporter'
+import { track } from './services/analytics'
 import { APP_PATH, isLandingPath } from './services/siteRoutes'
 import { resolveSiteRoute } from './services/routeResolution'
 import { validateSeedData } from './data/validateSeedData'
@@ -168,6 +169,13 @@ if (legacyRootView) {
     case 'app':
       page = <DashboardRoute />
       break
+  }
+
+  // One page view per resolved surface. Redirects return before this point, so the destination
+  // records its own view rather than the address that was left behind. The landing records its
+  // own view in `LandingPage`, so skip it here rather than counting it twice.
+  if (route.kind !== 'landing') {
+    track('page_view', { surface: route.kind === 'directory' ? `directory:${route.slug}` : route.kind })
   }
 
   createRoot(document.getElementById('root')!).render(

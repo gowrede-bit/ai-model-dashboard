@@ -15,6 +15,7 @@ import { runPlaygroundExecution, servingProviderId } from '../services/apiProber
 import type { UserApiKeys } from '../services/apiProber';
 import { MetricValue } from './MetricValue';
 import { throughputOf, ttftOf } from '../services/metricSelectors';
+import { track } from '../services/analytics';
 
 interface LivePlaygroundProps {
   models: AIModel[];
@@ -167,6 +168,12 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
         ...prev,
         [id]: result
       }));
+
+      // The activation event: a real call completed, not a page was opened. Only `completed`
+      // counts — a blocked tile never left the browser and a failed one is not a measurement.
+      if (result.status === 'completed') {
+        track('model_measure', { model: id, provider: servingProviderId(model) });
+      }
     });
 
     await Promise.all(promises);

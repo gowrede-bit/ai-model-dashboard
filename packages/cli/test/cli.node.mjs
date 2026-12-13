@@ -1,0 +1,144 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import assert from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+
+import { catalogueIndex, loadSnapshot, resolveModel } from '../lib/catalogue.mjs';
+import { handleMessage, TOOLS } from '../lib/mcp.mjs';
+import { renderScanMarkdown, reportFromScan, shouldFail } from '../lib/output.mjs';
+import { scanRepository } from '../lib/scan.mjs';
+
+const run = promisify(execFile);
+const BIN = fileURLToPath(new URL('../bin/modelpulse.mjs', import.meta.url));
+
+describe('catalogue lookups', () => {
+  it('resolves a catalogue id and an upstream id to the same entry', () => {
+    const snapshot = loadSnapshot();
+    assert.ok(snapshot.entries.length > 100, 'the bundled snapshot should hold the catalogue');
+
+    const byId = resolveModel('claude-3-5-sonnet');
+    assert.ok(byId);
+    const byUpstream = resolveModel(byId.upstreamModelId ?? byId.id);
+    assert.equal(byUpstream.id, byId.id);
+    assert.equal(resolveModel('definitely-not-a-real-model-xyz'), null);
+  });
+
+  it('searches without inventing a result', () => {
+    const index = catalogueIndex();
+    assert.deepEqual(index.search('zzzz-nothing-here'), []);
+    assert.ok(index.search('claude').length > 0);
+  });
+});
+
+describe('repository scan', () => {
+  let directory;
+  before(async () => {
+    directory = await mkdtemp(join(tmpdir(), 'modelpulse-cli-'));
+    await writeFile(
+      join(directory, '.env'),
+      ['OPENAI_API_KEY=sk-test-not-real', 'OPENAI_MODEL=gpt-4o', 'ANTHROPIC_MODEL=claude-3-5-sonnet-latest'].join(
+        '\n'
+      )
+    );
+    await writeFile(join(directory, 'app.yaml'), 'model: gemini-2.5-pro\n');
+    await writeFile(join(directory, 'notes.md'), 'We do not name any model here.\n');
+  });
+  after(async () => {
+    await rm(directory, { recursive: true, force: true });
+  });
+
+  it('finds models named in configuration and ignores prose', async () => {
+    const scan = await scanRepository(directory);
+    assert.ok(scan.models.includes('gpt-4o'), `expected gpt-4o in ${scan.models.join(', ')}`);
+    assert.ok(scan.models.includes('claude-3-5-sonnet'));
+    assert.ok(!scan.models.includes('nothing'));
+    assert.equal(scan.locations['gpt-4o'][0].file, '.env');
+  });
+
+  it('reports a retired model as retired even with a known-good replacement', async () => {
+    const scan = await scanRepository(directory);
+    const report = reportFromScan(scan, { catalogue: loadSnapshot().entries });
+    const retired = report.models.find((model) => model.id === 'claude-3-5-sonnet');
+    assert.equal(retired.risk, 'retired');
+    assert.ok(retired.deprecation?.replacement);
+    assert.match(renderScanMarkdown(report, scan), /Claude 3.5 Sonnet/);
+  });
+
+  it('reads an explicit stack declaration as an instruction', async () => {
+    const explicit = await mkdtemp(join(tmpdir(), 'modelpulse-cli-stack-'));
+    await writeFile(
+      join(explicit, 'modelpulse.stack.json'),
+      JSON.stringify({ name: 'Production', models: [{ id: 'gpt-4o', inputTokens: 1_000_000 }] })
+    );
+    const scan = await scanRepository(explicit);
+    assert.deepEqual(scan.models, ['gpt-4o']);
+    assert.equal(scan.name, 'Production');
+    assert.equal(scan.declaredBy, 'modelpulse.stack.json');
+    await rm(explicit, { recursive: true, force: true });
+  });
+});
+
+describe('--fail-on thresholds', () => {
+  const report = {
+    orderedModels: [
+      { risk: 'healthy' },
+      { risk: 'retired' },
+      { risk: 'unknown' }
+    ]
+  };
+
+  it('fails only at or above the named level', () => {
+    assert.equal(shouldFail(report, 'none'), false);
+    assert.equal(shouldFail(report, 'down'), false);
+    assert.equal(shouldFail(report, 'retired'), true);
+    assert.equal(shouldFail(report, 'deprecated'), true);
+    assert.equal(shouldFail(report, 'any'), true);
+  });
+});
+
+describe('MCP dispatch', () => {
+  it('advertises tools and answers initialize', async () => {
+    const initialized = await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+    assert.equal(initialized.result.serverInfo.name, 'modelpulse');
+    const list = await handleMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+    assert.deepEqual(
+      list.result.tools.map((tool) => tool.name),
+      TOOLS.map((tool) => tool.name)
+    );
+  });
+
+  it('returns a catalogue row for get_model and an error for an unknown tool', async () => {
+    const found = await handleMessage({
+      jsonrpc: '2.0',
+      id: 3,
+      method: 'tools/call',
+      params: { name: 'get_model', arguments: { model: 'gpt-4o' } }
+    });
+    assert.match(found.result.content[0].text, /gpt-4o/);
+    const missing = await handleMessage({
+      jsonrpc: '2.0',
+      id: 4,
+      method: 'tools/call',
+      params: { name: 'nope', arguments: {} }
+    });
+    assert.equal(missing.error.code, -32603);
+  });
+});
+
+describe('the binary', () => {
+  it('prints a model row and a JSON report', async () => {
+    const models = await run(process.execPath, [BIN, 'models', 'claude', '--limit', '3']);
+    assert.match(models.stdout, /claude/i);
+
+    const check = await run(process.execPath, [BIN, 'check', process.cwd(), '--json'], {
+      maxBuffer: 8 * 1024 * 1024
+    });
+    const parsed = JSON.parse(check.stdout);
+    assert.ok(parsed.report.summary.models >= 0);
+    assert.equal(typeof parsed.catalogueGeneratedAt, 'string');
+  });
+});

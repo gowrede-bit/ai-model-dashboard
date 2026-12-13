@@ -20,6 +20,12 @@ export interface CloudServices {
   store: AuthStoreLike;
   mailer: MailerLike;
   handleAuthRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
+  /** Saved stacks and their public `/s/*` pages. */
+  handleStackRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
+  /** The public read-only data surface for the open dataset. */
+  handleOpenDataRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
+  /** First-party, cookieless event collection, under `/events-api/*`. */
+  handleAnalyticsRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
   /** The assistant's own surface, under `/assistant-api/*`. */
   handleAssistantRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
   assistant: AssistantServicesLike;
