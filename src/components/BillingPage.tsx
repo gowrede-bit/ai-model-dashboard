@@ -267,9 +267,48 @@ export function BillingPage({ onBack, onSignIn }: BillingPageProps) {
   // 1,60,000 and the two documents then disagree about the same figure.
   const inr = (amount: number) => `₹${amount.toLocaleString('en-US')}`;
 
+  // What Pro buys is static copy, so it renders while the plan table is still loading. The
+  // argument should not wait on a fetch: the reader decides what the money is for before they
+  // read the price, and the argument is the same whichever plan is on sale.
+  const whyPro = (
+    <section className="mp-billing__section">
+      <div className="mp-billing__section-head">
+        <h2 className="mp-billing__section-title">What Pro buys</h2>
+        <p className="mp-billing__section-sub">
+          Free is for reading, and it stays free — no card, no expiry. Pro is for the three things
+          that cost us to keep fresh.
+        </p>
+      </div>
+      <ul className="mp-billing__why-list">
+        <li>
+          <strong>The warning before the date.</strong>
+          <span>
+            Alerts for the models you follow, so a publisher&rsquo;s removal date reaches you before
+            your code finds out.
+          </span>
+        </li>
+        <li>
+          <strong>The history after it.</strong>
+          <span>
+            A year of provider status and price movements, so the next question is a lookup instead
+            of a rebuild.
+          </span>
+        </li>
+        <li>
+          <strong>Today&rsquo;s numbers, not yesterday&rsquo;s.</strong>
+          <span>
+            The public API publishes the previous build; the Pro API is the live one, with the same
+            provenance and the same citations.
+          </span>
+        </li>
+      </ul>
+    </section>
+  );
+
   if (loading) {
     return (
       <div className="mp-billing-page">
+        {whyPro}
         <div className="mp-billing__skeleton" />
         <div className="mp-billing__skeleton" />
         <div className="mp-billing__skeleton" />
@@ -475,6 +514,8 @@ export function BillingPage({ onBack, onSignIn }: BillingPageProps) {
             <div>{trialError}</div>
           </div>
         )}
+
+        {whyPro}
 
         {/*
           Both of these belong at the top. The checkout error used to render at the very bottom of
