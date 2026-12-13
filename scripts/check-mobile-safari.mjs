@@ -4,32 +4,28 @@
  *
  * ## Why a real device
  *
- * iOS Safari is the one engine this project has never been exercised on, and it is the engine with
+ * iOS Safari is the engine this project had never been exercised on, and it is the engine with
  * the longest list of quirks: its own viewport rules, its own touch handling, and a stricter
- * `upgrade-insecure-requests` (it does not exempt loopback the way Chrome does — `check-cross-browser`
- * found that on desktop Safari first). An emulated viewport cannot see any of it.
+ * `upgrade-insecure-requests`. An emulated viewport cannot see any of it.
  *
  * ## How it is wired
  *
- * `ios_webkit_debug_proxy` (Homebrew) exposes the iPhone's Safari tabs over an HTTP/WebSocket
- * endpoint that speaks the WebKit Inspector Protocol — the same request/response shape as the
- * DevTools Protocol, so the tap-target audit is reused unchanged.
+ * `ios_webkit_debug_proxy` (Homebrew) exposes the phone's WebKit inspector over HTTP/WebSocket.
+ * Modern iOS exposes a **multi-target** protocol: the socket accepts `Target.*` and a page is
+ * reached with `Target.sendMessageToTarget`, whose replies arrive as
+ * `Target.dispatchMessageFromTarget`. This client discovers the targets, picks the one showing
+ * the site, and drives it with `Runtime.evaluate`.
  *
  * ## One-time setup
  *
  *   brew install libimobiledevice ios-webkit-debug-proxy
  *
- * On the iPhone: Settings → Safari → Advanced → **Web Inspector** on. Connect by USB and tap
+ * On the iPhone: Settings → Apps → Safari → Advanced → **Web Inspector** on. Connect by USB, tap
  * **Trust**.
  *
- * Then, in one terminal:
- *
- *   ios_webkit_debug_proxy -c $(idevice_id -l | head -1):9322        # keep it running
- *
- * Open the site in Safari on the phone (use the HTTPS origin — plain HTTP will fail on this
- * engine), and in another terminal:
- *
- *   node scripts/check-mobile-safari.mjs --url https://aimodeldashboard.com
+ *   ios_webkit_debug_proxy -c $(idevice_id -l | head -1):9322     # keep it running
+ *   open the site in Safari on the phone
+ *   node scripts/check-mobile-safari.mjs --url http://<mac-lan-ip>:4188
  *
  * Run:  node scripts/check-mobile-safari.mjs [--proxy http://127.0.0.1:9322] [--url <origin>]
  */
@@ -44,231 +40,274 @@ const arg = (name, fallback) => {
 const PROXY = arg('proxy', 'http://127.0.0.1:9322').replace(/\/+$/, '');
 const BASE = arg('url', 'https://aimodeldashboard.com').replace(/\/+$/, '');
 const JSON_OUT = args.includes('--json');
+const HOST = new URL(BASE).host;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const failures = [];
 const warnings = [];
-const consoleErrors = [];
+const messages = [];
 
-function fail(message) {
-  failures.push(message);
-}
-function pass(message) {
-  if (!JSON_OUT) console.log(`  ✓ ${message}`);
-}
-function note(message) {
-  warnings.push(message);
-  if (!JSON_OUT) console.log(`  ! ${message}`);
-}
+const fail = (m) => failures.push(m);
+const pass = (m) => { if (!JSON_OUT) console.log(`  ✓ ${m}`); };
 
-/** The WebKit Inspector session. */
-function createSession(socket) {
-  let nextId = 1;
-  const pending = new Map();
-  const listeners = [];
+/** The WebKit multi-target client: `Target.*` outside, page commands inside. */
+class WebKitClient {
+  constructor(socket) {
+    this.socket = socket;
+    this.outerId = 1;
+    this.innerId = 1;
+    this.targets = new Map();
+    this.outerPending = new Map();
+    this.innerPending = new Map();
+    this.eventListeners = [];
 
-  socket.addEventListener('message', (event) => {
-    let message;
-    try {
-      message = JSON.parse(event.data);
-    } catch {
-      return;
-    }
-    if (message.id && pending.has(message.id)) {
-      const { resolve } = pending.get(message.id);
-      pending.delete(message.id);
-      resolve(message);
-      return;
-    }
-    if (message.method) {
-      for (const listener of listeners) listener(message);
-      if (message.method === 'Console.messageAdded') {
-        const text = message.params?.message?.text ?? '';
-        if (/Content Security Policy|Mixed Content|blocked|Refused/i.test(text)) {
-          consoleErrors.push(text);
+    socket.addEventListener('message', (event) => {
+      let message;
+      try { message = JSON.parse(event.data); } catch { return; }
+
+      if (message.id && this.outerPending.has(message.id)) {
+        this.outerPending.get(message.id)(message);
+        this.outerPending.delete(message.id);
+        return;
+      }
+      if (message.method === 'Target.targetCreated' || message.method === 'Target.targetInfoChanged') {
+        const info = message.params?.targetInfo;
+        if (info) this.targets.set(info.targetId, info);
+        return;
+      }
+      if (message.method === 'Target.dispatchMessageFromTarget') {
+        let inner;
+        try { inner = JSON.parse(message.params.message); } catch { return; }
+        if (inner.id && this.innerPending.has(inner.id)) {
+          this.innerPending.get(inner.id)(inner);
+          this.innerPending.delete(inner.id);
+        } else if (inner.method) {
+          for (const listener of this.eventListeners) listener(inner);
         }
       }
-    }
-  });
+    });
+  }
 
-  return {
-    send(method, params = {}, { timeoutMs = 25_000 } = {}) {
-      const id = nextId++;
-      return new Promise((resolve) => {
-        const timer = setTimeout(() => {
-          pending.delete(id);
-          resolve({ error: { message: `${method} timed out` } });
-        }, timeoutMs);
-        pending.set(id, {
-          resolve: (value) => {
-            clearTimeout(timer);
-            resolve(value);
-          }
-        });
-        socket.send(JSON.stringify({ id, method, params }));
-      });
-    },
-    on(listener) {
-      listeners.push(listener);
-    },
-    consoleErrors
-  };
+  outer(method, params = {}, timeoutMs = 5000) {
+    const id = this.outerId++;
+    return new Promise((resolve) => {
+      this.outerPending.set(id, resolve);
+      this.socket.send(JSON.stringify({ id, method, params }));
+      setTimeout(() => { if (this.outerPending.delete(id)) resolve({ timeout: true }); }, timeoutMs);
+    });
+  }
+
+  inner(targetId, method, params = {}, timeoutMs = 8000) {
+    const id = this.innerId++;
+    return new Promise((resolve) => {
+      this.innerPending.set(id, resolve);
+      this.socket.send(JSON.stringify({
+        id: this.outerId++,
+        method: 'Target.sendMessageToTarget',
+        params: { targetId, message: JSON.stringify({ id, method, params }) }
+      }));
+      setTimeout(() => { if (this.innerPending.delete(id)) resolve({ timeout: true, method }); }, timeoutMs);
+    });
+  }
 }
 
-async function listTargets() {
+async function proxyTargets() {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
       const response = await fetch(`${PROXY}/json`, { signal: AbortSignal.timeout(5000) });
       if (response.ok) return response.json();
-    } catch {
-      /* not up yet */
-    }
+    } catch { /* not up yet */ }
     await sleep(500);
   }
   return null;
 }
 
-function websocketUrl(target) {
-  if (target.webSocketDebuggerUrl) return target.webSocketDebuggerUrl;
-  if (target.webkitDebuggerUrl) return target.webkitDebuggerUrl;
-  // ios_webkit_debug_proxy exposes the per-tab inspector at /devtools/page/<id>.
-  return `${PROXY.replace(/^http/, 'ws')}/devtools/page/${target.id}`;
-}
-
-async function evaluate(session, expression) {
-  const response = await session.send('Runtime.evaluate', {
-    expression,
-    returnByValue: true
-  });
-  const value = response?.result?.result?.value;
-  if (typeof value !== 'string') {
-    throw new Error(response?.error?.message ?? 'the page did not return a value');
-  }
-  return value;
-}
-
-const targets = await listTargets();
-if (!targets) {
+const listed = await proxyTargets();
+if (!listed) {
   console.error(`\nNo iOS device on the inspector proxy at ${PROXY}.\n`);
-  console.error('One-time setup:');
   console.error('  brew install libimobiledevice ios-webkit-debug-proxy');
-  console.error('  iPhone → Settings → Safari → Advanced → Web Inspector: on');
-  console.error('  Connect by USB, tap Trust, then:');
+  console.error('  iPhone → Settings → Apps → Safari → Advanced → Web Inspector: on');
   console.error('  ios_webkit_debug_proxy -c $(idevice_id -l | head -1):9322');
-  console.error('  Open the site in Safari on the phone, then re-run this check.\n');
+  console.error('  open the site in Safari on the phone, then re-run this check.\n');
   process.exit(2);
 }
 
-// Prefer the tab showing the site under test, else the first tab.
-const host = new URL(BASE).host;
-const target =
-  targets.find((t) => typeof t.url === 'string' && t.url.includes(host)) ??
-  targets.find((t) => t.type === 'page' || t.url) ??
-  targets[0];
-
-if (!target) {
-  console.error(`The proxy at ${PROXY} listed no Safari tabs. Open the site in Safari first.`);
-  process.exit(2);
-}
-
-if (!JSON_OUT) {
-  console.log(`\nMobile Safari — ${BASE} (tab: ${target.title ?? target.url ?? target.id})\n`);
-}
-
-const socket = new WebSocket(websocketUrl(target));
+// Connect to the tab showing the site under test. ios_webkit_debug_proxy exposes one inspector
+// socket per Safari tab, and each socket only discovers its own page target.
+const entry =
+  listed.find((t) => typeof t.url === 'string' && t.url.includes(HOST)) ?? listed[0];
+const socketUrl =
+  entry?.webSocketDebuggerUrl ?? `${PROXY.replace(/^http/, 'ws')}/devtools/page/1`;
+const socket = new WebSocket(socketUrl);
 await new Promise((resolve, reject) => {
   socket.addEventListener('open', resolve, { once: true });
   socket.addEventListener('error', () => reject(new Error('the inspector WebSocket refused the connection')), { once: true });
 });
 
-const session = createSession(socket);
-await session.send('Runtime.enable');
-await session.send('Console.enable');
+const client = new WebKitClient(socket);
+client.eventListeners.push((message) => {
+  if (message.method === 'Console.messageAdded') {
+    const text = message.params?.message?.text ?? '';
+    if (/Content Security Policy|Mixed Content|blocked|Refused/i.test(text)) messages.push(text);
+  }
+});
 
-// ── Who is the page? ────────────────────────────────────────────────────────────────────
-const identity = JSON.parse(
-  await evaluate(
-    session,
-    `JSON.stringify({
-      ua: navigator.userAgent,
-      ios: /iPhone|iPad|iPod/.test(navigator.userAgent),
-      mobileSafari: /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent),
-      url: location.href,
-      viewport: window.innerWidth,
-      scrollWidth: document.documentElement.scrollWidth,
-      dpr: window.devicePixelRatio,
-      viewportMeta: (document.querySelector('meta[name="viewport"]') || {}).content ?? null,
-      hasHero: Boolean(document.querySelector('#landing-title')),
-      bootFrame: (() => {
-        const frame = document.getElementById('mp-boot-static');
-        if (!frame) return 'removed';
-        return getComputedStyle(frame).display === 'none' ? 'hidden' : 'visible';
-      })()
-    })`
-  )
-);
+await client.outer('Target.setDiscoverTargets', { discover: true });
+await sleep(800);
 
-if (identity.ios && identity.mobileSafari) {
-  pass(`iOS Safari (${identity.viewport}px viewport, dpr ${identity.dpr})`);
-} else {
-  fail(`not iOS Safari — user agent: ${identity.ua}`);
-}
-
-if (identity.viewportMeta === 'width=device-width, initial-scale=1.0') {
-  pass('viewport meta is phone-correct');
-} else {
-  fail(`viewport meta is "${identity.viewportMeta}"`);
-}
-
-if (identity.hasHero) {
-  pass('the landing hero is present');
-} else {
-  note('no hero on this tab — is the landing open?');
-}
-
-if (identity.bootFrame === 'visible') fail('the boot frame is still covering the landing');
-else pass(`the boot frame is ${identity.bootFrame}`);
-
-if (identity.scrollWidth > identity.viewport + 1) {
-  fail(`horizontal overflow: the page is ${identity.scrollWidth}px wide in a ${identity.viewport}px viewport`);
-} else {
-  pass('no horizontal overflow');
-}
-
-// ── Tap targets, with the real finger rule ──────────────────────────────────────────────
-const audit = JSON.parse(await evaluate(session, TAP_TARGET_AUDIT));
-if (audit.failing.length > 0) {
-  fail(
-    `${audit.failing.length} tap target(s) are under 24px and crowded: ` +
-      audit.failing.slice(0, 6).map((t) => `${t.label} (${t.w}×${t.h})`).join(', ')
+// Ask each target where it is; the page showing the site under test is the one to drive.
+async function hrefOf(id) {
+  // WebKit answers `Runtime.evaluate` only after `Runtime.enable` on that target; without it the
+  // reply is an empty result, which is indistinguishable from "not a page we can read".
+  await client.inner(id, 'Runtime.enable', {}, 2000);
+  const probe = await client.inner(
+    id,
+    'Runtime.evaluate',
+    { expression: 'JSON.stringify({ href: location.href, ready: document.readyState })', returnByValue: true },
+    3000
   );
-} else {
-  pass(`every tap target is usable (${audit.total} of them, ${audit.under} under 24px but with room)`);
+  const value = probe?.result?.result?.value;
+  if (typeof value !== 'string') return null;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
 }
 
-// ── Engine-level errors ─────────────────────────────────────────────────────────────────
-if (consoleErrors.length > 0) {
-  fail(`the engine blocked or refused a resource: ${consoleErrors.slice(0, 3).join(' | ')}`);
-} else {
-  pass('no security or mixed-content messages in the console');
+/**
+ * Re-resolve the target after a navigation.
+ *
+ * WebKit recreates the page target on some navigations, so the socket keeps the same browser
+ * connection but the target id changes. Re-discovering after each `goto` is what keeps the check
+ * from talking to a target that no longer exists.
+ */
+async function resolveTarget() {
+  await client.outer('Target.setDiscoverTargets', { discover: true });
+  await sleep(1500);
+  const ids = [...client.targets.values()].map((info) => info.targetId);
+  let fallback = null;
+  let fallbackState = null;
+  for (const id of ids) {
+    const state = await hrefOf(id);
+    if (!state) continue;
+    if (!fallback) {
+      fallback = id;
+      fallbackState = state;
+    }
+    if (typeof state.href === 'string' && state.href.includes(HOST)) {
+      targetId = id;
+      return state;
+    }
+  }
+  if (fallback) {
+    targetId = fallback;
+    return fallbackState;
+  }
+  return null;
 }
+
+let targetId = null;
+const first = await resolveTarget();
+if (!first) {
+  console.error(`The proxy found no Safari page showing ${HOST}. Open the site in Safari first.`);
+  process.exit(2);
+}
+
+if (!JSON_OUT) console.log(`\nMobile Safari — ${BASE}\n`);
+
+await client.inner(targetId, 'Runtime.enable', {});
+await client.inner(targetId, 'Console.enable', {});
+
+async function evaluate(expression) {
+  const response = await client.inner(targetId, 'Runtime.evaluate', { expression, returnByValue: true }, 5000);
+  const value = response?.result?.result?.value;
+  if (typeof value !== 'string') {
+    throw new Error(response?.error?.message ?? response?.result?.error?.message ?? 'the page did not return a value');
+  }
+  return value;
+}
+
+async function goto(url, matches) {
+  // Fire the navigation and do not wait for a reply: the page unloads, so the reply is lost.
+  await client.inner(targetId, 'Runtime.evaluate', { expression: `location.href = ${JSON.stringify(url)}` }, 2000);
+  for (let attempt = 0; attempt < 25; attempt += 1) {
+    await sleep(600);
+    const state = await resolveTarget();
+    if (state && typeof state.href === 'string' && matches(state) && state.ready === 'complete') {
+      return true;
+    }
+  }
+  return false;
+}
+
+async function auditPage(label) {
+  const identity = JSON.parse(await evaluate(`JSON.stringify({
+    ua: navigator.userAgent,
+    ios: /iPhone|iPad|iPod/.test(navigator.userAgent),
+    safari: /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent),
+    viewport: window.innerWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+    dpr: window.devicePixelRatio,
+    viewportMeta: (document.querySelector('meta[name="viewport"]') || {}).content ?? null,
+    hasHero: Boolean(document.querySelector('#landing-title')),
+    bootFrame: (() => { const f = document.getElementById('mp-boot-static'); if (!f) return 'removed'; return getComputedStyle(f).display === 'none' ? 'hidden' : 'visible'; })()
+  })`));
+
+  if (!(identity.ios && identity.safari)) fail(`${label}: not iOS Safari — ${identity.ua}`);
+  if (identity.viewportMeta !== 'width=device-width, initial-scale=1.0') fail(`${label}: viewport meta is "${identity.viewportMeta}"`);
+  if (identity.scrollWidth > identity.viewport + 1) {
+    const widest = JSON.parse(await evaluate(`JSON.stringify(
+      [...document.querySelectorAll('body *')]
+        .map((el) => { const r = el.getBoundingClientRect(); return { t: el.tagName.toLowerCase(), c: (el.className || '').toString().slice(0, 48), w: Math.round(r.width), right: Math.round(r.right) }; })
+        .filter((x) => x.right > window.innerWidth + 1)
+        .sort((a, b) => b.right - a.right)
+        .slice(0, 5)
+    )`));
+    fail(`${label}: horizontal overflow — ${identity.scrollWidth}px in a ${identity.viewport}px viewport; widest: ${widest.map((o) => `${o.t}.${o.c} ${o.w}px/right ${o.right}`).join(' | ')}`);
+  } else {
+    pass(`${label}: no horizontal overflow (${identity.viewport}px viewport, dpr ${identity.dpr})`);
+  }
+
+  const audit = JSON.parse(await evaluate(TAP_TARGET_AUDIT));
+  if (audit.failing.length > 0) {
+    fail(`${label}: ${audit.failing.length} tap target(s) under 24px and crowded — ${audit.failing.slice(0, 5).map((t) => `${t.label} (${t.w}×${t.h})`).join(', ')}`);
+  } else {
+    pass(`${label}: every tap target is usable (${audit.total} of them, ${audit.under} under 24px but with room)`);
+  }
+  return { identity, audit };
+}
+
+// ── The landing, which is the launch-critical page ──────────────────────────────────────
+// `?intro=1` forces the landing for a returning visitor; `?hold=1` stops the 12-second handoff
+// from navigating away mid-audit.
+await goto(`${BASE}/?intro=1&hold=1`, (state) => state.href.includes('intro=1'));
+const landing = await auditPage('landing');
+if (landing.identity.hasHero) pass('landing: the server-rendered hero is present');
+else fail('landing: the hero is missing');
+if (landing.identity.bootFrame === 'visible') fail('landing: the boot frame is still covering the page');
+else pass(`landing: the boot frame is ${landing.identity.bootFrame}`);
+
+// ── The dashboard, where the thumb actually lands ───────────────────────────────────────
+await goto(`${BASE}/app`, (state) => state.href.includes('/app'));
+const dashboard = await auditPage('dashboard');
+
+if (messages.length > 0) fail(`the engine blocked a resource: ${messages.slice(0, 3).join(' | ')}`);
+else pass('no security or mixed-content messages');
 
 socket.close();
 
 if (JSON_OUT) {
-  console.log(JSON.stringify({ base: BASE, identity, audit, failures, warnings, consoleErrors }, null, 2));
+  console.log(JSON.stringify({ base: BASE, landing, dashboard, failures, warnings, messages }, null, 2));
 } else {
   console.log('');
   if (failures.length > 0) {
     console.error('mobile Safari failures:');
     for (const f of failures) console.error(`  - ${f}`);
   } else {
-    console.log('The landing is usable in iOS Safari.');
+    console.log('The landing and dashboard are usable in iOS Safari.');
   }
-  if (warnings.length > 0) {
-    console.log('notes:');
-    for (const w of warnings) console.log(`  - ${w}`);
-  }
+  for (const w of warnings) console.log(`  note: ${w}`);
 }
 
 process.exit(failures.length === 0 ? 0 : 1);

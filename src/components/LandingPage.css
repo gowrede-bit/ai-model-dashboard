@@ -9,6 +9,11 @@
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
+  /* The hero's glow (`.mp-landing__hero::before`) sits 6% past the right edge on purpose. Clip it
+     on the x axis only, and with `clip` rather than `hidden`: `hidden` would make this a scroll
+     container and break the sticky header. The dashboard's tables are outside the landing, so they
+     keep their own horizontal scroll. */
+  overflow-x: clip;
 }
 
 .mp-landing main {

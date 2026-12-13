@@ -141,12 +141,19 @@ input, select, textarea {
 /* ─── Accessibility ──────────────────────────────────────────────────── */
 .sr-only {
   position: absolute;
+  /* Pinned to the viewport origin. The absolutely-positioned box is clipped either way, but iOS
+     Safari counts an unclipped, `nowrap` child toward the document's scroll width — a `<time>`
+     inside an sr-only span pushed the landing 24px wide on a 393px iPhone. Starting at the
+     origin keeps the child inside the viewport even when the clip is not consulted. */
+  left: 0;
+  top: 0;
   width: 1px;
   height: 1px;
   padding: 0;
   margin: -1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
