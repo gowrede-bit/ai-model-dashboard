@@ -44,6 +44,8 @@ export interface AssistantServicesLike {
 export declare function createCloudServices(options: {
   rootDir: string;
   env?: Record<string, string | undefined>;
+  /** Write noindex into server-rendered documents for a private launch build. */
+  noindex?: boolean;
   log?: (...args: unknown[]) => void;
 }): Promise<CloudServices>;
 

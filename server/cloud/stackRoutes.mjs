@@ -19,6 +19,8 @@
  * Everything under `/auth-api/` needs a bearer session. The `/s/` routes are public by definition,
  * and a stack that is not published has no slug to find.
  */
+import { createHash } from 'node:crypto';
+
 import { buildStackReport, renderStackBadge, reportHeadline, STACK_LIMITS } from '../../shared/stack.mjs';
 import { renderStackPage, renderStacksIndex } from '../stackPage.mjs';
 import { loadCatalogueDigest } from '../catalogue.mjs';
@@ -127,7 +129,7 @@ function createReportCache({ rootDir, snapshots, ttlMs = 30_000 }) {
   };
 }
 
-export function createStackRoutes({ store, stacks, channels, snapshots, rootDir, log = console.error }) {
+export function createStackRoutes({ store, stacks, channels, snapshots, rootDir, noindex = false, log = console.error }) {
   const reportFor = createReportCache({ rootDir, snapshots });
   const testLimiter = rateLimit({ limit: 5, windowMs: 60_000 });
 
@@ -204,7 +206,7 @@ export function createStackRoutes({ store, stacks, channels, snapshots, rootDir,
           risk: view.summary.worstRisk
         });
       }
-      const html = renderStacksIndex({ entries, origin });
+      const html = renderStacksIndex({ entries, origin, noindex });
       res.writeHead(200, {
         'content-type': 'text/html; charset=utf-8',
         'cache-control': 'public, max-age=60, stale-while-revalidate=300',
@@ -272,7 +274,8 @@ export function createStackRoutes({ store, stacks, channels, snapshots, rootDir,
         report: found.report,
         stack: found.stack,
         origin,
-        catalogueGeneratedAt: found.catalogueGeneratedAt
+        catalogueGeneratedAt: found.catalogueGeneratedAt,
+        noindex
       });
       res.writeHead(200, {
         'content-type': 'text/html; charset=utf-8',
@@ -301,7 +304,13 @@ export function createStackRoutes({ store, stacks, channels, snapshots, rootDir,
     }
 
     const token = bearerToken(req);
-    const resolved = token ? store.resolveSession(token) : null;
+    let resolved = token ? store.resolveSession(token) : null;
+    // A Pro data API key is a bearer credential too. Accepting it here lets CI save a scanned
+    // stack without a copied browser session, while keeping the same ownership checks.
+    if (!resolved && token.startsWith('mp_')) {
+      const apiResolved = store.resolveApiKey(createHash('sha256').update(token).digest('hex'));
+      if (apiResolved?.user) resolved = { user: apiResolved.user };
+    }
     if (!resolved) {
       sendJson(res, 401, { ok: false, code: 'unauthenticated', message: 'Sign in to continue.' });
       return true;

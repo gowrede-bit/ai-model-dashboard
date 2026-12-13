@@ -36,7 +36,7 @@ Usage
   modelpulse fallback <model>        Published alternatives and why each was chosen.
   modelpulse badge [path]            Print an SVG badge for a README.
   modelpulse mcp                     Run an MCP server over stdio for agent hosts.
-  modelpulse push [path]             Save a scanned stack to an account (needs a session token).
+  modelpulse push [path]             Save a scanned stack to an account (session token or API key).
   modelpulse link <slug>             Print the public URL for a shared stack.
 
 Options
@@ -51,7 +51,7 @@ Options
   --output <file>        Write the badge to a file instead of stdout.
   --limit <n>            Result cap for models/fallback.
   --site <url>           Site origin for \`link\`/\`push\`/live status. Default: ${DEFAULT_SITE}
-  --token <token>        Session token for \`push\` (or set MODELPULSE_TOKEN).
+  --token <token>        Session token or Pro API key for \`push\` (or set MODELPULSE_TOKEN).
   --public               Publish the saved stack at a shareable /s/<slug> URL.
   -h, --help             This help.
   -v, --version          Print the version.
@@ -322,11 +322,6 @@ async function commandBadge(argv) {
   const { positional, flags } = parseArgs(argv);
   const snapshot = loadSnapshot();
   const target = positional[0] ?? '.';
-  const site = (typeof flags.site === 'string' ? flags.site : DEFAULT_SITE).replace(/\/+$/, '');
-  let live = { ok: false, error: 'not requested' };
-  if (flags.live === true && flags.offline !== true) {
-    live = await fetchLiveStatus(site);
-  }
   const scan = await scanRepository(target);
   const report = reportFromScan(scan, { catalogue: snapshot.entries });
   const svg = renderStackBadge(report, { label: typeof flags.label === 'string' ? flags.label : 'AI stack' });
@@ -356,7 +351,7 @@ async function commandPush(argv) {
         : '';
   if (token === '') {
     throw new UsageError(
-      'push needs a session token: pass --token, or set MODELPULSE_TOKEN. Copy the token from the browser after signing in.'
+      'push needs a credential: pass --token, or set MODELPULSE_TOKEN. Use a session token from the browser or a Pro data API key.'
     );
   }
   const site = (typeof flags.site === 'string' ? flags.site : DEFAULT_SITE).replace(/\/+$/, '');

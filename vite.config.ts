@@ -132,7 +132,11 @@ function accountService(): Plugin {
           pathname.startsWith('/s/')
         if (!ours) return next()
 
-        pending ??= createCloudServices({ rootDir: process.cwd(), env: process.env });
+        pending ??= createCloudServices({
+          rootDir: process.cwd(),
+          env: process.env,
+          noindex: process.env.SITE_NOINDEX === 'true'
+        });
         // The assistant and the stack pages share the accounts' database and lazy boot, so every
         // prefix routes through the same one-time creation — and each keeps its own guards.
         void pending

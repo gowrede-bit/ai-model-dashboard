@@ -146,4 +146,28 @@ describe('public stack routes', () => {
     assert.equal(responseObject.status, 401);
     assert.equal(JSON.parse(responseObject.body).code, 'unauthenticated');
   });
+
+  it('accepts a data API key for saved-stack automation', async () => {
+    const auth = new AuthStore(new DatabaseSync(':memory:'), { pepper: 'test-pepper' });
+    const automationUser = auth.createUser({
+      email: 'automation@example.com',
+      password: 'correct horse battery'
+    });
+    const { key } = auth.createApiKey({ userId: automationUser.id, name: 'CI' });
+    const isolated = createStackRoutes({
+      store: auth,
+      stacks: createStackStore(auth.db),
+      channels: {},
+      snapshots: { latest: () => new Map() },
+      rootDir,
+      log: () => {}
+    });
+    const responseObject = response();
+    await isolated(
+      request('/auth-api/stacks', { headers: { authorization: `Bearer ${key}` } }),
+      responseObject
+    );
+    assert.equal(responseObject.status, 200);
+    assert.equal(JSON.parse(responseObject.body).ok, true);
+  });
 });

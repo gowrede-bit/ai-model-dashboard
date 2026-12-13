@@ -92,7 +92,7 @@ async function readStatusIndex(rootDir) {
   }
 }
 
-export async function createCloudServices({ rootDir, env = process.env, log = console.log }) {
+export async function createCloudServices({ rootDir, env = process.env, noindex = false, log = console.log }) {
   const dataDir = join(rootDir, 'server', 'data');
   const backupDir = join(dataDir, 'backups');
   await mkdir(backupDir, { recursive: true });
@@ -165,6 +165,7 @@ export async function createCloudServices({ rootDir, env = process.env, log = co
     channels,
     snapshots,
     rootDir,
+    noindex,
     log
   });
   const handleAnalyticsRequest = createAnalyticsRoutes({ store: analytics, log });

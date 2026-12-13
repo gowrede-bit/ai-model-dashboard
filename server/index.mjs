@@ -330,7 +330,11 @@ async function main() {
     return;
   }
 
-  const cloud = await createCloudServices({ rootDir: ROOT, env: process.env });
+  const cloud = await createCloudServices({
+    rootDir: ROOT,
+    env: process.env,
+    noindex: PRIVATE_LAUNCH_BUILD
+  });
 
   // The data API: programmatic access to price and status history with API keys.
   const handleDataApiRequest = createDataApiRoutes({ store: cloud.store, log: (message) => console.error(message) });

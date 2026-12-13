@@ -95,7 +95,7 @@ stack of five models; Pro and the 14-day trial keep five of fifty, with Slack an
 npx modelpulse check .              # scan a repo for catalogue model ids
 npx modelpulse check . --fail-on retired   # CI gate
 npx modelpulse check . --live               # add the site's current provider status
-npx modelpulse push . --token <session> --public   # save it and get a /s/<slug> page
+npx modelpulse push . --token <session-or-api-key> --public   # save it and get a /s/<slug> page
 npx modelpulse info gpt-4o
 npx modelpulse fallback claude-3-5-sonnet
 npx modelpulse mcp                  # MCP stdio server for agent hosts
