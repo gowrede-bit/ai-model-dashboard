@@ -21,6 +21,12 @@ export function loadSnapshot() {
   cached = {
     generatedAt: typeof raw?.generatedAt === 'string' ? raw.generatedAt : null,
     source: typeof raw?.source === 'string' ? raw.source : 'https://aimodeldashboard.com',
+    // The licence the snapshot is published under, so a tool that ships it can credit it.
+    license: typeof raw?.license === 'string' ? raw.license : 'CC BY 4.0',
+    licenseUrl:
+      typeof raw?.licenseUrl === 'string'
+        ? raw.licenseUrl
+        : 'https://creativecommons.org/licenses/by/4.0/',
     entries
   };
   return cached;

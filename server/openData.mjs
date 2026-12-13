@@ -27,7 +27,9 @@ import { createPublicSnapshot, delayedStatusByProvider, newestDay } from './publ
 const ATTRIBUTION = {
   source: 'ModelPulse AI',
   url: 'https://aimodeldashboard.com',
-  note: 'Reuse with attribution. Prices are publisher or registry figures; unknown values are null, never zero.'
+  license: 'CC BY 4.0',
+  licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  note: 'Reuse with attribution — credit ModelPulse AI and link the licence. Prices are publisher or registry figures; unknown values are null, never zero.'
 };
 
 const DELAY_NOTE =
@@ -54,7 +56,9 @@ export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }
 
   return async function handleOpenDataRequest(req, res) {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-    if (!url.pathname.startsWith('/data/')) return false;
+    // `/data` itself is the index, so the guard has to name it explicitly: a bare
+    // `startsWith('/data/')` rejects the index it is meant to serve.
+    if (url.pathname !== '/data' && !url.pathname.startsWith('/data/')) return false;
     if (req.method === 'OPTIONS') {
       res.writeHead(204, {
         'access-control-allow-origin': '*',

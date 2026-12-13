@@ -134,8 +134,9 @@ export const DATA_SOURCES_PAGE: LegalPageContent = {
         {
           kind: 'ul',
           items: [
-            'The site\u2019s code and its curated catalogue are copyright ModelPulse AI. Link and cite freely; attribution is appreciated.',
-            'Model names, provider names and logos are trademarks of their respective owners, used to identify the services being measured \u2014 see the Not affiliated page.',
+            'The data this site publishes — the curated catalogue, the price index and its recorded movements, the provider status history, the snapshots and everything the open-data endpoints serve — is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0). You may copy, redistribute and build on it, including commercially, as long as you credit ModelPulse AI and link the licence. The attribution travels inside the payload, so a copy carries the credit by construction.',
+            'The site\u2019s own code is licensed under the GNU Affero General Public License, version 3 or later. Self-hosting it is allowed; if you offer the hosted service over a network, you publish your changes.',
+            'Model names, provider names and logos are trademarks of their respective owners, used to identify the services being measured \u2014 see the Not affiliated page. An open licence does not grant the right to imply endorsement.',
             'Provider documentation, registry data and leaderboards belong to their publishers and are linked, not copied wholesale. Where a licence asks for a credit \u2014 Epoch AI\u2019s benchmark data, the Open Font License \u2014 the credit is given above.',
             'The figures on this site are measurements and citations, not warranties. A reader who is going to depend on a number should click its source and read it for themselves, which is the entire point of putting a date on every one.'
           ]
@@ -151,7 +152,7 @@ export const DATA_SOURCES_PAGE: LegalPageContent = {
         },
         {
           kind: 'p',
-          text: 'The data API is live: the price index and its movements, the per-provider status history, and CSV or JSON exports of the catalogue, all part of the Pro plan and authenticated with a key this site issues. The endpoints and their limits are written down on the API page. What the site will not accept is a provider key — an OpenAI or Anthropic credential stays in your browser, as it always has.'
+          text: 'The data comes in two forms. The public surface needs no key: /api/v1 and /data/*.json, where the catalogue is current and the provider status and the price index are published one build behind, with asOf saying which build. The Pro API is authenticated with a key this site issues, and serves the live feed, the CSV and JSON exports and up to a year of history as it accrues. The endpoints and their limits are written down on the API page. What the site will not accept is a provider key — an OpenAI or Anthropic credential stays in your browser, as it always has.'
         }
       ]
     }

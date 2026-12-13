@@ -33,6 +33,13 @@ describe('catalogue lookups', () => {
     assert.deepEqual(index.search('zzzz-nothing-here'), []);
     assert.ok(index.search('claude').length > 0);
   });
+
+  it('carries the licence with the snapshot it ships', () => {
+    // The snapshot is published under CC BY 4.0, so a copy of it carries the credit.
+    const snapshot = loadSnapshot();
+    assert.equal(snapshot.license, 'CC BY 4.0');
+    assert.match(snapshot.licenseUrl, /creativecommons\.org\/licenses\/by\/4\.0/);
+  });
 });
 
 describe('repository scan', () => {

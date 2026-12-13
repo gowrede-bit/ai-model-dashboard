@@ -163,6 +163,9 @@ function infoLines(entry, site = DEFAULT_SITE) {
   if (entry.officialDocUrl) lines.push(`  docs               ${entry.officialDocUrl}`);
   const page = modelPageUrl(entry.id, site);
   if (page) lines.push(`  page               ${page}`);
+  // The licence travels with the answer: anyone who copies this output copies the credit too.
+  const snapshot = loadSnapshot();
+  lines.push(`  licence            ${snapshot.license} — ${snapshot.licenseUrl}`);
   return lines;
 }
 

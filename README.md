@@ -2407,11 +2407,14 @@ wholesale.
 
 The **data** is a separate question from the code, and it does not travel with the licence above:
 
-- The curated catalogue and the published datasets are copyright AI Model Pulse. Link and cite
-  them freely; attribution is appreciated, and the open-data endpoints carry it in the payload
-  so a downstream user carries it by construction.
+- The curated catalogue, the price index and its recorded movements, the provider status
+  history, the snapshots and everything the open-data endpoints serve are licensed under
+  **[CC BY 4.0](DATA-LICENCE.md)** — copy, redistribute, adapt and build commercially on them,
+  provided you credit ModelPulse AI and link the licence. The attribution travels inside the
+  payload, so a copy carries the credit by construction.
 - Model names, provider names and logos are trademarks of their respective owners, used to
-  identify the services being measured.
+  identify the services being measured. An open licence does not grant the right to imply
+  endorsement.
 - The price ledger, the measurement database, the account service's secrets and the deployed
   servers are **not in this repository** and are not covered by the licence.
 

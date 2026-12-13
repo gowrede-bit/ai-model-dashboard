@@ -166,6 +166,14 @@ describe('public API v1 and badges', () => {
     assert.equal(second.status, 304);
   });
 
+  it('states the licence in every response', async () => {
+    const index = response();
+    await handler(request('/api/v1'), index);
+    const payload = JSON.parse(index.body);
+    assert.equal(payload.attribution.license, 'CC BY 4.0');
+    assert.match(payload.attribution.licenseUrl, /creativecommons\.org\/licenses\/by\/4\.0/);
+  });
+
   it('renders model and provider badges with a backlink', async () => {
     const model = response();
     await badges(request('/badge/model/alpha-one.svg'), model);

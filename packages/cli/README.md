@@ -18,3 +18,6 @@ npx modelpulse mcp                # an MCP server for agent hosts
 The command reads a dated catalogue snapshot that ships with it, so it works in CI without network
 access. It reports what the catalogue knows and says when it does not know. Live provider status,
 continuous history and alert delivery are on the [site](https://aimodeldashboard.com).
+
+That snapshot is published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): reuse it,
+including inside your own tooling, with credit to [ModelPulse AI](https://aimodeldashboard.com).
