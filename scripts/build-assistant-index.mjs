@@ -75,12 +75,15 @@ function curatedEntry(model) {
     name: model.name,
     shortName: model.shortName,
     provider: model.providerName,
-    providerId: model.providerId,
+    providerId: model.providerId ?? null,
+    // The id a provider's own API expects. It is not always the catalogue id, and a repo
+    // configured for the provider will contain *this* string rather than ours.
+    upstreamModelId: model.upstreamModelId ?? null,
     servingProvider: model.gatewayId ? model.providerName : null,
+    servingProviderId: model.gatewayId ?? model.providerId ?? null,
     // Exact ids, carried beside the display names: the assistant's evidence graph joins these
     // to the status and round-trip stores, which are keyed by id, never by a brand name.
     gatewayId: model.gatewayId ?? null,
-    upstreamModelId: model.upstreamModelId ?? null,
     category: model.category,
     categoryLabel: model.categoryLabel,
     description: clip(model.description),
@@ -128,9 +131,10 @@ function registryEntry(id, reading) {
     shortName: id.slice(slash + 1),
     provider: slash > 0 ? id.slice(0, slash) : id,
     providerId: slash > 0 ? id.slice(0, slash) : id,
-    servingProvider: 'OpenRouter',
-    gatewayId: 'openrouter',
     upstreamModelId: id,
+    servingProvider: 'OpenRouter',
+    servingProviderId: 'openrouter',
+    gatewayId: 'openrouter',
     category: null,
     categoryLabel: null,
     description: clip(reading.description),

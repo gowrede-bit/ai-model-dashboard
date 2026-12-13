@@ -14,6 +14,7 @@ import { getFallbackChain, generateDropinConfig } from '../services/fallbackRout
 import type { ConfigFormat } from '../services/fallbackRouter';
 import { MetricValue } from './MetricValue';
 import { latencyOf, throughputOf, ttftOf, rateLimitLabel, contextWindowLabel } from '../services/metricSelectors';
+import { track } from '../services/analytics';
 
 /**
  * Where "Join Pro Early Access" sends people. **Replace this one constant** to go live.
@@ -71,6 +72,7 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
     if (!activeReplacement) return;
     const cfg = generateDropinConfig(activeReplacement, activeFormat, failoverChain);
     navigator.clipboard.writeText(cfg);
+    track('fallback_copy', { format: activeFormat, kind: 'dropin' });
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -87,6 +89,7 @@ export const FallbackGenerator: React.FC<FallbackGeneratorProps> = ({
     if (!activeReplacement) return;
     const cfg = generateDropinConfig(activeReplacement, 'litellm', failoverChain);
     navigator.clipboard.writeText(cfg);
+    track('fallback_copy', { format: 'litellm', kind: 'failover' });
     setFailoverCopied(true);
     setTimeout(() => setFailoverCopied(false), 2000);
   };

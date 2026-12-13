@@ -28,6 +28,7 @@ import {
   restoreMeasurementsFromAccount
 } from './services/userStateSync';
 import { generateDropinConfig } from './services/fallbackRouter';
+import { track } from './services/analytics';
 
 /**
  * The panels that are loaded when they are first opened.
@@ -57,6 +58,9 @@ const QuotaCalculator = lazy(() =>
 );
 const WatchlistPanel = lazy(() =>
   import('./components/WatchlistPanel').then((module) => ({ default: module.WatchlistPanel }))
+);
+const StackPanel = lazy(() =>
+  import('./components/StackPanel').then((module) => ({ default: module.StackPanel }))
 );
 const AssistantPanel = lazy(() =>
   import('./components/AssistantPanel').then((module) => ({ default: module.AssistantPanel }))
@@ -213,6 +217,12 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
   const [activeTab, setActiveTab] = useState<TabKey>(initialView.tab ?? DEFAULT_TAB);
+
+  // One event per tab change, no identifier beyond the tab. The landing page has its own
+  // `page_view`; this is what answers "which dashboard surfaces earn their bundle".
+  useEffect(() => {
+    track('tab_view', { tab: activeTab });
+  }, [activeTab]);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   /**
@@ -1767,6 +1777,15 @@ export function App() {
           {activeTab === 'watchlist' && (
             <DeferredPanel label="your watchlist">
               <WatchlistPanel
+                signedIn={Boolean(auth.user)}
+                onSignIn={() => setIsAuthOpen(true)}
+              />
+            </DeferredPanel>
+          )}
+
+          {activeTab === 'stack' && (
+            <DeferredPanel label="your stack">
+              <StackPanel
                 signedIn={Boolean(auth.user)}
                 onSignIn={() => setIsAuthOpen(true)}
               />

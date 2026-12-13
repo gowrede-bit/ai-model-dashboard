@@ -4,6 +4,7 @@ import { LandingPage } from './LandingPage';
 import { MODELS_DATA } from '../data/modelsData';
 import { groupModelsIntoFamilies } from '../services/modelIdentity';
 import { catalogueFreshness } from '../services/catalogueFreshness';
+import { LANDING_SUMMARY } from '../data/landingSummary';
 
 /**
  * The landing page has a different contract from the app: it must explain the product to a
@@ -67,6 +68,25 @@ describe('LandingPage', () => {
     expect(proof).toContain('config formats');
     expect(proof).toContain(newestCheck);
     expect(proof).toContain('newest catalogue check');
+  });
+
+  it('names the loss with a counted fact and a dated removal', () => {
+    // The one place on the page that names a risk. Every figure is counted from the catalogue
+    // and dated, so a rewrite cannot turn it into an adjective — "we track lifecycle status" is
+    // a feature list, "five models were retired in the 90 days to 13 Dec 2026" is a reason to look.
+    expect(visible).toContain('What it catches');
+    expect(visible).toContain('Models stop being served on a date');
+    expect(visible).toContain(`${LANDING_SUMMARY.recentlyLifecycleChanged.count}`);
+    expect(visible).toContain('13 Dec 2026');
+    expect(visible).toContain('GPT-4o');
+    expect(visible).toContain('14 Jan 2027');
+    for (const statement of [
+      'A model that stops answering',
+      'A provider that stops answering',
+      'Spend on a model you no longer need'
+    ]) {
+      expect(visible).toContain(statement);
+    }
   });
 
   it('shows a real, labelled failover config without calling it a recommendation', () => {

@@ -20,7 +20,10 @@ export const PLAN_FEATURE_LABELS: Record<string, string> = {
   data_api: 'Programmatic data API',
   data_export: 'CSV and JSON exports',
   pro_alerts: 'Follow as many models as you like',
-  history_365: 'Up to a year of history, as it accrues'
+  history_365: 'Up to a year of history, as it accrues',
+  stack_basic: 'One saved stack of five models',
+  stack_pro: 'Five saved stacks of 50 models, with public pages',
+  alert_channels: 'Slack and webhook alerts for your stack'
 };
 
 /** A readable fallback for an id this file has not been taught yet. */

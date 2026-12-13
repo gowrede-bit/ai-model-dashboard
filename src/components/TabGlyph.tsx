@@ -11,7 +11,7 @@ import React from 'react';
  * Geometry is 24×24 with the shape inside a 2px inset, so the same component reads correctly
  * at 14px in the desktop header and 24px in the tab bar.
  */
-export type TabGlyphName = 'catalog' | 'fallbacks' | 'playground' | 'quota' | 'compare' | 'fastest' | 'changelog' | 'watchlist';
+export type TabGlyphName = 'catalog' | 'fallbacks' | 'playground' | 'quota' | 'compare' | 'fastest' | 'changelog' | 'watchlist' | 'stack';
 
 const PATHS: Record<TabGlyphName, React.ReactNode> = {
   // Stacked sheets — the catalogue is a set of layers you filter through.
@@ -52,6 +52,14 @@ const PATHS: Record<TabGlyphName, React.ReactNode> = {
   // A star — the watchlist is the set of models you are following.
   watchlist: (
     <path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9L12 2.6Z" />
+  ),
+  // Three stacked layers with a base — a stack is a set of models that stand together.
+  stack: (
+    <>
+      <rect x="3" y="4" width="18" height="4.6" rx="1.6" />
+      <rect x="3" y="10.2" width="18" height="4.6" rx="1.6" />
+      <rect x="3" y="16.4" width="18" height="3.6" rx="1.6" />
+    </>
   ),
   // A dated list — the changelog is entries, newest first.
   changelog: (

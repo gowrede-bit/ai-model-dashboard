@@ -120,21 +120,51 @@ function accountService(): Plugin {
     name: 'modelpulse-accounts',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (
-          !req.url?.startsWith('/auth-api/') &&
-          !req.url?.startsWith('/assistant-api/') &&
-          !req.url?.startsWith('/community-api/')
-        ) return next()
+        const url = req.url ?? ''
+        const pathname = url.split('?')[0]
+        const ours =
+          pathname.startsWith('/auth-api/') ||
+          pathname.startsWith('/assistant-api/') ||
+          pathname.startsWith('/community-api/') ||
+          pathname.startsWith('/events-api/') ||
+          pathname.startsWith('/measurements-api/') ||
+          pathname.startsWith('/r/') ||
+          pathname.startsWith('/data/') ||
+          pathname.startsWith('/api/v1') ||
+          pathname.startsWith('/badge/') ||
+          pathname === '/scorecards' ||
+          pathname === '/scorecards.json' ||
+          pathname === '/find' ||
+          pathname === '/find.json' ||
+          pathname === '/cost' ||
+          pathname === '/cost.json' ||
+          pathname === '/stacks' ||
+          pathname === '/stacks/' ||
+          pathname.startsWith('/s/')
+        if (!ours) return next()
 
-        pending ??= createCloudServices({ rootDir: process.cwd(), env: process.env });
-        // The assistant and community decision service share the accounts' database and lazy
-        // boot, so every prefix routes through the same one-time creation — and each keeps its
-        // own guards. Accounts answer first; the prefixes never overlap.
+        pending ??= createCloudServices({
+          rootDir: process.cwd(),
+          env: process.env,
+          noindex: process.env.SITE_NOINDEX === 'true'
+        });
+        // The assistant and the stack pages share the accounts' database and lazy boot, so every
+        // prefix routes through the same one-time creation — and each keeps its own guards.
         void pending
-          .then(async (cloud) =>
-            (await cloud.handleAuthRequest(req, res)) ||
-            (await cloud.handleAssistantRequest(req, res)) ||
-            (await cloud.handleCommunityDecisionRequest(req, res))
+          .then(
+            async (cloud) =>
+              (await cloud.handleStackRequest(req, res)) ||
+              (await cloud.handleRunRequest(req, res)) ||
+              (await cloud.handleOpenDataRequest(req, res)) ||
+              (await cloud.handleCommunityRequest(req, res)) ||
+              (await cloud.handleCommunityDecisionRequest(req, res)) ||
+              (await cloud.handlePublicApiRequest(req, res)) ||
+              (await cloud.handleBadgeRequest(req, res)) ||
+              (await cloud.handleScorecardRequest(req, res)) ||
+              (await cloud.handleToolRequest(req, res)) ||
+              (await cloud.handleAnalyticsRequest(req, res)) ||
+              (await cloud.handleAuthRequest(req, res)) ||
+              (await cloud.handleAssistantRequest(req, res))
           )
           .then(
             (handled) => {
@@ -160,8 +190,11 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
-      localMeasurementService(),
+      // Accounts first: it returns `next()` for everything it does not own, and the public
+      // `/api/v1` routes must be reached before `localMeasurementService` treats `/api/*` as
+      // loopback-only measurement.
       accountService(),
+      localMeasurementService(),
       privateLaunchRobots(),
       siteOriginTags(),
       releaseTag()

@@ -104,6 +104,12 @@ export async function measureRealProviderLatency(providerId: ProviderId): Promis
       signal: AbortSignal.timeout(4000)
     });
 
+    // The status is the whole reading; the body is not. Some ping targets are large JSON
+    // documents — OpenRouter's registry is ~900 kB — and reading none of it but downloading
+    // all of it is bandwidth spent to learn one HTTP code. Cancel the stream as soon as the
+    // headers are in, so the probe measures the round trip rather than the payload.
+    void response.body?.cancel().catch(() => {});
+
     return {
       latencyMs: Math.max(12, Math.round(performance.now() - corsStart)),
       status: healthFromHttpStatus(response.status),

@@ -63,6 +63,7 @@ await new Promise((resolve, reject) => {
 let nextId = 1;
 const pending = new Map();
 const failedRequests = [];
+const requestUrls = new Map();
 socket.addEventListener('message', (event) => {
   const msg = JSON.parse(event.data);
   if (msg.id && pending.has(msg.id)) {
@@ -70,8 +71,13 @@ socket.addEventListener('message', (event) => {
     pending.delete(msg.id);
     return;
   }
+  if (msg.method === 'Network.requestWillBeSent') {
+    requestUrls.set(msg.params.requestId, msg.params.request.url);
+    return;
+  }
   if (msg.method === 'Network.loadingFailed') {
-    failedRequests.push(msg.params.errorText);
+    const url = requestUrls.get(msg.params.requestId) ?? '(unknown URL)';
+    failedRequests.push(`${url} — ${msg.params.errorText}`);
   }
 });
 
@@ -169,6 +175,7 @@ await openTab('Compare', '.mp-compare__grid, .mp-compare', 'Nothing compared yet
 await openTab('Fallbacks', '.mp-promo, .mp-code', 'fallback');
 await openTab('Quota', '.mp-quota-tiers, .mp-estimator-results', 'token');
 await openTab('Playground', '.mp-code, .mp-card', 'model');
+await openTab('Stack', '.mp-stack', 'stack');
 
 // The assistant is opened by its own button rather than a tab.
 failedRequests.length = 0;

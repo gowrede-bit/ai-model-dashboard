@@ -1,5 +1,5 @@
 import { StrictMode, Suspense } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 // The base layer only: the reset, the document defaults, the focus ring, the accessibility
 // helpers and the shared button. The dashboard's own 200 kB of stylesheet is imported by
 // `App.tsx`, so the landing page and the content pages do not pay for a catalogue grid they
@@ -24,9 +24,8 @@ import {
 } from './lazyRoutes'
 import { isForcedIntro, shouldSkipLanding } from './services/landingVisit'
 import { installErrorReporter } from './services/errorReporter'
+import { track } from './services/analytics'
 import { APP_PATH, isLandingPath } from './services/siteRoutes'
-import { resolveSiteRoute } from './services/routeResolution'
-import { validateSeedData } from './data/validateSeedData'
 import { bootstrapAuth } from './services/authStore'
 
 /**
@@ -53,7 +52,10 @@ import { bootstrapAuth } from './services/authStore'
  * `index.html` paints before any JavaScript runs, and the dashboard replaces it a moment later.
  */
 if (import.meta.env.DEV) {
-  validateSeedData()
+  // Dynamic on purpose: the validator imports the whole catalogue, and a static import here would
+  // keep it in the production entry chunk even though this branch is stripped. Development still
+  // validates the seed data before the first render.
+  void import('./data/validateSeedData').then(({ validateSeedData }) => validateSeedData())
 }
 
 // Report what broke, to this site and nowhere else. Installed before the page renders so an
@@ -100,87 +102,121 @@ if (legacyRootView) {
    * no-inline-script fallback.
    */
   window.location.replace(`${APP_PATH}${window.location.search}${window.location.hash}`)
-} else {
-  const route = resolveSiteRoute(pathname)
-
-  if (route.kind === 'app') {
-    // Start resolving the stored session before React mounts, so the header does not have to show
-    // a "checking" placeholder for a full round trip after the first paint. Content pages and the
-    // landing have no account control and do not need the request.
-    bootstrapAuth()
-  }
-
-  /**
-   * `/app` is a tool, not a page to rank.
+} else if (isLandingPath(pathname)) {
+  /*
+   * The landing needs neither the router nor the catalogue. `resolveSiteRoute` imports the whole
+   * directory data — including the 231 kB model catalogue — to validate model and comparison
+   * paths. Rendering the landing before that import keeps it off the first bundle; the landing
+   * tracks its own page view, so there is nothing else here to do.
    *
-   * The root's canonical and social tags belong to the landing. A crawler that reaches `/app`
-   * directly should not index a second copy of the product, so the dashboard carries its own
-   * title and a noindex hint. Prerendered model and comparison pages keep the metadata the build
-   * wrote for them; this only touches the exact dashboard path.
+   * The production HTML already contains the server-rendered landing (see entry-server.tsx and
+   * prerender-pages.mjs), so hydrate it when it is there. `createRoot` clears the container and
+   * would throw that first paint away; `hydrateRoot` keeps it and attaches the handlers.
    */
-  if (pathname.replace(/\/+$/, '') === '/app') {
-    document.title = 'Live dashboard — AI Model Pulse'
-    if (!document.querySelector('meta[name="robots"]')) {
-      const robots = document.createElement('meta')
-      robots.name = 'robots'
-      robots.content = 'noindex,follow'
-      document.head.appendChild(robots)
-    }
-  }
-
-  let page
-  switch (route.kind) {
-    case 'landing':
-      page = <LandingPage />
-      break
-    case 'legal':
-      page = <LegalRoute slug={route.slug} />
-      break
-    case 'provider':
-      page = <ProviderRoute page={route.page} />
-      break
-    case 'best':
-      page = <BestRoute topic={route.topic} />
-      break
-    case 'directory':
-      page =
-        route.slug === 'deprecations' ? (
-          <RadarRoute />
-        ) : route.slug === 'free-tiers' ? (
-          <FreeTiersRoute />
-        ) : route.slug === 'subscriptions' ? (
-          <SubscriptionsRoute />
-        ) : route.slug === 'rate-limits' ? (
-          <RateLimitsRoute />
-        ) : route.slug === 'api' ? (
-          <ApiPlanRoute />
-        ) : route.slug === 'audit' ? (
-          <AuditRoute />
-        ) : route.slug === 'known-models' ? (
-          <KnownModelsRoute />
-        ) : (
-          <PriceIndexRoute />
-        )
-      break
-    case 'status':
-      page = <StatusRoute />
-      break
-    case 'notFound':
-      page = <NotFoundRoute pathname={pathname} />
-      break
-    case 'app':
-      page = <DashboardRoute />
-      break
-  }
-
-  createRoot(document.getElementById('root')!).render(
+  const rootElement = document.getElementById('root')!
+  const landing = (
     <StrictMode>
-      {/* The dashboard's own boot frame stays up until the dashboard takes its place.
-          The static frame in `index.html` is painted before any JavaScript runs, so the
-          reader sees the brand and the startup log immediately. Without this boundary React
-          would clear the root the moment it mounted, and the frame would vanish into a
-          blank gap for as long as the dashboard chunk took to arrive. */}
-      <Suspense fallback={null}>{page}</Suspense>
-    </StrictMode>,
+      <LandingPage />
+    </StrictMode>
   )
+  if (rootElement.childElementCount > 0) {
+    hydrateRoot(rootElement, landing)
+  } else {
+    createRoot(rootElement).render(landing)
+  }
+} else {
+  void (async () => {
+    const { resolveSiteRoute } = await import('./services/routeResolution')
+    const route = resolveSiteRoute(pathname)
+
+    if (route.kind === 'app') {
+      // Start resolving the stored session before React mounts, so the header does not have to
+      // show a "checking" placeholder for a full round trip after the first paint. Content pages
+      // and the landing have no account control and do not need the request.
+      bootstrapAuth()
+    }
+
+    /**
+     * `/app` is a tool, not a page to rank.
+     *
+     * The root's canonical and social tags belong to the landing. A crawler that reaches `/app`
+     * directly should not index a second copy of the product, so the dashboard carries its own
+     * title and a noindex hint. Prerendered model and comparison pages keep the metadata the
+     * build wrote for them; this only touches the exact dashboard path.
+     */
+    if (pathname.replace(/\/+$/, '') === '/app') {
+      document.title = 'Live dashboard — ModelPulse AI'
+      if (!document.querySelector('meta[name="robots"]')) {
+        const robots = document.createElement('meta')
+        robots.name = 'robots'
+        robots.content = 'noindex,follow'
+        document.head.appendChild(robots)
+      }
+    }
+
+    let page
+    switch (route.kind) {
+      case 'landing':
+        page = <LandingPage />
+        break
+      case 'legal':
+        page = <LegalRoute slug={route.slug} />
+        break
+      case 'provider':
+        page = <ProviderRoute page={route.page} />
+        break
+      case 'best':
+        page = <BestRoute topic={route.topic} />
+        break
+      case 'directory':
+        page =
+          route.slug === 'deprecations' ? (
+            <RadarRoute />
+          ) : route.slug === 'free-tiers' ? (
+            <FreeTiersRoute />
+          ) : route.slug === 'subscriptions' ? (
+            <SubscriptionsRoute />
+          ) : route.slug === 'rate-limits' ? (
+            <RateLimitsRoute />
+          ) : route.slug === 'api' ? (
+            <ApiPlanRoute />
+          ) : route.slug === 'audit' ? (
+            <AuditRoute />
+          ) : route.slug === 'known-models' ? (
+            <KnownModelsRoute />
+          ) : (
+            <PriceIndexRoute />
+          )
+        break
+      case 'status':
+        page = <StatusRoute />
+        break
+      case 'notFound':
+        page = <NotFoundRoute pathname={pathname} />
+        break
+      case 'app':
+        page = <DashboardRoute />
+        break
+    }
+
+    // One page view per resolved surface. Redirects return before this point, so the destination
+    // records its own view rather than the address that was left behind. The landing records its
+    // own view in `LandingPage`, so skip it here rather than counting it twice.
+    if (route.kind !== 'landing') {
+      track('page_view', {
+        surface: route.kind === 'directory' ? `directory:${route.slug}` : route.kind
+      })
+    }
+
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        {/* The dashboard's own boot frame stays up until the dashboard takes its place.
+            The static frame in `index.html` is painted before any JavaScript runs, so the
+            reader sees the brand and the startup log immediately. Without this boundary React
+            would clear the root the moment it mounted, and the frame would vanish into a
+            blank gap for as long as the dashboard chunk took to arrive. */}
+        <Suspense fallback={null}>{page}</Suspense>
+      </StrictMode>,
+    )
+  })()
 }

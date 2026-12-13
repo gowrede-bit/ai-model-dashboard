@@ -101,7 +101,7 @@ export const PRIVACY_PAGE: LegalPageContent = {
       blocks: [
         {
           kind: 'p',
-          text: 'None by default. No cookies are set, and no third-party script loads on page view. The build supports opt-in, cookieless analytics (Cloudflare or Plausible) and it stays off until the operator turns it on. See the Cookies page for the full statement.'
+          text: 'No cookies and no third-party script. There is one first-party counter, and it is cookieless: it records an allowlisted event name, the day, a random id that lives in this tab\u2019s sessionStorage, and a few primitive properties. It does not store your IP address, it does not follow you across sites, and it is dropped entirely when your browser sends Do Not Track or Global Privacy Control. Aggregate counts are kept for 120 days, and there is no per-reader view. Separately, if you turn on \u201cShare anonymous measurements\u201d, the numbers a playground run took (model, provider, TTFT, throughput, total time and a coarse time zone) are contributed without a prompt, key, account or IP; they are published only as an aggregate of 20 or more. Saved playground runs are stored against your account; a public run page never includes the prompt. See the Cookies page for the full statement.'
         }
       ]
     },

@@ -75,6 +75,41 @@
   gap: var(--space-6);
 }
 
+/* What Pro buys: three statements, each one a cost avoided. The list is plain rather than
+   carded, because this section sits above the prices and has to read as an argument, not as
+   another set of features. */
+.mp-billing__why-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mp-billing__why-list li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel-card);
+}
+
+.mp-billing__why-list strong {
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.mp-billing__why-list span {
+  color: var(--text-tertiary);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
 .mp-billing__section {
   /* keeps sections from collapsing oddly */
 }

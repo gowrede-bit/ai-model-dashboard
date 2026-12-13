@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X,
   Sparkles,
@@ -53,6 +53,7 @@ import { seriesSpanMs } from '../services/sparklineScale';
 import { bucketByMinute, bucketMsForSpan } from '../services/bucketByMinute';
 import { formatResetAt } from '../services/keyRateLimit';
 import { recommendedOffer } from '../services/modelIdentity';
+import { track } from '../services/analytics';
 import { recommendationBasis, hasProviderChoice } from '../services/offerRanking';
 import {
   daysSince,
@@ -201,6 +202,17 @@ export const ModelDetailModal: React.FC<ModelDetailModalProps> = ({
   // no way to know why. The value is a countdown, so a reading that is a few seconds stale is
   // the same reading. Declared before the early return, for the same reason as the trap above.
   const [mountedAt] = useState(() => new Date());
+
+  // One view per family, recorded when the drawer opens. The key is the unit the reader opened;
+  // the offer count says whether it was a family or a single listing. Derived to primitives so
+  // the effect depends on what it uses: the family object is rebuilt when telemetry publishes,
+  // and keying on the object would record a new view on every probe.
+  const viewedFamilyKey = family?.key;
+  const viewedOfferCount = family?.offers.length ?? 0;
+  useEffect(() => {
+    if (!viewedFamilyKey) return;
+    track('model_view', { family: viewedFamilyKey, offers: viewedOfferCount });
+  }, [viewedFamilyKey, viewedOfferCount]);
 
   if (!family) return null;
 

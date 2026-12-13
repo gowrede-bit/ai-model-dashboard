@@ -63,6 +63,24 @@ export type AuthErrorCode =
   | 'unknown_state_key'
   | 'state_too_large'
   | 'origin_not_allowed'
+  | 'stack_limit'
+  | 'stack_model_limit'
+  | 'stack_not_found'
+  | 'channel_limit'
+  | 'channel_url_invalid'
+  | 'channel_url_insecure'
+  | 'channel_url_blocked'
+  | 'channel_url_unresolved'
+  | 'channel_url_required'
+  | 'channel_kind_invalid'
+  | 'channel_not_found'
+  | 'pro_required'
+  | 'already_pro'
+  | 'name_required'
+  | 'name_too_long'
+  | 'models_required'
+  | 'internal_error'
+  | 'not_found'
   | 'server_error'
   | 'unknown';
 
@@ -114,7 +132,7 @@ interface ApiOptions {
   token?: string | null;
 }
 
-async function apiFetch<T>(path: string, { method = 'GET', body, token }: ApiOptions = {}): Promise<T> {
+export async function apiFetch<T>(path: string, { method = 'GET', body, token }: ApiOptions = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['content-type'] = 'application/json';
   if (token) headers.authorization = `Bearer ${token}`;
@@ -453,6 +471,31 @@ export interface AccountExport {
   }>;
   alertSubscriptions: Array<{ modelId: string | null; alertType: string; createdAt: string }>;
   syncedReadings: Record<string, { value: unknown; updatedAt: string }>;
+  stacks?: Array<{
+    name: string;
+    isPublic: boolean;
+    publicSlug: string | null;
+    models: Array<{ id: string; inputTokens: number; outputTokens: number }>;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+  alertChannels?: Array<{
+    kind: string;
+    label: string;
+    hint: string;
+    createdAt: string;
+    lastSentAt: string | null;
+  }>;
+  trial?: { startedAt: string; endsAt: string } | null;
+  playgroundRuns?: Array<{
+    title: string;
+    prompt: string;
+    models: string[];
+    results: Array<Record<string, unknown>>;
+    isPublic: boolean;
+    publicSlug: string | null;
+    createdAt: string;
+  }>;
   notIncluded: string[];
 }
 

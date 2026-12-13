@@ -33,6 +33,7 @@ import {
 } from '../services/dataApiClient';
 import { billingNotice, planCta } from '../services/billingReadiness';
 import { planFeatureBullets } from '../services/planFeatures';
+import { startTrial } from '../services/stackClient';
 import '../styles/billing.css';
 
 interface BillingPageProps {
@@ -76,6 +77,8 @@ export function BillingPage({ onBack, onSignIn }: BillingPageProps) {
   const [paymentCheck, setPaymentCheck] = useState<PaymentCheck | null>(null);
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState<{ orderId: string; amount: number } | null>(null);
+  const [trialBusy, setTrialBusy] = useState(false);
+  const [trialError, setTrialError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     // oxlint-disable-next-line react/set-state-in-effect
@@ -115,7 +118,9 @@ export function BillingPage({ onBack, onSignIn }: BillingPageProps) {
   }, [load]);
 
   const currentPlan = plans.find((p) => p.id === (subscription?.plan_id ?? 'free'));
-  const isPro = subscription?.plan_id === 'pro' && subscription?.status === 'active';
+  const isPro = (subscription?.plan_id === 'pro' && subscription?.status === 'active') || subscription?.trialActive === true;
+  const trialActive = subscription?.trialActive === true;
+  const trialUsed = Boolean(subscription?.trial) && !trialActive;
   const canPay = billing?.configured === true;
   const unavailableNote = billingNotice(billing);
 
@@ -207,6 +212,19 @@ export function BillingPage({ onBack, onSignIn }: BillingPageProps) {
     }
   };
 
+  const handleTrial = async () => {
+    setTrialBusy(true);
+    setTrialError(null);
+    try {
+      await startTrial();
+      await load();
+    } catch (err) {
+      setTrialError(err instanceof Error ? err.message : 'Could not start the trial.');
+    } finally {
+      setTrialBusy(false);
+    }
+  };
+
   const handleOpenPortal = async () => {
     setCheckoutError(null);
     try {
@@ -249,9 +267,48 @@ export function BillingPage({ onBack, onSignIn }: BillingPageProps) {
   // 1,60,000 and the two documents then disagree about the same figure.
   const inr = (amount: number) => `₹${amount.toLocaleString('en-US')}`;
 
+  // What Pro buys is static copy, so it renders while the plan table is still loading. The
+  // argument should not wait on a fetch: the reader decides what the money is for before they
+  // read the price, and the argument is the same whichever plan is on sale.
+  const whyPro = (
+    <section className="mp-billing__section">
+      <div className="mp-billing__section-head">
+        <h2 className="mp-billing__section-title">What Pro buys</h2>
+        <p className="mp-billing__section-sub">
+          Free is for reading, and it stays free — no card, no expiry. Pro is for the three things
+          that cost us to keep fresh.
+        </p>
+      </div>
+      <ul className="mp-billing__why-list">
+        <li>
+          <strong>The warning before the date.</strong>
+          <span>
+            Alerts for the models you follow, so a publisher&rsquo;s removal date reaches you before
+            your code finds out.
+          </span>
+        </li>
+        <li>
+          <strong>The history after it.</strong>
+          <span>
+            A year of provider status and price movements, so the next question is a lookup instead
+            of a rebuild.
+          </span>
+        </li>
+        <li>
+          <strong>Today&rsquo;s numbers, not yesterday&rsquo;s.</strong>
+          <span>
+            The public API publishes the previous build; the Pro API is the live one, with the same
+            provenance and the same citations.
+          </span>
+        </li>
+      </ul>
+    </section>
+  );
+
   if (loading) {
     return (
       <div className="mp-billing-page">
+        {whyPro}
         <div className="mp-billing__skeleton" />
         <div className="mp-billing__skeleton" />
         <div className="mp-billing__skeleton" />
@@ -422,6 +479,43 @@ export function BillingPage({ onBack, onSignIn }: BillingPageProps) {
             )}
           </div>
         )}
+
+        {!needsSignIn && trialActive && subscription?.trial && (
+          <div className="mp-billing__notice">
+            <Zap size={16} className="mp-billing__notice-icon" />
+            <span>
+              <strong>Pro trial active.</strong> Every Pro feature is unlocked until{' '}
+              {new Date(subscription.trial.endsAt).toLocaleDateString('en-US', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+              })}
+              . No card was taken, and nothing renews automatically.
+            </span>
+          </div>
+        )}
+        {!needsSignIn && !isPro && !trialUsed && (
+          <div className="mp-billing__notice">
+            <Zap size={16} className="mp-billing__notice-icon" />
+            <span>
+              <strong>Try Pro free for 14 days.</strong> Saved stacks, Slack and webhook alerts, the
+              data API and exports. No card, one trial per account.
+            </span>
+            <button type="button" className="mp-btn mp-btn--ghost mp-btn--sm" onClick={() => void handleTrial()} disabled={trialBusy}>
+              {trialBusy ? 'Starting…' : 'Start trial'}
+            </button>
+          </div>
+        )}
+        {trialError && (
+          <div className="mp-callout mp-callout--error" role="alert">
+            <span className="mp-callout__icon">
+              <ShieldCheck size={14} className="mp-callout__icon--warn" />
+            </span>
+            <div>{trialError}</div>
+          </div>
+        )}
+
+        {whyPro}
 
         {/*
           Both of these belong at the top. The checkout error used to render at the very bottom of

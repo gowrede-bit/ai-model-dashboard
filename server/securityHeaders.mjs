@@ -272,8 +272,10 @@ export function buildSecurityHeaders({ https = false, scriptHashes = [] } = {}) 
     'content-security-policy': buildCsp(scriptHashes, { https }),
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'strict-origin-when-cross-origin',
-    'permissions-policy':
-      'camera=(), microphone=(), geolocation=(), interest-cohort=(), browsing-topics=()',
+    // `interest-cohort` (FLoC) and `browsing-topics` (Topics) are retired or renamed, and Chrome
+    // logs "Unrecognized feature" for both, which shows up as a console error on every page. The
+    // three that remain are the ones the app can actually be asked for.
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
     'x-frame-options': 'DENY',
     'cross-origin-opener-policy': 'same-origin',
     'cross-origin-resource-policy': 'same-origin'

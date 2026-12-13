@@ -9,6 +9,11 @@
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
+  /* The hero's glow (`.mp-landing__hero::before`) sits 6% past the right edge on purpose. Clip it
+     on the x axis only, and with `clip` rather than `hidden`: `hidden` would make this a scroll
+     container and break the sticky header. The dashboard's tables are outside the landing, so they
+     keep their own horizontal scroll. */
+  overflow-x: clip;
 }
 
 .mp-landing main {
@@ -165,7 +170,10 @@
 
 .mp-landing__copy {
   min-width: 0;
-  animation: mp-landing-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* No entrance animation. A CSS animation makes the element "animated" to Chrome's Largest
+     Contentful Paint heuristic, so the headline was skipped as an LCP candidate and the first
+     live-probe update in the panel below became the LCP at 4.6s. A static headline paints on the
+     first frame and is the LCP at ~1s. The panel still rises in on its own. */
 }
 
 .mp-landing__eyebrow {
@@ -337,7 +345,9 @@
   min-width: 0;
   /* The sticky header grew by the 34px countdown strip; anchor targets must clear both. */
   scroll-margin-top: 116px;
-  animation: mp-landing-rise 600ms 80ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* No opacity animation: the proof panel is the largest contentful block on a phone, and an
+     element that fades in from `opacity: 0` is not a valid LCP candidate until the animation
+     ends. That made the LCP the first probe update at ~4.6s instead of the panel's first paint. */
 }
 
 .mp-landing__window {
@@ -848,6 +858,51 @@
 }
 
 /* ── Failover example ─────────────────────────────────────────────────── */
+
+/* The risk block: the one place on the landing page that names a loss. It reads as three
+   statements rather than three cards, so the page keeps the density it has everywhere else. */
+.mp-landing__risk {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 28px clamp(48px, 6vw, 76px);
+}
+
+.mp-landing__risk .mp-landing__section-head > p:last-child strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.mp-landing__risk-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.mp-landing__risk-list li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel-card);
+}
+
+.mp-landing__risk-list strong {
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.mp-landing__risk-list span {
+  color: var(--text-tertiary);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
 
 .mp-landing__config {
   display: grid;
@@ -1616,16 +1671,11 @@
 
 /* ── Motion ───────────────────────────────────────────────────────────── */
 
-@keyframes mp-landing-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+/* The hero copy and the proof panel deliberately have no entrance animation. A CSS animation
+   makes the painted element "animated" to Chrome's Largest Contentful Paint heuristic, and an
+   element that starts at `opacity: 0` is not an LCP candidate until the animation ends — which
+   made the hero skip LCP entirely and the first probe update become the page's largest paint at
+   ~4.6s. Static content there is a performance decision, not an oversight. */
 
 /* ── Responsive ───────────────────────────────────────────────────────── */
 
@@ -1642,6 +1692,10 @@
 
   .mp-landing__headline {
     font-size: clamp(40px, 6.2vw, 58px);
+  }
+
+  .mp-landing__risk-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .mp-landing__config {
@@ -1892,4 +1946,14 @@
   .mp-landing__handoff-mark::after {
     display: none;
   }
+}
+
+/* ── Prerendered landing ──────────────────────────────────────────────── */
+
+/* When the hero is in the server-rendered HTML (scripts/prerender-pages.mjs sets `data-ssr` on
+   <html> and the inline guard adds this class on `/`), the boot frame would cover it until React
+   removes the frame. Hiding it lets the hero be the first paint — and the LCP — while `/app`
+   still gets the startup frame. */
+html.mp-landing-first #mp-boot-static {
+  display: none;
 }

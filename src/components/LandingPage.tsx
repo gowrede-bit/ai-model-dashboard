@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Activity,
   ArrowRight,
   ArrowUpRight,
   Check,
@@ -21,33 +20,25 @@ import {
   LandingAutoOpen
 } from './LandingAutoOpen';
 import './LandingPage.css';
-import { MODELS_DATA } from '../data/modelsData';
-import { groupModelsIntoFamilies } from '../services/modelIdentity';
+import { LANDING_SUMMARY } from '../data/landingSummary';
 import { formatMoney, contextWindowLabel, rateLimitLabel } from '../services/metricSelectors';
 import { legalPagePath } from '../data/legalPages';
-import { BEST_TOPICS, bestPagePath } from '../data/directoryPages';
+import { BEST_TOPIC_LINKS, bestPagePath } from '../data/bestLinks';
 import { isCrawler, isTimerHoldRequested, markLandingVisited } from '../services/landingVisit';
 import { APP_PATH } from '../services/siteRoutes';
-import { generateDropinConfig } from '../services/fallbackRouter';
-import { catalogueFreshness } from '../services/catalogueFreshness';
+import { track } from '../services/analytics';
 
 /**
- * The worked failover example shown below the hero.
+ * An ISO day as the reader writes it: `2027-01-14` becomes `14 Jan 2027`.
  *
- * It is deliberately fixed rather than "the cheapest three models": a landing page that reshuffles
- * its proof whenever the catalogue changes cannot be reviewed, and a chain chosen by the static
- * seed's frozen health would be a recommendation the page cannot stand behind. These three are
- * catalogue facts; the copy says the live router re-ranks against current health.
- *
- * The config itself is not written out here. It is rendered by `generateDropinConfig`, the same
- * function the app's copy button uses, so the example cannot drift from the real output.
+ * The date is split rather than parsed, so a day is never moved across a timezone boundary and
+ * never lands on the day before the one the publisher named.
  */
-const FAILOVER_EXAMPLE = {
-  primaryId: 'gemini-3.8-flash',
-  fallbackIds: ['deepseek-flash', 'claude-haiku-5-5']
-} as const;
-
-const CONFIG_FORMAT_COUNT = 7;
+function formatDay(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${day} ${months[month - 1]} ${year}`;
+}
 
 interface LandingPageProps {
   /**
@@ -141,35 +132,10 @@ export function LandingPage({
     []
   );
 
-  const catalogue = useMemo(() => {
-    const families = groupModelsIntoFamilies(MODELS_DATA);
-    const gateways = new Set(MODELS_DATA.map((model) => model.providerId)).size;
-    const proofFamily =
-      families.find((family) => family.key === 'claudesonnet55') ??
-      families.find((family) => family.lifecycle === 'active') ??
-      families[0];
+  const catalogue = LANDING_SUMMARY;
 
-    // The failover example is built from the catalogue rows, not from a hard-coded snippet, so a
-    // renamed model id fails the landing test rather than shipping a config that no longer exists.
-    const primary = MODELS_DATA.find((model) => model.id === FAILOVER_EXAMPLE.primaryId);
-    const fallbacks = FAILOVER_EXAMPLE.fallbackIds
-      .map((id) => MODELS_DATA.find((model) => model.id === id))
-      .filter((model): model is NonNullable<typeof model> => model !== undefined);
-
-    return {
-      familyCount: families.length,
-      gatewayCount: gateways,
-      proofOffer: proofFamily?.referenceOffer ?? null,
-      newestCheck: catalogueFreshness(MODELS_DATA).newestChecked,
-      failoverExample:
-        primary && fallbacks.length === FAILOVER_EXAMPLE.fallbackIds.length
-          ? {
-              primary,
-              fallbacks,
-              config: generateDropinConfig(primary, 'openai', fallbacks)
-            }
-          : null
-    };
+  useEffect(() => {
+    track('page_view', { surface: 'landing' });
   }, []);
 
   const offer = catalogue.proofOffer;
@@ -182,15 +148,17 @@ export function LandingPage({
 
       <header className="mp-landing__nav">
         <div className="mp-landing__nav-inner">
-          <a href="/" className="mp-landing__brand" aria-label="AI Model Pulse home">
+          <a href="/" className="mp-landing__brand" aria-label="ModelPulse AI home">
             <BrandMark size={30} />
             <span className="mp-landing__brand-name">
-              <strong>AI Model Pulse</strong>
+              <strong>ModelPulse</strong>
+              <span>·ai</span>
             </span>
           </a>
 
           <nav className="mp-landing__nav-links" aria-label="Primary">
             <a href={APP_PATH}>Catalogue</a>
+            <a href={`${APP_PATH}?tab=stack`}>Your stack</a>
             <a href={`${APP_PATH}?tab=compare`}>Compare</a>
             <a href="#how-it-works">How it works</a>
             <a href={legalPagePath('methodology')}>Methodology</a>
@@ -226,7 +194,7 @@ export function LandingPage({
 
             <p className="mp-landing__lede">
               Measure real latency, throughput and cost from your machine, with your own keys.
-              Ship a fallback config before the next outage costs you.
+              Track the models you ship on, and get the warning before a retirement breaks them.
             </p>
 
             <div className="mp-landing__actions">
@@ -239,6 +207,10 @@ export function LandingPage({
                 <Radio size={15} aria-hidden="true" />
                 See live status
               </a>
+              <a href={`${APP_PATH}?tab=stack`} className="mp-landing__text-link">
+                Check your stack
+                <ArrowRight size={14} aria-hidden="true" />
+              </a>
               <a href={APP_PATH} className="mp-landing__text-link">
                 Explore the catalogue
                 <ArrowRight size={14} aria-hidden="true" />
@@ -250,19 +222,21 @@ export function LandingPage({
               No account required. Keys stay on your machine, never through our proxy.
             </p>
 
-            {/* The scale proof belongs above the fold. The same three numbers appear again in
-                "How it works"; here they answer "is this thing real?" before the reader scrolls. */}
+            {/* The scale proof belongs above the fold. The same numbers appear again in
+                "How it works"; here they answer "is this thing real?" before the reader
+                scrolls. Every figure is a catalogue fact, frozen in `landingSummary.ts` and
+                checked against the live catalogue by its test. */}
             <p className="mp-landing__proof">
               <strong>{catalogue.gatewayCount}</strong> provider gateways
               <span aria-hidden="true">·</span>
               <strong>{catalogue.familyCount}</strong> model families
               <span aria-hidden="true">·</span>
-              <strong>{CONFIG_FORMAT_COUNT}</strong> config formats
-              {catalogue.newestCheck && (
+              <strong>{catalogue.configFormatCount}</strong> config formats
+              {catalogue.newestChecked && (
                 <>
                   <span aria-hidden="true">·</span>
                   newest catalogue check{' '}
-                  <time dateTime={catalogue.newestCheck}>{catalogue.newestCheck}</time>
+                  <time dateTime={catalogue.newestChecked}>{catalogue.newestChecked}</time>
                 </>
               )}
             </p>
@@ -273,7 +247,7 @@ export function LandingPage({
               <div className="mp-landing__window-bar">
                 <span className="mp-landing__window-brand">
                   <BrandMark size={20} />
-                  AI Model Pulse
+                  ModelPulse<span>·ai</span>
                 </span>
                 <span className="mp-landing__window-live">
                   <span className="mp-status-dot mp-status-dot--pulse mp-status-dot--live" aria-hidden="true" />
@@ -350,9 +324,60 @@ export function LandingPage({
           </div>
         </section>
 
+        {/* The loss, stated with a number.
+            A reader who has never had an outage does not feel "lifecycle tracking" as a need;
+            a reader who has had one does. So this is the one place on the page that names a
+            risk, and every figure in it is counted from the catalogue and dated — the count is
+            frozen in `landingSummary.ts` and checked against the live catalogue by its test. */}
+        {catalogue.recentlyLifecycleChanged.count > 0 && catalogue.nextRemoval && (
+          <section className="mp-landing__risk mp-reveal" aria-labelledby="risk-title">
+            <div className="mp-landing__section-head">
+              <p className="mp-landing__eyebrow">What it catches</p>
+              <h2 id="risk-title">Models stop being served on a date, not a warning.</h2>
+              <p>
+                Publishers announce a retirement and keep serving the model until the day. The
+                catalogue records both dates: {catalogue.recentlyLifecycleChanged.count} models were
+                deprecated or retired in the {catalogue.recentlyLifecycleChanged.windowDays} days to{' '}
+                {formatDay(catalogue.recentlyLifecycleChanged.asOf)}, and the next removal it knows
+                about is <strong>{catalogue.nextRemoval.shortName}</strong>, out of the API on{' '}
+                {formatDay(catalogue.nextRemoval.date)}
+                {catalogue.nextRemoval.replacement
+                  ? ` — ${catalogue.nextRemoval.replacement} is the publisher's named replacement.`
+                  : '.'}
+              </p>
+            </div>
+
+            <ul className="mp-landing__risk-list">
+              <li>
+                <strong>A model that stops answering</strong>
+                <span>
+                  Retired models leave the recommendations the day the publisher says so, and your
+                  stack is checked against the same list.
+                </span>
+              </li>
+              <li>
+                <strong>A provider that stops answering</strong>
+                <span>
+                  Measured from your own machine every six hours, with the history behind the
+                  percentage rather than a badge.
+                </span>
+              </li>
+              <li>
+                <strong>Spend on a model you no longer need</strong>
+                <span>
+                  The price index keeps the movements, so the model that got expensive can be found
+                  instead of remembered.
+                </span>
+              </li>
+            </ul>
+          </section>
+        )}
+
         {/* The wedge, shown rather than described: an outage produces a config, not a chart.
             The link goes to the real router; the snippet is a labelled, catalogue-derived
-            example so a reader can see the artefact before trusting it with a key. */}
+            example so a reader can see the artefact before trusting it with a key. The config
+            itself is frozen in `landingSummary.ts` and re-rendered from the catalogue by that
+            module's test, so it cannot drift from what the app would actually copy. */}
         {catalogue.failoverExample && (
           <section className="mp-landing__config mp-reveal" aria-labelledby="config-title">
             <div className="mp-landing__section-head">
@@ -390,14 +415,17 @@ export function LandingPage({
                   <ArrowRight size={14} aria-hidden="true" />
                 </a>
                 <span>
-                  Also emits litellm, Cursor, Continue, Cline, Python and curl — {CONFIG_FORMAT_COUNT}{' '}
-                  formats in all.
+                  Also emits litellm, Cursor, Continue, Cline, Python and curl —{' '}
+                  {catalogue.configFormatCount} formats in all.
                 </span>
               </div>
             </div>
           </section>
         )}
 
+        {/* The community decision: one question, one widget, and it is the only place on the
+            page that asks the reader to choose. It is rendered on the server, so the question is
+            in the HTML for a crawler and for a reader without JavaScript. */}
         <section className="mp-landing__decision" aria-label="Choose the next AI Model Pulse topic">
           <CommunityDecisionWidget />
         </section>
@@ -432,17 +460,6 @@ export function LandingPage({
                 <small>Lifecycle status is part of the ranking, not a footnote.</small>
               </span>
             </li>
-            <li>
-              <Activity size={16} aria-hidden="true" />
-              <span>
-                <strong>What this build cannot measure, published</strong>
-                <small>
-                  The status page lists every instrument, its coverage, and each provider&rsquo;s
-                  own words when it refused a call.{' '}
-                  <a href="/status#instrumentation">Read it</a>.
-                </small>
-              </span>
-            </li>
           </ul>
         </section>
 
@@ -465,7 +482,7 @@ export function LandingPage({
               <h3>Add your key</h3>
               <p>
                 Paste a provider key once. It stays in this browser or the local vault — never
-                through an AI Model Pulse proxy.
+                through a ModelPulse proxy.
               </p>
             </li>
             <li>
@@ -502,7 +519,7 @@ export function LandingPage({
               <span>model families with lifecycle status</span>
             </li>
             <li>
-              <strong>{CONFIG_FORMAT_COUNT}</strong>
+              <strong>7</strong>
               <span>drop-in config formats</span>
             </li>
           </ul>
@@ -515,12 +532,21 @@ export function LandingPage({
               No account required to start
             </p>
             <h2 id="closing-title">Stop guessing which model is up.</h2>
-            <p>Measure yours, then route around the next outage.</p>
+            <p>Measure yours, save the stack, then route around the next outage.</p>
+            <p className="mp-landing__fineprint">
+              In CI: <code>npx modelpulse check . --fail-on retired</code> — and the same report
+              comes from the MCP server and <a href="/api/v1">the public API</a>.
+            </p>
           </div>
-          <a href={APP_PATH} className="mp-btn mp-btn--primary mp-landing__action">
-            Open the dashboard
-            <ArrowRight size={15} aria-hidden="true" />
-          </a>
+          <div className="mp-landing__actions">
+            <a href={`${APP_PATH}?tab=stack`} className="mp-btn mp-btn--primary mp-landing__action">
+              Build your stack
+              <ArrowRight size={15} aria-hidden="true" />
+            </a>
+            <a href={APP_PATH} className="mp-btn mp-landing__action">
+              Open the dashboard
+            </a>
+          </div>
         </section>
       </main>
 
@@ -530,7 +556,8 @@ export function LandingPage({
             <span className="mp-landing__brand">
               <BrandMark size={26} />
               <span className="mp-landing__brand-name">
-                <strong>AI Model Pulse</strong>
+                <strong>ModelPulse</strong>
+                <span>·ai</span>
               </span>
             </span>
             <p>Personal AI model observability. Measure yours, not someone else's test rig.</p>
@@ -542,11 +569,13 @@ export function LandingPage({
               <a href={APP_PATH}>Catalogue</a>
               <a href={`${APP_PATH}?tab=compare`}>Compare</a>
               <a href={`${APP_PATH}?tab=fastest`}>Fastest models</a>
+              <a href={`${APP_PATH}?tab=stack`}>Your stack</a>
+              <a href="/stacks">Public stacks</a>
               <a href={`${APP_PATH}?tab=changelog`}>Changelog</a>
             </div>
             <div>
               <span>Best models</span>
-              {BEST_TOPICS.map((topic) => (
+              {BEST_TOPIC_LINKS.map((topic) => (
                 <a key={topic.slug} href={bestPagePath(topic.slug)}>
                   {topic.navLabel}
                 </a>
@@ -555,7 +584,12 @@ export function LandingPage({
               <a href="/free-tiers">Free-tier index</a>
               <a href="/price-index">Price index</a>
               <a href="/audit">Publisher audit</a>
+              <a href="/find">Model Finder</a>
+              <a href="/cost">Cost Planner</a>
+              <a href="/scorecards">Provider scorecards</a>
               <a href="/status">Provider status</a>
+              <a href="/api/v1">Public API</a>
+              <a href="/data/index.json">Open data</a>
               <a href="/api">API plan</a>
             </div>
             <div>
@@ -569,7 +603,7 @@ export function LandingPage({
         </div>
 
         <div className="mp-landing__footer-bottom">
-          <span>© 2026 AI Model Pulse</span>
+          <span>© 2026 ModelPulse AI</span>
           <span>Measured or explicitly unknown — never estimated.</span>
         </div>
       </footer>
@@ -580,7 +614,7 @@ export function LandingPage({
             <BrandMark size={64} />
           </div>
           <p className="mp-landing__handoff-word">
-            AI Model Pulse
+            ModelPulse<span>·ai</span>
           </p>
           <p className="mp-landing__handoff-copy">Opening your dashboard</p>
           <span className="mp-landing__handoff-track" aria-hidden="true">
