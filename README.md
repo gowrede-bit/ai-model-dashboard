@@ -43,6 +43,9 @@ npm run test     # vitest, then the CLI's node:test suite
 npm run test:cli # the CLI and shared stack engine only
 npm run build:cli-catalogue  # refresh the snapshot the published CLI carries
 npm run send:stack-alerts    # deliver stack alerts to Slack/Discord/webhooks
+npm run verify:auth-e2e      # drive signup, reset, trial, stack publish and delete over HTTP
+npm run verify:uptime        # check /healthz and the public API from outside the process
+npm run report:weekly        # generate the weekly price/reliability report
 npm run verify:deploy-origin   # refuses a build whose origin is the placeholder, localhost or plain HTTP
 
 # Price collection — the four steps the daily chain runs, one at a time
@@ -98,6 +101,9 @@ npx modelpulse check . --live               # add the site's current provider st
 npx modelpulse push . --token <session-or-api-key> --public   # save it and get a /s/<slug> page
 npx modelpulse info gpt-4o
 npx modelpulse fallback claude-3-5-sonnet
+npx modelpulse find --task coding --budget 2   # shortlist by published facts
+npx modelpulse cost gpt-4o --requests 10000 --input 500 --output 300
+npx modelpulse audit .              # risk plus a migration plan
 npx modelpulse mcp                  # MCP stdio server for agent hosts
 ```
 
@@ -109,7 +115,14 @@ a pull request at a chosen risk level.
 
 A published stack is a server-rendered page at `/s/<slug>`, with `.json` beside it and a badge at
 `/s/<slug>/badge.svg`. `/stacks` lists the stacks their owners have published; private stacks are
-not listed. A private stack has no slug to find. The open-data routes
+not listed.
+
+The versioned public API is `/api/v1` — `models`, `models/:id`, `providers`, `providers/:id`,
+`status`, `price-index`, `compare` and `fallback`. It needs no key, sends CORS `*`, and answers
+conditional requests with ETag/304. `/scorecards` is the human page for the same provider
+components. Embeddable badges live at `/badge/model/<id>.svg` and `/badge/provider/<id>.svg`, and
+the high-intent tools at `/find` (Model Finder) and `/cost` (Cost Planner) share their logic with
+the CLI so a page and a terminal cannot disagree. A private stack has no slug to find. The open-data routes
 (`/data/catalogue.json`, `/data/status.json?days=30`, `/data/price-index.json`,
 `/data/stacks.json`) expose the same figures with attribution and CORS, and first-party analytics
 lives at `/events-api/event` — no cookie, no IP, no identifier beyond a tab-scoped random id,

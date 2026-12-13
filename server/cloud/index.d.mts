@@ -26,6 +26,14 @@ export interface CloudServices {
   handleOpenDataRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
   /** First-party, cookieless event collection, under `/events-api/*`. */
   handleAnalyticsRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
+  /** The versioned, keyless public API under `/api/v1/*`. */
+  handlePublicApiRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
+  /** Embeddable model and provider badges under `/badge/*`. */
+  handleBadgeRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
+  /** The provider scorecard page and its JSON at `/scorecards`. */
+  handleScorecardRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
+  /** The Model Finder and Cost Planner pages at `/find` and `/cost`. */
+  handleToolRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
   /** The assistant's own surface, under `/assistant-api/*`. */
   handleAssistantRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean>;
   assistant: AssistantServicesLike;

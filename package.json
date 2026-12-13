@@ -47,7 +47,10 @@
     "fetch:reference-prices": "node scripts/fetch-reference-prices.mjs",
     "build:cli-catalogue": "node scripts/build-cli-catalogue.mjs",
     "test:cli": "node --test packages/cli/test/*.node.mjs",
-    "send:stack-alerts": "node scripts/send-stack-alerts.mjs"
+    "send:stack-alerts": "node scripts/send-stack-alerts.mjs",
+    "verify:auth-e2e": "node scripts/verify-auth-e2e.mjs",
+    "verify:uptime": "node scripts/check-uptime.mjs",
+    "report:weekly": "node scripts/weekly-report.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.34.0",

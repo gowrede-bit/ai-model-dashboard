@@ -19,6 +19,8 @@
 import { createInterface } from 'node:readline';
 
 import { loadSnapshot, resolveModel } from './catalogue.mjs';
+import { findModels } from './finder.mjs';
+import { estimateCost } from './cost.mjs';
 import { renderStackReportText } from './stack.mjs';
 import { reportFromScan } from './output.mjs';
 
@@ -57,6 +59,41 @@ export const TOOLS = [
       properties: {
         model: { type: 'string', description: 'The model to replace.' },
         limit: { type: 'number', description: 'How many alternatives to return. Defaults to 3.' }
+      },
+      required: ['model']
+    }
+  },
+  {
+    name: 'find_models',
+    description:
+      'Shortlist catalogue models for a task and budget. Returns published price, context, free-tier and category reasons — never a quality score.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        task: { type: 'string', description: 'coding, chat, reasoning, vision, embedding, agents, rag, …' },
+        budget: { type: 'number', description: 'Maximum published input price per million tokens, in USD.' },
+        context: { type: 'number', description: 'Minimum context window in tokens.' },
+        freeOnly: { type: 'boolean', description: 'Only models with a free tier.' },
+        provider: { type: 'string', description: 'Restrict to one provider id.' },
+        limit: { type: 'number', description: 'How many to return. Defaults to 3.' }
+      }
+    }
+  },
+  {
+    name: 'estimate_cost',
+    description:
+      'Estimate monthly cost from published input/output rates and a stated workload. Discounts are only applied when supplied; a cached token is priced at the standard input rate unless a cache rate is given.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        model: { type: 'string', description: 'Catalogue id or provider model id.' },
+        requestsPerDay: { type: 'number' },
+        inputTokens: { type: 'number', description: 'Average input tokens per request.' },
+        outputTokens: { type: 'number', description: 'Average output tokens per request.' },
+        days: { type: 'number' },
+        cacheHitRate: { type: 'number', description: '0..1 share of input tokens served from cache.' },
+        retries: { type: 'number', description: 'Retry multiplier.' },
+        growthPct: { type: 'number', description: 'Month-over-month growth, percent.' }
       },
       required: ['model']
     }
@@ -106,6 +143,36 @@ async function callTool(name, args = {}) {
       risk: report.models[0]?.risk ?? 'unknown',
       alternatives: report.models[0]?.alternatives.slice(0, limit) ?? []
     });
+  }
+
+  if (name === 'find_models') {
+    const { createCatalogueIndex } = await import('./stack.mjs');
+    const index = createCatalogueIndex(loadSnapshot().entries);
+    return text(
+      findModels(index, {
+        task: args.task ?? null,
+        budget: args.budget ?? null,
+        context: args.context ?? null,
+        freeOnly: args.freeOnly === true,
+        provider: args.provider ?? null,
+        limit: args.limit ?? 3
+      })
+    );
+  }
+
+  if (name === 'estimate_cost') {
+    const entry = resolveModel(args.model, null);
+    if (!entry) throw new Error(`No catalogue entry matches ${String(args.model)}.`);
+    const estimate = estimateCost(entry, {
+      requestsPerDay: args.requestsPerDay,
+      inputTokens: args.inputTokens,
+      outputTokens: args.outputTokens,
+      days: args.days,
+      cacheHitRate: args.cacheHitRate,
+      retries: args.retries,
+      growthPct: args.growthPct
+    });
+    return text({ model: entry.id, pricePerMillion: { input: entry.inputPerMillion, output: entry.outputPerMillion }, estimate });
   }
 
   if (name === 'list_models') {

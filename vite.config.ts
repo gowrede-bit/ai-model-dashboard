@@ -127,6 +127,14 @@ function accountService(): Plugin {
           pathname.startsWith('/assistant-api/') ||
           pathname.startsWith('/events-api/') ||
           pathname.startsWith('/data/') ||
+          pathname.startsWith('/api/v1') ||
+          pathname.startsWith('/badge/') ||
+          pathname === '/scorecards' ||
+          pathname === '/scorecards.json' ||
+          pathname === '/find' ||
+          pathname === '/find.json' ||
+          pathname === '/cost' ||
+          pathname === '/cost.json' ||
           pathname === '/stacks' ||
           pathname === '/stacks/' ||
           pathname.startsWith('/s/')
@@ -144,6 +152,10 @@ function accountService(): Plugin {
             async (cloud) =>
               (await cloud.handleStackRequest(req, res)) ||
               (await cloud.handleOpenDataRequest(req, res)) ||
+              (await cloud.handlePublicApiRequest(req, res)) ||
+              (await cloud.handleBadgeRequest(req, res)) ||
+              (await cloud.handleScorecardRequest(req, res)) ||
+              (await cloud.handleToolRequest(req, res)) ||
               (await cloud.handleAnalyticsRequest(req, res)) ||
               (await cloud.handleAuthRequest(req, res)) ||
               (await cloud.handleAssistantRequest(req, res))
@@ -172,8 +184,11 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
-      localMeasurementService(),
+      // Accounts first: it returns `next()` for everything it does not own, and the public
+      // `/api/v1` routes must be reached before `localMeasurementService` treats `/api/*` as
+      // loopback-only measurement.
       accountService(),
+      localMeasurementService(),
       privateLaunchRobots(),
       siteOriginTags(),
       releaseTag()

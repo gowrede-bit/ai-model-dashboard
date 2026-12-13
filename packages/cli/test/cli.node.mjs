@@ -195,6 +195,40 @@ describe('push', () => {
   });
 });
 
+describe('finder, cost and audit commands', () => {
+  it('finds a shortlist, estimates cost, and prints a migration plan', async () => {
+    const found = await run(process.execPath, [BIN, 'find', '--task', 'coding', '--budget', '2', '--limit', '3']);
+    assert.match(found.stdout, /Shortlist/);
+    assert.match(found.stdout, /per 1M/);
+
+    const cost = await run(process.execPath, [
+      BIN,
+      'cost',
+      'gpt-4o',
+      '--requests',
+      '1000',
+      '--input',
+      '1000',
+      '--output',
+      '500',
+      '--days',
+      '30'
+    ]);
+    assert.match(cost.stdout, /total/);
+    assert.match(cost.stdout, /standard input rate/);
+
+    const directory = await mkdtemp(join(tmpdir(), 'modelpulse-audit-'));
+    await writeFile(join(directory, '.env'), 'ANTHROPIC_MODEL=claude-3-5-sonnet-latest\n');
+    try {
+      const audit = await run(process.execPath, [BIN, 'audit', directory], { maxBuffer: 8 * 1024 * 1024 });
+      assert.match(audit.stdout, /MIGRATION PLAN/);
+      assert.match(audit.stdout, /claude-3-5-sonnet/);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('the binary', () => {
   it('prints a model row and a JSON report', async () => {
     const models = await run(process.execPath, [BIN, 'models', 'claude', '--limit', '3']);

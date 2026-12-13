@@ -70,7 +70,12 @@ export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }
           catalogue: '/data/catalogue.json',
           status: '/data/status.json?days=30',
           priceIndex: '/data/price-index.json',
-          publicStacks: '/data/stacks.json'
+          publicStacks: '/data/stacks.json',
+          apiV1: '/api/v1',
+          scorecards: '/scorecards.json',
+          badges: '/badge/model/<id>.svg',
+          finder: '/find.json',
+          costPlanner: '/cost.json'
         },
         attribution: ATTRIBUTION,
         generatedAt: new Date().toISOString()

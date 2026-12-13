@@ -19,8 +19,10 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { loadSnapshot, resolveModel, catalogueIndex } from './../lib/catalogue.mjs';
-import { renderStackBadge } from './../lib/stack.mjs';
+import { buildFallbackPlan, renderStackBadge } from './../lib/stack.mjs';
 import { renderScanMarkdown, renderScanText, reportFromScan, shouldFail } from './../lib/output.mjs';
+import { findModels } from './../lib/finder.mjs';
+import { estimateCost } from './../lib/cost.mjs';
 import { scanRepository } from './../lib/scan.mjs';
 import { runMcpServer } from './../lib/mcp.mjs';
 
@@ -34,6 +36,9 @@ Usage
   modelpulse models [query]          Search the bundled catalogue.
   modelpulse info <model>            Everything the catalogue knows about one model.
   modelpulse fallback <model>        Published alternatives and why each was chosen.
+  modelpulse find                    Shortlist models for a task and budget.
+  modelpulse cost <model>            Monthly cost from published rates and a stated workload.
+  modelpulse audit [path]            A shareable stack audit: risk, cost shape and migrations.
   modelpulse badge [path]            Print an SVG badge for a README.
   modelpulse mcp                     Run an MCP server over stdio for agent hosts.
   modelpulse push [path]             Save a scanned stack to an account (session token or API key).
@@ -49,7 +54,19 @@ Options
   --offline              Never make a network request (the default).
   --label <text>         Badge label. Default: "AI stack".
   --output <file>        Write the badge to a file instead of stdout.
-  --limit <n>            Result cap for models/fallback.
+  --limit <n>            Result cap for models/fallback/find.
+  --task <name>          find: coding, chat, reasoning, vision, embedding, agents, rag, …
+  --budget <usd>         find: maximum published input price per 1M tokens.
+  --context <tokens>     find: minimum context window.
+  --free                 find: only models with a free tier.
+  --provider <id>        find: restrict to one provider id.
+  --requests <n>         cost: requests per day.
+  --input <tokens>       cost: average input tokens per request.
+  --output <tokens>      cost: average output tokens per request.
+  --days <n>             cost: window length. Default 30.
+  --cache-hit <0..1>     cost: fraction of input tokens served from cache.
+  --retries <0..1>       cost: retry multiplier.
+  --growth <percent>     cost: month-over-month growth.
   --site <url>           Site origin for \`link\`/\`push\`/live status. Default: ${DEFAULT_SITE}
   --token <token>        Session token or Pro API key for \`push\` (or set MODELPULSE_TOKEN).
   --public               Publish the saved stack at a shareable /s/<slug> URL.
@@ -68,7 +85,27 @@ class UsageError extends Error {}
 function parseArgs(argv) {
   const positional = [];
   const flags = {};
-  const valueFlags = new Set(['fail-on', 'stack', 'label', 'output', 'limit', 'site', 'token', 'name']);
+  const valueFlags = new Set([
+  'fail-on',
+  'stack',
+  'label',
+  'output',
+  'limit',
+  'site',
+  'token',
+  'name',
+  'task',
+  'budget',
+  'context',
+  'provider',
+  'requests',
+  'input',
+  'output',
+  'days',
+  'cache-hit',
+  'retries',
+  'growth'
+]);
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -441,6 +478,103 @@ async function commandPush(argv) {
   return 0;
 }
 
+function commandFind(argv) {
+  const { positional, flags } = parseArgs(argv);
+  const query = positional.join(' ').trim();
+  const results = findModels(catalogueIndex(), {
+    task: typeof flags.task === 'string' ? flags.task : query !== '' ? query : null,
+    budget: flags.budget,
+    context: flags.context,
+    freeOnly: flags.free === true,
+    provider: flags.provider,
+    limit: Number.parseInt(flags.limit ?? '3', 10) || 3
+  });
+  if (flags.json) {
+    print(JSON.stringify(results, null, 2));
+    return 0;
+  }
+  if (results.length === 0) {
+    print('No model matches those constraints. Try widening the budget, lowering the context, or dropping --free.');
+    return 0;
+  }
+  print(`Shortlist${flags.task || query ? ` for ${flags.task ?? query}` : ''}:`);
+  for (const row of results) {
+    print(`  ${row.name} (${row.id})`);
+    print(`    ${row.provider} · ${row.reason}`);
+  }
+  print('');
+  print('Reasons come from published category, price, context and free-tier facts — not a quality score.');
+  return 0;
+}
+
+function commandCost(argv) {
+  const { positional, flags } = parseArgs(argv);
+  const reference = positional[0];
+  if (!reference) throw new UsageError('cost needs a model id.');
+  const entry = resolveModel(reference);
+  if (!entry) throw new UsageError(`No catalogue entry matches “${reference}”.`);
+  const estimate = estimateCost(entry, {
+    requestsPerDay: flags.requests,
+    inputTokens: flags.input,
+    outputTokens: flags.output,
+    days: flags.days,
+    cacheHitRate: flags['cache-hit'],
+    retries: flags.retries,
+    growthPct: flags.growth
+  });
+  if (flags.json) {
+    print(JSON.stringify({ model: entry.id, pricePerMillion: { input: entry.inputPerMillion, output: entry.outputPerMillion }, estimate }, null, 2));
+    return 0;
+  }
+  if (!estimate) {
+    print(`${entry.name} has no published price, so there is no estimate.`);
+    return 0;
+  }
+  const money = (value) => (value === null ? 'unknown' : `$${value.toFixed(2)}`);
+  print(`${entry.name} — $${entry.inputPerMillion ?? '—'} / $${entry.outputPerMillion ?? '—'} per 1M tokens`);
+  print(`  window            ${estimate.days} days`);
+  print(`  requests          ${estimate.requests.toLocaleString('en-US')} (retries ×${estimate.assumptions.retries})`);
+  print(`  input tokens      ${estimate.inputTokens.toLocaleString('en-US')} → ${money(estimate.inputCost)}`);
+  if (estimate.cachedTokens > 0) {
+    print(`  cached tokens     ${estimate.cachedTokens.toLocaleString('en-US')} → ${money(estimate.cacheCost)}`);
+  }
+  print(`  output tokens     ${estimate.outputTokens.toLocaleString('en-US')} → ${money(estimate.outputCost)}`);
+  if (estimate.batchDiscount > 0) print(`  batch discount    -${money(estimate.batchDiscount)}`);
+  print(`  total             ${money(estimate.total)}`);
+  print('');
+  print(`Assumptions: cached input priced at ${estimate.assumptions.cachedInputPricedAt}; growth averaged ×${estimate.assumptions.growthAveraged.toFixed(2)}.`);
+  return 0;
+}
+
+async function commandAudit(argv) {
+  const { positional, flags } = parseArgs(argv);
+  const snapshot = loadSnapshot();
+  const target = positional[0] ?? '.';
+  // `--stack` is handled by `check`; for audit the scan is the point, so refuse rather than
+  // silently auditing the current directory.
+  if (typeof flags.stack === 'string') {
+    throw new UsageError('audit scans a repository; use `check --stack <file>` for a declared list.');
+  }
+  const scan = await scanRepository(target);
+  const report = reportFromScan(scan, { catalogue: snapshot.entries });
+  const plan = buildFallbackPlan(report);
+  const markdown = renderScanMarkdown(report, scan);
+  if (flags.json) {
+    print(JSON.stringify({ report, plan, locations: scan.locations }, null, 2));
+    return 0;
+  }
+  print(markdown);
+  print('');
+  print('MIGRATION PLAN');
+  for (const model of plan.models) {
+    if (!model.replacement) continue;
+    print(`  ${model.id} (${model.risk}) → ${model.replacementName} (${model.replacementId}) — ${model.reason}`);
+  }
+  print('');
+  print('Share it: `modelpulse push . --public` publishes this stack and its report, with a badge for a README.');
+  return 0;
+}
+
 function commandLink(argv) {
   const { positional, flags } = parseArgs(argv);
   const value = positional[0];
@@ -481,6 +615,13 @@ export async function run(argv = process.argv.slice(2)) {
       case 'fallback':
       case 'fallbacks':
         return await commandFallback(rest);
+      case 'find':
+      case 'finder':
+        return commandFind(rest);
+      case 'cost':
+        return commandCost(rest);
+      case 'audit':
+        return await commandAudit(rest);
       case 'badge':
         return await commandBadge(rest);
       case 'mcp':

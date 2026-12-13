@@ -454,6 +454,9 @@ export function LandingPage({
               <a href="/free-tiers">Free-tier index</a>
               <a href="/price-index">Price index</a>
               <a href="/audit">Publisher audit</a>
+              <a href="/find">Model Finder</a>
+              <a href="/cost">Cost Planner</a>
+              <a href="/scorecards">Provider scorecards</a>
               <a href="/status">Provider status</a>
               <a href="/api">API plan</a>
             </div>

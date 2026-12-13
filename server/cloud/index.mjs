@@ -32,6 +32,11 @@ import { createChannelStore } from './channels.mjs';
 import { createStackRoutes } from './stackRoutes.mjs';
 import { createAnalyticsStore, createAnalyticsRoutes } from '../analytics.mjs';
 import { createOpenDataRoutes } from '../openData.mjs';
+import { createPublicApiRoutes } from '../publicApi.mjs';
+import { createBadgeRoutes } from '../badges.mjs';
+import { createScorecardRoutes } from '../scorecardPage.mjs';
+import { createToolRoutes } from '../toolsPage.mjs';
+import { loadCatalogueDigest } from '../catalogue.mjs';
 import { createAssistantServices } from '../assistant/index.mjs';
 
 const BACKUP_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -170,6 +175,17 @@ export async function createCloudServices({ rootDir, env = process.env, noindex 
   });
   const handleAnalyticsRequest = createAnalyticsRoutes({ store: analytics, log });
   const handleOpenDataRequest = createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex });
+  // The versioned public API and the embeddable badges. Both read-only, both keyless, and both
+  // mounted before the `/api/*` loopback guard in `server/index.mjs`.
+  const handlePublicApiRequest = createPublicApiRoutes({ rootDir, snapshots, statusIndex });
+  const handleBadgeRequest = createBadgeRoutes({ rootDir, snapshots });
+  const handleToolRequest = createToolRoutes({ rootDir, noindex });
+  const handleScorecardRequest = createScorecardRoutes({
+    snapshots,
+    statusIndex,
+    loadCatalogue: () => loadCatalogueDigest(rootDir),
+    noindex
+  });
 
   const handleAuthRequest = createAuthRoutes({
     store,
@@ -280,6 +296,10 @@ export async function createCloudServices({ rootDir, env = process.env, noindex 
     handleStackRequest,
     handleAnalyticsRequest,
     handleOpenDataRequest,
+    handlePublicApiRequest,
+    handleBadgeRequest,
+    handleScorecardRequest,
+    handleToolRequest,
     stacks,
     channels,
     analytics,

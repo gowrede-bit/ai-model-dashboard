@@ -498,6 +498,17 @@ async function main() {
       const handledOpenData = await cloud.handleOpenDataRequest(req, res);
       if (handledOpenData) return;
 
+      // The versioned public API and badges. They must answer before `/api/*`, whose guard
+      // refuses every route on a published hostname.
+      const handledPublicApi = await cloud.handlePublicApiRequest(req, res);
+      if (handledPublicApi) return;
+      const handledBadges = await cloud.handleBadgeRequest(req, res);
+      if (handledBadges) return;
+      const handledScorecards = await cloud.handleScorecardRequest(req, res);
+      if (handledScorecards) return;
+      const handledTools = await cloud.handleToolRequest(req, res);
+      if (handledTools) return;
+
       // First-party analytics. Its own prefix so a missing event store cannot make an account
       // request fail, and so the privacy policy has one URL to name.
       const handledAnalytics = await cloud.handleAnalyticsRequest(req, res);
