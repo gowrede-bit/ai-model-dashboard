@@ -665,6 +665,14 @@ export interface ProbeResult {
    * time to failure as a latency put fabricated points on the chart.
    */
   latencyMs: number | null;
+  /**
+   * A second, back-to-back request to the same gateway.
+   *
+   * The first request opens a connection; a client that keeps it open pays only the request.
+   * Reporting both is what lets a reader compare this site with the latency they see in their
+   * own application. Null when it was not measured.
+   */
+  warmLatencyMs?: number | null;
   /** Only set when a real inference call was made. */
   ttftMs: number | null;
   /** Only set when a real stream was measured. */

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Cpu, RefreshCw } from 'lucide-react';
 import type { ProviderId } from '../types/model';
-import { measureRealProviderLatency } from '../services/providerStatusService';
+import { measureProviderRoundTrips, measureRealProviderLatency } from '../services/providerStatusService';
 import type { ProviderProbe } from '../services/providerStatusService';
 
 /**
@@ -73,6 +73,9 @@ export function LiveGatewayProof() {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [finishedAt, setFinishedAt] = useState<number | null>(null);
   const [localProbing, setLocalProbing] = useState(false);
+  /** The repeat request each reader has asked for, per gateway. */
+  const [warmReadings, setWarmReadings] = useState<Partial<Record<ProviderId, number>>>({});
+  const [repeatingId, setRepeatingId] = useState<ProviderId | null>(null);
   const startedRef = useRef(false);
   const runningRef = useRef(false);
 
@@ -156,6 +159,38 @@ export function LiveGatewayProof() {
     }
   };
 
+  /**
+   * Measure one gateway twice, back to back.
+   *
+   * The first request opens a connection; the second reuses it. Showing both is what lets a
+   * reader tell a slow network from a slow provider: a big gap between the two is the handshake
+   * and the route, not the model.
+   */
+  const runRepeat = async (gatewayId: ProviderId) => {
+    if (repeatingId) return;
+    setRepeatingId(gatewayId);
+    try {
+      const probe = await measureProviderRoundTrips(gatewayId);
+      setReadings((current) => ({ ...current, [gatewayId]: probe }));
+      if (typeof probe.warmLatencyMs === 'number') {
+        setWarmReadings((current) => ({ ...current, [gatewayId]: probe.warmLatencyMs as number }));
+      }
+    } catch (error) {
+      setReadings((current) => ({
+        ...current,
+        [gatewayId]: {
+          latencyMs: null,
+          status: 'degraded',
+          httpCode: null,
+          statusVerified: false,
+          errorMessage: error instanceof Error ? error.message : 'The repeat request did not complete.'
+        }
+      }));
+    } finally {
+      setRepeatingId(null);
+    }
+  };
+
   useEffect(() => {
     // StrictMode invokes this effect twice in development. The ref survives the double invoke,
     // so the second pass joins the already-running sweep instead of starting a second one.
@@ -205,7 +240,7 @@ export function LiveGatewayProof() {
   return (
     <div className="mp-proof" aria-label="Live gateway probe">
       <div className="mp-proof__head">
-        <span className="mp-proof__label">Gateway round trip</span>
+        <span className="mp-proof__label">Gateway round trip · first request</span>
         {/* Static on purpose. This span was the page's Largest Contentful Paint, and it changed
             on every probe ("0/7 answered" → "6/7 answered"), so Lighthouse's simulated LCP tied
             the page's largest paint to a network round trip and reported 4.6s. The live count now
@@ -220,10 +255,14 @@ export function LiveGatewayProof() {
           const hasReading = typeof latency === 'number';
           const isActive = activeGatewayId === gateway.id;
           const isNotProbed = gateway.local === true && !reading && !isActive;
+          const warm = warmReadings[gateway.id];
+          const baseline = reading?.baselineMs;
           const title = reading
             ? `${gateway.label} — ${
                 hasReading
-                  ? `${latency.toFixed(0)}ms round trip, ${reading.status.replace('_', ' ')}`
+                  ? `${latency.toFixed(0)}ms round trip from this browser, ${reading.status.replace('_', ' ')}${
+                      baseline ? `, against your own p90 of ${baseline}ms here` : ''
+                    }${typeof warm === 'number' ? `; a repeat request took ${warm}ms` : ''}`
                   : reading.errorMessage ?? 'no completed round trip'
               }`
             : isActive
@@ -272,10 +311,21 @@ export function LiveGatewayProof() {
               </span>
               <span className="mp-proof__value">
                 {typeof latency === 'number' ? (
-                  <>
+                  <button
+                    type="button"
+                    className="mp-proof__repeat"
+                    onClick={() => void runRepeat(gateway.id)}
+                    disabled={repeatingId !== null}
+                    aria-label={`${gateway.label}: ${latency.toFixed(0)} milliseconds for the first request. Measure a repeat request to this gateway.`}
+                    title="Measure a repeat request to this gateway — the same request over a connection that is already open."
+                  >
                     {latency.toFixed(0)}
                     <span className="mp-proof__unit">ms</span>
-                  </>
+                    {typeof warm === 'number' && (
+                      <span className="mp-proof__warm">· {warm.toFixed(0)}ms repeat</span>
+                    )}
+                    {repeatingId === gateway.id && <span className="mp-proof__warm">· measuring…</span>}
+                  </button>
                 ) : reading ? (
                   <span className="mp-proof__none" aria-label="no answer">
                     —
@@ -297,7 +347,8 @@ export function LiveGatewayProof() {
 
       <div className="mp-proof__foot">
         <span>
-          One at a time, from this browser.
+          One at a time, from this browser. A slow reading is judged against your own history
+          here, not a fixed threshold.
           {/* Visually hidden on purpose. These words change on every probe, and a visible text
               node that repaints during the sweep was becoming the page's Largest Contentful
               Paint — so Lighthouse modelled the LCP on a network round trip and reported 4.6s.

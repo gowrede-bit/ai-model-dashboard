@@ -52,6 +52,33 @@ describe('one round of recording', () => {
     expect(Object.keys(appended[0])).toEqual(['openai', 'groq']);
   });
 
+  it('records the repeat request beside the first one', async () => {
+    // The repeat over the connection the first request opened is the request time an application
+    // in steady state sees, so it is stored beside the handshake-inclusive figure rather than
+    // replacing it.
+    probeGateways.mockResolvedValue({
+      openai: {
+        latencyMs: 480,
+        warmLatencyMs: 198,
+        httpCode: 200,
+        statusVerified: true,
+        status: 'operational'
+      }
+    });
+
+    const recorded = [];
+    const snapshots = {
+      today: () => '2026-11-28',
+      record: (entry) => recorded.push(entry)
+    };
+
+    await recordRound({ snapshots, targets: { openai: 'https://status.openai.com' } });
+
+    expect(recorded).toHaveLength(1);
+    expect(recorded[0].latencyMs).toBe(480);
+    expect(recorded[0].warmLatencyMs).toBe(198);
+  });
+
   it('does not fail the round when the history is not there', async () => {
     // The history is an addition to the status page, not a condition of it: a server without it
     // must still record the day's states.

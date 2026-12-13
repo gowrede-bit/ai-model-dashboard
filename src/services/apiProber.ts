@@ -1,4 +1,5 @@
 import type { AIModel, ProbeResult, PlaygroundExecution, ProviderId, FreeTierType, ModelCategory, ProvenancedField, SourceRef } from '../types/model';
+import { elapsedMs } from './timing';
 import { registryListingId } from '../../shared/registryListingId.mjs';
 import { PROVIDER_PING_TARGETS } from './providerStatusService';
 import { PROVIDERS } from '../data/providersData';
@@ -599,7 +600,29 @@ export async function probeModelEndpoint(
     });
 
     clearTimeout(timeoutId);
-    const measuredRtt = Math.max(15, Math.round(performance.now() - startTime));
+    const measuredRtt = elapsedMs(startTime);
+
+    // The same request again, over the connection that is already open. The first figure includes
+    // the handshake; this one does not. Printing both is what lets a reader tell a slow route from
+    // a slow provider, instead of comparing a cold handshake with a warm request and concluding
+    // that one of them is wrong.
+    let warmRtt: number | null = null;
+    try {
+      const warmController = new AbortController();
+      const warmTimeout = setTimeout(() => warmController.abort(), 4000);
+      const warmStart = performance.now();
+      await fetch(pingUrl, {
+        method: 'GET',
+        mode: 'no-cors',
+        signal: warmController.signal,
+        cache: 'no-store'
+      });
+      clearTimeout(warmTimeout);
+      warmRtt = elapsedMs(warmStart);
+    } catch {
+      // The repeat did not complete. The first reading stands on its own.
+      warmRtt = null;
+    }
     const isDegraded = measuredRtt > 1200;
 
     return {
@@ -608,10 +631,11 @@ export async function probeModelEndpoint(
       status: isDegraded ? 'degraded' : 'operational',
       httpCode: null,
       latencyMs: measuredRtt,
+      warmLatencyMs: warmRtt,
       ttftMs: null,
       tokensPerSec: null,
       inferenceVerified: false,
-      responseSnippet: `[${model.shortName}] Gateway reachable. Measured client RTT: ${measuredRtt}ms. Reachability only — no inference was performed.`
+      responseSnippet: `[${model.shortName}] Gateway reachable. First request: ${measuredRtt}ms${typeof warmRtt === 'number' ? `, repeat over the open connection: ${warmRtt}ms` : ''}. Reachability only — no inference was performed.`
     };
   } catch (err: any) {
     const elapsed = Math.round(performance.now() - startTime);

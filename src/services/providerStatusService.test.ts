@@ -1,8 +1,12 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
+  isSlowForReader,
+  measureProviderRoundTrips,
   measureRealProviderLatency,
   fetchRealProviderStatuses,
   fetchRealProviderIncidents,
+  providerBaselineMs,
+  resetProviderBaseline,
   STATUS_FEED_PROVIDERS
 } from './providerStatusService';
 
@@ -16,6 +20,8 @@ const rejectingFetch = (error: unknown = new Error('connection refused')) =>
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  // The reader's baseline is deliberately a session-wide window, so each test starts without one.
+  resetProviderBaseline();
 });
 
 describe('measureRealProviderLatency', () => {
@@ -156,5 +162,119 @@ describe('fetchRealProviderIncidents', () => {
     expect(incidents).toHaveLength(1);
     expect(incidents[0].id).toBe('live-all-systems-operational');
     expect(incidents[0].status).toBe('resolved');
+  });
+});
+
+/**
+ * Feed the reader's baseline the way a sweep would: through the probe itself.
+ */
+async function recordSample(providerId: Parameters<typeof measureRealProviderLatency>[0], latencyMs: number) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => {
+      await new Promise((resolve) => setTimeout(resolve, latencyMs));
+      return jsonResponse({}, 200);
+    })
+  );
+  await measureRealProviderLatency(providerId);
+}
+
+describe('the reader\u2019s own baseline', () => {
+  it('has no opinion until there is enough history', () => {
+    expect(providerBaselineMs('groq')).toBeNull();
+    // With no baseline the old constant stands in, so nothing changes for a first-time reader.
+    expect(isSlowForReader('groq', 1500)).toBe(true);
+    expect(isSlowForReader('groq', 300)).toBe(false);
+  });
+
+  it('judges a reading against this reader\u2019s own normal, not a constant', async () => {
+    // Eight readings of 100 ms is a normal path of 100 ms. A fixed 1200 ms threshold would call
+    // this gateway healthy at 900 ms; the reader\u2019s own history says that is nine times slower
+    // than normal for them.
+    for (let i = 0; i < 8; i += 1) {
+      await recordSample('groq', 100);
+    }
+    const baseline = providerBaselineMs('groq');
+    expect(baseline).not.toBeNull();
+    expect(baseline as number).toBeGreaterThanOrEqual(100);
+    expect(baseline as number).toBeLessThan(200);
+    expect(isSlowForReader('groq', 900)).toBe(true);
+    expect(isSlowForReader('groq', 120)).toBe(false);
+  });
+});
+
+describe('measureProviderRoundTrips', () => {
+  it('reports the first request and a repeat over the open connection', async () => {
+    const calls: number[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        calls.push(Date.now());
+        return jsonResponse({}, 200);
+      })
+    );
+
+    const probe = await measureProviderRoundTrips('groq');
+
+    expect(calls.length).toBe(2);
+    expect(typeof probe.latencyMs).toBe('number');
+    expect(typeof probe.warmLatencyMs).toBe('number');
+  });
+
+  it('repeats the same kind of request it made first', async () => {
+    // The repeat has to go down the same path as the first request. A first request that could
+    // read the status code followed by an opaque repeat would be measuring two different things
+    // and calling the second one "the same request, warmer".
+    const modes: Array<string | undefined> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: unknown, init?: RequestInit) => {
+        modes.push(init?.mode);
+        return jsonResponse({}, 200);
+      })
+    );
+
+    await measureProviderRoundTrips('groq');
+
+    expect(modes.length).toBe(2);
+    expect(modes[0]).toBe(modes[1]);
+  });
+
+  it('finishes the first response, so the repeat can use the connection', async () => {
+    // A response whose body is cancelled mid-stream cannot go back into the connection pool, so
+    // the next request would open a new connection and pay the handshake again — a warm figure
+    // that was not warm.
+    const responses: Response[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        const response = jsonResponse({}, 200);
+        responses.push(response);
+        return response;
+      })
+    );
+
+    await measureProviderRoundTrips('groq');
+
+    // The first response is read to the end by the probe itself; the second is cancelled, which
+    // is fine because it is the last request of the measurement.
+    expect(responses[0].bodyUsed).toBe(true);
+  });
+
+  it('keeps the first reading when the repeat does not complete', async () => {
+    let call = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        call += 1;
+        if (call === 2) throw new Error('connection reset');
+        return jsonResponse({}, 200);
+      })
+    );
+
+    const probe = await measureProviderRoundTrips('groq');
+
+    expect(typeof probe.latencyMs).toBe('number');
+    expect(probe.warmLatencyMs).toBeNull();
   });
 });

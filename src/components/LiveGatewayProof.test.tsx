@@ -5,15 +5,17 @@ import { createRoot, type Root } from 'react-dom/client';
 import type { ProviderProbe } from '../services/providerStatusService';
 
 vi.mock('../services/providerStatusService', () => ({
-  measureRealProviderLatency: vi.fn()
+  measureRealProviderLatency: vi.fn(),
+  measureProviderRoundTrips: vi.fn()
 }));
 
 import { LiveGatewayProof } from './LiveGatewayProof';
-import { measureRealProviderLatency } from '../services/providerStatusService';
+import { measureProviderRoundTrips, measureRealProviderLatency } from '../services/providerStatusService';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const measure = vi.mocked(measureRealProviderLatency);
+const measureRepeat = vi.mocked(measureProviderRoundTrips);
 
 let container: HTMLDivElement | null = null;
 let root: Root | null = null;
@@ -59,6 +61,42 @@ afterEach(() => {
 });
 
 describe('LiveGatewayProof', () => {
+  it('says what the measured figure is, and lets the reader take a repeat', async () => {
+    measure.mockImplementation((providerId) =>
+      Promise.resolve(providerId === 'ollama' ? probe(null, 'No local service answered.') : probe(142))
+    );
+    measureRepeat.mockImplementation(() =>
+      Promise.resolve({
+        latencyMs: 142,
+        warmLatencyMs: 85,
+        status: 'operational',
+        httpCode: 200,
+        statusVerified: true
+      })
+    );
+
+    mount(<LiveGatewayProof />);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    // The label says the number is the *first* request, so a reader does not compare a cold
+    // handshake with the warm request their own application makes.
+    expect(text()).toContain('first request');
+
+    const repeat = container?.querySelector('.mp-proof__repeat') as HTMLButtonElement | null;
+    expect(repeat).not.toBeNull();
+    expect(repeat?.getAttribute('aria-label')).toContain('repeat request');
+
+    await act(async () => {
+      repeat?.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(measureRepeat).toHaveBeenCalled();
+    expect(text()).toContain('85ms repeat');
+  });
+
   it('probes public gateways one at a time and leaves local until asked', async () => {
     let releaseOpenAI: (() => void) | null = null;
 

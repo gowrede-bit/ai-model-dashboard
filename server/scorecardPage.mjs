@@ -49,6 +49,19 @@ export function renderScorecardsPage({ scorecards, origin, recordingSince = null
     })
     .join('');
 
+  // The vantage travels with the numbers. A p50 from one collector, printed without saying so,
+  // reads like a population median — and then a reader compares it with a benchmark from another
+  // continent and concludes one of them is wrong.
+  const vantageNote = scorecards[0]?.vantage
+    ? `<p class="s-note"><strong>Where these readings come from.</strong> ${
+        scorecards[0].vantage.vantage
+      } — ${esc(scorecards[0].vantage.source)}, ${esc(scorecards[0].vantage.cadence)}. The latency
+      columns are the ${esc(scorecards[0].vantage.latency ?? 'request time')}. They are
+      comparable with the same provider over time and with other providers measured by the same
+      collector. They are <em>not</em> comparable with a benchmark from another network or region,
+      or with the latency you see from your own machine.</p>`
+    : '';
+
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -79,7 +92,8 @@ export function renderScorecardsPage({ scorecards, origin, recordingSince = null
     tbody tr:last-child th, tbody tr:last-child td { border-bottom:0; }
     .s-pill { display:inline-block; border:1px solid var(--risk); color:var(--risk); border-radius:999px; padding:1px 8px; font:10px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; letter-spacing:.06em; }
     .s-small, .s-none { color:var(--muted); font-size:12px; }
-    .s-note { margin:18px 0 0; color:var(--muted); font-size:13px; max-width:78ch; }
+    .s-note { margin:18px 0 0; color:var(--muted); font-size:13px; line-height:1.6; max-width:78ch; }
+    .s-note strong { color:var(--text); }
   </style>
 </head>
 <body>
@@ -93,9 +107,10 @@ export function renderScorecardsPage({ scorecards, origin, recordingSince = null
     <p class="s-lede">Uptime and latency come from probes of each provider's API host recorded by this server. Catalogue counts come from the published catalogue. A provider with three measured days is not described as if it had ninety.</p>
     <div class="s-panel">
       <table>
-        <thead><tr><th scope="col">Provider</th><th scope="col">Last state</th><th scope="col">Uptime</th><th scope="col">p50</th><th scope="col">p95</th><th scope="col">Models</th><th scope="col">Retired/deprecated in 90d</th></tr></thead>
+        <thead><tr><th scope="col">Provider</th><th scope="col">Last state</th><th scope="col">Uptime</th><th scope="col">p50 request</th><th scope="col">p95 request</th><th scope="col">Models</th><th scope="col">Retired/deprecated in 90d</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
+      ${vantageNote}
     </div>
     <p class="s-note">Recording began ${esc(recordingSince ?? 'not yet')}. A day with no answer is excluded from uptime rather than counted against the provider: an unreachable probe is a fact about the probe. Price-change counts are not shown because the recorded price index does not attribute changes to a provider. <a href="/status">See the daily bars</a> · <a href="/api/v1/providers">The same data as JSON</a></p>
   </main>

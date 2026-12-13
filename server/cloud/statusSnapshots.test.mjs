@@ -15,6 +15,70 @@ function freshStore() {
   return { db, snapshots: createSnapshotStore(db) };
 }
 
+describe('the two latencies of a day', () => {
+  it('keeps the first request and the repeat beside each other', () => {
+    // The first request pays for DNS, TCP and TLS; the repeat goes over the connection it opened.
+    // Publishing only the first made every provider look far slower than it is to a reader whose
+    // own application keeps its connections open.
+    const { db, snapshots } = freshStore();
+    try {
+      snapshots.record({
+        providerId: 'openai',
+        status: 'operational',
+        latencyMs: 480,
+        warmLatencyMs: 198
+      });
+
+      const day = snapshots.history().get('openai')[0];
+      expect(day.latencyMs).toBe(480);
+      expect(day.warmLatencyMs).toBe(198);
+      expect(day.worstWarmLatencyMs).toBe(198);
+    } finally {
+      db.close();
+    }
+  });
+
+  it('keeps the repeat of the worst moment, not only the latest one', () => {
+    const { db, snapshots } = freshStore();
+    try {
+      snapshots.record({
+        providerId: 'openai',
+        status: 'down',
+        latencyMs: 2500,
+        warmLatencyMs: 900,
+        detail: '502'
+      });
+      snapshots.record({
+        providerId: 'openai',
+        status: 'operational',
+        latencyMs: 500,
+        warmLatencyMs: 200
+      });
+
+      const day = snapshots.history().get('openai')[0];
+      expect(day.worstStatus).toBe('down');
+      expect(day.worstLatencyMs).toBe(2500);
+      expect(day.worstWarmLatencyMs).toBe(900);
+    } finally {
+      db.close();
+    }
+  });
+
+  it('records a day with no repeat as having no repeat', () => {
+    // The days recorded before the collector took the repeat stay as they are. A missing repeat
+    // is not a zero, and it is not guessed at.
+    const { db, snapshots } = freshStore();
+    try {
+      snapshots.record({ providerId: 'openai', status: 'operational', latencyMs: 480 });
+
+      const day = snapshots.history().get('openai')[0];
+      expect(day.warmLatencyMs).toBeNull();
+    } finally {
+      db.close();
+    }
+  });
+});
+
 describe('the worst state of a day', () => {
   it('ranks a state, with "no answer" below "operational"', () => {
     // "No answer" is the absence of a reading, not a state a provider is in. One timed-out

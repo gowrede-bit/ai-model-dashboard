@@ -113,10 +113,45 @@ describe('probeGateway', () => {
 
     const probe = await probeGateway('qwen', 'https://dashscope.aliyuncs.com/compatible-mode/v1/models');
 
-    expect(calls).toBe(2);
+    // Three requests: the first attempt that timed out, the retry that answered, and the repeat
+    // over the connection the retry opened.
+    expect(calls).toBe(3);
     expect(probe.latencyMs).toBeGreaterThanOrEqual(1);
     expect(probe.status).toBe('operational');
     expect(probe.httpCode).toBe(401);
+  });
+
+  it('reports the repeat request over the connection the first one opened', async () => {
+    // The first request pays for DNS, TCP and TLS; the repeat pays only for the request, which
+    // is what an application in steady state sees. Publishing only the first made every
+    // provider look far slower than it is.
+    globalThis.fetch = vi.fn(async () => response(200));
+
+    const probe = await probeGateway('openai', 'https://api.openai.com/v1/models');
+
+    expect(typeof probe.latencyMs).toBe('number');
+    expect(typeof probe.warmLatencyMs).toBe('number');
+    // The verdict still comes from the first request: it is the one that says whether the
+    // gateway is answering.
+    expect(probe.httpCode).toBe(200);
+    expect(probe.status).toBe('operational');
+  });
+
+  it('keeps the first reading when the repeat does not complete', async () => {
+    // A failed repeat is not a failed measurement: the first request still completed, so its
+    // round trip is still a round trip.
+    let calls = 0;
+    globalThis.fetch = vi.fn(async () => {
+      calls += 1;
+      if (calls === 2) throw new TypeError('fetch failed');
+      return response(200);
+    });
+
+    const probe = await probeGateway('openai', 'https://api.openai.com/v1/models');
+
+    expect(typeof probe.latencyMs).toBe('number');
+    expect(probe.warmLatencyMs).toBeNull();
+    expect(probe.status).toBe('operational');
   });
 
   it('does not retry a connection error that is not a timeout', async () => {
@@ -211,6 +246,9 @@ describe('probeGateways', () => {
     // The whole reason `onProbe` exists. Without it a caller only sees the result once every
     // gateway has answered, so a gateway that replied in ~130ms waits ~12s to be published.
     // Batching would order these as fetch, fetch, publish, publish.
+    //
+    // Each gateway is asked twice: the first request, and the repeat over the connection it
+    // opened. Both belong to that gateway, so both are published together.
     const events = [];
 
     globalThis.fetch = vi.fn(async (url) => {
@@ -222,7 +260,14 @@ describe('probeGateways', () => {
       events.push(`publish:${probe.providerId}`);
     });
 
-    expect(events).toEqual(['fetch:fast', 'publish:fast', 'fetch:slow', 'publish:slow']);
+    expect(events).toEqual([
+      'fetch:fast',
+      'fetch:fast',
+      'publish:fast',
+      'fetch:slow',
+      'fetch:slow',
+      'publish:slow'
+    ]);
   });
 
   it('finishes the sweep even when the consumer of a reading throws', async () => {

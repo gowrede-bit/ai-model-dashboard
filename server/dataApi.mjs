@@ -290,10 +290,15 @@ export function createDataApiRoutes({
           status: d.status,
           worstStatus: d.worstStatus ?? d.status,
           latencyMs: d.latencyMs,
+          // The repeat request over a connection that was already open: the request time an
+          // application in steady state sees, beside the first request's handshake-inclusive
+          // figure. Null for the days recorded before the collector took it.
+          warmLatencyMs: d.warmLatencyMs ?? null,
           httpCode: d.httpCode,
           detail: d.detail,
           worstDetail: d.worstDetail ?? d.detail,
-          worstLatencyMs: d.worstLatencyMs ?? d.latencyMs
+          worstLatencyMs: d.worstLatencyMs ?? d.latencyMs,
+          worstWarmLatencyMs: d.worstWarmLatencyMs ?? d.warmLatencyMs ?? null
         }));
       }
 
@@ -419,6 +424,9 @@ export function createDataApiRoutes({
               status: d.status,
               worst_status: d.worstStatus ?? d.status,
               latency_ms: d.latencyMs ?? '',
+              // The repeat request over a connection that was already open. Blank for the days
+              // recorded before the collector took it.
+              warm_latency_ms: d.warmLatencyMs ?? '',
               http_code: d.httpCode ?? '',
               detail: d.detail ?? ''
             });
