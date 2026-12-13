@@ -6452,15 +6452,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-11-19",
+    "asOf": "2026-12-11",
     "firstDay": "2021-11-20",
-    "readings": 3227686,
-    "identities": 20569,
-    "providers": 547,
-    "moves": 18024,
-    "up": 8117,
-    "down": 9907,
-    "modelsMoved": 3129,
+    "readings": 4219627,
+    "identities": 27095,
+    "providers": 677,
+    "moves": 28117,
+    "up": 13042,
+    "down": 15075,
+    "modelsMoved": 4370,
     "years": [
       {
         "year": "2023",
@@ -6476,29 +6476,29 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 15158
+        "moves": 25251
       }
     ],
     "sources": [
       {
         "source": "modelsdev-history",
-        "moves": 10993
+        "moves": 14849
       },
       {
         "source": "openrouter-archive",
-        "moves": 4178
-      },
-      {
-        "source": "litellm",
-        "moves": 2141
-      },
-      {
-        "source": "openrouter",
-        "moves": 480
+        "moves": 5031
       },
       {
         "source": "modelsdev",
-        "moves": 232
+        "moves": 4910
+      },
+      {
+        "source": "litellm",
+        "moves": 2365
+      },
+      {
+        "source": "openrouter",
+        "moves": 962
       }
     ],
     "largestRises": [
@@ -6577,78 +6577,78 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     "largestFalls": [
       {
-        "id": "azure-ai/microsoft-decision-1",
-        "day": "2026-10-10",
-        "source": "litellm",
-        "kind": "output",
-        "from": 0.042,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "databricks-mpt-7b-instruct",
-        "day": "2024-09-11",
-        "source": "litellm",
-        "kind": "output",
-        "from": 0.5,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "gemini-1-5-flash",
-        "day": "2026-03-12",
-        "source": "litellm",
-        "kind": "output",
-        "from": 0.3,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "gemini-1-5-pro-exp-0827",
-        "day": "2024-09-14",
-        "source": "litellm",
+        "id": "deepseek-chat-v3-1",
+        "day": "2025-12-06",
+        "source": "openrouter-archive",
         "kind": "input",
-        "from": 3.5,
+        "from": 0.2,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "gemini-1-5-pro-exp-0827",
-        "day": "2024-09-14",
-        "source": "litellm",
+        "id": "deepseek-chat-v3-1",
+        "day": "2025-12-06",
+        "source": "openrouter-archive",
         "kind": "output",
-        "from": 10.5,
+        "from": 0.8,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "jina-reranker-v2-base-multilingual",
-        "day": "2026-09-10",
-        "source": "litellm",
-        "kind": "output",
-        "from": 0.018,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "amd/deepseek-v4-flash",
-        "day": "2026-10-21",
-        "source": "modelsdev-history",
+        "id": "gemini-2-0-flash-exp:free",
+        "day": "2026-01-26",
+        "source": "openrouter-archive",
         "kind": "input",
-        "from": 0.14,
+        "from": 0.1,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "amd/deepseek-v4-flash",
-        "day": "2026-10-21",
-        "source": "modelsdev-history",
+        "id": "gemini-2-0-flash-exp:free",
+        "day": "2026-01-26",
+        "source": "openrouter-archive",
         "kind": "output",
-        "from": 0.28,
+        "from": 0.4,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "llama-4-maverick",
+        "day": "2025-07-19",
+        "source": "openrouter-archive",
+        "kind": "input",
+        "from": 0.15,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "llama-4-maverick",
+        "day": "2025-07-19",
+        "source": "openrouter-archive",
+        "kind": "output",
+        "from": 0.6,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "minimax/minimax-m1:extended",
+        "day": "2025-06-24",
+        "source": "openrouter-archive",
+        "kind": "input",
+        "from": 0.55,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "minimax/minimax-m1:extended",
+        "day": "2025-06-24",
+        "source": "openrouter-archive",
+        "kind": "output",
+        "from": 2.2,
         "to": 0,
         "percent": -100
       }
     ],
-    "spanDays": 1825
+    "spanDays": 1847
   }
 };
