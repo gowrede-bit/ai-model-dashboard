@@ -1481,6 +1481,23 @@ function apiPlanBody() {
       <a class="pr-cta" href="/data-sources">Data sources</a> ·
       <a class="pr-cta" href="/llms.txt">llms.txt</a></p>
 
+    <h2>Free, without a key</h2>
+    <p>Two surfaces need no key and no account: <code>/api/v1</code> for the catalogue and the
+      provider scorecards, and <code>/data/*.json</code> for the same data as files. The catalogue
+      is current — it is public fact. The provider status and the price index are published
+      <strong>one build behind</strong>, and every response carries <code>asOf</code> saying which
+      build it came from: the live feed is what the Pro plan is for, and the published copy is the
+      build's own output, not a rounded or estimated version of it.</p>
+    <ul class="pr-list">
+      <li><code>GET /api/v1</code> — the endpoint index</li>
+      <li><code>GET /api/v1/models</code> — the catalogue, filterable by provider, lifecycle and price</li>
+      <li><code>GET /api/v1/status?days=30</code> — provider history, one build behind</li>
+      <li><code>GET /api/v1/price-index</code> — the index and its recorded movements, one build behind</li>
+      <li><code>GET /data/catalogue.json</code>, <code>/data/status.json</code>,
+        <code>/data/price-index.json</code> — the same figures as files, with attribution in the payload</li>
+      <li><code>GET /badge/model/<id>.svg</code> — an embeddable badge for a README</li>
+    </ul>
+
     <h2>Endpoints</h2>
     <ul class="pr-list">${endpoints}</ul>
 
@@ -2495,6 +2512,28 @@ await writeFile(join(DIST, '404.html'), notFoundDocument(), 'utf8');
 // The 500 document, for the server's own error path. Not in the sitemap: an error page in a
 // search index is a liability.
 await writeFile(join(DIST, '500.html'), errorDocument(), 'utf8');
+
+/**
+ * The landing's hero, server-rendered into the shell.
+ *
+ * This is what makes the largest text on the page a first-paint element instead of something that
+ * waits for the bundle. `main.tsx` hydrates the same tree, so React keeps this markup rather than
+ * replacing it. The `data-ssr` marker lets the inline guard hide the boot frame on `/` only —
+ * `/app` keeps the startup frame it needs.
+ */
+const { renderLanding } = await import(
+  new URL('../dist-ssr/entry-server.js', import.meta.url).href
+);
+const landingHtml = renderLanding();
+const shellPath = join(DIST, 'index.html');
+const shellWithLanding = (await readFile(shellPath, 'utf8'))
+  .replace('<html lang="en">', '<html lang="en" data-ssr="1">')
+  .replace('<div id="root"></div>', `<div id="root">${landingHtml}</div>`);
+if (!shellWithLanding.includes('data-ssr="1"') || !shellWithLanding.includes('id="root">')) {
+  throw new Error('[prerender] the server-rendered landing could not be injected into dist/index.html');
+}
+await writeFile(shellPath, shellWithLanding, 'utf8');
+console.log(`[prerender] server-rendered landing: ${landingHtml.length} chars injected`);
 
 /**
  * The hash of the inline returning-visitor guard, for the CSP.

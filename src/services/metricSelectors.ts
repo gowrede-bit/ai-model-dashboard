@@ -256,7 +256,9 @@ export function contextSortValue(source: { contextWindow?: number }): number {
  * Registry-sourced models carry no rate limits at all, so this case is now common rather than
  * hypothetical.
  */
-export function rateLimitLabel(model: AIModel): string {
+export function rateLimitLabel(model: {
+  rateLimits: { rpm?: number; rpd?: number; tpm?: number };
+}): string {
   const { rpm, rpd, tpm } = model.rateLimits;
   const parts: string[] = [];
   if (typeof rpm === 'number') parts.push(`${rpm} RPM`);

@@ -55,6 +55,17 @@ npm run serve    # serve dist + the measurement service on one origin
 npm run serve:public   # same, but bound to all network interfaces (0.0.0.0) — for a machine that IS the server
 npm start        # build, then serve
 npm run lint     # oxlint
+npm run test     # vitest, then the CLI's node:test suite
+npm run test:cli # the CLI and shared stack engine only
+npm run build:cli-catalogue  # refresh the snapshot the published CLI carries
+npm run send:stack-alerts    # deliver stack alerts to Slack/Discord/webhooks
+npm run verify:mail          # send one test email through the configured SMTP server
+npm run verify:oauth-config  # print the localhost OAuth redirect URIs and env names
+npm run verify:auth-e2e      # drive signup, reset, trial, stack publish and delete over HTTP
+npm run verify:uptime        # check /healthz and the public API from outside the process
+npm run report:weekly        # generate the weekly price/reliability report
+npm run report:quarterly     # the same, over a 90-day window, for the quarterly report
+npm run export:open-data     # build the DOI / Hugging Face / Kaggle upload bundle
 npm run verify:deploy-origin   # refuses a build whose origin is the placeholder, localhost or plain HTTP
 
 # Price collection — the four steps the daily chain runs, one at a time
@@ -95,6 +106,52 @@ mid-audit, add `hold=1` (`/?intro=1&hold=1`) to hold the countdown.
 | **Compare** | Side-by-side comparison of up to four models, with a shareable `/compare/<a>-vs-<b>` page. |
 | **Fastest** | The models with the best observed speed and health, measured from this machine. |
 | **Changelog** | Catalogue additions, removals and specification changes. |
+| **Stack** | Save the models you ship on, see lifecycle and provider risk, declare monthly token volumes for a cost estimate, publish a shareable `/s/<slug>` page, and connect Slack/webhook alerts. |
+
+### The stack, the CLI and the public page
+
+A **stack** is the set of models that depend on each other, not another name for a watchlist. It is
+stored against an optional account (`/auth-api/stacks`), rendered by the same shared report engine
+as the terminal and the public page, and it is the unit the paid plan sells more of: free keeps one
+stack of five models; Pro and the 14-day trial keep five of fifty, with Slack and webhook alerts.
+
+```bash
+npx modelpulse check .              # scan a repo for catalogue model ids
+npx modelpulse check . --fail-on retired   # CI gate
+npx modelpulse check . --live               # add the site's current provider status
+npx modelpulse push . --token <session-or-api-key> --public   # save it and get a /s/<slug> page
+npx modelpulse info gpt-4o
+npx modelpulse fallback claude-3-5-sonnet
+npx modelpulse find --task coding --budget 2   # shortlist by published facts
+npx modelpulse cost gpt-4o --requests 10000 --input 500 --output 300
+npx modelpulse audit .              # risk plus a migration plan
+npx modelpulse mcp                  # MCP stdio server for agent hosts
+```
+
+The CLI is free, stateless and offline: it reads a dated snapshot that ships with the binary. It is
+the acquisition wedge, not a replacement for the paid product — continuous history, alert delivery
+and team-visible pages are what Pro adds. `.github/actions/modelpulse-check/action.yml` wraps the
+same command as a composite action that writes the Markdown report to the job summary and can fail
+a pull request at a chosen risk level.
+
+A published stack is a server-rendered page at `/s/<slug>`, with `.json` beside it and a badge at
+`/s/<slug>/badge.svg`. `/stacks` lists the stacks their owners have published; private stacks are
+not listed.
+
+The versioned public API is `/api/v1` — `models`, `models/:id`, `providers`, `providers/:id`,
+`status`, `price-index`, `compare`, `fallback` and `community/:modelId`. It needs no key, sends
+CORS `*`, and answers conditional requests with ETag/304. `/scorecards` is the human page for the same provider
+components. Embeddable badges live at `/badge/model/<id>.svg` and `/badge/provider/<id>.svg`, and
+the high-intent tools at `/find` (Model Finder) and `/cost` (Cost Planner) share their logic with
+the CLI so a page and a terminal cannot disagree.
+
+Saved playground runs live at `/r/<slug>`; the public page shows the measured numbers and never the
+prompt. Opt-in community measurements arrive at `/measurements-api/sample` — no prompt, no key, no
+account, no IP — and are published at `/api/v1/community/<modelId>` only once 20 samples exist.
+A private stack has no slug to find. The open-data routes (`/data/catalogue.json`,
+`/data/status.json?days=30`, `/data/price-index.json`, `/data/stacks.json`) expose the same figures
+with attribution and CORS, and first-party analytics lives at `/events-api/event` — no cookie, no
+IP, no identifier beyond a tab-scoped random id, dropped under Do Not Track.
 
 Three crawlable pages answer the questions that come up when a provider changes something:
 
@@ -657,16 +714,17 @@ the SHA-256 hash is written to disk.
 
 ## Paid subscriptions (Razorpay)
 
-Paid subscriptions unlock provider-outage alerting, programmatic data access, CSV/JSON exports,
-and one year of status history. The free tier remains fully functional; paying unlocks the data
-API and priority alerts.
+Paid subscriptions unlock saved stacks beyond the free ceiling, Slack/webhook alert delivery,
+programmatic data access, CSV/JSON exports, and one year of status history. The free tier remains
+fully functional; paying is about continuity and automation, not about hiding the first answer.
+A new account can start a **14-day Pro trial with no card**, once.
 
 ### Pricing
 
 | Plan | Price | What it adds |
 |---|---|---|
-| Free | ₹0 | Read the catalogue, status page and price index. Email alerts for models you follow. |
-| Pro | ₹299/month or ₹2,990/year | Everything in Free, plus programmatic data access, CSV/JSON exports, one year of status history, and priority email alerts. |
+| Free | ₹0 | Read the catalogue, status page and price index. One saved stack of five models. Email alerts for models you follow. |
+| Pro | ₹299/month or ₹2,990/year | Everything in Free, plus five saved stacks of 50 models with public `/s/<slug>` pages, Slack and webhook alert channels, programmatic data access, CSV/JSON exports, unlimited watched models, and up to a year of status history as it accrues. |
 
 ### How it works
 
@@ -680,6 +738,8 @@ modal, and Razorpay's webhook confirms the payment and activates their subscript
 4. Razorpay calls `/auth-api/billing/webhook`, which verifies the signature and updates
    `user_subscriptions` to `pro`.
 5. The digest cron (six-hourly) sends provider-outage digests to subscribers.
+6. A separate `npm run send:stack-alerts` run delivers stack risk to Slack/Discord/webhooks, with
+   one message per changed risk signature rather than one per cron tick.
 
 **Two callers reach the webhook route, and each carries its own proof.** The browser calls it
 straight after checkout, with the checkout handler's signature over `order_id|payment_id` — so
@@ -3068,3 +3128,31 @@ the keydown listener is actually attached and that focus is restored on close.
   value until a probe lands.
 - Registry model *categories* are only partly sourced: vision and reasoning come from real API
   metadata, but "coding" still falls back to matching the id.
+
+---
+
+## Licence
+
+The code in this repository is licensed under the **GNU Affero General Public License, version 3
+or later** — the full text is in [`LICENSE`](LICENSE).
+
+That choice is deliberate. Self-hosting it is allowed; running your own copy of it is allowed
+too, but if you offer it to other people over a network you have to publish your changes. It
+keeps the useful part available to anyone while stopping the hosted service from being copied
+wholesale.
+
+The **data** is a separate question from the code, and it does not travel with the licence above:
+
+- The curated catalogue, the price index and its recorded movements, the provider status
+  history, the snapshots and everything the open-data endpoints serve are licensed under
+  **[CC BY 4.0](DATA-LICENCE.md)** — copy, redistribute, adapt and build commercially on them,
+  provided you credit ModelPulse AI and link the licence. The attribution travels inside the
+  payload, so a copy carries the credit by construction.
+- Model names, provider names and logos are trademarks of their respective owners, used to
+  identify the services being measured. An open licence does not grant the right to imply
+  endorsement.
+- The price ledger, the measurement database, the account service's secrets and the deployed
+  servers are **not in this repository** and are not covered by the licence.
+
+Third-party code keeps its own licence: React and Vite (MIT), Lucide (ISC), Inter and JetBrains
+Mono (SIL Open Font License 1.1).

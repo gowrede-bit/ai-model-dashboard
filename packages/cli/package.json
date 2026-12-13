@@ -1,0 +1,36 @@
+{
+  "name": "modelpulse",
+  "version": "1.0.0",
+  "description": "Check the AI models a repository depends on for retirement, deprecation and provider risk. Offline, no account, one command.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "bin": {
+    "modelpulse": "./bin/modelpulse.mjs"
+  },
+  "exports": {
+    ".": "./lib/stack.mjs",
+    "./stack": "./lib/stack.mjs",
+    "./scan": "./lib/scan.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "data",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "ai",
+    "llm",
+    "model",
+    "status",
+    "deprecation",
+    "fallback",
+    "mcp"
+  ],
+  "scripts": {
+    "test": "node --test test/*.node.mjs"
+  }
+}

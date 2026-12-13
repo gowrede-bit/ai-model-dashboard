@@ -59,8 +59,19 @@ export function LandingAutoOpen({
   onExpire
 }: LandingAutoOpenProps) {
   const [remainingMs, setRemainingMs] = useState(durationMs);
-  const [paused, setPaused] = useState(startPaused);
+  // Hydration-safe initial state: the server renders `paused = false`, so a `?hold=1` request is
+  // applied after mount instead of in the initial render. Otherwise the server and client markup
+  // would disagree and React would discard the prerendered hero.
+  const [paused, setPaused] = useState(false);
   const expiredRef = useRef(false);
+
+  useEffect(() => {
+    // Hydration: the server cannot know `?hold=1`, so the first client render must match its
+    // unpaused markup and the pause is applied immediately after. A setState in an effect is the
+    // point here, not an accident.
+    // eslint-disable-next-line react/set-state-in-effect
+    if (startPaused) setPaused(true);
+  }, [startPaused]);
 
   // A hidden tab pauses the countdown. We do not auto-resume when the visitor comes back: the
   // deadline they saw is no longer trustworthy, so the strip says it is paused and offers Resume.

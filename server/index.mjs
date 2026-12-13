@@ -376,7 +376,11 @@ async function main() {
     return;
   }
 
-  const cloud = await createCloudServices({ rootDir: ROOT, env: process.env });
+  const cloud = await createCloudServices({
+    rootDir: ROOT,
+    env: process.env,
+    noindex: PRIVATE_LAUNCH_BUILD
+  });
 
   // The data API: programmatic access to price and status history with API keys.
   const handleDataApiRequest = createDataApiRoutes({ store: cloud.store, log: (message) => console.error(message) });
@@ -596,6 +600,39 @@ async function main() {
       // because it spends credit and holds keys.
       const handledLedger = await handleLedgerPriceRequest(req, res);
       if (handledLedger) return;
+
+      // Stacks own `/s/*` and three `/auth-api/*` prefixes. They answer before the account router,
+      // which returns 404 for anything under `/auth-api/` it does not know.
+      const handledStacks = await cloud.handleStackRequest(req, res);
+      if (handledStacks) return;
+
+      // Saved playground runs: their public pages and their account API.
+      const handledRuns = await cloud.handleRunRequest(req, res);
+      if (handledRuns) return;
+
+      // Open data. Public, CORS-open and independent of an account.
+      const handledOpenData = await cloud.handleOpenDataRequest(req, res);
+      if (handledOpenData) return;
+
+      // Opt-in community samples and their aggregate.
+      const handledCommunity = await cloud.handleCommunityRequest(req, res);
+      if (handledCommunity) return;
+
+      // The versioned public API and badges. They must answer before `/api/*`, whose guard
+      // refuses every route on a published hostname.
+      const handledPublicApi = await cloud.handlePublicApiRequest(req, res);
+      if (handledPublicApi) return;
+      const handledBadges = await cloud.handleBadgeRequest(req, res);
+      if (handledBadges) return;
+      const handledScorecards = await cloud.handleScorecardRequest(req, res);
+      if (handledScorecards) return;
+      const handledTools = await cloud.handleToolRequest(req, res);
+      if (handledTools) return;
+
+      // First-party analytics. Its own prefix so a missing event store cannot make an account
+      // request fail, and so the privacy policy has one URL to name.
+      const handledAnalytics = await cloud.handleAnalyticsRequest(req, res);
+      if (handledAnalytics) return;
 
       // Accounts first: they are the one surface that must answer on a published hostname, and
       // `/auth-api/*` carries its own origin policy rather than inheriting the local-only guard.

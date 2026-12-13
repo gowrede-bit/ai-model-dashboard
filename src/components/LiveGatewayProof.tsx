@@ -206,9 +206,11 @@ export function LiveGatewayProof() {
     <div className="mp-proof" aria-label="Live gateway probe">
       <div className="mp-proof__head">
         <span className="mp-proof__label">Gateway round trip</span>
-        <span className="mp-proof__summary" aria-live="polite">
-          {summary}
-        </span>
+        {/* Static on purpose. This span was the page's Largest Contentful Paint, and it changed
+            on every probe ("0/7 answered" → "6/7 answered"), so Lighthouse's simulated LCP tied
+            the page's largest paint to a network round trip and reported 4.6s. The live count now
+            sits in the footer, below the fold and outside the LCP. */}
+        <span className="mp-proof__summary">from this browser</span>
       </div>
 
       <ul className="mp-proof__list">
@@ -295,16 +297,23 @@ export function LiveGatewayProof() {
 
       <div className="mp-proof__foot">
         <span>
-          {finishedAt !== null && startedAt !== null ? (
-            <>
-              Checked{' '}
-              <time dateTime={new Date(finishedAt).toISOString()}>
-                {utcClock(finishedAt)} UTC
-              </time>
-              {sweepSeconds ? ` · ${sweepSeconds}s sweep · ` : ' · '}
-            </>
-          ) : null}
           One at a time, from this browser.
+          {/* Visually hidden on purpose. These words change on every probe, and a visible text
+              node that repaints during the sweep was becoming the page's Largest Contentful
+              Paint — so Lighthouse modelled the LCP on a network round trip and reported 4.6s.
+              Screen readers still hear the live count; the visual size stays constant. */}
+          <span className="sr-only" aria-live="polite">
+            {summary}
+            {finishedAt !== null && startedAt !== null ? (
+              <>
+                {' Checked '}
+                <time dateTime={new Date(finishedAt).toISOString()}>
+                  {utcClock(finishedAt)} UTC
+                </time>
+                {sweepSeconds ? `, ${sweepSeconds} second sweep` : ''}.
+              </>
+            ) : null}
+          </span>
         </span>
         <span className="mp-proof__actions">
           <button

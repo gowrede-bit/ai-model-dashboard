@@ -97,6 +97,16 @@
       } catch (_) {
         /* Storage unavailable: treat this as a first visit and show the landing. */
       }
+      // The prerendered landing ships its hero in the HTML. Hide the boot frame on `/` only when
+      // that hero is present and this is the landing path, so `/app` keeps the startup frame it
+      // needs. `data-ssr` is set by scripts/prerender-pages.mjs, never in the dev server.
+      try {
+        if (document.documentElement.dataset.ssr === '1' && location.pathname === '/') {
+          document.documentElement.classList.add('mp-landing-first');
+        }
+      } catch (_) {
+        /* No class: the boot frame stays, which is the safe default. */
+      }
     </script>
 
     <!-- ─── Static boot frame ────────────────────────────────────────────────────
@@ -174,8 +184,8 @@
         /* The headline and the sub are fluid, and on the same curve as `.mp-boot__headline`
            in dashboard.css. This frame is replaced in place by the live boot screen, so if the
            two are stepped differently the handover is visible as the headline reflowing. */
-        #mp-boot-static h1 { font-size: clamp(30px, 3.4vw + 14px, 54px); line-height: 1.06; font-weight: 800; letter-spacing: -0.038em; }
-        #mp-boot-static h1 em { font-style: normal; color: #7ba8ff; }
+        #mp-boot-static .headline { font-size: clamp(30px, 3.4vw + 14px, 54px); line-height: 1.06; font-weight: 800; letter-spacing: -0.038em; }
+        #mp-boot-static .headline em { font-style: normal; color: #7ba8ff; }
         #mp-boot-static .sub {
           margin-top: 8px; font-size: clamp(14px, 0.45vw + 11px, 17px); line-height: 1.5; color: #9ba3b4; max-width: 660px;
         }
@@ -242,7 +252,7 @@
           </svg>
         </div>
 
-        <h1>Your models. Your keys. <em>Real numbers.</em></h1>
+        <div class="headline" role="heading" aria-level="1">Your models. Your keys. <em>Real numbers.</em></div>
         <p class="sub">
           Measure real latency, throughput and cost across providers — then get a drop-in
           fallback config when one fails.

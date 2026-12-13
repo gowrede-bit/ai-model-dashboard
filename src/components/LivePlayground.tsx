@@ -7,7 +7,10 @@ import {
   AlertOctagon, 
   Trash2,
   Terminal,
-  Key
+  Key,
+  Save,
+  Copy,
+  Check
 } from 'lucide-react';
 import type { AIModel, PlaygroundExecution } from '../types/model';
 import { PLAYGROUND_DEFAULT_MODEL_IDS } from '../data/uiDefaults';
@@ -15,6 +18,16 @@ import { runPlaygroundExecution, servingProviderId } from '../services/apiProber
 import type { UserApiKeys } from '../services/apiProber';
 import { MetricValue } from './MetricValue';
 import { throughputOf, ttftOf } from '../services/metricSelectors';
+import { track } from '../services/analytics';
+import { readToken } from '../services/authClient';
+import { saveRun, type SavedRunResult } from '../services/runClient';
+import {
+  communityOptIn,
+  fetchCommunityAggregate,
+  setCommunityOptIn,
+  submitCommunitySample,
+  type CommunityAggregate
+} from '../services/communityClient';
 
 interface LivePlaygroundProps {
   models: AIModel[];
@@ -62,6 +75,11 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
   const [prompt, setPrompt] = useState<string>(PRESET_PROMPTS[0].text);
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [executions, setExecutions] = useState<Record<string, PlaygroundExecution>>({});
+  const [shareMeasurements, setShareMeasurements] = useState<boolean>(() => communityOptIn());
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [savedLink, setSavedLink] = useState<string | null>(null);
+  const [savePublic, setSavePublic] = useState<boolean>(true);
+  const [network, setNetwork] = useState<Record<string, CommunityAggregate | null>>({});
 
   /**
    * Providers with a non-blank key in the set App handed down.
@@ -104,6 +122,29 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
     });
   }, [keyedProviders, models]);
 
+  // The network baseline, when there are enough samples to publish one. Below the threshold the
+  // tile says so rather than drawing a p95 over three readings.
+  useEffect(() => {
+    // Only a reader who opted in sees the network baseline. That keeps a non-consenting visit
+    // from making the request at all, and it keeps the panel's default state one load lighter.
+    if (!shareMeasurements || !communityOptIn()) {
+      // oxlint-disable-next-line react/set-state-in-effect
+      setNetwork({});
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const entries = await Promise.all(
+        selectedModelIds.map(async (id) => [id, await fetchCommunityAggregate(id)] as const)
+      );
+      if (cancelled) return;
+      setNetwork(Object.fromEntries(entries));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedModelIds, shareMeasurements]);
+
   const handleAddModel = (modelId: string) => {
     if (selectedModelIds.length >= 4 || selectedModelIds.includes(modelId)) return;
     setSelectedModelIds([...selectedModelIds, modelId]);
@@ -140,7 +181,9 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
     });
     setExecutions(initialExecs);
 
-    // Run parallel execution
+    // Run parallel execution, collecting the outcomes so the opt-in community submission can
+    // use the same result objects the tiles render.
+    const outcomes: Array<{ id: string; result: PlaygroundExecution }> = [];
     const promises = selectedModelIds.map(async (id) => {
       const model = models.find((m) => m.id === id);
       if (!model) return;
@@ -167,14 +210,83 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
         ...prev,
         [id]: result
       }));
+      outcomes.push({ id, result });
+
+      // The activation event: a real call completed, not a page was opened. Only `completed`
+      // counts — a blocked tile never left the browser and a failed one is not a measurement.
+      if (result.status === 'completed') {
+        track('model_measure', { model: id, provider: servingProviderId(model) });
+      }
     });
 
     await Promise.all(promises);
     setIsRunning(false);
+
+    // Opt-in community samples: only completed measurements, only after the switch is on, and
+    // never a prompt. The submission is fire-and-forget; a failure must not disturb the run.
+    if (shareMeasurements || communityOptIn()) {
+      for (const { id, result } of outcomes) {
+        if (result.status !== 'completed') continue;
+        const measuredModel = models.find((candidate) => candidate.id === id);
+        if (!measuredModel) continue;
+        void submitCommunitySample({
+          modelId: id,
+          providerId: servingProviderId(measuredModel),
+          ttftMs: result.ttftMs ?? null,
+          tokensPerSec: result.tokensPerSec ?? null,
+          latencyMs: result.totalTimeMs ?? null
+        });
+      }
+    }
   };
 
   const handleReset = () => {
     setExecutions({});
+    setSaveState('idle');
+    setSavedLink(null);
+  };
+
+  const completedOutcomes = Object.values(executions).filter(
+    (execution) => execution.status === 'completed' || execution.status === 'failed'
+  );
+
+  const handleSaveRun = async () => {
+    if (completedOutcomes.length === 0) return;
+    if (!readToken()) {
+      setSaveState('error');
+      setSavedLink(null);
+      return;
+    }
+    setSaveState('saving');
+    setSavedLink(null);
+    const results: SavedRunResult[] = Object.entries(executions)
+      .filter(([, execution]) => execution.status === 'completed' || execution.status === 'failed')
+      .map(([id, execution]) => ({
+        id,
+        status: execution.status as 'completed' | 'failed',
+        ttftMs: execution.ttftMs ?? null,
+        latencyMs: null,
+        totalTimeMs: execution.totalTimeMs ?? null,
+        tokensPerSec: execution.tokensPerSec ?? null,
+        tokenCount: execution.tokenCount ?? null,
+        cost: execution.cost ?? null,
+        errorMessage: execution.errorMessage ?? null
+      }));
+    try {
+      const title = `${selectedModelIds
+        .map((id) => models.find((model) => model.id === id)?.shortName ?? id)
+        .join(' vs ')} — ${new Date().toLocaleDateString('en-US')}`;
+      const run = await saveRun({ title, prompt, models: selectedModelIds, results, isPublic: savePublic });
+      setSaveState('saved');
+      setSavedLink(
+        run.isPublic && run.publicSlug && typeof window !== 'undefined'
+          ? `${window.location.origin}/r/${run.publicSlug}`
+          : null
+      );
+      track('run_saved', { models: selectedModelIds.length, public: run.isPublic });
+    } catch {
+      setSaveState('error');
+    }
   };
 
   return (
@@ -221,6 +333,24 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
           className="mp-textarea"
         />
 
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap', marginTop: 'var(--space-2)', fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}>
+            <input
+              type="checkbox"
+              checked={shareMeasurements}
+              onChange={(event) => {
+                setShareMeasurements(event.target.checked);
+                setCommunityOptIn(event.target.checked);
+              }}
+            />
+            Share anonymous measurements
+          </label>
+          <span>
+            Model, provider, TTFT and throughput only — no prompt, no key, no account, no IP. Shown
+            only after 20 samples.
+          </span>
+        </div>
+
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-3)', marginTop: 'var(--space-3)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
             <button
@@ -242,7 +372,56 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
               <RotateCcw size={14} />
               Reset Outputs
             </button>
+
+            <button
+              type="button"
+              onClick={() => void handleSaveRun()}
+              disabled={isRunning || completedOutcomes.length === 0 || saveState === 'saving'}
+              className="mp-btn"
+              title={readToken() ? 'Save these measurements to your account' : 'Sign in to save a run'}
+            >
+              <Save size={14} />
+              {saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved' : 'Save run'}
+            </button>
+
+            <label
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 'var(--space-1)',
+                fontSize: 'var(--fs-xs)',
+                color: 'var(--text-tertiary)'
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={savePublic}
+                onChange={(event) => setSavePublic(event.target.checked)}
+              />
+              public link (prompt withheld)
+            </label>
           </div>
+
+          {saveState === 'error' && (
+            <p style={{ margin: 0, color: 'var(--status-down)', fontSize: 'var(--fs-xs)' }}>
+              {readToken()
+                ? 'Could not save the run. Is the account server running?'
+                : 'Sign in to save a run. The measurements stay on this machine either way.'}
+            </p>
+          )}
+          {savedLink && (
+            <p style={{ margin: 0, fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)' }}>
+              Saved ·{' '}
+              <button
+                type="button"
+                className="mp-btn mp-btn--sm mp-btn--ghost"
+                onClick={() => void navigator.clipboard.writeText(savedLink)}
+              >
+                {saveState === 'saved' ? <Check size={12} /> : <Copy size={12} />}
+                copy public link
+              </button>
+            </p>
+          )}
 
           {selectedModelIds.length < 4 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
@@ -330,7 +509,7 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(3, 1fr)',
+                  gridTemplateColumns: 'repeat(4, 1fr)',
                   gap: 'var(--space-2)',
                   padding: 'var(--space-2) var(--space-4)',
                   background: 'var(--bg-canvas-alt)',
@@ -365,6 +544,16 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
                     {exec && (exec.status === 'completed' || exec.status === 'running')
                       ? `$${(exec.cost ?? 0).toFixed(4)}`
                       : '—'}
+                  </div>
+                </div>
+                <div title="Aggregate of opt-in community measurements; shown only at 20 or more samples">
+                  <div style={{ color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Network p95 TTFT</div>
+                  <div className="mp-metric__value" style={{ fontSize: 'var(--fs-sm)' }}>
+                    {network[modelId]?.sufficient
+                      ? `${network[modelId]?.ttft?.p95 ?? '—'}ms`
+                      : network[modelId]
+                        ? `${network[modelId]?.sampleCount ?? 0}/20`
+                        : '—'}
                   </div>
                 </div>
               </div>

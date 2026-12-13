@@ -1,0 +1,79 @@
+name: ModelPulse stack check
+description: Check the AI models a repository depends on for retirement, deprecation and provider risk.
+author: ModelPulse AI
+branding:
+  icon: activity
+  color: blue
+
+inputs:
+  path:
+    description: Directory to scan, relative to the repository root.
+    required: false
+    default: .
+  fail-on:
+    description: "Exit non-zero at or above this risk: none, down, retired, deprecated, degraded, unverified, unknown, any."
+    required: false
+    default: none
+  live:
+    description: Add live provider status from the ModelPulse open-data API. Off by default so the action never depends on a network call.
+    required: false
+    default: "false"
+  comment:
+    description: Post the report as a pull-request comment. Requires a pull_request event and pull-requests write permission.
+    required: false
+    default: "false"
+  github-token:
+    description: Token used to comment on the pull request.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  report:
+    description: Path to the generated Markdown report.
+    value: ${{ steps.check.outputs.report }}
+  failed:
+    description: "true when the report met the fail-on threshold."
+    value: ${{ steps.check.outputs.failed }}
+
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        MODELPULSE_PATH: ${{ inputs.path }}
+        MODELPULSE_FAIL_ON: ${{ inputs.fail-on }}
+        MODELPULSE_LIVE: ${{ inputs.live }}
+        MODELPULSE_CLI: ${{ github.action_path }}/../../../packages/cli/bin/modelpulse.mjs
+      run: |
+        set +e
+        report="${RUNNER_TEMP}/modelpulse-stack.md"
+        live_flag=""
+        if [ "$MODELPULSE_LIVE" = "true" ]; then live_flag="--live"; fi
+        node "$MODELPULSE_CLI" check "$MODELPULSE_PATH" --markdown --fail-on "$MODELPULSE_FAIL_ON" $live_flag > "$report"
+        code=$?
+        cat "$report" >> "$GITHUB_STEP_SUMMARY"
+        cat "$report"
+        echo "report=$report" >> "$GITHUB_OUTPUT"
+        if [ "$code" -eq 1 ]; then
+          echo "failed=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "failed=false" >> "$GITHUB_OUTPUT"
+        fi
+        exit "$code"
+
+    - if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        REPORT: ${{ steps.check.outputs.report }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        if [ -z "$PR_NUMBER" ]; then
+          echo "No pull request number; skipping comment."
+          exit 0
+        fi
+        body="$(cat "$REPORT")"
+        marker="<!-- modelpulse-stack-check -->"
+        gh pr comment "$PR_NUMBER" --body "${marker}
+        ${body}" --edit-last --create-if-none

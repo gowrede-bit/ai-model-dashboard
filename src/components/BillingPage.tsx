@@ -33,6 +33,7 @@ import {
 } from '../services/dataApiClient';
 import { billingNotice, planCta } from '../services/billingReadiness';
 import { planFeatureBullets } from '../services/planFeatures';
+import { startTrial } from '../services/stackClient';
 import '../styles/billing.css';
 
 interface BillingPageProps {
@@ -76,6 +77,8 @@ export function BillingPage({ onBack, onSignIn }: BillingPageProps) {
   const [paymentCheck, setPaymentCheck] = useState<PaymentCheck | null>(null);
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState<{ orderId: string; amount: number } | null>(null);
+  const [trialBusy, setTrialBusy] = useState(false);
+  const [trialError, setTrialError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     // oxlint-disable-next-line react/set-state-in-effect
@@ -115,7 +118,9 @@ export function BillingPage({ onBack, onSignIn }: BillingPageProps) {
   }, [load]);
 
   const currentPlan = plans.find((p) => p.id === (subscription?.plan_id ?? 'free'));
-  const isPro = subscription?.plan_id === 'pro' && subscription?.status === 'active';
+  const isPro = (subscription?.plan_id === 'pro' && subscription?.status === 'active') || subscription?.trialActive === true;
+  const trialActive = subscription?.trialActive === true;
+  const trialUsed = Boolean(subscription?.trial) && !trialActive;
   const canPay = billing?.configured === true;
   const unavailableNote = billingNotice(billing);
 
@@ -204,6 +209,19 @@ export function BillingPage({ onBack, onSignIn }: BillingPageProps) {
       setCheckoutError(
         err instanceof Error ? err.message : 'Could not start checkout. Try again.'
       );
+    }
+  };
+
+  const handleTrial = async () => {
+    setTrialBusy(true);
+    setTrialError(null);
+    try {
+      await startTrial();
+      await load();
+    } catch (err) {
+      setTrialError(err instanceof Error ? err.message : 'Could not start the trial.');
+    } finally {
+      setTrialBusy(false);
     }
   };
 
@@ -420,6 +438,41 @@ export function BillingPage({ onBack, onSignIn }: BillingPageProps) {
                 Sign in
               </button>
             )}
+          </div>
+        )}
+
+        {!needsSignIn && trialActive && subscription?.trial && (
+          <div className="mp-billing__notice">
+            <Zap size={16} className="mp-billing__notice-icon" />
+            <span>
+              <strong>Pro trial active.</strong> Every Pro feature is unlocked until{' '}
+              {new Date(subscription.trial.endsAt).toLocaleDateString('en-US', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+              })}
+              . No card was taken, and nothing renews automatically.
+            </span>
+          </div>
+        )}
+        {!needsSignIn && !isPro && !trialUsed && (
+          <div className="mp-billing__notice">
+            <Zap size={16} className="mp-billing__notice-icon" />
+            <span>
+              <strong>Try Pro free for 14 days.</strong> Saved stacks, Slack and webhook alerts, the
+              data API and exports. No card, one trial per account.
+            </span>
+            <button type="button" className="mp-btn mp-btn--ghost mp-btn--sm" onClick={() => void handleTrial()} disabled={trialBusy}>
+              {trialBusy ? 'Starting…' : 'Start trial'}
+            </button>
+          </div>
+        )}
+        {trialError && (
+          <div className="mp-callout mp-callout--error" role="alert">
+            <span className="mp-callout__icon">
+              <ShieldCheck size={14} className="mp-callout__icon--warn" />
+            </span>
+            <div>{trialError}</div>
           </div>
         )}
 

@@ -84,7 +84,23 @@ export function getFallbackChain(
   };
 }
 
-export type ConfigFormat = 'openai' | 'cursor' | 'continue' | 'cline' | 'python' | 'curl' | 'litellm';
+/**
+ * The drop-in formats the router can emit.
+ *
+ * One list, so the count the landing prints and the formats the renderer knows about cannot
+ * drift apart. The type is derived from it rather than written beside it.
+ */
+export const CONFIG_FORMATS = [
+  'openai',
+  'cursor',
+  'continue',
+  'cline',
+  'python',
+  'curl',
+  'litellm'
+] as const;
+
+export type ConfigFormat = (typeof CONFIG_FORMATS)[number];
 
 /**
  * Where a shared config should point back to.

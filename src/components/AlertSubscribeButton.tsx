@@ -5,6 +5,7 @@ import {
   subscribeAlert,
   unsubscribeAlert
 } from '../services/authClient';
+import { track } from '../services/analytics';
 
 interface AlertSubscribeButtonProps {
   modelId: string;
@@ -37,6 +38,7 @@ export const AlertSubscribeButton: React.FC<AlertSubscribeButtonProps> = ({ mode
       } else {
         await subscribeAlert(modelId);
         setSubscribed(true);
+        track('alert_subscribed', { model: modelId });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed');

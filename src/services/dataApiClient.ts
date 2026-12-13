@@ -38,6 +38,10 @@ export interface Subscription {
   data_api_access: number;
   export_access: number;
   pro_alerts: number;
+  /** Present on the subscription response: the one Pro trial, if it exists. */
+  trial?: { startedAt: string; endsAt: string; active: boolean } | null;
+  trialActive?: boolean;
+  effectivePlanId?: PlanId;
 }
 
 export interface Plan {
@@ -228,7 +232,14 @@ export async function fetchSubscription(): Promise<Subscription | null> {
   const payload = await dataApiFetch<Record<string, unknown>>('/auth-api/subscription');
   const sub = payload.subscription;
   if (!sub) return null;
-  return sub as Subscription;
+  // The trial is an entitlement window, not a subscription row. It travels beside the row so the
+  // billing page can say "Pro until 27 Dec" without pretending a payment happened.
+  return {
+    ...(sub as Subscription),
+    trial: (payload.trial as Subscription['trial']) ?? null,
+    trialActive: payload.trialActive === true,
+    effectivePlanId: (payload.effectivePlanId as PlanId | undefined) ?? (sub as Subscription).plan_id
+  };
 }
 
 /** Start Stripe checkout for a plan. Returns the checkout URL to navigate to. */
