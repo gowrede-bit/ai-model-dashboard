@@ -138,7 +138,7 @@ if ($LASTEXITCODE -ne 0) {
 #
 # The changelog's two files are in the list because the step above writes them: the ledger when
 # an entry moved, and the freshness stamp on every run.
-git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts src/data/priceIndexData.ts src/data/priceIndexData.json src/data/catalogueChangelog.ts src/data/catalogueCheck.ts 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
+git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts src/data/knownModelSnapshot.ts src/data/priceIndexData.ts src/data/priceIndexData.json src/data/catalogueChangelog.ts src/data/catalogueCheck.ts 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
     $stamp = Get-Date -Format 'yyyy-MM-dd'

@@ -81,6 +81,7 @@ try {
     & git -C $clone symbolic-ref HEAD refs/heads/main | Out-Null
 
     Write-File (Join-Path $clone 'src\data\priceIndexData.json') '{"v":1}'
+    Write-File (Join-Path $clone 'src\data\knownModelSnapshot.ts') 'k1'
     Write-File (Join-Path $clone 'src\app.js') 'one'
     & git -C $clone add -A | Out-Null
     & git -C $clone commit -m 'seed' 2>&1 | Out-Null
@@ -158,6 +159,7 @@ try {
     # checkout unmerged. The generated file is disposable, so the sync must discard it and land
     # at origin/main.
     Write-File (Join-Path $clone 'src\data\priceIndexData.json') '{"v":"dirty"}'
+    Write-File (Join-Path $clone 'src\data\knownModelSnapshot.ts') 'k-dirty'
     Write-File (Join-Path $upstream 'src\data\priceIndexData.json') '{"v":4}'
     & git -C $upstream commit -am 'prices: upstream four' 2>&1 | Out-Null
     & git -C $upstream push origin main 2>&1 | Out-Null
@@ -171,6 +173,9 @@ try {
 
     $contentD = [System.IO.File]::ReadAllText((Join-Path $clone 'src\data\priceIndexData.json')).Trim()
     Check 'case D: the generated file follows the remote' ($contentD -eq '{"v":4}') $contentD
+
+    $knownD = [System.IO.File]::ReadAllText((Join-Path $clone 'src\data\knownModelSnapshot.ts')).Trim()
+    Check 'case D: a second generated file is restored too' ($knownD -eq 'k1') $knownD
 }
 finally {
     Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
