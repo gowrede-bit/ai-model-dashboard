@@ -174,7 +174,9 @@ describe('shared stack core', () => {
     const badge = renderStackBadge(report);
     expect(text).toContain('Production');
     expect(text).toContain('Not published');
-    expect(markdown).toContain('| Frontier A |');
+    // The model name is a link to the model's own page: the report is the thing people paste
+    // into an issue, and the link is what turns it into a visit.
+    expect(markdown).toContain('| [Frontier A](https://aimodeldashboard.com/models/frontier-a) |');
     expect(badge).toContain('<svg');
     expect(badge).toContain('unknown');
   });

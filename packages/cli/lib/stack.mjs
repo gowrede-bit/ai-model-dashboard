@@ -19,6 +19,28 @@
 
 export const STACK_REPORT_VERSION = 1;
 
+/**
+ * Where the site lives, and the page a model is read on.
+ *
+ * The link is not decoration. A warning pasted into a pull-request comment is the one place
+ * this tool's output reaches people who are not already using it, and a link to the model's own
+ * page is what turns that warning into a visit. The id is the site's model id, so the URL is the
+ * one the page is served from.
+ */
+export const SITE = 'https://aimodeldashboard.com';
+
+/** The page for one model, or null when there is no id to build it from. */
+export function modelPageUrl(id, site = SITE) {
+  if (typeof id !== 'string' || id.trim() === '') return null;
+  return `${site.replace(/\/+$/, '')}/models/${encodeURIComponent(id.trim())}`;
+}
+
+/** The page for one provider. */
+export function providerPageUrl(id, site = SITE) {
+  if (typeof id !== 'string' || id.trim() === '') return null;
+  return `${site.replace(/\/+$/, '')}/providers/${encodeURIComponent(id.trim().toLowerCase())}`;
+}
+
 /** What a free and a paid account may keep. Kept here so the API, UI and CLI agree. */
 export const STACK_LIMITS = {
   free: { stacks: 1, models: 5 },
@@ -460,7 +482,11 @@ export function buildStackReport({ stack, catalogue, statusByProvider = {}, now 
       deprecation: deprecationOf(entry, index),
       statusMessage: entry?.statusMessage ?? null,
       alternatives: alternativesFor(entry, index),
-      officialDocUrl: entry?.officialDocUrl ?? null
+      officialDocUrl: entry?.officialDocUrl ?? null,
+      // The page this model is read on. Every surface that prints a model prints this too, so a
+      // warning that travels — into a CI log, a pull-request comment, a chat — carries a way to
+      // read the evidence.
+      url: modelPageUrl(entry?.id ?? member.id)
     };
   });
 
@@ -639,6 +665,8 @@ export function renderStackReportText(report) {
           (model.deprecation?.date ? ` (${model.deprecation.date})` : '') +
           (replacement ? ` → ${replacement.name}, ${replacement.reason}` : ' → no published alternative')
       );
+      // The page the evidence is on. This is the line a reader pastes into an issue.
+      if (model.url) lines.push(`    ${model.url}`);
     }
   }
 
@@ -659,9 +687,9 @@ export function renderStackReportMarkdown(report) {
   const rows = report.orderedModels
     .map(
       (model) =>
-        `| ${model.name} | ${model.provider} | ${model.riskLabel} | ${priceLabel(model)} | ${moneyLabel(
-          model.monthlyCost
-        )} |`
+        `| ${model.url ? `[${model.name}](${model.url})` : model.name} | ${model.provider} | ${model.riskLabel} | ${priceLabel(
+          model
+        )} | ${moneyLabel(model.monthlyCost)} |`
     )
     .join('\n');
   const fallbackLines = report.fallbacks
