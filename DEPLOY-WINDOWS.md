@@ -943,10 +943,36 @@ checkout is a no-op. It runs under Windows PowerShell 5.1 (the box's shell,
 not the runner's PowerShell 7) in the site CI, and it passed 12/12 on the box
 on 2026-11-25.
 
-The generated files it resets are exactly the five the price chain commits:
+The generated files it resets are the ones the daily loops rewrite:
 `src/data/registrySnapshot.ts`, `src/data/providerPriceSnapshot.ts`,
-`src/data/referencePriceSnapshot.ts`, `src/data/priceIndexData.ts` and
-`src/data/priceIndexData.json`.
+`src/data/referencePriceSnapshot.ts`, `src/data/priceIndexData.ts`,
+`src/data/priceIndexData.json`, `src/data/knownModelSnapshot.ts`,
+`src/data/catalogueIntake.ts`, `src/data/catalogueIntakeResearch.ts`,
+`src/data/catalogueObservations.ts`, `src/data/catalogueChangelog.ts`,
+`src/data/catalogueCheck.ts` and `packages/cli/data/catalogue.json`.
+
+That last one is the CLI's copy of the catalogue. `npm run build` runs
+`build:cli-catalogue`, which rewrites it from `server\data\assistant-catalogue.json`, so
+**every build left the box looking like it had an edit in it** and the sync — which
+treats anything outside the generated list as real work — refused to pull. It is the same
+failure mode as `knownModelSnapshot.ts`, with the same fix: the file is in the list, so
+the sync resets it instead of refusing. (PR #166, 2026-12-13.)
+
+### Three local files on the box still block the chain
+
+The box carries work that is **not** in the repository, and the sync correctly refuses to
+discard it:
+
+| Path on the box | State |
+|---|---|
+| `scripts/start-tunnel.bat` | modified against the tracked file |
+| `scripts/check-domain-cutover.mjs` | untracked, new work |
+| `scripts/install-cloudflare-tunnel.ps1` | untracked, new work |
+
+Until a human commits those three somewhere (or moves them off the box), the 09:00 price
+chain logs *"the working tree has uncommitted changes outside the generated files"* and
+skips the collection. The site keeps serving; the daily price collection does not run.
+**A human decides this one** — the script will not touch it.
 
 ## The offsite copy now starts on this box
 
