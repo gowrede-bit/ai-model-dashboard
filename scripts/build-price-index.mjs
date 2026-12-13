@@ -28,51 +28,10 @@ import { writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-register('./lib/ts-resolve.mjs', import.meta.url);
-
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const src = (file) => pathToFileURL(join(ROOT, 'src', file)).href;
 const OUT_TS = join(ROOT, 'src', 'data', 'priceIndexData.ts');
 const OUT_JSON = join(ROOT, 'src', 'data', 'priceIndexData.json');
-
-const { REGISTRY_SNAPSHOT } = await import(src('data/registrySnapshot.ts'));
-const { REFERENCE_PRICE_SNAPSHOT } = await import(src('data/referencePriceSnapshot.ts'));
-const { PROVIDER_PRICE_SNAPSHOT } = await import(src('data/providerPriceSnapshot.ts'));
-const { STATIC_PROVIDER_MODEL_IDS } = await import(src('data/providerModelIds.ts'));
-const { MODELS_DATA } = await import(src('data/modelsData.ts'));
-const { priceIndex } = await import(src('services/priceIndex.ts'));
-const { ledgerPriceIndex } = await import(src('services/priceIndexLedger.ts'));
-const { catalogueOnlyModels } = await import(src('services/catalogueOnly.ts'));
-
-const index = priceIndex(REGISTRY_SNAPSHOT, { limit: 10 });
-
-/**
- * Models a price catalogue lists but no provider's own endpoint hands us.
- *
- * These are deliberately NOT cards in the catalogue: a price-book row means "someone wrote this
- * down", not "the provider serves it today", and a card is a claim about the second thing. They
- * are published here, on the page whose subject is prices, labelled as catalogue entries — the
- * reader can see the coverage without the catalogue vouching for models it never reached.
- *
- * The rule itself lives in `src/services/catalogueOnly.ts` so it can be tested, and it is
- * per-provider: a model id is not a model. `claude-opus-5` on DeepInfra is a different offer
- * from `claude-opus-5` on Anthropic, so comparing ids across rails would drop the row that
- * matters most — the vendor whose own endpoint never listed the model.
- */
-const providerEndpoints = [
-  ...Object.keys(PROVIDER_PRICE_SNAPSHOT.prices),
-  ...Object.entries(STATIC_PROVIDER_MODEL_IDS).flatMap(([providerId, ids]) =>
-    ids.map((id) => `${providerId}:${id}`)
-  )
-];
-
-const unlisted = catalogueOnlyModels({
-  reference: REFERENCE_PRICE_SNAPSHOT,
-  curated: MODELS_DATA,
-  providerEndpoints,
-  registryKeys: Object.keys(REGISTRY_SNAPSHOT.latest ?? {})
-});
-index.unlisted = unlisted;
 
 /**
  * The ledger, when this machine has it.
@@ -150,11 +109,54 @@ export function committedLedger(path = OUT_JSON) {
   }
 }
 
-const ledger = readLedger();
-const carriedLedger = ledger ? null : committedLedger();
-index.ledger = ledger ? ledgerPriceIndex(ledger.totals, ledger.rows) : carriedLedger;
+async function main() {
+  // The TypeScript resolver has to be registered before the snapshot modules are imported.
+  register('./lib/ts-resolve.mjs', import.meta.url);
 
-const header = `/**
+  const { REGISTRY_SNAPSHOT } = await import(src('data/registrySnapshot.ts'));
+  const { REFERENCE_PRICE_SNAPSHOT } = await import(src('data/referencePriceSnapshot.ts'));
+  const { PROVIDER_PRICE_SNAPSHOT } = await import(src('data/providerPriceSnapshot.ts'));
+  const { STATIC_PROVIDER_MODEL_IDS } = await import(src('data/providerModelIds.ts'));
+  const { MODELS_DATA } = await import(src('data/modelsData.ts'));
+  const { priceIndex } = await import(src('services/priceIndex.ts'));
+  const { ledgerPriceIndex } = await import(src('services/priceIndexLedger.ts'));
+  const { catalogueOnlyModels } = await import(src('services/catalogueOnly.ts'));
+
+  const index = priceIndex(REGISTRY_SNAPSHOT, { limit: 10 });
+
+  /**
+   * Models a price catalogue lists but no provider's own endpoint hands us.
+   *
+   * These are deliberately NOT cards in the catalogue: a price-book row means "someone wrote this
+   * down", not "the provider serves it today", and a card is a claim about the second thing. They
+   * are published here, on the page whose subject is prices, labelled as catalogue entries — the
+   * reader can see the coverage without the catalogue vouching for models it never reached.
+   *
+   * The rule itself lives in `src/services/catalogueOnly.ts` so it can be tested, and it is
+   * per-provider: a model id is not a model. `claude-opus-5` on DeepInfra is a different offer
+   * from `claude-opus-5` on Anthropic, so comparing ids across rails would drop the row that
+   * matters most — the vendor whose own endpoint never listed the model.
+   */
+  const providerEndpoints = [
+    ...Object.keys(PROVIDER_PRICE_SNAPSHOT.prices),
+    ...Object.entries(STATIC_PROVIDER_MODEL_IDS).flatMap(([providerId, ids]) =>
+      ids.map((id) => `${providerId}:${id}`)
+    )
+  ];
+
+  const unlisted = catalogueOnlyModels({
+    reference: REFERENCE_PRICE_SNAPSHOT,
+    curated: MODELS_DATA,
+    providerEndpoints,
+    registryKeys: Object.keys(REGISTRY_SNAPSHOT.latest ?? {})
+  });
+  index.unlisted = unlisted;
+
+  const ledger = readLedger();
+  const carriedLedger = ledger ? null : committedLedger();
+  index.ledger = ledger ? ledgerPriceIndex(ledger.totals, ledger.rows) : carriedLedger;
+
+  const header = `/**
  * Price index data — GENERATED FILE, do not edit by hand.
  *
  * Written by:  node scripts/build-price-index.mjs
@@ -173,18 +175,26 @@ import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = `;
 
-await writeFile(OUT_TS, `${header}${JSON.stringify(index, null, 2)};\n`, 'utf8');
-await writeFile(OUT_JSON, JSON.stringify(index, null, 2), 'utf8');
+  await writeFile(OUT_TS, `${header}${JSON.stringify(index, null, 2)};\n`, 'utf8');
+  await writeFile(OUT_JSON, JSON.stringify(index, null, 2), 'utf8');
 
-console.log(
-  `[price-index] ${index.changes} input-price changes across ${index.modelsChanged} models; ` +
-    `median $${index.medianInput ?? '—'} per 1M input; ${index.priced} priced, ${index.free} free; ` +
-    `${unlisted.length} catalogue-only` +
-    (index.ledger
-      ? `; ledger ${index.ledger.moves} moves over ${index.ledger.spanDays} days ` +
-        `(${index.ledger.firstDay} → ${index.ledger.asOf})` +
-        (carriedLedger
-          ? ' — kept from the committed file: this machine has no ledger of its own'
-          : '')
-      : '; ledger not available')
-);
+  console.log(
+    `[price-index] ${index.changes} input-price changes across ${index.modelsChanged} models; ` +
+      `median $${index.medianInput ?? '—'} per 1M input; ${index.priced} priced, ${index.free} free; ` +
+      `${unlisted.length} catalogue-only` +
+      (index.ledger
+        ? `; ledger ${index.ledger.moves} moves over ${index.ledger.spanDays} days ` +
+          `(${index.ledger.firstDay} → ${index.ledger.asOf})` +
+          (carriedLedger
+            ? ' — kept from the committed file: this machine has no ledger of its own'
+            : '')
+        : '; ledger not available')
+  );
+}
+
+// Only a direct run writes the generated files. Importing this module for `committedLedger`
+// — as scripts/buildPriceIndex.test.mjs does — used to rebuild and rewrite them as a side
+// effect, which dirtied the tree on every `npm test`.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
+}
