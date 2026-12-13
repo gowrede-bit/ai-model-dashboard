@@ -24,6 +24,25 @@ export interface ProviderProbe {
    * honest answer, and it keeps a failed probe out of the graph entirely.
    */
   latencyMs: number | null;
+  /**
+   * A second, back-to-back request to the same gateway.
+   *
+   * The first request opens a connection — DNS, TCP, TLS, then the request. A client that keeps
+   * its connection alive pays only the request. Reporting both is what lets a reader compare this
+   * site with the latency they see in their own application, instead of comparing a cold
+   * handshake with a warm request and concluding one of them is wrong.
+   *
+   * Null when it was not measured. The sweep measures one request per gateway to stay a
+   * well-behaved client; the repeat is on demand.
+   */
+  warmLatencyMs?: number | null;
+  /**
+   * The reader's own recent p90 for this gateway, when there is enough history.
+   *
+   * This is the number "degraded" is judged against, and it is the reason the judgement is not a
+   * constant.
+   */
+  baselineMs?: number | null;
   status: HealthStatus;
   /** Real HTTP status when the response was CORS-readable. null when the response was opaque. */
   httpCode: number | null;
@@ -60,6 +79,65 @@ export interface ProviderProbe {
 export const TELEMETRY_SWEEP_IDLE_MS = 1000;
 
 /**
+ * The reader's own recent readings, per gateway.
+ *
+ * This is what makes "degraded" mean something. A fixed threshold of 1200 ms says a gateway in
+ * Frankfurt is broken when its normal path there is 300 ms, and says a gateway in Sao Paulo is
+ * fine when 600 ms is three times its normal. The honest question is not "is it slow" but "is it
+ * slower than this reader's own normal for this gateway", and only this reader's history can
+ * answer it.
+ *
+ * A module-level window: it lives for the session, which is where the comparison is meaningful —
+ * the same browser, the same network, the same minute. It is deliberately not persisted: a
+ * baseline from yesterday's network says nothing about today's.
+ */
+const BASELINE_WINDOW = 30;
+const BASELINE_MIN_SAMPLES = 8;
+const baselineSamples = new Map<ProviderId, number[]>();
+
+/** Remember one completed round trip for this reader and this gateway. */
+function recordBaselineSample(providerId: ProviderId, latencyMs: number): void {
+  const samples = baselineSamples.get(providerId) ?? [];
+  samples.push(latencyMs);
+  if (samples.length > BASELINE_WINDOW) samples.shift();
+  baselineSamples.set(providerId, samples);
+}
+
+/**
+ * The reader's p90 for this gateway, or null when there is not enough history yet.
+ *
+ * The p90 rather than the median, because a baseline should describe the slow end of a normal
+ * path: a reader whose normal is 40-90 ms should not be alarmed by an occasional 110 ms.
+ */
+export function providerBaselineMs(providerId: ProviderId): number | null {
+  const samples = baselineSamples.get(providerId) ?? [];
+  if (samples.length < BASELINE_MIN_SAMPLES) return null;
+  const sorted = [...samples].sort((a, b) => a - b);
+  const index = Math.min(sorted.length - 1, Math.floor(sorted.length * 0.9));
+  return sorted[index];
+}
+
+/**
+ * Whether a round trip is slow **for this reader**.
+ *
+ * Until there is a baseline, the old constant stands in — a number nobody measured, but better
+ * than calling every slow path an outage. Once there is one, the reading is judged against the
+ * reader's own p90: half again as slow, or 150 ms slower, whichever is larger, and never below
+ * 400 ms so a fast path is not flagged for a 20 ms wobble.
+ */
+export function isSlowForReader(providerId: ProviderId, latencyMs: number): boolean {
+  const baseline = providerBaselineMs(providerId);
+  if (baseline === null) return latencyMs > 1200;
+  return latencyMs > Math.max(baseline * 1.5, baseline + 150, 400);
+}
+
+/** Forget the reader's history for a gateway. Used by the tests and by a reset. */
+export function resetProviderBaseline(providerId?: ProviderId): void {
+  if (providerId) baselineSamples.delete(providerId);
+  else baselineSamples.clear();
+}
+
+/**
  * Map a real HTTP status to a health verdict.
  *
  * A 401 or 403 means the gateway answered and is refusing us for lack of credentials — that
@@ -93,6 +171,33 @@ function isTimeout(err: unknown): boolean {
  *    this path, so `httpCode` is null and `statusVerified` is false.
  */
 export async function measureRealProviderLatency(providerId: ProviderId): Promise<ProviderProbe> {
+  const probe = await probeGateway(providerId);
+  if (probe.latencyMs === null) return probe;
+
+  // Judged against this reader's own history, not a constant that belongs to no one.
+  const status = isSlowForReader(providerId, probe.latencyMs) ? 'degraded' : probe.status;
+  recordBaselineSample(providerId, probe.latencyMs);
+  return {
+    ...probe,
+    status,
+    baselineMs: providerBaselineMs(providerId)
+  };
+}
+
+/**
+ * One round trip to a gateway, with whatever the browser can honestly learn from it.
+ *
+ * Two strategies, in order:
+ *
+ * 1. **CORS-readable request.** Most providers return `access-control-allow-origin`, so a
+ *    normal fetch succeeds and yields the real HTTP status. That is strictly more informative
+ *    than an opaque ping: it distinguishes a healthy gateway (200/401/403) from one returning
+ *    server errors (5xx) or throttling us (429).
+ * 2. **Opaque reachability request.** If CORS blocks us, fall back to `mode: 'no-cors'`, which
+ *    can still tell us whether the gateway answered at all. The status code is unreadable on
+ *    this path, so `httpCode` is null and `statusVerified` is false.
+ */
+async function probeGateway(providerId: ProviderId): Promise<ProviderProbe> {
   const targetUrl = PROVIDER_PING_TARGETS[providerId] || 'https://openrouter.ai/api/v1/models';
 
   // ── 1. CORS-readable probe ──────────────────────────────────────────────────────────
@@ -134,7 +239,7 @@ export async function measureRealProviderLatency(providerId: ProviderId): Promis
     const latencyMs = Math.max(12, Math.round(performance.now() - opaqueStart));
     return {
       latencyMs,
-      status: latencyMs > 1200 ? 'degraded' : 'operational',
+      status: 'operational',
       httpCode: null,
       statusVerified: false
     };
@@ -182,6 +287,40 @@ export async function measureRealProviderLatency(providerId: ProviderId): Promis
  * provider, which reported GitHub/Copilot health as Azure AI health — two unrelated services
  * that merely share a parent company. Microsoft has no feed we could verify.
  */
+/**
+ * A cold and a warm round trip to one gateway, measured back to back.
+ *
+ * The first request opens a connection — DNS, TCP, TLS, then the request. A client that keeps its
+ * connection alive pays only the request. Reporting both is what lets a reader compare this site
+ * with the latency they see in their own application, instead of comparing a cold handshake with
+ * a warm request and concluding one of them is wrong.
+ *
+ * It is on demand rather than part of the sweep: doubling the sweep's request rate across every
+ * public gateway every twelve seconds is not a neighbourly thing to do, and the question this
+ * answers is asked occasionally, not continuously.
+ */
+export async function measureProviderRoundTrips(providerId: ProviderId): Promise<ProviderProbe> {
+  const first = await measureRealProviderLatency(providerId);
+  if (first.latencyMs === null) return { ...first, warmLatencyMs: null };
+
+  const warmStart = performance.now();
+  try {
+    await fetch(PROVIDER_PING_TARGETS[providerId] || 'https://openrouter.ai/api/v1/models', {
+      method: 'GET',
+      mode: 'no-cors',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4000)
+    });
+    return {
+      ...first,
+      warmLatencyMs: Math.max(12, Math.round(performance.now() - warmStart))
+    };
+  } catch {
+    // The repeat request failed. The first reading stands; the repeat is simply absent.
+    return { ...first, warmLatencyMs: null };
+  }
+}
+
 export const STATUSPAGE_FEEDS: Partial<Record<ProviderId, string>> = {
   openai: 'https://status.openai.com/api/v2/status.json',
   anthropic: 'https://status.claude.com/api/v2/status.json',

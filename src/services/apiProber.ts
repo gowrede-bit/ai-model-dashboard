@@ -600,6 +600,28 @@ export async function probeModelEndpoint(
 
     clearTimeout(timeoutId);
     const measuredRtt = Math.max(15, Math.round(performance.now() - startTime));
+
+    // The same request again, over the connection that is already open. The first figure includes
+    // the handshake; this one does not. Printing both is what lets a reader tell a slow route from
+    // a slow provider, instead of comparing a cold handshake with a warm request and concluding
+    // that one of them is wrong.
+    let warmRtt: number | null = null;
+    try {
+      const warmController = new AbortController();
+      const warmTimeout = setTimeout(() => warmController.abort(), 4000);
+      const warmStart = performance.now();
+      await fetch(pingUrl, {
+        method: 'GET',
+        mode: 'no-cors',
+        signal: warmController.signal,
+        cache: 'no-store'
+      });
+      clearTimeout(warmTimeout);
+      warmRtt = Math.max(15, Math.round(performance.now() - warmStart));
+    } catch {
+      // The repeat did not complete. The first reading stands on its own.
+      warmRtt = null;
+    }
     const isDegraded = measuredRtt > 1200;
 
     return {
@@ -608,6 +630,7 @@ export async function probeModelEndpoint(
       status: isDegraded ? 'degraded' : 'operational',
       httpCode: null,
       latencyMs: measuredRtt,
+      warmLatencyMs: warmRtt,
       ttftMs: null,
       tokensPerSec: null,
       inferenceVerified: false,

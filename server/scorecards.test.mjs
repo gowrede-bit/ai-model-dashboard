@@ -24,6 +24,24 @@ function snapshots(daysByProvider) {
 }
 
 describe('provider scorecards', () => {
+  it('carries the vantage with the numbers', () => {
+    // A p50 printed without saying where it was measured reads like a population median, and a
+    // reader then compares it with a benchmark from another continent and calls one of them
+    // wrong. The vantage travels with the figures.
+    const cards = buildScorecards({
+      statusIndex: INDEX,
+      snapshots: snapshots({
+        alpha: [{ day: '2026-12-03', status: 'operational', worstStatus: 'operational', latencyMs: 100 }]
+      }),
+      catalogue: CATALOGUE
+    });
+    const alpha = cards.find((card) => card.id === 'alpha');
+    assert.ok(alpha.vantage);
+    assert.match(alpha.vantage.vantage, /not a population median/);
+    assert.equal(alpha.vantage.cadence, 'six-hourly');
+    assert.ok(alpha.vantage.notComparableTo.some((line) => /benchmark/i.test(line)));
+  });
+
   it('computes the nearest-rank percentile and refuses an empty set', () => {
     assert.equal(percentile([], 95), null);
     assert.equal(percentile([10, 20, 30, 40], 50), 20);

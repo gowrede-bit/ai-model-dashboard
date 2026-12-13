@@ -22,6 +22,25 @@ export const METHODOLOGY_PAGE: LegalPageContent = {
       ]
     },
     {
+      heading: 'What a gateway round trip here is \u2014 and what it is not',
+      blocks: [
+        {
+          kind: 'p',
+          text: 'The figure beside a provider is a round trip from your own machine to that provider\u2019s gateway: DNS, TCP, TLS and the request. It is a measurement of one path, not of the provider\u2019s capability, and it is not comparable with a figure taken on someone else\u2019s network. That is not a weakness to apologise for \u2014 it is the only honest place to stand when the reader wants to know what *their* calls will feel like.'
+        },
+        {
+          kind: 'ul',
+          items: [
+            'It is one path, not a population. One city, one ISP, one VPN-or-not. Two readers can see 80ms and 600ms for the same provider in the same minute, and both numbers are right.',
+            'The first request opens a connection; a client that keeps it open pays only the request. Press the measured figure to take a second, back-to-back request and see the two side by side.',
+            'It is the provider\u2019s front door, not the model. The same figure sits beside every model that provider serves.',
+            'A slow reading is judged against your own history for that gateway \u2014 the last thirty readings from this browser \u2014 and not against a fixed threshold that belongs to nobody.',
+            'The provider scorecards are this site\u2019s own collector, six-hourly, from one machine. They answer \u201cwas it answering\u201d and \u201chow does it compare with itself over time\u201d \u2014 not \u201chhow fast is it for you\u201d.'
+          ]
+        }
+      ]
+    },
+    {
       heading: 'Recorded, not measured by us',
       blocks: [
         {

@@ -642,6 +642,48 @@
   font-weight: 500;
 }
 
+/* The measured figure is a button: pressing it measures a repeat request over the connection
+   that is already open, so a reader can see the handshake for themselves instead of taking the
+   site's word for it. */
+.mp-proof__repeat {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mp-proof__repeat:hover .mp-proof__unit {
+  color: var(--text-primary);
+}
+
+.mp-proof__repeat:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.mp-proof__repeat:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+/* The repeat figure, in the quiet voice the rest of the proof uses for context. */
+.mp-proof__warm {
+  color: var(--text-tertiary);
+  font-size: var(--fs-mono-xs);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
 .mp-proof__unit {
   color: var(--text-tertiary);
   font-size: var(--fs-mono-xs);

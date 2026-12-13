@@ -95,6 +95,30 @@ export function buildScorecards({ statusIndex, snapshots, catalogue, days = 90 }
         medianLatencyMs: percentile(latencies, 50),
         recordingSince: since
       },
+      /**
+       * Where these readings come from.
+       *
+       * The latency percentiles are **one machine's** view of a provider: the site's own
+       * collector, in one place, on one network, six-hourly. That is enough to say whether a
+       * provider was answering, and enough to compare it with itself over time. It is not a
+       * population median, and a reader who assumes it is will compare a 180 ms figure with a
+       * benchmark measured on a different continent and conclude one of them is wrong.
+       *
+       * So the vantage travels with the numbers.
+       */
+      vantage: {
+        source: "the site's own collector",
+        cadence: 'six-hourly',
+        vantage: 'one machine, one network — not a population median',
+        comparableTo: [
+          'the same provider on the same collector over time',
+          'other providers measured by the same collector'
+        ],
+        notComparableTo: [
+          'a lab benchmark from another network or region',
+          'the latency a reader sees from their own machine'
+        ]
+      },
       // Deliberately absent: a single headline score, and a price-change count the recorded data
       // cannot support. The page says "not recorded" for those rather than inventing a figure.
       priceChangesInWindow: null
