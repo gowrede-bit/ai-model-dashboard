@@ -47,6 +47,9 @@ const payload = {
   generatedAt: raw.generatedAt ?? new Date().toISOString(),
   generatedBy: raw.generatedBy ?? 'scripts/build-cli-catalogue.mjs',
   source: 'https://aimodeldashboard.com',
+  // The licence travels with the snapshot, so a copy of the file carries the credit with it.
+  license: 'CC BY 4.0',
+  licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
   count: entries.length,
   entries
 };

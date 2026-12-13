@@ -168,7 +168,12 @@ export function createPublicApiRoutes({ rootDir, snapshots, statusIndex }) {
       ok: true,
       service: SERVICE,
       version: VERSION,
-      attribution: { source: 'ModelPulse AI', url: 'https://aimodeldashboard.com' }
+      attribution: {
+        source: 'ModelPulse AI',
+        url: 'https://aimodeldashboard.com',
+        license: 'CC BY 4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by/4.0/'
+      }
     };
 
     if (path === '/api/v1') {
