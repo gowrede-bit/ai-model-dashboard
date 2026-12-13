@@ -24,6 +24,33 @@ describe('LANDING_SUMMARY', () => {
     expect(LANDING_SUMMARY.gatewayCount).toBe(gatewayCount);
   });
 
+  it('counts the models the publishers deprecated or retired in the stated window', () => {
+    const window = LANDING_SUMMARY.recentlyLifecycleChanged;
+    const end = Date.parse(window.asOf);
+    const start = end - window.windowDays * 86_400_000;
+
+    const changed = MODELS_DATA.filter((model) => {
+      const dates = [model.deprecatedAt, model.retiredAt, model.retiresAt].filter(Boolean) as string[];
+      return dates.some((date) => {
+        const at = Date.parse(date);
+        return !Number.isNaN(at) && at > start && at <= end;
+      });
+    });
+
+    expect(window.count).toBe(changed.length);
+    expect(window.count).toBeGreaterThan(0);
+  });
+
+  it('names the next dated removal, and it is still ahead of us', () => {
+    const removal = LANDING_SUMMARY.nextRemoval;
+    expect(removal).not.toBeNull();
+
+    const model = MODELS_DATA.find((row) => row.id === removal?.id);
+    expect(model).toBeDefined();
+    expect(model?.retiresAt).toBe(removal?.date);
+    expect(Date.parse(removal!.date)).toBeGreaterThan(Date.now());
+  });
+
   it('states the newest catalogue check and the number of config formats', () => {
     expect(LANDING_SUMMARY.newestChecked).toBe(catalogueFreshness(MODELS_DATA).newestChecked);
     expect(LANDING_SUMMARY.configFormatCount).toBe(CONFIG_FORMATS.length);

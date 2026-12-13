@@ -53,6 +53,21 @@ export interface LandingFailoverExample {
   config: string;
 }
 
+/**
+ * A removal the publisher has dated and has not yet carried out.
+ *
+ * The date is the fact; the days are not stored, because a stored count goes stale the day
+ * after it is written and a stale count is worse than none.
+ */
+export interface LandingNextRemoval {
+  id: string;
+  shortName: string;
+  /** The date the publisher said the model stops being served. */
+  date: string;
+  /** The replacement the publisher names, when the catalogue knows one. */
+  replacement: string | null;
+}
+
 export interface LandingSummary {
   /** Distinct model families in the curated catalogue. */
   familyCount: number;
@@ -66,6 +81,21 @@ export interface LandingSummary {
   configFormatCount: number;
   /** The worked failover example, shown as an illustration rather than a recommendation. */
   failoverExample: LandingFailoverExample | null;
+  /**
+   * How many models the publishers deprecated or retired in a stated window.
+   *
+   * This is the loss frame, and it is a counted fact rather than an adjective: "four models were
+   * retired in the 90 days to 13 Dec 2026" is a reason to look, where "we track lifecycle status"
+   * is a feature list. The window is stated and dated, because a frozen count described as "the
+   * last 90 days" would quietly become false the day after it was written.
+   */
+  recentlyLifecycleChanged: {
+    count: number;
+    windowDays: number;
+    asOf: string;
+  };
+  /** The next dated removal the catalogue knows about, if one is still ahead of us. */
+  nextRemoval: LandingNextRemoval | null;
 }
 
 export const LANDING_SUMMARY: LandingSummary = {
@@ -73,6 +103,17 @@ export const LANDING_SUMMARY: LandingSummary = {
   gatewayCount: 18,
   newestChecked: '2026-12-12',
   configFormatCount: 7,
+  recentlyLifecycleChanged: {
+    count: 5,
+    windowDays: 90,
+    asOf: '2026-12-13'
+  },
+  nextRemoval: {
+    id: 'gpt-4o',
+    shortName: 'GPT-4o',
+    date: '2027-01-14',
+    replacement: 'gpt-6-luna'
+  },
   proofOffer: {
     shortName: 'Claude Sonnet 5.5',
     providerName: 'Anthropic',

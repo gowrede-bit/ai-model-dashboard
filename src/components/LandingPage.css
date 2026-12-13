@@ -859,6 +859,51 @@
 
 /* ── Failover example ─────────────────────────────────────────────────── */
 
+/* The risk block: the one place on the landing page that names a loss. It reads as three
+   statements rather than three cards, so the page keeps the density it has everywhere else. */
+.mp-landing__risk {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 28px clamp(48px, 6vw, 76px);
+}
+
+.mp-landing__risk .mp-landing__section-head > p:last-child strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.mp-landing__risk-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.mp-landing__risk-list li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel-card);
+}
+
+.mp-landing__risk-list strong {
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.mp-landing__risk-list span {
+  color: var(--text-tertiary);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
 .mp-landing__config {
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
@@ -1647,6 +1692,10 @@
 
   .mp-landing__headline {
     font-size: clamp(40px, 6.2vw, 58px);
+  }
+
+  .mp-landing__risk-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .mp-landing__config {

@@ -28,6 +28,18 @@ import { isCrawler, isTimerHoldRequested, markLandingVisited } from '../services
 import { APP_PATH } from '../services/siteRoutes';
 import { track } from '../services/analytics';
 
+/**
+ * An ISO day as the reader writes it: `2027-01-14` becomes `14 Jan 2027`.
+ *
+ * The date is split rather than parsed, so a day is never moved across a timezone boundary and
+ * never lands on the day before the one the publisher named.
+ */
+function formatDay(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${day} ${months[month - 1]} ${year}`;
+}
+
 interface LandingPageProps {
   /**
    * Test seam for the timed handoff. Production leaves this at `LANDING_AUTO_OPEN_MS`; the
@@ -311,6 +323,55 @@ export function LandingPage({
             </p>
           </div>
         </section>
+
+        {/* The loss, stated with a number.
+            A reader who has never had an outage does not feel "lifecycle tracking" as a need;
+            a reader who has had one does. So this is the one place on the page that names a
+            risk, and every figure in it is counted from the catalogue and dated — the count is
+            frozen in `landingSummary.ts` and checked against the live catalogue by its test. */}
+        {catalogue.recentlyLifecycleChanged.count > 0 && catalogue.nextRemoval && (
+          <section className="mp-landing__risk mp-reveal" aria-labelledby="risk-title">
+            <div className="mp-landing__section-head">
+              <p className="mp-landing__eyebrow">What it catches</p>
+              <h2 id="risk-title">Models stop being served on a date, not a warning.</h2>
+              <p>
+                Publishers announce a retirement and keep serving the model until the day. The
+                catalogue records both dates: {catalogue.recentlyLifecycleChanged.count} models were
+                deprecated or retired in the {catalogue.recentlyLifecycleChanged.windowDays} days to{' '}
+                {formatDay(catalogue.recentlyLifecycleChanged.asOf)}, and the next removal it knows
+                about is <strong>{catalogue.nextRemoval.shortName}</strong>, out of the API on{' '}
+                {formatDay(catalogue.nextRemoval.date)}
+                {catalogue.nextRemoval.replacement
+                  ? ` — ${catalogue.nextRemoval.replacement} is the publisher's named replacement.`
+                  : '.'}
+              </p>
+            </div>
+
+            <ul className="mp-landing__risk-list">
+              <li>
+                <strong>A model that stops answering</strong>
+                <span>
+                  Retired models leave the recommendations the day the publisher says so, and your
+                  stack is checked against the same list.
+                </span>
+              </li>
+              <li>
+                <strong>A provider that stops answering</strong>
+                <span>
+                  Measured from your own machine every six hours, with the history behind the
+                  percentage rather than a badge.
+                </span>
+              </li>
+              <li>
+                <strong>Spend on a model you no longer need</strong>
+                <span>
+                  The price index keeps the movements, so the model that got expensive can be found
+                  instead of remembered.
+                </span>
+              </li>
+            </ul>
+          </section>
+        )}
 
         {/* The wedge, shown rather than described: an outage produces a config, not a chart.
             The link goes to the real router; the snippet is a labelled, catalogue-derived
