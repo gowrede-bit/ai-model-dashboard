@@ -8,18 +8,30 @@
  *
  * The stack list contains only stacks their owner explicitly published. A private stack is absent
  * here for the same reason it has no public page.
+ *
+ * ## The catalogue is current; the feed is one build behind
+ *
+ * The catalogue is public fact and is published the moment it is read. The price index and the
+ * provider status are the live half of the product — they cost a probe, a six-hourly sweep and a
+ * ledger — and they are what the paid API and exports are sold as. So the keyless routes publish
+ * the **previous build**, with `asOf` saying which build it came from, and the live figures stay
+ * behind the key. See `publicSnapshot.mjs` for why the copy is the build's own output rather
+ * than a computed approximation.
  */
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { buildStackReport } from '../shared/stack.mjs';
 import { loadCatalogueDigest } from './catalogue.mjs';
+import { createPublicSnapshot, delayedStatusByProvider, newestDay } from './publicSnapshot.mjs';
 
 const ATTRIBUTION = {
   source: 'ModelPulse AI',
   url: 'https://aimodeldashboard.com',
   note: 'Reuse with attribution. Prices are publisher or registry figures; unknown values are null, never zero.'
 };
+
+const DELAY_NOTE =
+  'This feed is published one build behind. The live figures, with a key, are at /api.';
 
 function sendJson(res, status, payload, { cache = 'public, max-age=60, stale-while-revalidate=300' } = {}) {
   const body = JSON.stringify(payload);
@@ -33,18 +45,12 @@ function sendJson(res, status, payload, { cache = 'public, max-age=60, stale-whi
   res.end(body);
 }
 
-function priceIndexCache(rootDir) {
-  let promise = null;
-  return function load() {
-    promise ??= readFile(join(rootDir, 'src', 'data', 'priceIndexData.json'), 'utf8')
-      .then((raw) => JSON.parse(raw))
-      .catch(() => null);
-    return promise;
-  };
-}
-
 export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }) {
-  const loadPriceIndex = priceIndexCache(rootDir);
+  const priceSnapshot = createPublicSnapshot({
+    rootDir,
+    sourcePath: join(rootDir, 'src', 'data', 'priceIndexData.json'),
+    cacheName: 'price-index'
+  });
 
   return async function handleOpenDataRequest(req, res) {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
@@ -78,6 +84,12 @@ export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }
           costPlanner: '/cost.json',
           community: '/api/v1/community/<modelId>'
         },
+        freshness: {
+          catalogue: 'current — the catalogue is public fact',
+          status: 'one build behind',
+          priceIndex: 'one build behind'
+        },
+        note: DELAY_NOTE,
         attribution: ATTRIBUTION,
         generatedAt: new Date().toISOString()
       });
@@ -108,10 +120,12 @@ export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }
       const requested = Number(url.searchParams.get('days') ?? '30');
       const days = Number.isFinite(requested) ? Math.max(1, Math.min(90, Math.floor(requested))) : 30;
       const history = snapshots.history({ days });
-      const latest = snapshots.latest();
+      // The delayed state is the last reading from before today, so the keyless surface never
+      // carries the live half of the product.
+      const delayed = delayedStatusByProvider(snapshots);
       const providers = (statusIndex.providers ?? []).map((provider) => {
         const rows = history.get(provider.id) ?? [];
-        const current = latest.get(provider.id) ?? null;
+        const current = delayed.get(provider.id) ?? null;
         return {
           id: provider.id,
           name: provider.name,
@@ -129,11 +143,15 @@ export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }
           days: rows
         };
       });
+      const asOf = newestDay([...delayed.values()]);
       sendJson(res, 200, {
         ok: true,
         days,
         recordingSince: snapshots.recordingSince(),
         generatedAt: new Date().toISOString(),
+        delayed: true,
+        asOf,
+        note: DELAY_NOTE,
         attribution: ATTRIBUTION,
         providers
       });
@@ -141,12 +159,19 @@ export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }
     }
 
     if (url.pathname === '/data/price-index.json') {
-      const index = await loadPriceIndex();
-      if (!index) {
+      const snapshot = await priceSnapshot.load();
+      if (!snapshot) {
         sendJson(res, 503, { ok: false, code: 'price_index_unavailable' }, { cache: 'no-store' });
         return true;
       }
-      sendJson(res, 200, { ok: true, attribution: ATTRIBUTION, ...index });
+      sendJson(res, 200, {
+        ok: true,
+        attribution: ATTRIBUTION,
+        delayed: snapshot.delayed,
+        asOf: snapshot.capturedAt,
+        note: DELAY_NOTE,
+        ...snapshot.data
+      });
       return true;
     }
 
@@ -156,7 +181,7 @@ export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }
         sendJson(res, 503, { ok: false, code: 'catalogue_unavailable' }, { cache: 'no-store' });
         return true;
       }
-      const latest = snapshots?.latest?.() ?? new Map();
+      const latest = delayedStatusByProvider(snapshots);
       const statusByProvider = {};
       for (const [providerId, row] of latest) statusByProvider[providerId] = row.status;
       const published = stacks.listPublicStacks({ limit: 100 }).map((stack) => {

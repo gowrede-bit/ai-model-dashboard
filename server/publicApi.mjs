@@ -23,9 +23,15 @@
  *
  * No endpoint invents a number. A model with no published price returns `null`. A provider with no
  * recorded day says `measuredDays: 0` rather than `0%`. There is no composite score.
+ *
+ * ## The feed is one build behind
+ *
+ * This surface needs no key, so it publishes the **previous build**: the catalogue is current —
+ * it is public fact — while the provider status and the price index are the build before the
+ * last one, with `asOf` saying which. The live figures, with a key, are what the subscription
+ * is for; see `publicSnapshot.mjs`.
  */
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import {
@@ -37,6 +43,7 @@ import {
   riskOf
 } from '../shared/stack.mjs';
 import { loadCatalogueDigest } from './catalogue.mjs';
+import { createPublicSnapshot, delayedSnapshots, newestDay } from './publicSnapshot.mjs';
 import { buildScorecards } from './scorecards.mjs';
 
 const SERVICE = 'modelpulse-public-api';
@@ -63,8 +70,14 @@ function sendJson(req, res, payload, { cache = 'public, max-age=60, stale-while-
   res.end(req.method === 'HEAD' ? undefined : body);
 }
 
+/**
+ * The provider states, as they stood before today.
+ *
+ * The keyless surface is one build behind; the live half of the product is what the keyed API
+ * and the exports are sold as.
+ */
 function statusMap(snapshots) {
-  const latest = snapshots?.latest?.() ?? new Map();
+  const latest = delayedSnapshots(snapshots).latest();
   const map = {};
   for (const [providerId, row] of latest) map[providerId] = row.status;
   return map;
@@ -98,17 +111,20 @@ function modelRow(entry, statuses) {
 }
 
 function priceIndexCache(rootDir) {
-  let promise = null;
+  const snapshot = createPublicSnapshot({
+    rootDir,
+    sourcePath: join(rootDir, 'src', 'data', 'priceIndexData.json'),
+    cacheName: 'price-index'
+  });
   return function load() {
-    promise ??= readFile(join(rootDir, 'src', 'data', 'priceIndexData.json'), 'utf8')
-      .then((raw) => JSON.parse(raw))
-      .catch(() => null);
-    return promise;
+    return snapshot.load();
   };
 }
 
 export function createPublicApiRoutes({ rootDir, snapshots, statusIndex }) {
   const loadPriceIndex = priceIndexCache(rootDir);
+  // One view of the readings, one build behind, for every keyless route in this file.
+  const delayed = delayedSnapshots(snapshots);
 
   async function context() {
     const digest = await loadCatalogueDigest(rootDir);
@@ -171,6 +187,8 @@ export function createPublicApiRoutes({ rootDir, snapshots, statusIndex }) {
         },
         notes: [
           'No key is required and there is no rate limit beyond basic burst protection.',
+          'The catalogue is current. Provider status and the price index are one build behind, with asOf saying which build.',
+          'The live feed, with a key, is at /auth-api/data.',
           'A model with no published price returns null, never 0.',
           'There is no composite score. Read the components.'
         ]
@@ -239,7 +257,7 @@ export function createPublicApiRoutes({ rootDir, snapshots, statusIndex }) {
     if (path === '/api/v1/providers') {
       const scorecards = buildScorecards({
         statusIndex,
-        snapshots,
+        snapshots: delayed,
         catalogue: ctx.digest.entries
       }).map((card) => ({
         id: card.id,
@@ -257,7 +275,7 @@ export function createPublicApiRoutes({ rootDir, snapshots, statusIndex }) {
       const id = providerMatch[1].toLowerCase();
       const card = buildScorecards({
         statusIndex,
-        snapshots,
+        snapshots: delayed,
         catalogue: ctx.digest.entries
       }).find((candidate) => candidate.id === id);
       if (!card) {
@@ -278,8 +296,10 @@ export function createPublicApiRoutes({ rootDir, snapshots, statusIndex }) {
       }
       const requested = Number(url.searchParams.get('days') ?? '30');
       const days = Number.isFinite(requested) ? Math.max(1, Math.min(90, Math.floor(requested))) : 30;
-      const history = snapshots.history({ days });
-      const latest = snapshots.latest();
+      // The delayed view: today's readings are not on the keyless surface.
+      const delayed = delayedSnapshots(snapshots);
+      const history = delayed.history({ days });
+      const latest = delayed.latest();
       const providers = (statusIndex.providers ?? []).map((provider) => ({
         id: provider.id,
         name: provider.name,
@@ -291,18 +311,25 @@ export function createPublicApiRoutes({ rootDir, snapshots, statusIndex }) {
         ...base,
         days,
         recordingSince: snapshots.recordingSince(),
+        delayed: true,
+        asOf: newestDay([...latest.values()]),
         providers
       });
       return true;
     }
 
     if (path === '/api/v1/price-index') {
-      const index = await loadPriceIndex();
-      if (!index) {
+      const snapshot = await loadPriceIndex();
+      if (!snapshot) {
         unsupported(res, 'price_index_unavailable', 'The price index has not been built.', 503);
         return true;
       }
-      sendJson(req, res, { ...base, ...index });
+      sendJson(req, res, {
+        ...base,
+        delayed: snapshot.delayed,
+        asOf: snapshot.capturedAt,
+        ...snapshot.data
+      });
       return true;
     }
 

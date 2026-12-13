@@ -10,6 +10,7 @@
  */
 import { createCatalogueIndex, riskLabel, riskOf } from '../shared/stack.mjs';
 import { loadCatalogueDigest } from './catalogue.mjs';
+import { delayedStatusByProvider } from './publicSnapshot.mjs';
 
 const SITE = 'https://aimodeldashboard.com';
 
@@ -93,7 +94,7 @@ export function createBadgeRoutes({ rootDir, snapshots }) {
         send(renderBadge({ label: id, value: 'not in catalogue' }), 404);
         return true;
       }
-      const latest = snapshots?.latest?.() ?? new Map();
+      const latest = delayedStatusByProvider(snapshots);
       const row = latest.get(entry.providerId ?? entry.servingProviderId);
       const risk = riskOf(entry, row?.status ?? 'unknown');
       send(
@@ -111,7 +112,7 @@ export function createBadgeRoutes({ rootDir, snapshots }) {
     const providerMatch = /^\/badge\/provider\/(.+)\.svg$/.exec(url.pathname);
     if (providerMatch) {
       const id = decodeURIComponent(providerMatch[1]).toLowerCase();
-      const latest = snapshots?.latest?.() ?? new Map();
+      const latest = delayedStatusByProvider(snapshots);
       const row = latest.get(id);
       const state = row?.status ?? 'unknown';
       const label = id.replace(/[_-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());

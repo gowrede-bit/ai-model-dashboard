@@ -1458,6 +1458,23 @@ function apiPlanBody() {
       <a class="pr-cta" href="/data-sources">Data sources</a> ·
       <a class="pr-cta" href="/llms.txt">llms.txt</a></p>
 
+    <h2>Free, without a key</h2>
+    <p>Two surfaces need no key and no account: <code>/api/v1</code> for the catalogue and the
+      provider scorecards, and <code>/data/*.json</code> for the same data as files. The catalogue
+      is current — it is public fact. The provider status and the price index are published
+      <strong>one build behind</strong>, and every response carries <code>asOf</code> saying which
+      build it came from: the live feed is what the Pro plan is for, and the published copy is the
+      build's own output, not a rounded or estimated version of it.</p>
+    <ul class="pr-list">
+      <li><code>GET /api/v1</code> — the endpoint index</li>
+      <li><code>GET /api/v1/models</code> — the catalogue, filterable by provider, lifecycle and price</li>
+      <li><code>GET /api/v1/status?days=30</code> — provider history, one build behind</li>
+      <li><code>GET /api/v1/price-index</code> — the index and its recorded movements, one build behind</li>
+      <li><code>GET /data/catalogue.json</code>, <code>/data/status.json</code>,
+        <code>/data/price-index.json</code> — the same figures as files, with attribution in the payload</li>
+      <li><code>GET /badge/model/<id>.svg</code> — an embeddable badge for a README</li>
+    </ul>
+
     <h2>Endpoints</h2>
     <ul class="pr-list">${endpoints}</ul>
 
