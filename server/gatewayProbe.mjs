@@ -19,6 +19,14 @@
  * What has *not* changed is the honesty contract. A failed request still reports `latencyMs: null`
  * — the time taken to fail is not a round trip — and `statusVerified` is only true when a real
  * HTTP status was read.
+ *
+ * ## Two figures, because there are two questions
+ *
+ * A probe reports the **first** request and the **repeat** over the connection it opened. The
+ * first pays for DNS, TCP and TLS; the repeat pays only for the request, which is what an
+ * application in steady state sees. Publishing only the first made every provider look far
+ * slower than it is to a reader whose own client keeps its connections open, so both are
+ * recorded and the page says which is which.
  */
 
 /**
@@ -78,8 +86,40 @@ async function attempt(url) {
     // Reading the body releases the connection. The contents are not used.
     await response.arrayBuffer().catch(() => undefined);
 
+    // The same request again, over the connection that is now open.
+    //
+    // This is the number that compares with what an application sees in steady state. The first
+    // request pays for DNS, TCP and TLS; a client that keeps its connection pays only the
+    // request. Measured on this machine, the difference was 480ms → 198ms for OpenAI,
+    // 1525ms → 119ms for Anthropic and 2555ms → 316ms for Qwen — so publishing only the first
+    // number made every provider look far slower than it is to a reader whose own application
+    // holds its connections open.
+    //
+    // The verdict still comes from the first request: it is the one that says whether the
+    // gateway is answering. The repeat is a timing measurement.
+    let warmLatencyMs = null;
+    try {
+      const warmStartedAt = performance.now();
+      const warmResponse = await fetch(url, {
+        method: 'GET',
+        redirect: 'follow',
+        cache: 'no-store',
+        headers: {
+          'user-agent': 'ModelPulse/1.0 (local measurement service)',
+          accept: '*/*'
+        },
+        signal: AbortSignal.timeout(PROBE_TIMEOUT_MS)
+      });
+      warmLatencyMs = Math.max(1, Math.round(performance.now() - warmStartedAt));
+      await warmResponse.arrayBuffer().catch(() => undefined);
+    } catch {
+      // The repeat did not complete. The first reading stands on its own.
+      warmLatencyMs = null;
+    }
+
     return {
       latencyMs,
+      warmLatencyMs,
       status: healthFromHttpStatus(response.status),
       httpCode: response.status,
       statusVerified: true

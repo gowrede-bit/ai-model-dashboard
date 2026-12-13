@@ -1,6 +1,7 @@
 import { PROVIDER_PING_TARGETS as SHARED_PING_TARGETS } from '../../shared/providerPingTargets.mjs';
 import type { Incident, ProviderId, HealthStatus } from '../types/model';
 import { PROVIDERS } from '../data/providersData';
+import { elapsedMs } from './timing';
 
 // Real official API endpoints and health check targets for each AI provider
 /**
@@ -113,7 +114,9 @@ export function providerBaselineMs(providerId: ProviderId): number | null {
   const samples = baselineSamples.get(providerId) ?? [];
   if (samples.length < BASELINE_MIN_SAMPLES) return null;
   const sorted = [...samples].sort((a, b) => a - b);
-  const index = Math.min(sorted.length - 1, Math.floor(sorted.length * 0.9));
+  // Nearest rank, the same rule the server's percentile uses: the smallest value at or above
+  // 90% of the readings.
+  const index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(sorted.length * 0.9) - 1));
   return sorted[index];
 }
 
@@ -171,7 +174,18 @@ function isTimeout(err: unknown): boolean {
  *    this path, so `httpCode` is null and `statusVerified` is false.
  */
 export async function measureRealProviderLatency(providerId: ProviderId): Promise<ProviderProbe> {
-  const probe = await probeGateway(providerId);
+  const { probe } = await probeGateway(providerId);
+  return judgeAgainstReadersHistory(providerId, probe);
+}
+
+/**
+ * Judge a reading against this reader's own history, and remember it.
+ *
+ * The reading is only judged when a round trip actually completed: the time taken to *fail* to
+ * connect is not a latency, and comparing it with a baseline would turn a failed probe into a
+ * "slow gateway" verdict.
+ */
+function judgeAgainstReadersHistory(providerId: ProviderId, probe: ProviderProbe): ProviderProbe {
   if (probe.latencyMs === null) return probe;
 
   // Judged against this reader's own history, not a constant that belongs to no one.
@@ -182,6 +196,21 @@ export async function measureRealProviderLatency(providerId: ProviderId): Promis
     status,
     baselineMs: providerBaselineMs(providerId)
   };
+}
+
+/**
+ * How a request was made, which decides whether the connection can be reused.
+ *
+ * `cors` is a normal cross-origin request; `opaque` is a `no-cors` request whose response the
+ * page cannot read. The two share the browser's connection pool, but the repeat measurement
+ * repeats the *same* kind of request, so the figure it reports is the figure the reader's own
+ * application would see.
+ */
+type ProbeMode = 'cors' | 'opaque';
+
+interface GatewayProbeResult {
+  probe: ProviderProbe;
+  mode: ProbeMode;
 }
 
 /**
@@ -196,8 +225,17 @@ export async function measureRealProviderLatency(providerId: ProviderId): Promis
  * 2. **Opaque reachability request.** If CORS blocks us, fall back to `mode: 'no-cors'`, which
  *    can still tell us whether the gateway answered at all. The status code is unreadable on
  *    this path, so `httpCode` is null and `statusVerified` is false.
+ *
+ * `consumeBody` decides what happens to the response body. The sweep leaves it alone — some
+ * ping targets are ~900 kB of JSON and the status code is all it needs — but a response whose
+ * body is cancelled mid-stream cannot go back into the connection pool, so the repeat
+ * measurement asks for the body to be read to the end. That is the difference between a second
+ * request over an open connection and a second handshake.
  */
-async function probeGateway(providerId: ProviderId): Promise<ProviderProbe> {
+async function probeGateway(
+  providerId: ProviderId,
+  { consumeBody = false }: { consumeBody?: boolean } = {}
+): Promise<GatewayProbeResult> {
   const targetUrl = PROVIDER_PING_TARGETS[providerId] || 'https://openrouter.ai/api/v1/models';
 
   // ── 1. CORS-readable probe ──────────────────────────────────────────────────────────
@@ -209,17 +247,30 @@ async function probeGateway(providerId: ProviderId): Promise<ProviderProbe> {
       signal: AbortSignal.timeout(4000)
     });
 
-    // The status is the whole reading; the body is not. Some ping targets are large JSON
-    // documents — OpenRouter's registry is ~900 kB — and reading none of it but downloading
-    // all of it is bandwidth spent to learn one HTTP code. Cancel the stream as soon as the
-    // headers are in, so the probe measures the round trip rather than the payload.
-    void response.body?.cancel().catch(() => {});
+    // The round trip ends when the headers arrive. The body is not part of it, so the reading is
+    // taken before the body is dealt with — otherwise a 900 kB registry would turn a 200ms
+    // round trip into a 400ms one.
+    const latencyMs = elapsedMs(corsStart);
+
+    if (consumeBody) {
+      // Read it to the end, so the connection can carry the next request.
+      await response.arrayBuffer().catch(() => undefined);
+    } else {
+      // The status is the whole reading; the body is not. Some ping targets are large JSON
+      // documents — OpenRouter's registry is ~900 kB — and reading none of it but downloading
+      // all of it is bandwidth spent to learn one HTTP code. Cancel the stream as soon as the
+      // headers are in, so the probe measures the round trip rather than the payload.
+      void response.body?.cancel().catch(() => {});
+    }
 
     return {
-      latencyMs: Math.max(12, Math.round(performance.now() - corsStart)),
-      status: healthFromHttpStatus(response.status),
-      httpCode: response.status,
-      statusVerified: true
+      probe: {
+        latencyMs,
+        status: healthFromHttpStatus(response.status),
+        httpCode: response.status,
+        statusVerified: true
+      },
+      mode: 'cors'
     };
   } catch {
     // CORS blocked or the request failed outright. Fall through to the opaque probe, which
@@ -236,12 +287,14 @@ async function probeGateway(providerId: ProviderId): Promise<ProviderProbe> {
       signal: AbortSignal.timeout(4000)
     });
 
-    const latencyMs = Math.max(12, Math.round(performance.now() - opaqueStart));
     return {
-      latencyMs,
-      status: 'operational',
-      httpCode: null,
-      statusVerified: false
+      probe: {
+        latencyMs: elapsedMs(opaqueStart),
+        status: 'operational',
+        httpCode: null,
+        statusVerified: false
+      },
+      mode: 'opaque'
     };
   } catch (err: unknown) {
     if (isTimeout(err)) {
@@ -251,11 +304,14 @@ async function probeGateway(providerId: ProviderId): Promise<ProviderProbe> {
       // actually answered with a 5xx. The server-side probe in `server/gatewayProbe.mjs` makes the
       // same call, so the two paths cannot disagree about what a timeout means.
       return {
-        latencyMs: null,
-        status: 'degraded',
-        httpCode: null,
-        statusVerified: false,
-        errorMessage: `No response within 4000ms.`
+        probe: {
+          latencyMs: null,
+          status: 'degraded',
+          httpCode: null,
+          statusVerified: false,
+          errorMessage: `No response within 4000ms.`
+        },
+        mode: 'opaque'
       };
     }
 
@@ -264,11 +320,14 @@ async function probeGateway(providerId: ProviderId): Promise<ProviderProbe> {
     // latency is reported either, because no round trip completed.
     const reason = err instanceof Error ? err.message : 'unknown network error';
     return {
-      latencyMs: null,
-      status: 'degraded',
-      httpCode: null,
-      statusVerified: false,
-      errorMessage: `Request did not complete: ${reason}. A blocked request and an unreachable gateway look identical here.`
+      probe: {
+        latencyMs: null,
+        status: 'degraded',
+        httpCode: null,
+        statusVerified: false,
+        errorMessage: `Request did not complete: ${reason}. A blocked request and an unreachable gateway look identical here.`
+      },
+      mode: 'opaque'
     };
   }
 }
@@ -295,25 +354,38 @@ async function probeGateway(providerId: ProviderId): Promise<ProviderProbe> {
  * with the latency they see in their own application, instead of comparing a cold handshake with
  * a warm request and concluding one of them is wrong.
  *
+ * Two details make the second figure a *warm* figure rather than a second cold one:
+ *
+ * - The first request's body is read to the end. A response whose body is cancelled mid-stream
+ *   cannot go back into the connection pool, so the next request would open a new connection and
+ *   pay the handshake again — a warm number that was not warm.
+ * - The repeat is the same kind of request as the first, so it goes down the same path.
+ *
  * It is on demand rather than part of the sweep: doubling the sweep's request rate across every
  * public gateway every twelve seconds is not a neighbourly thing to do, and the question this
  * answers is asked occasionally, not continuously.
  */
 export async function measureProviderRoundTrips(providerId: ProviderId): Promise<ProviderProbe> {
-  const first = await measureRealProviderLatency(providerId);
-  if (first.latencyMs === null) return { ...first, warmLatencyMs: null };
+  const { probe: raw, mode } = await probeGateway(providerId, { consumeBody: true });
+  if (raw.latencyMs === null) return { ...raw, warmLatencyMs: null };
+
+  const first = judgeAgainstReadersHistory(providerId, raw);
 
   const warmStart = performance.now();
   try {
-    await fetch(PROVIDER_PING_TARGETS[providerId] || 'https://openrouter.ai/api/v1/models', {
+    const response = await fetch(PROVIDER_PING_TARGETS[providerId] || 'https://openrouter.ai/api/v1/models', {
       method: 'GET',
-      mode: 'no-cors',
+      ...(mode === 'opaque' ? { mode: 'no-cors' as const } : {}),
       cache: 'no-store',
       signal: AbortSignal.timeout(4000)
     });
+    // The figure is the point; the body is not. This is the last request of the measurement, so
+    // cancelling the stream costs nothing but a connection the browser will open again later.
+    void response.body?.cancel().catch(() => {});
+
     return {
       ...first,
-      warmLatencyMs: Math.max(12, Math.round(performance.now() - warmStart))
+      warmLatencyMs: elapsedMs(warmStart)
     };
   } catch {
     // The repeat request failed. The first reading stands; the repeat is simply absent.

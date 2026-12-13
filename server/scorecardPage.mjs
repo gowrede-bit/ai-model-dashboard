@@ -55,7 +55,8 @@ export function renderScorecardsPage({ scorecards, origin, recordingSince = null
   const vantageNote = scorecards[0]?.vantage
     ? `<p class="s-note"><strong>Where these readings come from.</strong> ${
         scorecards[0].vantage.vantage
-      } — ${esc(scorecards[0].vantage.source)}, ${esc(scorecards[0].vantage.cadence)}. They are
+      } — ${esc(scorecards[0].vantage.source)}, ${esc(scorecards[0].vantage.cadence)}. The latency
+      columns are the ${esc(scorecards[0].vantage.latency ?? 'request time')}. They are
       comparable with the same provider over time and with other providers measured by the same
       collector. They are <em>not</em> comparable with a benchmark from another network or region,
       or with the latency you see from your own machine.</p>`
@@ -106,7 +107,7 @@ export function renderScorecardsPage({ scorecards, origin, recordingSince = null
     <p class="s-lede">Uptime and latency come from probes of each provider's API host recorded by this server. Catalogue counts come from the published catalogue. A provider with three measured days is not described as if it had ninety.</p>
     <div class="s-panel">
       <table>
-        <thead><tr><th scope="col">Provider</th><th scope="col">Last state</th><th scope="col">Uptime</th><th scope="col">p50</th><th scope="col">p95</th><th scope="col">Models</th><th scope="col">Retired/deprecated in 90d</th></tr></thead>
+        <thead><tr><th scope="col">Provider</th><th scope="col">Last state</th><th scope="col">Uptime</th><th scope="col">p50 request</th><th scope="col">p95 request</th><th scope="col">Models</th><th scope="col">Retired/deprecated in 90d</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
       ${vantageNote}

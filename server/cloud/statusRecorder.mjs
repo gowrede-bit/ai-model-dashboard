@@ -64,6 +64,9 @@ export async function recordRound({ snapshots, targets, rtt = null, log = () => 
       providerId,
       status,
       latencyMs: typeof probe.latencyMs === 'number' ? probe.latencyMs : null,
+      // The repeat over the connection the first request opened. It is the figure that compares
+      // with an application in steady state, so it is stored beside the first request's.
+      warmLatencyMs: typeof probe.warmLatencyMs === 'number' ? probe.warmLatencyMs : null,
       httpCode: typeof probe.httpCode === 'number' ? probe.httpCode : null,
       detail: probe.errorMessage ?? null
     });

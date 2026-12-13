@@ -35,7 +35,8 @@ export const METHODOLOGY_PAGE: LegalPageContent = {
             'The first request opens a connection; a client that keeps it open pays only the request. Press the measured figure to take a second, back-to-back request and see the two side by side.',
             'It is the provider\u2019s front door, not the model. The same figure sits beside every model that provider serves.',
             'A slow reading is judged against your own history for that gateway \u2014 the last thirty readings from this browser \u2014 and not against a fixed threshold that belongs to nobody.',
-            'The provider scorecards are this site\u2019s own collector, six-hourly, from one machine. They answer \u201cwas it answering\u201d and \u201chow does it compare with itself over time\u201d \u2014 not \u201chhow fast is it for you\u201d.'
+            'A reading is never inflated by a floor. The old code reported 12ms for anything faster, which made a real 4ms request look like 12ms; the floor is now the clock\u2019s own resolution, measured rather than guessed.',
+            'The provider scorecards are this site\u2019s own collector, six-hourly, from one machine. They answer \u201cwas it answering\u201d and \u201chow does it compare with itself over time\u201d \u2014 not \u201chhow fast is it for you\u201d. Their latency figures are the repeat request over a connection that was already open, because that is the request time an application in steady state sees; the collector\u2019s first request, with its DNS, TCP and TLS, is kept beside it.'
           ]
         }
       ]

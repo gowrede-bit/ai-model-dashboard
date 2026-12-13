@@ -138,10 +138,17 @@ export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }
             ? {
                 day: current.day,
                 status: current.status,
-                latencyMs: current.latency_ms,
-                httpCode: current.http_code,
-                detail: current.detail,
-                recordedAt: current.recorded_at
+                // The history rows and the latest rows spell their columns differently — one
+                // comes from the store's own shape, the other straight from SQLite — so both are
+                // read. Otherwise a provider whose current state comes from the history loses
+                // its latency to a field name that is not there.
+                latencyMs: current.latencyMs ?? current.latency_ms ?? null,
+                // The repeat request over a connection that was already open: the request time an
+                // application in steady state sees.
+                warmLatencyMs: current.warmLatencyMs ?? current.warm_latency_ms ?? null,
+                httpCode: current.httpCode ?? current.http_code ?? null,
+                detail: current.detail ?? null,
+                recordedAt: current.recordedAt ?? current.recorded_at ?? null
               }
             : null,
           days: rows

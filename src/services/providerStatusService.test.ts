@@ -221,6 +221,46 @@ describe('measureProviderRoundTrips', () => {
     expect(typeof probe.warmLatencyMs).toBe('number');
   });
 
+  it('repeats the same kind of request it made first', async () => {
+    // The repeat has to go down the same path as the first request. A first request that could
+    // read the status code followed by an opaque repeat would be measuring two different things
+    // and calling the second one "the same request, warmer".
+    const modes: Array<string | undefined> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: unknown, init?: RequestInit) => {
+        modes.push(init?.mode);
+        return jsonResponse({}, 200);
+      })
+    );
+
+    await measureProviderRoundTrips('groq');
+
+    expect(modes.length).toBe(2);
+    expect(modes[0]).toBe(modes[1]);
+  });
+
+  it('finishes the first response, so the repeat can use the connection', async () => {
+    // A response whose body is cancelled mid-stream cannot go back into the connection pool, so
+    // the next request would open a new connection and pay the handshake again — a warm figure
+    // that was not warm.
+    const responses: Response[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        const response = jsonResponse({}, 200);
+        responses.push(response);
+        return response;
+      })
+    );
+
+    await measureProviderRoundTrips('groq');
+
+    // The first response is read to the end by the probe itself; the second is cancelled, which
+    // is fine because it is the last request of the measurement.
+    expect(responses[0].bodyUsed).toBe(true);
+  });
+
   it('keeps the first reading when the repeat does not complete', async () => {
     let call = 0;
     vi.stubGlobal(

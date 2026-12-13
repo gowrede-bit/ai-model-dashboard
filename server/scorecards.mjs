@@ -24,6 +24,27 @@ function latencyOf(day) {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
+/**
+ * The day's repeat request — the round trip over a connection that was already open.
+ *
+ * This is the figure that compares with an application in steady state. The first request pays
+ * for DNS, TCP and TLS, and on this collector that was the difference between 480ms and 198ms
+ * for OpenAI, and between 2555ms and 316ms for Qwen.
+ */
+function warmLatencyOf(day) {
+  const value = day?.worstWarmLatencyMs ?? day?.warmLatencyMs;
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+/**
+ * How many warm readings are needed before they are worth summarising.
+ *
+ * Three is the smallest number from which a percentile says anything at all: with one reading
+ * the "p50" is that reading, and with two it is whichever of the two is lower. Below that, the
+ * first-request figures are used and the card says which basis it is on.
+ */
+const WARM_READINGS_MIN = 3;
+
 /** Nearest-rank percentile. Returns null when there is nothing to rank. */
 export function percentile(values, p) {
   const sorted = values.filter((value) => typeof value === 'number' && Number.isFinite(value)).sort((a, b) => a - b);
@@ -55,7 +76,14 @@ export function buildScorecards({ statusIndex, snapshots, catalogue, days = 90 }
     const recorded = history.get(provider.id) ?? [];
     const measured = recorded.filter((day) => stateOf(day) !== 'unknown');
     const clean = measured.filter((day) => stateOf(day) === 'operational').length;
-    const latencies = recorded.map(latencyOf).filter((value) => value !== null);
+    const firstRequestLatencies = recorded.map(latencyOf).filter((value) => value !== null);
+    const warmLatencies = recorded.map(warmLatencyOf).filter((value) => value !== null);
+    // The warm figures are the ones that compare with an application in steady state, so they are
+    // preferred — once there are enough of them to summarise. Before that, and for the days
+    // recorded before the collector took them, the first-request figures are used and the card
+    // says which basis it is on rather than blending the two.
+    const useWarm = warmLatencies.length >= WARM_READINGS_MIN;
+    const latencies = useWarm ? warmLatencies : firstRequestLatencies;
     const badDays = measured.filter((day) => ['down', 'degraded'].includes(stateOf(day))).length;
     const last = measured[measured.length - 1] ?? null;
 
@@ -72,7 +100,8 @@ export function buildScorecards({ statusIndex, snapshots, catalogue, days = 90 }
         ? {
             day: last.day,
             state: stateOf(last),
-            latencyMs: latencyOf(last)
+            latencyMs: latencyOf(last),
+            warmLatencyMs: warmLatencyOf(last)
           }
         : null,
       models: {
@@ -93,6 +122,19 @@ export function buildScorecards({ statusIndex, snapshots, catalogue, days = 90 }
         badDays,
         p95LatencyMs: percentile(latencies, 95),
         medianLatencyMs: percentile(latencies, 50),
+        /**
+         * Which kind of latency the percentiles above are.
+         *
+         * `warm` is the repeat request over a connection that was already open — the request time
+         * an application in steady state sees. `first` is the request that opened the connection,
+         * handshake included. The card never blends them, because a percentile of mixed bases is
+         * not a measurement of anything.
+         */
+        latencyBasis: useWarm ? 'warm' : 'first',
+        /** How many readings the percentiles are computed from. */
+        latencyDays: latencies.length,
+        /** How many days carry a warm reading, whether or not they were used. */
+        warmDays: warmLatencies.length,
         recordingSince: since
       },
       /**
@@ -110,6 +152,18 @@ export function buildScorecards({ statusIndex, snapshots, catalogue, days = 90 }
         source: "the site's own collector",
         cadence: 'six-hourly',
         vantage: 'one machine, one network — not a population median',
+        /**
+         * What the latency figures on this card actually measure.
+         *
+         * `warm` is the repeat request over a connection that was already open: the request time
+         * an application in steady state sees. `first` is the request that opened the connection,
+         * with DNS, TCP and TLS inside it — which is what a reader comparing the site with a
+         * benchmark would otherwise assume, and the reason a first-request figure looks so much
+         * worse than the provider really is.
+         */
+        latency: useWarm
+          ? 'warm request time — the connection was already open'
+          : 'first request — DNS, TCP and TLS included',
         comparableTo: [
           'the same provider on the same collector over time',
           'other providers measured by the same collector'

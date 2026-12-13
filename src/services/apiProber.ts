@@ -1,4 +1,5 @@
 import type { AIModel, ProbeResult, PlaygroundExecution, ProviderId, FreeTierType, ModelCategory, ProvenancedField, SourceRef } from '../types/model';
+import { elapsedMs } from './timing';
 import { registryListingId } from '../../shared/registryListingId.mjs';
 import { PROVIDER_PING_TARGETS } from './providerStatusService';
 import { PROVIDERS } from '../data/providersData';
@@ -599,7 +600,7 @@ export async function probeModelEndpoint(
     });
 
     clearTimeout(timeoutId);
-    const measuredRtt = Math.max(15, Math.round(performance.now() - startTime));
+    const measuredRtt = elapsedMs(startTime);
 
     // The same request again, over the connection that is already open. The first figure includes
     // the handshake; this one does not. Printing both is what lets a reader tell a slow route from
@@ -617,7 +618,7 @@ export async function probeModelEndpoint(
         cache: 'no-store'
       });
       clearTimeout(warmTimeout);
-      warmRtt = Math.max(15, Math.round(performance.now() - warmStart));
+      warmRtt = elapsedMs(warmStart);
     } catch {
       // The repeat did not complete. The first reading stands on its own.
       warmRtt = null;
@@ -634,7 +635,7 @@ export async function probeModelEndpoint(
       ttftMs: null,
       tokensPerSec: null,
       inferenceVerified: false,
-      responseSnippet: `[${model.shortName}] Gateway reachable. Measured client RTT: ${measuredRtt}ms. Reachability only — no inference was performed.`
+      responseSnippet: `[${model.shortName}] Gateway reachable. First request: ${measuredRtt}ms${typeof warmRtt === 'number' ? `, repeat over the open connection: ${warmRtt}ms` : ''}. Reachability only — no inference was performed.`
     };
   } catch (err: any) {
     const elapsed = Math.round(performance.now() - startTime);

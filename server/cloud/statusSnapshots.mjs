@@ -88,7 +88,12 @@ export function createSnapshotSchema(db) {
   for (const [column, definition] of [
     ['worst_status', 'TEXT'],
     ['worst_detail', 'TEXT'],
-    ['worst_latency_ms', 'INTEGER']
+    ['worst_latency_ms', 'INTEGER'],
+    // The request over a connection that was already open. Added after `latency_ms` was found to
+    // be a first-request figure — DNS, TCP and TLS included — which is not what an application
+    // in steady state sees, and made every provider look far slower than it is.
+    ['warm_latency_ms', 'INTEGER'],
+    ['worst_warm_latency_ms', 'INTEGER']
   ]) {
     if (!columns.includes(column)) {
       db.exec(`ALTER TABLE provider_snapshots ADD COLUMN ${column} ${definition}`);
@@ -121,8 +126,20 @@ export function createSnapshotStore(db, { now = () => Date.now() } = {}) {
    * The row replaces any earlier row for the same provider and day, so a day is one bar.
    * The **latest** reading is kept as the current state, and the **worst** reading of the
    * day is kept beside it, so a day that went wrong stays visible after it recovers.
+   *
+   * Two latencies are kept. `latencyMs` is the **first** request — DNS, TCP and TLS included —
+   * and `warmLatencyMs` is the repeat over the connection that first request opened, which is
+   * what an application in steady state sees. Keeping both means a reader can see the cost of
+   * the handshake instead of having it folded into the provider's apparent speed.
    */
-  function record({ providerId, status, latencyMs = null, httpCode = null, detail = null }) {
+  function record({
+    providerId,
+    status,
+    latencyMs = null,
+    warmLatencyMs = null,
+    httpCode = null,
+    detail = null
+  }) {
     if (!providerId) return null;
     if (!SNAPSHOT_STATES.includes(status)) status = 'unknown';
     const day = today();
@@ -130,7 +147,7 @@ export function createSnapshotStore(db, { now = () => Date.now() } = {}) {
 
     const existing = db
       .prepare(
-        'SELECT worst_status, worst_detail, worst_latency_ms FROM provider_snapshots WHERE provider_id = ? AND day = ?'
+        'SELECT worst_status, worst_detail, worst_latency_ms, worst_warm_latency_ms FROM provider_snapshots WHERE provider_id = ? AND day = ?'
       )
       .get(providerId, day);
 
@@ -141,35 +158,42 @@ export function createSnapshotStore(db, { now = () => Date.now() } = {}) {
     const isNewWorst = previousWorst === null || previousWorst !== worstStatus;
     const worstDetail = isNewWorst ? detail : (existing?.worst_detail ?? detail);
     const worstLatencyMs = isNewWorst ? latencyMs : (existing?.worst_latency_ms ?? latencyMs);
+    const worstWarmLatencyMs = isNewWorst
+      ? warmLatencyMs
+      : (existing?.worst_warm_latency_ms ?? warmLatencyMs);
 
     db.prepare(
       `INSERT INTO provider_snapshots
-         (provider_id, day, status, latency_ms, http_code, detail, recorded_at,
-          worst_status, worst_detail, worst_latency_ms)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         (provider_id, day, status, latency_ms, warm_latency_ms, http_code, detail, recorded_at,
+          worst_status, worst_detail, worst_latency_ms, worst_warm_latency_ms)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (provider_id, day) DO UPDATE SET
          status = excluded.status,
          latency_ms = excluded.latency_ms,
+         warm_latency_ms = excluded.warm_latency_ms,
          http_code = excluded.http_code,
          detail = excluded.detail,
          recorded_at = excluded.recorded_at,
          worst_status = excluded.worst_status,
          worst_detail = excluded.worst_detail,
-         worst_latency_ms = excluded.worst_latency_ms`
+         worst_latency_ms = excluded.worst_latency_ms,
+         worst_warm_latency_ms = excluded.worst_warm_latency_ms`
     ).run(
       providerId,
       day,
       status,
       latencyMs,
+      warmLatencyMs,
       httpCode,
       detail,
       recordedAt,
       worstStatus,
       worstDetail,
-      worstLatencyMs
+      worstLatencyMs,
+      worstWarmLatencyMs
     );
 
-    return { providerId, day, status, latencyMs, httpCode, worstStatus };
+    return { providerId, day, status, latencyMs, warmLatencyMs, httpCode, worstStatus };
   }
 
   /**
@@ -187,8 +211,8 @@ export function createSnapshotStore(db, { now = () => Date.now() } = {}) {
       .slice(0, 10);
     const rows = db
       .prepare(
-        `SELECT provider_id, day, status, latency_ms, http_code, detail,
-                worst_status, worst_detail, worst_latency_ms
+        `SELECT provider_id, day, status, latency_ms, warm_latency_ms, http_code, detail,
+                worst_status, worst_detail, worst_latency_ms, worst_warm_latency_ms
          FROM provider_snapshots
          WHERE day >= ?
          ORDER BY provider_id ASC, day ASC`
@@ -202,13 +226,17 @@ export function createSnapshotStore(db, { now = () => Date.now() } = {}) {
         day: row.day,
         status: row.status,
         latencyMs: row.latency_ms,
+        // The repeat over the connection the first request opened. Null for the days recorded
+        // before the collector started taking it.
+        warmLatencyMs: row.warm_latency_ms ?? null,
         httpCode: row.http_code,
         detail: row.detail,
         // The worst state seen that day. Before this existed, a morning outage was erased
         // by the evening's healthy reading.
         worstStatus: row.worst_status ?? row.status,
         worstDetail: row.worst_detail ?? row.detail,
-        worstLatencyMs: row.worst_latency_ms ?? row.latency_ms
+        worstLatencyMs: row.worst_latency_ms ?? row.latency_ms,
+        worstWarmLatencyMs: row.worst_warm_latency_ms ?? row.warm_latency_ms ?? null
       });
     }
     return byProvider;
@@ -232,7 +260,8 @@ export function createSnapshotStore(db, { now = () => Date.now() } = {}) {
   function latest() {
     const rows = db
       .prepare(
-        `SELECT s.provider_id, s.day, s.status, s.latency_ms, s.http_code, s.detail, s.recorded_at
+        `SELECT s.provider_id, s.day, s.status, s.latency_ms, s.warm_latency_ms, s.http_code,
+                s.detail, s.recorded_at
          FROM provider_snapshots s
          JOIN (SELECT provider_id, MAX(day) AS day FROM provider_snapshots GROUP BY provider_id) m
            ON s.provider_id = m.provider_id AND s.day = m.day`

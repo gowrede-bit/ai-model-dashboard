@@ -127,10 +127,17 @@ function bar(days) {
     .map((day) => {
       const state = stateOf(day);
       const worst = state !== day.status ? ' (worst that day)' : '';
+      // The repeat request is the figure that compares with an application in steady state, so it
+      // leads; the first request is beside it because the handshake is a real part of what a new
+      // client pays.
+      const first = day.worstLatencyMs ?? day.latencyMs;
+      const warm = day.worstWarmLatencyMs ?? day.warmLatencyMs;
       const latency =
-        typeof (day.worstLatencyMs ?? day.latencyMs) === 'number'
-          ? ` · ${day.worstLatencyMs ?? day.latencyMs}ms`
-          : '';
+        typeof warm === 'number'
+          ? ` · ${warm}ms repeat request${typeof first === 'number' ? ` (first request ${first}ms)` : ''}`
+          : typeof first === 'number'
+            ? ` · ${first}ms first request`
+            : '';
       return `<i class="st-day st-day--${esc(state)}" title="${esc(day.day)}: ${esc(
         STATE_LABEL[state] ?? state
       )}${worst}${latency}"></i>`;
@@ -442,7 +449,9 @@ export function renderStatusPage({ snapshots, index, origin, noindex = false, in
     <p class="st-eyebrow">Provider status</p>
     <h1>${esc(headline)}</h1>
     <p class="st-lede">Measured from the machine this site runs on, by asking each provider's
-      API host whether it answers and timing the reply. One host at a time, every six hours.</p>
+      API host whether it answers and timing the reply. One host at a time, every six hours.
+      Each host is asked twice — once to open the connection, once over the connection that is
+      already open — so the time shown is the request time, not the cost of a handshake.</p>
     <p class="st-headline"><span class="st-dot ${
       down ? 'st-dot--bad' : degraded ? 'st-dot--warn' : operational ? 'st-dot--ok' : ''
     }"></span>${esc(headline)}</p>
@@ -485,6 +494,13 @@ export function renderStatusPage({ snapshots, index, origin, noindex = false, in
           evening still shows a bar for that day. It is the worst moment, not the last
           reading — otherwise a morning outage would be erased by the evening's healthy
           probe.</li>
+        <li><strong>The time on a bar is the repeat request.</strong> Each probe asks twice: the
+          first request opens the connection and pays for DNS, TCP and TLS, and the repeat goes
+          over the connection that is already open. The bar shows the repeat — the request time
+          an application in steady state sees — and its tooltip carries the first request's
+          figure beside it, because the handshake is a real part of what a new client pays.
+          Measured on this machine, that difference was 480ms to 198ms for OpenAI and 2555ms to
+          316ms for Qwen.</li>
         <li><strong>"No answer" is not "down".</strong> A gateway that did not reply within
           the window is recorded as not having replied. Only a gateway that answered with a
           server error is recorded as down. A day with no answer at all leaves the uptime

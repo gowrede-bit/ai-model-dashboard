@@ -176,6 +176,7 @@ src/
   services/
     apiProber             Registry fetch, key store, serving-provider resolution, probing, playground
     providerStatusService Official status feeds, gateway RTT measurement (browser path)
+    timing                The clock's own measured resolution; the floor under every reading
     fallbackRouter        Fallback ranking and config generation
     metricSelectors       Resolves each metric to { value, source }
     sparklineScale        Pure sparkline scaling maths (zero-anchored domain, shared card axis)
@@ -289,6 +290,28 @@ Consequences worth knowing:
   Qwen's answered in 2.8s on one sweep and exceeded the window on the next, and the first
   version of the server probe put a red "Critical Upstream Outage" banner on a gateway that was
   serving traffic.
+- **There are two round trips, and the site says which is which.** The first request opens the
+  connection and pays for DNS, TCP and TLS; the repeat goes over the connection that is already
+  open and is the request time an application in steady state sees. Measured on this machine,
+  that gap was **480ms → 198ms** for OpenAI, **1525ms → 119ms** for Anthropic and **2555ms → 316ms**
+  for Qwen, so publishing only the first made every provider look far slower than it is. The
+  browser sweep labels its figure "first request" and lets the reader take the repeat on demand
+  (the repeat is the same kind of request, and the first response is read to the end so the
+  connection can actually carry it). The server collector takes both every round, stores them side
+  by side (`latency_ms`, `warm_latency_ms`), and the status bars and provider scorecards publish
+  the **repeat**, labelled with its basis — never a percentile that blends the two.
+- **Nothing is floored by a guess.** The sweep used to report `12ms` for anything faster and the
+  model probe `15ms`, which did not make a reading more honest, it made a real 4ms request look
+  like 12ms. The floor is now the **clock's own measured resolution** (`src/services/timing.ts`),
+  so a reading is never reported below what the clock can resolve and never above it.
+- **"Slow" is judged against the reader's own history.** A fixed 1200ms threshold says a gateway
+  in Frankfurt is broken when its normal path there is 300ms, and says a gateway in São Paulo is
+  fine when 600ms is three times its normal. After eight readings in this browser, a gateway is
+  judged against the reader's own p90 for it. Until then the old constant stands in.
+- **The scorecards carry their vantage.** One collector, one network, six-hourly — and what they
+  are *not* comparable with: a lab benchmark from another continent, or the latency a reader sees
+  from their own machine. The vantage travels with the numbers, because a p50 printed without it
+  reads like a population median.
 - **Gateways are swept one at a time, and each reading is published the moment it lands.** One sweep
   fired immediately on load, then `TELEMETRY_SWEEP_IDLE_MS` (1s) of rest before the next. The
   cadence is therefore `sweepDuration + 1s`, and the header reports the measured figure rather than

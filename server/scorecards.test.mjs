@@ -42,6 +42,52 @@ describe('provider scorecards', () => {
     assert.ok(alpha.vantage.notComparableTo.some((line) => /benchmark/i.test(line)));
   });
 
+  it('summarises the warm request time when there are enough warm readings', () => {
+    // The first request pays for DNS, TCP and TLS; the repeat over the open connection is the
+    // request time an application in steady state sees. Once there are enough repeat readings,
+    // they are the ones summarised — and the card says which basis it is on rather than blending
+    // two different quantities.
+    const cards = buildScorecards({
+      statusIndex: INDEX,
+      snapshots: snapshots({
+        alpha: [
+          { day: '2026-12-01', status: 'operational', worstStatus: 'operational', latencyMs: 480, warmLatencyMs: 198 },
+          { day: '2026-12-02', status: 'operational', worstStatus: 'operational', latencyMs: 520, warmLatencyMs: 210 },
+          { day: '2026-12-03', status: 'operational', worstStatus: 'operational', latencyMs: 460, warmLatencyMs: 202 }
+        ]
+      }),
+      catalogue: CATALOGUE
+    });
+    const alpha = cards.find((card) => card.id === 'alpha');
+    assert.equal(alpha.reliability.latencyBasis, 'warm');
+    assert.equal(alpha.reliability.latencyDays, 3);
+    assert.equal(alpha.reliability.warmDays, 3);
+    assert.equal(alpha.reliability.medianLatencyMs, 202);
+    assert.equal(alpha.reliability.p95LatencyMs, 210);
+    assert.match(alpha.vantage.latency, /warm request time/);
+  });
+
+  it('falls back to the first-request figures, and says so, when there are too few warm ones', () => {
+    // Two readings are not a percentile: with one, the "p50" is that reading, and with two it is
+    // whichever of the two is lower. Below three, the first-request figures are used and the card
+    // says which basis it is on.
+    const cards = buildScorecards({
+      statusIndex: INDEX,
+      snapshots: snapshots({
+        alpha: [
+          { day: '2026-12-01', status: 'operational', worstStatus: 'operational', latencyMs: 480, warmLatencyMs: 198 },
+          { day: '2026-12-02', status: 'operational', worstStatus: 'operational', latencyMs: 520 }
+        ]
+      }),
+      catalogue: CATALOGUE
+    });
+    const alpha = cards.find((card) => card.id === 'alpha');
+    assert.equal(alpha.reliability.latencyBasis, 'first');
+    assert.equal(alpha.reliability.medianLatencyMs, 480);
+    assert.equal(alpha.reliability.warmDays, 1);
+    assert.match(alpha.vantage.latency, /first request/);
+  });
+
   it('computes the nearest-rank percentile and refuses an empty set', () => {
     assert.equal(percentile([], 95), null);
     assert.equal(percentile([10, 20, 30, 40], 50), 20);
