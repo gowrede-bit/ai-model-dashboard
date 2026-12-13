@@ -36,6 +36,7 @@ const entries = (raw.entries ?? []).map((entry) => ({
   statusMessage: entry.statusMessage ?? null,
   deprecatedAt: entry.deprecatedAt ?? null,
   retiredAt: entry.retiredAt ?? null,
+  retiresAt: entry.retiresAt ?? null,
   successorId: entry.successorId ?? null,
   successorLabel: entry.successorLabel ?? null,
   lastVerified: entry.lastVerified ?? null,

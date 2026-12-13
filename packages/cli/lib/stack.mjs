@@ -127,6 +127,10 @@ export function normalizeCatalogueEntry(entry) {
     statusMessage: textOrNull(entry.statusMessage),
     deprecatedAt: textOrNull(entry.deprecatedAt),
     retiredAt: textOrNull(entry.retiredAt),
+    // The date the publisher said the model **will** stop being served. It is a different fact
+    // from `retiredAt` — one is a future deadline, the other is something that already happened —
+    // and it is the one a reader can act on today.
+    retiresAt: textOrNull(entry.retiresAt),
     successorId: textOrNull(entry.successorId),
     successorLabel: textOrNull(entry.successorLabel),
     lastVerified: textOrNull(entry.lastVerified ?? entry.lastChecked),
@@ -319,15 +323,36 @@ export function moneyLabel(value) {
 }
 
 /** A deprecation date and the model that replaces it, when the publisher named one. */
-function deprecationOf(entry, index) {
+/**
+ * Days from `now` until a date, or null when the date is absent or already past.
+ *
+ * A deadline is the one thing that changes a reader's behaviour, so it is counted rather than
+ * printed as a bare date: "in 32 days" lands differently from "on 14 Jan 2027". A date that has
+ * passed is not a deadline any more, so it counts as null.
+ */
+function daysUntil(date, now) {
+  if (!date) return null;
+  const then = Date.parse(date);
+  if (Number.isNaN(then)) return null;
+  const days = Math.ceil((then - now) / 86_400_000);
+  return days > 0 ? days : null;
+}
+
+function deprecationOf(entry, index, now = Date.now()) {
   const date = entry?.retiredAt ?? entry?.deprecatedAt ?? null;
+  // The date the publisher said the model **will** stop being served. Distinct from `date`:
+  // a model can be deprecated today and scheduled for removal in three months, and the reader
+  // needs both — one is what happened, the other is what will.
+  const retiresAt = entry?.retiresAt ?? null;
   const replacementId = entry?.successorId ?? null;
   const replacement = entry?.successorLabel ?? (replacementId ? index.get(replacementId)?.name ?? replacementId : null);
-  if (!date && !replacement && entry?.lifecycle !== 'deprecated' && entry?.lifecycle !== 'retired') {
+  if (!date && !retiresAt && !replacement && entry?.lifecycle !== 'deprecated' && entry?.lifecycle !== 'retired') {
     return null;
   }
   return {
     date,
+    retiresAt,
+    daysUntilRetirement: daysUntil(retiresAt, now),
     replacement,
     replacementId,
     kind: entry?.lifecycle === 'retired' ? 'retired' : 'deprecated',
@@ -479,7 +504,7 @@ export function buildStackReport({ stack, catalogue, statusByProvider = {}, now 
       freeTier: entry?.freeTier ?? false,
       contextWindow: entry?.contextWindow ?? null,
       monthlyCost,
-      deprecation: deprecationOf(entry, index),
+      deprecation: deprecationOf(entry, index, now),
       statusMessage: entry?.statusMessage ?? null,
       alternatives: alternativesFor(entry, index),
       officialDocUrl: entry?.officialDocUrl ?? null,
@@ -496,6 +521,19 @@ export function buildStackReport({ stack, catalogue, statusByProvider = {}, now 
     const byRisk = RISK_ORDER.indexOf(a.risk) - RISK_ORDER.indexOf(b.risk);
     return byRisk !== 0 ? byRisk : a.position - b.position;
   });
+
+  // A removal that is scheduled but not yet here is the most actionable thing in the report:
+  // it is a deadline with a date on it, and it is the reason to act today rather than later.
+  const removals = models
+    .filter((model) => model.deprecation?.daysUntilRetirement)
+    .map((model) => ({
+      id: model.id,
+      name: model.name,
+      date: model.deprecation.retiresAt,
+      days: model.deprecation.daysUntilRetirement,
+      replacement: model.deprecation.replacement
+    }))
+    .sort((a, b) => a.days - b.days);
 
   const summary = {
     models: models.length,
@@ -521,6 +559,9 @@ export function buildStackReport({ stack, catalogue, statusByProvider = {}, now 
       (model) => model.inputTokens + model.outputTokens > 0 && model.monthlyCost === null
     ).length,
     withoutUsage: models.filter((model) => model.inputTokens + model.outputTokens === 0).length,
+    // Models the publisher has said will stop being served, and how soon.
+    removingSoon: removals.length,
+    removingWithin30Days: removals.filter((removal) => removal.days <= 30).length,
     // The badge says `unknown` when any model has no reading, even if another is healthy. A
     // green badge over a stack that contains an unmeasured model would be the exact kind of
     // false confidence this project exists to avoid.
@@ -531,6 +572,18 @@ export function buildStackReport({ stack, catalogue, statusByProvider = {}, now 
   };
 
   const warnings = [];
+  if (removals.length > 0) {
+    warnings.push(
+      removals
+        .map(
+          (removal) =>
+            `${removal.name} is removed from the API on ${removal.date} — ${removal.days} day${
+              removal.days === 1 ? '' : 's'
+            } from now${removal.replacement ? `; ${removal.replacement} is the named replacement` : ''}.`
+        )
+        .join(' ')
+    );
+  }
   if (summary.retired > 0) {
     warnings.push(
       `${summary.retired} model${summary.retired === 1 ? '' : 's'} in this stack ${
@@ -597,6 +650,7 @@ export function buildStackReport({ stack, catalogue, statusByProvider = {}, now 
     models,
     orderedModels: ranked,
     fallbacks,
+    removals,
     warnings
   };
 }
@@ -607,6 +661,9 @@ export function reportHeadline(report) {
   if (!summary) return 'No stack to report';
   if (summary.models === 0) return 'No models in this stack';
   if (summary.down > 0) return `${summary.down} model${summary.down === 1 ? '' : 's'} down`;
+  if (summary.removingSoon > 0) {
+    return `${summary.removingSoon} model${summary.removingSoon === 1 ? '' : 's'} stop being served soon`;
+  }
   if (summary.retired > 0) return `${summary.retired} retired model${summary.retired === 1 ? '' : 's'}`;
   if (summary.deprecated > 0) return `${summary.deprecated} deprecated model${summary.deprecated === 1 ? '' : 's'}`;
   if (summary.degraded > 0) return `${summary.degraded} degraded provider${summary.degraded === 1 ? '' : 's'}`;
@@ -665,6 +722,14 @@ export function renderStackReportText(report) {
           (model.deprecation?.date ? ` (${model.deprecation.date})` : '') +
           (replacement ? ` → ${replacement.name}, ${replacement.reason}` : ' → no published alternative')
       );
+      // The scheduled removal, with the days left. A date alone is a fact; a count is a plan.
+      if (model.deprecation?.daysUntilRetirement) {
+        lines.push(
+          `    removed from the API on ${model.deprecation.retiresAt} — ${model.deprecation.daysUntilRetirement} day${
+            model.deprecation.daysUntilRetirement === 1 ? '' : 's'
+          } from now`
+        );
+      }
       // The page the evidence is on. This is the line a reader pastes into an issue.
       if (model.url) lines.push(`    ${model.url}`);
     }

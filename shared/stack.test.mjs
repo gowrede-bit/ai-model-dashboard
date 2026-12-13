@@ -5,7 +5,8 @@ import {
   estimateMonthlyCost,
   renderStackBadge,
   renderStackReportMarkdown,
-  renderStackReportText
+  renderStackReportText,
+  reportHeadline
 } from './stack.mjs';
 
 const CATALOGUE = [
@@ -44,6 +45,21 @@ const CATALOGUE = [
     category: 'coding',
     lifecycle: 'retired',
     retiredAt: '2025-10-28',
+    successorId: 'frontier-b',
+    successorLabel: 'Frontier B',
+    inputPerMillion: 3,
+    outputPerMillion: 15
+  },
+  {
+    id: 'doomed-e',
+    name: 'Doomed E',
+    shortName: 'Doomed E',
+    provider: 'Provider E',
+    providerId: 'provider-e',
+    category: 'coding',
+    lifecycle: 'deprecated',
+    deprecatedAt: '2026-10-14',
+    retiresAt: '2027-01-14',
     successorId: 'frontier-b',
     successorLabel: 'Frontier B',
     inputPerMillion: 3,
@@ -161,6 +177,26 @@ describe('shared stack core', () => {
     expect(report.models[0].risk).toBe('unknown');
     expect(report.summary.unresolved).toBe(1);
     expect(report.warnings.join(' ')).toContain('could not be resolved');
+  });
+
+  it('counts down to a removal the publisher has dated', () => {
+    // A date the publisher gave is the strongest thing in the report, so it is counted rather
+    // than printed bare: "in 32 days" lands differently from "on 14 Jan 2027".
+    const now = Date.parse('2026-12-13T00:00:00.000Z');
+    const report = buildStackReport({
+      stack: { name: 'Production', models: ['doomed-e'] },
+      catalogue: CATALOGUE,
+      statusByProvider: { 'provider-e': 'operational' },
+      now
+    });
+
+    const model = report.models[0];
+    expect(model.deprecation?.retiresAt).toBe('2027-01-14');
+    expect(model.deprecation?.daysUntilRetirement).toBe(32);
+    expect(report.summary.removingSoon).toBe(1);
+    expect(report.warnings.join(' ')).toContain('removed from the API on 2027-01-14');
+    expect(renderStackReportText(report)).toContain('32 days from now');
+    expect(reportHeadline(report)).toContain('stop being served soon');
   });
 
   it('renders text, markdown and a badge without inventing a price', () => {
