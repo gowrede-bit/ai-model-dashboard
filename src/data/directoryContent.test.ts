@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   deprecationRadar,
+  upcomingDeprecations,
   freeTierIndex,
   providerAlternatives,
   subscriptionIndex,
@@ -92,6 +93,38 @@ describe('deprecationRadar', () => {
     const openai = entries.find((e) => e.model.id === 'gpt-4o');
     expect(openai!.neverOffered).toBe(false);
     expect(openai!.date).toBe('2027-01-14');
+  });
+});
+
+describe('upcomingDeprecations', () => {
+  it('keeps only dates from today through the 90-day horizon', () => {
+    const now = new Date('2026-12-13T12:00:00Z');
+    const dated = (
+      id: string,
+      lifecycle: 'deprecated' | 'retired',
+      date: string
+    ) =>
+      makeModel({
+        id,
+        name: id,
+        lifecycle,
+        status: 'deprecated',
+        retiredAt: date,
+        retiresAt: date
+      });
+
+    const entries = upcomingDeprecations(
+      [
+        dated('past', 'retired', '2026-12-01'),
+        dated('today', 'deprecated', '2026-12-13'),
+        dated('horizon', 'deprecated', '2027-03-13'),
+        dated('beyond', 'deprecated', '2027-03-14'),
+        makeModel({ id: 'undated', name: 'undated', lifecycle: 'deprecated', status: 'deprecated' })
+      ],
+      now
+    );
+
+    expect(entries.map((entry) => entry.model.id)).toEqual(['today', 'horizon']);
   });
 });
 
