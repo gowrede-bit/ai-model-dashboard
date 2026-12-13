@@ -65,7 +65,7 @@ fi
 # the builder and rewrites them — cannot block the fast-forward. Every one is regenerated below.
 for file in \
   src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts \
-  src/data/priceIndexData.ts src/data/priceIndexData.json; do
+  src/data/knownModelSnapshot.ts src/data/priceIndexData.ts src/data/priceIndexData.json; do
   git restore --staged --worktree -- "$file" >>"$LOG" 2>&1 || true
 done
 if ! git pull --ff-only >>"$LOG" 2>&1; then
@@ -114,7 +114,7 @@ fi
 # Commit only the data the collection writes, including the index the last step regenerated.
 # A day with no movement produces no commit, which is the normal case — most days nothing moves.
 if git add src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts \
-      src/data/priceIndexData.ts src/data/priceIndexData.json >>"$LOG" 2>&1 &&
+      src/data/knownModelSnapshot.ts src/data/priceIndexData.ts src/data/priceIndexData.json >>"$LOG" 2>&1 &&
    ! git diff --cached --quiet; then
   # The body is what the notification shows, so it says what moved. Taken from the index step's
   # own line rather than re-derived here, and cut to the two clauses a banner can hold.

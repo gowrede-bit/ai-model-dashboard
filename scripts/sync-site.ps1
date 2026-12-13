@@ -50,12 +50,21 @@ $ErrorActionPreference = 'Continue'
 Set-Location $Root
 $env:PATH = 'C:\Program Files\nodejs;C:\Program Files\Git\cmd;' + $env:PATH
 
+# Every tracked file the daily loops rewrite. A file missing from this list is treated as real
+# work and refuses the sync — which is how a generated `knownModelSnapshot.ts` stopped the box
+# for two days. `catalogueResearch.ts` is deliberately absent: it is written by hand and reviewed.
 $Generated = @(
   'src/data/registrySnapshot.ts',
   'src/data/providerPriceSnapshot.ts',
   'src/data/referencePriceSnapshot.ts',
   'src/data/priceIndexData.ts',
-  'src/data/priceIndexData.json'
+  'src/data/priceIndexData.json',
+  'src/data/knownModelSnapshot.ts',
+  'src/data/catalogueIntake.ts',
+  'src/data/catalogueIntakeResearch.ts',
+  'src/data/catalogueObservations.ts',
+  'src/data/catalogueChangelog.ts',
+  'src/data/catalogueCheck.ts'
 )
 
 function Say([string]$Message) {
