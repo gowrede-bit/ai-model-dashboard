@@ -76,7 +76,9 @@ Say '=== price chain start ==='
 & powershell -NoProfile -ExecutionPolicy Bypass -File scripts\sync-site.ps1 2>&1 |
   ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
 if ($LASTEXITCODE -ne 0) {
-  Say 'pull: FAILED - the checkout is not synced; the collection still runs on the current files'
+  Say 'pull: FAILED - refusing to collect on an unsynchronised checkout'
+  Say '=== price chain end ==='
+  exit 1
 } else {
   Say 'pull: ok'
 }
@@ -149,14 +151,31 @@ if ($LASTEXITCODE -ne 0) {
     if (-not $summary) { $summary = 'New readings committed.' }
 
     git @GitId commit -m "prices: daily collection $stamp [skip ci]" -m $summary 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
-    git push 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
     if ($LASTEXITCODE -ne 0) {
-        Say 'commit/push: FAILED - check the git credentials on this machine'
-    } else {
-        Say 'commit/push: ok'
+        Say 'commit: FAILED'
+        Say '=== price chain end ==='
+        exit 1
     }
+    Say 'commit: ok'
 } else {
     Say 'no price movement today - nothing to commit'
+}
+
+# Push whatever is ahead, including a commit an earlier run left behind. Naming main explicitly
+# matters: a bare push from a detached checkout fails while the commit stays local, and the next
+# day's run finds no new movement and never retries it.
+$ahead = '0'
+$count = git rev-list --count origin/main..HEAD 2>$null
+if ($LASTEXITCODE -eq 0 -and $count) { $ahead = $count.Trim() }
+if ([int]$ahead -gt 0) {
+    git push origin main 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
+    if ($LASTEXITCODE -ne 0) {
+        Say "push: FAILED - $ahead commit(s) still local; the next run will retry"
+        Say '=== price chain end ==='
+        exit 1
+    } else {
+        Say 'push: ok'
+    }
 }
 
 Say '=== price chain end ==='
