@@ -168,11 +168,18 @@ export function buildCsp(scriptHashes, { https = false } = {}) {
   // would still look correct.
   const hashes = Array.isArray(scriptHashes) ? scriptHashes.filter(Boolean) : [];
   const paymentScripts = PAYMENT_ORIGINS.script.join(' ');
+  // Cloudflare Web Analytics is allowed **only when a token is configured**. Without one, no
+  // third-party script is allowed at all — the same discipline as injecting the beacon only
+  // when there is a token and a production origin. Allowing it unconditionally would make the
+  // privacy page's "no third-party request" claim false on every page.
+  const analyticsScripts = process.env.CLOUDFLARE_ANALYTICS_TOKEN
+    ? ' https://static.cloudflareinsights.com'
+    : '';
   const scriptSrc =
-    hashes.length > 0
+    (hashes.length > 0
       ? `'self' ${hashes.map((hash) => `'sha256-${hash}'`).join(' ')} ${paymentScripts}`
       : // The fallback. It is weaker, and the caller logs that it happened.
-        `'self' 'unsafe-inline' ${paymentScripts}`;
+        `'self' 'unsafe-inline' ${paymentScripts}`) + analyticsScripts;
 
   const parts = [
     "default-src 'self'",
