@@ -152,10 +152,18 @@ async function checkLinks() {
   }
 
   let broken = 0;
+  // Pages the standalone server renders dynamically — the public stack directory, the finder,
+  // the cost planner and the scorecards. They are not files in `dist/`, so they are fetched for a
+  // real status rather than required to exist as a prerendered target.
+  const serverRendered = (href) =>
+    ['/stacks', '/find', '/cost', '/scorecards'].includes(href) ||
+    href.startsWith('/s/') ||
+    href.startsWith('/r/') ||
+    href.startsWith('/data/');
   for (const href of seen.keys()) {
-    // Only the paths this build actually generates. A link to a path the build does not
-    // write is a broken link, and a link to a path it does write is fine.
-    if (href === '/' || href === '/app' || href.startsWith('/models/') || href.startsWith('/providers/') || href.startsWith('/best/')) {
+    // Only the paths this build actually generates, plus the server-rendered routes. A link to a
+    // path the build does not write is a broken link, and a link to a path it does write is fine.
+    if (href === '/' || href === '/app' || href.startsWith('/models/') || href.startsWith('/providers/') || href.startsWith('/best/') || serverRendered(href)) {
       const res = await fetch(`${BASE}${href}`, { redirect: 'manual' });
       if (res.status >= 400) {
         fail(`${href} (linked from ${seen.get(href)}) answered ${res.status}`);
