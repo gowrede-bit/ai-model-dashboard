@@ -113,8 +113,24 @@ if ($dirtyNonGenerated.Count -gt 0) {
     exit 1
 }
 
-# 4. The pull itself.
-git pull --rebase --autostash origin main 2>&1 | Out-Host
+# Generated files are rewritten by every collection run, so their uncommitted state is
+# disposable. Discard it before the pull: `--autostash` used to stash it and the pop could
+# conflict on these exact files, leaving the checkout unmerged — the state this script exists
+# to prevent.
+if ($dirty.Count -gt 0) {
+    Say 'discarding uncommitted generated data before the pull'
+    foreach ($file in $Generated) {
+        # Restore one path at a time: `git restore` fails the whole command on a pathspec it does
+        # not know, and a fresh checkout may not carry every generated file yet.
+        if (Test-Path -LiteralPath (Join-Path $Root $file)) {
+            git restore --staged --worktree -- $file 2>&1 | Out-Host
+        }
+    }
+}
+
+# 4. The pull itself. Fast-forward only: a real divergence is a human decision, and the rebase
+# this replaced is what left the checkout stopped for days.
+git pull --ff-only origin main 2>&1 | Out-Host
 if ($LASTEXITCODE -ne 0) {
     Say 'PULL FAILED - the conflict is not in generated data; a human has to look'
     exit 1

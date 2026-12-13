@@ -168,6 +168,29 @@ $ahead = '0'
 $count = git rev-list --count origin/main..HEAD 2>$null
 if ($LASTEXITCODE -eq 0 -and $count) { $ahead = $count.Trim() }
 if ([int]$ahead -gt 0) {
+    # Origin can move while the two-minute build runs: the keeper also publishes generated data.
+    # A bare push then fails as non-fast-forward, which is how days looked collected while the
+    # commits stayed local. Fetch and fold origin in first; the collector's figures are the
+    # newer reading, so a conflicting generated file keeps this side's version.
+    git fetch origin main 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
+    if ($LASTEXITCODE -ne 0) {
+        Say 'fetch: FAILED before push - the day stays open'
+        Say '=== price chain end ==='
+        exit 1
+    }
+    $behind = '0'
+    $bcount = git rev-list --count HEAD..origin/main 2>$null
+    if ($LASTEXITCODE -eq 0 -and $bcount) { $behind = $bcount.Trim() }
+    if ([int]$behind -gt 0) {
+        Say "origin moved during the build - merging $behind commit(s) before push"
+        git @GitId merge -X ours origin/main -m 'prices: fold in origin/main before publishing' 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
+        if ($LASTEXITCODE -ne 0) {
+            git merge --abort 2>&1 | Out-Null
+            Say 'merge: FAILED - the day stays open for the next run'
+            Say '=== price chain end ==='
+            exit 1
+        }
+    }
     git push origin main 2>&1 | ForEach-Object { "$_" } | Out-File -Append -Encoding utf8 $Log
     if ($LASTEXITCODE -ne 0) {
         Say "push: FAILED - $ahead commit(s) still local; the next run will retry"
