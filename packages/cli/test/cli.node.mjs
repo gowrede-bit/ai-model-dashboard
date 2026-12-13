@@ -263,3 +263,34 @@ describe('the binary', () => {
     assert.equal(typeof parsed.catalogueGeneratedAt, 'string');
   });
 });
+
+/**
+ * Every place the CLI names a model carries the page it is read on.
+ *
+ * The link is the distribution: a warning pasted into a pull-request comment is how a reader
+ * who has never heard of this site meets it, and the link is what turns that warning into a
+ * visit rather than a dead end.
+ */
+describe('links back to the site', () => {
+  it('puts the model page in the scan report, the info command and the fallback list', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'modelpulse-cli-links-'));
+    await writeFile(join(directory, '.env'), 'ANTHROPIC_MODEL=claude-3-5-sonnet-latest\n');
+    try {
+      const text = await run(process.execPath, [BIN, 'check', directory], { maxBuffer: 8 * 1024 * 1024 });
+      assert.match(text.stdout, /https:\/\/aimodeldashboard\.com\/models\/claude-3-5-sonnet/);
+
+      const markdown = await run(process.execPath, [BIN, 'check', directory, '--markdown'], {
+        maxBuffer: 8 * 1024 * 1024
+      });
+      assert.match(markdown.stdout, /\(https:\/\/aimodeldashboard\.com\/models\/claude-3-5-sonnet\)/);
+
+      const info = await run(process.execPath, [BIN, 'info', 'claude-3-5-sonnet']);
+      assert.match(info.stdout, /https:\/\/aimodeldashboard\.com\/models\/claude-3-5-sonnet/);
+
+      const fallback = await run(process.execPath, [BIN, 'fallback', 'claude-3-5-sonnet']);
+      assert.match(fallback.stdout, /https:\/\/aimodeldashboard\.com\/models\/claude-3-5-sonnet/);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+});

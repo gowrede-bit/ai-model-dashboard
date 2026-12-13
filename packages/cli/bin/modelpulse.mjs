@@ -19,7 +19,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { loadSnapshot, resolveModel, catalogueIndex } from './../lib/catalogue.mjs';
-import { buildFallbackPlan, renderStackBadge } from './../lib/stack.mjs';
+import { buildFallbackPlan, modelPageUrl, renderStackBadge } from './../lib/stack.mjs';
 import { renderScanMarkdown, renderScanText, reportFromScan, shouldFail } from './../lib/output.mjs';
 import { findModels } from './../lib/finder.mjs';
 import { DEFAULT_SITE as STATUS_SITE, fetchLiveStatus } from './../lib/status.mjs';
@@ -142,7 +142,7 @@ function print(line, stream = process.stdout) {
   stream.write(`${line}\n`);
 }
 
-function infoLines(entry) {
+function infoLines(entry, site = DEFAULT_SITE) {
   const money = (value) => (typeof value === 'number' ? `$${value.toFixed(2)}` : 'not published');
   const lines = [
     `${entry.name}`,
@@ -161,6 +161,8 @@ function infoLines(entry) {
   const successor = entry.successorLabel ?? entry.successorId;
   if (successor) lines.push(`  replacement        ${successor}`);
   if (entry.officialDocUrl) lines.push(`  docs               ${entry.officialDocUrl}`);
+  const page = modelPageUrl(entry.id, site);
+  if (page) lines.push(`  page               ${page}`);
   return lines;
 }
 
@@ -292,7 +294,8 @@ function commandInfo(argv) {
     }
     return 1;
   }
-  print(flags.json ? JSON.stringify(entry, null, 2) : infoLines(entry).join('\n'));
+  const site = (typeof flags.site === 'string' ? flags.site : DEFAULT_SITE).replace(/\/+$/, '');
+  print(flags.json ? JSON.stringify(entry, null, 2) : infoLines(entry, site).join('\n'));
   return 0;
 }
 
@@ -321,12 +324,17 @@ async function commandFallback(argv) {
     return 0;
   }
   print(`${entry.name} — ${report.models[0]?.riskLabel ?? 'Unknown'}`);
+  const site = (typeof flags.site === 'string' ? flags.site : DEFAULT_SITE).replace(/\/+$/, '');
+  const page = modelPageUrl(entry.id, site);
+  if (page) print(`  ${page}`);
   if (alternatives.length === 0) {
     print('No published alternative in the same category or at a lower price.');
     return 0;
   }
   for (const alternative of alternatives) {
     print(`  ${alternative.name} (${alternative.id}) — ${alternative.reason}`);
+    const alternativePage = modelPageUrl(alternative.id, site);
+    if (alternativePage) print(`    ${alternativePage}`);
   }
   return 0;
 }

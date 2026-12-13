@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -79,17 +79,35 @@ describe('public API v1 and badges', () => {
   let rootDir;
   let handler;
   let badges;
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
   const snapshots = {
-    latest: () => new Map([['alpha', { status: 'operational', day: '2026-12-12' }]]),
-    history: () => new Map(),
+    // Alpha was measured yesterday; beta was measured today. The keyless surface publishes the
+    // first and withholds the second.
+    latest: () =>
+      new Map([
+        ['alpha', { status: 'operational', day: yesterday }],
+        ['beta', { status: 'degraded', day: today }]
+      ]),
+    history: () => new Map([['alpha', [{ status: 'operational', day: yesterday }]]]),
     recordingSince: () => '2026-12-01'
   };
-  const statusIndex = { providers: [{ id: 'alpha', name: 'Alpha', statusPageUrl: null }] };
+  const statusIndex = {
+    providers: [
+      { id: 'alpha', name: 'Alpha', statusPageUrl: null },
+      { id: 'beta', name: 'Beta', statusPageUrl: null }
+    ]
+  };
 
   beforeEach(async () => {
     rootDir = await mkdtemp(join(tmpdir(), 'modelpulse-public-api-'));
     await mkdir(join(rootDir, 'server', 'data'), { recursive: true });
+    await mkdir(join(rootDir, 'src', 'data'), { recursive: true });
     await writeFile(join(rootDir, 'server', 'data', 'assistant-catalogue.json'), JSON.stringify(CATALOGUE));
+    await writeFile(
+      join(rootDir, 'src', 'data', 'priceIndexData.json'),
+      JSON.stringify({ generatedAt: '2026-12-11', changes: 10, tracked: 3 })
+    );
     clearCatalogueCache();
     handler = createPublicApiRoutes({ rootDir, snapshots, statusIndex });
     badges = createBadgeRoutes({ rootDir, snapshots });
@@ -159,5 +177,51 @@ describe('public API v1 and badges', () => {
     await badges(request('/badge/provider/alpha.svg'), provider);
     assert.equal(provider.status, 200);
     assert.match(provider.body, /operational/);
+  });
+
+  /**
+   * The keyless surface is one build behind. The live feed is what the Pro plan sells, so
+   * today's reading is not published here — and it is not replaced with a guess either: a
+   * provider measured only today has no published state, which is `unknown`, not `degraded`.
+   */
+  it('does not publish today’s reading', async () => {
+    const status = response();
+    await handler(request('/api/v1/status?days=30'), status);
+    const payload = JSON.parse(status.body);
+    assert.equal(payload.delayed, true);
+
+    const alpha = payload.providers.find((provider) => provider.id === 'alpha');
+    const beta = payload.providers.find((provider) => provider.id === 'beta');
+    assert.equal(alpha.current.status, 'operational');
+    assert.equal(alpha.current.day, yesterday);
+    assert.equal(beta.current, null);
+
+    const badge = response();
+    await badges(request('/badge/provider/beta.svg'), badge);
+    assert.equal(badge.status, 200);
+    assert.doesNotMatch(badge.body, /degraded/);
+  });
+
+  it('publishes the price index one build behind', async () => {
+    const path = join(rootDir, 'src', 'data', 'priceIndexData.json');
+
+    const first = response();
+    await handler(request('/api/v1/price-index'), first);
+    const firstPayload = JSON.parse(first.body);
+    assert.equal(firstPayload.changes, 10);
+    assert.equal(firstPayload.delayed, false);
+
+    // A new build lands: the public copy is still the previous one.
+    await writeFile(path, JSON.stringify({ generatedAt: '2026-12-12', changes: 99, tracked: 3 }));
+    const future = new Date(Date.now() + 5_000);
+    await utimes(path, future, future);
+
+    const second = response();
+    await handler(request('/api/v1/price-index'), second);
+    const secondPayload = JSON.parse(second.body);
+    assert.equal(secondPayload.changes, 10);
+    assert.equal(secondPayload.generatedAt, '2026-12-11');
+    assert.equal(secondPayload.delayed, true);
+    assert.ok(secondPayload.asOf);
   });
 });
