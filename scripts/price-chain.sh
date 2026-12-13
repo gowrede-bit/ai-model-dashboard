@@ -63,9 +63,11 @@ fi
 #
 # The generated files are reset first so a crashed run — or `npm test`, whose index test imports
 # the builder and rewrites them — cannot block the fast-forward. Every one is regenerated below.
-git restore --staged --worktree -- \
+for file in \
   src/data/registrySnapshot.ts src/data/providerPriceSnapshot.ts src/data/referencePriceSnapshot.ts \
-  src/data/priceIndexData.ts src/data/priceIndexData.json >>"$LOG" 2>&1 || true
+  src/data/priceIndexData.ts src/data/priceIndexData.json; do
+  git restore --staged --worktree -- "$file" >>"$LOG" 2>&1 || true
+done
 if ! git pull --ff-only >>"$LOG" 2>&1; then
   say "pull: FAILED — the clone has diverged; leaving the day open"
   exit 1
@@ -135,6 +137,24 @@ fi
 # local, and the failure read the same as a network hiccup in the log.
 ahead=$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)
 if [ "$ahead" -gt 0 ]; then
+  # Origin can move while the build runs: the keeper also publishes generated data. Fetch and
+  # fold it in first; the collector's figures are the newer reading, so a conflicting generated
+  # file keeps this side's version. A bare push used to fail as non-fast-forward here and the
+  # day stayed local while the previous script still exited 0.
+  if ! git fetch origin main >>"$LOG" 2>&1; then
+    say "fetch: FAILED before push — the day stays open"
+    exit 1
+  fi
+  behind=$(git rev-list --count HEAD..origin/main 2>/dev/null || echo 0)
+  if [ "$behind" -gt 0 ]; then
+    say "origin moved during the build — merging $behind commit(s) before push"
+    if ! git -c user.name="ModelPulse" -c user.email="gowthamreddy@users.noreply.github.com" \
+         merge -X ours origin/main -m "prices: fold in origin/main before publishing" >>"$LOG" 2>&1; then
+      git merge --abort >>"$LOG" 2>&1 || true
+      say "merge: FAILED — the day stays open for the next run"
+      exit 1
+    fi
+  fi
   if git push origin main >>"$LOG" 2>&1; then
     say "push: ok"
   else

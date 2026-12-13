@@ -7,7 +7,7 @@
 # own price-collection commits still not on the remote. Every later pull and
 # every build was refused until a human intervened.
 #
-# Three cases are proved here, in a throwaway repository:
+# Four cases are proved here, in a throwaway repository:
 #
 #   A. a stuck rebase whose only local commits touch generated data -> the
 #      recovery aborts it, drops the generated commits, lands on origin/main
@@ -15,6 +15,8 @@
 #   B. a stuck rebase whose local commit touches a real source file -> the
 #      recovery REFUSES and the commit survives (no silent data loss);
 #   C. a clean checkout -> the sync is a no-op that still succeeds.
+#   D. uncommitted generated data with the remote ahead -> the sync discards
+#      it and lands at origin/main, leaving no unmerged files.
 #
 # Standard library only (PowerShell and git).  Exit code 0 = all cases passed.
 
@@ -150,6 +152,25 @@ try {
     $after = (Invoke-Git $clone @('rev-parse', 'HEAD')).Trim()
     Check 'case C: a clean checkout syncs without complaint' ($code -eq 0) ("exit=$code")
     Check 'case C: a clean checkout does not move' ($before -eq $after)
+
+    # ── case D: uncommitted generated data, with the remote ahead ─────────────
+    # The pull used to stash the dirty generated file and the pop conflicted on it, leaving the
+    # checkout unmerged. The generated file is disposable, so the sync must discard it and land
+    # at origin/main.
+    Write-File (Join-Path $clone 'src\data\priceIndexData.json') '{"v":"dirty"}'
+    Write-File (Join-Path $upstream 'src\data\priceIndexData.json') '{"v":4}'
+    & git -C $upstream commit -am 'prices: upstream four' 2>&1 | Out-Null
+    & git -C $upstream push origin main 2>&1 | Out-Null
+
+    $output = & powershell -NoProfile -ExecutionPolicy Bypass -File $SyncScript -Root $clone 2>&1
+    $code = $LASTEXITCODE
+    Check 'case D: dirty generated data does not block the sync' ($code -eq 0) ("exit=$code " + (($output | Out-String).Trim() -replace "`r?`n", ' | '))
+
+    $unmerged = @(Invoke-Git $clone @('diff', '--name-only', '--diff-filter=U'))
+    Check 'case D: no unmerged files are left' ($unmerged.Count -eq 0) ($unmerged -join ', ')
+
+    $contentD = [System.IO.File]::ReadAllText((Join-Path $clone 'src\data\priceIndexData.json')).Trim()
+    Check 'case D: the generated file follows the remote' ($contentD -eq '{"v":4}') $contentD
 }
 finally {
     Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
