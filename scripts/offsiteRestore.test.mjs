@@ -51,7 +51,11 @@ function writeManifest(file, name) {
 }
 
 describe('the offsite restore drill', () => {
-  it('restores the stored copy with the production restore tool and records the proof', async () => {
+  // Thirty seconds, not vitest's five. This test runs the **production** restore tool: it
+  // spawns a child process, copies a SQLite database and compares it byte for byte. On a loaded
+  // Windows runner that is legitimately slower than five seconds, and the timeout turned a
+  // passing restore into a red build.
+  it('restores the stored copy with the production restore tool and records the proof', { timeout: 30_000 }, async () => {
     const dir = tempDir();
     try {
       const name = 'modelpulse-2026-11-20T00-00-00-000Z.db';
