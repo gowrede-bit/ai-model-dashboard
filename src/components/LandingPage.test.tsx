@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { LandingPage } from './LandingPage';
 import { MODELS_DATA } from '../data/modelsData';
 import { groupModelsIntoFamilies } from '../services/modelIdentity';
+import { catalogueFreshness } from '../services/catalogueFreshness';
 
 /**
  * The landing page has a different contract from the app: it must explain the product to a
@@ -54,6 +55,35 @@ describe('LandingPage', () => {
     expect(visible).toContain(`${familyCount}`);
     expect(visible).toContain('provider gateways in the curated catalogue');
     expect(visible).toContain('model families with lifecycle status');
+  });
+
+  it('puts the scale and the newest check date above the fold', () => {
+    const newestCheck = catalogueFreshness(MODELS_DATA).newestChecked;
+    expect(newestCheck).not.toBeNull();
+
+    const proof = html.slice(html.indexOf('mp-landing__proof'), html.indexOf('mp-landing__visual'));
+    expect(proof).toContain(`${gatewayCount}`);
+    expect(proof).toContain(`${familyCount}`);
+    expect(proof).toContain('config formats');
+    expect(proof).toContain(newestCheck);
+    expect(proof).toContain('newest catalogue check');
+  });
+
+  it('shows a real, labelled failover config without calling it a recommendation', () => {
+    expect(visible).toContain('The outage answer is a config you can paste.');
+    expect(visible).toContain('Worked example');
+    expect(visible).toContain('Gemini 3.8 Flash');
+    expect(visible).toContain('DeepSeek Flash');
+    expect(visible).toContain('Claude Haiku 5.5');
+    expect(visible).toContain('illustration rather than a recommendation');
+
+    // The snippet is rendered by the same generator the app copies from, so the model and the
+    // failover list are the catalogue's ids, not display labels. Decode the entities React puts
+    // in a text node before matching the JSON.
+    const text = visible.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
+    expect(text).toContain('"model": "gemini-3.8-flash"');
+    expect(text).toContain('"fallbacks": ["deepseek-flash", "claude-haiku-5-5"]');
+    expect(html).toContain('href="/app?tab=fallbacks"');
   });
 
   it('does not carry the dashboard\'s example incident onto the landing', () => {
