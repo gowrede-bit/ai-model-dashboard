@@ -1,4 +1,4 @@
-# The offsite copy on Google Drive — the box pushes, the Mac pulls no more
+# The offsite copy — now a private GitHub repository, not Google Drive
 
 ## What changed and why
 
@@ -41,6 +41,37 @@ last copy succeeded, so "is the second copy fresh?" has an answer on disk.
 
 The box's own state file records which credential made the copy: `"clientId": "shared"` (or
 `"own"`), alongside `ok` and `verifiedRemote`.
+
+## What changed on 2026-12-13: the destination is GitHub now
+
+The offsite copy used to go to Google Drive through rclone. **Three dead ends, each measured:**
+
+- rclone's **shared** Google client id is being retired during 2026;
+- a desktop OAuth client of our own dies in **7 days** for a restricted scope in Testing,
+  and moving it to production means Google's verification and security assessment;
+- a **service account cannot upload to a personal My Drive at all** —
+  `storageQuotaExceeded`, which Google answers to any upload to a folder it was granted
+  Editor access to. Shared Drives are a Workspace feature, not a personal-account one.
+
+So the offsite copy now goes to **a private GitHub repository**:
+`gowrede-bit/modelpulse-backups`. A release asset is not git history, the project already
+has the credentials, and **nothing expires** — no consent screen, no test users, no
+verification, no quota to run out of.
+
+| Job | Where it runs now | Script |
+|---|---|---|
+| copy the newest verified backup to a private GitHub release, verify the bytes that arrived | the box, every 6 hours | `scripts/push-offsite-github.mjs` |
+| restore the newest offsite copy into a temporary home and prove it works | the box, daily at 04:47, acting on the 1st | `scripts/check-offsite-restore.mjs` (Drive, while the Drive path still works) |
+
+**Measured on 2026-12-13:** the push uploaded `modelpulse-2026-12-12T16-24-47-243Z.db`
+(2,158,592 bytes, 21 tables) to the release `offsite-2026-12-12`, read the asset back and
+matched the SHA-256. The scheduled task's `LastTaskResult` is **0**, and the state file
+records `ok: true`, `verifiedRemote: true`, `clientId: github-token`.
+
+The **Mac's own path through the Google Drive desktop app stays as the second, independent
+copy**: it is signed in with the owner's own Google credential and does not depend on rclone
+at all. It had quietly stopped on 2026-12-08 — it now retries three times and runs every two
+hours, so the second copy is fresh.
 
 ## What the push actually proves
 

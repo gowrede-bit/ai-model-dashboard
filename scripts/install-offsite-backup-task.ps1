@@ -1,4 +1,4 @@
-# Install the offsite backup to Google Drive as a Scheduled Task on the Windows box.
+# Install the offsite backup to a private GitHub repository as a Scheduled Task on the Windows box.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\install-offsite-backup-task.ps1
 #   powershell -ExecutionPolicy Bypass -File scripts\install-offsite-backup-task.ps1 -Uninstall
@@ -8,28 +8,37 @@
 # The Mac used to pull the site's database backup into its own Google Drive folder. The
 # Mac is a build and verification workstation only until 2027-03-31, so the box has to
 # make the copy itself — otherwise the only offsite copy of the accounts database stops
-# when the Mac does. This task pushes the box's newest verified backup to the same
-# Google Drive folder and verifies the bytes that arrived.
+# when the Mac does. This task pushes the box's newest verified backup to a private
+# GitHub repository and verifies the bytes that arrived.
+#
+# WHY GITHUB AND NOT GOOGLE DRIVE
+#
+# Three dead ends, each measured rather than assumed:
+#  - rclone's shared Google client id is being retired during 2026;
+#  - a desktop OAuth client of our own dies in 7 days for a restricted scope in Testing,
+#    and moving it to production means Google's verification and security assessment;
+#  - a service account cannot upload to a personal My Drive at all (storageQuotaExceeded).
+# A private GitHub repository has none of those problems: the project already has the
+# credentials, a release asset is not git history, and nothing expires.
 #
 # The task is deliberately separate from the site's own backup routine: that routine
 # writes the backup ON the box, this one proves a copy exists OFF it.
 #
 # Defaults match the deployed ModelPulse Windows box:
 #   Site:    C:\modelpulse
-#   Remote:  gdrive:ModelPulse Backups   (the same Google Drive folder the Mac wrote)
-#   rclone:  C:\ProgramData\ModelPulse\rclone.exe
-#   config:  C:\ProgramData\ModelPulse\rclone.conf
-#   state:   C:\ProgramData\ModelPulse\ModelPulse\offsite-backup.json
+#   Repo:    gowrede-bit/modelpulse-backups (private)
+#   Token:   C:\ProgramData\ModelPulse\github-token.txt (mode 600)
+#   State:   C:\ProgramData\ModelPulse\ModelPulse\offsite-backup.json
 #
-# The task runs as SYSTEM and needs the machine-local rclone configuration above. Until
-# that configuration exists the run reports BLOCKED (exit 3) and writes that fact to the
-# state file; it never claims a copy exists.
+# The task runs as SYSTEM and needs the token file above. Until that file exists the run
+# reports BLOCKED and writes that fact to the state file; it never claims a copy exists.
 
 param(
     [string]$Root = 'C:\modelpulse',
-    [string]$Remote = 'gdrive:ModelPulse Backups',
-    [string]$Rclone = 'C:\ProgramData\ModelPulse\rclone.exe',
-    [string]$RcloneConfig = 'C:\ProgramData\ModelPulse\rclone.conf',
+    # The private GitHub repository the offsite copy goes to.
+    [string]$Repo = 'gowrede-bit/modelpulse-backups',
+    # The file holding the GitHub token, with mode 600. Never printed.
+    [string]$TokenFile = 'C:\ProgramData\ModelPulse\github-token.txt',
     [string]$StateFile = 'C:\ProgramData\ModelPulse\ModelPulse\offsite-backup.json',
     [string]$TaskName = 'ModelPulseOffsiteBackup',
     [int]$Keep = 30,
@@ -37,7 +46,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$wrapper = Join-Path $Root 'scripts\push-offsite-backup.mjs'
+$wrapper = Join-Path $Root 'scripts\push-offsite-github.mjs'
 $node = 'C:\Program Files\nodejs\node.exe'
 
 function Remove-TaskIfPresent {
@@ -67,12 +76,17 @@ New-Item -ItemType Directory -Force -Path (Split-Path -Parent $StateFile) | Out-
 
 # The generated runner makes the task's paths explicit; the tracked script stays usable
 # for a one-off run with environment variables.
+#
+# The destination is a private GitHub repository, not Google Drive: a desktop OAuth client
+# dies in seven days for a restricted scope in Testing, and a service account cannot upload to
+# a personal My Drive at all (storageQuotaExceeded). A private repo has no consent screen, no
+# quota and nothing to expire, and the project already has the credentials it needs.
 $runner = Join-Path (Split-Path -Parent $StateFile) 'run-offsite-backup.bat'
 $runnerLines = @(
     '@echo off',
     ('set "PATH={0};{1};%PATH%"' -f 'C:\Program Files\nodejs', 'C:\Program Files\Git\cmd'),
-    ('"{0}" "{1}" --remote "{2}" --rclone "{3}" --config "{4}" --keep {5} --state "{6}"' -f `
-        $node, $wrapper, $Remote, $Rclone, $RcloneConfig, $Keep, $StateFile),
+    ('"{0}" "{1}" --keep {2} --repo "{3}" --token-file "{4}" --state "{5}"' -f `
+        $node, $wrapper, $Keep, $Repo, $TokenFile, $StateFile),
     'exit /b %ERRORLEVEL%'
 )
 [System.IO.File]::WriteAllLines($runner, $runnerLines, [System.Text.Encoding]::ASCII)
@@ -97,20 +111,16 @@ $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries `
 
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger `
     -Principal $principal -Settings $settings -Force `
-    -Description 'Pushes the newest verified site backup to Google Drive and verifies the bytes that arrived.' | Out-Null
+    -Description 'Pushes the newest verified site backup to a private GitHub repository and verifies the bytes that arrived.' | Out-Null
 
 Write-Host "Registered Scheduled Task '$TaskName'." -ForegroundColor Cyan
 Write-Host "  site    : $Root"
-Write-Host "  remote  : $Remote"
-Write-Host "  rclone  : $Rclone"
-Write-Host "  config  : $RcloneConfig"
+Write-Host "  repo    : $Repo"
+Write-Host "  token   : $TokenFile"
 Write-Host "  state   : $StateFile"
 Write-Host "  run as  : SYSTEM, every 6 hours"
-if (-not (Test-Path -LiteralPath $Rclone -PathType Leaf)) {
-    Write-Warning "rclone is not installed at $Rclone yet - the run will report BLOCKED until it is."
-}
-if (-not (Test-Path -LiteralPath $RcloneConfig -PathType Leaf)) {
-    Write-Warning "no rclone configuration at $RcloneConfig yet - the run will report BLOCKED until the Google Drive remote is authorized."
+if (-not (Test-Path -LiteralPath $TokenFile -PathType Leaf)) {
+    Write-Warning "no GitHub token at $TokenFile yet - the run will report BLOCKED until it exists."
 }
 Write-Host 'Starting one run for acceptance...' -ForegroundColor Cyan
 Start-ScheduledTask -TaskName $TaskName

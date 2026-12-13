@@ -2496,7 +2496,7 @@ npm run verify:status-feed  # the status feed: served, well formed, advertised
 npm run verify:account-menu  # the account menu lays out, at four widths, with no overlap
 npm run verify:rail-heading  # the filter rail's label and meta never touch, at five widths
 npm run verify:model-finder  # the model finder opens, fits the screen, and its buttons never overlap
-npm run verify:offsite-client  # the offsite copy's Google credential: the owner's own, or rclone's shared one
+npm run verify:offsite-client  # the offsite copy's credential: a GitHub token, the owner's own client, or rclone's shared one
 npm run verify:deploy-origin  # the build points at a host we control, on one host throughout
 npm run verify:attribution  # every link the data-sources page publishes, in a real browser
 npm run restore        # restore the accounts database from a backup
@@ -2704,19 +2704,31 @@ restore — and then verifies the result. `--list` shows the backups and `--dry-
 one without changing anything.
 
 The offsite copy has its own restore drill because the local round trip cannot prove that
-the bytes which travelled over the network and through Google Drive can still be restored.
+the bytes which travelled over the network can still be restored.
 `npm run verify:offsite-restore` finds the newest copy, checks its size and SHA-256 against
 the manifest written when it arrived, runs the **production restore tool** into a temporary
 home, compares the restored bytes and row counts, and then deletes that temporary home. The
 live database is never the target. On the Windows box, `ModelPulseOffsiteRestoreDrill` runs
 the drill daily at 04:47 and acts on the 1st, fetching the copy back out of Google Drive
 through rclone and writing its result to
-`C:\ProgramData\ModelPulse\ModelPulse\offsite-restore-drill.json`; the push side is
-`ModelPulseOffsiteBackup`, every six hours. Both were authorized and proved on 2026-11-27:
-the push read its bytes back out of Drive (`verifiedRemote: true`) and the drill restored the
-pushed copy byte for byte. Before that they correctly reported **BLOCKED** (exit 3). The
-token still uses rclone's shared client ID, which retires during 2026 — replace it before
-2026-12-31 as described in `scripts/GOOGLE-DRIVE-OFFSITE.md`.
+`C:\ProgramData\ModelPulse\ModelPulse\offsite-restore-drill.json`.
+
+**Since 2026-12-13 the push side goes to a private GitHub repository instead**:
+`ModelPulseOffsiteBackup`, every six hours, uploads the newest verified backup and its manifest
+as release assets to `gowrede-bit/modelpulse-backups`, reads the asset back through the asset
+API and matches the SHA-256. Three dead ends forced the move: rclone's shared Google client id
+is being retired in 2026, a desktop OAuth client of our own dies in seven days for a restricted
+scope in Testing, and a service account cannot upload to a personal My Drive at all
+(`storageQuotaExceeded`). A release asset is not git history, the project already has the
+credentials, and nothing expires. Measured on the box on 2026-12-13: the push uploaded
+`modelpulse-2026-12-12T16-24-47-243Z.db` (2,158,592 bytes, 21 tables), read it back and matched
+the hash; the scheduled task's `LastTaskResult` is 0 and the state file records
+`clientId: github-token`. The Mac's Drive-desktop-app path stays as the second, independent
+copy — it never touches rclone.
+
+One thing the test found: the backup used to run on **every boot**, so fourteen restarts
+inside an hour would have pushed out every backup from the previous three days. A backup is
+now taken only if the newest one is older than the interval.
 
 One thing the test found: the backup used to run on **every boot**, so fourteen restarts
 inside an hour would have pushed out every backup from the previous three days. A backup is
