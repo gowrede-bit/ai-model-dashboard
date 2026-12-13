@@ -359,3 +359,24 @@ the domain itself and the Cloudflare account that fronts it.
 - **No live payments.** Razorpay is in test mode and its webhook secret is unset; the billing
   routes answer `webhook_not_configured` until they are.
 - **No accounts yet.** `server\data\modelpulse.db` is empty — zero accounts at boot.
+
+## After the domain resolves — run these two before inviting anyone
+
+```bash
+# The deployed response: HTTPS, HSTS, CSP upgrade, canonical/og:url, robots, sitemap,
+# /app noindex and /healthz.
+node scripts/check-live-origin.mjs --url https://aimodeldashboard.com --private
+
+# The sending domain: MX, SPF, DMARC and DKIM (DNS over HTTPS, no local resolver needed).
+node scripts/check-email-dns.mjs --domain aimodeldashboard.com \
+  --selector <the-selector-your-mail-provider-gave-you>
+```
+
+- Drop `--private` on launch day (the build is public then) and re-run both after the public deploy.
+- `check-live-origin` exits 1 on a hard failure and prints `!` for advisories. It is the script that
+  catches the silent `x-forwarded-proto` trap: without that header HSTS and the CSP
+  `upgrade-insecure-requests` directive are dropped and the page still looks fine.
+- `check-email-dns` exits 1 if there is no MX, no single `v=spf1`, no enforcing DMARC, or no DKIM
+  key under the selector. It prints the exact record to add.
+- Neither replaces the real end-to-end test: send a sign-in code to Gmail, Outlook and Yahoo and
+  confirm it lands in the inbox, not spam.

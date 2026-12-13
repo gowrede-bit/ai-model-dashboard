@@ -23,6 +23,8 @@
     "verify:attribution": "node scripts/check-attribution-links.mjs",
     "verify:status-feed": "node scripts/check-status-feed.mjs",
     "verify:production-health": "node scripts/check-production-health.mjs",
+    "verify:live-origin": "node scripts/check-live-origin.mjs",
+    "verify:email-dns": "node scripts/check-email-dns.mjs",
     "backup:offsite": "node scripts/pull-offsite-backup.mjs",
     "verify:offsite-restore": "node scripts/check-offsite-restore.mjs",
     "restore": "node scripts/restore-backup.mjs",
