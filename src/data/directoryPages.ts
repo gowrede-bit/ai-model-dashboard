@@ -2,6 +2,12 @@ import type { AIModel, FreeTierType, Provider } from '../types/model';
 import { MODELS_DATA } from './modelsData';
 import { PROVIDERS } from './providersData';
 import { isRecommendable } from '../services/modelLifecycle';
+import { type BestTopicSlug } from './bestLinks';
+
+// Re-exported so every existing importer keeps working while the light link list lives in
+// `bestLinks.ts` (which the landing can import without pulling the catalogue).
+export { BEST_PATH_PREFIX, bestPagePath } from './bestLinks';
+export type { BestTopicSlug } from './bestLinks';
 
 /**
  * The crawlable directory pages: provider profiles and ranked "best" lists.
@@ -19,7 +25,6 @@ import { isRecommendable } from '../services/modelLifecycle';
  */
 
 export const PROVIDER_PATH_PREFIX = '/providers/';
-export const BEST_PATH_PREFIX = '/best/';
 
 /** A URL-safe provider slug. Provider ids are stable; the slug only removes underscores. */
 export function providerPageSlug(providerId: string): string {
@@ -101,14 +106,6 @@ export function readProviderPage(pathname: string): ProviderPageData | null {
   const slug = safeDecode(segments[1]);
   return slug ? PROVIDER_PAGE_BY_SLUG.get(slug) ?? null : null;
 }
-
-/** The dimensions a best-of page can rank on without inventing a quality score. */
-export type BestTopicSlug =
-  | 'cheap-models'
-  | 'coding-models-under-10-dollars'
-  | 'reasoning-models'
-  | 'long-context-models'
-  | 'free-models';
 
 export interface BestTopic {
   slug: BestTopicSlug;
@@ -260,11 +257,6 @@ export const BEST_TOPICS: BestTopic[] = [
 const BEST_TOPIC_BY_SLUG: ReadonlyMap<string, BestTopic> = new Map(
   BEST_TOPICS.map((topic) => [topic.slug, topic])
 );
-
-/** The canonical best-list path. No trailing slash. */
-export function bestPagePath(slug: string): string {
-  return `${BEST_PATH_PREFIX}${slug}`;
-}
 
 /** Resolve `/best/<slug>` to a topic, or null for an unknown or malformed path. */
 export function readBestPage(pathname: string): BestTopic | null {

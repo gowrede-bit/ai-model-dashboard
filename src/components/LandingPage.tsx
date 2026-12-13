@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -18,11 +18,10 @@ import {
   LandingAutoOpen
 } from './LandingAutoOpen';
 import './LandingPage.css';
-import { MODELS_DATA } from '../data/modelsData';
-import { groupModelsIntoFamilies } from '../services/modelIdentity';
+import { LANDING_SUMMARY } from '../data/landingSummary';
 import { formatMoney, contextWindowLabel, rateLimitLabel } from '../services/metricSelectors';
 import { legalPagePath } from '../data/legalPages';
-import { BEST_TOPICS, bestPagePath } from '../data/directoryPages';
+import { BEST_TOPIC_LINKS, bestPagePath } from '../data/bestLinks';
 import { isCrawler, isTimerHoldRequested, markLandingVisited } from '../services/landingVisit';
 import { APP_PATH } from '../services/siteRoutes';
 import { track } from '../services/analytics';
@@ -119,19 +118,7 @@ export function LandingPage({
     []
   );
 
-  const catalogue = useMemo(() => {
-    const families = groupModelsIntoFamilies(MODELS_DATA);
-    const gateways = new Set(MODELS_DATA.map((model) => model.providerId)).size;
-    const proofFamily =
-      families.find((family) => family.key === 'claudesonnet55') ??
-      families.find((family) => family.lifecycle === 'active') ??
-      families[0];
-    return {
-      familyCount: families.length,
-      gatewayCount: gateways,
-      proofOffer: proofFamily?.referenceOffer ?? null
-    };
-  }, []);
+  const catalogue = LANDING_SUMMARY;
 
   useEffect(() => {
     track('page_view', { surface: 'landing' });
@@ -449,7 +436,7 @@ export function LandingPage({
             </div>
             <div>
               <span>Best models</span>
-              {BEST_TOPICS.map((topic) => (
+              {BEST_TOPIC_LINKS.map((topic) => (
                 <a key={topic.slug} href={bestPagePath(topic.slug)}>
                   {topic.navLabel}
                 </a>

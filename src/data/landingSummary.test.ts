@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { LANDING_SUMMARY } from './landingSummary';
+import { MODELS_DATA } from './modelsData';
+import { groupModelsIntoFamilies } from '../services/modelIdentity';
+
+/**
+ * The landing must not import the catalogue, so its three facts are frozen in `landingSummary.ts`.
+ * This test is what makes "frozen" honest: it recomputes them from the live data and fails when
+ * the catalogue moves. Update the summary deliberately when it does.
+ */
+describe('LANDING_SUMMARY', () => {
+  const families = groupModelsIntoFamilies(MODELS_DATA);
+  const gatewayCount = new Set(MODELS_DATA.map((model) => model.providerId)).size;
+  const proofFamily =
+    families.find((family) => family.key === 'claudesonnet55') ??
+    families.find((family) => family.lifecycle === 'active') ??
+    families[0];
+  const offer = proofFamily?.referenceOffer ?? null;
+
+  it('matches the live family and gateway counts', () => {
+    expect(LANDING_SUMMARY.familyCount).toBe(families.length);
+    expect(LANDING_SUMMARY.gatewayCount).toBe(gatewayCount);
+  });
+
+  it('matches the live proof offer, field for field', () => {
+    expect(LANDING_SUMMARY.proofOffer).toEqual(
+      offer
+        ? {
+            shortName: offer.shortName,
+            providerName: offer.providerName,
+            lastVerified: offer.lastVerified,
+            pricing: {
+              inputPerMillion: offer.pricing.inputPerMillion,
+              outputPerMillion: offer.pricing.outputPerMillion
+            },
+            contextWindow: offer.contextWindow,
+            rateLimits: {
+              rpm: offer.rateLimits.rpm,
+              rpd: offer.rateLimits.rpd,
+              tpm: offer.rateLimits.tpm
+            }
+          }
+        : null
+    );
+  });
+
+  it('carries a source date and at least one published figure', () => {
+    const summary = LANDING_SUMMARY.proofOffer;
+    expect(summary).not.toBeNull();
+    expect(summary?.lastVerified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(
+      summary?.pricing.inputPerMillion !== undefined ||
+        summary?.pricing.outputPerMillion !== undefined
+    ).toBe(true);
+  });
+});
