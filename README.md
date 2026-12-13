@@ -44,6 +44,7 @@ npm run test:cli # the CLI and shared stack engine only
 npm run build:cli-catalogue  # refresh the snapshot the published CLI carries
 npm run send:stack-alerts    # deliver stack alerts to Slack/Discord/webhooks
 npm run verify:mail          # send one test email through the configured SMTP server
+npm run verify:oauth-config  # print the localhost OAuth redirect URIs and env names
 npm run verify:auth-e2e      # drive signup, reset, trial, stack publish and delete over HTTP
 npm run verify:uptime        # check /healthz and the public API from outside the process
 npm run report:weekly        # generate the weekly price/reliability report

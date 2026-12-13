@@ -54,7 +54,8 @@
     "report:weekly": "node scripts/weekly-report.mjs",
     "report:quarterly": "node scripts/weekly-report.mjs --quarterly",
     "verify:mail": "node scripts/test-mail.mjs",
-    "export:open-data": "node scripts/export-open-dataset.mjs"
+    "export:open-data": "node scripts/export-open-dataset.mjs",
+    "verify:oauth-config": "node scripts/oauth-setup.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.34.0",
