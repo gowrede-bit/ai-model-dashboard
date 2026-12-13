@@ -64,7 +64,11 @@ $Generated = @(
   'src/data/catalogueIntakeResearch.ts',
   'src/data/catalogueObservations.ts',
   'src/data/catalogueChangelog.ts',
-  'src/data/catalogueCheck.ts'
+  'src/data/catalogueCheck.ts',
+  # The CLI's copy of the catalogue. `npm run build` runs build:cli-catalogue, which rewrites it
+  # from server\data\assistant-catalogue.json, so every build leaves it looking like an edit.
+  # Treating it as real work stopped the box the first time a build ran after it was tracked.
+  'packages/cli/data/catalogue.json'
 )
 
 function Say([string]$Message) {
