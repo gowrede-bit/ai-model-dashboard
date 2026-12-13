@@ -14,14 +14,13 @@ name: Price collection
 # Nothing here needs a secret: every source is keyless.
 
 on:
-  # The daily schedule now lives on the owner's always-on Windows machine
-  # (scripts/price-chain.ps1, Task Scheduler, 09:00). Running both would commit the same
-  # readings twice, so this workflow is manual-only: use it to catch up after a gap, or to
-  # collect from GitHub when that machine is unavailable.
-  #
-  # To put the schedule back here instead, restore:
-  #   schedule:
-  #     - cron: '30 3 * * *'
+  # The daily schedule lives on the always-on Windows machine (Task Scheduler, 09:00), with the
+  # owner's Mac as a catch-up. This job is the third line of defence, not a third collector:
+  # it runs every day at 04:30 UTC (10:00 IST, after both machines' 09:00 slot) and exits
+  # immediately when a collection for today already exists on origin/main. It only does work
+  # on the days both machines missed.
+  schedule:
+    - cron: '30 4 * * *'
   workflow_dispatch:
 
 permissions:
@@ -36,34 +35,58 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The gate reads today's collection history, so a shallow clone is not enough.
+          fetch-depth: 0
+
+      - name: Only collect when today is still missing
+        id: gate
+        run: |
+          set -e
+          today=$(date -u +%Y-%m-%d)
+          if git log origin/main --since="$today 00:00" --format='%s' | grep -q "^prices: daily collection $today"; then
+            echo "Already collected for $today on origin/main — the box did its job."
+            echo "collect=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "No collection for $today yet — the box and the Mac both missed it, so GitHub covers."
+            echo "collect=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-node@v4
+        if: steps.gate.outputs.collect == 'true'
         with:
           node-version: 22
           cache: npm
 
       - name: Install dependencies
+        if: steps.gate.outputs.collect == 'true'
         run: npm ci
 
       - name: Collect OpenRouter registry
+        if: steps.gate.outputs.collect == 'true'
         run: node scripts/snapshot-registry.mjs
 
       - name: Collect provider endpoint prices
+        if: steps.gate.outputs.collect == 'true'
         run: node scripts/snapshot-provider-prices.mjs
 
       - name: Fetch reference catalogue prices
+        if: steps.gate.outputs.collect == 'true'
         run: node scripts/fetch-reference-prices.mjs
 
       - name: Rebuild the price index
+        if: steps.gate.outputs.collect == 'true'
         run: node scripts/build-price-index.mjs
 
       - name: Commit the day's readings
+        if: steps.gate.outputs.collect == 'true'
         run: |
           git config user.name "modelpulse-prices"
           git config user.email "actions@users.noreply.github.com"
           git add src/data/registrySnapshot.ts \
                   src/data/providerPriceSnapshot.ts \
                   src/data/referencePriceSnapshot.ts \
+                  src/data/knownModelSnapshot.ts \
                   src/data/priceIndexData.ts \
                   src/data/priceIndexData.json
           if git diff --cached --quiet; then
@@ -71,6 +94,13 @@ jobs:
             exit 0
           fi
           git commit -m "prices: daily collection $(date -u +%Y-%m-%d) [skip ci]"
+          # The box or the keeper can publish while the fetch runs. Fold origin in before
+          # pushing, or this job fails as non-fast-forward and the day is lost again.
+          git fetch origin main
+          if [ "$(git rev-list --count HEAD..origin/main)" -gt 0 ]; then
+            git -c user.name="modelpulse-prices" -c user.email="actions@users.noreply.github.com" \
+              merge -X ours origin/main -m "prices: fold in origin/main before publishing"
+          fi
           git push
 
       - name: Report what moved
