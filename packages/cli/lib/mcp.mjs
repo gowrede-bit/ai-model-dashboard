@@ -21,6 +21,7 @@ import { createInterface } from 'node:readline';
 import { loadSnapshot, resolveModel } from './catalogue.mjs';
 import { findModels } from './finder.mjs';
 import { estimateCost } from './cost.mjs';
+import { DEFAULT_SITE, fetchLiveStatus } from './status.mjs';
 import { renderStackReportText } from './stack.mjs';
 import { reportFromScan } from './output.mjs';
 
@@ -99,6 +100,36 @@ export const TOOLS = [
     }
   },
   {
+    name: 'compare_models',
+    description:
+      'Compare two to four catalogue models side by side: published price, context window, lifecycle, free tier and successor. Optionally adds live provider state from the ModelPulse status API.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        models: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Two to four catalogue ids or provider model ids.'
+        },
+        live: { type: 'boolean', description: 'Fetch current provider state from the site.' }
+      },
+      required: ['models']
+    }
+  },
+  {
+    name: 'get_status',
+    description:
+      'Report what the catalogue knows about a model or provider lifecycle, and optionally the live provider state from the ModelPulse status API. Returns the reason when the live call fails rather than a guessed state.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        model: { type: 'string', description: 'A catalogue model id or provider model id.' },
+        provider: { type: 'string', description: 'A provider id when no model is given.' },
+        live: { type: 'boolean', description: 'Fetch current provider state from the site.' }
+      }
+    }
+  },
+  {
     name: 'list_models',
     description: 'Search the ModelPulse catalogue by name, id or provider.',
     inputSchema: {
@@ -173,6 +204,59 @@ async function callTool(name, args = {}) {
       growthPct: args.growthPct
     });
     return text({ model: entry.id, pricePerMillion: { input: entry.inputPerMillion, output: entry.outputPerMillion }, estimate });
+  }
+
+  if (name === 'compare_models') {
+    const raw = Array.isArray(args.models) ? args.models : String(args.models ?? '').split(',');
+    const ids = raw.map((value) => String(value).trim()).filter(Boolean);
+    if (ids.length < 2 || ids.length > 4) throw new Error('compare_models needs two to four model ids.');
+    const entries = ids.map((id) => {
+      const entry = resolveModel(id, null);
+      if (!entry) throw new Error(`No catalogue entry matches ${id}.`);
+      return entry;
+    });
+    let live = null;
+    if (args.live === true) live = await fetchLiveStatus(args.site ?? DEFAULT_SITE);
+    return text(
+      entries.map((entry) => ({
+        id: entry.id,
+        name: entry.name,
+        provider: entry.provider,
+        lifecycle: entry.lifecycle,
+        inputPerMillion: entry.inputPerMillion,
+        outputPerMillion: entry.outputPerMillion,
+        contextWindow: entry.contextWindow,
+        freeTier: entry.freeTier,
+        successorLabel: entry.successorLabel ?? null,
+        providerState: live?.ok ? live.statusByProvider[entry.providerId] ?? 'unknown' : undefined,
+        liveStatusError: args.live === true && !live?.ok ? live?.error : undefined
+      }))
+    );
+  }
+
+  if (name === 'get_status') {
+    const entry = args.model ? resolveModel(args.model, null) : null;
+    if (args.model && !entry) throw new Error(`No catalogue entry matches ${String(args.model)}.`);
+    const providerId = entry?.providerId ?? (typeof args.provider === 'string' ? args.provider : null);
+    if (!providerId) throw new Error('get_status needs a model or a provider id.');
+    let live = null;
+    if (args.live === true) live = await fetchLiveStatus(args.site ?? DEFAULT_SITE);
+    return text({
+      model: entry
+        ? {
+            id: entry.id,
+            name: entry.name,
+            lifecycle: entry.lifecycle,
+            statusMessage: entry.statusMessage ?? null,
+            lastVerified: entry.lastVerified ?? null,
+            successorLabel: entry.successorLabel ?? null
+          }
+        : null,
+      provider: providerId,
+      live: live?.ok
+        ? { state: live.statusByProvider[providerId] ?? 'unknown', detail: live.details?.[providerId] ?? null, recordingSince: live.recordingSince }
+        : { checked: false, reason: live?.error ?? 'pass live=true to check' }
+    });
   }
 
   if (name === 'list_models') {

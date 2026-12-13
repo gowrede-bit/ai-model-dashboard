@@ -22,12 +22,13 @@ import { loadSnapshot, resolveModel, catalogueIndex } from './../lib/catalogue.m
 import { buildFallbackPlan, renderStackBadge } from './../lib/stack.mjs';
 import { renderScanMarkdown, renderScanText, reportFromScan, shouldFail } from './../lib/output.mjs';
 import { findModels } from './../lib/finder.mjs';
+import { DEFAULT_SITE as STATUS_SITE, fetchLiveStatus } from './../lib/status.mjs';
 import { estimateCost } from './../lib/cost.mjs';
 import { scanRepository } from './../lib/scan.mjs';
 import { runMcpServer } from './../lib/mcp.mjs';
 
 const VERSION = '1.0.0';
-const DEFAULT_SITE = 'https://aimodeldashboard.com';
+const DEFAULT_SITE = STATUS_SITE;
 
 const HELP = `modelpulse ${VERSION} — the status page for your AI stack
 
@@ -39,6 +40,7 @@ Usage
   modelpulse find                    Shortlist models for a task and budget.
   modelpulse cost <model>            Monthly cost from published rates and a stated workload.
   modelpulse audit [path]            A shareable stack audit: risk, cost shape and migrations.
+  modelpulse status <model>          Catalogue lifecycle, plus live provider state with --live.
   modelpulse badge [path]            Print an SVG badge for a README.
   modelpulse mcp                     Run an MCP server over stdio for agent hosts.
   modelpulse push [path]             Save a scanned stack to an account (session token or API key).
@@ -160,32 +162,6 @@ function infoLines(entry) {
   if (successor) lines.push(`  replacement        ${successor}`);
   if (entry.officialDocUrl) lines.push(`  docs               ${entry.officialDocUrl}`);
   return lines;
-}
-
-/**
- * Read the public status snapshot.
- *
- * This is the one network call the CLI makes, and only when asked. A checker that needs the
- * network to say anything is a checker that fails during the incident it exists for; the
- * lifecycle half is bundled and always available. The live half adds the provider state the
- * site actually measured.
- */
-async function fetchLiveStatus(site) {
-  try {
-    const response = await fetch(`${site.replace(/\/+$/, '')}/data/status.json?days=1`, {
-      headers: { accept: 'application/json' },
-      signal: AbortSignal.timeout(6000)
-    });
-    if (!response.ok) return { ok: false, error: `HTTP ${response.status}` };
-    const payload = await response.json();
-    const statusByProvider = {};
-    for (const provider of payload.providers ?? []) {
-      if (provider?.id && provider?.current?.status) statusByProvider[provider.id] = provider.current.status;
-    }
-    return { ok: true, statusByProvider };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) };
-  }
 }
 
 async function readStackFile(path) {
@@ -575,6 +551,50 @@ async function commandAudit(argv) {
   return 0;
 }
 
+async function commandStatus(argv) {
+  const { positional, flags } = parseArgs(argv);
+  const reference = positional[0];
+  if (!reference) throw new UsageError('status needs a model id.');
+  const entry = resolveModel(reference);
+  if (!entry) throw new UsageError(`No catalogue entry matches “${reference}”.`);
+  const providerId = entry.providerId;
+  const live = flags.live === true ? await fetchLiveStatus(typeof flags.site === 'string' ? flags.site : DEFAULT_SITE) : null;
+  if (flags.json) {
+    print(
+      JSON.stringify(
+        {
+          model: {
+            id: entry.id,
+            name: entry.name,
+            lifecycle: entry.lifecycle,
+            statusMessage: entry.statusMessage ?? null,
+            lastVerified: entry.lastVerified ?? null
+          },
+          provider: providerId,
+          live: live?.ok
+            ? { state: live.statusByProvider[providerId] ?? 'unknown', detail: live.details?.[providerId] ?? null }
+            : { checked: Boolean(live), reason: live?.error ?? 'pass --live to check' }
+        },
+        null,
+        2
+      )
+    );
+    return 0;
+  }
+  print(`${entry.name} — ${entry.lifecycle}`);
+  if (entry.statusMessage) print(`  ${entry.statusMessage}`);
+  if (entry.lastVerified) print(`  last verified ${entry.lastVerified}`);
+  if (live?.ok) {
+    const state = live.statusByProvider[providerId] ?? 'unknown';
+    print(`  live provider state (${providerId}): ${state}`);
+  } else if (live) {
+    print(`  live provider state: not read (${live.error})`);
+  } else {
+    print('  live provider state: pass --live to check the site.');
+  }
+  return 0;
+}
+
 function commandLink(argv) {
   const { positional, flags } = parseArgs(argv);
   const value = positional[0];
@@ -622,6 +642,8 @@ export async function run(argv = process.argv.slice(2)) {
         return commandCost(rest);
       case 'audit':
         return await commandAudit(rest);
+      case 'status':
+        return await commandStatus(rest);
       case 'badge':
         return await commandBadge(rest);
       case 'mcp':

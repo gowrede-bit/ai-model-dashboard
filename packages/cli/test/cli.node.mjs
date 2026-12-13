@@ -112,6 +112,27 @@ describe('MCP dispatch', () => {
     );
   });
 
+  it('compares models and reports lifecycle status through MCP', async () => {
+    const compare = await handleMessage({
+      jsonrpc: '2.0',
+      id: 8,
+      method: 'tools/call',
+      params: { name: 'compare_models', arguments: { models: ['gpt-4o', 'claude-sonnet-4-5'] } }
+    });
+    const rows = JSON.parse(compare.result.content[0].text);
+    assert.deepEqual(rows.map((row) => row.id), ['gpt-4o', 'claude-sonnet-4-5']);
+
+    const status = await handleMessage({
+      jsonrpc: '2.0',
+      id: 9,
+      method: 'tools/call',
+      params: { name: 'get_status', arguments: { model: 'claude-3-5-sonnet' } }
+    });
+    const payload = JSON.parse(status.result.content[0].text);
+    assert.equal(payload.model.lifecycle, 'retired');
+    assert.equal(payload.live.checked, false);
+  });
+
   it('returns a catalogue row for get_model and an error for an unknown tool', async () => {
     const found = await handleMessage({
       jsonrpc: '2.0',

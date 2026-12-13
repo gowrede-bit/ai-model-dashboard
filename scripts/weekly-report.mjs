@@ -16,6 +16,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const OUT_INDEX = process.argv.indexOf('--out');
 const OUT = OUT_INDEX !== -1 ? process.argv[OUT_INDEX + 1] : null;
+const QUARTERLY = process.argv.includes('--quarterly');
+const WINDOW_DAYS = QUARTERLY ? 90 : 7;
 
 const { createCloudServices } = await import(pathToFileURL(join(ROOT, 'server', 'cloud', 'index.mjs')).href);
 const { loadCatalogueDigest } = await import(pathToFileURL(join(ROOT, 'server', 'catalogue.mjs')).href);
@@ -43,7 +45,8 @@ const deprecated = entries.filter((entry) => entry.lifecycle === 'deprecated').l
 const scorecards = buildScorecards({
   statusIndex: cloud.statusIndex,
   snapshots: cloud.snapshots,
-  catalogue: entries
+  catalogue: entries,
+  days: WINDOW_DAYS
 });
 const measured = scorecards.filter((card) => card.reliability.measuredDays > 0);
 const bad = measured.filter((card) => card.reliability.badDays > 0);
@@ -51,16 +54,23 @@ const worst = [...measured].sort((a, b) => (a.reliability.uptimePct ?? 100) - (b
 
 const publicStacks = cloud.stacks.listPublicStacks({ limit: 200 });
 const week = new Date().toISOString().slice(0, 10);
+const sinceIso = new Date(Date.now() - (WINDOW_DAYS - 1) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const changedInWindow = entries.filter(
+  (entry) =>
+    (typeof entry.deprecatedAt === 'string' && entry.deprecatedAt.slice(0, 10) >= sinceIso) ||
+    (typeof entry.retiredAt === 'string' && entry.retiredAt.slice(0, 10) >= sinceIso)
+);
 
 const lines = [
-  `# ModelPulse weekly report — ${week}`,
+  `# ModelPulse ${QUARTERLY ? 'quarterly' : 'weekly'} report — ${week}`,
   '',
-  'Generated from the catalogue snapshot, recorded provider history, price index and published stacks. No estimate is included.',
+  `Generated from the catalogue snapshot, recorded provider history, price index and published stacks, over a ${WINDOW_DAYS}-day window. No estimate is included.`,
   '',
   '## Catalogue',
   '',
   `- ${entries.length} models · ${free} with a free tier · ${unpriced} with no published price`,
   `- ${retired} retired · ${deprecated} deprecated`,
+  `- ${changedInWindow.length} model${changedInWindow.length === 1 ? '' : 's'} deprecated or retired in this ${QUARTERLY ? 'quarter' : 'week'}`,
   `- Catalogue snapshot: ${digest.generatedAt ?? 'unknown'}`,
   '',
   '## Provider reliability',
