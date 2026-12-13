@@ -25,6 +25,11 @@ LOG_DIR="$ROOT/.workbuddy-ai/logs"
 LOG="$LOG_DIR/price-chain.log"
 
 mkdir -p "$LOG_DIR"
+# Bound the log: an unattended file that grows forever eventually fails to write, and the first
+# sign is a silent day rather than a full disk.
+if [ -f "$LOG" ] && [ "$(wc -c <"$LOG" 2>/dev/null || echo 0)" -gt 5000000 ]; then
+  mv "$LOG" "$LOG.$(date +%Y%m%d-%H%M%S).old" 2>/dev/null || true
+fi
 cd "$ROOT" || exit 1
 export PATH="$NODE_BIN:/usr/bin:/bin:/usr/sbin:/sbin"
 
@@ -161,6 +166,15 @@ if [ "$ahead" -gt 0 ]; then
     say "push: FAILED — $ahead commit(s) still local; the next run will retry"
     exit 1
   fi
+fi
+
+# Keep the loopback fallback's build in step. The local-site agent serves dist/ from this
+# checkout, so without a build it silently ages a day behind even on days collection worked.
+# A failed build must not mark the day uncollected: the data is already committed.
+if SITE_ORIGIN=http://127.0.0.1:4173 npm run build >>"$LOG" 2>&1; then
+  say "local site: rebuilt"
+else
+  say "local site: build FAILED (the collection was still committed)"
 fi
 
 # Mark the day as attempted. Two things start this chain - the 09:00 calendar job and the

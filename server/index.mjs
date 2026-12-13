@@ -50,20 +50,24 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const DIST_DIR = join(ROOT, 'dist');
 
 /**
- * The generated price index, read once at startup.
+ * The generated indexes, read **per request**, not once at startup.
  *
- * `/healthz` reports its `generatedAt` so an external monitor can tell a live process
- * with stale data from a live process with today's data. The file is written by
- * `npm run build:price-index`; a checkout that has never built it gets `null`, and the
- * health payload says so instead of pretending the index is current.
+ * They are rewritten by the daily chain and the six-hourly status build. Reading them at
+ * startup meant a long-lived process reported yesterday's figures on `/healthz` while the
+ * pages it served were current — and the external watchdog uses exactly those timestamps,
+ * so the false staleness was an outage waiting to happen. `/status` reads the index per
+ * request too, so a provider added to the catalogue appears without a restart.
  */
-const PRICE_INDEX = (() => {
+async function readGeneratedJson(path) {
   try {
-    return JSON.parse(readFileSync(join(ROOT, 'src', 'data', 'priceIndexData.json'), 'utf8'));
+    return JSON.parse(await readFile(path, 'utf8'));
   } catch {
     return null;
   }
-})();
+}
+
+const readPriceIndex = () => readGeneratedJson(join(ROOT, 'src', 'data', 'priceIndexData.json'));
+const readStatusIndex = () => readGeneratedJson(join(ROOT, 'server', 'data', 'status-index.json'));
 
 /**
  * Read `.env` here, at module scope, and not inside `main()`.
@@ -453,8 +457,8 @@ async function main() {
         // monitor does not have to parse prose to decide whether to alert.
         if (url.pathname === '/healthz' || url.pathname === '/healthz/') {
           const payload = healthPayload({
-            statusIndex: cloud.statusIndex,
-            priceIndex: PRICE_INDEX
+            statusIndex: await readStatusIndex(),
+            priceIndex: await readPriceIndex()
           });
           await sendJson(
             res,
@@ -472,7 +476,7 @@ async function main() {
         // content is a measurement that changes every six hours — a prerendered copy would
         // be as stale as the last deploy, which is the opposite of what a status page is for.
         if (url.pathname === '/status' || url.pathname === '/status/') {
-          const index = cloud.statusIndex;
+          const index = (await readStatusIndex()) ?? cloud.statusIndex;
           if (!index) {
             res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' });
             res.end('The status index has not been built. Run `npm run build:status-index`.');
@@ -567,7 +571,7 @@ async function main() {
         // than one bar per day. Generated here for the same reason the page is — a
         // prerendered copy would be a feed of the last deploy.
         if (url.pathname === '/status/rss.xml' || url.pathname === '/status/feed.xml') {
-          const index = cloud.statusIndex;
+          const index = (await readStatusIndex()) ?? cloud.statusIndex;
           if (!index) {
             res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' });
             res.end('The status index has not been built. Run `npm run build:status-index`.');
