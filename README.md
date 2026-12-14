@@ -278,6 +278,16 @@ Consequences worth knowing:
 - **RTT is a gateway measurement, not a model measurement.** Probes target
   `PROVIDER_PING_TARGETS[providerId]`, so every model on a provider shares the same latency
   series and the same sparkline. The UI labels it "Gateway RTT" for that reason.
+- **The probe always hits the API host that serves the models — never the provider's status
+  page.** A status page is a different server: Cloudflare-fronted, edge-cached, serving a
+  static JSON file rather than the models. OpenAI and Anthropic were measured at their status
+  pages until 2026-12-14, while every other provider was measured at its API host, and the
+  published Anthropic figure came out **34% below** what a typical network sees on
+  `api.anthropic.com` (6 ms from ten countries against a 213 ms median on the API). The error
+  was not noise — it was a different machine, and a reader comparing the site with their own
+  API call was comparing two different servers. The status feeds are still read, and they are
+  still the right source for **incidents**; `shared/providerPingTargets.test.mjs` fails the
+  build if a ping target ever points at a `status.` host again.
 - **A failed probe contributes no latency sample.** `ProviderProbe.latencyMs` is `null` whenever
   no round trip completed, and the merge skips nulls. Previously a timeout was reported as a tidy
   `4000ms` and a refused connection as `25ms` — neither is a round-trip time, and both were being

@@ -19,10 +19,33 @@
  * ## What the URLs are
  *
  * Each one is a URL that answers **without an API key**, so the measurement costs nothing
- * and can be made as often as the history needs. Where a provider publishes a status feed,
- * that is used. Where it does not, the endpoint that lists its models is used instead.
+ * and can be made as often as the history needs.
  *
- * Two of them are worth calling out:
+ * **They are always the API host that serves the models — never the provider's status page.**
+ *
+ * That rule changed on 2026-12-14, and the reason is worth keeping. OpenAI and Anthropic were
+ * measured at `status.openai.com` and `status.claude.com` while every other provider was
+ * measured at its API host. A status page is a different server: Cloudflare-fronted,
+ * edge-cached, and serving a static JSON file rather than the models. So the published number
+ * described a server nobody calls. Measured the same hour, from ten countries:
+ *
+ * | endpoint | from the collector | network median |
+ * |---|---|---|
+ * | `status.claude.com` (what was published) | 176 ms | **6 ms** [5–23] — an edge-cached file |
+ * | `api.anthropic.com` (what developers call) | **496 ms** | 213 ms [45–299] |
+ * | `status.openai.com` (what was published) | 226 ms | 217 ms |
+ * | `api.openai.com` (what developers call) | **367 ms** | 202 ms |
+ *
+ * The site's Anthropic figure was therefore 34% below what a typical network sees on the API,
+ * and the error was not noise — it was a different machine. A reader comparing the site with
+ * their own `api.anthropic.com` call was comparing two different servers.
+ *
+ * The status feeds are still read, and they are still the right source for **incidents** —
+ * they are in `STATUSPAGE_FEEDS` in `src/services/providerStatusService.ts`, and they are
+ * fetched for exactly that purpose. A status feed knows about an incident; it does not know
+ * how long the API took to answer.
+ *
+ * Three of the targets are worth calling out:
  *
  * - **Google** is `/v1beta/models`, not the bare root. The root answers 404, so probing it
  *   measured a missing page rather than the API — and a 404 on a gateway is exactly the kind
@@ -31,6 +54,12 @@
  *   without a key — it is Azure's own health response. The hostname the catalogue used,
  *   `models.inference.ai.azure.com`, **does not resolve at all**, so every reading for Azure
  *   was "the host could not be found" dressed up as a degraded provider.
+ * - **OpenAI and Anthropic** answer `401` without a key, which the probe reads as "the gateway
+ *   answered and refused us" — a healthy gateway, not an outage. `api.openai.com` also sends
+ *   `Access-Control-Allow-Origin: *`, so the browser can still read its status code;
+ *   `api.anthropic.com` sends no CORS header, so the browser falls back to the opaque
+ *   reachability probe for it. The round trip is still measured; only the browser can no
+ *   longer report the HTTP code for that one provider.
  * - **Ollama and LM Studio** are on localhost. They are not providers, they are runtimes the
  *   reader may have running, and they are recorded separately from the hosted ones for that
  *   reason: "your local runtime answered" is not "the provider was up".
@@ -42,8 +71,8 @@
  * @type {Record<string, string>}
  */
 export const PROVIDER_PING_TARGETS = {
-  openai: 'https://status.openai.com/api/v2/status.json',
-  anthropic: 'https://status.claude.com/api/v2/status.json',
+  openai: 'https://api.openai.com/v1/models',
+  anthropic: 'https://api.anthropic.com/v1/models',
   google: 'https://generativelanguage.googleapis.com/v1beta/models',
   groq: 'https://api.groq.com/openai/v1/models',
   deepseek: 'https://api.deepseek.com',
