@@ -236,6 +236,24 @@ The server banner at boot is the quickest way to confirm both were read:
 `https://aimodeldashboard.com/auth-api/github/callback` as allowed redirect URIs. Until the DNS
 record exists the buttons will round-trip to an error — email-code sign-in works either way.
 
+### Proving mail works before anyone signs up
+
+```powershell
+cd C:\modelpulse
+node scripts/test-mail.mjs --to you@example.com
+```
+
+It hands one real message to the configured SMTP server and prints the transport it used. With no
+`--to` it sends to `SMTP_TEST_TO`, or to the address the site sends from, so a box with only a
+`.env` can run it unattended. The check proves the handoff, not the inbox: confirm the message
+lands, and is not in spam, from a real mailbox.
+
+Today the box sends as `aimodeldashboardpluse@gmail.com` through Gmail's SMTP. That works, and it
+means Gmail's SPF and DKIM sign the message — not the domain's. If the sending address later moves
+onto `aimodeldashboard.com`, the DNS records below stop being optional: with Gmail the domain
+address has to be an alias on that account, the SPF record needs `include:_spf.google.com`, and
+Google signs DKIM for the domain only once that alias exists.
+
 ## Private beta, then public
 
 `deploy.bat` builds with `SITE_ORIGIN=https://aimodeldashboard.com` and `SITE_NOINDEX=true`, so
@@ -360,7 +378,7 @@ the domain itself and the Cloudflare account that fronts it.
   routes answer `webhook_not_configured` until they are.
 - **No accounts yet.** `server\data\modelpulse.db` is empty — zero accounts at boot.
 
-## After the domain resolves — run these two before inviting anyone
+## After the domain resolves — run these before inviting anyone
 
 ```bash
 # The deployed response: HTTPS, HSTS, CSP upgrade, canonical/og:url, robots, sitemap,
@@ -370,16 +388,20 @@ node scripts/check-live-origin.mjs --url https://aimodeldashboard.com --private
 # The sending domain: MX, SPF, DMARC and DKIM (DNS over HTTPS, no local resolver needed).
 node scripts/check-email-dns.mjs --domain aimodeldashboard.com \
   --selector <the-selector-your-mail-provider-gave-you>
+
+# The mail path itself: one real message through the configured SMTP server.
+node scripts/test-mail.mjs --to you@example.com
 ```
 
-- Drop `--private` on launch day (the build is public then) and re-run both after the public deploy.
+- Drop `--private` on launch day (the build is public then) and re-run all three after the public deploy.
 - `check-live-origin` exits 1 on a hard failure and prints `!` for advisories. It is the script that
   catches the silent `x-forwarded-proto` trap: without that header HSTS and the CSP
   `upgrade-insecure-requests` directive are dropped and the page still looks fine.
 - `check-email-dns` exits 1 if there is no MX, no single `v=spf1`, no enforcing DMARC, or no DKIM
   key under the selector. It prints the exact record to add.
-- Neither replaces the real end-to-end test: send a sign-in code to Gmail, Outlook and Yahoo and
-  confirm it lands in the inbox, not spam.
+- Neither DNS check replaces the real end-to-end test: `test-mail` hands a message to the SMTP
+  server, and only a real mailbox can say the rest — send a sign-in code to Gmail, Outlook and
+  Yahoo and confirm it lands in the inbox, not spam.
 
 ## The iPhone check (Mobile Safari)
 
