@@ -46,6 +46,11 @@ try {
   process.exit(2);
 }
 
+// The origin the document is supposed to name. Usually the same as the one fetched, but the box
+// is reachable at a Tailscale address while serving the production canonical — which is correct,
+// and is why the two are separate.
+const EXPECT = value('--expect-origin') ?? origin.href;
+
 if (origin.protocol !== 'https:' && !allowHttp) {
   console.error(`Refusing to check a non-HTTPS origin: ${origin.href} (use --allow-http only for local tests)`);
   process.exit(2);
@@ -72,6 +77,7 @@ if (landing.error) {
   checks.push({ id: 'landing', ok: landing.response.ok, detail: `${landing.response.status} ${landing.response.url}` });
   checks.push(...checkLanding({
     origin: origin.href,
+    expectOrigin: EXPECT,
     url: landing.response.url,
     headers: landing.response.headers,
     html: landing.body,
@@ -101,7 +107,7 @@ if (sitemap.error) {
   checks.push({ id: 'sitemap', ok: false, detail: sitemap.error.message });
 } else {
   checks.push({ id: 'sitemap-status', ok: sitemap.response.ok, detail: `${sitemap.response.status}` });
-  checks.push(...checkSitemap(sitemap.body, origin.href));
+  checks.push(...checkSitemap(sitemap.body, EXPECT));
 }
 
 const health = await get('/healthz');
@@ -118,7 +124,10 @@ if (missing.error) {
   checks.push(...checkNotFound(missing.response.status));
 }
 
-console.log(`\nModelPulse live-origin check — ${origin.href}${privateLaunch ? ' (private build)' : ''}\n`);
+console.log(
+  `\nModelPulse live-origin check — ${origin.href}${privateLaunch ? ' (private build)' : ''}` +
+    `${EXPECT !== origin.href ? `\nexpecting the document to name ${EXPECT}` : ''}\n`
+);
 for (const entry of checks) {
   const mark = entry.ok ? '✓' : entry.advisory ? '!' : '✗';
   console.log(`${mark} ${entry.id.padEnd(22)} ${entry.detail}`);

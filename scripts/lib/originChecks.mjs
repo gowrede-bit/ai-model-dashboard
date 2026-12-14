@@ -55,8 +55,21 @@ function stripTrailingSlash(value) {
  * Check the landing document's headers and metadata.
  *
  * `allowHttp` exists for local runs only; a published origin must be HTTPS.
+ *
+ * `expectOrigin` is the origin the document is *supposed* to name — the production domain — which
+ * is not always the origin you fetched from. The box serves `https://aimodeldashboard.com` as its
+ * canonical while it is reachable at a Tailscale address; checking one against the other is not a
+ * defect, it is the point.
  */
-export function checkLanding({ origin, url, headers, html, allowHttp = false, privateLaunch = false }) {
+export function checkLanding({
+  origin,
+  url,
+  headers,
+  html,
+  allowHttp = false,
+  privateLaunch = false,
+  expectOrigin = origin
+}) {
   const out = [];
   const get = (name) => headers.get(name) ?? '';
 
@@ -118,7 +131,7 @@ export function checkLanding({ origin, url, headers, html, allowHttp = false, pr
   );
 
   const canonical = linkHref(html, 'canonical');
-  const expectedCanonical = `${stripTrailingSlash(origin)}/`;
+  const expectedCanonical = `${stripTrailingSlash(expectOrigin)}/`;
   out.push(
     check(
       'canonical',
@@ -136,13 +149,17 @@ export function checkLanding({ origin, url, headers, html, allowHttp = false, pr
     )
   );
 
+  // The placeholder test is about the document's own claim of identity — its canonical and its
+  // social URL. The whole document legitimately mentions `localhost` (the CSP allows the local
+  // measurement service), so a document-wide test would flag a correct build.
+  const identity = `${canonical ?? ''} ${ogUrl ?? ''}`;
   out.push(
     check(
       'no-placeholder-origin',
-      !/modelpulse\.invalid|localhost|127\.0\.0\.1/i.test(html),
-      /modelpulse\.invalid|localhost|127\.0\.0\.1/i.test(html)
-        ? 'the document names a placeholder or local host'
-        : 'no placeholder origin in the document'
+      !/modelpulse\.invalid|localhost|127\.0\.0\.1/i.test(identity),
+      /modelpulse\.invalid|localhost|127\.0\.0\.1/i.test(identity)
+        ? `the document names a placeholder or local host (${identity.trim()})`
+        : 'the canonical and og:url name a real origin'
     )
   );
 
