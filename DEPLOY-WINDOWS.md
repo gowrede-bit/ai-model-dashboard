@@ -610,6 +610,24 @@ then check the sign-in dialog: the probe flips to "registered" on its own.
 a lost character made Google answer `invalid_client: The OAuth client was not
 found`. Read the downloaded JSON, never a screenshot of it.)
 
+### Proving mail works before anyone signs up
+
+```powershell
+cd C:\modelpulse
+node scripts/test-mail.mjs --to you@example.com
+```
+
+It hands one real message to the configured SMTP server and prints the transport it used. With no
+`--to` it sends to `SMTP_TEST_TO`, or to the address the site sends from, so a box with only a
+`.env` can run it unattended. The check proves the handoff, not the inbox: confirm the message
+lands, and is not in spam, from a real mailbox.
+
+Today the box sends as `aimodeldashboardpluse@gmail.com` through Gmail's SMTP. That works, and it
+means Gmail's SPF and DKIM sign the message — not the domain's. If the sending address later moves
+onto `aimodeldashboard.com`, the DNS records below stop being optional: with Gmail the domain
+address has to be an alias on that account, the SPF record needs `include:_spf.google.com`, and
+Google signs DKIM for the domain only once that alias exists.
+
 ## Private beta, then public
 
 `deploy.bat` builds with `SITE_ORIGIN=https://aimodeldashboard.com` and `SITE_NOINDEX=true`, so
@@ -1079,6 +1097,47 @@ the domain itself and the Cloudflare account that fronts it.
   on, and the Funnel address goes away when the domain lands.
 - **Two accounts.** `server\data\modelpulse.db` has two rows — the owner's, and one created by
   the billing proof, which was removed again afterwards.
+
+## After the domain resolves — run these before inviting anyone
+
+```bash
+# The deployed response: HTTPS, HSTS, CSP upgrade, canonical/og:url, robots, sitemap,
+# /app noindex and /healthz.
+node scripts/check-live-origin.mjs --url https://aimodeldashboard.com --private
+
+# The sending domain: MX, SPF, DMARC and DKIM (DNS over HTTPS, no local resolver needed).
+node scripts/check-email-dns.mjs --domain aimodeldashboard.com \
+  --selector <the-selector-your-mail-provider-gave-you>
+
+# The mail path itself: one real message through the configured SMTP server.
+node scripts/test-mail.mjs --to you@example.com
+```
+
+- Drop `--private` on launch day (the build is public then) and re-run all three after the public deploy.
+- `check-live-origin` exits 1 on a hard failure and prints `!` for advisories. It is the script that
+  catches the silent `x-forwarded-proto` trap: without that header HSTS and the CSP
+  `upgrade-insecure-requests` directive are dropped and the page still looks fine.
+- `check-email-dns` exits 1 if there is no MX, no single `v=spf1`, no enforcing DMARC, or no DKIM
+  key under the selector. It prints the exact record to add.
+- Neither DNS check replaces the real end-to-end test: `test-mail` hands a message to the SMTP
+  server, and only a real mailbox can say the rest — send a sign-in code to Gmail, Outlook and
+  Yahoo and confirm it lands in the inbox, not spam.
+
+### When the box answers on one address and serves another
+
+The box is reachable at `https://sapthagiri.tail8fb3df.ts.net` while the pages it serves name
+`https://aimodeldashboard.com` as canonical. That is correct — the canonical is where the site
+will live — but a check that compares the fetched host with the canonical in the document would
+report a mismatch that is not a defect. So the check is told which origin the document is supposed
+to name:
+
+```bash
+node scripts/check-live-origin.mjs --url https://sapthagiri.tail8fb3df.ts.net \
+  --expect-origin https://aimodeldashboard.com --private
+```
+
+Without `--expect-origin`, the expected origin is the URL that was fetched, which is what you want
+once the domain itself answers.
 
 ## The site is already public (2026-11-27)
 
