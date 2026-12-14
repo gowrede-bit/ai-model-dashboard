@@ -16,7 +16,7 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-13",
+  "generatedAt": "2026-12-14",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
   "tracked": 466,
   "priced": 443,
@@ -24,9 +24,9 @@ export const PRICE_INDEX_DATA: PriceIndex = {
   "unpriced": 9,
   "medianInput": 0.5,
   "medianOutput": 2,
-  "changes": 888,
-  "up": 442,
-  "down": 446,
+  "changes": 902,
+  "up": 450,
+  "down": 452,
   "modelsChanged": 131,
   "days": [
     {
@@ -273,6 +273,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-12-13",
       "up": 3,
       "down": 3
+    },
+    {
+      "day": "2026-12-14",
+      "up": 8,
+      "down": 6
     }
   ],
   "rises": [
@@ -477,7 +482,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 65,
+  "spanDays": 66,
   "unlisted": [
     [
       "qwen",
