@@ -137,6 +137,55 @@ describe('resolveUpstreamId', () => {
 });
 
 describe('measureModel', () => {
+  it('retries with the budget parameter the provider names', async () => {
+    // The recent OpenAI models reject `max_tokens` by name and ask for `max_completion_tokens`.
+    // The rejected request generated nothing, so the retry costs nothing but a round trip — and
+    // without it the measurement cannot run against those models at all.
+    const bodies = [];
+    globalThis.fetch = vi.fn(async (_url, init) => {
+      const body = JSON.parse(init.body);
+      bodies.push(body);
+      if (body.max_tokens !== undefined) {
+        return new Response(
+          JSON.stringify({
+            error: {
+              message: "Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead.",
+              type: 'invalid_request_error',
+              param: 'max_tokens'
+            }
+          }),
+          { status: 400, headers: { 'content-type': 'application/json' } }
+        );
+      }
+      return sseResponse(OPENAI_FRAMES, 200, {}, 250);
+    });
+
+    const outcome = await measureModel({ model: MODEL, apiKey: 'test-key' });
+
+    expect(outcome.ok).toBe(true);
+    expect(bodies).toHaveLength(2);
+    expect(bodies[0].max_tokens).toBeGreaterThan(0);
+    expect(bodies[1].max_completion_tokens).toBeGreaterThan(0);
+    expect(bodies[1].max_tokens).toBeUndefined();
+  });
+
+  it('does not retry a failure that has nothing to do with the parameter name', async () => {
+    const calls = [];
+    globalThis.fetch = vi.fn(async (_url, init) => {
+      calls.push(JSON.parse(init.body));
+      return new Response(JSON.stringify({ error: { message: 'Invalid API key' } }), {
+        status: 401,
+        headers: { 'content-type': 'application/json' }
+      });
+    });
+
+    const outcome = await measureModel({ model: MODEL, apiKey: 'test-key' });
+
+    expect(outcome.ok).toBe(false);
+    // One call, not two: a refused key is not a naming problem.
+    expect(calls).toHaveLength(1);
+  });
+
   it('records TTFT and decode speed from a real stream', async () => {
     // Wide enough between frames to clear `MIN_DECODE_WINDOW_MS` — this test is about a streamed
     // completion, and the abstention case has its own test below.
