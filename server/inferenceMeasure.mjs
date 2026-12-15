@@ -284,8 +284,14 @@ function authHeaders(apiFormat, apiKey) {
  * prompt asks for, and no more. The **server's recorder** asks for the same, because a
  * reasoning model can spend its whole budget thinking and emit no content at all — and a stream
  * with no content has no first token to time.
+ *
+ * `useCompletionTokens` names the budget the way the newer OpenAI models want it. Both names
+ * are in use in the wild and neither is universal: `max_tokens` is what most OpenAI-compatible
+ * providers expect, and `max_completion_tokens` is what the recent OpenAI models **reject**
+ * `max_tokens` for. The name is therefore not a guess made here — the call is made, and if the
+ * provider says the name is unsupported, the measurement is retried with the other one.
  */
-function requestBody(apiFormat, upstreamId, maxTokens = MEASUREMENT_MAX_TOKENS) {
+function requestBody(apiFormat, upstreamId, maxTokens = MEASUREMENT_MAX_TOKENS, useCompletionTokens = false) {
   if (apiFormat === 'anthropic') {
     return {
       model: upstreamId,
@@ -297,11 +303,24 @@ function requestBody(apiFormat, upstreamId, maxTokens = MEASUREMENT_MAX_TOKENS) 
   return {
     model: upstreamId,
     messages: [{ role: 'user', content: MEASUREMENT_PROMPT }],
-    max_tokens: maxTokens,
+    [useCompletionTokens ? 'max_completion_tokens' : 'max_tokens']: maxTokens,
     stream: true,
     // Not every provider honours this, which is exactly why tokensEstimated exists.
     stream_options: { include_usage: true }
   };
+}
+
+/**
+ * Does the provider's own answer say the budget parameter was the wrong name?
+ *
+ * The wording is the provider's, not ours: OpenAI says "Unsupported parameter: 'max_tokens' is
+ * not supported with this model. Use 'max_completion_tokens' instead." A provider that wanted
+ * the other name says the same thing the other way round. Both are a **rejected request**, so
+ * nothing was generated and nothing was charged — the retry is free.
+ */
+function budgetParameterRejected(detail) {
+  if (typeof detail !== 'string' || detail === '') return false;
+  return /max_(?:completion_)?tokens/i.test(detail) && /unsupported|not supported|unrecognized|unknown|invalid/i.test(detail);
 }
 
 /**
@@ -397,11 +416,19 @@ export async function measureModel({ model, apiKey, modelsUrl, maxTokens = MEASU
     upstreamModelId: resolution.id
   };
 
-  try {
+  /**
+   * The call, with the budget parameter's name settled by the provider if it has an opinion.
+   *
+   * The first attempt uses `max_tokens`, which most OpenAI-compatible providers expect. If the
+   * provider answers that the name is not supported by this model, the measurement is retried
+   * once with `max_completion_tokens` — the name the recent OpenAI models require. The rejected
+   * attempt generated nothing, so the retry costs nothing but a round trip.
+   */
+  async function call(useCompletionTokens) {
     const response = await fetch(model.endpointUrl, {
       method: 'POST',
       headers: authHeaders(apiFormat, apiKey),
-      body: JSON.stringify(requestBody(apiFormat, resolution.id, maxTokens)),
+      body: JSON.stringify(requestBody(apiFormat, resolution.id, maxTokens, useCompletionTokens)),
       signal: AbortSignal.timeout(MEASUREMENT_TIMEOUT_MS)
     });
 
@@ -430,15 +457,25 @@ export async function measureModel({ model, apiKey, modelsUrl, maxTokens = MEASU
     if (notAStream) return notAStream;
 
     if (!response.body) {
-      return {
-        ok: false,
-        kind: 'failed',
-        reason: 'The response had no readable body, so no stream could be measured.'
-      };
+      return { ok: false, kind: 'failed', reason: 'The response had no readable body, so no stream could be measured.' };
     }
 
     await consumeSse(response.body, (payload) => readFrame(apiFormat, payload, acc));
     return buildSample(model, acc, startedAt, rateLimit);
+  }
+
+  try {
+    const first = await call(false);
+    if (first.ok) return first;
+    // The provider named the parameter it wanted. Try the other name once.
+    if (
+      apiFormat === 'openai' &&
+      budgetParameterRejected(first.reason) &&
+      /max_completion_tokens/i.test(first.reason)
+    ) {
+      return await call(true);
+    }
+    return first;
   } catch (err) {
     return { ok: false, kind: 'failed', reason: describeError(err) };
   }

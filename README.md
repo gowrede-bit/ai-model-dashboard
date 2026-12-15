@@ -1120,7 +1120,7 @@ A failed call produces **no sample** — there is no first token to record — a
 reported by `GET /api/inference/history` under `outcomes`, so an empty chart has a stated reason
 rather than a silence.
 
-**Why the measurement asks for a hundred numbers.** The prompt used to ask for the numbers 1 to
+**And the measurement asks for a hundred numbers.** The prompt used to ask for the numbers 1 to
 20 — about sixty tokens — and almost every provider delivered that in a **single chunk**. The
 decode window (first content token to last) was then under 200 ms, which is the floor below which
 a tokens-per-second figure is refused, so the speed column was empty for almost every model: not
@@ -1129,6 +1129,14 @@ for a hundred numbers (~200 tokens) and the budget is 256, on the browser path a
 alike, so the two instruments still measure the same way. A provider that still delivers the whole
 answer in one chunk reports no speed, and that is the truth: the stream really did arrive
 buffered.
+
+**The budget parameter's name is the provider's to decide.** The measurement sends
+`max_tokens`, which most OpenAI-compatible providers expect. The recent OpenAI models reject
+that name outright — *"Unsupported parameter: 'max_tokens' is not supported with this model. Use
+'max_completion_tokens' instead"* — and a measurement that cannot be sent cannot be taken. So
+both instruments try the other name when the provider names it: the rejected request generated
+nothing and cost nothing, and the retry is one round trip. The failure is only retried when the
+provider's own words point at the parameter name; a refused key is still a refused key.
 
 **Where the measurements are shown.** A generation is measured **per provider** — a Groq round
 trip is not an OpenRouter one — so a measurement belongs to the listing that produced it:
