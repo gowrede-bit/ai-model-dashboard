@@ -85,21 +85,36 @@ export function createInferenceHistoryStore(db, { now = () => Date.now(), log = 
     END;
   `);
 
+  // The `paid` column, for a database that was created before it existed.
+  //
+  // `CREATE TABLE IF NOT EXISTS` does not add a column to a table that is already there, so the
+  // migration is explicit and conditional. An `ALTER TABLE ... ADD COLUMN` is not an UPDATE, so
+  // the append-only trigger does not object — and the rows it leaves behind keep their values.
+  // Every existing row is a free call: the paid set did not exist before, which is exactly what
+  // the default says.
+  const columns = db.prepare('PRAGMA table_info(inference_samples)').all();
+  if (!columns.some((column) => column.name === 'paid')) {
+    db.exec('ALTER TABLE inference_samples ADD COLUMN paid INTEGER NOT NULL DEFAULT 0');
+  }
+
   const insert = db.prepare(`
     INSERT OR IGNORE INTO inference_samples
       (model_id, provider_id, at, ttft_ms, total_ms, output_tokens, tokens_estimated,
-       tokens_per_sec, decode_window_ms, upstream_model_id, cost_usd)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       tokens_per_sec, decode_window_ms, upstream_model_id, cost_usd, paid)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   /**
    * Append one measured sample.
    *
    * @param {object} sample The sample the measuring code produced.
-   * @param {{ providerId?: string }} [context]
+   * @param {{ providerId?: string, paid?: boolean }} [context]
+   *   `paid` says whether the call was charged. A call on a provider's free allowance is not,
+   *   and its cost is recorded as **none** rather than as the catalogue's list price for the
+   *   tokens — the site did not pay that, and the day's measurement budget must not count it.
    * @returns {boolean} Whether a row was written.
    */
-  function record(sample, { providerId = null } = {}) {
+  function record(sample, { providerId = null, paid = false } = {}) {
     if (!sample || typeof sample !== 'object') return false;
     const ttftMs = Number(sample.ttftMs);
     const totalMs = Number(sample.totalMs);
@@ -117,7 +132,10 @@ export function createInferenceHistoryStore(db, { now = () => Date.now(), log = 
     const window = sample.decodeWindowMs;
     const decodeWindowMs = typeof window === 'number' && Number.isFinite(window) ? Math.round(window) : null;
     const cost = sample.costUsd;
-    const costUsd = typeof cost === 'number' && Number.isFinite(cost) ? cost : null;
+    // A free call has no cost. The catalogue's list price for its tokens is what a *paid* call
+    // would cost, and the site is not paying it, so the number is not stored.
+    const costUsd =
+      paid === true && typeof cost === 'number' && Number.isFinite(cost) ? cost : null;
 
     const result = insert.run(
       String(sample.modelId ?? ''),
@@ -130,7 +148,8 @@ export function createInferenceHistoryStore(db, { now = () => Date.now(), log = 
       tokensPerSec,
       decodeWindowMs,
       typeof sample.upstreamModelId === 'string' ? sample.upstreamModelId : null,
-      costUsd
+      costUsd,
+      paid === true ? 1 : 0
     );
     return Number(result.changes ?? 0) > 0;
   }
@@ -151,7 +170,7 @@ export function createInferenceHistoryStore(db, { now = () => Date.now(), log = 
     const rows = db
       .prepare(`
         SELECT model_id, provider_id, at, ttft_ms, total_ms, output_tokens, tokens_estimated,
-               tokens_per_sec, decode_window_ms, upstream_model_id, cost_usd
+               tokens_per_sec, decode_window_ms, upstream_model_id, cost_usd, paid
         FROM inference_samples
         WHERE at >= ?
         ORDER BY at ASC
@@ -170,7 +189,11 @@ export function createInferenceHistoryStore(db, { now = () => Date.now(), log = 
         tokensPerSec: row.tokens_per_sec === null ? null : row.tokens_per_sec,
         decodeWindowMs: row.decode_window_ms ?? undefined,
         upstreamModelId: row.upstream_model_id ?? undefined,
-        costUsd: row.cost_usd === null ? null : row.cost_usd,
+        // The cost of a **free** call is none, whatever the catalogue's list price says. The
+        // column is what tells the two apart, so a figure published from these rows is the cash
+        // the site spent and not the price of tokens nobody paid for.
+        costUsd: row.paid === 1 && row.cost_usd !== null ? row.cost_usd : null,
+        paid: row.paid === 1,
         providerId: row.provider_id ?? undefined,
         source: 'server'
       });

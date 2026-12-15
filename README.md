@@ -1226,7 +1226,9 @@ carries the **cost** of the calls that produced it. The rules:
   without the server it hit.
 - **The cost is what the site's own calls spent.** A call made on a provider's free allowance
   costs nothing and is recorded with no cost at all, so the sum is the cash that left the
-  account — not the list price of tokens nobody paid for.
+  account — not the list price of tokens nobody paid for. The store keeps the two apart with a
+  `paid` column, and the rows recorded before that column existed are free calls, so they read
+  as costing nothing too.
 - **The keyless surfaces are one build behind.** Today's calls are the live half of the product,
   so the API and the open data publish the previous build; the pages publish what they have.
 

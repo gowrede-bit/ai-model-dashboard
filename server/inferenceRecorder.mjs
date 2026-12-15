@@ -254,6 +254,13 @@ export function createInferenceRecorder({
   const dailyCalls = new Map();
 
   /**
+   * The paid calls made today, per provider.
+   *
+   * Separate from the free set's counter: a paid call is money, and its budget is its own.
+   */
+  const dailyPaidCalls = new Map();
+
+  /**
    * Targets the provider has said are no longer free.
    *
    * OpenRouter's own wording is "This model is unavailable for free. The paid version is
@@ -304,6 +311,21 @@ export function createInferenceRecorder({
     const entry = dailyCalls.get(providerId);
     const count = entry && entry.day === day ? entry.count : 0;
     dailyCalls.set(providerId, { day, count: count + 1 });
+  }
+
+  /**
+   * Count one **paid** call against the provider's day.
+   *
+   * The persisted samples count the paid calls that produced a measurement. This counts the
+   * attempts, so a provider whose calls keep failing is bounded too: a failed call costs
+   * almost nothing, but it is still a call, and an unbounded number of them is not the shape
+   * of a measurement budget.
+   */
+  function spendPaidDaily(providerId) {
+    const day = utcDay();
+    const entry = dailyPaidCalls.get(providerId);
+    const count = entry && entry.day === day ? entry.count : 0;
+    dailyPaidCalls.set(providerId, { day, count: count + 1 });
   }
 
   /**
@@ -458,7 +480,15 @@ export function createInferenceRecorder({
         recordOutcome(target, 'skipped', reason);
         return { id: target.id, status: 'skipped', reason };
       }
-      const paid = spend.callsByProvider.get(target.providerId) ?? 0;
+      // The count is the larger of two truths: the calls this process has made today, and the
+      // paid samples the store holds from today. The first counts the attempts that failed,
+      // the second survives a restart.
+      const paid = Math.max(
+        spend.callsByProvider.get(target.providerId) ?? 0,
+        dailyPaidCalls.get(target.providerId)?.day === utcDay()
+          ? dailyPaidCalls.get(target.providerId).count
+          : 0
+      );
       if (paid >= paidCallsPerProviderPerDay) {
         const reason = `the day's paid calls for ${target.providerId} are used up (${paid})`;
         recordOutcome(target, 'skipped', reason);
@@ -474,6 +504,7 @@ export function createInferenceRecorder({
 
     lastCallAt.set(target.providerId, now());
     spendDaily(target.providerId);
+    if (target.paid === true) spendPaidDaily(target.providerId);
     noteProviderCall(target.providerId);
 
     const result = await measure({
@@ -536,7 +567,13 @@ export function createInferenceRecorder({
       return { id: target.id, status: refused ? 'refused' : 'failed', reason };
     }
 
-    const written = store.record(result.sample, { providerId: target.providerId });
+    const written = store.record(result.sample, {
+      providerId: target.providerId,
+      // Whether the call was charged. A call on a free allowance is not, so its sample carries
+      // no cost — and the day's measurement budget counts only the calls that really cost
+      // something.
+      paid: target.paid === true
+    });
     blockedUntil.delete(target.providerId);
     targetBlockedUntil.delete(target.id);
     recordOutcome(

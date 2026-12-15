@@ -33,7 +33,13 @@ function fakeStore() {
       const samples = {};
       for (const { sample, context } of written) {
         if (Date.parse(sample.at) < sinceMs) continue;
-        (samples[sample.modelId] ??= []).push({ ...sample, providerId: context?.providerId });
+        (samples[sample.modelId] ??= []).push({
+          ...sample,
+          // The store's own rule: a call on a free allowance carries no cost, whatever the
+          // catalogue's list price says.
+          costUsd: context?.paid === true ? sample.costUsd : null,
+          providerId: context?.providerId
+        });
       }
       return { samples };
     },
@@ -506,6 +512,9 @@ describe('the paid measurement budget', () => {
     expect(outcome.measured).toBe(1);
     expect(store.written[0].sample.costUsd).toBeCloseTo((64 / 1_000_000) * 0.6, 10);
     expect(store.written[0].context.providerId).toBe('openai');
+    // The call was charged, and the row says so — that is what tells the cost apart from a
+    // free call's list price.
+    expect(store.written[0].context.paid).toBe(true);
   });
 
   it('stops at the day’s ceiling of paid calls for one provider', async () => {
@@ -561,6 +570,8 @@ describe('the paid measurement budget', () => {
     expect(free).toBeTruthy();
     // The measuring code had no price to work with, so the call has no cost.
     expect(free.sample.costUsd).toBeNull();
+    // And the row is marked as the free call it was.
+    expect(free.context.paid).toBe(false);
 
     // The paid call still happens: the free one did not spend the budget.
     const paid = store.written.find((entry) => entry.sample.modelId === 'gpt-4o-mini');
