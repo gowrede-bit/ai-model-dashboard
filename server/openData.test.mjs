@@ -119,4 +119,66 @@ describe('open data', () => {
     assert.equal(statusPayload.delayed, true);
     assert.equal(statusPayload.providers[0].current.day, yesterday);
   });
+
+  /**
+   * The real-call figures in the open data.
+   *
+   * The same rules as the rest of the feed: one build behind, licensed, and a provider with no
+   * real calls gets no figure rather than a borrowed request time.
+   */
+  it('publishes the real-call figures with their basis, and only where there are calls', async () => {
+    const figure = {
+      providerId: 'alpha',
+      basis: 'real_calls',
+      samples: 3,
+      models: 1,
+      medianTtftMs: 420,
+      p95TtftMs: 700,
+      costUsd: 0.0021,
+      perModel: [{ modelId: 'alpha-one', shortName: 'Alpha', samples: 3, medianTtftMs: 420 }]
+    };
+    const withCalls = createOpenDataRoutes({
+      rootDir,
+      snapshots,
+      stacks,
+      statusIndex,
+      readCallLatency: async () => ({
+        basis: 'real_calls',
+        windowDays: 7,
+        providers: [figure],
+        byProvider: { alpha: figure }
+      })
+    });
+
+    const status = response();
+    await withCalls(request('/data/status.json?days=30'), status);
+    const statusPayload = JSON.parse(status.body);
+    assert.equal(statusPayload.providers[0].callLatency.basis, 'real_calls');
+    assert.equal(statusPayload.providers[0].callLatency.medianTtftMs, 420);
+
+    const dataset = response();
+    await withCalls(request('/data/call-latency.json'), dataset);
+    const payload = JSON.parse(dataset.body);
+    assert.equal(payload.basis, 'real_calls');
+    assert.equal(payload.count, 1);
+    assert.equal(payload.providers[0].perModel[0].modelId, 'alpha-one');
+    assert.equal(payload.attribution.license, 'CC BY 4.0');
+    assert.equal(payload.delayed, true);
+
+    const index = response();
+    await withCalls(request('/data'), index);
+    assert.equal(JSON.parse(index.body).datasets.callLatency, '/data/call-latency.json');
+  });
+
+  it('carries no call figure at all on a deployment that has made no real calls', async () => {
+    const status = response();
+    await handler(request('/data/status.json?days=30'), status);
+    assert.equal(JSON.parse(status.body).providers[0].callLatency, null);
+
+    const dataset = response();
+    await handler(request('/data/call-latency.json'), dataset);
+    const payload = JSON.parse(dataset.body);
+    assert.equal(payload.count, 0);
+    assert.deepEqual(payload.providers, []);
+  });
 });

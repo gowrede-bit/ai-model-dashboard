@@ -1195,6 +1195,61 @@ machine key vault**, which is a file rather than site data, and **not the server
 history**, which is in the database beside the accounts. Keys are not lost to a browser reset
 while the local service is running.
 
+### What a developer feels: the provider-level real-call figures
+
+The gateway round trip is a **front-door** measurement: how long the provider's door took to
+answer. It is not what a caller feels, because a call is not a door. The site's own inference
+samples say how much more there is — paired against the same day's gateway reading, a real
+call's time to first token was a **median 392 ms** above it, and the ping understated what the
+caller feels by **82%** on Groq and **469%** on Google.
+
+So the provider-level figures publish the **real call**, not the ping:
+
+| | Where it is published | What it is |
+|---|---|---|
+| **Provider scorecards** | `/scorecards`, `/scorecards.json` | a `callLatency` figure beside the request time, and a second table that names the models each figure covers |
+| **Status page** | `/status#call-latency` | the same figures, with the models and what the calls cost |
+| **Public API** | `/api/v1/providers`, `/api/v1/providers/:id`, `/api/v1/status` | `callLatency` on every provider, and a `callLatency` block on `/api/v1/status` |
+| **Open data** | `/data/status.json`, `/data/call-latency.json` | the same, under CC BY 4.0 |
+
+Every one of them says `basis: 'real_calls'`, carries the **model list** the figure covers, and
+carries the **cost** of the calls that produced it. The rules:
+
+- **A provider with no real calls gets no figure.** Not a zero, and never the request time
+  wearing a different label — the two measure different things, and substituting one for the
+  other is the mistake the whole page exists to avoid.
+- **An aggregate needs three calls.** With one sample a "median" is that sample, and with two it
+  is whichever of the two is lower. Below three, the aggregate is absent and the per-model
+  figures stand on their own.
+- **The model list is not decoration.** A provider's time to first token is a spread across its
+  models, and a median without the models it covers is the same mistake as a request time
+  without the server it hit.
+- **The cost is what the site's own calls spent.** A call made on a provider's free allowance
+  costs nothing and is recorded with no cost at all, so the sum is the cash that left the
+  account — not the list price of tokens nobody paid for.
+- **The keyless surfaces are one build behind.** Today's calls are the live half of the product,
+  so the API and the open data publish the previous build; the pages publish what they have.
+
+**The paid set, and the budget that bounds it.** The free allowances do not cover the providers
+a reader asks about, so there is a second list — the paid one — written by
+`scripts/build-inference-targets.mjs` into `server/data/inference-targets-paid.json`. A paid call
+is money, so it is bounded twice over:
+
+- **two calls per provider per day**, rotated so the provider's figure is not one model's number
+  for ever;
+- **fifty cents a day across every paid call the site makes**, and a paid call whose estimate
+  would take the day past that ceiling is not made at all.
+
+Both ceilings are measured from the **recorded samples**, not from a counter in memory: a
+counter would forget on a restart, and a restart is exactly when a ceiling has to hold. A
+provider with no figure because the budget is spent says so — the outcome is `skipped` with the
+reason, not a silence.
+
+The paid set asks for **the same prompt and the same token budget** as the free set, because the
+two instruments have to measure the same way — a paid provider's time to first token that is not
+comparable with a free one's would make the comparison the whole point worthless. The money is
+bounded by the ceilings above instead, which is the control that can be measured.
+
 ## The notes surface
 
 `/notes` is where a GROW-01 publication lands on this site, and `/notes/rss.xml` is its feed.

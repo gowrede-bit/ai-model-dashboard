@@ -840,6 +840,65 @@ has no measurement shows the sibling's figure with the provider named.
   access`, and the model list it can read answers anonymously anyway. It has been enabled (it
   was commented out), so the only thing missing is a real key from build.nvidia.com.
 
+## The provider-level real-call figures, and the paid set behind them (2026-12-15)
+
+**Why this was needed.** The bars on `/status` and the columns on `/scorecards` are the
+provider's **front door**: how long the API host took to answer. That is not what a developer
+feels. Paired against the same day's reading, a real call's time to first token ran a **median
+392 ms** higher, and the front-door figure understated what the caller feels by **82%** on Groq
+and **469%** on Google. So the provider-level figures now publish the **real call** — the time
+to first token, the decode speed, the models it covers and what the calls cost — beside the
+request time, never merged with it.
+
+**What is published, and where.**
+
+| Surface | What it carries |
+|---|---|
+| `/status#call-latency` | the provider rows, with the models each figure covers and the cost of the calls |
+| `/scorecards` and `/scorecards.json` | a `callLatency` figure beside the request time, plus a second table naming the models |
+| `/api/v1/providers`, `/api/v1/providers/:id`, `/api/v1/status` | `callLatency` on every provider, and a `callLatency` block on `/api/v1/status` |
+| `/data/status.json`, `/data/call-latency.json` | the same figures, under CC BY 4.0 |
+
+Every payload says `basis: 'real_calls'`. A provider with no real calls gets **no** figure — not
+a zero, and never the request time wearing a different label.
+
+**The paid set.** The free allowances do not cover the providers a reader asks about — OpenAI,
+Anthropic, Google, DeepSeek, Groq, Mistral, MiniMax — so there is a second list, written by
+`npm run build:inference-targets` into `server/data/inference-targets-paid.json` (a build
+artefact, not in git, so it must exist on the box after every build). A paid call is money, so
+it is bounded twice over:
+
+- **two calls per provider per day**, rotated so the provider's figure is not one model's number
+  for ever;
+- **fifty cents a day across every paid call the site makes**, and a paid call whose estimate
+  would take the day past that ceiling is not made at all.
+
+Both ceilings are measured from the **recorded samples**, so they hold across a restart of the
+service. A provider with no figure because the budget is spent says so: the outcome is
+`skipped` with the reason, not a silence.
+
+**The free set costs nothing, and the recorder says so.** A call made on a provider's free
+allowance records **no cost at all** — the catalogue's list price is not what was paid, and
+recording it would both make a free measurement look like an expense and spend the budget the
+paid calls are counted against. So the cost published beside each figure is the cash that left
+the account, and a provider measured only on free allowances shows "free allowance".
+
+**Checking it on the box.**
+
+```
+curl -sS "https://sapthagiri.tail8fb3df.ts.net/data/call-latency.json"
+curl -sS "https://sapthagiri.tail8fb3df.ts.net/api/v1/status?days=30"
+```
+
+The first answers `{ ok, basis: 'real_calls', windowDays, providers: [{ providerId, samples,
+models, medianTtftMs, p95TtftMs, medianTokensPerSec, costUsd, perModel: [...] }] }`. The second
+carries the same figures per provider, one build behind.
+
+**What to check after a deploy.** `server/data/inference-targets-paid.json` must exist (run
+`npm run build:inference-targets` if it does not); the log line after boot says how many paid
+models are in the set; and a provider's first paid call appears in `/api/inference/history` with
+its cost, because the paid path records what the call cost.
+
 **The notes surface, and the owned-channel drill (2026-11-30).** `/notes` is where a GROW-01
 publication lands on this site: a file under `server/data/growth-notes/`, written by the runtime
 on this machine and read by the server on every request. A withdrawal removes the file, so the
@@ -976,10 +1035,9 @@ treats anything outside the generated list as real work — refused to pull. It 
 failure mode as `knownModelSnapshot.ts`, with the same fix: the file is in the list, so
 the sync resets it instead of refusing. (PR #166, 2026-12-13.)
 
-### Three local files on the box still block the chain
+### Three local files on the box, and how they stopped blocking the chain
 
-The box carries work that is **not** in the repository, and the sync correctly refuses to
-discard it:
+The box carries work that is **not** in the repository:
 
 | Path on the box | State |
 |---|---|
@@ -987,10 +1045,28 @@ discard it:
 | `scripts/check-domain-cutover.mjs` | untracked, new work |
 | `scripts/install-cloudflare-tunnel.ps1` | untracked, new work |
 
-Until a human commits those three somewhere (or moves them off the box), the 09:00 price
-chain logs *"the working tree has uncommitted changes outside the generated files"* and
-skips the collection. The site keeps serving; the daily price collection does not run.
-**A human decides this one** — the script will not touch it.
+The sync treated them as "real work" to protect and refused to pull, so the 09:00 price chain
+logged *"the working tree has uncommitted changes outside the generated files"* and skipped the
+collection. The site kept serving; the daily price collection did not run. A daily chain that
+cannot run is a worse outcome than three local scripts that stay where they are, so
+`scripts\sync-site.ps1` now **keeps** them instead of protecting them:
+
+- they are named in `$Keep`, so the sync carries on and pulls;
+- they are **never discarded** and never restored — they are not in the generated list, so the
+  restore loop never touches them;
+- the sync says in the log which files it kept, so the state is visible rather than silent;
+- a pull that would overwrite one of them still fails, and the sync still refuses — git's own
+  protection, not a special case;
+- **any other** dirty file still stops the sync. The exemption is three named paths, not a
+  general licence to pull over somebody's work.
+
+`scripts\sync-site.test.ps1` proves both halves: case E shows the three files surviving a pull
+untouched, and case F shows an unnamed file still stopping it.
+
+**What is still a human's decision** is where those three files live. The repository does not
+carry them, the box keeps its own copies, and they now drift silently — the box's
+`start-tunnel.bat` is not the tracked one. Committing them (or moving them off the box) is the
+way to close that, and it needs the content, which only the box has.
 
 ## The offsite copy now starts on this box
 
