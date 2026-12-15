@@ -18,7 +18,7 @@ import type { RegistrySnapshot } from '../types/registry';
 export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
   "scope": "Everything the OpenRouter registry publishes about every model it lists, read keyless: price (input, output, cached read), context window, maximum output, modality, knowledge cutoff, Hugging Face id, moderation, release date, expiry, reasoning support and description. This is OpenRouter's listing price, not the publisher's. It does NOT cover rate limits or free-tier terms — no registry publishes those, they are per-provider facts, and they need research against vendor documentation. History begins at the first run and cannot be backfilled.",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 470,
+  "tracked": 469,
   "latest": {
     "~anthropic/claude-fable-latest": {
       "at": "2026-12-15",
@@ -97,10 +97,10 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "DeepSeek: DeepSeek Flash Latest",
       "context": 1048576,
-      "maxOutput": 943718,
-      "input": 0.08,
-      "output": 0.1,
-      "cacheRead": 0.006,
+      "maxOutput": 393216,
+      "input": 0.15,
+      "output": 0.6,
+      "cacheRead": 0.003,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
       "huggingFaceId": null,
@@ -1754,9 +1754,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "DeepSeek: DeepSeek V4 Pro 0423",
       "context": 1048576,
       "maxOutput": 393216,
-      "input": 0.6153,
+      "input": 0.87725,
       "output": 1.5075,
-      "cacheRead": 0.22,
+      "cacheRead": 0.2,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "deepseek-ai/DeepSeek-V4-Pro",
@@ -1861,10 +1861,10 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "DeepSeek: DeepSeek V4.1 Flash 1214",
       "context": 1048576,
-      "maxOutput": 943718,
-      "input": 0.08,
-      "output": 0.1,
-      "cacheRead": 0.006,
+      "maxOutput": 393216,
+      "input": 0.15,
+      "output": 0.6,
+      "cacheRead": 0.003,
       "modality": "text+image->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
@@ -2936,33 +2936,15 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "reasoning": true,
       "description": "*Ling-3.0-flash* is a *124B-parameter Mixture-of-Experts (MoE) model*, with approximately *5.1B parameters activated per token*. The model is designed with *token efficiency and production-scale agentic inference* as key priorities, enabling developers..."
     },
-    "inclusionai/ling-3.0-flash-vl": {
-      "at": "2026-12-15",
-      "source": "openrouter",
-      "name": "inclusionAI: Ling 3.0 Flash VL",
-      "context": 131072,
-      "maxOutput": 32768,
-      "input": 0.06,
-      "output": 0.18,
-      "cacheRead": 0.012,
-      "modality": "text+image+video->text",
-      "knowledgeCutoff": null,
-      "huggingFaceId": "inclusionAI/Ling-3.0-flash-VL",
-      "moderated": false,
-      "released": "2026-09-10",
-      "expires": "2026-12-15",
-      "reasoning": true,
-      "description": "Ling 3.0 Flash VL builds on Ling 3.0 Flash (124B total / 5.5B active MoE from InclusionAI), further strengthening its language capabilities while adding native visual perception and advanced visual..."
-    },
     "inclusionai/ling-3.1-flash": {
       "at": "2026-12-15",
       "source": "openrouter",
       "name": "inclusionAI: Ling 3.1 Flash",
       "context": 1048576,
       "maxOutput": 262144,
-      "input": 0.3,
-      "output": 0.9,
-      "cacheRead": 0.06,
+      "input": 0.075,
+      "output": 0.225,
+      "cacheRead": 0.015,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "inclusionAI/Ling-3.1-flash",
@@ -4219,10 +4201,10 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "source": "openrouter",
       "name": "NVIDIA: Nemotron 3 Ultra",
       "context": 262144,
-      "maxOutput": 235929,
-      "input": 0.3,
-      "output": 1.2,
-      "cacheRead": 0.06,
+      "maxOutput": 16384,
+      "input": 0.5,
+      "output": 2.2,
+      "cacheRead": 0.1,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
@@ -6704,9 +6686,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Qwen: Qwen3.5-9B",
       "context": 262144,
       "maxOutput": 40960,
-      "input": 0.08,
-      "output": 0.117,
-      "cacheRead": 0.072,
+      "input": 0.077,
+      "output": 0.114,
+      "cacheRead": 0.07,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "Qwen/Qwen3.5-9B",
@@ -6812,9 +6794,9 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Qwen: Qwen3.6 35B A3B",
       "context": 262144,
       "maxOutput": 65536,
-      "input": 0.12,
-      "output": 0.9,
-      "cacheRead": 0.108,
+      "input": 0.117,
+      "output": 0.878,
+      "cacheRead": 0.105,
       "modality": "text+image+video->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "Qwen/Qwen3.6-35B-A3B",
@@ -8162,15 +8144,15 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "name": "Z.ai: GLM 4.7",
       "context": 202752,
       "maxOutput": 131072,
-      "input": 0.6,
-      "output": 2.2,
-      "cacheRead": 0.11,
+      "input": 0.4,
+      "output": 1.75,
+      "cacheRead": 0.08,
       "modality": "text->text",
       "knowledgeCutoff": null,
       "huggingFaceId": "zai-org/GLM-4.7",
       "moderated": false,
       "released": "2025-12-22",
-      "expires": "2026-12-31",
+      "expires": null,
       "reasoning": true,
       "description": "GLM-4.7 is Z.ai’s latest flagship model, featuring upgrades in two key areas: enhanced programming capabilities and more stable multi-step reasoning/execution. It demonstrates significant improvements in executing complex agent tasks while..."
     },
@@ -34808,6 +34790,222 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
       "field": "expires",
       "from": null,
       "to": "2027-01-14",
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "deepseek/deepseek-v4.1-flash-1214",
+      "field": "input",
+      "from": 0.08,
+      "to": 0.15,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "deepseek/deepseek-v4.1-flash-1214",
+      "field": "output",
+      "from": 0.1,
+      "to": 0.6,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "deepseek/deepseek-v4.1-flash-1214",
+      "field": "cacheRead",
+      "from": 0.006,
+      "to": 0.003,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "deepseek/deepseek-v4.1-flash-1214",
+      "field": "maxOutput",
+      "from": 943718,
+      "to": 393216,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "inclusionai/ling-3.1-flash",
+      "field": "input",
+      "from": 0.3,
+      "to": 0.075,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "inclusionai/ling-3.1-flash",
+      "field": "output",
+      "from": 0.9,
+      "to": 0.225,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "inclusionai/ling-3.1-flash",
+      "field": "cacheRead",
+      "from": 0.06,
+      "to": 0.015,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "~deepseek/deepseek-flash-latest",
+      "field": "input",
+      "from": 0.08,
+      "to": 0.15,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "~deepseek/deepseek-flash-latest",
+      "field": "output",
+      "from": 0.1,
+      "to": 0.6,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "~deepseek/deepseek-flash-latest",
+      "field": "cacheRead",
+      "from": 0.006,
+      "to": 0.003,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "~deepseek/deepseek-flash-latest",
+      "field": "maxOutput",
+      "from": 943718,
+      "to": 393216,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "field": "input",
+      "from": 0.3,
+      "to": 0.5,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "field": "output",
+      "from": 1.2,
+      "to": 2.2,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "field": "cacheRead",
+      "from": 0.06,
+      "to": 0.1,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "field": "maxOutput",
+      "from": 235929,
+      "to": 16384,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "qwen/qwen3.6-35b-a3b",
+      "field": "input",
+      "from": 0.12,
+      "to": 0.117,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "qwen/qwen3.6-35b-a3b",
+      "field": "output",
+      "from": 0.9,
+      "to": 0.878,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "qwen/qwen3.6-35b-a3b",
+      "field": "cacheRead",
+      "from": 0.108,
+      "to": 0.105,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "input",
+      "from": 0.6153,
+      "to": 0.87725,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "deepseek/deepseek-v4-pro",
+      "field": "cacheRead",
+      "from": 0.22,
+      "to": 0.2,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "qwen/qwen3.5-9b",
+      "field": "input",
+      "from": 0.08,
+      "to": 0.077,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "qwen/qwen3.5-9b",
+      "field": "output",
+      "from": 0.117,
+      "to": 0.114,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "qwen/qwen3.5-9b",
+      "field": "cacheRead",
+      "from": 0.072,
+      "to": 0.07,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "z-ai/glm-4.7",
+      "field": "input",
+      "from": 0.6,
+      "to": 0.4,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "z-ai/glm-4.7",
+      "field": "output",
+      "from": 2.2,
+      "to": 1.75,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "z-ai/glm-4.7",
+      "field": "cacheRead",
+      "from": 0.11,
+      "to": 0.08,
+      "source": "openrouter"
+    },
+    {
+      "at": "2026-12-15",
+      "id": "z-ai/glm-4.7",
+      "field": "expires",
+      "from": "2026-12-31",
+      "to": null,
       "source": "openrouter"
     }
   ]
