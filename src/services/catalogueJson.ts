@@ -59,15 +59,70 @@ export function usableCatalogueRows(value: unknown): AIModel[] {
 }
 
 /**
+ * Why the catalogue file did or did not load.
+ *
+ * 'missing' — the server answered 404: the file is not being served.
+ * 'error'   — the server answered, but not with the file (a 500, or an HTML page).
+ * 'offline' — the request never completed.
+ *
+ * These are distinguished because the app *tells the reader* when the catalogue is incomplete:
+ * without the file the page still works, but it lists only the handful of models the browser
+ * could reach, and a silent drop from ~1,200 models to a few hundred reads as "the catalogue
+ * shrank" rather than "the file did not load".
+ */
+export type CatalogueFileStatus = 'ok' | 'missing' | 'error' | 'offline';
+
+export interface CatalogueFileResult {
+  /** The usable rows the file carried. */
+  rows: AIModel[];
+  /** The file itself, when it loaded. */
+  payload: CatalogueJsonPayload | null;
+  /** How the fetch went. */
+  status: CatalogueFileStatus;
+  /** The reason, in words — the HTTP status or the network error. */
+  detail: string | null;
+}
+
+/**
+ * The sentence the page shows when the catalogue file did not load.
+ *
+ * Without the file the page still works, but the model count drops from ~1,200 to the few
+ * hundred a browser can reach — and a count that silently halves reads as "the catalogue lost
+ * most of its models", which is not what happened and cannot be undone from the page. So the
+ * notice names the reason, names the count the reader is actually looking at, and says what to
+ * do next.
+ *
+ * Returns null when there is nothing to report, so the caller can render it unconditionally.
+ */
+export function describeCatalogueFileIssue(
+  status: CatalogueFileStatus | 'pending',
+  detail: string | null,
+  modelCount: number
+): string | null {
+  if (status === 'ok' || status === 'pending') return null;
+
+  const reason =
+    status === 'missing'
+      ? 'the catalogue file is not being served'
+      : status === 'offline'
+        ? 'the catalogue file could not be fetched'
+        : 'the catalogue file could not be read';
+  const because = detail ? ` (${detail})` : '';
+  const plural = modelCount === 1 ? '' : 's';
+
+  return `${reason}${because}, so this page lists only the ${modelCount} model${plural} it could reach. Reload once the catalogue is served.`;
+}
+
+/**
  * Fetch the bulk catalogue rows.
  *
- * Returns null when the file is not there or does not answer — the app then runs on the
+ * Returns no rows when the file is not there or does not answer — the app then runs on the
  * curated catalogue alone, which is what it always did. A missing file must not be a broken
- * page.
+ * page, but it must not be silent either: the caller shows the reason.
  */
 export async function fetchCatalogueJson(
   fetchImpl: typeof fetch = fetch
-): Promise<{ rows: AIModel[]; payload: CatalogueJsonPayload | null }> {
+): Promise<CatalogueFileResult> {
   try {
     const response = await fetchImpl(CATALOGUE_JSON_PATH, {
       signal: AbortSignal.timeout(10_000),
@@ -75,11 +130,32 @@ export async function fetchCatalogueJson(
       // catalogue, but the counts the reader sees should be the ones the site publishes today.
       cache: 'no-cache'
     });
-    if (!response.ok) return { rows: [], payload: null };
-    const payload = (await response.json()) as CatalogueJsonPayload;
+    if (!response.ok) {
+      return {
+        rows: [],
+        payload: null,
+        status: response.status === 404 ? 'missing' : 'error',
+        detail: `HTTP ${response.status}`
+      };
+    }
+
+    let payload: CatalogueJsonPayload | null = null;
+    try {
+      payload = (await response.json()) as CatalogueJsonPayload;
+    } catch {
+      // The server answered, but not with the file — a fallback page, an error page, or a proxy
+      // error. Different from 'missing' because the file may well be there behind the proxy.
+      return { rows: [], payload: null, status: 'error', detail: 'the response was not JSON' };
+    }
+
     const rows = usableCatalogueRows(payload?.rows);
-    return { rows, payload };
-  } catch {
-    return { rows: [], payload: null };
+    return { rows, payload, status: 'ok', detail: null };
+  } catch (error) {
+    return {
+      rows: [],
+      payload: null,
+      status: 'offline',
+      detail: error instanceof Error ? error.message : 'the request did not complete'
+    };
   }
 }

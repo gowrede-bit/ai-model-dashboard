@@ -2694,6 +2694,32 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* ─── Catalogue-file notice ────────────────────────────────────────────────
+   The bulk catalogue rows are served as a generated file. When that file is
+   not served, the page still runs — but the model count drops from ~1,200 to
+   the few hundred a browser can reach, which reads as a catalogue that lost
+   models. This notice says what actually happened, above the count it affects.
+*/
+.mp-catalogue-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--status-rate-limited-border);
+  border-left: 3px solid var(--status-rate-limited);
+  border-radius: var(--radius-md);
+  background: var(--status-rate-limited-bg);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.mp-catalogue-warning svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--status-rate-limited);
+}
+
 /* ─── Toolbar (above grid) ────────────────────────────────────────────── */
 .mp-toolbar {
   display: flex;

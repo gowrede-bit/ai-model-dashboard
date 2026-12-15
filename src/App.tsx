@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo, lazy } from 'react';
-import { X } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 // The dashboard's stylesheet. It is imported here rather than in `main.tsx` so the landing
 // page and the content pages do not download a catalogue grid they never draw.
 import './styles/dashboard.css'
@@ -130,7 +130,8 @@ import {
   discoverProviderModelsDetailed,
   discoverStaticModels
 } from './services/providerModelCatalog';
-import { fetchCatalogueJson } from './services/catalogueJson';
+import { describeCatalogueFileIssue, fetchCatalogueJson } from './services/catalogueJson';
+import type { CatalogueFileStatus } from './services/catalogueJson';
 import { measureModelWithKey, measurableTargets } from './services/inferenceProbe';
 import type { MeasurementOutcome } from './services/inferenceProbe';
 import { detectLocalService, streamProvidersViaService, measureModelViaService } from './services/localMeasureService';
@@ -276,6 +277,19 @@ export function App() {
   const [bootTimedOut, setBootTimedOut] = useState(false);
   const [bootMinElapsed, setBootMinElapsed] = useState(false);
 
+  /**
+   * How the catalogue file itself loaded.
+   *
+   * The bulk rows arrive as a file, and the file is generated at build time — so a server that
+   * does not have it serves a page that still works but lists only the models the browser could
+   * reach: a few hundred instead of ~1,200. That used to be silent, and a reader saw a catalogue
+   * that had "lost" most of its models. The status is kept so the page can say what happened.
+   */
+  const [catalogueFileStatus, setCatalogueFileStatus] = useState<CatalogueFileStatus | 'pending'>(
+    'pending'
+  );
+  const [catalogueFileDetail, setCatalogueFileDetail] = useState<string | null>(null);
+
   // A hard ceiling on the boot screen. A slow or offline network must not hold the app — measured
   // with 3s of added latency, the screen still cleared 1.8s after it appeared.
   useEffect(() => {
@@ -338,6 +352,19 @@ export function App() {
   const currentModelCount = useMemo(
     () => families.filter((family) => family.lifecycle !== 'retired').length,
     [families]
+  );
+
+  /**
+   * What to say when the catalogue file did not load.
+   *
+   * The page still works without it, but the number on the deck and the number in the toolbar
+   * both shrink with it — and a count that silently halves reads as "the catalogue lost models",
+   * which is not what happened and cannot be undone from the page. The wording lives in the
+   * service so it can be tested without a DOM.
+   */
+  const catalogueFileNotice = useMemo(
+    () => describeCatalogueFileIssue(catalogueFileStatus, catalogueFileDetail, currentModelCount),
+    [catalogueFileStatus, catalogueFileDetail, currentModelCount]
   );
 
   /**
@@ -800,6 +827,8 @@ export function App() {
         // first, so the live registry and the live provider lists that follow can enrich them
         // with facts only a live reading has.
         const catalogueRows = await fetchCatalogueJson();
+        setCatalogueFileStatus(catalogueRows.status);
+        setCatalogueFileDetail(catalogueRows.detail);
         if (catalogueRows.rows.length > 0) {
           setModels((prev) => {
             const known = new Set(prev.map((m) => m.id));
@@ -811,7 +840,13 @@ export function App() {
             `${catalogueRows.rows.length} row(s) · ${catalogueRows.payload?.counts?.models ?? 0} model(s)`
           );
         } else {
-          markBootLine('catalogue', 'unavailable', 'no catalogue file');
+          markBootLine(
+            'catalogue',
+            'unavailable',
+            catalogueRows.status === 'ok'
+              ? 'the file carried no usable rows'
+              : `the file did not load (${catalogueRows.detail ?? catalogueRows.status})`
+          );
         }
 
         // The measured generations the server keeps: time-to-first-token and tokens per second.
@@ -1724,6 +1759,20 @@ export function App() {
             onSelectFallback={handleSelectFallback}
             onOpenModelDetail={handleInspectModelById}
           />
+
+          {/*
+            The catalogue file did not load.
+
+            It sits directly under the deck because the deck is where the count is: a reader who
+            sees "676 models" there has to be told that the catalogue was not served, or the
+            number reads as a catalogue that lost half its models.
+          */}
+          {catalogueFileNotice && activeTab !== 'changelog' && (
+            <div role="status" className="mp-catalogue-warning">
+              <AlertTriangle size={14} aria-hidden="true" />
+              <span>{catalogueFileNotice}</span>
+            </div>
+          )}
 
           {/* Keyed on the tab so every switch mounts a fresh panel and plays the entry
               animation — Apple's tab change is a cross-fade, not an instant swap. The key is
