@@ -286,3 +286,60 @@ describe('the status page — what is measured here', () => {
     expect(html).not.toContain('What is measured here, and what is not');
   });
 });
+
+/**
+ * What a real call feels like.
+ *
+ * The bars are the provider's front door. This section is the wait a developer feels, from the
+ * site's own real calls — and it has to name the models each figure covers, because a time to
+ * first token belongs to a model.
+ */
+describe('the status page — what a real call feels like', () => {
+  function withCalls() {
+    const { snapshots } = store();
+    snapshots.record({ providerId: 'openai', status: 'operational', latencyMs: 200 });
+    return renderStatusPage({
+      snapshots,
+      index: INDEX,
+      origin: 'https://modelpulse.ai',
+      callLatency: {
+        basis: 'real_calls',
+        windowDays: 7,
+        providers: [
+          {
+            providerId: 'openai',
+            basis: 'real_calls',
+            samples: 3,
+            models: 1,
+            medianTtftMs: 420,
+            p95TtftMs: 700,
+            medianTotalMs: 900,
+            medianTokensPerSec: 48,
+            costUsd: 0.0021,
+            perModel: [
+              { modelId: 'gpt-4o-mini', shortName: 'GPT-4o mini', samples: 3, medianTtftMs: 420, costUsd: 0.0021 }
+            ]
+          }
+        ]
+      }
+    });
+  }
+
+  it('publishes the real-call figures with the models they cover and what they cost', () => {
+    const html = withCalls();
+
+    expect(html).toContain('What a real call feels like');
+    expect(html).toContain('420ms');
+    expect(html).toContain('GPT-4o mini');
+    expect(html).toContain('$0.0021');
+    // The difference between the front door and the call, in words.
+    expect(html).toContain('392 ms');
+  });
+
+  it('leaves the section out when the deployment has made no real calls', () => {
+    const { snapshots } = store();
+    const html = renderStatusPage({ snapshots, index: INDEX, origin: 'https://modelpulse.ai' });
+
+    expect(html).not.toContain('What a real call feels like');
+  });
+});

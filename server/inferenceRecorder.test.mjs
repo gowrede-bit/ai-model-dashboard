@@ -23,6 +23,21 @@ function fakeStore() {
     },
     prune: () => 0,
     /**
+     * The samples, as the real store answers them.
+     *
+     * The provider id lives beside the sample in the store's own shape, and the budget is
+     * measured from what the store holds — a counter in memory would forget on a restart, and
+     * a restart is exactly when a ceiling has to hold.
+     */
+    read: ({ sinceMs = 0 } = {}) => {
+      const samples = {};
+      for (const { sample, context } of written) {
+        if (Date.parse(sample.at) < sinceMs) continue;
+        (samples[sample.modelId] ??= []).push({ ...sample, providerId: context?.providerId });
+      }
+      return { samples };
+    },
+    /**
      * The newest sample per model, as the real store answers it.
      *
      * The recorder orders its pool by this, so a store that always said "nothing measured"
@@ -430,8 +445,153 @@ describe('one round', () => {
   });
 });
 
-describe('finding the free OpenRouter listings', () => {
-  it('takes only the listings the registry publishes as free', async () => {
+/**
+ * The paid measurement budget.
+ *
+ * A provider-level figure needs calls to that provider, and the free allowances do not cover
+ * the providers a reader asks about — so there is a paid set. A paid call is money, so it is
+ * bounded twice over: two calls a day per provider, and fifty cents a day across every paid
+ * call the site makes. Both ceilings are measured from the recorded samples, so they hold
+ * across a restart.
+ */
+describe('the paid measurement budget', () => {
+  /**
+   * A stand-in for the real measuring code, which prices a call from the catalogue's output
+   * price and reports no cost at all when it has no price — which is what a free allowance
+   * gets.
+   */
+  function paidMeasure() {
+    return vi.fn(async ({ model }) => ({
+      ok: true,
+      sample: {
+        at: '2026-11-28T06:00:00.000Z',
+        ttftMs: 500,
+        totalMs: 900,
+        outputTokens: 64,
+        tokensEstimated: false,
+        tokensPerSec: 30,
+        costUsd:
+          typeof model.outputPerMillion === 'number'
+            ? Number(((64 / 1_000_000) * model.outputPerMillion).toFixed(8))
+            : null,
+        modelId: model.id
+      }
+    }));
+  }
+
+  const PAID_TARGET = {
+    id: 'gpt-4o-mini',
+    providerId: 'openai',
+    apiFormat: 'openai',
+    outputPerMillion: 0.6,
+    estimatedCostUsd: 0.00004,
+    paid: true
+  };
+
+  it('measures a paid target and records what the call cost', async () => {
+    const store = fakeStore();
+    const measure = paidMeasure();
+    const recorder = createInferenceRecorder({
+      store,
+      paidTargets: [PAID_TARGET],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure,
+      discover: async () => [],
+      now: () => Date.parse('2026-11-28T06:00:00Z'),
+      sleep: async () => {},
+      log: () => {}
+    });
+
+    const outcome = await recorder.round();
+    expect(outcome.measured).toBe(1);
+    expect(store.written[0].sample.costUsd).toBeCloseTo((64 / 1_000_000) * 0.6, 10);
+    expect(store.written[0].context.providerId).toBe('openai');
+  });
+
+  it('stops at the day’s ceiling of paid calls for one provider', async () => {
+    const store = fakeStore();
+    const measure = paidMeasure();
+    let clock = Date.parse('2026-11-28T06:00:00Z');
+    const recorder = createInferenceRecorder({
+      store,
+      paidTargets: [PAID_TARGET],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure,
+      discover: async () => [],
+      now: () => clock,
+      sleep: async (ms) => {
+        clock += ms;
+      },
+      log: () => {}
+    });
+
+    await recorder.round();
+    expect(measure).toHaveBeenCalledTimes(1);
+
+    // The next rounds are refused by the budget, and the reason says so.
+    for (let i = 0; i < 5; i += 1) {
+      clock += 30 * 60 * 1000;
+      await recorder.round();
+    }
+    expect(measure).toHaveBeenCalledTimes(2);
+    expect(recorder.outcomes()['gpt-4o-mini'].status).toBe('skipped');
+    expect(recorder.outcomes()['gpt-4o-mini'].reason).toMatch(/paid calls for openai/i);
+  });
+
+  it('does not spend the budget on a call made on a free allowance', async () => {
+    // The free target carries a catalogue price, but the call is made on the provider's
+    // allowance and costs nothing. Recording that price would both make a free measurement
+    // look like an expense and spend the budget the paid calls are counted against.
+    const store = fakeStore();
+    const measure = paidMeasure();
+    const recorder = createInferenceRecorder({
+      store,
+      targets: [{ id: 'free-model', providerId: 'openrouter', apiFormat: 'openai', outputPerMillion: 1.8 }],
+      paidTargets: [PAID_TARGET],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure,
+      discover: async () => [],
+      now: () => Date.parse('2026-11-28T06:00:00Z'),
+      sleep: async () => {},
+      log: () => {}
+    });
+
+    await recorder.round();
+    const free = store.written.find((entry) => entry.sample.modelId === 'free-model');
+    expect(free).toBeTruthy();
+    // The measuring code had no price to work with, so the call has no cost.
+    expect(free.sample.costUsd).toBeNull();
+
+    // The paid call still happens: the free one did not spend the budget.
+    const paid = store.written.find((entry) => entry.sample.modelId === 'gpt-4o-mini');
+    expect(paid).toBeTruthy();
+  });
+
+  it('skips a paid call that would take the day past its budget', async () => {
+    const store = fakeStore();
+    const measure = paidMeasure();
+    const recorder = createInferenceRecorder({
+      store,
+      paidTargets: [PAID_TARGET],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure,
+      discover: async () => [],
+      now: () => Date.parse('2026-11-28T06:00:00Z'),
+      sleep: async () => {},
+      // A ceiling the estimate cannot fit under.
+      paidDailyCeilingUsd: 0.00001,
+      log: () => {}
+    });
+
+    const outcome = await recorder.round();
+    expect(outcome.measured).toBe(0);
+    expect(measure).not.toHaveBeenCalled();
+    expect(recorder.outcomes()['gpt-4o-mini'].status).toBe('skipped');
+    expect(recorder.outcomes()['gpt-4o-mini'].reason).toMatch(/measurement budget/i);
+  });
+});
+
+describe('finding the free OpenRouter listings', () => {  it('takes only the listings the registry publishes as free', async () => {
     const fetchImpl = vi.fn(async () =>
       new Response(
         JSON.stringify({

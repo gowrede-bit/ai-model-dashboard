@@ -497,7 +497,11 @@ async function main() {
               rtt: cloud.readRttHistory({ sinceMs: 0, limit: 500 }),
               inference: cloud.readInferenceHistory({ sinceMs: 0, limit: 200 }),
               outcomes: cloud.inferenceRecorder.outcomes()
-            })
+            }),
+            // What a developer feels, per provider, from the site's own real calls. Absent when
+            // the deployment has made none, which leaves the section out rather than borrowing
+            // the request time.
+            callLatency: await cloud.readProviderCallLatency()
           });
           await sendHtml(res, html, req);
           return;

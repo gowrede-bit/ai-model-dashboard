@@ -232,4 +232,80 @@ describe('public API v1 and badges', () => {
     assert.equal(secondPayload.delayed, true);
     assert.ok(secondPayload.asOf);
   });
+
+  /**
+   * The provider-level real-call figures on the keyless surface.
+   *
+   * The request time is the provider's front door; this is the wait a developer feels. It
+   * carries its basis, the models it covers and what the calls cost — and a provider with no
+   * real calls gets no figure at all rather than a borrowed request time.
+   */
+  it('publishes the real-call figures with their basis, and only for providers that have them', async () => {
+    const withCalls = createPublicApiRoutes({
+      rootDir,
+      snapshots,
+      statusIndex,
+      readCallLatency: async () => ({
+        basis: 'real_calls',
+        windowDays: 7,
+        providers: [
+          {
+            providerId: 'alpha',
+            basis: 'real_calls',
+            samples: 3,
+            models: 1,
+            medianTtftMs: 420,
+            p95TtftMs: 700,
+            costUsd: 0.0021,
+            perModel: [{ modelId: 'alpha-one', shortName: 'Alpha', samples: 3, medianTtftMs: 420 }]
+          }
+        ],
+        byProvider: {
+          alpha: {
+            providerId: 'alpha',
+            basis: 'real_calls',
+            samples: 3,
+            models: 1,
+            medianTtftMs: 420,
+            p95TtftMs: 700,
+            costUsd: 0.0021,
+            perModel: [{ modelId: 'alpha-one', shortName: 'Alpha', samples: 3, medianTtftMs: 420 }]
+          }
+        }
+      })
+    });
+
+    const providers = response();
+    await withCalls(request('/api/v1/providers'), providers);
+    const list = JSON.parse(providers.body).providers;
+    const alpha = list.find((provider) => provider.id === 'alpha');
+    assert.equal(alpha.callLatency.basis, 'real_calls');
+    assert.equal(alpha.callLatency.medianTtftMs, 420);
+    assert.equal(alpha.callLatency.perModel[0].modelId, 'alpha-one');
+    // A provider with no real calls: no figure, not a request time in disguise.
+    assert.equal(list.find((provider) => provider.id === 'beta').callLatency, null);
+
+    const one = response();
+    await withCalls(request('/api/v1/providers/alpha'), one);
+    assert.equal(JSON.parse(one.body).provider.callLatency.medianTtftMs, 420);
+
+    const status = response();
+    await withCalls(request('/api/v1/status?days=30'), status);
+    const statusPayload = JSON.parse(status.body);
+    assert.equal(statusPayload.callLatency.basis, 'real_calls');
+    assert.equal(statusPayload.callLatency.windowDays, 7);
+    assert.equal(statusPayload.callLatency.providers.length, 1);
+    const statusAlpha = statusPayload.providers.find((provider) => provider.id === 'alpha');
+    assert.equal(statusAlpha.callLatency.medianTtftMs, 420);
+    assert.equal(statusPayload.providers.find((provider) => provider.id === 'beta').callLatency, null);
+  });
+
+  it('carries no call figure at all on a deployment that has made no real calls', async () => {
+    const status = response();
+    await handler(request('/api/v1/status?days=30'), status);
+    const payload = JSON.parse(status.body);
+    assert.equal(payload.callLatency.basis, 'real_calls');
+    assert.deepEqual(payload.callLatency.providers, []);
+    assert.equal(payload.providers.find((provider) => provider.id === 'alpha').callLatency, null);
+  });
 });

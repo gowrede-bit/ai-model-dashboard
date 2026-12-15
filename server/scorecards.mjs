@@ -12,6 +12,8 @@
  * point of this project is that a reader can see the components. A provider with 100% uptime over
  * three measured days is not the same as one with 99% over ninety, and the card says which it is.
  */
+import { providerCallLatencyFor } from './providerCallLatency.mjs';
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The worst state recorded during a day, falling back to its last reading. */
@@ -64,8 +66,12 @@ function withinDays(date, sinceIso) {
  * @param {ReturnType<import('./cloud/statusSnapshots.mjs').createSnapshotStore>} options.snapshots
  * @param {Array<object>} options.catalogue
  * @param {number} [options.days]
+ * @param {Map<string, object>|Record<string, object>|null} [options.callLatency]
+ *   The provider-level real-call figures, keyed by provider id. A provider with no real calls
+ *   gets **no** call figure — the gateway reading is not a substitute for one, because the two
+ *   measure different things.
  */
-export function buildScorecards({ statusIndex, snapshots, catalogue, days = 90 }) {
+export function buildScorecards({ statusIndex, snapshots, catalogue, days = 90, callLatency = null }) {
   const since = snapshots?.recordingSince?.() ?? null;
   const history = snapshots?.history?.({ days }) ?? new Map();
   const entries = Array.isArray(catalogue) ? catalogue : [];
@@ -173,6 +179,15 @@ export function buildScorecards({ statusIndex, snapshots, catalogue, days = 90 }
           'the latency a reader sees from their own machine'
         ]
       },
+      /**
+       * What a **real call** to this provider feels like.
+       *
+       * The request time above is the provider's front door. This is the call: the time to
+       * first token, the decode speed, the models it covers and what the calls cost. It is
+       * `null` when the site has made no real call to this provider — never the request time
+       * wearing a different label.
+       */
+      callLatency: providerCallLatencyFor(callLatency, provider.id),
       // Deliberately absent: a single headline score, and a price-change count the recorded data
       // cannot support. The page says "not recorded" for those rather than inventing a figure.
       priceChangesInWindow: null
@@ -199,5 +214,28 @@ export function scorecardLines(scorecard) {
   lines.push(
     `  latency                p50 ${reliability.medianLatencyMs ?? '—'}ms · p95 ${reliability.p95LatencyMs ?? '—'}ms`
   );
+  /**
+   * The real call, when there is one.
+   *
+   * The request time above is the provider's front door. This is what a developer waits for:
+   * the time to first token, how many calls it is based on, which models it covers and what the
+   * calls cost. A provider with no real calls gets no line here — silence is the honest answer,
+   * because there is no measurement to report.
+   */
+  const call = scorecard.callLatency;
+  if (call) {
+    lines.push(
+      `  real call               ${
+        call.medianTtftMs === null
+          ? `too few calls to summarise (${call.samples})`
+          : `p50 ${call.medianTtftMs}ms to first token · p95 ${call.p95TtftMs ?? '—'}ms`
+      } · ${call.samples} call${call.samples === 1 ? '' : 's'} across ${call.models} model${call.models === 1 ? '' : 's'} · cost $${call.costUsd.toFixed(4)}`
+    );
+    for (const model of call.perModel ?? []) {
+      lines.push(
+        `    ${model.shortName ?? model.modelId}          ${model.medianTtftMs ?? '—'}ms to first token · ${model.samples} call${model.samples === 1 ? '' : 's'}`
+      );
+    }
+  }
   return lines;
 }

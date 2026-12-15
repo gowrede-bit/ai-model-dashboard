@@ -7,6 +7,13 @@
  *
  * The page is server-rendered from the same recorded history `/status` draws, so it is current
  * when it is read and says how long recording has been running.
+ *
+ * ## The request time and the call are two different measurements
+ *
+ * The request columns are the **provider's front door**: how long the API host took to answer.
+ * The real-call columns are what a developer waits for — the time to first token, the decode
+ * speed — measured by calls this site actually made. The two are never merged, and the second
+ * table names the models each figure covers, because a time to first token belongs to a model.
  */
 import { buildScorecards } from './scorecards.mjs';
 
@@ -37,17 +44,81 @@ export function renderScorecardsPage({ scorecards, origin, recordingSince = null
           : `${reliability.uptimePct}% <span class="s-small">(${reliability.measuredDays} day${
               reliability.measuredDays === 1 ? '' : 's'
             }, ${reliability.badDays} bad)</span>`;
+      /**
+       * The real call, beside the request.
+       *
+       * Two numbers that measure different things, so they sit in two columns: the request is
+       * the provider's front door, the call is what a developer waits for.
+       */
+      const call = card.callLatency;
+      const callCell = !call
+        ? '<span class="s-none">not measured</span>'
+        : call.medianTtftMs === null
+          ? `<span class="s-none">${call.samples} call${call.samples === 1 ? '' : 's'} — too few to summarise</span>`
+          : `${call.medianTtftMs}ms <span class="s-small">(${call.samples} real call${
+              call.samples === 1 ? '' : 's'
+            })</span>`;
       return `<tr>
         <th scope="row"><a href="/providers/${esc(card.id)}">${esc(card.name)}</a></th>
         <td><span class="s-pill" style="--risk:${colour}">${esc(state)}</span></td>
         <td>${uptime}</td>
         <td>${reliability.medianLatencyMs === null ? '—' : `${reliability.medianLatencyMs}ms`}</td>
         <td>${reliability.p95LatencyMs === null ? '—' : `${reliability.p95LatencyMs}ms`}</td>
+        <td>${callCell}</td>
         <td>${card.models.total} <span class="s-small">(${card.models.freeToStart} free, ${card.models.retired} retired)</span></td>
         <td>${card.models.deprecatedInWindow}</td>
       </tr>`;
     })
     .join('');
+
+  /**
+   * The second table: what a real call to each provider feels like.
+   *
+   * The model list is the point. A provider's time to first token is a spread across its models,
+   * and publishing the spread's median without saying which models it covers would be the same
+   * mistake as publishing a request time without saying which server it hit.
+   */
+  const callRows = scorecards
+    .filter((card) => card.callLatency)
+    .map((card) => {
+      const call = card.callLatency;
+      const models = (call.perModel ?? [])
+        .map(
+          (model) =>
+            `<span class="s-model"><strong>${esc(model.shortName ?? model.modelId)}</strong> — ${
+              model.medianTtftMs === null ? '—' : `${model.medianTtftMs}ms`
+            } to first token · ${model.samples} call${model.samples === 1 ? '' : 's'}${
+              model.costUsd > 0 ? ` · $${model.costUsd.toFixed(4)}` : ''
+            }</span>`
+        )
+        .join('');
+      return `<tr>
+        <th scope="row"><a href="/providers/${esc(card.id)}">${esc(card.name)}</a></th>
+        <td>${call.medianTtftMs === null ? '—' : `${call.medianTtftMs}ms`}</td>
+        <td>${call.p95TtftMs === null ? '—' : `${call.p95TtftMs}ms`}</td>
+        <td>${call.medianTokensPerSec === null ? '—' : `${call.medianTokensPerSec} t/s`}</td>
+        <td>${models}</td>
+        <td>${call.samples}</td>
+        <td>${call.costUsd > 0 ? `$${call.costUsd.toFixed(4)}` : '<span class="s-none">free allowance</span>'}</td>
+      </tr>`;
+    })
+    .join('');
+
+  const callTable = callRows
+    ? `<h2 class="s-h2">What a real call feels like</h2>
+      <p class="s-note">These are the site's own calls — a real streamed generation, not a ping.
+        The request columns above are the provider's front door; this is the wait a developer
+        feels. Paired against the same day's request time, a real call's time to first token ran
+        a <strong>median 392 ms</strong> higher, and the request time understated it by 82% on
+        Groq and 469% on Google. A provider with no row has had no real call made to it, and
+        says so rather than borrowing the request figure.</p>
+      <div class="s-panel">
+        <table>
+          <thead><tr><th scope="col">Provider</th><th scope="col">Median TTFT</th><th scope="col">p95 TTFT</th><th scope="col">Decode</th><th scope="col">Models measured</th><th scope="col">Calls</th><th scope="col">Cost</th></tr></thead>
+          <tbody>${callRows}</tbody>
+        </table>
+      </div>`
+    : '';
 
   // The vantage travels with the numbers. A p50 from one collector, printed without saying so,
   // reads like a population median — and then a reader compares it with a benchmark from another
@@ -92,6 +163,9 @@ export function renderScorecardsPage({ scorecards, origin, recordingSince = null
     tbody tr:last-child th, tbody tr:last-child td { border-bottom:0; }
     .s-pill { display:inline-block; border:1px solid var(--risk); color:var(--risk); border-radius:999px; padding:1px 8px; font:10px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; letter-spacing:.06em; }
     .s-small, .s-none { color:var(--muted); font-size:12px; }
+    .s-h2 { font-size:15px; font-weight:600; margin:28px 0 10px; letter-spacing:.01em; }
+    .s-model { display:block; color:var(--muted); font-size:12px; }
+    .s-model strong { color:var(--text); font-weight:600; }
     .s-note { margin:18px 0 0; color:var(--muted); font-size:13px; line-height:1.6; max-width:78ch; }
     .s-note strong { color:var(--text); }
   </style>
@@ -107,24 +181,39 @@ export function renderScorecardsPage({ scorecards, origin, recordingSince = null
     <p class="s-lede">Uptime and latency come from probes of each provider's API host recorded by this server. Catalogue counts come from the published catalogue. A provider with three measured days is not described as if it had ninety.</p>
     <div class="s-panel">
       <table>
-        <thead><tr><th scope="col">Provider</th><th scope="col">Last state</th><th scope="col">Uptime</th><th scope="col">p50 request</th><th scope="col">p95 request</th><th scope="col">Models</th><th scope="col">Retired/deprecated in 90d</th></tr></thead>
+        <thead><tr><th scope="col">Provider</th><th scope="col">Last state</th><th scope="col">Uptime</th><th scope="col">p50 request</th><th scope="col">p95 request</th><th scope="col">Real call TTFT</th><th scope="col">Models</th><th scope="col">Retired/deprecated in 90d</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
       ${vantageNote}
     </div>
+    ${callTable}
     <p class="s-note">Recording began ${esc(recordingSince ?? 'not yet')}. A day with no answer is excluded from uptime rather than counted against the provider: an unreachable probe is a fact about the probe. Price-change counts are not shown because the recorded price index does not attribute changes to a provider. <a href="/status">See the daily bars</a> · <a href="/api/v1/providers">The same data as JSON</a></p>
   </main>
 </body>
 </html>`;
 }
 
-export function createScorecardRoutes({ snapshots, statusIndex, loadCatalogue, noindex = false }) {
+export function createScorecardRoutes({
+  snapshots,
+  statusIndex,
+  loadCatalogue,
+  readCallLatency = null,
+  noindex = false
+}) {
   let cache = null;
 
   async function scorecards() {
     const digest = await loadCatalogue();
     if (!digest) return null;
-    const built = buildScorecards({ statusIndex, snapshots, catalogue: digest.entries });
+    // The provider-level real-call figures. Absent when the deployment has made no real calls,
+    // which leaves the cards without a call figure rather than giving them a borrowed one.
+    const calls = typeof readCallLatency === 'function' ? await readCallLatency() : null;
+    const built = buildScorecards({
+      statusIndex,
+      snapshots,
+      catalogue: digest.entries,
+      callLatency: calls?.byProvider ?? null
+    });
     return { built, generatedAt: digest.generatedAt };
   }
 
