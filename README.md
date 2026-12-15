@@ -680,9 +680,17 @@ an app registration rather than a single page:
 1. `portal.azure.com` → **Microsoft Entra ID → App registrations → New registration**
 2. Supported account types: **Accounts in any organizational directory and personal Microsoft
    accounts** (this is what makes `common` work for outlook.com addresses too)
-3. **Redirect URI**, platform **Web**: `http://localhost:4173/auth-api/microsoft/callback`
-4. **Certificates & secrets → New client secret** → copy the secret's **value**, not its id
+3. **Redirect URI**, platform **Web**: `http://localhost:4173/auth-api/microsoft/callback` —
+   and add a second one, `http://127.0.0.1:4173/auth-api/microsoft/callback`. The redirect URI
+   follows the origin the browser actually used (`server/cloud/microsoft.mjs`), and Entra refuses
+   a reply address it does not know (`AADSTS50011`), so every origin the site is opened on has to
+   be registered. When the domain exists, add `https://<your-domain>/auth-api/microsoft/callback`.
+4. **Certificates & secrets → New client secret** → copy the secret's **value**, not its id.
+   A portal-created secret expires (two years at most); the expiry is on the secrets page, and a
+   new secret means a new value in `.env` and a server restart.
 5. Put the Application (client) ID and the secret in `.env`
+6. Restart the server and check it took: `curl -s http://localhost:4173/auth-api/health` must show
+   `"microsoft": true` — that is the same flag the sign-in dialog uses to show the button
 
 Two differences from Google worth knowing, because both are in the code:
 
