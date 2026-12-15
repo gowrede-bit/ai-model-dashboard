@@ -607,9 +607,9 @@ export function createInferenceRecorder({
 
   /** One round over the targets. Never throws.
    *
-   * The OpenRouter pool is worked through in order — the least recently measured first — and a
-   * round may measure several of them, two minutes apart, until the day's ceiling for that
-   * provider is reached. The rest of the providers are measured on their own cadence.
+   * The **paid** set first, then the OpenRouter free pool, then the rest of the free
+   * providers. The paid set leads because its calls are the ones the published provider-level
+   * figures come from; the day's ceilings decide whether any of them happens at all.
    */
   async function round() {
     let measured = 0;
@@ -619,7 +619,27 @@ export function createInferenceRecorder({
       providerCallsThisRound = new Map();
 
       /**
-       * The OpenRouter pool first.
+       * The paid set first.
+       *
+       * These are the calls the provider-level figures come from — the ones the site publishes
+       * as "what a developer feels" — so they should be as fresh as the round allows. The free
+       * set is a long tail that rotates anyway, and the day's ceilings decide whether a paid
+       * call happens at all: the budget check inside `measureTarget` is the real gate, and the
+       * order here only decides how fresh the published figure is.
+       */
+      for (const target of paid) {
+        try {
+          const outcome = await measureTarget(target);
+          if (outcome.status === 'measured') measured += 1;
+          else if (outcome.status === 'failed' || outcome.status === 'refused') failed += 1;
+        } catch (err) {
+          failed += 1;
+          log(`[modelpulse] ${target.id}: the paid measurement threw — ${err?.message ?? err}`);
+        }
+      }
+
+      /**
+       * The OpenRouter pool next.
        *
        * It is the group that gets refused most often - a daily allowance is a number of
        * requests, and it runs out - and the published report is most useful when it carries
@@ -670,23 +690,6 @@ export function createInferenceRecorder({
         } catch (err) {
           failed += 1;
           log(`[modelpulse] ${target.id}: the measurement threw — ${err?.message ?? err}`);
-        }
-      }
-      /**
-       * The paid set, last.
-       *
-       * A paid call is money, so it goes after everything free, and the day's ceilings decide
-       * whether it happens at all. The budget check inside `measureTarget` is the real gate —
-       * this loop only decides the order.
-       */
-      for (const target of paid) {
-        try {
-          const outcome = await measureTarget(target);
-          if (outcome.status === 'measured') measured += 1;
-          else if (outcome.status === 'failed' || outcome.status === 'refused') failed += 1;
-        } catch (err) {
-          failed += 1;
-          log(`[modelpulse] ${target.id}: the paid measurement threw — ${err?.message ?? err}`);
         }
       }
 
