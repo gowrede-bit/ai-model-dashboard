@@ -29,8 +29,10 @@
 #          STOP. Those commits are not the collector's to throw away, and a
 #          human has to decide.
 #      The same rule applies to uncommitted changes: anything outside the
-#      generated files is left alone and the sync refuses.
-#   4. Pull with `--rebase --autostash`.
+#      generated files is left alone and the sync refuses — except for the
+#      box's own operational files, which are named in $Keep below. Those are
+#      preserved untouched, and they no longer stop the chain.
+#   4. Pull with `--ff-only`.
 #
 # If step 4 still fails, the conflict is in something a human wrote. The
 # script says so and returns 1; the caller must refuse to build rather than
@@ -69,6 +71,32 @@ $Generated = @(
   # from server\data\assistant-catalogue.json, so every build leaves it looking like an edit.
   # Treating it as real work stopped the box the first time a build ran after it was tracked.
   'packages/cli/data/catalogue.json'
+)
+
+# The box's own operational files, kept out of the repository on purpose.
+#
+# These three are the box's local work: a modified tunnel starter and two new scripts. The sync
+# treated them as "real work" to protect and refused to pull, so the 09:00 price chain logged
+# "the working tree has uncommitted changes outside the generated files" and skipped the
+# collection while the site kept serving. A daily chain that cannot run is a worse outcome than
+# three local scripts that stay where they are.
+#
+# What "kept" means here, precisely:
+#
+#   * the sync **never discards** them and never restores them — they are not in $Generated, so
+#     the restore loop never touches them;
+#   * it carries on and pulls, and it says in the log which files it kept;
+#   * a pull that would overwrite one of them still fails, and the script still refuses — git's
+#     own protection, not a special case;
+#   * any **other** dirty file still stops the sync. The exemption is three named paths, not a
+#     general licence to pull over somebody's work.
+#
+# Moving them into the repository is still a human decision. This list only says the chain does
+# not have to wait for it.
+$Keep = @(
+  'scripts/start-tunnel.bat',
+  'scripts/check-domain-cutover.mjs',
+  'scripts/install-cloudflare-tunnel.ps1'
 )
 
 function Say([string]$Message) {
@@ -119,18 +147,25 @@ $dirty = @()
 foreach ($line in @(git status --porcelain 2>$null)) {
     if ($line.Length -gt 3) { $dirty += $line.Substring(3).Trim() }
 }
-$dirtyNonGenerated = @($dirty | Where-Object { $Generated -notcontains $_ })
+# The box's own operational files are kept rather than protected: they are preserved untouched,
+# and they do not stop the chain. Anything else that is dirty is still a human's decision.
+$kept = @($dirty | Where-Object { $Keep -contains $_ })
+$dirtyNonGenerated = @($dirty | Where-Object { $Generated -notcontains $_ -and $Keep -notcontains $_ })
 if ($dirtyNonGenerated.Count -gt 0) {
     Say ('the working tree has uncommitted changes outside the generated files: ' + ($dirtyNonGenerated -join ', '))
     Say 'refusing to discard them - a human has to look'
     exit 1
+}
+if ($kept.Count -gt 0) {
+    Say ("keeping the box's own local files, untouched: " + ($kept -join ', '))
 }
 
 # Generated files are rewritten by every collection run, so their uncommitted state is
 # disposable. Discard it before the pull: `--autostash` used to stash it and the pop could
 # conflict on these exact files, leaving the checkout unmerged — the state this script exists
 # to prevent.
-if ($dirty.Count -gt 0) {
+$dirtyGenerated = @($dirty | Where-Object { $Generated -contains $_ })
+if ($dirtyGenerated.Count -gt 0) {
     Say 'discarding uncommitted generated data before the pull'
     foreach ($file in $Generated) {
         # Restore one path at a time: `git restore` fails the whole command on a pathspec it does

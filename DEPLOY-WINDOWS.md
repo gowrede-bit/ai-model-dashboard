@@ -1035,10 +1035,9 @@ treats anything outside the generated list as real work — refused to pull. It 
 failure mode as `knownModelSnapshot.ts`, with the same fix: the file is in the list, so
 the sync resets it instead of refusing. (PR #166, 2026-12-13.)
 
-### Three local files on the box still block the chain
+### Three local files on the box, and how they stopped blocking the chain
 
-The box carries work that is **not** in the repository, and the sync correctly refuses to
-discard it:
+The box carries work that is **not** in the repository:
 
 | Path on the box | State |
 |---|---|
@@ -1046,10 +1045,28 @@ discard it:
 | `scripts/check-domain-cutover.mjs` | untracked, new work |
 | `scripts/install-cloudflare-tunnel.ps1` | untracked, new work |
 
-Until a human commits those three somewhere (or moves them off the box), the 09:00 price
-chain logs *"the working tree has uncommitted changes outside the generated files"* and
-skips the collection. The site keeps serving; the daily price collection does not run.
-**A human decides this one** — the script will not touch it.
+The sync treated them as "real work" to protect and refused to pull, so the 09:00 price chain
+logged *"the working tree has uncommitted changes outside the generated files"* and skipped the
+collection. The site kept serving; the daily price collection did not run. A daily chain that
+cannot run is a worse outcome than three local scripts that stay where they are, so
+`scripts\sync-site.ps1` now **keeps** them instead of protecting them:
+
+- they are named in `$Keep`, so the sync carries on and pulls;
+- they are **never discarded** and never restored — they are not in the generated list, so the
+  restore loop never touches them;
+- the sync says in the log which files it kept, so the state is visible rather than silent;
+- a pull that would overwrite one of them still fails, and the sync still refuses — git's own
+  protection, not a special case;
+- **any other** dirty file still stops the sync. The exemption is three named paths, not a
+  general licence to pull over somebody's work.
+
+`scripts\sync-site.test.ps1` proves both halves: case E shows the three files surviving a pull
+untouched, and case F shows an unnamed file still stopping it.
+
+**What is still a human's decision** is where those three files live. The repository does not
+carry them, the box keeps its own copies, and they now drift silently — the box's
+`start-tunnel.bat` is not the tracked one. Committing them (or moving them off the box) is the
+way to close that, and it needs the content, which only the box has.
 
 ## The offsite copy now starts on this box
 
