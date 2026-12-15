@@ -16,17 +16,17 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-15",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 466,
-  "priced": 443,
-  "free": 14,
+  "tracked": 470,
+  "priced": 445,
+  "free": 16,
   "unpriced": 9,
   "medianInput": 0.5,
   "medianOutput": 2,
-  "changes": 902,
-  "up": 450,
-  "down": 452,
+  "changes": 920,
+  "up": 459,
+  "down": 461,
   "modelsChanged": 131,
   "days": [
     {
@@ -278,6 +278,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-12-14",
       "up": 8,
       "down": 6
+    },
+    {
+      "day": "2026-12-15",
+      "up": 9,
+      "down": 9
     }
   ],
   "rises": [
@@ -419,6 +424,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "delta": -0.27999999999999997
     },
     {
+      "id": "qwen/qwen3.8-27b",
+      "name": "Qwen3.8 27B",
+      "day": "2026-12-15",
+      "from": 0.45,
+      "to": 0.035,
+      "percent": -92.22222222222223,
+      "delta": -0.41500000000000004
+    },
+    {
       "id": "deepseek/deepseek-v4-pro-0813",
       "name": "DeepSeek V4 Pro 0813",
       "day": "2026-11-23",
@@ -453,15 +467,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.011,
       "percent": -90.17857142857143,
       "delta": -0.101
-    },
-    {
-      "id": "deepseek/deepseek-v4-flash-0731",
-      "name": "DeepSeek V4 Flash 0731",
-      "day": "2026-10-26",
-      "from": 0.44,
-      "to": 0.04708,
-      "percent": -89.3,
-      "delta": -0.39292
     }
   ],
   "largestAbsolute": {
@@ -482,7 +487,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 66,
+  "spanDays": 67,
   "unlisted": [
     [
       "qwen",
@@ -3706,6 +3711,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "minimax",
+      "DeepSeek-Flash",
+      0.15,
+      0.6,
+      "modelsdev"
+    ],
+    [
+      "minimax",
       "MiniMax-M2",
       0.3,
       1.2,
@@ -3730,6 +3742,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "MiniMax-M2.7-highspeed",
       0.6,
       2.4,
+      "modelsdev"
+    ],
+    [
+      "minimax",
+      "MiniMax-M4-Highspeed",
+      1.6,
+      6.2,
       "modelsdev"
     ],
     [
