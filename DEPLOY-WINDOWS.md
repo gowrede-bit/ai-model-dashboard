@@ -905,6 +905,64 @@ carries the same figures per provider, one build behind.
 models are in the set; and a provider's first paid call appears in `/api/inference/history` with
 its cost, because the paid path records what the call cost.
 
+### The first paid measurements on this box (2026-12-15)
+
+Deployed at commit `ea3b79a` (PRs #169, #170, #171, #172). The recorder's boot line:
+
+```
+[modelpulse] the inference recorder is on: 25 curated free model(s), 13 paid model(s) within the daily budget, every 30 min
+```
+
+The first paid measurement the box managed, and the first **paid** figure the site published:
+
+```
+gpt-6-luna  ttft 4227ms  total 5118ms  219 tokens  249 t/s  cost $0.0001095
+```
+
+On `/status#call-latency` it reads *"GPT-6 Luna — 4227ms to first token · 1 call · $0.0001"*.
+The day's whole measurement spend was **$0.0001** — which is the point of the ceilings: the
+figure the site publishes costs a fraction of a cent to produce, and the budget stops it at fifty
+cents a day even if everything else goes wrong.
+
+**What the other providers said, in their own words.** The published figure is only as complete
+as the accounts behind it, and on this box they are not all in place:
+
+| Target | What the provider said |
+|---|---|
+| `claude-3-5-haiku`, `claude-haiku-5-5` | *"Your credit balance is too low to access the Anthropic API"* — the Anthropic account has no credits |
+| `gpt-4o-mini` | HTTP 429 *"You have no credits remaining"* — the OpenAI account's credit is spent (the newer model still answered) |
+| `or-scaledown__extract`, `or-scaledown__summarize` | HTTP 403 *"Key limit exceeded (total limit) … $0.00 of $0.00 used"* — the OpenRouter key's spend limit is zero |
+| `groq-deepseek-r1-70b` | the model is not among the models Groq lists any more, so nothing was measured — the catalogue row is stale |
+| `deepseek-flash`, `deepseek-v4-pro`, `codestral-2501`, `mistral-large-2`, `minimax-m3`, `grok-4.7` | no key for that provider on this machine |
+
+**What a human has to do to fill the table.** The site measures what it can reach and says so
+for the rest; the figures for the major providers are as complete as the accounts behind them:
+
+- add credit to the **Anthropic** account (the key is already on the box);
+- add credit to the **OpenAI** account (`gpt-4o-mini` is refused; the newer model still answers);
+- raise the **OpenRouter** key's spend limit above zero;
+- add keys for **deepseek**, **mistral**, **minimax** and **xai** if their figures are wanted;
+- retire the **groq-deepseek-r1-70b** catalogue row if Groq really no longer lists that model.
+
+None of those is the site's decision, and none of them is a code change.
+
+**The price chain, proved.** The three local files stopped the 09:00 chain on 2026-12-13, 14 and
+15 ("pull: FAILED - refusing to collect on an unsynchronised checkout"). With the `$Keep` list
+in place the chain runs:
+
+```
+2026-12-15 20:28:44 site build: ok
+2026-12-15 20:28:45 assistant index: ok
+2026-12-15 20:28:45 commit: ok
+2026-12-15 20:28:53 push: ok
+```
+
+and the sync says what it kept:
+
+```
+[sync] keeping the box's own local files, untouched: scripts/start-tunnel.bat, scripts/check-domain-cutover.mjs, scripts/install-cloudflare-tunnel.ps1
+```
+
 **The notes surface, and the owned-channel drill (2026-11-30).** `/notes` is where a GROW-01
 publication lands on this site: a file under `server/data/growth-notes/`, written by the runtime
 on this machine and read by the server on every request. A withdrawal removes the file, so the
