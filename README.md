@@ -85,6 +85,13 @@ including the machine key vault — so one key set is shared by every browser on
 `npm run preview` does not — it is Vite's static preview, so the app falls back to probing from the
 browser and to storing keys in this browser alone. Everything still renders; it just observes less.
 
+The catalogue's bulk rows are served as a **generated file** — `public/catalogue.json`, written by
+`npm run build:catalogue` and copied into `dist/` by the build. A server that does not have it
+still runs the app, but lists only the models the browser can reach: a few hundred instead of
+~1,240. The page says so directly under the count rather than letting the number read as a
+catalogue that lost models, so if you see that notice, run the build in the tree the server is
+actually serving.
+
 ## What's in it
 
 `/` is a landing page built around one claim — your models, your keys, real numbers — with a
