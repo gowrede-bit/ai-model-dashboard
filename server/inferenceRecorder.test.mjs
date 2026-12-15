@@ -578,6 +578,42 @@ describe('the paid measurement budget', () => {
     expect(paid).toBeTruthy();
   });
 
+  it('measures the paid set first, because its figures are the ones the site publishes', async () => {
+    // The free pool is a long tail that rotates anyway; the paid set's calls are what the
+    // provider-level figures come from, so they should be as fresh as the round allows.
+    const order = [];
+    const recorder = createInferenceRecorder({
+      store: fakeStore(),
+      targets: [{ id: 'free-model', providerId: 'openrouter', apiFormat: 'openai' }],
+      paidTargets: [
+        { id: 'paid-model', providerId: 'openai', apiFormat: 'openai', paid: true, outputPerMillion: 1 }
+      ],
+      resolve: () => ({ key: 'a-key', source: 'vault' }),
+      measure: async ({ model }) => {
+        order.push(model.id);
+        return {
+          ok: true,
+          sample: {
+            at: '2026-11-28T06:00:00.000Z',
+            ttftMs: 500,
+            totalMs: 900,
+            outputTokens: 64,
+            tokensEstimated: false,
+            tokensPerSec: 30,
+            modelId: model.id
+          }
+        };
+      },
+      discover: async () => [],
+      now: () => Date.parse('2026-11-28T06:00:00Z'),
+      sleep: async () => {},
+      log: () => {}
+    });
+
+    await recorder.round();
+    expect(order[0]).toBe('paid-model');
+  });
+
   it('skips a paid call that would take the day past its budget', async () => {
     const store = fakeStore();
     const measure = paidMeasure();
