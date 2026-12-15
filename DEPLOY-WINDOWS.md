@@ -883,6 +883,12 @@ recording it would both make a free measurement look like an expense and spend t
 paid calls are counted against. So the cost published beside each figure is the cash that left
 the account, and a provider measured only on free allowances shows "free allowance".
 
+The store keeps the two apart with a **`paid` column** on `inference_samples`. It is added on
+first boot if the database predates it — an `ALTER TABLE ... ADD COLUMN`, not an `UPDATE`, so
+the append-only trigger does not object — and every row it leaves behind is a free call, which
+is what the default says. The rows recorded before the paid set existed therefore read as
+costing nothing, which is what they were.
+
 **Checking it on the box.**
 
 ```

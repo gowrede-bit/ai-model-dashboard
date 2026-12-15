@@ -104,8 +104,79 @@ describe('recording a measurement', () => {
   });
 });
 
-describe('reading the series', () => {
-  it('returns oldest first and keeps the newest N per model', () => {
+/**
+ * The cost of a call.
+ *
+ * A call made on a provider's free allowance costs nothing. The catalogue's list price for its
+ * tokens is not what was paid, and a figure published from it would say the site spent money
+ * it did not spend — and would count against the day's measurement budget, which belongs to the
+ * paid calls. So the store keeps the two apart.
+ */
+describe('the cost of a call', () => {
+  it('records no cost for a call on a free allowance', () => {
+    const { db, inference } = freshStore();
+    try {
+      inference.record(sample({ costUsd: 0.00612 }), { providerId: 'google' });
+
+      const [row] = inference.read().samples['groq-gpt-oss-120b'];
+      expect(row.costUsd).toBeNull();
+      expect(row.paid).toBe(false);
+    } finally {
+      db.close();
+    }
+  });
+
+  it('keeps the cost of a paid call', () => {
+    const { db, inference } = freshStore();
+    try {
+      inference.record(sample({ costUsd: 0.00612 }), { providerId: 'openai', paid: true });
+
+      const [row] = inference.read().samples['groq-gpt-oss-120b'];
+      expect(row.costUsd).toBeCloseTo(0.00612, 8);
+      expect(row.paid).toBe(true);
+    } finally {
+      db.close();
+    }
+  });
+
+  it('migrates a database that was created before the column existed', () => {
+    // The box's database has rows from before the paid set existed. They are all free calls, and
+    // the migration must leave them readable — with no cost, because that is what they were.
+    const db = new DatabaseSync(':memory:');
+    try {
+      db.exec(`
+        CREATE TABLE inference_samples (
+          model_id           TEXT NOT NULL,
+          provider_id        TEXT,
+          at                 TEXT NOT NULL,
+          ttft_ms            INTEGER NOT NULL,
+          total_ms           INTEGER NOT NULL,
+          output_tokens      INTEGER NOT NULL,
+          tokens_estimated   INTEGER NOT NULL,
+          tokens_per_sec     REAL,
+          decode_window_ms   INTEGER,
+          upstream_model_id  TEXT,
+          cost_usd           REAL,
+          PRIMARY KEY (model_id, at)
+        );
+        INSERT INTO inference_samples
+          (model_id, provider_id, at, ttft_ms, total_ms, output_tokens, tokens_estimated, cost_usd)
+        VALUES ('groq-gpt-oss-120b', 'groq', '2026-11-28T06:00:00.000Z', 870, 1500, 64, 0, 0.00612);
+      `);
+
+      const inference = createInferenceHistoryStore(db);
+      const [row] = inference.read().samples['groq-gpt-oss-120b'];
+      expect(row.costUsd).toBeNull();
+      expect(row.paid).toBe(false);
+      // And the store still works against the migrated table.
+      expect(inference.record(sample({ at: '2026-11-28T07:00:00.000Z' }), { providerId: 'groq' })).toBe(true);
+    } finally {
+      db.close();
+    }
+  });
+});
+
+describe('reading the series', () => {  it('returns oldest first and keeps the newest N per model', () => {
     const { db, inference } = freshStore();
     try {
       const base = Date.parse('2026-11-28T00:00:00Z');
