@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   createInferenceRecorder,
   discoverOpenRouterFreeTargets,
-  INFERENCE_BACKOFF_MS
+  INFERENCE_BACKOFF_MS,
+  PAID_CALLS_PER_PROVIDER_PER_DAY
 } from './inferenceRecorder.mjs';
 
 /**
@@ -538,11 +539,11 @@ describe('the paid measurement budget', () => {
     expect(measure).toHaveBeenCalledTimes(1);
 
     // The next rounds are refused by the budget, and the reason says so.
-    for (let i = 0; i < 5; i += 1) {
+    for (let i = 0; i < PAID_CALLS_PER_PROVIDER_PER_DAY + 3; i += 1) {
       clock += 30 * 60 * 1000;
       await recorder.round();
     }
-    expect(measure).toHaveBeenCalledTimes(2);
+    expect(measure).toHaveBeenCalledTimes(PAID_CALLS_PER_PROVIDER_PER_DAY);
     expect(recorder.outcomes()['gpt-4o-mini'].status).toBe('skipped');
     expect(recorder.outcomes()['gpt-4o-mini'].reason).toMatch(/paid calls for openai/i);
   });

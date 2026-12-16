@@ -92,11 +92,17 @@ export function renderScorecardsPage({ scorecards, origin, recordingSince = null
             }</span>`
         )
         .join('');
+      const request = call.request ?? {};
+      const difference =
+        typeof request.differenceMs === 'number'
+          ? `<strong>${request.differenceMs >= 0 ? '+' : ''}${request.differenceMs}ms</strong> <span class="s-small">against a ${request.medianMs}ms request</span>`
+          : '<span class="s-none">—</span>';
       return `<tr>
         <th scope="row"><a href="/providers/${esc(card.id)}">${esc(card.name)}</a></th>
         <td>${call.medianTtftMs === null ? '—' : `${call.medianTtftMs}ms`}</td>
         <td>${call.p95TtftMs === null ? '—' : `${call.p95TtftMs}ms`}</td>
         <td>${call.medianTokensPerSec === null ? '—' : `${call.medianTokensPerSec} t/s`}</td>
+        <td>${difference}</td>
         <td>${models}</td>
         <td>${call.samples}</td>
         <td>${call.costUsd > 0 ? `$${call.costUsd.toFixed(4)}` : '<span class="s-none">free allowance</span>'}</td>
@@ -108,13 +114,14 @@ export function renderScorecardsPage({ scorecards, origin, recordingSince = null
     ? `<h2 class="s-h2">What a real call feels like</h2>
       <p class="s-note">These are the site's own calls — a real streamed generation, not a ping.
         The request columns above are the provider's front door; this is the wait a developer
-        feels. Paired against the same day's request time, a real call's time to first token ran
-        a <strong>median 392 ms</strong> higher, and the request time understated it by 82% on
-        Groq and 469% on Google. A provider with no row has had no real call made to it, and
-        says so rather than borrowing the request figure.</p>
+        feels. The <em>against the door</em> column is the site's own <strong>first</strong> request
+        to the same provider over the same week — the one that opened the connection, like the call
+        did — so the two are the same kind of measurement and the difference between them is the
+        part a developer waits for that answering the door does not cover. A provider with no row
+        has had no real call made to it, and says so rather than borrowing the request figure.</p>
       <div class="s-panel">
         <table>
-          <thead><tr><th scope="col">Provider</th><th scope="col">Median TTFT</th><th scope="col">p95 TTFT</th><th scope="col">Decode</th><th scope="col">Models measured</th><th scope="col">Calls</th><th scope="col">Cost</th></tr></thead>
+          <thead><tr><th scope="col">Provider</th><th scope="col">Median TTFT</th><th scope="col">p95 TTFT</th><th scope="col">Decode</th><th scope="col">Against the door</th><th scope="col">Models measured</th><th scope="col">Calls</th><th scope="col">Cost</th></tr></thead>
           <tbody>${callRows}</tbody>
         </table>
       </div>`

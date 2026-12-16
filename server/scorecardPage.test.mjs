@@ -34,6 +34,8 @@ const CALL_FIGURE = {
   medianTotalMs: 900,
   medianTokensPerSec: 48,
   costUsd: 0.0021,
+  // The front door the call knocked at: the site's own first request, over the same week.
+  request: { basis: 'first_request', medianMs: 200, samples: 28, differenceMs: 220 },
   perModel: [
     { modelId: 'gpt-4o-mini', shortName: 'GPT-4o mini', samples: 3, medianTtftMs: 420, costUsd: 0.0021 }
   ]
@@ -103,6 +105,9 @@ describe('the scorecards page', () => {
     assert.match(html, /What a real call feels like/);
     assert.match(html, /GPT-4o mini/);
     assert.match(html, /\$0\.0021/);
+    // The comparison with the front door is computed and labelled.
+    assert.match(html, /\+220ms/);
+    assert.match(html, /against a 200ms request/);
   });
 
   it('carries the real-call figure into the JSON route', async () => {

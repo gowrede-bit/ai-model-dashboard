@@ -157,8 +157,7 @@ describe('the provider-level real-call figures', () => {
     expect(openai.newestAt).toBe('2026-12-13T12:00:00.000Z');
   });
 
-  it('counts a call made on a free allowance as costing nothing', () => {
-    // A free call has no cost, so the sum is the cash that left the account — not the list price
+  it('counts a call made on a free allowance as costing nothing', () => {    // A free call has no cost, so the sum is the cash that left the account — not the list price
     // of tokens nobody paid for.
     const out = buildProviderCallLatency(
       {
@@ -176,6 +175,56 @@ describe('the provider-level real-call figures', () => {
 
     expect(out.get('openrouter').costUsd).toBe(0);
     expect(out.get('openai').costUsd).toBeCloseTo(0.002, 6);
+  });
+
+  it('compares the call with the front door, over the same window', () => {
+    // The site's own **first** request to the same provider: the one that opened the connection.
+    // The real call opened a connection too, so the two are the same kind of measurement and the
+    // difference between them is the part a developer waits for that answering the door does not
+    // cover.
+    const out = buildProviderCallLatency(
+      {
+        'gpt-4o-mini': [
+          sample('2026-12-14T10:00:00.000Z', 400, { providerId: 'openai' }),
+          sample('2026-12-14T11:00:00.000Z', 500, { providerId: 'openai' }),
+          sample('2026-12-14T12:00:00.000Z', 600, { providerId: 'openai' })
+        ]
+      },
+      { now: NOW, requestTimes: { openai: [180, 200, 220] } }
+    );
+
+    const openai = out.get('openai');
+    expect(openai.request.basis).toBe('first_request');
+    expect(openai.request.medianMs).toBe(200);
+    expect(openai.request.samples).toBe(3);
+    // 500ms of calls against a 200ms request.
+    expect(openai.request.differenceMs).toBe(300);
+  });
+
+  it('has no comparison when the provider has no request readings, or too few calls', () => {
+    const out = buildProviderCallLatency(
+      {
+        'gpt-4o-mini': [
+          sample('2026-12-14T10:00:00.000Z', 400, { providerId: 'openai' }),
+          sample('2026-12-14T11:00:00.000Z', 500, { providerId: 'openai' }),
+          sample('2026-12-14T12:00:00.000Z', 600, { providerId: 'openai' })
+        ]
+      },
+      { now: NOW }
+    );
+    // No request readings: there is nothing to compare against.
+    expect(out.get('openai').request.medianMs).toBeNull();
+    expect(out.get('openai').request.differenceMs).toBeNull();
+
+    const thin = buildProviderCallLatency(
+      {
+        'gpt-4o-mini': [sample('2026-12-14T10:00:00.000Z', 400, { providerId: 'openai' })]
+      },
+      { now: NOW, requestTimes: { openai: [180, 200, 220] } }
+    );
+    // One call is not an aggregate, so there is no comparison either.
+    expect(thin.get('openai').medianTtftMs).toBeNull();
+    expect(thin.get('openai').request.differenceMs).toBeNull();
   });
 });
 

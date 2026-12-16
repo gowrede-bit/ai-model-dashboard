@@ -293,11 +293,28 @@ export async function createCloudServices({ rootDir, env = process.env, noindex 
     const until = delayed ? Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`) : Date.now();
     const sinceMs = until - windowDays * 24 * 60 * 60 * 1000;
     const history = inference.read({ sinceMs, limit: 200 });
+
+    /**
+     * The front door the calls knocked at.
+     *
+     * The gateway history holds every **first** request the site made to each provider — the
+     * one that opened the connection. The real call opened a connection too, so the two are the
+     * same kind of measurement and the difference between them is the part a developer waits
+     * for that answering the door does not cover.
+     */
+    const requestTimes = {};
+    const gatewaySeries = rtt.read({ sinceMs, limit: 500 })?.gateways ?? {};
+    for (const [providerId, samples] of Object.entries(gatewaySeries)) {
+      const times = samples.map((sample) => sample?.ms).filter((value) => typeof value === 'number');
+      if (times.length) requestTimes[providerId] = times;
+    }
+
     const figures = buildProviderCallLatency(history.samples, {
       nameOf: (modelId) => nameById.get(modelId) ?? null,
       windowDays,
       now: until,
-      until
+      until,
+      requestTimes
     });
 
     const providers = [...figures.values()].sort((a, b) => {
