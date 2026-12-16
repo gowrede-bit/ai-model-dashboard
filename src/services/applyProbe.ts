@@ -71,7 +71,10 @@ export function mayAdoptProviderStatus(model: AIModel): boolean {
  * Fold a batch of provider probe results into the models belonging to those providers.
  *
  * The important rule is that **a failed probe adds no sample**: `latencyMs` is null when no round
- * trip completed, and treating that as a reading is what put fabricated points on the chart.
+ * trip completed, and treating that as a reading is what put fabricated points on the chart. For
+ * the same reason it adds **no status verdict**: a request that never completed says nothing about
+ * the gateway, and letting a blocked browser probe overwrite a status the site server observed is
+ * what turned every remote reader's catalogue red.
  *
  * TTFT and throughput are deliberately untouched. A reachability probe cannot observe either.
  *
@@ -100,12 +103,20 @@ export function applyProviderProbes(
         ? appendRttSample(model.metrics.rttHistory, { at, value: probed.latencyMs, source: 'sweep' })
         : model.metrics.rttHistory;
 
+    // A probe that completed no round trip carries no verdict. That covers a timeout and a
+    // network failure alike: a browser behind CORS, an extension, or a sleeping machine cannot
+    // distinguish "gateway down" from "request blocked", so its failure must not overwrite a
+    // status the site server or the official feed actually observed. The error is still recorded
+    // in `lastProbeError`; only the verdict is withheld. A completed round trip — including a
+    // measured 5xx — does own the status.
+    const completed = probed.latencyMs !== null;
+
     return {
       ...model,
       // A reachability probe answers "is the provider's gateway up", not "is this model still
       // served" — see `mayAdoptProviderStatus`. The probe still owns `latencyMs`,
       // `lastHttpCode` and `statusVerified` for that model; it does not own its lifecycle.
-      status: mayAdoptProviderStatus(model) ? probed.status : model.status,
+      status: completed && mayAdoptProviderStatus(model) ? probed.status : model.status,
       metrics: {
         ...model.metrics,
         latencyMs: probed.latencyMs,

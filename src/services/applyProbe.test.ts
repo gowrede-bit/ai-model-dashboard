@@ -74,20 +74,47 @@ describe('applyProviderProbes', () => {
     expect(updated.metrics.probed).toBe(true);
   });
 
-  it('adds no sample when the probe completed no round trip', () => {
-    // The regression guard for the fabricated-graph bug: a failed probe used to report its
-    // time-to-failure as a latency, which landed on the chart as a fast-looking point.
+  it('adds no sample and no verdict when the probe completed no round trip', () => {
+    // The regression guard for two bugs. A failed probe used to report its time-to-failure as a
+    // latency, which landed on the chart as a fast-looking point. It also used to mark every
+    // model on the gateway `degraded`, so a remote reader whose browser was blocked by CORS saw
+    // the whole catalogue turn red even while the site server was measuring every gateway up.
     const models = [makeModel({ id: 'a', providerId: 'groq' })];
 
     const [updated] = applyProviderProbes(
       models,
-      { groq: probe({ latencyMs: null, status: 'degraded', httpCode: null, statusVerified: false }) },
+      {
+        groq: probe({
+          latencyMs: null,
+          status: 'degraded',
+          httpCode: null,
+          statusVerified: false,
+          errorMessage: 'Request did not complete.'
+        })
+      },
       AT
     );
 
     expect(updated.metrics.rttHistory).toEqual([]);
     expect(updated.metrics.latencyMs).toBeNull();
-    expect(updated.status).toBe('degraded');
+    expect(updated.metrics.lastProbeError).toBe('Request did not complete.');
+    expect(updated.status).toBe('operational');
+  });
+
+  it('adopts a verdict from a probe that did complete', () => {
+    // The other half of the rule: withholding a failed probe's verdict must not withhold a real
+    // one. A gateway that answered with a 5xx is genuinely down.
+    const models = [makeModel({ id: 'a', providerId: 'groq' })];
+
+    const [updated] = applyProviderProbes(
+      models,
+      { groq: probe({ latencyMs: 120, status: 'down', httpCode: 503, statusVerified: true }) },
+      AT
+    );
+
+    expect(updated.status).toBe('down');
+    expect(updated.metrics.latencyMs).toBe(120);
+    expect(updated.metrics.lastProbeError).toBeUndefined();
   });
 
   it('preserves real history across a failed probe', () => {
