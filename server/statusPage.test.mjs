@@ -286,3 +286,71 @@ describe('the status page — what is measured here', () => {
     expect(html).not.toContain('What is measured here, and what is not');
   });
 });
+
+/**
+ * What a real call feels like.
+ *
+ * The bars are the provider's front door. This section is the wait a developer feels, from the
+ * site's own real calls — and it has to name the models each figure covers, because a time to
+ * first token belongs to a model.
+ */
+describe('the status page — what a real call feels like', () => {
+  function withCalls() {
+    const { snapshots } = store();
+    snapshots.record({ providerId: 'openai', status: 'operational', latencyMs: 200 });
+    return renderStatusPage({
+      snapshots,
+      index: INDEX,
+      origin: 'https://modelpulse.ai',
+      callLatency: {
+        basis: 'real_calls',
+        windowDays: 7,
+        providers: [
+          {
+            providerId: 'openai',
+            basis: 'real_calls',
+            samples: 3,
+            models: 1,
+            medianTtftMs: 420,
+            p95TtftMs: 700,
+            medianTotalMs: 900,
+            medianTokensPerSec: 48,
+            costUsd: 0.0021,
+            // The front door the call knocked at: the site's own first request, over the same
+            // week. Both are first requests, so the difference is like for like.
+            request: { basis: 'first_request', medianMs: 200, samples: 28, differenceMs: 220 },
+            perModel: [
+              { modelId: 'gpt-4o-mini', shortName: 'GPT-4o mini', samples: 3, medianTtftMs: 420, costUsd: 0.0021 }
+            ]
+          }
+        ]
+      }
+    });
+  }
+
+  it('publishes the real-call figures with the models they cover and what they cost', () => {
+    const html = withCalls();
+
+    expect(html).toContain('What a real call feels like');
+    expect(html).toContain('420ms');
+    expect(html).toContain('GPT-4o mini');
+    expect(html).toContain('$0.0021');
+  });
+
+  it('compares the call with the front door, live and like for like', () => {
+    const html = withCalls();
+
+    // The difference is computed, not quoted from a study: +220ms against a 200ms request.
+    expect(html).toContain('+220ms');
+    expect(html).toContain('against a 200ms request');
+    // And the page says what kind of request it is comparing against.
+    expect(html).toContain('first');
+  });
+
+  it('leaves the section out when the deployment has made no real calls', () => {
+    const { snapshots } = store();
+    const html = renderStatusPage({ snapshots, index: INDEX, origin: 'https://modelpulse.ai' });
+
+    expect(html).not.toContain('What a real call feels like');
+  });
+});

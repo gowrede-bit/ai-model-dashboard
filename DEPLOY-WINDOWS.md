@@ -610,6 +610,24 @@ then check the sign-in dialog: the probe flips to "registered" on its own.
 a lost character made Google answer `invalid_client: The OAuth client was not
 found`. Read the downloaded JSON, never a screenshot of it.)
 
+### Proving mail works before anyone signs up
+
+```powershell
+cd C:\modelpulse
+node scripts/test-mail.mjs --to you@example.com
+```
+
+It hands one real message to the configured SMTP server and prints the transport it used. With no
+`--to` it sends to `SMTP_TEST_TO`, or to the address the site sends from, so a box with only a
+`.env` can run it unattended. The check proves the handoff, not the inbox: confirm the message
+lands, and is not in spam, from a real mailbox.
+
+Today the box sends as `aimodeldashboardpluse@gmail.com` through Gmail's SMTP. That works, and it
+means Gmail's SPF and DKIM sign the message — not the domain's. If the sending address later moves
+onto `aimodeldashboard.com`, the DNS records below stop being optional: with Gmail the domain
+address has to be an alias on that account, the SPF record needs `include:_spf.google.com`, and
+Google signs DKIM for the domain only once that alias exists.
+
 ## Private beta, then public
 
 `deploy.bat` builds with `SITE_ORIGIN=https://aimodeldashboard.com` and `SITE_NOINDEX=true`, so
@@ -822,6 +840,149 @@ has no measurement shows the sibling's figure with the provider named.
   access`, and the model list it can read answers anonymously anyway. It has been enabled (it
   was commented out), so the only thing missing is a real key from build.nvidia.com.
 
+## The provider-level real-call figures, and the paid set behind them (2026-12-15)
+
+**Why this was needed.** The bars on `/status` and the columns on `/scorecards` are the
+provider's **front door**: how long the API host took to answer. That is not what a developer
+feels. Paired against the same day's reading, a real call's time to first token ran a **median
+392 ms** higher, and the front-door figure understated what the caller feels by **82%** on Groq
+and **469%** on Google. So the provider-level figures now publish the **real call** — the time
+to first token, the decode speed, the models it covers and what the calls cost — beside the
+request time, never merged with it.
+
+**What is published, and where.**
+
+| Surface | What it carries |
+|---|---|
+| `/status#call-latency` | the provider rows, with the models each figure covers and the cost of the calls |
+| `/scorecards` and `/scorecards.json` | a `callLatency` figure beside the request time, plus a second table naming the models |
+| `/api/v1/providers`, `/api/v1/providers/:id`, `/api/v1/status` | `callLatency` on every provider, and a `callLatency` block on `/api/v1/status` |
+| `/data/status.json`, `/data/call-latency.json` | the same figures, under CC BY 4.0 |
+
+Every payload says `basis: 'real_calls'`. A provider with no real calls gets **no** figure — not
+a zero, and never the request time wearing a different label.
+
+**The paid set.** The free allowances do not cover the providers a reader asks about — OpenAI,
+Anthropic, Google, DeepSeek, Groq, Mistral, MiniMax — so there is a second list, written by
+`npm run build:inference-targets` into `server/data/inference-targets-paid.json` (a build
+artefact, not in git, so it must exist on the box after every build). A paid call is money, so
+it is bounded twice over:
+
+- **six calls per provider per day**, rotated so the provider's figure is not one model's number
+  for ever. Six is a call every four hours — polite — and it is what makes the figure *appear*:
+  a provider-level figure needs three calls before it is published at all, so at two a day the
+  first one took a day and a half to appear, and at six three of them land in the first day;
+- **fifty cents a day across every paid call the site makes**, and a paid call whose estimate
+  would take the day past that ceiling is not made at all. The day's spend is the real brake: at
+  the catalogue's prices the whole schedule spends a fraction of a cent a day (the first paid
+  measurement on this box cost **$0.0001**), so the ceiling is there for the day something goes
+  wrong, not for the day everything goes right.
+
+Both ceilings are measured from the **recorded samples**, so they hold across a restart of the
+service. A provider with no figure because the budget is spent says so: the outcome is
+`skipped` with the reason, not a silence.
+
+**The free set costs nothing, and the recorder says so.** A call made on a provider's free
+allowance records **no cost at all** — the catalogue's list price is not what was paid, and
+recording it would both make a free measurement look like an expense and spend the budget the
+paid calls are counted against. So the cost published beside each figure is the cash that left
+the account, and a provider measured only on free allowances shows "free allowance".
+
+The store keeps the two apart with a **`paid` column** on `inference_samples`. It is added on
+first boot if the database predates it — an `ALTER TABLE ... ADD COLUMN`, not an `UPDATE`, so
+the append-only trigger does not object — and every row it leaves behind is a free call, which
+is what the default says. The rows recorded before the paid set existed therefore read as
+costing nothing, which is what they were.
+
+**Checking it on the box.**
+
+```
+curl -sS "https://sapthagiri.tail8fb3df.ts.net/data/call-latency.json"
+curl -sS "https://sapthagiri.tail8fb3df.ts.net/api/v1/status?days=30"
+```
+
+The first answers `{ ok, basis: 'real_calls', windowDays, providers: [{ providerId, samples,
+models, medianTtftMs, p95TtftMs, medianTokensPerSec, costUsd, perModel: [...] }] }`. The second
+carries the same figures per provider, one build behind.
+
+**What to check after a deploy.** `server/data/inference-targets-paid.json` must exist (run
+`npm run build:inference-targets` if it does not); the log line after boot says how many paid
+models are in the set; and a provider's first paid call appears in `/api/inference/history` with
+its cost, because the paid path records what the call cost.
+
+**The comparison with the front door, live.** Each provider's figure now carries a `request`
+block: the site's own **first** request to that provider over the same window, and the difference
+between it and the call's median time to first token. Both numbers are first requests — the ones
+that open the connection — so the difference is like for like, and it is computed from the data
+rather than quoted from a study. Measured on this box over the week of 2026-12-08:
+
+| Provider | Real call, median TTFT | First request, median | Difference |
+|---|---|---|---|
+| google | 1095 ms | 327 ms | **+768 ms** |
+| groq | 714 ms | 489 ms | **+225 ms** |
+| openrouter | 2925 ms | 84 ms | **+2841 ms** |
+| openai | 2611 ms | 514 ms | **+2097 ms** |
+
+The pages show this column, so a reader can check it against the two numbers it is made of.
+
+### The first paid measurements on this box (2026-12-15)
+
+Deployed at commit `ea3b79a` (PRs #169, #170, #171, #172). The recorder's boot line:
+
+```
+[modelpulse] the inference recorder is on: 25 curated free model(s), 13 paid model(s) within the daily budget, every 30 min
+```
+
+The first paid measurement the box managed, and the first **paid** figure the site published:
+
+```
+gpt-6-luna  ttft 4227ms  total 5118ms  219 tokens  249 t/s  cost $0.0001095
+```
+
+On `/status#call-latency` it reads *"GPT-6 Luna — 4227ms to first token · 1 call · $0.0001"*.
+The day's whole measurement spend was **$0.0001** — which is the point of the ceilings: the
+figure the site publishes costs a fraction of a cent to produce, and the budget stops it at fifty
+cents a day even if everything else goes wrong.
+
+**What the other providers said, in their own words.** The published figure is only as complete
+as the accounts behind it, and on this box they are not all in place:
+
+| Target | What the provider said |
+|---|---|
+| `claude-3-5-haiku`, `claude-haiku-5-5` | *"Your credit balance is too low to access the Anthropic API"* — the Anthropic account has no credits |
+| `gpt-4o-mini` | HTTP 429 *"You have no credits remaining"* — the OpenAI account's credit is spent (the newer model still answered) |
+| `or-scaledown__extract`, `or-scaledown__summarize` | HTTP 403 *"Key limit exceeded (total limit) … $0.00 of $0.00 used"* — the OpenRouter key's spend limit is zero |
+| `groq-deepseek-r1-70b` | the model is not among the models Groq lists any more, so nothing was measured — the catalogue row is stale |
+| `deepseek-flash`, `deepseek-v4-pro`, `codestral-2501`, `mistral-large-2`, `minimax-m3`, `grok-4.7` | no key for that provider on this machine |
+
+**What a human has to do to fill the table.** The site measures what it can reach and says so
+for the rest; the figures for the major providers are as complete as the accounts behind them:
+
+- add credit to the **Anthropic** account (the key is already on the box);
+- add credit to the **OpenAI** account (`gpt-4o-mini` is refused; the newer model still answers);
+- raise the **OpenRouter** key's spend limit above zero;
+- add keys for **deepseek**, **mistral**, **minimax** and **xai** if their figures are wanted;
+- retire the **groq-deepseek-r1-70b** catalogue row if Groq really no longer lists that model.
+
+None of those is the site's decision, and none of them is a code change.
+
+**The price chain, proved.** The three local files stopped the 09:00 chain on 2026-12-13, 14 and
+15 ("pull: FAILED - refusing to collect on an unsynchronised checkout"). With the `$Keep` list
+in place the chain runs:
+
+```
+2026-12-15 20:28:44 site build: ok
+2026-12-15 20:28:45 assistant index: ok
+2026-12-15 20:28:45 commit: ok
+2026-12-15 20:28:53 push: ok
+```
+
+and the sync says what it kept:
+
+```
+[sync] keeping the box's own local files, untouched: scripts/start-tunnel.bat, scripts/check-domain-cutover.mjs, scripts/install-cloudflare-tunnel.ps1
+```
+
 **The notes surface, and the owned-channel drill (2026-11-30).** `/notes` is where a GROW-01
 publication lands on this site: a file under `server/data/growth-notes/`, written by the runtime
 on this machine and read by the server on every request. A withdrawal removes the file, so the
@@ -958,10 +1119,9 @@ treats anything outside the generated list as real work — refused to pull. It 
 failure mode as `knownModelSnapshot.ts`, with the same fix: the file is in the list, so
 the sync resets it instead of refusing. (PR #166, 2026-12-13.)
 
-### Three local files on the box still block the chain
+### Three local files on the box, and how they stopped blocking the chain
 
-The box carries work that is **not** in the repository, and the sync correctly refuses to
-discard it:
+The box carries work that is **not** in the repository:
 
 | Path on the box | State |
 |---|---|
@@ -969,10 +1129,28 @@ discard it:
 | `scripts/check-domain-cutover.mjs` | untracked, new work |
 | `scripts/install-cloudflare-tunnel.ps1` | untracked, new work |
 
-Until a human commits those three somewhere (or moves them off the box), the 09:00 price
-chain logs *"the working tree has uncommitted changes outside the generated files"* and
-skips the collection. The site keeps serving; the daily price collection does not run.
-**A human decides this one** — the script will not touch it.
+The sync treated them as "real work" to protect and refused to pull, so the 09:00 price chain
+logged *"the working tree has uncommitted changes outside the generated files"* and skipped the
+collection. The site kept serving; the daily price collection did not run. A daily chain that
+cannot run is a worse outcome than three local scripts that stay where they are, so
+`scripts\sync-site.ps1` now **keeps** them instead of protecting them:
+
+- they are named in `$Keep`, so the sync carries on and pulls;
+- they are **never discarded** and never restored — they are not in the generated list, so the
+  restore loop never touches them;
+- the sync says in the log which files it kept, so the state is visible rather than silent;
+- a pull that would overwrite one of them still fails, and the sync still refuses — git's own
+  protection, not a special case;
+- **any other** dirty file still stops the sync. The exemption is three named paths, not a
+  general licence to pull over somebody's work.
+
+`scripts\sync-site.test.ps1` proves both halves: case E shows the three files surviving a pull
+untouched, and case F shows an unnamed file still stopping it.
+
+**What is still a human's decision** is where those three files live. The repository does not
+carry them, the box keeps its own copies, and they now drift silently — the box's
+`start-tunnel.bat` is not the tracked one. Committing them (or moving them off the box) is the
+way to close that, and it needs the content, which only the box has.
 
 ## The offsite copy now starts on this box
 
@@ -1079,6 +1257,47 @@ the domain itself and the Cloudflare account that fronts it.
   on, and the Funnel address goes away when the domain lands.
 - **Two accounts.** `server\data\modelpulse.db` has two rows — the owner's, and one created by
   the billing proof, which was removed again afterwards.
+
+## After the domain resolves — run these before inviting anyone
+
+```bash
+# The deployed response: HTTPS, HSTS, CSP upgrade, canonical/og:url, robots, sitemap,
+# /app noindex and /healthz.
+node scripts/check-live-origin.mjs --url https://aimodeldashboard.com --private
+
+# The sending domain: MX, SPF, DMARC and DKIM (DNS over HTTPS, no local resolver needed).
+node scripts/check-email-dns.mjs --domain aimodeldashboard.com \
+  --selector <the-selector-your-mail-provider-gave-you>
+
+# The mail path itself: one real message through the configured SMTP server.
+node scripts/test-mail.mjs --to you@example.com
+```
+
+- Drop `--private` on launch day (the build is public then) and re-run all three after the public deploy.
+- `check-live-origin` exits 1 on a hard failure and prints `!` for advisories. It is the script that
+  catches the silent `x-forwarded-proto` trap: without that header HSTS and the CSP
+  `upgrade-insecure-requests` directive are dropped and the page still looks fine.
+- `check-email-dns` exits 1 if there is no MX, no single `v=spf1`, no enforcing DMARC, or no DKIM
+  key under the selector. It prints the exact record to add.
+- Neither DNS check replaces the real end-to-end test: `test-mail` hands a message to the SMTP
+  server, and only a real mailbox can say the rest — send a sign-in code to Gmail, Outlook and
+  Yahoo and confirm it lands in the inbox, not spam.
+
+### When the box answers on one address and serves another
+
+The box is reachable at `https://sapthagiri.tail8fb3df.ts.net` while the pages it serves name
+`https://aimodeldashboard.com` as canonical. That is correct — the canonical is where the site
+will live — but a check that compares the fetched host with the canonical in the document would
+report a mismatch that is not a defect. So the check is told which origin the document is supposed
+to name:
+
+```bash
+node scripts/check-live-origin.mjs --url https://sapthagiri.tail8fb3df.ts.net \
+  --expect-origin https://aimodeldashboard.com --private
+```
+
+Without `--expect-origin`, the expected origin is the URL that was fetched, which is what you want
+once the domain itself answers.
 
 ## The site is already public (2026-11-27)
 

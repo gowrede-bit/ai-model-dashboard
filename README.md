@@ -1135,7 +1135,7 @@ A failed call produces **no sample** — there is no first token to record — a
 reported by `GET /api/inference/history` under `outcomes`, so an empty chart has a stated reason
 rather than a silence.
 
-**Why the measurement asks for a hundred numbers.** The prompt used to ask for the numbers 1 to
+**And the measurement asks for a hundred numbers.** The prompt used to ask for the numbers 1 to
 20 — about sixty tokens — and almost every provider delivered that in a **single chunk**. The
 decode window (first content token to last) was then under 200 ms, which is the floor below which
 a tokens-per-second figure is refused, so the speed column was empty for almost every model: not
@@ -1144,6 +1144,14 @@ for a hundred numbers (~200 tokens) and the budget is 256, on the browser path a
 alike, so the two instruments still measure the same way. A provider that still delivers the whole
 answer in one chunk reports no speed, and that is the truth: the stream really did arrive
 buffered.
+
+**The budget parameter's name is the provider's to decide.** The measurement sends
+`max_tokens`, which most OpenAI-compatible providers expect. The recent OpenAI models reject
+that name outright — *"Unsupported parameter: 'max_tokens' is not supported with this model. Use
+'max_completion_tokens' instead"* — and a measurement that cannot be sent cannot be taken. So
+both instruments try the other name when the provider names it: the rejected request generated
+nothing and cost nothing, and the retry is one round trip. The failure is only retried when the
+provider's own words point at the parameter name; a refused key is still a refused key.
 
 **Where the measurements are shown.** A generation is measured **per provider** — a Groq round
 trip is not an OpenRouter one — so a measurement belongs to the listing that produced it:
@@ -1209,6 +1217,78 @@ Clearing site data removes the measurements, and the browser's copy of the keys 
 machine key vault**, which is a file rather than site data, and **not the server's gateway
 history**, which is in the database beside the accounts. Keys are not lost to a browser reset
 while the local service is running.
+
+### What a developer feels: the provider-level real-call figures
+
+The gateway round trip is a **front-door** measurement: how long the provider's door took to
+answer. It is not what a caller feels, because a call is not a door. The site's own inference
+samples say how much more there is — measured over the week of 2026-12-08, paired against the
+same days' request time, a real call's time to first token ran a **median 392 ms** above it, and
+the request time understated what the caller feels by **82%** on Groq and **469%** on Google.
+
+So the provider-level figures publish the **real call**, not the ping — and the pages publish the
+comparison **live**, per provider, over the same window, rather than quoting that study: the
+site's own **first** request to the same provider (the one that opened the connection, like the
+call did) against the call's median time to first token. Both numbers are first requests, so the
+difference between them is the part a developer waits for that answering the door does not cover.
+A number that can be checked is worth more than a number that was true once.
+
+| | Where it is published | What it is |
+|---|---|---|
+| **Provider scorecards** | `/scorecards`, `/scorecards.json` | a `callLatency` figure beside the request time, and a second table that names the models each figure covers |
+| **Status page** | `/status#call-latency` | the same figures, with the models and what the calls cost |
+| **Public API** | `/api/v1/providers`, `/api/v1/providers/:id`, `/api/v1/status` | `callLatency` on every provider, and a `callLatency` block on `/api/v1/status` |
+| **Open data** | `/data/status.json`, `/data/call-latency.json` | the same, under CC BY 4.0 |
+
+Every one of them says `basis: 'real_calls'`, carries the **model list** the figure covers, and
+carries the **cost** of the calls that produced it. The rules:
+
+- **A provider with no real calls gets no figure.** Not a zero, and never the request time
+  wearing a different label — the two measure different things, and substituting one for the
+  other is the mistake the whole page exists to avoid.
+- **An aggregate needs three calls.** With one sample a "median" is that sample, and with two it
+  is whichever of the two is lower. Below three, the aggregate is absent and the per-model
+  figures stand on their own.
+- **The model list is not decoration.** A provider's time to first token is a spread across its
+  models, and a median without the models it covers is the same mistake as a request time
+  without the server it hit.
+- **The cost is what the site's own calls spent.** A call made on a provider's free allowance
+  costs nothing and is recorded with no cost at all, so the sum is the cash that left the
+  account — not the list price of tokens nobody paid for. The store keeps the two apart with a
+  `paid` column, and the rows recorded before that column existed are free calls, so they read
+  as costing nothing too.
+- **The comparison with the front door is live, like for like, and named.** The `request` block
+  beside each figure is the site's own **first** request to that provider over the same window,
+  with `basis: 'first_request'` — the request that opened the connection, like the call did. The
+  difference between the two is what a developer waits for that answering the door does not
+  cover. There is no comparison without both sides: a provider with no request readings, or with
+  too few calls for an aggregate, has none.
+- **The keyless surfaces are one build behind.** Today's calls are the live half of the product,
+  so the API and the open data publish the previous build; the pages publish what they have.
+
+**The paid set, and the budget that bounds it.** The free allowances do not cover the providers
+a reader asks about, so there is a second list — the paid one — written by
+`scripts/build-inference-targets.mjs` into `server/data/inference-targets-paid.json`. A paid call
+is money, so it is bounded twice over:
+
+- **six calls per provider per day**, rotated so the provider's figure is not one model's number
+  for ever. Six is a call every four hours — polite — and it is what makes the figure *appear*:
+  a provider-level figure needs three calls before it is published at all, so at two a day the
+  first one took a day and a half to appear, and at six three of them land in the first day;
+- **fifty cents a day across every paid call the site makes**, and a paid call whose estimate
+  would take the day past that ceiling is not made at all. The day's spend is the real brake: at
+  the catalogue's prices the whole schedule spends a fraction of a cent a day, so the ceiling is
+  there for the day something goes wrong, not for the day everything goes right.
+
+Both ceilings are measured from the **recorded samples**, not from a counter in memory: a
+counter would forget on a restart, and a restart is exactly when a ceiling has to hold. A
+provider with no figure because the budget is spent says so — the outcome is `skipped` with the
+reason, not a silence.
+
+The paid set asks for **the same prompt and the same token budget** as the free set, because the
+two instruments have to measure the same way — a paid provider's time to first token that is not
+comparable with a free one's would make the comparison the whole point worthless. The money is
+bounded by the ceilings above instead, which is the control that can be measured.
 
 ## The notes surface
 

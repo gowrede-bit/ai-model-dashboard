@@ -17,6 +17,10 @@
 #   C. a clean checkout -> the sync is a no-op that still succeeds.
 #   D. uncommitted generated data with the remote ahead -> the sync discards
 #      it and lands at origin/main, leaving no unmerged files.
+#   E. the box's own local operational files -> the sync KEEPS them, pulls
+#      anyway, and leaves them exactly as they were.
+#   F. any other uncommitted file -> the sync still REFUSES. The exemption
+#      in E is three named paths, not a general licence to pull over work.
 #
 # Standard library only (PowerShell and git).  Exit code 0 = all cases passed.
 
@@ -176,6 +180,53 @@ try {
 
     $knownD = [System.IO.File]::ReadAllText((Join-Path $clone 'src\data\knownModelSnapshot.ts')).Trim()
     Check 'case D: a second generated file is restored too' ($knownD -eq 'k1') $knownD
+
+    # ── case E: the box's own local operational files ─────────────────────────
+    # Three files the box carries and the repository does not: a modified tunnel starter and two
+    # new scripts. The sync used to refuse the pull over them, so the daily price chain stopped
+    # while the site kept serving. It must now preserve them, carry on, and leave them alone.
+    Invoke-Git $clone @('reset', '--hard', 'origin/main') | Out-Null
+
+    # The tunnel starter is tracked, so the box's copy is a modification of it.
+    Write-File (Join-Path $clone 'scripts\start-tunnel.bat') "the tracked version"
+    & git -C $clone add -A 2>&1 | Out-Null
+    & git -C $clone commit -m 'ops: the tunnel starter' 2>&1 | Out-Null
+    & git -C $clone push origin main 2>&1 | Out-Null
+    Write-File (Join-Path $clone 'scripts\start-tunnel.bat') "the box's own copy"
+    # The other two are new, untracked work on the box.
+    Write-File (Join-Path $clone 'scripts\check-domain-cutover.mjs') "the box's own script"
+    Write-File (Join-Path $clone 'scripts\install-cloudflare-tunnel.ps1') "the box's own script"
+
+    # The remote moves on, so the sync has something to pull.
+    & git -C $upstream pull --ff-only origin main 2>&1 | Out-Null
+    Write-File (Join-Path $upstream 'src\app.js') 'remote change for case E'
+    & git -C $upstream commit -am 'keeper: upstream edit for case E' 2>&1 | Out-Null
+    & git -C $upstream push origin main 2>&1 | Out-Null
+
+    $output = & powershell -NoProfile -ExecutionPolicy Bypass -File $SyncScript -Root $clone 2>&1
+    $code = $LASTEXITCODE
+    Check 'case E: the box''s own files do not block the sync' ($code -eq 0) ("exit=$code " + (($output | Out-String).Trim() -replace "`r?`n", ' | '))
+    Check 'case E: the sync says which files it kept' ((($output | Out-String)) -match 'keeping the box') (($output | Out-String).Trim() -replace "`r?`n", ' | ')
+
+    $headE = (Invoke-Git $clone @('rev-parse', 'HEAD')).Trim()
+    $remoteHeadE = (Invoke-Git $clone @('rev-parse', 'origin/main')).Trim()
+    Check 'case E: the checkout is at origin/main' ($headE -eq $remoteHeadE) ("head=$headE remote=$remoteHeadE")
+
+    $tunnelE = [System.IO.File]::ReadAllText((Join-Path $clone 'scripts\start-tunnel.bat')).Trim()
+    Check 'case E: the box''s own copy of the tracked file is untouched' ($tunnelE -eq "the box's own copy") $tunnelE
+    Check 'case E: the new script is still there' (Test-Path (Join-Path $clone 'scripts\check-domain-cutover.mjs'))
+    Check 'case E: the new installer is still there' (Test-Path (Join-Path $clone 'scripts\install-cloudflare-tunnel.ps1'))
+
+    # ── case F: any other uncommitted file still stops the sync ──────────────
+    # The exemption in case E is three named paths. A file nobody named is somebody's work, and
+    # the sync must still refuse rather than pull over it.
+    Write-File (Join-Path $clone 'src\notes.txt') "work in progress"
+    $output = & powershell -NoProfile -ExecutionPolicy Bypass -File $SyncScript -Root $clone 2>&1
+    $code = $LASTEXITCODE
+    Check 'case F: an uncommitted file nobody named still refuses' ($code -eq 1) ("exit=$code " + (($output | Out-String).Trim() -replace "`r?`n", ' | '))
+    Check 'case F: the refusal names the file' ((($output | Out-String)) -match 'src[/\\]notes\.txt') (($output | Out-String).Trim() -replace "`r?`n", ' | ')
+    $notesF = [System.IO.File]::ReadAllText((Join-Path $clone 'src\notes.txt')).Trim()
+    Check 'case F: the file is untouched' ($notesF -eq 'work in progress') $notesF
 }
 finally {
     Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue

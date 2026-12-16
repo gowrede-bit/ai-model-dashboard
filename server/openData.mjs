@@ -23,6 +23,7 @@ import { join } from 'node:path';
 import { buildStackReport } from '../shared/stack.mjs';
 import { loadCatalogueDigest } from './catalogue.mjs';
 import { createPublicSnapshot, delayedStatusByProvider, newestDay } from './publicSnapshot.mjs';
+import { providerCallLatencyFor } from './providerCallLatency.mjs';
 
 const ATTRIBUTION = {
   source: 'ModelPulse AI',
@@ -47,12 +48,23 @@ function sendJson(res, status, payload, { cache = 'public, max-age=60, stale-whi
   res.end(body);
 }
 
-export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }) {
+export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex, readCallLatency = null }) {
   const priceSnapshot = createPublicSnapshot({
     rootDir,
     sourcePath: join(rootDir, 'src', 'data', 'priceIndexData.json'),
     cacheName: 'price-index'
   });
+
+  /**
+   * The provider-level real-call figures, one build behind.
+   *
+   * The same delay as the rest of the open data: today's calls are the live half of the
+   * product, and they stay behind the key. A deployment with no real calls returns null.
+   */
+  async function callLatency() {
+    if (typeof readCallLatency !== 'function') return null;
+    return readCallLatency();
+  }
 
   return async function handleOpenDataRequest(req, res) {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
@@ -80,6 +92,7 @@ export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }
           catalogue: '/data/catalogue.json',
           status: '/data/status.json?days=30',
           priceIndex: '/data/price-index.json',
+          callLatency: '/data/call-latency.json',
           publicStacks: '/data/stacks.json',
           apiV1: '/api/v1',
           scorecards: '/scorecards.json',
@@ -91,7 +104,8 @@ export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }
         freshness: {
           catalogue: 'current — the catalogue is public fact',
           status: 'one build behind',
-          priceIndex: 'one build behind'
+          priceIndex: 'one build behind',
+          callLatency: 'one build behind'
         },
         note: DELAY_NOTE,
         attribution: ATTRIBUTION,
@@ -127,6 +141,7 @@ export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }
       // The delayed state is the last reading from before today, so the keyless surface never
       // carries the live half of the product.
       const delayed = delayedStatusByProvider(snapshots);
+      const calls = await callLatency();
       const providers = (statusIndex.providers ?? []).map((provider) => {
         const rows = history.get(provider.id) ?? [];
         const current = delayed.get(provider.id) ?? null;
@@ -151,7 +166,15 @@ export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }
                 recordedAt: current.recordedAt ?? current.recorded_at ?? null
               }
             : null,
-          days: rows
+          days: rows,
+          /**
+           * What a real call to this provider feels like.
+           *
+           * `basis` is `real_calls`: a time to first token from a real streamed generation. It
+           * is absent for a provider with no real calls, and it never falls back to the request
+           * time above — the two measure different things.
+           */
+          callLatency: providerCallLatencyFor(calls?.byProvider ?? null, provider.id)
         };
       });
       const asOf = newestDay([...delayed.values()]);
@@ -165,6 +188,29 @@ export function createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex }
         note: DELAY_NOTE,
         attribution: ATTRIBUTION,
         providers
+      });
+      return true;
+    }
+
+    /**
+     * The real-call figures on their own.
+     *
+     * The provider-level view of what a developer feels: the time to first token, the decode
+     * speed, the models each figure covers and what the calls cost. One build behind, like the
+     * rest of the open data.
+     */
+    if (url.pathname === '/data/call-latency.json') {
+      const calls = await callLatency();
+      sendJson(res, 200, {
+        ok: true,
+        generatedAt: new Date().toISOString(),
+        delayed: true,
+        basis: 'real_calls',
+        windowDays: calls?.windowDays ?? null,
+        note: DELAY_NOTE,
+        attribution: ATTRIBUTION,
+        count: calls?.providers?.length ?? 0,
+        providers: calls?.providers ?? []
       });
       return true;
     }

@@ -44,6 +44,11 @@ import { createRunRoutes } from './runRoutes.mjs';
 import { createCommunityStore } from '../community.mjs';
 import { createCommunityRoutes } from '../communityRoutes.mjs';
 import { loadCatalogueDigest } from '../catalogue.mjs';
+import {
+  buildProviderCallLatency,
+  CALL_LATENCY_WINDOW_DAYS,
+  providerCallLatencyObject
+} from '../providerCallLatency.mjs';
 import { createAssistantServices } from '../assistant/index.mjs';
 import { createCommunityDecisionRoutes } from '../communityDecision/index.mjs';
 
@@ -157,6 +162,28 @@ async function readInferenceTargets(rootDir) {
   }
 }
 
+/**
+ * Read the **paid** models the server may measure, on a budget.
+ *
+ * A provider-level figure needs calls to that provider, and the free allowances do not cover the
+ * providers a reader actually asks about. So the paid set exists — and it is bounded twice over:
+ * two calls per provider per day, and fifty cents a day across every paid call the site makes.
+ * The budget is measured from the recorded samples, so it holds across a restart.
+ *
+ * The file is written by the same script as the free list. A missing file means no paid set,
+ * which is not an error: the site simply keeps to the free allowances.
+ */
+async function readPaidInferenceTargets(rootDir) {
+  const path = join(rootDir, 'server', 'data', 'inference-targets-paid.json');
+  try {
+    const parsed = JSON.parse(await readFile(path, 'utf8'));
+    if (!Array.isArray(parsed?.targets)) return [];
+    return parsed.targets.filter((target) => target?.paid === true);
+  } catch {
+    return [];
+  }
+}
+
 export async function createCloudServices({ rootDir, env = process.env, noindex = false, log = console.log }) {
   const dataDir = join(rootDir, 'server', 'data');
   const backupDir = join(dataDir, 'backups');
@@ -216,13 +243,20 @@ export async function createCloudServices({ rootDir, env = process.env, noindex 
   // point from the reader's own click.
   //
   // It is **off unless it is asked for**: `INFERENCE_RECORD=1` turns it on. A measurement costs a
-  // call, and a schedule repeats forever, so the switch is explicit and the targets are
-  // restricted to free allowances.
+  // call, and a schedule repeats forever, so the switch is explicit.
+  //
+  // Two sets of targets, with two different budgets. The **free** set is models a provider
+  // publishes as free to call, and those calls cost nothing. The **paid** set is what a
+  // provider-level figure needs — the free allowances do not cover the providers a reader asks
+  // about — and a paid call is money, so it is bounded twice over: two calls a day per provider
+  // and fifty cents a day across every paid call the site makes.
   const inference = createInferenceHistoryStore(db);
   const inferenceTargets = await readInferenceTargets(rootDir);
+  const paidInferenceTargets = await readPaidInferenceTargets(rootDir);
   const inferenceRecorder = createInferenceRecorder({
     store: inference,
     targets: inferenceTargets,
+    paidTargets: paidInferenceTargets,
     log,
     intervalMs: Number(env.INFERENCE_RECORD_INTERVAL_MS) || INFERENCE_RECORD_INTERVAL_MS
   });
@@ -231,8 +265,77 @@ export async function createCloudServices({ rootDir, env = process.env, noindex 
     inferenceSchedule = inferenceRecorder.start();
     log(
       `[modelpulse] the inference recorder is on: ${inferenceTargets.length} curated free model(s), ` +
+        `${paidInferenceTargets.length} paid model(s) within the daily budget, ` +
         `every ${Math.round((Number(env.INFERENCE_RECORD_INTERVAL_MS) || INFERENCE_RECORD_INTERVAL_MS) / 60000)} min`
     );
+  }
+
+  /**
+   * The provider-level real-call figures.
+   *
+   * The gateway round trip says how long the provider's door took to answer. A real call says
+   * what a developer feels: the time to first token, the decode speed, the whole generation.
+   * The site's own samples are real calls, so the provider-level figure is built from them —
+   * with the models it covers attached, because a time to first token belongs to a model.
+   *
+   * `delayed` is the keyless surfaces' rule: the previous build, so today's calls stay behind
+   * the key. The window ends at the start of today in that case.
+   *
+   * @param {{ delayed?: boolean }} [options]
+   */
+  async function readProviderCallLatency({ delayed = false } = {}) {
+    const digest = await loadCatalogueDigest(rootDir);
+    const nameById = new Map(
+      (digest?.entries ?? []).map((entry) => [entry.id, entry.shortName ?? entry.name ?? null])
+    );
+    const windowDays = CALL_LATENCY_WINDOW_DAYS;
+    // The end of the window: the start of today for the delayed view, the present otherwise.
+    const until = delayed ? Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`) : Date.now();
+    const sinceMs = until - windowDays * 24 * 60 * 60 * 1000;
+    const history = inference.read({ sinceMs, limit: 200 });
+
+    /**
+     * The front door the calls knocked at.
+     *
+     * The gateway history holds every **first** request the site made to each provider — the
+     * one that opened the connection. The real call opened a connection too, so the two are the
+     * same kind of measurement and the difference between them is the part a developer waits
+     * for that answering the door does not cover.
+     */
+    const requestTimes = {};
+    const gatewaySeries = rtt.read({ sinceMs, limit: 500 })?.gateways ?? {};
+    for (const [providerId, samples] of Object.entries(gatewaySeries)) {
+      const times = samples.map((sample) => sample?.ms).filter((value) => typeof value === 'number');
+      if (times.length) requestTimes[providerId] = times;
+    }
+
+    const figures = buildProviderCallLatency(history.samples, {
+      nameOf: (modelId) => nameById.get(modelId) ?? null,
+      windowDays,
+      now: until,
+      until,
+      requestTimes
+    });
+
+    const providers = [...figures.values()].sort((a, b) => {
+      const at = a.medianTtftMs;
+      const bt = b.medianTtftMs;
+      // The slowest first — the provider that makes a caller wait is the one worth seeing. A
+      // provider with no aggregate yet goes after the ones that have one, by name.
+      if (typeof at === 'number' && typeof bt === 'number' && at !== bt) return bt - at;
+      if (typeof at === 'number' && typeof bt !== 'number') return -1;
+      if (typeof at !== 'number' && typeof bt === 'number') return 1;
+      return String(a.providerId).localeCompare(String(b.providerId));
+    });
+
+    return {
+      basis: 'real_calls',
+      windowDays,
+      delayed,
+      generatedAt: new Date().toISOString(),
+      providers,
+      byProvider: providerCallLatencyObject(figures)
+    };
   }
 
   // The providers that are tracked are the ones the **status index** lists — the same list
@@ -280,16 +383,29 @@ export async function createCloudServices({ rootDir, env = process.env, noindex 
   const handleAnalyticsRequest = createAnalyticsRoutes({ store: analytics, log });
   const handleRunRequest = createRunRoutes({ store, runs, noindex });
   const handleCommunityRequest = createCommunityRoutes({ store: community });
-  const handleOpenDataRequest = createOpenDataRoutes({ rootDir, snapshots, stacks, statusIndex });
+  const handleOpenDataRequest = createOpenDataRoutes({
+    rootDir,
+    snapshots,
+    stacks,
+    statusIndex,
+    // The open-data feed is one build behind, like every other keyless surface.
+    readCallLatency: () => readProviderCallLatency({ delayed: true })
+  });
   // The versioned public API and the embeddable badges. Both read-only, both keyless, and both
   // mounted before the `/api/*` loopback guard in `server/index.mjs`.
-  const handlePublicApiRequest = createPublicApiRoutes({ rootDir, snapshots, statusIndex });
+  const handlePublicApiRequest = createPublicApiRoutes({
+    rootDir,
+    snapshots,
+    statusIndex,
+    readCallLatency: () => readProviderCallLatency({ delayed: true })
+  });
   const handleBadgeRequest = createBadgeRoutes({ rootDir, snapshots });
   const handleToolRequest = createToolRoutes({ rootDir, noindex });
   const handleScorecardRequest = createScorecardRoutes({
     snapshots,
     statusIndex,
     loadCatalogue: () => loadCatalogueDigest(rootDir),
+    readCallLatency: () => readProviderCallLatency(),
     noindex
   });
 
@@ -460,6 +576,14 @@ export async function createCloudServices({ rootDir, env = process.env, noindex 
      * same facts are in the reader's own measurements when they press "Measure this model".
      */
     readInferenceHistory: (options) => inference.read(options),
+    /**
+     * The provider-level real-call figures.
+     *
+     * What a developer feels, per provider, from the site's own real calls — the time to first
+     * token, the decode speed, the models it covers and what the calls cost. `delayed` gives
+     * the keyless surfaces the previous build.
+     */
+    readProviderCallLatency,
     mailer,
     google,
     github,

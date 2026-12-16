@@ -44,6 +44,7 @@ import {
 } from '../shared/stack.mjs';
 import { loadCatalogueDigest } from './catalogue.mjs';
 import { createPublicSnapshot, delayedSnapshots, newestDay } from './publicSnapshot.mjs';
+import { providerCallLatencyFor } from './providerCallLatency.mjs';
 import { buildScorecards } from './scorecards.mjs';
 
 const SERVICE = 'modelpulse-public-api';
@@ -121,10 +122,22 @@ function priceIndexCache(rootDir) {
   };
 }
 
-export function createPublicApiRoutes({ rootDir, snapshots, statusIndex }) {
+export function createPublicApiRoutes({ rootDir, snapshots, statusIndex, readCallLatency = null }) {
   const loadPriceIndex = priceIndexCache(rootDir);
   // One view of the readings, one build behind, for every keyless route in this file.
   const delayed = delayedSnapshots(snapshots);
+
+  /**
+   * The provider-level real-call figures, one build behind.
+   *
+   * The same delay as the rest of the keyless surface: today's calls are the live half of the
+   * product, and they stay behind the key. A deployment with no real calls returns null, and
+   * the payloads carry no call figure rather than a borrowed request time.
+   */
+  async function callLatency() {
+    if (typeof readCallLatency !== 'function') return null;
+    return readCallLatency();
+  }
 
   async function context() {
     const digest = await loadCatalogueDigest(rootDir);
@@ -195,6 +208,7 @@ export function createPublicApiRoutes({ rootDir, snapshots, statusIndex }) {
           'The catalogue is current. Provider status and the price index are one build behind, with asOf saying which build.',
           'The live feed, with a key, is at /auth-api/data.',
           'A model with no published price returns null, never 0.',
+          'A provider with real calls carries a callLatency figure: the time to first token from a real generation, with the models it covers and what the calls cost. Its basis is real_calls, never a request time.',
           'There is no composite score. Read the components.'
         ]
       });
@@ -260,16 +274,19 @@ export function createPublicApiRoutes({ rootDir, snapshots, statusIndex }) {
     }
 
     if (path === '/api/v1/providers') {
+      const calls = await callLatency();
       const scorecards = buildScorecards({
         statusIndex,
         snapshots: delayed,
-        catalogue: ctx.digest.entries
+        catalogue: ctx.digest.entries,
+        callLatency: calls?.byProvider ?? null
       }).map((card) => ({
         id: card.id,
         name: card.name,
         current: card.current,
         models: card.models,
-        reliability: card.reliability
+        reliability: card.reliability,
+        callLatency: card.callLatency
       }));
       sendJson(req, res, { ...base, generatedAt: ctx.digest.generatedAt, providers: scorecards });
       return true;
@@ -278,10 +295,12 @@ export function createPublicApiRoutes({ rootDir, snapshots, statusIndex }) {
     const providerMatch = /^\/api\/v1\/providers\/([^/]+)$/.exec(path);
     if (providerMatch) {
       const id = providerMatch[1].toLowerCase();
+      const calls = await callLatency();
       const card = buildScorecards({
         statusIndex,
         snapshots: delayed,
-        catalogue: ctx.digest.entries
+        catalogue: ctx.digest.entries,
+        callLatency: calls?.byProvider ?? null
       }).find((candidate) => candidate.id === id);
       if (!card) {
         unsupported(res, 'provider_not_found', `No provider matches ${id}.`, 404);
@@ -305,12 +324,21 @@ export function createPublicApiRoutes({ rootDir, snapshots, statusIndex }) {
       const delayed = delayedSnapshots(snapshots);
       const history = delayed.history({ days });
       const latest = delayed.latest();
+      const calls = await callLatency();
       const providers = (statusIndex.providers ?? []).map((provider) => ({
         id: provider.id,
         name: provider.name,
         statusPageUrl: provider.statusPageUrl ?? null,
         current: latest.get(provider.id) ?? null,
-        days: history.get(provider.id) ?? []
+        days: history.get(provider.id) ?? [],
+        /**
+         * What a real call to this provider feels like.
+         *
+         * `basis` is `real_calls`: a time to first token from a real streamed generation, not
+         * a request to the provider's front door. It travels with the models it covers and what
+         * the calls cost, and it is absent for a provider with no real calls.
+         */
+        callLatency: providerCallLatencyFor(calls?.byProvider ?? null, provider.id)
       }));
       sendJson(req, res, {
         ...base,
@@ -318,6 +346,11 @@ export function createPublicApiRoutes({ rootDir, snapshots, statusIndex }) {
         recordingSince: snapshots.recordingSince(),
         delayed: true,
         asOf: newestDay([...latest.values()]),
+        callLatency: {
+          basis: 'real_calls',
+          windowDays: calls?.windowDays ?? null,
+          providers: calls?.providers ?? []
+        },
         providers
       });
       return true;

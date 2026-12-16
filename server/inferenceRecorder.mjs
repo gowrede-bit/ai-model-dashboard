@@ -127,6 +127,31 @@ export const MAX_GAP_WAIT_MS = 3 * 60 * 1000;
  */
 export const RECORDER_MAX_TOKENS = 256;
 
+/**
+ * How many paid calls a provider may receive in one UTC day.
+ *
+ * Six. The point of the paid set is to know what a call to that provider feels like, and a
+ * provider-level figure needs **three** calls before it is published at all: with one sample a
+ * median is that sample, and with two it is whichever of the two is lower. At two calls a day the
+ * first figure took a day and a half to appear; at six, three of them land in the first day and
+ * the figure is there, and stays fresh.
+ *
+ * Six is a call every four hours — polite — and at the catalogue's prices it costs a fraction of
+ * a cent a day. The day's spend ceiling is the real brake, not this number.
+ */
+export const PAID_CALLS_PER_PROVIDER_PER_DAY = 6;
+
+/**
+ * The daily spend ceiling, in US dollars, across every paid call the site makes.
+ *
+ * Fifty cents a day. At the catalogue's prices the schedule spends a fraction of a cent a day,
+ * so this ceiling is not the budget — it is the **brake**: a misconfigured target list, a model
+ * that suddenly costs more, a loop that starts calling twice, and the day still cannot cost
+ * more than this. The spend is measured from the recorded samples, so the ceiling is checked
+ * against what was actually spent rather than against what was intended.
+ */
+export const PAID_DAILY_CEILING_USD = 0.5;
+
 /** The public registry, which publishes each listing's own price. */
 export const OPENROUTER_REGISTRY_URL = 'https://openrouter.ai/api/v1/models';
 
@@ -197,6 +222,7 @@ export async function discoverOpenRouterFreeTargets({
 export function createInferenceRecorder({
   store,
   targets = [],
+  paidTargets = [],
   resolve = resolveKey,
   measure = measureModel,
   discover = discoverOpenRouterFreeTargets,
@@ -205,7 +231,9 @@ export function createInferenceRecorder({
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   intervalMs = INFERENCE_RECORD_INTERVAL_MS,
   backoffMs = INFERENCE_BACKOFF_MS,
-  catchUpPerRound = CATCH_UP_PER_ROUND
+  catchUpPerRound = CATCH_UP_PER_ROUND,
+  paidCallsPerProviderPerDay = PAID_CALLS_PER_PROVIDER_PER_DAY,
+  paidDailyCeilingUsd = PAID_DAILY_CEILING_USD
 }) {
   /**
    * providerId -> the instant before which this provider is left alone.
@@ -229,6 +257,13 @@ export function createInferenceRecorder({
 
   /** providerId -> { day: 'YYYY-MM-DD', count: number }. The day's spend, against the ceiling. */
   const dailyCalls = new Map();
+
+  /**
+   * The paid calls made today, per provider.
+   *
+   * Separate from the free set's counter: a paid call is money, and its budget is its own.
+   */
+  const dailyPaidCalls = new Map();
 
   /**
    * Targets the provider has said are no longer free.
@@ -284,6 +319,51 @@ export function createInferenceRecorder({
   }
 
   /**
+   * Count one **paid** call against the provider's day.
+   *
+   * The persisted samples count the paid calls that produced a measurement. This counts the
+   * attempts, so a provider whose calls keep failing is bounded too: a failed call costs
+   * almost nothing, but it is still a call, and an unbounded number of them is not the shape
+   * of a measurement budget.
+   */
+  function spendPaidDaily(providerId) {
+    const day = utcDay();
+    const entry = dailyPaidCalls.get(providerId);
+    const count = entry && entry.day === day ? entry.count : 0;
+    dailyPaidCalls.set(providerId, { day, count: count + 1 });
+  }
+
+  /**
+   * What the site has spent today, and how many paid calls each provider has had.
+   *
+   * Read from the **recorded samples**, not from a counter in memory: every sample carries the
+   * cost of the call that produced it, and a free call costs nothing. A counter would forget on
+   * a restart, and a restart is exactly when a ceiling has to hold.
+   */
+  function todaySpend() {
+    const day = utcDay();
+    const sinceMs = Date.parse(`${day}T00:00:00.000Z`);
+    let spentUsd = 0;
+    /** @type {Map<string, number>} */
+    const callsByProvider = new Map();
+
+    const read = typeof store.read === 'function' ? store.read({ sinceMs }) : null;
+    for (const samples of Object.values(read?.samples ?? {})) {
+      for (const sample of samples) {
+        const cost = sample?.costUsd;
+        if (typeof cost !== 'number' || !Number.isFinite(cost) || cost <= 0) continue;
+        spentUsd += cost;
+        const providerId = sample?.providerId;
+        if (providerId) {
+          callsByProvider.set(providerId, (callsByProvider.get(providerId) ?? 0) + 1);
+        }
+      }
+    }
+
+    return { spentUsd: Math.round(spentUsd * 1e6) / 1e6, callsByProvider };
+  }
+
+  /**
    * The targets for one round.
    *
    * The OpenRouter free listings are **one pool**, not two lists. The curated entries and the
@@ -319,16 +399,26 @@ export function createInferenceRecorder({
      * allowance measuring the same listing twice.
      */
     const latest = typeof store.latest === 'function' ? store.latest() : {};
-    const ordered = [...pool].sort((a, b) => {
+    const byOldest = (a, b) => {
       const at = latest[a.id]?.at ?? null;
       const bt = latest[b.id]?.at ?? null;
       if (at === null && bt === null) return 0;
       if (at === null) return -1;
       if (bt === null) return 1;
       return at < bt ? -1 : at > bt ? 1 : 0;
-    });
+    };
+    const ordered = [...pool].sort(byOldest);
 
-    return { others, ordered, latest };
+    /**
+     * The paid set, rotated the same way.
+     *
+     * The day's ceiling is the real control — two paid calls per provider — but without the
+     * rotation the first model in the list would take both, and the provider's figure would be
+     * one model's number for ever.
+     */
+    const paid = [...paidTargets].sort(byOldest);
+
+    return { others, ordered, paid, latest };
   }
 
   /** Measure one target and record what came back. */
@@ -380,8 +470,46 @@ export function createInferenceRecorder({
       return { id: target.id, status: 'no_key', reason };
     }
 
+    /**
+     * The budget, for a paid target.
+     *
+     * Two ceilings, both measured rather than assumed: the day's spend, and the day's number
+     * of paid calls for this provider. A paid call is money, so the check happens before the
+     * call and the reason is recorded — a provider with no figure because the budget is spent
+     * says so, instead of looking like a provider that was never measured.
+     */
+    if (target.paid) {
+      const spend = todaySpend();
+      if (spend.spentUsd >= paidDailyCeilingUsd) {
+        const reason = `the day's measurement budget is spent ($${spend.spentUsd.toFixed(4)} of $${paidDailyCeilingUsd.toFixed(2)})`;
+        recordOutcome(target, 'skipped', reason);
+        return { id: target.id, status: 'skipped', reason };
+      }
+      // The count is the larger of two truths: the calls this process has made today, and the
+      // paid samples the store holds from today. The first counts the attempts that failed,
+      // the second survives a restart.
+      const paid = Math.max(
+        spend.callsByProvider.get(target.providerId) ?? 0,
+        dailyPaidCalls.get(target.providerId)?.day === utcDay()
+          ? dailyPaidCalls.get(target.providerId).count
+          : 0
+      );
+      if (paid >= paidCallsPerProviderPerDay) {
+        const reason = `the day's paid calls for ${target.providerId} are used up (${paid})`;
+        recordOutcome(target, 'skipped', reason);
+        return { id: target.id, status: 'skipped', reason };
+      }
+      const estimate = typeof target.estimatedCostUsd === 'number' ? target.estimatedCostUsd : 0;
+      if (spend.spentUsd + estimate > paidDailyCeilingUsd) {
+        const reason = `this call would take the day past its measurement budget ($${(spend.spentUsd + estimate).toFixed(4)} of $${paidDailyCeilingUsd.toFixed(2)})`;
+        recordOutcome(target, 'skipped', reason);
+        return { id: target.id, status: 'skipped', reason };
+      }
+    }
+
     lastCallAt.set(target.providerId, now());
     spendDaily(target.providerId);
+    if (target.paid === true) spendPaidDaily(target.providerId);
     noteProviderCall(target.providerId);
 
     const result = await measure({
@@ -393,10 +521,27 @@ export function createInferenceRecorder({
         endpointUrl: target.endpointUrl,
         apiFormat: target.apiFormat,
         upstreamModelId: target.upstreamModelId ?? undefined,
-        outputPerMillion: target.outputPerMillion ?? undefined
+        /**
+         * The price is passed only for a **paid** call.
+         *
+         * The price is what turns a call into a cost, and only a paid call has one: a call made
+         * on a free allowance spends nothing, so recording the catalogue's list price for it
+         * would make a free measurement look like an expense — and would spend the budget that
+         * the paid calls are counted against. So a free call records no cost at all, and the
+         * site's daily measurement budget counts only the calls that really cost something.
+         */
+        outputPerMillion: target.paid ? target.outputPerMillion ?? undefined : undefined
       },
       apiKey: key,
       modelsUrl: target.modelsUrl ?? undefined,
+      /**
+       * The same budget for the paid set as for the free one.
+       *
+       * The two instruments have to measure the same way: the same prompt, the same number of
+       * tokens, the same decode window — otherwise a paid provider's time to first token would
+       * not be comparable with a free one's, and the comparison is the whole point. The money is
+       * bounded by the day's ceilings instead, which is the control that can be measured.
+       */
       maxTokens: RECORDER_MAX_TOKENS
     });
 
@@ -427,7 +572,13 @@ export function createInferenceRecorder({
       return { id: target.id, status: refused ? 'refused' : 'failed', reason };
     }
 
-    const written = store.record(result.sample, { providerId: target.providerId });
+    const written = store.record(result.sample, {
+      providerId: target.providerId,
+      // Whether the call was charged. A call on a free allowance is not, so its sample carries
+      // no cost — and the day's measurement budget counts only the calls that really cost
+      // something.
+      paid: target.paid === true
+    });
     blockedUntil.delete(target.providerId);
     targetBlockedUntil.delete(target.id);
     recordOutcome(
@@ -461,19 +612,39 @@ export function createInferenceRecorder({
 
   /** One round over the targets. Never throws.
    *
-   * The OpenRouter pool is worked through in order — the least recently measured first — and a
-   * round may measure several of them, two minutes apart, until the day's ceiling for that
-   * provider is reached. The rest of the providers are measured on their own cadence.
+   * The **paid** set first, then the OpenRouter free pool, then the rest of the free
+   * providers. The paid set leads because its calls are the ones the published provider-level
+   * figures come from; the day's ceilings decide whether any of them happens at all.
    */
   async function round() {
     let measured = 0;
     let failed = 0;
     try {
-      const { others, ordered, latest } = await roundTargets();
+      const { others, ordered, paid, latest } = await roundTargets();
       providerCallsThisRound = new Map();
 
       /**
-       * The OpenRouter pool first.
+       * The paid set first.
+       *
+       * These are the calls the provider-level figures come from — the ones the site publishes
+       * as "what a developer feels" — so they should be as fresh as the round allows. The free
+       * set is a long tail that rotates anyway, and the day's ceilings decide whether a paid
+       * call happens at all: the budget check inside `measureTarget` is the real gate, and the
+       * order here only decides how fresh the published figure is.
+       */
+      for (const target of paid) {
+        try {
+          const outcome = await measureTarget(target);
+          if (outcome.status === 'measured') measured += 1;
+          else if (outcome.status === 'failed' || outcome.status === 'refused') failed += 1;
+        } catch (err) {
+          failed += 1;
+          log(`[modelpulse] ${target.id}: the paid measurement threw — ${err?.message ?? err}`);
+        }
+      }
+
+      /**
+       * The OpenRouter pool next.
        *
        * It is the group that gets refused most often - a daily allowance is a number of
        * requests, and it runs out - and the published report is most useful when it carries
@@ -526,6 +697,7 @@ export function createInferenceRecorder({
           log(`[modelpulse] ${target.id}: the measurement threw — ${err?.message ?? err}`);
         }
       }
+
       const pruned = store.prune();
       if (pruned > 0) log(`[modelpulse] aged out ${pruned} inference sample(s)`);
     } catch (err) {

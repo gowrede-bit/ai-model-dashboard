@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
 
-import { buildScorecards, percentile } from './scorecards.mjs';
+import { buildScorecards, percentile, scorecardLines } from './scorecards.mjs';
 
 const INDEX = {
   providers: [
@@ -120,5 +120,73 @@ describe('provider scorecards', () => {
     const beta = cards.find((card) => card.id === 'beta');
     assert.equal(beta.reliability.uptimePct, null);
     assert.equal(beta.reliability.measuredDays, 0);
+  });
+
+  it('carries the real-call figure beside the request time, and names its basis', () => {
+    // The request time is the provider's front door. The real-call figure is what a developer
+    // waits for, and it travels with the models it covers — a time to first token belongs to a
+    // model, not to a company.
+    const cards = buildScorecards({
+      statusIndex: INDEX,
+      snapshots: snapshots({
+        alpha: [{ day: '2026-12-03', status: 'operational', worstStatus: 'operational', latencyMs: 100 }]
+      }),
+      catalogue: CATALOGUE,
+      callLatency: {
+        alpha: {
+          providerId: 'alpha',
+          basis: 'real_calls',
+          samples: 3,
+          models: 1,
+          medianTtftMs: 420,
+          p95TtftMs: 700,
+          medianTotalMs: 900,
+          medianTokensPerSec: 48,
+          costUsd: 0.0021,
+          perModel: [{ modelId: 'alpha-one', shortName: 'Alpha One', samples: 3, medianTtftMs: 420 }]
+        }
+      }
+    });
+
+    const alpha = cards.find((card) => card.id === 'alpha');
+    assert.equal(alpha.callLatency.basis, 'real_calls');
+    assert.equal(alpha.callLatency.medianTtftMs, 420);
+    assert.equal(alpha.callLatency.costUsd, 0.0021);
+    assert.equal(alpha.callLatency.perModel[0].shortName, 'Alpha One');
+
+    // A provider with no real calls gets **no** call figure. The request time is not a
+    // substitute: it measures a different thing.
+    const beta = cards.find((card) => card.id === 'beta');
+    assert.equal(beta.callLatency, null);
+  });
+
+  it('prints the real-call figure in the terminal lines, with the models it covers', () => {
+    const cards = buildScorecards({
+      statusIndex: INDEX,
+      snapshots: snapshots({
+        alpha: [{ day: '2026-12-03', status: 'operational', worstStatus: 'operational', latencyMs: 100 }]
+      }),
+      catalogue: CATALOGUE,
+      callLatency: {
+        alpha: {
+          providerId: 'alpha',
+          basis: 'real_calls',
+          samples: 3,
+          models: 1,
+          medianTtftMs: 420,
+          p95TtftMs: 700,
+          medianTotalMs: 900,
+          medianTokensPerSec: 48,
+          costUsd: 0.0021,
+          perModel: [{ modelId: 'alpha-one', shortName: 'Alpha One', samples: 3, medianTtftMs: 420 }]
+        }
+      }
+    });
+
+    const lines = scorecardLines(cards.find((card) => card.id === 'alpha')).join('\n');
+    assert.match(lines, /real call/);
+    assert.match(lines, /420ms to first token/);
+    assert.match(lines, /Alpha One/);
+    assert.match(lines, /cost \$0\.0021/);
   });
 });

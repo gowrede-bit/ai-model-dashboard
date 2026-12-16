@@ -342,6 +342,16 @@
   transition: border-color var(--motion-fast), background var(--motion-fast);
 }
 .mp-search__input::placeholder { color: var(--text-tertiary); }
+/* `type="search"` carries its own clear button in WebKit and Blink. The field already renders
+   `.mp-search__clear` when there is text, so leaving the native one visible put two ×'s in the
+   same pill — one white and one grey — for one action. Hide the native control; the custom
+   button is the one that keeps the accessible name, hover state and focus ring. */
+.mp-search__input::-webkit-search-cancel-button,
+.mp-search__input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
 .mp-search__input:hover { border-color: var(--border-strong); }
 .mp-search__input:focus { border-color: var(--accent-blue); background-color: var(--bg-surface-2); }
 .mp-search__input:focus + .mp-search__clear ~ .mp-search__icon,

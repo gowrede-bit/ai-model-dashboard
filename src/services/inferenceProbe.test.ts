@@ -238,6 +238,76 @@ describe('measureModelWithKey — OpenAI-compatible', () => {
   const model = (over: Partial<AIModel> = {}) =>
     makeModel({ id: 'm', providerId: 'groq', ...over });
 
+  it('retries with the budget parameter the provider names', async () => {
+    // The recent OpenAI models reject `max_tokens` by name and ask for `max_completion_tokens`.
+    // The rejected request generated nothing, so the retry costs nothing but a round trip — and
+    // without it the reader cannot measure those models at all.
+    withKey('groq');
+    const bodies: Record<string, unknown>[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        // The model list is fetched first, to resolve the id; only the chat call has a body.
+        if (!init?.body) {
+          return new Response(JSON.stringify({ data: [{ id: 'm' }] }), { status: 200 });
+        }
+        const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+        bodies.push(body);
+        if (body.max_tokens !== undefined) {
+          return new Response(
+            JSON.stringify({
+              error: {
+                message:
+                  "Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead.",
+                type: 'invalid_request_error',
+                param: 'max_tokens'
+              }
+            }),
+            { status: 400, headers: { 'content-type': 'application/json' } }
+          );
+        }
+        return sseResponse([
+          openAiDelta('1 '),
+          `data: ${JSON.stringify({ choices: [{ delta: {} }], usage: { completion_tokens: 20 } })}\n\n`,
+          'data: [DONE]\n\n'
+        ], 200, 250);
+      })
+    );
+
+    const outcome = await measureModelWithKey(model());
+
+    expect(outcome.kind).toBe('measured');
+    expect(bodies).toHaveLength(2);
+    expect(bodies[0].max_tokens).toBeGreaterThan(0);
+    expect(bodies[1].max_completion_tokens).toBeGreaterThan(0);
+    expect(bodies[1].max_tokens).toBeUndefined();
+  });
+
+  it('does not retry a failure that has nothing to do with the parameter name', async () => {
+    withKey('groq');
+    const calls: unknown[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        // The model list is fetched first, to resolve the id; only the chat call has a body.
+        if (!init?.body) {
+          return new Response(JSON.stringify({ data: [{ id: 'm' }] }), { status: 200 });
+        }
+        calls.push(init.body);
+        return new Response(JSON.stringify({ error: { message: 'Invalid API key' } }), {
+          status: 401,
+          headers: { 'content-type': 'application/json' }
+        });
+      })
+    );
+
+    const outcome = await measureModelWithKey(model());
+
+    expect(outcome.kind).toBe('failed');
+    // One call, not two: a refused key is not a naming problem.
+    expect(calls).toHaveLength(1);
+  });
+
   it('measures TTFT, tokens and decode speed from a real stream', async () => {
     withKey('groq');
     // A gap wide enough to clear `MIN_DECODE_WINDOW_MS`: this test is about a streamed completion,

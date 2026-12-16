@@ -1,132 +1,132 @@
 {
-  "generatedAt": "2026-10-22T06:11:28.192Z",
-  "base": "http://127.0.0.1:4173",
+  "generatedAt": "2026-12-14T13:55:57.794Z",
+  "base": "http://127.0.0.1:4188",
   "results": {
     "landing": {
       "mobile": {
         "scores": {
-          "performance": 66,
+          "performance": 100,
           "accessibility": 100,
           "best-practices": 96,
           "seo": 100
         },
         "metrics": {
-          "first-contentful-paint": 4503,
-          "largest-contentful-paint": 6655,
+          "first-contentful-paint": 754,
+          "largest-contentful-paint": 754,
           "total-blocking-time": 0,
           "cumulative-layout-shift": 0,
-          "speed-index": 4503
+          "speed-index": 754
         }
       },
       "desktop": {
         "scores": {
-          "performance": 93,
+          "performance": 100,
           "accessibility": 100,
           "best-practices": 96,
           "seo": 100
         },
         "metrics": {
-          "first-contentful-paint": 883,
-          "largest-contentful-paint": 1684,
+          "first-contentful-paint": 202,
+          "largest-contentful-paint": 684,
           "total-blocking-time": 0,
           "cumulative-layout-shift": 0,
-          "speed-index": 883
+          "speed-index": 202
         }
       }
     },
     "deprecations": {
       "mobile": {
         "scores": {
-          "performance": 70,
+          "performance": 87,
           "accessibility": 100,
-          "best-practices": 100,
+          "best-practices": 96,
           "seo": 100
         },
         "metrics": {
-          "first-contentful-paint": 3908,
-          "largest-contentful-paint": 5563,
+          "first-contentful-paint": 754,
+          "largest-contentful-paint": 4057,
           "total-blocking-time": 0,
           "cumulative-layout-shift": 0,
-          "speed-index": 3908
+          "speed-index": 852
         }
       },
       "desktop": {
         "scores": {
-          "performance": 98,
+          "performance": 100,
           "accessibility": 100,
-          "best-practices": 100,
+          "best-practices": 96,
           "seo": 100
         },
         "metrics": {
-          "first-contentful-paint": 806,
-          "largest-contentful-paint": 1048,
+          "first-contentful-paint": 203,
+          "largest-contentful-paint": 806,
           "total-blocking-time": 0,
           "cumulative-layout-shift": 0,
-          "speed-index": 806
+          "speed-index": 297
         }
       }
     },
     "free-tiers": {
       "mobile": {
         "scores": {
-          "performance": 70,
+          "performance": 87,
           "accessibility": 100,
-          "best-practices": 100,
+          "best-practices": 96,
           "seo": 100
         },
         "metrics": {
-          "first-contentful-paint": 4059,
-          "largest-contentful-paint": 5565,
+          "first-contentful-paint": 756,
+          "largest-contentful-paint": 4062,
           "total-blocking-time": 0,
           "cumulative-layout-shift": 0,
-          "speed-index": 4059
+          "speed-index": 778
         }
       },
       "desktop": {
         "scores": {
-          "performance": 98,
+          "performance": 100,
           "accessibility": 100,
-          "best-practices": 100,
+          "best-practices": 96,
           "seo": 100
         },
         "metrics": {
-          "first-contentful-paint": 804,
-          "largest-contentful-paint": 1046,
+          "first-contentful-paint": 203,
+          "largest-contentful-paint": 806,
           "total-blocking-time": 0,
           "cumulative-layout-shift": 0,
-          "speed-index": 804
+          "speed-index": 304
         }
       }
     },
     "provider": {
       "mobile": {
         "scores": {
-          "performance": 69,
+          "performance": 88,
           "accessibility": 100,
-          "best-practices": 100,
+          "best-practices": 96,
           "seo": 100
         },
         "metrics": {
-          "first-contentful-paint": 4135,
-          "largest-contentful-paint": 5727,
+          "first-contentful-paint": 1365,
+          "largest-contentful-paint": 3920,
           "total-blocking-time": 0,
           "cumulative-layout-shift": 0,
-          "speed-index": 4135
+          "speed-index": 1679
         }
       },
       "desktop": {
         "scores": {
-          "performance": 98,
+          "performance": 100,
           "accessibility": 100,
-          "best-practices": 100,
+          "best-practices": 96,
           "seo": 100
         },
         "metrics": {
-          "first-contentful-paint": 806,
-          "largest-contentful-paint": 1048,
+          "first-contentful-paint": 203,
+          "largest-contentful-paint": 203,
           "total-blocking-time": 0,
           "cumulative-layout-shift": 0,
-          "speed-index": 806
+          "speed-index": 325
         }
       }
     }

@@ -162,6 +162,82 @@ function buildRows(entries) {
 }
 
 /**
+ * The provider-level real-call figures.
+ *
+ * The bars above are the provider's front door. This is the wait a developer feels: the time to
+ * first token of a real streamed generation, the decode speed, the models each figure covers and
+ * what the calls cost.
+ *
+ * The model list is not decoration. A provider's time to first token is a spread across its
+ * models, and a median without the models it covers is the same mistake as a request time
+ * without the server it hit.
+ *
+ * The **front door** column is the comparison, and it is computed live over the same window
+ * rather than quoted from a study: the site's own first request to the same provider, which
+ * opened its connection just as the call did. Two numbers of the same kind, so the difference
+ * between them is the part a developer waits for that answering the door does not cover.
+ *
+ * @param {{ providers?: Array<object>, windowDays?: number }|null} callLatency
+ * @returns {string}
+ */
+function callLatencySection(callLatency) {
+  const providers = Array.isArray(callLatency?.providers) ? callLatency.providers : [];
+  if (providers.length === 0) return '';
+
+  const rows = providers
+    .map((provider) => {
+      const models = (provider.perModel ?? [])
+        .map(
+          (model) =>
+            `<span class="st-model"><strong>${esc(model.shortName ?? model.modelId)}</strong> — ${
+              model.medianTtftMs === null ? '—' : `${model.medianTtftMs}ms`
+            } to first token · ${model.samples} call${model.samples === 1 ? '' : 's'}${
+              model.costUsd > 0 ? ` · $${model.costUsd.toFixed(4)}` : ''
+            }</span>`
+        )
+        .join('');
+      const request = provider.request ?? {};
+      const difference =
+        typeof request.differenceMs === 'number'
+          ? `<strong>${request.differenceMs >= 0 ? '+' : ''}${request.differenceMs}ms</strong> <span class="st-days">against a ${request.medianMs}ms request</span>`
+          : '<span class="st-none">—</span>';
+      return `<tr>
+        <th scope="row" class="st-name">${esc(provider.providerId)}</th>
+        <td class="st-uptime">${provider.medianTtftMs === null ? '<span class="st-none">—</span>' : `${provider.medianTtftMs}ms`}</td>
+        <td class="st-uptime">${provider.p95TtftMs === null ? '<span class="st-none">—</span>' : `${provider.p95TtftMs}ms`}</td>
+        <td class="st-uptime">${provider.medianTokensPerSec === null ? '<span class="st-none">—</span>' : `${provider.medianTokensPerSec} t/s`}</td>
+        <td class="st-uptime">${difference}</td>
+        <td>${models}</td>
+        <td class="st-uptime">${provider.samples}</td>
+        <td class="st-uptime">${provider.costUsd > 0 ? `$${provider.costUsd.toFixed(4)}` : '<span class="st-none">free allowance</span>'}</td>
+      </tr>`;
+    })
+    .join('');
+
+  const windowDays = callLatency?.windowDays ?? 7;
+
+  return `
+    <section class="st-section" id="call-latency">
+      <h2 class="st-h2">What a real call feels like</h2>
+      <p class="st-note">The bars above are the provider's <em>front door</em> — how long the API
+        host took to answer. These are the site's own calls: a real streamed generation, timed to
+        the first token. The <em>against the door</em> column is the site's own <strong>first</strong>
+        request to the same provider over the same week — the one that opened the connection, like
+        the call did. Both numbers are first requests, so the difference between them is the part
+        a developer waits for that answering the door does not cover. A provider with no row has had
+        no real call made to it, and says so rather than borrowing the request figure.</p>
+      <table class="st-table">
+        <thead><tr><th scope="col">Provider</th><th scope="col">Median TTFT</th><th scope="col">p95 TTFT</th><th scope="col">Decode</th><th scope="col">Against the door</th><th scope="col">Models measured</th><th scope="col">Calls</th><th scope="col">Cost</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p class="st-note">Computed over the last ${windowDays} days, from the site's own machine on its
+        own network — a developer in another country sees another number. The cost is what the site's
+        own calls spent in API charges; a call made on a provider's free allowance costs nothing and
+        is shown as such.</p>
+    </section>`;
+}
+
+/**
  * Render the status page.
  *
  * @param {object} options
@@ -185,8 +261,18 @@ function buildRows(entries) {
  * @param {import('./instrumentationReport.mjs').InstrumentationReport} [options.instrumentation]
  *   What this deployment can and cannot measure. The state of the site's own instruments,
  *   published so a reader can tell "nothing measured" from "the provider refused it".
+ * @param {{ providers?: Array<object>, windowDays?: number }|null} [options.callLatency]
+ *   The provider-level figures from the site's own real calls. Absent when the deployment has
+ *   made no real calls, which leaves the section out rather than borrowing the request time.
  */
-export function renderStatusPage({ snapshots, index, origin, noindex = false, instrumentation = null }) {
+export function renderStatusPage({
+  snapshots,
+  index,
+  origin,
+  noindex = false,
+  instrumentation = null,
+  callLatency = null
+}) {
   const history = snapshots.history({ days: HISTORY_DAYS });
   const since = snapshots.recordingSince();
 
@@ -420,6 +506,8 @@ export function renderStatusPage({ snapshots, index, origin, noindex = false, in
     .st-uptime { color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .st-days { color: var(--faint); font-size: 12px; }
     .st-none { color: var(--faint); }
+    .st-model { display: block; color: var(--faint); font-size: 12px; }
+    .st-model strong { color: var(--dim); font-weight: 600; }
     .st-bar { display: flex; gap: 2px; align-items: center; min-height: 22px; }
     .st-day { width: 7px; height: 18px; border-radius: 2px; display: inline-block; background: var(--none); }
     .st-day--operational { background: var(--ok); }
@@ -476,6 +564,8 @@ export function renderStatusPage({ snapshots, index, origin, noindex = false, in
     </section>
 
     ${runtimeHtml}
+
+    ${callLatencySection(callLatency)}
 
     ${instrumentationHtml}
 

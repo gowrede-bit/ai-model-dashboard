@@ -266,58 +266,87 @@ function buildSample(
   };
 }
 
+/**
+ * Does the provider's own answer say the budget parameter was the wrong name?
+ *
+ * The wording is the provider's: OpenAI says "Unsupported parameter: 'max_tokens' is not
+ * supported with this model. Use 'max_completion_tokens' instead." A rejected request generated
+ * nothing, so the retry with the other name costs nothing but a round trip.
+ */
+function budgetParameterRejected(detail: string): boolean {
+  if (!detail) return false;
+  return /max_(?:completion_)?tokens/i.test(detail) && /unsupported|not supported|unrecognized|unknown|invalid/i.test(detail);
+}
+
 async function measureOpenAiCompatible(
   model: AIModel,
   apiKey: string,
   upstreamId: string
 ): Promise<MeasurementOutcome> {
   const startedAt = performance.now();
-  try {
-    const response = await fetch(model.endpointUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model: upstreamId,
-        messages: [{ role: 'user', content: MEASUREMENT_PROMPT }],
-        max_tokens: MEASUREMENT_MAX_TOKENS,
-        stream: true,
-        // Not every provider honours this, which is exactly why tokensEstimated exists.
-        stream_options: { include_usage: true }
-      }),
-      signal: AbortSignal.timeout(MEASUREMENT_TIMEOUT_MS)
-    });
+  /**
+   * The call, with the budget parameter's name settled by the provider if it has an opinion.
+   *
+   * The first attempt uses `max_tokens`, which most OpenAI-compatible providers expect. If the
+   * provider answers that the name is not supported by this model, the measurement is retried
+   * once with `max_completion_tokens` — the name the recent OpenAI models require.
+   */
+  const call = async (useCompletionTokens: boolean): Promise<MeasurementOutcome> => {
+    try {
+      const response = await fetch(model.endpointUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: upstreamId,
+          messages: [{ role: 'user', content: MEASUREMENT_PROMPT }],
+          [useCompletionTokens ? 'max_completion_tokens' : 'max_tokens']: MEASUREMENT_MAX_TOKENS,
+          stream: true,
+          // Not every provider honours this, which is exactly why tokensEstimated exists.
+          stream_options: { include_usage: true }
+        }),
+        signal: AbortSignal.timeout(MEASUREMENT_TIMEOUT_MS)
+      });
 
-    if (!response.ok) {
-      const detail = await response.text().catch(() => '');
-      return {
-        kind: 'failed',
-        reason: `HTTP ${response.status}${detail ? `: ${detail.replace(/\s+/g, ' ').slice(0, 320)}` : ''}`
-      };
+      if (!response.ok) {
+        const detail = await response.text().catch(() => '');
+        return {
+          kind: 'failed',
+          reason: `HTTP ${response.status}${detail ? `: ${detail.replace(/\s+/g, ' ').slice(0, 320)}` : ''}`
+        };
+      }
+      const notAStream = await rejectNonStreamResponse(response);
+      if (notAStream) return notAStream;
+
+      if (!response.body) {
+        return { kind: 'failed', reason: 'The response had no readable body, so no stream could be measured.' };
+      }
+
+      const acc: StreamAccumulator = { firstTokenAt: null, lastTokenAt: 0, contentChars: 0, reportedTokens: null };
+
+      await consumeSse(response.body, (payload) => {
+        const choices = payload.choices as { delta?: { content?: unknown } }[] | undefined;
+        const delta = choices?.[0]?.delta?.content;
+        if (typeof delta === 'string' && delta.length > 0) markContent(acc, startedAt, delta.length);
+        const usage = payload.usage as { completion_tokens?: unknown } | undefined;
+        if (typeof usage?.completion_tokens === 'number') acc.reportedTokens = usage.completion_tokens;
+      });
+
+      return buildSample(model, acc, startedAt, upstreamId);
+    } catch (err) {
+      return { kind: 'failed', reason: describeError(err) };
     }
-    const notAStream = await rejectNonStreamResponse(response);
-    if (notAStream) return notAStream;
+  };
 
-    if (!response.body) {
-      return { kind: 'failed', reason: 'The response had no readable body, so no stream could be measured.' };
-    }
-
-    const acc: StreamAccumulator = { firstTokenAt: null, lastTokenAt: 0, contentChars: 0, reportedTokens: null };
-
-    await consumeSse(response.body, (payload) => {
-      const choices = payload.choices as { delta?: { content?: unknown } }[] | undefined;
-      const delta = choices?.[0]?.delta?.content;
-      if (typeof delta === 'string' && delta.length > 0) markContent(acc, startedAt, delta.length);
-      const usage = payload.usage as { completion_tokens?: unknown } | undefined;
-      if (typeof usage?.completion_tokens === 'number') acc.reportedTokens = usage.completion_tokens;
-    });
-
-    return buildSample(model, acc, startedAt, upstreamId);
-  } catch (err) {
-    return { kind: 'failed', reason: describeError(err) };
+  const first = await call(false);
+  if (first.kind !== 'failed') return first;
+  // The provider named the parameter it wanted. Try the other name once.
+  if (budgetParameterRejected(first.reason) && /max_completion_tokens/i.test(first.reason)) {
+    return call(true);
   }
+  return first;
 }
 
 async function measureAnthropic(

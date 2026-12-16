@@ -79,6 +79,27 @@ describe('checkLanding', () => {
     expect(failed(landing({ url: 'http://127.0.0.1:4188/' }))).toContain('https');
     expect(failed(landing({ url: 'http://127.0.0.1:4188/', allowHttp: true }))).not.toContain('https');
   });
+
+  it('compares the canonical with the expected origin, not the one it was fetched from', () => {
+    // The box is reachable at a Tailscale address while serving the production canonical.
+    const html =
+      '<link rel="canonical" href="https://aimodeldashboard.com/">' +
+      '<meta property="og:url" content="https://aimodeldashboard.com/">';
+    const checks = landing({
+      origin: 'https://box.tail8fb3df.ts.net',
+      expectOrigin: 'https://aimodeldashboard.com',
+      html
+    });
+    expect(failed(checks)).not.toContain('canonical');
+    expect(failed(checks)).not.toContain('og-url');
+  });
+
+  it('does not flag a document that merely mentions localhost in its CSP', () => {
+    const html =
+      GOOD_HTML +
+      '<meta http-equiv="Content-Security-Policy" content="connect-src \'self\' http://localhost:4173">';
+    expect(failed(landing({ html }))).not.toContain('no-placeholder-origin');
+  });
 });
 
 describe('checkRobots', () => {
