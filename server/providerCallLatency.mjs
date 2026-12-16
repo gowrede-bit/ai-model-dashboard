@@ -84,6 +84,10 @@ export function median(values) {
  * @param {number} [options.now]
  * @param {number} [options.until] The end of the window, as an instant. The default is "now",
  *   but the keyless surfaces pass the start of today, because they publish the previous build.
+ * @param {Record<string, number[]>|null} [options.requestTimes]
+ *   The site's **first** request times per provider over the same window, in milliseconds. They
+ *   are the front door the call had to knock at, and they are compared like with like: both are
+ *   first requests, both open a connection.
  * @returns {Map<string, object>} providerId -> the figure. Absent when there is no evidence.
  */
 export function buildProviderCallLatency(
@@ -93,7 +97,8 @@ export function buildProviderCallLatency(
     windowDays = CALL_LATENCY_WINDOW_DAYS,
     minSamples = CALL_LATENCY_MIN_SAMPLES,
     now = Date.now(),
-    until = Number.POSITIVE_INFINITY
+    until = Number.POSITIVE_INFINITY,
+    requestTimes = null
   } = {}
 ) {
   const since = new Date(now - Math.max(0, windowDays) * 24 * 60 * 60 * 1000).toISOString();
@@ -160,6 +165,31 @@ export function buildProviderCallLatency(
     const newestAt = provider.samples.reduce((max, s) => (s.at > max ? s.at : max), provider.samples[0].at);
     const oldestAt = provider.samples.reduce((min, s) => (s.at < min ? s.at : min), provider.samples[0].at);
 
+    const callMedian = provider.samples.length >= minSamples ? median(ttfts) : null;
+
+    /**
+     * The front door, compared like with like.
+     *
+     * The site's own **first** request to the same provider: the one that opened the connection.
+     * The real call opened a connection too, so the two are the same kind of measurement and the
+     * difference between them is the part a developer waits for that answering the door does not
+     * cover.
+     *
+     * The comparison needs the aggregate on both sides, so it is absent until the provider has
+     * enough calls to have one.
+     */
+    const request = (() => {
+      const times = Array.isArray(requestTimes?.[providerId]) ? requestTimes[providerId] : [];
+      const requestMedianMs = times.length ? median(times) : null;
+      return {
+        basis: 'first_request',
+        medianMs: requestMedianMs,
+        samples: times.length,
+        differenceMs:
+          callMedian !== null && requestMedianMs !== null ? callMedian - requestMedianMs : null
+      };
+    })();
+
     out.set(providerId, {
       providerId,
       basis: 'real_calls',
@@ -170,7 +200,7 @@ export function buildProviderCallLatency(
        */
       samples: provider.samples.length,
       models: perModel.length,
-      medianTtftMs: provider.samples.length >= minSamples ? median(ttfts) : null,
+      medianTtftMs: callMedian,
       p95TtftMs: provider.samples.length >= minSamples ? percentile(ttfts, 95) : null,
       medianTotalMs: provider.samples.length >= minSamples && totals.length ? median(totals) : null,
       medianTokensPerSec: provider.samples.length >= minSamples && speeds.length ? median(speeds) : null,
@@ -178,6 +208,23 @@ export function buildProviderCallLatency(
       costUsd: Math.round(provider.costUsd * 1e6) / 1e6,
       /** The window the figures are computed over, so the number says how fresh it is. */
       windowDays,
+      /** The front door this call knocked at, and the difference between the two. */
+      request,
+      /**
+       * Where these readings come from.
+       *
+       * The same vantage the request figures carry: the site's own machine, on its own network.
+       * A developer in another country sees another number, and the page says so rather than
+       * pretending the figure is universal.
+       */
+      vantage: {
+        source: "the site's own calls",
+        vantage: 'one machine, one network — not a population median',
+        notComparableTo: [
+          'a lab benchmark from another network or region',
+          'the latency a reader sees from their own machine'
+        ]
+      },
       perModel,
       newestAt,
       oldestAt

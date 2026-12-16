@@ -868,10 +868,15 @@ Anthropic, Google, DeepSeek, Groq, Mistral, MiniMax — so there is a second lis
 artefact, not in git, so it must exist on the box after every build). A paid call is money, so
 it is bounded twice over:
 
-- **two calls per provider per day**, rotated so the provider's figure is not one model's number
-  for ever;
+- **six calls per provider per day**, rotated so the provider's figure is not one model's number
+  for ever. Six is a call every four hours — polite — and it is what makes the figure *appear*:
+  a provider-level figure needs three calls before it is published at all, so at two a day the
+  first one took a day and a half to appear, and at six three of them land in the first day;
 - **fifty cents a day across every paid call the site makes**, and a paid call whose estimate
-  would take the day past that ceiling is not made at all.
+  would take the day past that ceiling is not made at all. The day's spend is the real brake: at
+  the catalogue's prices the whole schedule spends a fraction of a cent a day (the first paid
+  measurement on this box cost **$0.0001**), so the ceiling is there for the day something goes
+  wrong, not for the day everything goes right.
 
 Both ceilings are measured from the **recorded samples**, so they hold across a restart of the
 service. A provider with no figure because the budget is spent says so: the outcome is
@@ -904,6 +909,21 @@ carries the same figures per provider, one build behind.
 `npm run build:inference-targets` if it does not); the log line after boot says how many paid
 models are in the set; and a provider's first paid call appears in `/api/inference/history` with
 its cost, because the paid path records what the call cost.
+
+**The comparison with the front door, live.** Each provider's figure now carries a `request`
+block: the site's own **first** request to that provider over the same window, and the difference
+between it and the call's median time to first token. Both numbers are first requests — the ones
+that open the connection — so the difference is like for like, and it is computed from the data
+rather than quoted from a study. Measured on this box over the week of 2026-12-08:
+
+| Provider | Real call, median TTFT | First request, median | Difference |
+|---|---|---|---|
+| google | 1095 ms | 327 ms | **+768 ms** |
+| groq | 714 ms | 489 ms | **+225 ms** |
+| openrouter | 2925 ms | 84 ms | **+2841 ms** |
+| openai | 2611 ms | 514 ms | **+2097 ms** |
+
+The pages show this column, so a reader can check it against the two numbers it is made of.
 
 ### The first paid measurements on this box (2026-12-15)
 

@@ -1207,11 +1207,16 @@ while the local service is running.
 
 The gateway round trip is a **front-door** measurement: how long the provider's door took to
 answer. It is not what a caller feels, because a call is not a door. The site's own inference
-samples say how much more there is — paired against the same day's gateway reading, a real
-call's time to first token was a **median 392 ms** above it, and the ping understated what the
-caller feels by **82%** on Groq and **469%** on Google.
+samples say how much more there is — measured over the week of 2026-12-08, paired against the
+same days' request time, a real call's time to first token ran a **median 392 ms** above it, and
+the request time understated what the caller feels by **82%** on Groq and **469%** on Google.
 
-So the provider-level figures publish the **real call**, not the ping:
+So the provider-level figures publish the **real call**, not the ping — and the pages publish the
+comparison **live**, per provider, over the same window, rather than quoting that study: the
+site's own **first** request to the same provider (the one that opened the connection, like the
+call did) against the call's median time to first token. Both numbers are first requests, so the
+difference between them is the part a developer waits for that answering the door does not cover.
+A number that can be checked is worth more than a number that was true once.
 
 | | Where it is published | What it is |
 |---|---|---|
@@ -1237,6 +1242,12 @@ carries the **cost** of the calls that produced it. The rules:
   account — not the list price of tokens nobody paid for. The store keeps the two apart with a
   `paid` column, and the rows recorded before that column existed are free calls, so they read
   as costing nothing too.
+- **The comparison with the front door is live, like for like, and named.** The `request` block
+  beside each figure is the site's own **first** request to that provider over the same window,
+  with `basis: 'first_request'` — the request that opened the connection, like the call did. The
+  difference between the two is what a developer waits for that answering the door does not
+  cover. There is no comparison without both sides: a provider with no request readings, or with
+  too few calls for an aggregate, has none.
 - **The keyless surfaces are one build behind.** Today's calls are the live half of the product,
   so the API and the open data publish the previous build; the pages publish what they have.
 
@@ -1245,10 +1256,14 @@ a reader asks about, so there is a second list — the paid one — written by
 `scripts/build-inference-targets.mjs` into `server/data/inference-targets-paid.json`. A paid call
 is money, so it is bounded twice over:
 
-- **two calls per provider per day**, rotated so the provider's figure is not one model's number
-  for ever;
+- **six calls per provider per day**, rotated so the provider's figure is not one model's number
+  for ever. Six is a call every four hours — polite — and it is what makes the figure *appear*:
+  a provider-level figure needs three calls before it is published at all, so at two a day the
+  first one took a day and a half to appear, and at six three of them land in the first day;
 - **fifty cents a day across every paid call the site makes**, and a paid call whose estimate
-  would take the day past that ceiling is not made at all.
+  would take the day past that ceiling is not made at all. The day's spend is the real brake: at
+  the catalogue's prices the whole schedule spends a fraction of a cent a day, so the ceiling is
+  there for the day something goes wrong, not for the day everything goes right.
 
 Both ceilings are measured from the **recorded samples**, not from a counter in memory: a
 counter would forget on a restart, and a restart is exactly when a ceiling has to hold. A

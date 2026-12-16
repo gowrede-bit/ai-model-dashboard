@@ -172,6 +172,11 @@ function buildRows(entries) {
  * models, and a median without the models it covers is the same mistake as a request time
  * without the server it hit.
  *
+ * The **front door** column is the comparison, and it is computed live over the same window
+ * rather than quoted from a study: the site's own first request to the same provider, which
+ * opened its connection just as the call did. Two numbers of the same kind, so the difference
+ * between them is the part a developer waits for that answering the door does not cover.
+ *
  * @param {{ providers?: Array<object>, windowDays?: number }|null} callLatency
  * @returns {string}
  */
@@ -191,11 +196,17 @@ function callLatencySection(callLatency) {
             }</span>`
         )
         .join('');
+      const request = provider.request ?? {};
+      const difference =
+        typeof request.differenceMs === 'number'
+          ? `<strong>${request.differenceMs >= 0 ? '+' : ''}${request.differenceMs}ms</strong> <span class="st-days">against a ${request.medianMs}ms request</span>`
+          : '<span class="st-none">—</span>';
       return `<tr>
         <th scope="row" class="st-name">${esc(provider.providerId)}</th>
         <td class="st-uptime">${provider.medianTtftMs === null ? '<span class="st-none">—</span>' : `${provider.medianTtftMs}ms`}</td>
         <td class="st-uptime">${provider.p95TtftMs === null ? '<span class="st-none">—</span>' : `${provider.p95TtftMs}ms`}</td>
         <td class="st-uptime">${provider.medianTokensPerSec === null ? '<span class="st-none">—</span>' : `${provider.medianTokensPerSec} t/s`}</td>
+        <td class="st-uptime">${difference}</td>
         <td>${models}</td>
         <td class="st-uptime">${provider.samples}</td>
         <td class="st-uptime">${provider.costUsd > 0 ? `$${provider.costUsd.toFixed(4)}` : '<span class="st-none">free allowance</span>'}</td>
@@ -210,16 +221,18 @@ function callLatencySection(callLatency) {
       <h2 class="st-h2">What a real call feels like</h2>
       <p class="st-note">The bars above are the provider's <em>front door</em> — how long the API
         host took to answer. These are the site's own calls: a real streamed generation, timed to
-        the first token. Paired against the same day's request time, a real call's time to first
-        token ran a <strong>median 392 ms</strong> higher, and the request time understated it by
-        82% on Groq and 469% on Google. A provider with no row has had no real call made to it,
-        and says so rather than borrowing the request figure.</p>
+        the first token. The <em>against the door</em> column is the site's own <strong>first</strong>
+        request to the same provider over the same week — the one that opened the connection, like
+        the call did. Both numbers are first requests, so the difference between them is the part
+        a developer waits for that answering the door does not cover. A provider with no row has had
+        no real call made to it, and says so rather than borrowing the request figure.</p>
       <table class="st-table">
-        <thead><tr><th scope="col">Provider</th><th scope="col">Median TTFT</th><th scope="col">p95 TTFT</th><th scope="col">Decode</th><th scope="col">Models measured</th><th scope="col">Calls</th><th scope="col">Cost</th></tr></thead>
+        <thead><tr><th scope="col">Provider</th><th scope="col">Median TTFT</th><th scope="col">p95 TTFT</th><th scope="col">Decode</th><th scope="col">Against the door</th><th scope="col">Models measured</th><th scope="col">Calls</th><th scope="col">Cost</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
-      <p class="st-note">Computed over the last ${windowDays} days. The cost is what the site's own
-        calls spent in API charges; a call made on a provider's free allowance costs nothing and
+      <p class="st-note">Computed over the last ${windowDays} days, from the site's own machine on its
+        own network — a developer in another country sees another number. The cost is what the site's
+        own calls spent in API charges; a call made on a provider's free allowance costs nothing and
         is shown as such.</p>
     </section>`;
 }

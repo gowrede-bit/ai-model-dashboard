@@ -130,11 +130,16 @@ export const RECORDER_MAX_TOKENS = 256;
 /**
  * How many paid calls a provider may receive in one UTC day.
  *
- * Two. The point of the paid set is to know what a call to that provider feels like, and a
- * time to first token measured twice a day answers that. A schedule that repeats forever does
- * not need more, and every extra call is money the owner did not agree to spend.
+ * Six. The point of the paid set is to know what a call to that provider feels like, and a
+ * provider-level figure needs **three** calls before it is published at all: with one sample a
+ * median is that sample, and with two it is whichever of the two is lower. At two calls a day the
+ * first figure took a day and a half to appear; at six, three of them land in the first day and
+ * the figure is there, and stays fresh.
+ *
+ * Six is a call every four hours — polite — and at the catalogue's prices it costs a fraction of
+ * a cent a day. The day's spend ceiling is the real brake, not this number.
  */
-export const PAID_CALLS_PER_PROVIDER_PER_DAY = 2;
+export const PAID_CALLS_PER_PROVIDER_PER_DAY = 6;
 
 /**
  * The daily spend ceiling, in US dollars, across every paid call the site makes.

@@ -316,6 +316,9 @@ describe('the status page — what a real call feels like', () => {
             medianTotalMs: 900,
             medianTokensPerSec: 48,
             costUsd: 0.0021,
+            // The front door the call knocked at: the site's own first request, over the same
+            // week. Both are first requests, so the difference is like for like.
+            request: { basis: 'first_request', medianMs: 200, samples: 28, differenceMs: 220 },
             perModel: [
               { modelId: 'gpt-4o-mini', shortName: 'GPT-4o mini', samples: 3, medianTtftMs: 420, costUsd: 0.0021 }
             ]
@@ -332,8 +335,16 @@ describe('the status page — what a real call feels like', () => {
     expect(html).toContain('420ms');
     expect(html).toContain('GPT-4o mini');
     expect(html).toContain('$0.0021');
-    // The difference between the front door and the call, in words.
-    expect(html).toContain('392 ms');
+  });
+
+  it('compares the call with the front door, live and like for like', () => {
+    const html = withCalls();
+
+    // The difference is computed, not quoted from a study: +220ms against a 200ms request.
+    expect(html).toContain('+220ms');
+    expect(html).toContain('against a 200ms request');
+    // And the page says what kind of request it is comparing against.
+    expect(html).toContain('first');
   });
 
   it('leaves the section out when the deployment has made no real calls', () => {
