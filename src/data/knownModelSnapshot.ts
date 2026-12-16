@@ -2225,6 +2225,16 @@ export const KNOWN_MODEL_SNAPSHOT: KnownModelSnapshot = {
     },
     {
       "source": "litellm",
+      "modelKey": "azure_ai/FW-Kimi-K3.1-Pro",
+      "catalogueProvider": "azure_ai",
+      "input": 2.5,
+      "output": 12.5,
+      "contextWindow": 1048576,
+      "maxOutput": 131072,
+      "observedOn": "2026-12-16"
+    },
+    {
+      "source": "litellm",
       "modelKey": "azure_ai/FW-MiniMax-M2.5",
       "catalogueProvider": "azure_ai",
       "input": 0.33,
@@ -23195,6 +23205,16 @@ export const KNOWN_MODEL_SNAPSHOT: KnownModelSnapshot = {
     },
     {
       "source": "litellm",
+      "modelKey": "databricks/databricks-deepseek-v4-1-flash-1214",
+      "catalogueProvider": "databricks",
+      "input": 0.3,
+      "output": 1.2,
+      "contextWindow": 1000000,
+      "maxOutput": 384000,
+      "observedOn": "2026-12-16"
+    },
+    {
+      "source": "litellm",
       "modelKey": "databricks/databricks-deepseek-v4-flash-0731",
       "catalogueProvider": "databricks",
       "input": 0.14,
@@ -38825,6 +38845,16 @@ export const KNOWN_MODEL_SNAPSHOT: KnownModelSnapshot = {
     },
     {
       "source": "litellm",
+      "modelKey": "github_copilot/kimi-k3.1-pro",
+      "catalogueProvider": "github_copilot",
+      "input": 2,
+      "output": 10,
+      "contextWindow": 917504,
+      "maxOutput": 131072,
+      "observedOn": "2026-12-16"
+    },
+    {
+      "source": "litellm",
       "modelKey": "github_copilot/mai-code-1.1-flash",
       "catalogueProvider": "github_copilot",
       "input": 0.2,
@@ -51305,6 +51335,16 @@ export const KNOWN_MODEL_SNAPSHOT: KnownModelSnapshot = {
     },
     {
       "source": "litellm",
+      "modelKey": "replicate/kwaivgi/kling-v4.5-preview",
+      "catalogueProvider": "replicate",
+      "input": null,
+      "output": null,
+      "contextWindow": null,
+      "maxOutput": null,
+      "observedOn": "2026-12-16"
+    },
+    {
+      "source": "litellm",
       "modelKey": "replicate/lightricks/audio-to-video",
       "catalogueProvider": "replicate",
       "input": null,
@@ -60136,6 +60176,26 @@ export const KNOWN_MODEL_SNAPSHOT: KnownModelSnapshot = {
     {
       "source": "litellm",
       "modelKey": "zoom_ai/auto",
+      "catalogueProvider": "zoom_ai",
+      "input": null,
+      "output": null,
+      "contextWindow": null,
+      "maxOutput": null,
+      "observedOn": "2026-12-16"
+    },
+    {
+      "source": "litellm",
+      "modelKey": "zoom_ai/voice-agent",
+      "catalogueProvider": "zoom_ai",
+      "input": null,
+      "output": null,
+      "contextWindow": null,
+      "maxOutput": null,
+      "observedOn": "2026-12-16"
+    },
+    {
+      "source": "litellm",
+      "modelKey": "zoom_ai/voice-agent-byol",
       "catalogueProvider": "zoom_ai",
       "input": null,
       "output": null,
