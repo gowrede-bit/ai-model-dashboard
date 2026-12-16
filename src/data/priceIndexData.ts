@@ -575,6 +575,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "qwen",
+      "deepseek-v4.1-flash-1214",
+      0.3,
+      1.2,
+      "modelsdev"
+    ],
+    [
+      "qwen",
       "qwen-coder",
       0.3,
       1.5,
@@ -1100,6 +1107,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "fireworks",
+      "accounts/fireworks/routers/deepseek-v4p1-flash-1214-spot",
+      0.075,
+      0.3,
+      "litellm"
+    ],
+    [
+      "fireworks",
       "accounts/fireworks/routers/glm-5p3-flash-flex",
       0.075,
       0.25,
@@ -1117,6 +1131,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "accounts/fireworks/routers/inkling-2-mini-spot",
       0.075,
       0.25,
+      "litellm"
+    ],
+    [
+      "fireworks",
+      "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us-spot",
+      0.09375,
+      0.375,
       "litellm"
     ],
     [
@@ -1401,6 +1422,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "fireworks",
+      "accounts/fireworks/models/deepseek-v4p1-flash-1214",
+      0.15,
+      0.6,
+      "litellm"
+    ],
+    [
+      "fireworks",
       "accounts/fireworks/models/glm-5p3-flash",
       0.15,
       0.5,
@@ -1509,6 +1537,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "gpt-oss-120b",
       0.15,
       0.6,
+      "litellm"
+    ],
+    [
+      "fireworks",
+      "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us",
+      0.1875,
+      0.75,
       "litellm"
     ],
     [
@@ -2271,6 +2306,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "fireworks",
       "muse-glimmer-30b",
       0.35,
+      1.5,
+      "litellm"
+    ],
+    [
+      "fireworks",
+      "accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast",
+      0.375,
       1.5,
       "litellm"
     ],
@@ -3508,6 +3550,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "google",
+      "gemini-decision-2",
+      0.1,
+      0,
+      "litellm"
+    ],
+    [
+      "google",
       "gemini-flash-lite-latest",
       0.3,
       2.5,
@@ -4617,7 +4666,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "gpt-6-luna-healthcare",
       0.1,
       0.5,
-      "modelsdev"
+      "litellm"
     ],
     [
       "openai",
@@ -4722,7 +4771,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "gpt-6.1-terra-healthcare",
       1,
       5,
-      "modelsdev"
+      "litellm"
     ],
     [
       "openai",
@@ -4988,7 +5037,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "gpt-6.3-astra-healthcare",
       8,
       40,
-      "modelsdev"
+      "litellm"
     ],
     [
       "openai",
@@ -6476,15 +6525,15 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ]
   ],
   "ledger": {
-    "asOf": "2026-12-11",
+    "asOf": "2026-11-19",
     "firstDay": "2021-11-20",
-    "readings": 4219627,
-    "identities": 27095,
-    "providers": 677,
-    "moves": 28117,
-    "up": 13042,
-    "down": 15075,
-    "modelsMoved": 4370,
+    "readings": 3227686,
+    "identities": 20569,
+    "providers": 547,
+    "moves": 18024,
+    "up": 8117,
+    "down": 9907,
+    "modelsMoved": 3129,
     "years": [
       {
         "year": "2023",
@@ -6500,29 +6549,29 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       },
       {
         "year": "2026",
-        "moves": 25251
+        "moves": 15158
       }
     ],
     "sources": [
       {
         "source": "modelsdev-history",
-        "moves": 14849
+        "moves": 10993
       },
       {
         "source": "openrouter-archive",
-        "moves": 5031
-      },
-      {
-        "source": "modelsdev",
-        "moves": 4910
+        "moves": 4178
       },
       {
         "source": "litellm",
-        "moves": 2365
+        "moves": 2141
       },
       {
         "source": "openrouter",
-        "moves": 962
+        "moves": 480
+      },
+      {
+        "source": "modelsdev",
+        "moves": 232
       }
     ],
     "largestRises": [
@@ -6601,78 +6650,78 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     "largestFalls": [
       {
-        "id": "deepseek-chat-v3-1",
-        "day": "2025-12-06",
-        "source": "openrouter-archive",
-        "kind": "input",
-        "from": 0.2,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "deepseek-chat-v3-1",
-        "day": "2025-12-06",
-        "source": "openrouter-archive",
+        "id": "azure-ai/microsoft-decision-1",
+        "day": "2026-10-10",
+        "source": "litellm",
         "kind": "output",
-        "from": 0.8,
+        "from": 0.042,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "gemini-2-0-flash-exp:free",
-        "day": "2026-01-26",
-        "source": "openrouter-archive",
-        "kind": "input",
-        "from": 0.1,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "gemini-2-0-flash-exp:free",
-        "day": "2026-01-26",
-        "source": "openrouter-archive",
+        "id": "databricks-mpt-7b-instruct",
+        "day": "2024-09-11",
+        "source": "litellm",
         "kind": "output",
-        "from": 0.4,
+        "from": 0.5,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "llama-4-maverick",
-        "day": "2025-07-19",
-        "source": "openrouter-archive",
-        "kind": "input",
-        "from": 0.15,
-        "to": 0,
-        "percent": -100
-      },
-      {
-        "id": "llama-4-maverick",
-        "day": "2025-07-19",
-        "source": "openrouter-archive",
+        "id": "gemini-1-5-flash",
+        "day": "2026-03-12",
+        "source": "litellm",
         "kind": "output",
-        "from": 0.6,
+        "from": 0.3,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "minimax/minimax-m1:extended",
-        "day": "2025-06-24",
-        "source": "openrouter-archive",
+        "id": "gemini-1-5-pro-exp-0827",
+        "day": "2024-09-14",
+        "source": "litellm",
         "kind": "input",
-        "from": 0.55,
+        "from": 3.5,
         "to": 0,
         "percent": -100
       },
       {
-        "id": "minimax/minimax-m1:extended",
-        "day": "2025-06-24",
-        "source": "openrouter-archive",
+        "id": "gemini-1-5-pro-exp-0827",
+        "day": "2024-09-14",
+        "source": "litellm",
         "kind": "output",
-        "from": 2.2,
+        "from": 10.5,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "jina-reranker-v2-base-multilingual",
+        "day": "2026-09-10",
+        "source": "litellm",
+        "kind": "output",
+        "from": 0.018,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "amd/deepseek-v4-flash",
+        "day": "2026-10-21",
+        "source": "modelsdev-history",
+        "kind": "input",
+        "from": 0.14,
+        "to": 0,
+        "percent": -100
+      },
+      {
+        "id": "amd/deepseek-v4-flash",
+        "day": "2026-10-21",
+        "source": "modelsdev-history",
+        "kind": "output",
+        "from": 0.28,
         "to": 0,
         "percent": -100
       }
     ],
-    "spanDays": 1847
+    "spanDays": 1825
   }
 };
