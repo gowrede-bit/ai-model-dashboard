@@ -1,47 +1,78 @@
 # ModelPulse — desktop app
 
-A thin desktop window for **ModelPulse** (AI Model Pulse), the AI model pricing dashboard.
+**ModelPulse** is the AI model pricing dashboard. This repository is its public download page — releases only, no source code.
 
-The app contains no product code, no data and no keys. It opens the live dashboard in its
-own window; everything you see is served by the live site, so the app shows changes the
-moment the site does — there is nothing to update and nothing to edit on your machine.
+---
+
+## What this site is
+
+This is a **thin desktop shell** that opens the live ModelPulse dashboard in its own window. It is not the dashboard itself, and it contains no product code, no data, and no API keys. Everything you see — prices, provider gateways, sign-in, payments — is served live by the dashboard on the Windows box.
+
+The app simply gives you a dedicated window so the dashboard is always one click away, without keeping a browser tab open.
+
+## What we are tracking
+
+ModelPulse measures AI provider gateways on a schedule and publishes the results:
+
+- **Provider gateways** — 47 gateways measured every six hours, since 2026-11-15
+- **Inference history** — model generation readings, public and key-free
+- **Uptime history** — 30-day provider availability
+- **Instrument report** — which instrument looked, how far it got, and what the provider said when it refused
+
+Because the shell loads the live site, any change on the Windows box (new data, new UI, a paywall flag) appears on your next app launch or F5 / Ctrl+R reload. There is nothing to update on your machine.
+
+---
 
 ## Download
 
 Open **[Releases](../../releases/latest)** and pick the file for your system:
 
-| System | File |
-|---|---|
-| **Windows** 10/11 — x64 | `ModelPulse-Setup-1.0.0-x64.exe` (installer) · `ModelPulse-1.0.0-x64-portable.exe` (portable) |
-| **Windows** 11 — ARM64 | `ModelPulse-Setup-1.0.0-arm64.exe` (installer) · `ModelPulse-1.0.0-arm64-portable.exe` (portable) |
-| **macOS** — Apple Silicon | `ModelPulse-1.0.0-mac-arm64.dmg` |
-| **macOS** — Intel | `ModelPulse-1.0.0-mac-x64.dmg` |
-| **Linux** — x64 | `ModelPulse-1.0.0-linux-x86_64.AppImage` · `ModelPulse-1.0.0-linux-amd64.deb` |
-| **Linux** — ARM64 | `ModelPulse-1.0.0-linux-arm64.AppImage` · `ModelPulse-1.0.0-linux-arm64.deb` |
+| System | Installer | Portable |
+|---|---|---|
+| **Windows 10/11 — x64** | `ModelPulse-Setup-1.0.0-x64.exe` | `ModelPulse-1.0.0-x64-portable.exe` |
+| **Windows 11 — ARM64** | `ModelPulse-Setup-1.0.0-arm64.exe` | `ModelPulse-1.0.0-arm64-portable.exe` |
+| **macOS — Apple Silicon** | `ModelPulse-1.0.0-mac-arm64.dmg` | — |
+| **macOS — Intel** | `ModelPulse-1.0.0-mac-x64.dmg` | — |
+| **Linux — x64** | `ModelPulse-1.0.0-linux-amd64.deb` | `ModelPulse-1.0.0-linux-x86_64.AppImage` |
+| **Linux — ARM64** | `ModelPulse-1.0.0-linux-arm64.deb` | `ModelPulse-1.0.0-linux-arm64.AppImage` |
 
-The installer installs for your user and adds a desktop shortcut; the portable build is a
-single file you run without installing anything.
+**Installer** — installs for your user and adds a desktop shortcut.  
+**Portable** — a single file you run without installing anything.
 
-### First launch notes
+---
 
-The beta build is **not code-signed**, so each system shows its standard warning the first
-time:
+## How to use it
+
+1. Download the file for your system from **[Releases](../../releases/latest)**.
+2. Install or run it (see first-launch notes below).
+3. The app opens the live ModelPulse dashboard in its own window.
+4. Press **F5** or **Ctrl+R** at any time to reload and see the latest data from the server.
+5. Sign-in and Razorpay payments work inside the window for trusted hosts. Every other link opens your system browser.
+
+### First launch notes (unsigned beta build)
+
+The beta build is **not code-signed**, so each system shows its standard warning the first time:
 
 - **Windows** — if you see *"Windows protected your PC"*: click **More info → Run anyway**.
-- **macOS** — the first launch is blocked by Gatekeeper. Open **Applications**, right-click
-  **ModelPulse**, choose **Open**, then **Open** again. If macOS says the app is damaged:
+- **macOS** — Gatekeeper blocks the first launch. Open **Applications**, right-click **ModelPulse**, choose **Open**, then **Open** again. If macOS says the app is damaged:
   `xattr -dr com.apple.quarantine /Applications/ModelPulse.app`
 - **Linux (AppImage)** — make it executable and run it:
   `chmod +x ModelPulse-1.0.0-linux-x86_64.AppImage && ./ModelPulse-1.0.0-linux-x86_64.AppImage`
   If your distribution restricts user namespaces, run it with `--no-sandbox`.
 - **Linux (deb)** — `sudo apt install ./ModelPulse-1.0.0-linux-amd64.deb`
 
+---
+
 ## Beta
 
 Free during beta.
 
+---
+
 ## This repository
 
-This repository contains **no source code**. It is only the download page for the
-installer and its release notes. The shell source lives in a private repository and is not
-published here.
+This repository contains **no source code**. It is only the download page for the installer and its release notes.
+
+- The shell source lives in a **private repository** and is not published here.
+- The dashboard data and logic live on the **Windows box** and are served through the live Tailscale funnel hostname.
+- This repo holds only releases and this README.
