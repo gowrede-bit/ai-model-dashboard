@@ -43,4 +43,5 @@ Free during beta.
 ## This repository
 
 This repository contains **no source code**. It is only the download page for the
-installer and its release notes.
+installer and its release notes. The shell source lives in a private repository and is not
+published here.
