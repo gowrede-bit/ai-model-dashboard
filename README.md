@@ -63,6 +63,23 @@ The beta build is **not code-signed**, so each system shows its standard warning
 
 ---
 
+## Live Metrics Extension (MCP)
+
+Read live ModelPulse metrics inside your AI coding tool — OpenCode, Claude Code, Cursor, Windsurf, or any MCP-compatible client. The extension is an MCP stdio server that exposes TTFT, tokens per second, gateway RTT, uptime and cost estimates from the live dashboard.
+
+**[Download the extension](../../releases/download/extension-v1.0.0/modelpulse-extension-1.0.0.zip)** · [tar.gz](../../releases/download/extension-v1.0.0/modelpulse-extension-1.0.0.tar.gz) · [Install guide](../../releases/download/extension-v1.0.0/INSTALL.md)
+
+Requires **Node.js 20+**. No npm install or build step:
+
+```bash
+unzip modelpulse-extension-1.0.0.zip
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | node modelpulse-extension/mcp-metrics.mjs
+```
+
+Then point your MCP client at `node /absolute/path/to/modelpulse-extension/mcp-metrics.mjs`. Templates for OpenCode, Claude Code and generic MCP clients are in `configs/` inside the archive, and a browser overlay widget is in `overlay/`.
+
+---
+
 ## Beta
 
 Free during beta.
