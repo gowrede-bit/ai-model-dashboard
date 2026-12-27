@@ -112,6 +112,38 @@ export function hashCode(code, id, pepper) {
 export function newId() {
   return randomBytes(12).toString('base64url');
 }
+/**
+ * End of a paid period, in milliseconds. Calendar months/years rather than 30/365 days: a
+ * monthly plan bought on 31 January should end on 28 February, not 2 March.
+ */
+export function addBillingPeriod(startMs, interval = 'monthly') {
+  const start = new Date(startMs);
+  if (interval === 'yearly') {
+    return Date.UTC(
+      start.getUTCFullYear() + 1,
+      start.getUTCMonth(),
+      start.getUTCDate(),
+      start.getUTCHours(),
+      start.getUTCMinutes(),
+      start.getUTCSeconds(),
+      start.getUTCMilliseconds()
+    );
+  }
+  const year = start.getUTCFullYear();
+  const month = start.getUTCMonth();
+  const day = start.getUTCDate();
+  // Clamp to the last day of the target month (e.g. 31 Jan + 1 month → 28/29 Feb).
+  const lastDayOfTarget = new Date(Date.UTC(year, month + 2, 0)).getUTCDate();
+  return Date.UTC(
+    year,
+    month + 1,
+    Math.min(day, lastDayOfTarget),
+    start.getUTCHours(),
+    start.getUTCMinutes(),
+    start.getUTCSeconds(),
+    start.getUTCMilliseconds()
+  );
+}
 
 function hashToken(token) {
   return createHash('sha256').update(token).digest('hex');
@@ -277,6 +309,70 @@ export function createSchema(db) {
     CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id);
     CREATE INDEX IF NOT EXISTS idx_api_keys_hash ON api_keys(key_hash);
     CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON user_subscriptions(user_id);
+    -- One row per settled Razorpay payment. The primary key is Razorpay's payment id so a
+    -- webhook retry or the browser callback racing the webhook can never activate twice or
+    -- extend the period twice. This is also the customer's receipt history.
+    CREATE TABLE IF NOT EXISTS billing_payments (
+      payment_id       TEXT PRIMARY KEY,
+      order_id         TEXT NOT NULL,
+      user_id          TEXT NOT NULL,
+      plan_id          TEXT NOT NULL,
+      billing_interval TEXT NOT NULL DEFAULT 'monthly',
+      amount           INTEGER NOT NULL,           -- paise
+      currency         TEXT NOT NULL DEFAULT 'INR',
+      created_at       TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_billing_payments_user ON billing_payments(user_id, created_at DESC);
+
+    -- Refunds issued against a settled payment. The primary key is Razorpay's refund id so a
+    -- retry that re-reads the same provider response cannot double-record or double-revoke.
+    CREATE TABLE IF NOT EXISTS billing_refunds (
+      refund_id        TEXT PRIMARY KEY,
+      payment_id       TEXT NOT NULL,
+      user_id          TEXT NOT NULL,
+      amount           INTEGER NOT NULL,           -- paise
+      currency         TEXT NOT NULL DEFAULT 'INR',
+      reason           TEXT NOT NULL DEFAULT '',
+      status           TEXT NOT NULL DEFAULT 'created',
+      actor            TEXT NOT NULL DEFAULT '',
+      created_at       TEXT NOT NULL,
+      updated_at       TEXT NOT NULL,
+      FOREIGN KEY (payment_id) REFERENCES billing_payments(payment_id),
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_billing_refunds_payment ON billing_refunds(payment_id);
+    CREATE INDEX IF NOT EXISTS idx_billing_refunds_user ON billing_refunds(user_id);
+
+    -- One row per line in an imported Razorpay settlement / recon file. Rows are immutable;
+    -- importing the same file twice inserts nothing the second time.
+    CREATE TABLE IF NOT EXISTS billing_settlements (
+      settlement_key   TEXT NOT NULL,
+      payment_id       TEXT NOT NULL,
+      order_id         TEXT NOT NULL DEFAULT '',
+      refund_id        TEXT NOT NULL DEFAULT '',
+      type             TEXT NOT NULL DEFAULT 'payment',
+      amount           INTEGER NOT NULL,           -- paise (gross)
+      fee              INTEGER NOT NULL DEFAULT 0,
+      tax              INTEGER NOT NULL DEFAULT 0,
+      net_amount       INTEGER NOT NULL,           -- paise (amount - fee - tax)
+      currency         TEXT NOT NULL DEFAULT 'INR',
+      settled_at       TEXT NOT NULL DEFAULT '',
+      utr              TEXT NOT NULL DEFAULT '',
+      imported_at      TEXT NOT NULL,
+      PRIMARY KEY (settlement_key, payment_id, type)
+    );
+
+    -- Dunning/renewal notices already sent, so a reminder stage fires at most once per period.
+    CREATE TABLE IF NOT EXISTS billing_dunning_events (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id    TEXT NOT NULL,
+      period_end TEXT NOT NULL,
+      stage      TEXT NOT NULL,
+      channel    TEXT NOT NULL DEFAULT 'email',
+      sent_at    TEXT NOT NULL,
+      UNIQUE (user_id, period_end, stage)
+    );
   `);
 
   // Seed the default plans if they are not already present. A deployment that has never
@@ -420,6 +516,18 @@ export function createSchema(db) {
     if (!digestColumns.includes(column)) {
       db.exec(`ALTER TABLE alert_digests ADD COLUMN ${column} ${definition}`);
     }
+  }
+  // Which checkout interval a paid subscription bought. Rows created before this column existed
+  // were all monthly, so the default is truthful for them. Without it the billing page could
+  // only show "/month" even to someone who paid for a year.
+  const subscriptionColumns = db
+    .prepare('PRAGMA table_info(user_subscriptions)')
+    .all()
+    .map((c) => c.name);
+  if (!subscriptionColumns.includes('billing_interval')) {
+    db.exec(
+      "ALTER TABLE user_subscriptions ADD COLUMN billing_interval TEXT NOT NULL DEFAULT 'monthly'"
+    );
   }
 }
 
@@ -903,6 +1011,14 @@ export class AuthStore {
     const trialRow = hasTable('pro_trials')
       ? this.db.prepare('SELECT started_at, ends_at FROM pro_trials WHERE user_id = ?').get(userId)
       : null;
+    const paymentRows = hasTable('billing_payments')
+      ? this.db
+          .prepare(
+            `SELECT payment_id, order_id, plan_id, billing_interval, amount, currency, created_at
+             FROM billing_payments WHERE user_id = ? ORDER BY created_at ASC`
+          )
+          .all(userId)
+      : [];
     const runRows = hasTable('playground_runs')
       ? this.db
           .prepare('SELECT title, prompt, models, results, is_public, public_slug, created_at FROM playground_runs WHERE user_id = ? ORDER BY created_at ASC')
@@ -958,6 +1074,15 @@ export class AuthStore {
         lastSentAt: row.last_sent_at ?? null
       })),
       trial: trialRow ? { startedAt: trialRow.started_at, endsAt: trialRow.ends_at } : null,
+      billingPayments: paymentRows.map((row) => ({
+        paymentId: row.payment_id,
+        orderId: row.order_id,
+        planId: row.plan_id,
+        interval: row.billing_interval,
+        amount: row.amount,
+        currency: row.currency,
+        createdAt: row.created_at
+      })),
       playgroundRuns: runRows.map((row) => ({
         title: row.title,
         prompt: row.prompt,
@@ -1029,6 +1154,15 @@ export class AuthStore {
         this.db.prepare('DELETE FROM alert_channels WHERE user_id = ?').run(userId);
       }
       if (tableExists('pro_trials')) this.db.prepare('DELETE FROM pro_trials WHERE user_id = ?').run(userId);
+      if (tableExists('billing_refunds')) {
+        this.db.prepare('DELETE FROM billing_refunds WHERE user_id = ?').run(userId);
+      }
+      if (tableExists('billing_dunning_events')) {
+        this.db.prepare('DELETE FROM billing_dunning_events WHERE user_id = ?').run(userId);
+      }
+      if (tableExists('billing_payments')) {
+        this.db.prepare('DELETE FROM billing_payments WHERE user_id = ?').run(userId);
+      }
       if (tableExists('playground_runs')) {
         this.db.prepare('DELETE FROM playground_runs WHERE user_id = ?').run(userId);
       }
@@ -1129,11 +1263,11 @@ export class AuthStore {
    * Returns null when there is no subscription row (should not happen after seeding).
    */
   getUserSubscription(userId) {
-    return this.db
+    const row = this.db
       .prepare(
         `SELECT us.id, us.user_id, us.plan_id, us.status, us.stripe_customer_id,
                 us.stripe_subscription_id, us.current_period_start, us.current_period_end,
-                us.cancel_at_period_end, us.created_at, us.updated_at,
+                us.cancel_at_period_end, us.billing_interval, us.created_at, us.updated_at,
                 sp.name AS plan_name, sp.description AS plan_description,
                 sp.price_monthly_inr, sp.price_yearly_inr, sp.currency, sp.features,
                 sp.history_days, sp.data_api_access, sp.export_access, sp.pro_alerts
@@ -1142,11 +1276,28 @@ export class AuthStore {
          WHERE us.user_id = ?`
       )
       .get(userId);
+    if (!row) return null;
+    return { ...row, active: this.isSubscriptionActive(row) };
   }
 
   /**
-   * Create or update a user's subscription. Called by Stripe webhooks and by the
-   * checkout flow. `periodStart` and `periodEnd` are ISO strings.
+   * Is this subscription a paid plan that still grants its entitlements right now?
+   *
+   * The date is the whole point. Checkout creates a one-time order for one month or one year;
+   * nothing renews it, so a row whose `current_period_end` has passed is expired even though
+   * its stored `status` is still `active` and no billing worker ever came along to change it.
+   * Every entitlement check reads this, so a paid plan cannot silently become a lifetime plan.
+   */
+  isSubscriptionActive(sub) {
+    if (!sub || sub.plan_id === 'free') return false;
+    if (sub.status !== 'active') return false;
+    const end = Date.parse(sub.current_period_end);
+    return Number.isFinite(end) && end > this.now();
+  }
+
+  /**
+   * Create or update a user's subscription. Called by checkout activation and the cancellation
+   * routes. `periodStart` and `periodEnd` are ISO strings.
    */
   setUserSubscription({
     userId,
@@ -1156,8 +1307,10 @@ export class AuthStore {
     stripeSubscriptionId = null,
     periodStart,
     periodEnd,
-    cancelAtPeriodEnd = 0
+    cancelAtPeriodEnd = 0,
+    billingInterval = 'monthly'
   }) {
+    const interval = billingInterval === 'yearly' ? 'yearly' : 'monthly';
     const existing = this.db
       .prepare('SELECT id FROM user_subscriptions WHERE user_id = ?')
       .get(userId);
@@ -1170,12 +1323,12 @@ export class AuthStore {
              SET plan_id = ?, status = ?, stripe_customer_id = COALESCE(?, stripe_customer_id),
                  stripe_subscription_id = COALESCE(?, stripe_subscription_id),
                  current_period_start = ?, current_period_end = ?,
-                 cancel_at_period_end = ?, updated_at = ?
+                 cancel_at_period_end = ?, billing_interval = ?, updated_at = ?
            WHERE user_id = ?`
         )
         .run(
           planId, status, stripeCustomerId, stripeSubscriptionId,
-          periodStart, periodEnd, cancelAtPeriodEnd, now, userId
+          periodStart, periodEnd, cancelAtPeriodEnd, interval, now, userId
         );
     } else {
       const id = newId();
@@ -1183,15 +1336,94 @@ export class AuthStore {
         .prepare(
           `INSERT INTO user_subscriptions
              (id, user_id, plan_id, status, stripe_customer_id, stripe_subscription_id,
-              current_period_start, current_period_end, cancel_at_period_end, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+              current_period_start, current_period_end, cancel_at_period_end, billing_interval,
+              created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
         .run(
           id, userId, planId, status, stripeCustomerId, stripeSubscriptionId,
-          periodStart, periodEnd, cancelAtPeriodEnd, now, now
+          periodStart, periodEnd, cancelAtPeriodEnd, interval, now, now
         );
     }
     return this.getUserSubscription(userId);
+  }
+
+  /**
+   * Apply one successful payment, exactly once.
+   *
+   * `paymentId` is Razorpay's payment id and the primary key of `billing_payments`. A duplicate
+   * delivery (webhook retry, or the browser callback after the webhook already landed) inserts
+   * nothing and returns `{ activated: false, duplicate: true }`, so the period is never extended
+   * twice for one payment. A new payment while Pro is still active extends from the current
+   * period end rather than discarding the days the customer already paid for.
+   */
+  activatePaidPlan({
+    userId,
+    planId,
+    interval = 'monthly',
+    paymentId,
+    orderId,
+    amount,
+    currency = 'INR',
+    periodStart,
+    periodEnd
+  }) {
+    if (!paymentId || !orderId) throw new AuthError('bad_payment', 'Missing payment identifiers.', 400);
+    const billingInterval = interval === 'yearly' ? 'yearly' : 'monthly';
+    const nowMs = this.now();
+    this.db.exec('BEGIN IMMEDIATE');
+    let duplicate = false;
+    try {
+      const inserted = this.db
+        .prepare(
+          `INSERT OR IGNORE INTO billing_payments
+             (payment_id, order_id, user_id, plan_id, billing_interval, amount, currency, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .run(paymentId, orderId, userId, planId, billingInterval, amount, currency, this.iso(nowMs));
+      if (inserted.changes === 0) {
+        duplicate = true;
+      } else {
+        const existing = this.getUserSubscription(userId);
+        const existingActive = this.isSubscriptionActive(existing);
+        const startMs = existingActive
+          ? Math.max(Date.parse(existing.current_period_end), nowMs)
+          : nowMs;
+        const endMs = Date.parse(periodEnd) || addBillingPeriod(startMs, billingInterval);
+        this.setUserSubscription({
+          userId,
+          planId,
+          status: 'active',
+          periodStart: periodStart ?? this.iso(startMs),
+          periodEnd: this.iso(endMs),
+          cancelAtPeriodEnd: 0,
+          billingInterval
+        });
+      }
+      this.db.exec('COMMIT');
+    } catch (err) {
+      try {
+        this.db.exec('ROLLBACK');
+      } catch {
+        // Transaction already closed.
+      }
+      throw err;
+    }
+    return {
+      activated: !duplicate,
+      duplicate,
+      subscription: this.getUserSubscription(userId)
+    };
+  }
+
+  /** A user's settled payments, newest first, for the billing page receipt list. */
+  listBillingPayments(userId) {
+    return this.db
+      .prepare(
+        `SELECT payment_id, order_id, plan_id, billing_interval, amount, currency, created_at
+         FROM billing_payments WHERE user_id = ? ORDER BY created_at DESC LIMIT 50`
+      )
+      .all(userId);
   }
 
   /** Cancel a subscription at the end of the current period. */
@@ -1200,6 +1432,186 @@ export class AuthStore {
       .prepare(`UPDATE user_subscriptions SET cancel_at_period_end = 1, updated_at = ? WHERE user_id = ?`)
       .run(this.iso(), userId);
     return this.getUserSubscription(userId);
+  }
+
+  /** Undo a scheduled cancellation: the plan keeps running to its already-paid end date. */
+  resumeSubscription(userId) {
+    this.db
+      .prepare(`UPDATE user_subscriptions SET cancel_at_period_end = 0, updated_at = ? WHERE user_id = ?`)
+      .run(this.iso(), userId);
+    return this.getUserSubscription(userId);
+  }
+
+  // ── billing operations (refunds, settlements, renewal notices) ──────────
+
+  /** One settled payment by Razorpay's payment id, or null. */
+  getBillingPayment(paymentId) {
+    return (
+      this.db
+        .prepare(
+          `SELECT payment_id, order_id, user_id, plan_id, billing_interval, amount, currency, created_at
+           FROM billing_payments WHERE payment_id = ?`
+        )
+        .get(String(paymentId ?? '')) ?? null
+    );
+  }
+
+  /** Every settled payment, oldest first, for reconciliation. */
+  listAllBillingPayments() {
+    return this.db
+      .prepare(
+        `SELECT payment_id, order_id, user_id, plan_id, billing_interval, amount, currency, created_at
+         FROM billing_payments ORDER BY created_at ASC`
+      )
+      .all();
+  }
+
+  /** Total refunded so far against one payment, in paise. Failed refunds do not count. */
+  refundedTotal(paymentId) {
+    const row = this.db
+      .prepare(
+        `SELECT COALESCE(SUM(amount), 0) AS total FROM billing_refunds
+         WHERE payment_id = ? AND status != 'failed'`
+      )
+      .get(String(paymentId ?? ''));
+    return Number(row?.total ?? 0);
+  }
+
+  /**
+   * Record a provider refund once. The refund id is Razorpay's, so a duplicate delivery returns
+   * the existing row instead of creating a second refund.
+   */
+  recordRefund({
+    refundId,
+    paymentId,
+    userId,
+    amount,
+    currency = 'INR',
+    reason = '',
+    status = 'created',
+    actor = ''
+  }) {
+    if (!refundId || !paymentId || !userId) {
+      throw new AuthError('bad_refund', 'Missing refund identifiers.', 400);
+    }
+    const now = this.iso();
+    const inserted = this.db
+      .prepare(
+        `INSERT OR IGNORE INTO billing_refunds
+           (refund_id, payment_id, user_id, amount, currency, reason, status, actor, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(refundId, paymentId, userId, amount, currency, reason, status, actor, now, now);
+    return {
+      refund: this.db.prepare('SELECT * FROM billing_refunds WHERE refund_id = ?').get(refundId),
+      duplicate: inserted.changes === 0
+    };
+  }
+
+  /** Apply a provider refund lifecycle event to an already-recorded refund. */
+  updateRefundStatus(refundId, status) {
+    const changed = this.db
+      .prepare('UPDATE billing_refunds SET status = ?, updated_at = ? WHERE refund_id = ?')
+      .run(String(status ?? ''), this.iso(), String(refundId ?? ''));
+    return {
+      updated: changed.changes > 0,
+      refund: this.db.prepare('SELECT * FROM billing_refunds WHERE refund_id = ?').get(String(refundId ?? '')) ?? null
+    };
+  }
+
+  /** Refunds, oldest first; pass a user id for one account's history. */
+  listRefunds(userId = null) {
+    if (userId) {
+      return this.db
+        .prepare('SELECT * FROM billing_refunds WHERE user_id = ? ORDER BY created_at ASC')
+        .all(userId);
+    }
+    return this.db.prepare('SELECT * FROM billing_refunds ORDER BY created_at ASC').all();
+  }
+
+  /** Put a user back on the free plan immediately (used when a payment is fully refunded). */
+  revokePaidPlan(userId, { at = null } = {}) {
+    const nowIso = at ? new Date(at).toISOString() : this.iso();
+    this.setUserSubscription({
+      userId,
+      planId: 'free',
+      status: 'active',
+      periodStart: nowIso,
+      periodEnd: nowIso,
+      cancelAtPeriodEnd: 0,
+      billingInterval: 'monthly'
+    });
+    return this.getUserSubscription(userId);
+  }
+
+  /** Import one settlement line. Returns whether it was new. */
+  recordSettlement(row) {
+    const settlementKey = String(row.settlement_key ?? '');
+    const paymentId = String(row.payment_id ?? '');
+    const type = String(row.type ?? 'payment');
+    if (!settlementKey || !paymentId) {
+      throw new AuthError('bad_settlement', 'Missing settlement identifiers.', 400);
+    }
+    const inserted = this.db
+      .prepare(
+        `INSERT OR IGNORE INTO billing_settlements
+           (settlement_key, payment_id, order_id, refund_id, type, amount, fee, tax, net_amount,
+            currency, settled_at, utr, imported_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        settlementKey,
+        paymentId,
+        String(row.order_id ?? ''),
+        String(row.refund_id ?? ''),
+        type,
+        Number(row.amount ?? 0),
+        Number(row.fee ?? 0),
+        Number(row.tax ?? 0),
+        Number(row.net_amount ?? 0),
+        String(row.currency ?? 'INR'),
+        String(row.settled_at ?? ''),
+        String(row.utr ?? ''),
+        this.iso()
+      );
+    return { inserted: inserted.changes > 0 };
+  }
+
+  /** Every imported settlement line, oldest first. */
+  listSettlements() {
+    return this.db
+      .prepare('SELECT * FROM billing_settlements ORDER BY settled_at ASC, settlement_key ASC, payment_id ASC')
+      .all();
+  }
+
+  /** Paid subscriptions with their account email, for renewal/dunning notices. */
+  listPaidSubscriptions() {
+    return this.db
+      .prepare(
+        `SELECT us.user_id, us.plan_id, us.status, us.current_period_start, us.current_period_end,
+                us.cancel_at_period_end, us.billing_interval, u.email
+         FROM user_subscriptions us
+         JOIN users u ON u.id = us.user_id
+         WHERE us.plan_id != 'free' AND us.status = 'active'
+         ORDER BY us.current_period_end ASC`
+      )
+      .all();
+  }
+
+  /** Record a dunning notice once per (user, period_end, stage). */
+  recordDunningEvent({ userId, periodEnd, stage, channel = 'email', sentAt = null }) {
+    const inserted = this.db
+      .prepare(
+        `INSERT OR IGNORE INTO billing_dunning_events (user_id, period_end, stage, channel, sent_at)
+         VALUES (?, ?, ?, ?, ?)`
+      )
+      .run(userId, String(periodEnd), String(stage), channel, sentAt ?? this.iso());
+    return { recorded: inserted.changes > 0 };
+  }
+
+  /** Every renewal/dunning notice recorded so far. */
+  listDunningEvents() {
+    return this.db.prepare('SELECT * FROM billing_dunning_events ORDER BY sent_at ASC, id ASC').all();
   }
 
   // ── API keys ────────────────────────────────────────────────────────────
@@ -1285,30 +1697,37 @@ export class AuthStore {
    */
   getUserPlan(userId) {
     const sub = this.getUserSubscription(userId);
-    const base = sub
-      ? sub
-      : this.db.prepare("SELECT * FROM subscription_plans WHERE id = 'free'").get();
-    const planId = sub?.plan_id ?? 'free';
+    const paidActive = this.isSubscriptionActive(sub);
 
     // A trial is an entitlement window, not a subscription row. It must lift every Pro gate,
     // not only the stack gates: the data API, exports, history depth and alert cap all read
     // this method, and a trial that unlocked only saved stacks would be a false promise on the
-    // billing page.
-    const trial = planId !== 'pro' ? this.getActiveTrial(userId) : null;
+    // billing page. An expired paid plan falls back to Free (or to an active trial, if one is
+    // somehow running), never to the stored Pro row.
+    const trial = !paidActive ? this.getActiveTrial(userId) : null;
     if (trial) {
       const pro = this.db.prepare("SELECT * FROM subscription_plans WHERE id = 'pro'").get();
       return {
         ...pro,
-        id: base.id,
-        plan_id: planId,
+        id: sub?.id ?? pro.id,
+        plan_id: sub?.plan_id ?? 'free',
         status: sub?.status ?? 'active',
         subscription: sub ?? null,
         trialActive: true,
         trialEndsAt: trial.ends_at
       };
     }
-
-    return { ...base, subscription: sub ?? null };
+    if (paidActive) {
+      return { ...sub, subscription: sub };
+    }
+    const free = this.db.prepare("SELECT * FROM subscription_plans WHERE id = 'free'").get();
+    return {
+      ...free,
+      id: sub?.id ?? free.id,
+      plan_id: 'free',
+      status: sub?.status ?? 'active',
+      subscription: sub ?? null
+    };
   }
 
   /** Can this user call the data API endpoints? */
