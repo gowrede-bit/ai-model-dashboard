@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-27",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 473,
-  "priced": 446,
+  "tracked": 496,
+  "priced": 469,
   "free": 18,
   "unpriced": 9,
   "medianInput": 0.5,
-  "medianOutput": 2,
-  "changes": 944,
-  "up": 474,
-  "down": 470,
-  "modelsChanged": 133,
+  "medianOutput": 2.09,
+  "changes": 986,
+  "up": 494,
+  "down": 492,
+  "modelsChanged": 139,
   "days": [
     {
       "day": "2026-10-09",
@@ -288,6 +288,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-12-16",
       "up": 11,
       "down": 5
+    },
+    {
+      "day": "2026-12-27",
+      "up": 20,
+      "down": 22
     }
   ],
   "rises": [
@@ -429,6 +434,24 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "delta": -0.27999999999999997
     },
     {
+      "id": "deepseek/deepseek-v4.1-flash-1214",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "day": "2026-12-27",
+      "from": 0.3,
+      "to": 0.02,
+      "percent": -93.33333333333333,
+      "delta": -0.27999999999999997
+    },
+    {
+      "id": "~deepseek/deepseek-flash-latest",
+      "name": "DeepSeek Flash Latest",
+      "day": "2026-12-27",
+      "from": 0.3,
+      "to": 0.02,
+      "percent": -93.33333333333333,
+      "delta": -0.27999999999999997
+    },
+    {
       "id": "qwen/qwen3.8-27b",
       "name": "Qwen3.8 27B",
       "day": "2026-12-15",
@@ -454,24 +477,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "to": 0.115,
       "percent": -91.28787878787878,
       "delta": -1.205
-    },
-    {
-      "id": "qwen/qwen3.8-27b",
-      "name": "Qwen3.8 27B",
-      "day": "2026-10-11",
-      "from": 0.425,
-      "to": 0.04,
-      "percent": -90.58823529411765,
-      "delta": -0.385
-    },
-    {
-      "id": "deepseek/deepseek-v4.1-flash:batch",
-      "name": "DeepSeek V4.1 Flash (batch)",
-      "day": "2026-11-08",
-      "from": 0.112,
-      "to": 0.011,
-      "percent": -90.17857142857143,
-      "delta": -0.101
     }
   ],
   "largestAbsolute": {
@@ -492,7 +497,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 68,
+  "spanDays": 79,
   "unlisted": [
     [
       "qwen",
@@ -838,6 +843,34 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "modelsdev"
     ],
     [
+      "qwen",
+      "mindlab/macaron-v1.1-venti-max",
+      4,
+      20,
+      "modelsdev"
+    ],
+    [
+      "qwen",
+      "mindlab/macaron-v1.1-venti-ultra",
+      4,
+      20,
+      "modelsdev"
+    ],
+    [
+      "anthropic",
+      "claude-sonnet-5-6",
+      2,
+      10,
+      "litellm"
+    ],
+    [
+      "anthropic",
+      "claude-opus-5-6",
+      4,
+      20,
+      "litellm"
+    ],
+    [
       "anthropic",
       "claude-opus-4-6-20260205",
       5,
@@ -1042,6 +1075,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "fireworks",
+      "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex-spot",
+      0.0375,
+      0.3,
+      "litellm"
+    ],
+    [
+      "fireworks",
       "accounts/fireworks/routers/glm-5p3-flash-flex-spot",
       0.0375,
       0.125,
@@ -1091,6 +1131,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "fireworks",
+      "accounts/fireworks/models/hy4p1-flash",
+      0.07,
+      0.281,
+      "litellm"
+    ],
+    [
+      "fireworks",
       "accounts/fireworks/routers/spot-deepseek-v4-flash",
       0.07,
       0.14,
@@ -1108,6 +1155,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "accounts/fireworks/routers/deepseek-v4p1-flash-1017-flex-spot",
       0.075,
       0.3,
+      "litellm"
+    ],
+    [
+      "fireworks",
+      "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex",
+      0.075,
+      0.6,
       "litellm"
     ],
     [
@@ -1136,6 +1190,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "accounts/fireworks/routers/inkling-2-mini-spot",
       0.075,
       0.25,
+      "litellm"
+    ],
+    [
+      "fireworks",
+      "accounts/fireworks/routers/minimax-m3p1-flash-spot",
+      0.075,
+      0.3,
       "litellm"
     ],
     [
@@ -1493,6 +1554,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "accounts/fireworks/models/qwen3-vl-30b-a3b-thinking",
       0.15,
       0.6,
+      "litellm"
+    ],
+    [
+      "fireworks",
+      "accounts/fireworks/models/ultramarine-1-flash",
+      0.15,
+      0.5,
       "litellm"
     ],
     [
@@ -2323,6 +2391,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "fireworks",
+      "accounts/fireworks/routers/glm-5p3-flash-ultrafast",
+      0.375,
+      1.25,
+      "litellm"
+    ],
+    [
+      "fireworks",
       "accounts/fireworks/models/qwen3p7-plus",
       0.4,
       1.6,
@@ -2333,13 +2408,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "qwen3p7-plus",
       0.4,
       1.6,
-      "litellm"
-    ],
-    [
-      "fireworks",
-      "accounts/fireworks/models/deepseek-v4p1-flash-1017-us",
-      0.45,
-      1.8,
       "litellm"
     ],
     [
@@ -2585,6 +2653,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "accounts/fireworks/routers/qwen4-max-spot",
       0.75,
       2.25,
+      "litellm"
+    ],
+    [
+      "fireworks",
+      "accounts/fireworks/models/minimax-m4",
+      0.8,
+      3.1,
       "litellm"
     ],
     [
@@ -3233,6 +3308,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "fireworks",
+      "accounts/fireworks/models/glm-5p4",
+      1.4,
+      4.4,
+      "litellm"
+    ],
+    [
+      "fireworks",
       "accounts/fireworks/routers/glm-latest",
       1.4,
       4.4,
@@ -3646,6 +3728,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "google",
+      "gemini-live-1",
+      0.75,
+      4.5,
+      "litellm"
+    ],
+    [
+      "google",
       "gemini-robotics-er-2-preview",
       1,
       5,
@@ -3670,6 +3759,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "gemini-2.5-pro",
       1.25,
       10,
+      "litellm"
+    ],
+    [
+      "google",
+      "gemini-live-duplex-1",
+      1.5,
+      7.5,
       "litellm"
     ],
     [
@@ -3730,24 +3826,10 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "groq",
-      "llama-3.1-8b-instant",
-      0.05,
-      0.08,
-      "modelsdev"
-    ],
-    [
-      "groq",
       "openai/gpt-oss-20b",
       0.17,
       0.36,
       "litellm"
-    ],
-    [
-      "groq",
-      "llama-3.3-70b-versatile",
-      0.59,
-      0.79,
-      "modelsdev"
     ],
     [
       "groq",
@@ -3870,6 +3952,20 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "mistral",
+      "mistral-5-0-nano",
+      0.105,
+      0.3,
+      "litellm"
+    ],
+    [
+      "mistral",
+      "mistral-5-nano",
+      0.105,
+      0.3,
+      "litellm"
+    ],
+    [
+      "mistral",
       "magistral-small-latest",
       0.15,
       0.6,
@@ -3936,6 +4032,20 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "ministral-3-14b-2512",
       0.2,
       0.2,
+      "litellm"
+    ],
+    [
+      "mistral",
+      "mistral-5-0-flash",
+      0.21,
+      0.6,
+      "litellm"
+    ],
+    [
+      "mistral",
+      "mistral-5-flash",
+      0.21,
+      0.6,
       "litellm"
     ],
     [
@@ -5046,6 +5156,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "openai",
+      "gpt-6.3-astra-law",
+      8,
+      40,
+      "litellm"
+    ],
+    [
+      "openai",
       "gpt-4-1106-preview",
       10,
       30,
@@ -5508,6 +5625,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
+      "deepseek-ai/DeepSeek-V4.1-Flash-1214-spot",
+      0.06,
+      0.24,
+      "litellm"
+    ],
+    [
+      "together",
       "meta-llama/Llama-3.2-1B-Instruct",
       0.06,
       0.06,
@@ -5690,6 +5814,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
+      "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      0.24,
+      0.96,
+      "litellm"
+    ],
+    [
+      "together",
       "deepseek-ai/DeepSeek-V4.1-Flash",
       0.3,
       1.2,
@@ -5763,6 +5894,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "zai-org/GLM-4.7",
       0.45,
       2,
+      "litellm"
+    ],
+    [
+      "together",
+      "deepseek-ai/DeepSeek-V4.1-Flash-1214-fast",
+      0.48,
+      1.92,
       "litellm"
     ],
     [
