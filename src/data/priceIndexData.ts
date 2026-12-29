@@ -16,7 +16,7 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-29",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
   "tracked": 491,
   "priced": 464,
@@ -24,9 +24,9 @@ export const PRICE_INDEX_DATA: PriceIndex = {
   "unpriced": 9,
   "medianInput": 0.5,
   "medianOutput": 2,
-  "changes": 995,
-  "up": 503,
-  "down": 492,
+  "changes": 1003,
+  "up": 505,
+  "down": 498,
   "modelsChanged": 141,
   "days": [
     {
@@ -298,6 +298,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-12-28",
       "up": 9,
       "down": 0
+    },
+    {
+      "day": "2026-12-29",
+      "up": 2,
+      "down": 6
     }
   ],
   "rises": [
@@ -502,7 +507,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 80,
+  "spanDays": 81,
   "unlisted": [
     [
       "qwen",
@@ -4283,6 +4288,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       2,
       6,
       "litellm"
+    ],
+    [
+      "moonshot",
+      "kimi-k3.2-flash",
+      0.3,
+      1.2,
+      "modelsdev"
     ],
     [
       "moonshot",
