@@ -25,7 +25,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "authority": "vendor",
       "label": "DeepInfra",
       "note": "DeepInfra's own listing price, from its public /models endpoint (keyless). USD per 1M tokens, verified against deepinfra.com/pricing.",
-      "readAt": "2026-12-29",
+      "readAt": "2026-12-30",
       "ok": true,
       "listings": 165
     },
@@ -34,7 +34,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "authority": "vendor",
       "label": "Novita AI",
       "note": "Novita's own listing price, from its public /models endpoint (keyless). USD per 1M tokens, from the endpoint's own per-million decimal field.",
-      "readAt": "2026-12-29",
+      "readAt": "2026-12-30",
       "ok": true,
       "listings": 42
     },
@@ -43,9 +43,9 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "authority": "vendor",
       "label": "Hugging Face Inference Providers",
       "note": "The HF router's published price for the named underlying provider — a pass-through of that provider's own rate, no markup (HF docs), cross-checked against DeepInfra and Novita directly.",
-      "readAt": "2026-12-29",
+      "readAt": "2026-12-30",
       "ok": true,
-      "listings": 488
+      "listings": 484
     }
   },
   "prices": {
@@ -60,7 +60,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Claude Fable 5 is Anthropic's next generation of intelligence for the hardest knowledge work and coding problems. It works independently for longer than any prior generally available Claude model: run it in an agent harness and it can work for days at a time, planning across stages, delegating to sub-agents, and checking its own work.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:anthropic/claude-haiku-4-5": {
       "source": "deepinfra",
@@ -73,7 +73,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 200000,
       "description": "The next generation of Anthropic's fastest and most cost-effective model, optimal for use cases where speed and affordability matter.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:anthropic/claude-opus-4-7": {
       "source": "deepinfra",
@@ -86,7 +86,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Anthropic's most capable production model yet, advancing performance across coding, enterprise workflows, and long-running agentic tasks.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:anthropic/claude-opus-4-8": {
       "source": "deepinfra",
@@ -99,7 +99,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Claude Opus 4.8 is our most intelligent Opus model and the best generally available model for coding and agents, with deeper reasoning for enterprise workflows.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:anthropic/claude-opus-5": {
       "source": "deepinfra",
@@ -112,7 +112,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Claude Opus 5 is Anthropic's most advanced Opus model, powering long-running agents while delivering improvements in coding and professional work.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:anthropic/claude-opus-5-5": {
       "source": "deepinfra",
@@ -125,7 +125,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Claude Opus 5.5 is Anthropic's most capable Opus model. Better at coding, knowledge work, and long-running tasks. It's easier to collaborate with and more cost efficient than ever.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:anthropic/claude-sonnet-4-6": {
       "source": "deepinfra",
@@ -138,7 +138,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Claude Sonnet 4.6 delivers frontier intelligence at scale—built for coding, agents, and enterprise workflows.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:anthropic/claude-sonnet-5": {
       "source": "deepinfra",
@@ -151,7 +151,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Claude Sonnet 5 is Anthropic's most capable Sonnet model yet, built for coding, agents, and professional work at scale. It brings near-Opus intelligence to the model teams run at scale every day, with the same balance of capability, cost, and speed teams already rely on Sonnet for.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:anthropic/claude-sonnet-5-5": {
       "source": "deepinfra",
@@ -164,7 +164,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Claude Sonnet 5.5 is Anthropic's latest Sonnet model, balancing speed and capability for everyday coding, agents, and enterprise work. It supports a 1M-token context window and up to 128K output tokens.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:BAAI/bge-base-en-v1.5": {
       "source": "deepinfra",
@@ -177,7 +177,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "BGE embedding is a general Embedding Model. It is pre-trained using retromae and trained on large-scale pair data using contrastive learning. Note that the goal of pre-training is to reconstruct the text, and the pre-trained model cannot be used for similarity calculation directly, it needs to be fine-tuned",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:BAAI/bge-en-icl": {
       "source": "deepinfra",
@@ -190,7 +190,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 8192,
       "description": "A LLM-based embedding model with in-context learning capabilities that achieves SOTA performance on BEIR and AIR-Bench. It leverages few-shot examples to enhance task performance.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:BAAI/bge-large-en-v1.5": {
       "source": "deepinfra",
@@ -203,7 +203,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "BGE embedding is a general Embedding Model. It is pre-trained using retromae and trained on large-scale pair data using contrastive learning. Note that the goal of pre-training is to reconstruct the text, and the pre-trained model cannot be used for similarity calculation directly, it needs to be fine-tuned",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:BAAI/bge-m3": {
       "source": "deepinfra",
@@ -216,7 +216,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 8192,
       "description": "BGE-M3 is a versatile text embedding model that supports multi-functionality, multi-linguality, and multi-granularity, allowing it to perform dense retrieval, multi-vector retrieval, and sparse retrieval in over 100 languages and with input sizes up to 8192 tokens. The model can be used in a retrieval pipeline with hybrid retrieval and re-ranking to achieve higher accuracy and stronger generalization capabilities. BGE-M3 has shown state-of-the-art performance on several benchmarks, including MKQA, MLDR, and NarritiveQA, and can be used as a drop-in replacement for other embedding models like DPR and BGE-v1.5.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:BAAI/bge-m3-multi": {
       "source": "deepinfra",
@@ -229,7 +229,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "BGE-M3 is a multilingual text embedding model developed by BAAI, distinguished by its Multi-Linguality (supporting 100+ languages), Multi-Functionality (unified dense, multi-vector, and sparse retrieval), and Multi-Granularity (handling inputs from short queries to long documents). It achieves state-of-the-art retrieval performance across diverse benchmarks while maintaining a single model for multiple retrieval modes. Inputs to this endpoint are truncated to 512 tokens.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:BAAI/bge-m3-multi-8k": {
       "source": "deepinfra",
@@ -242,7 +242,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 8192,
       "description": "BGE-M3 is a multilingual text embedding model developed by BAAI, distinguished by its Multi-Linguality (supporting 100+ languages), Multi-Functionality (unified dense, multi-vector, and sparse retrieval), and Multi-Granularity (handling inputs from short queries to long documents). It achieves state-of-the-art retrieval performance across diverse benchmarks while maintaining a single model for multiple retrieval modes. This endpoint serves the model's full 8192-token context.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:black-forest-labs/FLUX-1.1-pro": {
       "source": "deepinfra",
@@ -255,7 +255,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Black Forest Labs' latest state-of-the art proprietary model sporting top of the line prompt following, visual quality, details and output diversity.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:black-forest-labs/FLUX-2-klein-9b": {
       "source": "deepinfra",
@@ -268,7 +268,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "The best quality-to-latency ratio, production apps model of the Flux 2 family. Frontier visual intelligence — state-of-the-art image generation and editing from Black Forest Labs",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:black-forest-labs/FLUX-2-max": {
       "source": "deepinfra",
@@ -281,7 +281,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "The new top-tier image model from Black Forest Labs, significantly pushing image quality and editing consistency",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:black-forest-labs/FLUX-2-pro": {
       "source": "deepinfra",
@@ -294,7 +294,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Multi-reference visual intelligence with unprecedented detail, color precision, and spatial reasoning. The most advanced image generation and editing model. Generate photorealistic images with precise control.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Bria/blur_background": {
       "source": "deepinfra",
@@ -307,7 +307,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Bria Blur Background softens and de-emphasizes image backgrounds while keeping the subject sharp and clear for professional-quality results. Trained fully on licensed data, it delivers safe, natural, and commercial-ready outputs.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Bria/Bria-3.2": {
       "source": "deepinfra",
@@ -320,7 +320,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Bria 3.2 is the next-generation commercial-ready text-to-image model. With just 4 billion parameters, it provides exceptional aesthetics and text rendering, evaluated to be on par to leading open-source models, and outperforming other licensed models.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Bria/Bria-3.2-vector": {
       "source": "deepinfra",
@@ -333,7 +333,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Bria 3.2 is the next-generation commercial-ready text-to-image model. With just 4 billion parameters, it provides exceptional aesthetics and text rendering, evaluated to be on par to leading open-source models, and outperforming other licensed models.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Bria/erase_foreground": {
       "source": "deepinfra",
@@ -346,7 +346,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Bria Erase Foreground precisely removes main subjects or foreground objects from images. Built entirely on licensed data, it is safe and optimized for professional and commercial use.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Bria/expand": {
       "source": "deepinfra",
@@ -359,7 +359,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Bria Expand expands images beyond their borders in high quality. Resizing the image by generating new pixels to expand to the desired aspect ratio. Trained exclusively on licensed data for safe and risk-free commercial use.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Bria/fibo_edit": {
       "source": "deepinfra",
@@ -372,7 +372,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "🥳 For a limited time, Fibo Edit is free on DeepInfra 🥳 YOUR AI, YOUR RULES. Visual Generation for Production-Grade. FIBO Edit. An open-source image editing model with native masking and a lightweight 8B architecture.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Bria/fibo_edit-1.5": {
       "source": "deepinfra",
@@ -385,7 +385,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Instruction-based image editing powered by FIBO 1.5: edit one image with a text instruction or a mask, or compose up to four reference images into a single result.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Bria/fibo-2.0": {
       "source": "deepinfra",
@@ -398,7 +398,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "FIBO 2.0 is Bria's latest JSON-native text-to-image model, the successor to FIBO 1.0 and 1.5, with structured-prompt control over lighting, composition and camera. Trained only on licensed data for commercially safe output.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Bria/remove_background": {
       "source": "deepinfra",
@@ -411,7 +411,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Bria RMBG 3.0 enables seamless removal of backgrounds from images, ideal for professional editing tasks. Trained exclusively on licensed data for safe and risk-free commercial use. The cleanest cutout, from any image.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Bria/remove_background_guided": {
       "source": "deepinfra",
@@ -424,7 +424,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Prompt-guided background removal by Bria: tell it what to keep or what to remove and get a clean cutout with true transparency, at the original resolution with the original pixels untouched. Trained exclusively on licensed data for commercially safe use.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:ByteDance/Seed-2.0-code": {
       "source": "deepinfra",
@@ -437,7 +437,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 256000,
       "description": "A coding model optimized for real-world development environments, with reliable tool use in common IDEs such as Claude Code. It delivers strong front-end performance and supports Skills.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:ByteDance/Seed-2.0-pro": {
       "source": "deepinfra",
@@ -450,7 +450,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 256000,
       "description": "Built for the Agent era, it delivers stable performance in complex reasoning and long-horizon tasks, including multi-step planning, visual-text reasoning, video understanding, and advanced analysis.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:ByteDance/Seedance-2.0": {
       "source": "deepinfra",
@@ -463,7 +463,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "A new-generation professional-grade multimodal video creation model developed, supports video generation with multimodal reference inputs including images, videos and audio.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:ByteDance/Seedream-4": {
       "source": "deepinfra",
@@ -476,7 +476,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Seedream 4.0 is a SOTA multimodal image creation model built on leading architecture. It breaks through the boundaries of traditional text-to-image models by natively supporting text, single-image, and multi-image inputs. Users can freely combine text and images to achieve diverse creative modes within a single model—such as multi-image blending, image editing, and sequentially batch image generation, featuring subject consistency, making image creation more free and controllable.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:deepseek-ai/DeepSeek-R1-0528": {
       "source": "deepinfra",
@@ -489,7 +489,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 163840,
       "description": "The DeepSeek R1 model has undergone a minor version upgrade, with the current version being DeepSeek-R1-0528.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:deepseek-ai/DeepSeek-V3": {
       "source": "deepinfra",
@@ -502,7 +502,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 163840,
       "description": "DeepSeek-V3, a strong Mixture-of-Experts (MoE) language model with 671B total parameters with 37B activated for each token. To achieve efficient inference and cost-effective training, DeepSeek-V3 adopts Multi-head Latent Attention (MLA) and DeepSeekMoE architectures, which were thoroughly validated in DeepSeek-V2.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:deepseek-ai/DeepSeek-V3.1": {
       "source": "deepinfra",
@@ -515,7 +515,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 163840,
       "description": "DeepSeek-V3.1 is post-trained on the top of DeepSeek-V3.1-Base, which is built upon the original V3 base checkpoint through a two-phase long context extension approach, following the methodology outlined in the original DeepSeek-V3 report. We have expanded our dataset by collecting additional long documents and substantially extending both training phases. The 32K extension phase has been increased 10-fold to 630B tokens, while the 128K extension phase has been extended by 3.3x to 209B tokens. Additionally, DeepSeek-V3.1 is trained using the UE8M0 FP8 scale data format to ensure compatibility with microscaling data formats.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:deepseek-ai/DeepSeek-V3.2": {
       "source": "deepinfra",
@@ -528,7 +528,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 163840,
       "description": "DeepSeek-V3.2 is a large language model designed to harmonize high computational efficiency with strong reasoning and agentic tool-use performance. It introduces DeepSeek Sparse Attention (DSA), a fine-grained sparse attention mechanism that reduces training and inference cost while preserving quality in long-context scenarios. A scalable reinforcement learning post-training framework further improves reasoning, with reported performance in the GPT-5 class, and the model has demonstrated gold-medal results on the 2025 IMO and IOI. V3.2 also uses a large-scale agentic task synthesis pipeline to better integrate reasoning into tool-use settings, boosting compliance and generalization in interactive environments.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4-Flash": {
       "source": "deepinfra",
@@ -541,7 +541,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "DeepSeek V4 Flash is an efficiency-focused MoE model with 284B total parameters (13B active) and a 1M-token context window. It's tuned for fast inference and high-throughput use cases while still holding up on reasoning and coding tasks.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731": {
       "source": "deepinfra",
@@ -554,7 +554,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "DeepSeek-V4-Flash-0731 is the official release of DeepSeek-V4-Flash, superseding the preview version, with substantially enhanced agentic capabilities. DeepSeek-V4-Flash-0731 outperforms DeepSeek-V4-Pro (Preview) on benchmarks listed below despite its far smaller activated parameter count, and is broadly competitive with the strongest proprietary models available.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4-Flash-Vision-Exp": {
       "source": "deepinfra",
@@ -567,7 +567,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "DeepSeek-V4-Flash-Vision-Exp is DeepSeek's experimental multimodal model in the V4-Flash family, adding visual understanding to the V4-Flash architecture. It serves a 1M-token (1,048,576) context window and supports image input with visual grounding, tool calling, structured/JSON output, and configurable reasoning effort (low/high/max, or disabled).",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4-Pro": {
       "source": "deepinfra",
@@ -580,7 +580,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "DeepSeek V4 Pro is an MoE model with 1.6T total parameters (49B active) and a 1M-token context window. It's built for advanced reasoning, coding, and long-running agent tasks, and performs well on knowledge, math, and software engineering benchmarks.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4-Pro-0813": {
       "source": "deepinfra",
@@ -593,7 +593,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "DeepSeek-V4-Pro-0813 is the official release of DeepSeek-V4-Pro, superseding the preview version, with greatly enhanced agentic capabilities and performance improvements that are especially pronounced in production environments. It is built on the DeepSeek-V4-Pro (Preview) model structure, with a DSpark speculative decoding module attached.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4.1-Flash": {
       "source": "deepinfra",
@@ -606,7 +606,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "Introduce DeepSeek-V4.1-Flash, a multimodal Mixture-of-Experts (MoE) model with 552B backbone parameters and support for contexts of up to one million tokens.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4.1-Flash-1017": {
       "source": "deepinfra",
@@ -619,7 +619,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "DeepSeek-V4.1-Flash-1017 is a minor update to DeepSeek-V4.1-Flash, delivering substantial improvements across reasoning, coding, agentic tasks, and visual benchmarks. Alongside these gains, the model reduces task execution time and output length, enabling users to complete tasks faster and at lower cost and advancing the performance–cost Pareto frontier across multiple agent harnesses.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:deepseek-ai/DeepSeek-V4.1-Flash-1214": {
       "source": "deepinfra",
@@ -632,7 +632,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "DeepSeek-V4.1-Flash-1214 is an upgraded DeepSeek-V4.1-Flash release that uses parallel tool calling to cut tool-call round trips and finish agentic coding and long-horizon tasks much faster than DeepSeek-V4.1-Flash-1017.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/gemini-2.5-flash": {
       "source": "deepinfra",
@@ -645,7 +645,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Gemini 2.5 Flash is Google's latest thinking model, designed to tackle increasingly complex problems. It's capable of reasoning through their thoughts before responding, resulting in enhanced performance and improved accuracy. Gemini 2.5 Flash: best for balancing reasoning and speed.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/gemini-2.5-pro": {
       "source": "deepinfra",
@@ -658,7 +658,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Gemini 2.5 Pro is Google's the most advanced thinking model, designed to tackle increasingly complex problems. Gemini 2.5 Pro leads common benchmarks by meaningful margins and showcases strong reasoning and code capabilities. Gemini 2.5 models are thinking models, capable of reasoning through their thoughts before responding, resulting in enhanced performance and improved accuracy. The Gemini 2.5 Pro model is now available on DeepInfra.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/gemini-3-pro-image": {
       "source": "deepinfra",
@@ -671,7 +671,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Nano Banana Pro (Gemini 3 Pro Image) is designed to tackle the most challenging image generation by incorporating state-of-the-art reasoning capabilities. It is the best model for complex and multi-turn image generation and editing.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/gemini-3.1-flash-lite": {
       "source": "deepinfra",
@@ -684,7 +684,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Bring any idea to life with state-of-the-art reasoning to help you learn, build, and plan anything. Best for high-volume tasks that need efficiency and intelligence.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/gemini-3.1-pro": {
       "source": "deepinfra",
@@ -697,7 +697,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Bring any idea to life with state-of-the-art reasoning to help you learn, build, and plan anything. Best for complex tasks and bringing creative concepts to life.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/gemini-3.5-flash": {
       "source": "deepinfra",
@@ -710,7 +710,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Gemini 3.5 Flash delivers near-Pro intelligence at Flash-tier cost and speed: Pro-level coding proficiency, parallel agentic execution, all at a much lower price.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/gemini-3.7-flash": {
       "source": "deepinfra",
@@ -723,7 +723,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Gemini 3.7 Flash delivers near-Pro intelligence at Flash-tier cost and speed; exceeding Pro’s performance for most agentic tasks.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/gemma-3-12b-it": {
       "source": "deepinfra",
@@ -736,7 +736,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 131072,
       "description": "Gemma 3 introduces multimodality, supporting vision-language input and text outputs. It handles context windows up to 128k tokens, understands over 140 languages, and offers improved math, reasoning, and chat capabilities, including structured outputs and function calling. Gemma 3-12B is Google's latest open source model, successor to Gemma 2",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/gemma-3-27b-it": {
       "source": "deepinfra",
@@ -749,7 +749,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 131072,
       "description": "Gemma 3 introduces multimodality, supporting vision-language input and text outputs. It handles context windows up to 128k tokens, understands over 140 languages, and offers improved math, reasoning, and chat capabilities, including structured outputs and function calling. Gemma 3 27B is Google's latest open source model, successor to Gemma 2",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/gemma-3-4b-it": {
       "source": "deepinfra",
@@ -762,7 +762,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 131072,
       "description": "Gemma 3 introduces multimodality, supporting vision-language input and text outputs. It handles context windows up to 128k tokens, understands over 140 languages, and offers improved math, reasoning, and chat capabilities, including structured outputs and function calling. Gemma 3-12B is Google's latest open source model, successor to Gemma 2",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/gemma-4-26B-A4B-it": {
       "source": "deepinfra",
@@ -775,7 +775,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Efficient, MoE variant of Gemma 4. Gemma is a family of open models built by Google DeepMind. Gemma 4 models are multimodal, handling text and image input and generating text output.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/gemma-4-31B-it": {
       "source": "deepinfra",
@@ -788,7 +788,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Gemma is a family of open models built by Google DeepMind. Gemma 4 models are multimodal, handling text and image input and generating text output.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/gemma-4-31B-it-turbo": {
       "source": "deepinfra",
@@ -801,7 +801,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Gemma is a family of open models built by Google DeepMind. Gemma 4 models are multimodal, handling text and image input and generating text output.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/nano-banana-2": {
       "source": "deepinfra",
@@ -814,7 +814,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Nano Banana 2 makes high quality image generation and editing mainstream. The model also introduces Grounding with Google Image Search to enable long-tail entity recognition and enhance visual understanding.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/nano-banana-2-lite": {
       "source": "deepinfra",
@@ -827,7 +827,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Nano Banana 2 Lite enables high speed image generation a reality, while keeping the high quality editing of Nano Banana.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/nano-banana-pro": {
       "source": "deepinfra",
@@ -840,7 +840,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Nano Banana Pro is designed to tackle the most challenging image generation by incorporating state-of-the-art reasoning capabilities. It is the best model for complex and multi-turn image generation and editing.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/veo-3.1": {
       "source": "deepinfra",
@@ -853,7 +853,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Veo 3.1 is the latest text-to-video model from Google that generates high-fidelity, cinematic videos with synchronized audio from a simple text prompt. It excels at creating realistic and imaginative scenes with a deep understanding of natural language and visual dynamics.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:google/veo-3.1-fast": {
       "source": "deepinfra",
@@ -866,7 +866,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Veo 3.1 is the latest text-to-video model from Google that generates high-fidelity, cinematic videos with synchronized audio from a simple text prompt. It excels at creating realistic and imaginative scenes with a deep understanding of natural language and visual dynamics.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:hexgrad/Kokoro-82M": {
       "source": "deepinfra",
@@ -879,7 +879,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Kokoro is an open-weight TTS model with 82 million parameters. Despite its lightweight architecture, it delivers comparable quality to larger models while being significantly faster and more cost-efficient. With Apache-licensed weights, Kokoro can be deployed anywhere from production environments to personal projects.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:inclusionAI/Ling-3.3-flash": {
       "source": "deepinfra",
@@ -892,7 +892,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "inclusionAI's native multimodal MoE (560B total, 25B active) for agentic coding, workflow automation, long documents, and image and video understanding, with a 262k-token context.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:inclusionAI/LingSante-3.1-air-VL": {
       "source": "deepinfra",
@@ -905,7 +905,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 131072,
       "description": "A medical vision-language model from Ant Group: send text and up to 16 images (scans, skin and meal photos, lab reports) and get careful, structured answers. Use it to draft imaging reports, assess health questions from photos, answer clinical questions and run medical agents with tool calling and JSON output. 124B MoE with 5.5B active parameters, 131K context, thinking on by default. A research model, not a medical device: have qualified professionals review its output.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:intfloat/e5-base-v2": {
       "source": "deepinfra",
@@ -918,7 +918,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "Text Embeddings by Weakly-Supervised Contrastive Pre-training. Model has 24 layers and 1024 out dim.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:intfloat/e5-large-v2": {
       "source": "deepinfra",
@@ -931,7 +931,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "Text Embeddings by Weakly-Supervised Contrastive Pre-training. Model has 24 layers and 1024 out dim.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:intfloat/multilingual-e5-large": {
       "source": "deepinfra",
@@ -944,7 +944,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "The Multilingual-E5-large model is a 24-layer text embedding model with an embedding size of 1024, trained on a mixture of multilingual datasets and supporting 100 languages.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:intfloat/multilingual-e5-large-instruct": {
       "source": "deepinfra",
@@ -957,7 +957,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "The Multilingual-E5 models, initialized from XLM-RoBERTa, support up to 512 tokens per input — any longer text will be silently truncated. To ensure optimal performance, always prefix inputs with “query:” or “passage:”, as the model was explicitly trained with this format.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:inworld-ai/realtime-tts-2": {
       "source": "deepinfra",
@@ -970,7 +970,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Realtime TTS 2.0 is a low-latency text-to-speech model with natural language steering, allowing you to control tone and emotion directly in the prompt (e.g., “[be happy and upbeat] Hello!”). It supports cross-lingual voices and multiple languages, enabling the same voice to speak consistently across different languages. This is an early access preview ahead of full launch, with ongoing improvements to voice quality and steering.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Lightricks/LTX-2.3-Fast": {
       "source": "deepinfra",
@@ -983,7 +983,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "LTX-2.3 Fast is Lightricks' lowest-cost video model. It generates landscape or portrait video from text or a first frame, up to 4K at 24–50 fps, with synchronized audio and clips up to 20 seconds.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Lightricks/LTX-2.3-Pro": {
       "source": "deepinfra",
@@ -996,7 +996,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "LTX-2.3 Pro is Lightricks' higher-fidelity LTX-2.3 model. It generates landscape or portrait video from text or a first frame, up to 4K at 24–50 fps, with synchronized audio and clips of 6, 8 or 10 seconds.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Lightricks/LTX-2.5-Fast": {
       "source": "deepinfra",
@@ -1009,7 +1009,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "LTX-2.5 Fast is Lightricks' speed-optimized LTX-2.5 model. It generates video from text or a first frame in 16:9, 9:16, 1:1, 3:2 or 2:3, up to 4K at 24–50 fps, with synchronized audio, native multi-shot scenes and clips up to 20 seconds.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Lightricks/LTX-2.5-Pro": {
       "source": "deepinfra",
@@ -1022,7 +1022,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "LTX-2.5 Pro is Lightricks' higher-fidelity LTX-2.5 model. It generates video from text or a first frame in 16:9, 9:16, 1:1, 3:2 or 2:3, up to 4K at 24–50 fps, with synchronized audio, native multi-shot scenes and clips of 6, 8 or 10 seconds.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:meta-llama/Llama-3.3-70B-Instruct-Turbo": {
       "source": "deepinfra",
@@ -1035,7 +1035,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 131072,
       "description": "Llama 3.3-70B Turbo is a highly optimized version of the Llama 3.3-70B model, utilizing FP8 quantization to deliver significantly faster inference speeds with a minor trade-off in accuracy. The model is designed to be helpful, safe, and flexible, with a focus on responsible deployment and mitigating potential risks such as bias, toxicity, and misinformation. It achieves state-of-the-art performance on various benchmarks, including conversational tasks, language translation, and text generation.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:meta-llama/Llama-4-Scout-17B-16E-Instruct": {
       "source": "deepinfra",
@@ -1048,7 +1048,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 327680,
       "description": "The Llama 4 collection of models are natively multimodal AI models that enable text and multimodal experiences. These models leverage a mixture-of-experts architecture to offer industry-leading performance in text and image understanding. Llama 4 Scout, a 17 billion parameter model with 16 experts",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:meta-llama/Llama-Guard-4-12B": {
       "source": "deepinfra",
@@ -1061,7 +1061,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 163840,
       "description": "Llama Guard 4 is a natively multimodal safety classifier with 12 billion parameters trained jointly on text and multiple images. Llama Guard 4 is a dense architecture pruned from the Llama 4 Scout pre-trained model and fine-tuned for content safety classification. Similar to previous versions, it can be used to classify content in both LLM inputs (prompt classification) and in LLM responses (response classification). It itself acts as an LLM: it generates text in its output that indicates whether a given prompt or response is safe or unsafe, and if unsafe, it also lists the content categories violated.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo": {
       "source": "deepinfra",
@@ -1074,7 +1074,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 131072,
       "description": "Meta developed and released the Meta Llama 3.1 family of large language models (LLMs), a collection of pretrained and instruction tuned generative text models in 8B, 70B and 405B sizes",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:meta-models/Muse-Glimmer-1.5-30B": {
       "source": "deepinfra",
@@ -1087,7 +1087,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "A 30B multimodal model from Meta for agentic coding and tool use: reads text, images and video, with adjustable reasoning effort.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:meta-models/Muse-Glimmer-30B": {
       "source": "deepinfra",
@@ -1100,7 +1100,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 131072,
       "description": "Muse Glimmer is a 30B multimodal agentic model distilled from Muse Spark — reasoning, tool use, and failure recovery in a single model that runs locally on consumer hardware.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:MiniMaxAI/MiniMax-M3": {
       "source": "deepinfra",
@@ -1113,7 +1113,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 524288,
       "description": "MiniMax-M3 is a native multimodal model with 1M context. It has ~428B parameters and ~23B activated parameters.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:mistralai/Mistral-Nemo-Instruct-2407": {
       "source": "deepinfra",
@@ -1126,7 +1126,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 131072,
       "description": "12B model trained jointly by Mistral AI and NVIDIA, it significantly outperforms existing models smaller or similar in size.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:mistralai/Mistral-Small-24B-Instruct-2501": {
       "source": "deepinfra",
@@ -1139,7 +1139,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 32768,
       "description": "Mistral Small 3 is a 24B-parameter language model optimized for low-latency performance across common AI tasks. Released under the Apache 2.0 license, it features both pre-trained and instruction-tuned versions designed for efficient local deployment. The model achieves 81% accuracy on the MMLU benchmark and performs competitively with larger models like Llama 3.3 70B and Qwen 32B, while operating at three times the speed on equivalent hardware.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:mistralai/Mistral-Small-3.2-24B-Instruct-2506": {
       "source": "deepinfra",
@@ -1152,7 +1152,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 128000,
       "description": "Mistral-Small-3.2-24B-Instruct is a drop-in upgrade over the 3.1 release, with markedly better instruction following, roughly half the infinite-generation errors, and a more robust function-calling interface—while otherwise matching or slightly improving on all previous text and vision benchmarks.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:mistralai/Voxtral-Mini-3B-2507": {
       "source": "deepinfra",
@@ -1165,7 +1165,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Voxtral Mini is an enhancement of Ministral 3B, incorporating state-of-the-art audio input capabilities while retaining best-in-class text performance. It excels at speech transcription, translation and audio understanding.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:mistralai/Voxtral-Small-24B-2507": {
       "source": "deepinfra",
@@ -1178,7 +1178,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Voxtral Small is an enhancement of Mistral Small 3, incorporating state-of-the-art audio input capabilities while retaining best-in-class text performance. It excels at speech transcription, translation and audio understanding.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:moonshotai/Kimi-K2.6": {
       "source": "deepinfra",
@@ -1191,7 +1191,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Kimi K2.6 is an open-source, native multimodal agentic model that advances practical capabilities in long-horizon coding, coding-driven design, proactive autonomous execution, and swarm-based task orchestration.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:moonshotai/Kimi-K3": {
       "source": "deepinfra",
@@ -1204,7 +1204,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "Kimi K3 is Moonshot AI's 2.8T-parameter open-weight multimodal reasoning model. Built for complex coding, knowledge work, and long-horizon agentic workflows, it excels at navigating large repositories, calling tools, debugging, and iterating on images, logs, tests, and runtime feedback. Its architecture relies on KDA and Attention Residuals for computational efficiency.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:moonshotai/Kimi-K3.1-Pro": {
       "source": "deepinfra",
@@ -1217,7 +1217,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "Kimi K3.1 Pro is an open-weight, natively multimodal agentic model, post-trained from Kimi K3 with large-scale joint reinforcement learning across hundreds of downstream domains, it is the first model in the K3.1 series. With a 1-million-token context window, Kimi K3.1 Pro delivers substantial improvements in coding, 3D creation, financial research, factual accuracy, and other agentic capabilities.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:nvidia/llama-nemotron-embed-vl-1b-v2": {
       "source": "deepinfra",
@@ -1230,7 +1230,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 10240,
       "description": "The llama-nemotron-embed-vl-1b-v2 is a high-performance multimodal embedding model designed to transform text queries and document images into dense vector representations for advanced retrieval systems. It excels at understanding complex visual content like charts, tables, and infographics.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:nvidia/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b": {
       "source": "deepinfra",
@@ -1243,7 +1243,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Nemotron 3.5 ASR Streaming Multilingual is an open 0.6B-parameter prompt-conditioned cache-aware FastConformer-RNNT model, engineered for low-latency streaming transcription across 40+ languages. It powers real-time captioning, voice agents, and multilingual transcription pipelines—replacing separate per-language Whisper deployments with a single inference pass.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:nvidia/NVIDIA-Nemotron-3-Super-120B-A12B": {
       "source": "deepinfra",
@@ -1256,7 +1256,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "NVIDIA Nemotron 3 Super is a hybrid Mixture-of-Experts (MoE) model engineered for highest compute efficiency and accuracy in multi-agent applications and specialized agentic systems. It is optimized to run many collaborating agents per application on a single GPU, delivering high accuracy for reasoning, tool use, and instruction following.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B": {
       "source": "deepinfra",
@@ -1269,7 +1269,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Nemotron 3 Ultra is built for frontier reasoning, orchestration, coding agents, deep research, and complex enterprise workflows. It delivers up to 5x faster inference and up to 30% lower cost for agentic workloads. The model supports up to 1M tokens of context and is served here with a 256K context window.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:nvidia/NVIDIA-Nemotron-3.5-Lightning": {
       "source": "deepinfra",
@@ -1282,7 +1282,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "NVIDIA Nemotron 3.5 Lightning is NVIDIA's fastest open model for always-on agents and high-volume specialized tasks. It delivers a substantial leap in agentic capability over its predecessor Nemotron 3 Nano, with up to 4x higher throughput on a 1M-token context.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:nvidia/NVIDIA-Nemotron-3.5-Super-VL": {
       "source": "deepinfra",
@@ -1295,7 +1295,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "NVIDIA Nemotron 3.5 Super VL is an open multimodal model for agents that see, reason, and act. Its 120B-parameter Mixture-of-Experts design (12B active) understands text, images, documents, GUIs, and video, and adds reasoning and tool use on top.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:openai/gpt-oss-120b": {
       "source": "deepinfra",
@@ -1308,7 +1308,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 131072,
       "description": "gpt-oss-120b is an open-weight, 117B-parameter Mixture-of-Experts (MoE) language model from OpenAI designed for high-reasoning, agentic, and general-purpose production use cases. The model supports configurable reasoning depth, full chain-of-thought access, and native tool use, including function calling, browsing, and structured output generation.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:openai/gpt-oss-20b": {
       "source": "deepinfra",
@@ -1321,7 +1321,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 131072,
       "description": "gpt-oss-20b is an open-weight 21B parameter model released by OpenAI under the Apache 2.0 license. It uses a Mixture-of-Experts (MoE) architecture with 3.6B active parameters per forward pass, optimized for lower-latency inference. The model is trained in OpenAI’s Harmony response format and supports reasoning level configuration, fine-tuning, and agentic capabilities including function calling, tool use, and structured outputs.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:openai/whisper-large-v3": {
       "source": "deepinfra",
@@ -1334,7 +1334,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Whisper is a general-purpose speech recognition model. It is trained on a large dataset of diverse audio and is also a multi-task model that can perform multilingual speech recognition as well as speech translation and language identification.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:openai/whisper-large-v3-turbo": {
       "source": "deepinfra",
@@ -1347,7 +1347,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Whisper is a state-of-the-art model for automatic speech recognition (ASR) and speech translation, proposed in the paper \"Robust Speech Recognition via Large-Scale Weak Supervision\" by Alec Radford et al. from OpenAI. Trained on >5M hours of labeled data, Whisper demonstrates a strong ability to generalise to many datasets and domains in a zero-shot setting. Whisper large-v3-turbo is a finetuned version of a pruned Whisper large-v3. In other words, it's the exact same model, except that the number of decoding layers have reduced from 32 to 4. As a result, the model is way faster, at the expense of a minor quality degradation.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Pixverse/Pixverse-6-T2V": {
       "source": "deepinfra",
@@ -1360,7 +1360,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "PixVerse V6 redefines AI video by shifting from isolated generation to a unified, model-driven workflow. Key upgrades include 15-second durations at 1080p resolution and a multi-shot engine. This transition allows creators to move beyond short clips toward meaningful narrative production and professional-grade marketing assets suitable for 2026 digital distribution standards.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Pixverse/Pixverse-T2V": {
       "source": "deepinfra",
@@ -1373,7 +1373,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "PixVerse's 720p resolution offers a fast and reliable option for generating standard HD videos, ideal for quick previews and social media content where generation speed is prioritized over maximum detail.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Pixverse/Pixverse-T2V-HD": {
       "source": "deepinfra",
@@ -1386,7 +1386,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "The 1080p high-fidelity mode in PixVerse renders videos with significantly enhanced sharpness and visual clarity, capturing intricate details and providing a crisp, professional-grade quality suitable for more polished projects.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:PrunaAI/p-image": {
       "source": "deepinfra",
@@ -1399,7 +1399,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "P-Image is a state-of-the-art real-time generation model with exceptional text rendering, fine-detail accuracy, and rock-solid prompt adherence. It’s built for instant creativity at high-fidelity images in about one second at a fraction of typical model costs.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:PrunaAI/p-image-2": {
       "source": "deepinfra",
@@ -1412,7 +1412,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "P-Image-2 by Pruna generates images from text and edits or combines up to 10 reference images, with style transfer, pixel-exact precise and masked edits, transparent backgrounds and output up to 8 MP.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:PrunaAI/p-video": {
       "source": "deepinfra",
@@ -1425,7 +1425,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Real-time AI video generation from text, images, and audio. Supports up to 1080p at 48 FPS with built-in audio generation, draft mode for 4x faster previews, and prompt upsampling.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen2.5-72B-Instruct": {
       "source": "deepinfra",
@@ -1438,7 +1438,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 32768,
       "description": "Qwen2.5 is a model pretrained on a large-scale dataset of up to 18 trillion tokens, offering significant improvements in knowledge, coding, mathematics, and instruction following compared to its predecessor Qwen2. The model also features enhanced capabilities in generating long texts, understanding structured data, and generating structured outputs, while supporting multilingual capabilities for over 29 languages.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-14B": {
       "source": "deepinfra",
@@ -1451,7 +1451,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 40960,
       "description": "Qwen3 is the latest generation of large language models in Qwen series, offering a comprehensive suite of dense and mixture-of-experts (MoE) models. Built upon extensive training, Qwen3 delivers groundbreaking advancements in reasoning, instruction-following, agent capabilities, and multilingual support.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-235B-A22B-Instruct-2507": {
       "source": "deepinfra",
@@ -1464,7 +1464,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Qwen3-235B-A22B-Instruct-2507 is the updated version of the Qwen3-235B-A22B non-thinking mode, featuring Significant improvements in general capabilities, including instruction following, logical reasoning, text comprehension, mathematics, science, coding and tool usage.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-30B-A3B": {
       "source": "deepinfra",
@@ -1477,7 +1477,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 40960,
       "description": "Qwen3 is the latest generation of large language models in Qwen series, offering a comprehensive suite of dense and mixture-of-experts (MoE) models. Built upon extensive training, Qwen3 delivers groundbreaking advancements in reasoning, instruction-following, agent capabilities, and multilingual support",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-32B": {
       "source": "deepinfra",
@@ -1490,7 +1490,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 40960,
       "description": "Qwen3 is the latest generation of large language models in Qwen series, offering a comprehensive suite of dense and mixture-of-experts (MoE) models. Built upon extensive training, Qwen3 delivers groundbreaking advancements in reasoning, instruction-following, agent capabilities, and multilingual support",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-ASR-0.6B": {
       "source": "deepinfra",
@@ -1503,7 +1503,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Qwen3-ASR-0.6B is the compact model of the Qwen3-ASR family: multilingual language identification and speech recognition across 30 languages and 22 Chinese dialects, built on Qwen3-Omni. It targets an accuracy-efficiency trade-off with very high throughput, unified streaming/offline inference, and segment- and word-level timestamps.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-ASR-1.7B": {
       "source": "deepinfra",
@@ -1516,7 +1516,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Qwen3-ASR-1.7B is the flagship model of the Qwen3-ASR family: multilingual language identification and speech recognition across 30 languages and 22 Chinese dialects, built on Qwen3-Omni. It reaches state-of-the-art accuracy among open-source ASR models (competitive with strong commercial APIs), with unified streaming/offline inference and segment- and word-level timestamps.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo": {
       "source": "deepinfra",
@@ -1529,7 +1529,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Qwen3-Coder-480B-A35B-Instruct is the Qwen3's most agentic code model, featuring Significant Performance on Agentic Coding, Agentic Browser-Use and other foundational coding tasks, achieving results comparable to Claude Sonnet.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-Embedding-0.6B": {
       "source": "deepinfra",
@@ -1542,7 +1542,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 32768,
       "description": "The Qwen3 Embedding model series is the latest proprietary model of the Qwen family, specifically designed for text embedding and ranking tasks. Building upon the dense foundational models of the Qwen3 series, it provides a comprehensive range of text embeddings and reranking models in various sizes (0.6B, 4B, and 8B).",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-Embedding-4B": {
       "source": "deepinfra",
@@ -1555,7 +1555,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 32768,
       "description": "The Qwen3 Embedding model series is the latest proprietary model of the Qwen family, specifically designed for text embedding and ranking tasks. Building upon the dense foundational models of the Qwen3 series, it provides a comprehensive range of text embeddings and reranking models in various sizes (0.6B, 4B, and 8B).",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-Embedding-8B": {
       "source": "deepinfra",
@@ -1568,7 +1568,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 32768,
       "description": "The Qwen3 Embedding model series is the latest proprietary model of the Qwen family, specifically designed for text embedding and ranking tasks. Building upon the dense foundational models of the Qwen3 series, it provides a comprehensive range of text embeddings and reranking models in various sizes (0.6B, 4B, and 8B).",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-Next-80B-A3B-Instruct": {
       "source": "deepinfra",
@@ -1581,7 +1581,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Over the past few months, we have observed increasingly clear trends toward scaling both total parameters and context lengths in the pursuit of more powerful and agentic artificial intelligence (AI). We are excited to share our latest advancements in addressing these demands, centered on improving scaling efficiency through innovative model architecture. We call this next-generation foundation models Qwen3-Next.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-TTS": {
       "source": "deepinfra",
@@ -1594,7 +1594,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Qwen3-TTS is an advanced text-to-speech model by Alibaba's Qwen team, delivering stable, expressive, and low-latency speech generation across 10 languages. Key capabilities: - 9 preset voices — Vivian, Serena, Uncle_Fu, Dylan, Eric, Ryan, Aiden, Ono_Anna, Sohee — covering diverse genders, ages, and accents - Voice cloning — clone any voice from a short (~3s) audio sample via the voice_id parameter - Instruction control — adjust tone, emotion, and speaking style with natural language (e.g. \"speak slowly and calmly\", \"excited tone\") - 10 languages — English, Chinese, Japanese, Korean, German, French, Russian, Spanish, Italian, Portuguese - Streaming support — real-time PCM streaming with ~97ms first-byte latency - Multiple output formats — WAV, MP3, FLAC, PCM Built on a 1.7B parameter architecture using discrete multi-codebook language modeling for end-to-end speech synthesis without cascading errors. Uses a custom 12Hz acoustic tokenizer that preserves paralinguistic information and environmental audio details.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-TTS-VoiceDesign": {
       "source": "deepinfra",
@@ -1607,7 +1607,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "● Qwen3-TTS-VoiceDesign is a voice design variant of Qwen3-TTS by Alibaba's Qwen team. Instead of selecting from preset voices, you describe the voice you want in natural language — and the model generates speech in that voice. Key capabilities: - Natural language voice control — describe any voice with free text (e.g. \"a deep male voice with a calm, authoritative presence\", \"a young cheerful female with a warm and friendly tone\") - 10 languages — English, Chinese, Japanese, Korean, German, French, Russian, Spanish, Italian, Portuguese - Streaming support — real-time PCM streaming - Multiple output formats — WAV, MP3, FLAC, PCM Built on the same 1.7B parameter architecture as Qwen3-TTS, using discrete multi-codebook language modeling and a custom 12Hz acoustic tokenizer for high-quality end-to-end speech synthesis.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-VL-235B-A22B-Instruct": {
       "source": "deepinfra",
@@ -1620,7 +1620,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Meet Qwen3-VL — the most powerful vision-language model in the Qwen series to date. This generation delivers comprehensive upgrades across the board: superior text understanding & generation, deeper visual perception & reasoning, extended context length, enhanced spatial and video dynamics comprehension, and stronger agent interaction capabilities.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3-VL-30B-A3B-Instruct": {
       "source": "deepinfra",
@@ -1633,7 +1633,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Meet Qwen3-VL — the most powerful vision-language model in the Qwen series to date. This generation delivers comprehensive upgrades across the board: superior text understanding & generation, deeper visual perception & reasoning, extended context length, enhanced spatial and video dynamics comprehension, and stronger agent interaction capabilities.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3.5-27B": {
       "source": "deepinfra",
@@ -1646,7 +1646,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Qwen3.5-27B is Alibaba's largest dense Qwen3.5 model, delivering near-frontier quality across reasoning, coding, and instruction following. It features a 262K token context window (extensible to 1M), thinking/reasoning mode, tool calling, multi-token prediction, and support for 201 languages. Best suited for production deployments and complex enterprise tasks requiring top-tier performance.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3.5-35B-A3B": {
       "source": "deepinfra",
@@ -1659,7 +1659,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Qwen3.5-35B-A3B is an efficient Mixture-of-Experts model from Alibaba's Qwen3.5 series with 35B total parameters and only 3B activated per token. It features a 262K token context window (extensible to 1M with YaRN), thinking/reasoning mode, tool calling, and support for 201 languages. Delivers strong performance on reasoning, coding, and vision-language tasks at a fraction of the compute cost.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3.5-397B-A17B": {
       "source": "deepinfra",
@@ -1672,7 +1672,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Qwen3.5-397B-A17B is Alibaba's most capable Qwen3.5 model, a Mixture-of-Experts architecture with 397B total parameters and 17B activated per token. It features a 262K token context window (extensible to 1M with YaRN), thinking/reasoning mode, tool calling with MCP integration, and support for 201 languages. Sets state-of-the-art results on reasoning, coding, math, and multimodal benchmarks.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3.5-9B": {
       "source": "deepinfra",
@@ -1685,7 +1685,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Qwen3.5-9B is a high-performance model from Alibaba's Qwen3.5 series with a hybrid Gated Delta Networks and sparse MoE architecture. It features a 262K token context window, thinking/reasoning mode, tool calling, multi-token prediction, and support for 201 languages. Excels at reasoning, coding, instruction following, and long-context tasks.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3.6-27B": {
       "source": "deepinfra",
@@ -1698,7 +1698,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": null,
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3.6-35B-A3B": {
       "source": "deepinfra",
@@ -1711,7 +1711,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Qwen3.6-35B-A3B is Alibaba's latest flagship Mixture-of-Experts model, with 35B total parameters and only 3B activated per token (256 experts, 8 routed + 1 shared). Built on direct feedback from the community, Qwen3.6 prioritizes stability and real-world utility, offering developers a more intuitive, responsive, and genuinely productive coding experience.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3.7-Max": {
       "source": "deepinfra",
@@ -1724,7 +1724,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 256000,
       "description": "The largest and most capable in the Qwen3.7 series. Qwen3.7 is a next‑generation flagship model designed for the agent‑centric.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3.8-27B": {
       "source": "deepinfra",
@@ -1737,7 +1737,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, research, multimodal interaction, and long-running agent tasks, with flexible thinking that can be enabled or disabled.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3.8-Flash": {
       "source": "deepinfra",
@@ -1750,7 +1750,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Qwen's fast, low-cost model with a one-million-token context window, billed at a flat rate across the entire window.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen3.8-Max": {
       "source": "deepinfra",
@@ -1763,7 +1763,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 256000,
       "description": "Qwen's latest 2.4-trillion-parameter MoE flagship model delivering a comprehensive leap in coding and professional work.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen4-35B-A3B": {
       "source": "deepinfra",
@@ -1776,7 +1776,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "Qwen4-35B-A3B is an open-weight mixture-of-experts vision-language model from Qwen, with 35B total and 3B active parameters. It is built for long-horizon agent work such as coding, task automation and professional workflows, reads images alongside text, offers a 1M-token context window, and has thinking that can be tuned or turned off per request.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Qwen/Qwen4-Max": {
       "source": "deepinfra",
@@ -1789,7 +1789,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "Qwen's next-generation flagship multimodal model, combining text, image and video understanding with deep reasoning for coding, office work and complex agentic tasks.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:RadixArk/DaisyRose-27B": {
       "source": "deepinfra",
@@ -1802,7 +1802,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 262144,
       "description": "DaisyRose-27B is RadixArk's multimodal reasoning model, trained from Qwen3.8-27B with reinforcement learning only on long-horizon agent tasks. It improves on the base model in agentic coding, reasoning and instruction following, with thinking that can be enabled or disabled, image understanding and a 256K-token context.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:ResembleAI/chatterbox-multilingual": {
       "source": "deepinfra",
@@ -1815,7 +1815,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "09/04 🔥 Introducing Chatterbox Multilingual in 23 Languages! We're excited to introduce Chatterbox and Chatterbox Multilingual, Resemble AI's production-grade open source TTS models. Chatterbox Multilingual supports Arabic, Danish, German, Greek, English, Spanish, Finnish, French, Hebrew, Hindi, Italian, Japanese, Korean, Malay, Dutch, Norwegian, Polish, Portuguese, Russian, Swedish, Swahili, Turkish, Chinese out of the box. Licensed under MIT, Chatterbox has been benchmarked against leading closed-source systems like ElevenLabs, and is consistently preferred in side-by-side evaluations.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:ResembleAI/chatterbox-turbo": {
       "source": "deepinfra",
@@ -1828,7 +1828,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Chatterbox is a family of three state-of-the-art, open-source text-to-speech models by Resemble AI. We are excited to introduce Chatterbox-Turbo, our most efficient model yet. Built on a streamlined 350M parameter architecture, Turbo delivers high-quality speech with less compute and VRAM than our previous models. We have also distilled the speech-token-to-mel decoder, previously a bottleneck, reducing generation from 10 steps to just one, while retaining high-fidelity audio output. Paralinguistic tags are now native to the Turbo model, allowing you to use [cough], [laugh], [chuckle], and more to add distinct realism. While Turbo was built primarily for low-latency voice agents, it excels at narration and creative workflows. If you like the model but need to scale or tune it for higher accuracy, check out our competitively priced TTS service (link).",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:salesforce-sovereign-intelligence/SOV-Omni-1-Mini": {
       "source": "deepinfra",
@@ -1841,7 +1841,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 32768,
       "description": "Salesforce's open-weight, audio-native 31B model for voice agents: hears speech directly and answers with text or tool calls.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:salesforce-sovereign-intelligence/SOV-Transcribe-1": {
       "source": "deepinfra",
@@ -1854,7 +1854,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "SOV-Transcribe-1 is Salesforce's open-weight speech recognition model: a Whisper large-v3 audio encoder with a Gemma 4 26B-A4B MoE decoder. It transcribes English, French, German, Spanish, Italian, Portuguese and Dutch, up to 30 minutes per request, and follows natural-language instructions for transcript style and keywords.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:sentence-transformers/all-MiniLM-L12-v2": {
       "source": "deepinfra",
@@ -1867,7 +1867,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "We present a sentence transformation model that generates semantically similar sentences. Our model is based on the Sentence-Transformers architecture and was trained on a large dataset of sentence pairs. We evaluate the effectiveness of our model by measuring its ability to generate similar sentences that are close to the original sentence in meaning.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:sentence-transformers/all-MiniLM-L6-v2": {
       "source": "deepinfra",
@@ -1880,7 +1880,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "We present a sentence transformation model that achieves state-of-the-art results on various NLP tasks without requiring task-specific architectures or fine-tuning. Our approach leverages contrastive learning and utilizes a variety of datasets to learn robust sentence representations. We evaluate our model on several benchmarks and demonstrate its effectiveness in various applications such as text classification, sentiment analysis, named entity recognition, and question answering.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:sentence-transformers/all-mpnet-base-v2": {
       "source": "deepinfra",
@@ -1893,7 +1893,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "A sentence transformation model that has been trained on a wide range of datasets, including but not limited to S2ORC, WikiAnwers, PAQ, Stack Exchange, and Yahoo! Answers. Our model can be used for various NLP tasks such as clustering, sentiment analysis, and question answering.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:sentence-transformers/clip-ViT-B-32": {
       "source": "deepinfra",
@@ -1906,7 +1906,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 77,
       "description": "The CLIP model maps text and images to a shared vector space, enabling various applications such as image search, zero-shot image classification, and image clustering. The model can be used easily after installation, and its performance is demonstrated through zero-shot ImageNet validation set accuracy scores. Multilingual versions of the model are also available for 50+ languages.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:sentence-transformers/clip-ViT-B-32-multilingual-v1": {
       "source": "deepinfra",
@@ -1919,7 +1919,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "This model is a multilingual version of the OpenAI CLIP-ViT-B32 model, which maps text and images to a common dense vector space. It includes a text embedding model that works for 50+ languages and an image encoder from CLIP. The model was trained using Multilingual Knowledge Distillation, where a multilingual DistilBERT model was trained as a student model to align the vector space of the original CLIP image encoder across many languages.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:sentence-transformers/multi-qa-mpnet-base-dot-v1": {
       "source": "deepinfra",
@@ -1932,7 +1932,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "We present a sentence transformation model that maps sentences and paragraphs to a 768-dimensional dense vector space, suitable for semantic search tasks. The model is trained on 215 million question-answer pairs from various sources, including WikiAnswers, PAQ, Stack Exchange, MS MARCO, GOOAQ, Amazon QA, Yahoo Answers, Search QA, ELI5, and Natural Questions. Our model uses a contrastive learning objective.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:sentence-transformers/paraphrase-MiniLM-L6-v2": {
       "source": "deepinfra",
@@ -1945,7 +1945,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "We present a sentence similarity model based on the Sentence Transformers architecture, which maps sentences to a 384-dimensional dense vector space. The model uses a pre-trained BERT encoder and applies mean pooling on top of the contextualized word embeddings to obtain sentence embeddings. We evaluate the model on the Sentence Embeddings Benchmark.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:sesame/csm-1b": {
       "source": "deepinfra",
@@ -1958,7 +1958,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "CSM (Conversational Speech Model) is a speech generation model from Sesame that generates RVQ audio codes from text and audio inputs. The model architecture employs a Llama backbone and a smaller audio decoder that produces Mimi audio codes.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:shibing624/text2vec-base-chinese": {
       "source": "deepinfra",
@@ -1971,7 +1971,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "A sentence similarity model that can be used for various NLP tasks such as text classification, sentiment analysis, named entity recognition, question answering, and more. It utilizes the CoSENT architecture, which consists of a transformer encoder and a pooling module, to encode input texts into vectors that capture their semantic meaning. The model was trained on the nli_zh dataset and achieved high performance on various benchmark datasets.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:tencent/Hy4": {
       "source": "deepinfra",
@@ -1984,7 +1984,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "Hy4 is a 770B-parameter Mixture-of-Experts flagship model from the Tencent Hy Team, with 49B parameters activated per token, a 1M-token context window and image understanding. It uses Gated DeepSeek Sparse Attention with IndexCache, and improves on Hy4 preview in instruction following, long-context reasoning, long-horizon agentic tasks, computer use, coding and deep research.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:tencent/Hy4.1-flash": {
       "source": "deepinfra",
@@ -1997,7 +1997,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "Hy4.1 flash is the Tencent Hy Team's most cost-effective model. It reads text and images, calls tools, and takes up to 1M tokens of context. Compared with Hy4 flash, it is stronger at slides, documents and spreadsheets, building frontends from a single prompt, and computer use. Thinking is off by default and can be turned on per request.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:thenlper/gte-base": {
       "source": "deepinfra",
@@ -2010,7 +2010,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "The GTE models are trained by Alibaba DAMO Academy. They are mainly based on the BERT framework and currently offer three different sizes of models, including GTE-large, GTE-base, and GTE-small. The GTE models are trained on a large-scale corpus of relevance text pairs, covering a wide range of domains and scenarios. This enables the GTE models to be applied to various downstream tasks of text embeddings, including information retrieval, semantic textual similarity, text reranking, etc.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:thenlper/gte-large": {
       "source": "deepinfra",
@@ -2023,7 +2023,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 512,
       "description": "The GTE models are trained by Alibaba DAMO Academy. They are mainly based on the BERT framework and currently offer three different sizes of models, including GTE-large, GTE-base, and GTE-small. The GTE models are trained on a large-scale corpus of relevance text pairs, covering a wide range of domains and scenarios. This enables the GTE models to be applied to various downstream tasks of text embeddings, including information retrieval, semantic textual similarity, text reranking, etc.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:thinkingmachines/Inkling-2-Mini": {
       "source": "deepinfra",
@@ -2036,7 +2036,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "Inkling 2 Mini is a general-purpose multimodal model that accepts text and image inputs and generates text outputs. It is intended for use in English and other languages, and across multiple coding languages.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:thinkingmachines/Inkling-2-Small": {
       "source": "deepinfra",
@@ -2049,7 +2049,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "Inkling 2 Small is a general-purpose multimodal model that accepts text and image inputs and generates text outputs. It is intended for use in English and other languages, and across multiple coding languages.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:Wan-AI/Wan2.2-T2V-A14B": {
       "source": "deepinfra",
@@ -2062,7 +2062,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Wan2.2 T2V A14B is a 14B-parameter text-to-video model by Wan-AI with a Mixture-of-Experts design: a high-noise expert lays out the scene and motion, and a low-noise expert refines the detail. It generates 5-second 720p (1280×720) clips at 16 fps from text prompts.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:XiaomiMiMo/MiMo-V2.5-tts": {
       "source": "deepinfra",
@@ -2075,7 +2075,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Automatically convert input text into natural and fluent speech output. You can generate natural and vivid speech content by configuring parameters such as speech style and voice. Use the high-quality voices from the built-in voices list.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:XiaomiMiMo/MiMo-V2.5-tts-voicedesign": {
       "source": "deepinfra",
@@ -2088,7 +2088,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": null,
       "description": "Automatically convert input text into natural and fluent speech output. You can generate natural and vivid speech content by configuring parameters such as speech style and voice. Automatically generate voices from text descriptions, without requiring presets or audio samples.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:XiaomiMiMo/MiMo-V2.6-Flash": {
       "source": "deepinfra",
@@ -2101,7 +2101,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "MiMo-V2.6-Flash is the efficiency-balanced model in Xiaomi's MiMo-V2.6 series: a sparse Mixture-of-Experts model with 309B total and 15B activated parameters, natively omnimodal across text, image, video and audio, with a 1M-token context window. Trained with large-scale mixed reinforcement learning across coding, general agents, visual and cybersecurity tasks, it is built for agentic workloads such as long-horizon coding, tool use and computer use.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:XiaomiMiMo/MiMo-V2.6-Pro": {
       "source": "deepinfra",
@@ -2114,7 +2114,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "MiMo-V2.6-Pro is the flagship of Xiaomi's MiMo-V2.6 series: a sparse Mixture-of-Experts model with 1.02T total and 42B activated parameters, natively omnimodal across text, image, video and audio, with a 1M-token context window. Trained with large-scale mixed reinforcement learning and groupwise agentic grading, it is built for demanding agentic work including long-horizon coding, multi-tool agents and cybersecurity tasks.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:zai-org/GLM-4.6": {
       "source": "deepinfra",
@@ -2127,7 +2127,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 202752,
       "description": "Compared with GLM-4.5, GLM-4.6 brings several key improvements: Longer context window: The context window has been expanded from 128K to 200K tokens, enabling the model to handle more complex agentic tasks. Superior coding performance: The model achieves higher scores on code benchmarks and demonstrates better real-world performance in applications such as Claude Code、Cline、Roo Code and Kilo Code, including improvements in generating visually polished front-end pages. Advanced reasoning: GLM-4.6 shows a clear improvement in reasoning performance and supports tool use during inference, leading to stronger overall capability. More capable agents: GLM-4.6 exhibits stronger performance in tool using and search-based agents, and integrates more effectively within agent frameworks. Refined writing: Better aligns with human preferences in style and readability, and performs more naturally in role-playing scenarios.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:zai-org/GLM-4.7": {
       "source": "deepinfra",
@@ -2140,7 +2140,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 202752,
       "description": "GLM-4.7 is a state-of-the-art, multilingual Mixture-of-Experts (MoE) language model designed for complex reasoning, agentic coding, and tool use. Building on its predecessor GLM-4.6, it delivers significant improvements across key benchmarks, including multilingual SWE-bench, Terminal Bench, and reasoning-heavy evaluations like HLE. The model features advanced \"Interleaved Thinking\" and new \"Preserved Thinking\" modes, allowing it to reason before actions and maintain consistency across long, multi-turn tasks. With 358 billion parameters, GLM-4.7 excels in generating clean code, modern UI elements, and sophisticated reasoning outputs.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:zai-org/GLM-5.2": {
       "source": "deepinfra",
@@ -2153,7 +2153,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "GLM-5.2 is Z-AI's latest flagship model for long-horizon tasks. It marks a substantial leap in long-horizon task capability over its predecessor GLM-5.1 and, for the first time, delivers that capability on a **solid 1M-token context**.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:zai-org/GLM-5.3": {
       "source": "deepinfra",
@@ -2166,7 +2166,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "GLM-5.3 is a large-scale reasoning model from Z.ai, built for complex software engineering and long-horizon agent tasks. It supports text input and output with a 1M-token context window, and improves on GLM-5.2 in coding and in the balance between performance and token efficiency.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:zai-org/GLM-5.3-Flash": {
       "source": "deepinfra",
@@ -2179,7 +2179,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1048576,
       "description": "GLM-5.3-Flash is a native multimodal model from Z.ai. It is suited for efficient coding and long-horizon agent tasks. Its hybrid sparse and linear attention architecture maintains accurate long-context behavior while reducing compute overhead.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "deepinfra:zai-org/GLM-5.4": {
       "source": "deepinfra",
@@ -2192,7 +2192,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "maxOutput": 1000000,
       "description": "GLM-5.4 is Z.ai's flagship multimodal model and the first built on its Loop Transformer architecture, which runs a shared block of layers twice to reason more deeply without adding parameters. It takes text, image and video input, has a 1M-token context window, and is built for coding tasks ranging from large-scale software engineering to games, video and 3D modeling.",
       "released": null,
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Amazon-FMR/Ergo:amazon-bedrock": {
       "source": "huggingface",
@@ -2203,7 +2203,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048568,
       "released": "2026-11-23",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Amazon-FMR/Ergo:doubleword": {
       "source": "huggingface",
@@ -2214,7 +2214,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048568,
       "released": "2026-11-23",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Amazon-FMR/Ergo:inference-net": {
       "source": "huggingface",
@@ -2225,18 +2225,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048568,
       "released": "2026-11-23",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Amazon-FMR/Ergo:morph": {
       "source": "huggingface",
       "modelId": "Amazon-FMR/Ergo",
       "provider": "morph",
-      "input": 1,
-      "output": 2.673,
+      "input": 0.992,
+      "output": 2.901,
       "cacheRead": null,
       "context": 1048568,
       "released": "2026-11-23",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Amazon-FMR/Ergo:primalabs": {
       "source": "huggingface",
@@ -2247,7 +2247,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048568,
       "released": "2026-11-23",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Amazon-FMR/Ergo:reka": {
       "source": "huggingface",
@@ -2258,7 +2258,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048568,
       "released": "2026-11-23",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Amazon-FMR/Ergo:wafer": {
       "source": "huggingface",
@@ -2269,7 +2269,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048568,
       "released": "2026-11-23",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:ByteDance-Seed/UI-TARS-1.5-7B:parasail": {
       "source": "huggingface",
@@ -2280,7 +2280,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 128000,
       "released": "2025-04-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:CohereLabs/c4ai-command-a-03-2025:cohere": {
       "source": "huggingface",
@@ -2291,7 +2291,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 256000,
       "released": "2025-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
+    },
+    "huggingface:CohereLabs/c4ai-command-r-08-2024:cohere": {
+      "source": "huggingface",
+      "modelId": "CohereLabs/c4ai-command-r-08-2024",
+      "provider": "cohere",
+      "input": 0.15,
+      "output": 0.6,
+      "cacheRead": null,
+      "context": 128000,
+      "released": "2024-08-19",
+      "at": "2026-12-30"
     },
     "huggingface:CohereLabs/c4ai-command-r-plus-08-2024:cohere": {
       "source": "huggingface",
@@ -2302,7 +2313,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 128000,
       "released": "2024-08-21",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:CohereLabs/c4ai-command-r7b-12-2024:cohere": {
       "source": "huggingface",
@@ -2313,7 +2324,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 128000,
       "released": "2024-12-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:CohereLabs/command-a-plus-05-2026-bf16:cohere": {
       "source": "huggingface",
@@ -2324,7 +2335,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 192000,
       "released": "2026-05-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-R1-0528:deepinfra": {
       "source": "huggingface",
@@ -2335,7 +2346,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 163840,
       "released": "2025-05-28",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-R1-0528:featherless-ai": {
       "source": "huggingface",
@@ -2346,7 +2357,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 163840,
       "released": "2025-05-28",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V3-0324:featherless-ai": {
       "source": "huggingface",
@@ -2357,7 +2368,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-03-24",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V3:deepinfra": {
       "source": "huggingface",
@@ -2368,7 +2379,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 163840,
       "released": "2024-12-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V3.1:deepinfra": {
       "source": "huggingface",
@@ -2379,7 +2390,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 163840,
       "released": "2025-08-21",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V3.2:deepinfra": {
       "source": "huggingface",
@@ -2390,7 +2401,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 163840,
       "released": "2025-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V3.2:featherless-ai": {
       "source": "huggingface",
@@ -2401,7 +2412,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 163840,
       "released": "2025-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash-0731:baseten": {
       "source": "huggingface",
@@ -2412,7 +2423,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-07-31",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash-0731:cohere": {
       "source": "huggingface",
@@ -2423,7 +2434,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-07-31",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash-0731:coreweave": {
       "source": "huggingface",
@@ -2434,7 +2445,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-07-31",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra": {
       "source": "huggingface",
@@ -2445,7 +2456,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-07-31",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash-0731:doubleword": {
       "source": "huggingface",
@@ -2456,7 +2467,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-07-31",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash-0731:parasail": {
       "source": "huggingface",
@@ -2467,7 +2478,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-07-31",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash-0731:relace": {
       "source": "huggingface",
@@ -2478,7 +2489,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-07-31",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash-0731:sail-research": {
       "source": "huggingface",
@@ -2489,7 +2500,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-07-31",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash-0731:wafer": {
       "source": "huggingface",
@@ -2500,7 +2511,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-07-31",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash-Vision-Exp:deepinfra": {
       "source": "huggingface",
@@ -2511,7 +2522,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-31",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash:azure": {
       "source": "huggingface",
@@ -2522,7 +2533,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-04-22",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash:cohere": {
       "source": "huggingface",
@@ -2533,7 +2544,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-04-22",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash:deepinfra": {
       "source": "huggingface",
@@ -2544,7 +2555,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-04-22",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Flash:parasail": {
       "source": "huggingface",
@@ -2555,7 +2566,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-04-22",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Pro-0813:baseten": {
       "source": "huggingface",
@@ -2566,7 +2577,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Pro-0813:coreweave": {
       "source": "huggingface",
@@ -2577,7 +2588,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra": {
       "source": "huggingface",
@@ -2588,7 +2599,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Pro-0813:digitalocean": {
       "source": "huggingface",
@@ -2599,7 +2610,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Pro-0813:inworld": {
       "source": "huggingface",
@@ -2610,7 +2621,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Pro-0813:parasail": {
       "source": "huggingface",
@@ -2621,7 +2632,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Pro-0813:pearl-research": {
       "source": "huggingface",
@@ -2632,18 +2643,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Pro-0813:wafer": {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-V4-Pro-0813",
       "provider": "wafer",
       "input": 0.9,
-      "output": 3.1,
+      "output": 2.6,
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Pro:azure": {
       "source": "huggingface",
@@ -2654,7 +2665,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-04-22",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Pro:deepinfra": {
       "source": "huggingface",
@@ -2665,7 +2676,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-04-22",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4-Pro:inworld": {
       "source": "huggingface",
@@ -2676,18 +2687,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-04-22",
-      "at": "2026-12-29"
-    },
-    "huggingface:deepseek-ai/DeepSeek-V4-Pro:relace": {
-      "source": "huggingface",
-      "modelId": "deepseek-ai/DeepSeek-V4-Pro",
-      "provider": "relace",
-      "input": 0.89,
-      "output": 1.5069,
-      "cacheRead": null,
-      "context": 1048576,
-      "released": "2026-04-22",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:anyscale": {
       "source": "huggingface",
@@ -2698,7 +2698,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:baseten": {
       "source": "huggingface",
@@ -2709,7 +2709,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:cohere": {
       "source": "huggingface",
@@ -2720,7 +2720,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:coreweave": {
       "source": "huggingface",
@@ -2731,7 +2731,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:crusoe": {
       "source": "huggingface",
@@ -2742,7 +2742,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra": {
       "source": "huggingface",
@@ -2753,7 +2753,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:digitalocean": {
       "source": "huggingface",
@@ -2764,7 +2764,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:doubleword": {
       "source": "huggingface",
@@ -2775,7 +2775,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:fireworks-ai": {
       "source": "huggingface",
@@ -2786,7 +2786,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:inceptron": {
       "source": "huggingface",
@@ -2797,7 +2797,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:inference-net": {
       "source": "huggingface",
@@ -2808,7 +2808,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:makora": {
       "source": "huggingface",
@@ -2819,7 +2819,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:mistral": {
       "source": "huggingface",
@@ -2830,7 +2830,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:modal": {
       "source": "huggingface",
@@ -2841,7 +2841,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:modelrun": {
       "source": "huggingface",
@@ -2852,18 +2852,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:morph": {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "provider": "morph",
-      "input": 0.12,
-      "output": 0.52,
+      "input": 0.222,
+      "output": 0.1,
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:near-ai": {
       "source": "huggingface",
@@ -2874,7 +2874,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:parasail": {
       "source": "huggingface",
@@ -2885,7 +2885,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:particle-ai": {
       "source": "huggingface",
@@ -2896,7 +2896,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research": {
       "source": "huggingface",
@@ -2907,7 +2907,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:primalabs": {
       "source": "huggingface",
@@ -2918,7 +2918,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:primeintellect": {
       "source": "huggingface",
@@ -2929,7 +2929,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:reka": {
       "source": "huggingface",
@@ -2940,7 +2940,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:relace": {
       "source": "huggingface",
@@ -2951,7 +2951,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:river": {
       "source": "huggingface",
@@ -2962,7 +2962,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:sail-research": {
       "source": "huggingface",
@@ -2973,7 +2973,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:together": {
       "source": "huggingface",
@@ -2984,7 +2984,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:wafer": {
       "source": "huggingface",
@@ -2995,18 +2995,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:anyscale": {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
       "provider": "anyscale",
-      "input": 0.09,
-      "output": 0.36,
+      "input": 0.135,
+      "output": 0.3168,
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:baseten": {
       "source": "huggingface",
@@ -3017,7 +3017,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:cloudflare": {
       "source": "huggingface",
@@ -3028,7 +3028,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:cohere": {
       "source": "huggingface",
@@ -3039,7 +3039,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:confidential-ai": {
       "source": "huggingface",
@@ -3050,7 +3050,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:coreweave": {
       "source": "huggingface",
@@ -3061,7 +3061,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:crusoe": {
       "source": "huggingface",
@@ -3072,7 +3072,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra": {
       "source": "huggingface",
@@ -3083,7 +3083,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:dekallm": {
       "source": "huggingface",
@@ -3094,7 +3094,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:digitalocean": {
       "source": "huggingface",
@@ -3105,7 +3105,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:doubleword": {
       "source": "huggingface",
@@ -3116,7 +3116,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:featherless-ai": {
       "source": "huggingface",
@@ -3127,7 +3127,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:fireworks-ai": {
       "source": "huggingface",
@@ -3138,7 +3138,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:friendli": {
       "source": "huggingface",
@@ -3149,7 +3149,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:inceptron": {
       "source": "huggingface",
@@ -3160,7 +3160,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:inferact-vllm": {
       "source": "huggingface",
@@ -3171,18 +3171,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:inference-net": {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
       "provider": "inference-net",
       "input": 0.14,
-      "output": 0.22,
+      "output": 0.154,
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:inworld": {
       "source": "huggingface",
@@ -3193,7 +3193,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:ionstream": {
       "source": "huggingface",
@@ -3204,7 +3204,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:krea": {
       "source": "huggingface",
@@ -3215,7 +3215,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:makora": {
       "source": "huggingface",
@@ -3226,7 +3226,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:modal": {
       "source": "huggingface",
@@ -3237,7 +3237,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:modelrun": {
       "source": "huggingface",
@@ -3248,29 +3248,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:morph": {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
       "provider": "morph",
-      "input": 0.075,
+      "input": 0.12,
       "output": 0.27,
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
-    },
-    "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:ornn": {
-      "source": "huggingface",
-      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
-      "provider": "ornn",
-      "input": 0.02,
-      "output": 0.22,
-      "cacheRead": null,
-      "context": 1048576,
-      "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:parasail": {
       "source": "huggingface",
@@ -3281,7 +3270,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:pareto-inference": {
       "source": "huggingface",
@@ -3292,7 +3281,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:particle-ai": {
       "source": "huggingface",
@@ -3303,7 +3292,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:pearl-research": {
       "source": "huggingface",
@@ -3314,18 +3303,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:primalabs": {
       "source": "huggingface",
       "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
       "provider": "primalabs",
-      "input": 0.05,
+      "input": 0.03,
       "output": 0.15,
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:primeintellect": {
       "source": "huggingface",
@@ -3336,7 +3325,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:reka": {
       "source": "huggingface",
@@ -3347,7 +3336,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:relace": {
       "source": "huggingface",
@@ -3358,7 +3347,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:river": {
       "source": "huggingface",
@@ -3369,7 +3358,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:sail-research": {
       "source": "huggingface",
@@ -3380,7 +3369,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:tenstorrent": {
       "source": "huggingface",
@@ -3391,7 +3380,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:together": {
       "source": "huggingface",
@@ -3402,7 +3391,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:venice": {
       "source": "huggingface",
@@ -3413,7 +3402,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:wafer": {
       "source": "huggingface",
@@ -3424,7 +3413,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:baseten": {
       "source": "huggingface",
@@ -3435,7 +3424,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:cohere": {
       "source": "huggingface",
@@ -3446,7 +3435,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:coreweave": {
       "source": "huggingface",
@@ -3457,7 +3446,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:crusoe": {
       "source": "huggingface",
@@ -3468,7 +3457,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:deepinfra": {
       "source": "huggingface",
@@ -3479,7 +3468,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:digitalocean": {
       "source": "huggingface",
@@ -3490,7 +3479,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:fireworks-ai": {
       "source": "huggingface",
@@ -3501,7 +3490,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:inference-net": {
       "source": "huggingface",
@@ -3512,7 +3501,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:modal": {
       "source": "huggingface",
@@ -3523,7 +3512,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:parasail": {
       "source": "huggingface",
@@ -3534,7 +3523,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
+    },
+    "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:primeintellect": {
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "provider": "primeintellect",
+      "input": 0.136,
+      "output": 0.545,
+      "cacheRead": null,
+      "context": 1048576,
+      "released": "2026-09-10",
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:reka": {
       "source": "huggingface",
@@ -3545,7 +3545,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:relace": {
       "source": "huggingface",
@@ -3556,7 +3556,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:river": {
       "source": "huggingface",
@@ -3567,7 +3567,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:together": {
       "source": "huggingface",
@@ -3578,7 +3578,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:deepseek-ai/DeepSeek-V4.1-Flash:wafer": {
       "source": "huggingface",
@@ -3589,7 +3589,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:dphn/Dolphin-Mistral-24B-Venice-Edition:venice": {
       "source": "huggingface",
@@ -3600,7 +3600,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 128000,
       "released": "2025-06-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-2-27b-it:nextbit": {
       "source": "huggingface",
@@ -3611,7 +3611,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 8192,
       "released": "2024-06-24",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-3-12b-it:deepinfra": {
       "source": "huggingface",
@@ -3622,7 +3622,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-03-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-3-12b-it:nextbit": {
       "source": "huggingface",
@@ -3633,7 +3633,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-03-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-3-27b-it:deepinfra": {
       "source": "huggingface",
@@ -3644,7 +3644,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-03-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-3-27b-it:parasail": {
       "source": "huggingface",
@@ -3655,7 +3655,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-03-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-3-4b-it:deepinfra": {
       "source": "huggingface",
@@ -3666,7 +3666,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-02-20",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-3-4b-it:parasail": {
       "source": "huggingface",
@@ -3677,7 +3677,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-02-20",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-26B-A4B-it:amazon-bedrock": {
       "source": "huggingface",
@@ -3688,7 +3688,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-26B-A4B-it:cloudflare": {
       "source": "huggingface",
@@ -3699,7 +3699,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-26B-A4B-it:coreweave": {
       "source": "huggingface",
@@ -3710,7 +3710,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-26B-A4B-it:deepinfra": {
       "source": "huggingface",
@@ -3721,7 +3721,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-26B-A4B-it:google-vertex": {
       "source": "huggingface",
@@ -3732,7 +3732,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-26B-A4B-it:inferact-vllm": {
       "source": "huggingface",
@@ -3743,7 +3743,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-26B-A4B-it:inworld": {
       "source": "huggingface",
@@ -3754,7 +3754,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-26B-A4B-it:io-net": {
       "source": "huggingface",
@@ -3765,7 +3765,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-26B-A4B-it:makora": {
       "source": "huggingface",
@@ -3776,7 +3776,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-26B-A4B-it:nextbit": {
       "source": "huggingface",
@@ -3787,7 +3787,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-26B-A4B-it:parasail": {
       "source": "huggingface",
@@ -3798,18 +3798,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-26B-A4B-it:primeintellect": {
       "source": "huggingface",
       "modelId": "google/gemma-4-26B-A4B-it",
       "provider": "primeintellect",
-      "input": 0.086,
-      "output": 0.308,
+      "input": 0.061,
+      "output": 0.218,
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-31B-it:amazon-bedrock": {
       "source": "huggingface",
@@ -3820,7 +3820,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-31B-it:coreweave": {
       "source": "huggingface",
@@ -3831,7 +3831,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-31B-it:crusoe": {
       "source": "huggingface",
@@ -3842,7 +3842,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-31B-it:deepinfra": {
       "source": "huggingface",
@@ -3853,7 +3853,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-31B-it:featherless-ai": {
       "source": "huggingface",
@@ -3864,7 +3864,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-31B-it:friendli": {
       "source": "huggingface",
@@ -3875,7 +3875,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-31B-it:inferact-vllm": {
       "source": "huggingface",
@@ -3886,7 +3886,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-31B-it:inworld": {
       "source": "huggingface",
@@ -3897,7 +3897,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-31B-it:kt": {
       "source": "huggingface",
@@ -3908,7 +3908,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-31B-it:modal": {
       "source": "huggingface",
@@ -3919,7 +3919,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-31B-it:modelrun": {
       "source": "huggingface",
@@ -3930,7 +3930,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-31B-it:nextbit": {
       "source": "huggingface",
@@ -3941,7 +3941,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-31B-it:parasail": {
       "source": "huggingface",
@@ -3952,18 +3952,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:google/gemma-4-31B-it:primeintellect": {
       "source": "huggingface",
       "modelId": "google/gemma-4-31B-it",
       "provider": "primeintellect",
-      "input": 0.083,
-      "output": 0.139,
+      "input": 0.061,
+      "output": 0.103,
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Gryphe/MythoMax-L2-13b:parasail": {
       "source": "huggingface",
@@ -3974,7 +3974,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 4096,
       "released": "2023-08-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:ibm-granite/granite-4.2-8b:coreweave": {
       "source": "huggingface",
@@ -3985,7 +3985,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2026-08-07",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:inclusionAI/LingSante-3.1-air-VL:deepinfra": {
       "source": "huggingface",
@@ -3996,7 +3996,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2026-11-19",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:LiquidAI/LFM2.5-24B-A2B:liquid": {
       "source": "huggingface",
@@ -4007,7 +4007,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 128000,
       "released": "2026-10-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:LiquidAI/LFM3-1.7B:liquid": {
       "source": "huggingface",
@@ -4018,7 +4018,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-10-23",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-3.1-70B-Instruct:amazon-bedrock": {
       "source": "huggingface",
@@ -4029,7 +4029,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2024-07-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-3.1-8B-Instruct:amazon-bedrock": {
       "source": "huggingface",
@@ -4040,7 +4040,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2024-07-18",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-3.1-8B-Instruct:coreweave": {
       "source": "huggingface",
@@ -4051,7 +4051,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2024-07-18",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-3.1-8B-Instruct:deepinfra": {
       "source": "huggingface",
@@ -4062,7 +4062,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2024-07-18",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-3.1-8B-Instruct:groq": {
       "source": "huggingface",
@@ -4073,7 +4073,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2024-07-18",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-3.2-3B-Instruct:parasail": {
       "source": "huggingface",
@@ -4084,7 +4084,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2024-09-18",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-3.3-70B-Instruct:amazon-bedrock": {
       "source": "huggingface",
@@ -4095,7 +4095,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2024-11-26",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-3.3-70B-Instruct:cloudflare": {
       "source": "huggingface",
@@ -4106,7 +4106,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2024-11-26",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-3.3-70B-Instruct:coreweave": {
       "source": "huggingface",
@@ -4117,7 +4117,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2024-11-26",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-3.3-70B-Instruct:deepinfra": {
       "source": "huggingface",
@@ -4128,7 +4128,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2024-11-26",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-3.3-70B-Instruct:groq": {
       "source": "huggingface",
@@ -4139,7 +4139,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2024-11-26",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-3.3-70B-Instruct:parasail": {
       "source": "huggingface",
@@ -4150,7 +4150,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2024-11-26",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-4-Maverick-17B-128E-Instruct:parasail": {
       "source": "huggingface",
@@ -4161,7 +4161,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 524288,
       "released": "2025-04-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-4-Scout-17B-16E-Instruct:deepinfra": {
       "source": "huggingface",
@@ -4172,7 +4172,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 327680,
       "released": "2025-04-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-llama/Llama-Guard-4-12B:deepinfra": {
       "source": "huggingface",
@@ -4183,7 +4183,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 163840,
       "released": "2025-04-23",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-models/Muse-Glimmer-1.5-30B:deepinfra": {
       "source": "huggingface",
@@ -4194,7 +4194,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-models/Muse-Glimmer-1.5-30B:inworld": {
       "source": "huggingface",
@@ -4205,7 +4205,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-models/Muse-Glimmer-1.5-30B:io-net": {
       "source": "huggingface",
@@ -4216,7 +4216,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-models/Muse-Glimmer-1.5-30B:nextbit": {
       "source": "huggingface",
@@ -4227,7 +4227,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-models/Muse-Glimmer-1.5-30B:primeintellect": {
       "source": "huggingface",
@@ -4238,7 +4238,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-models/Muse-Glimmer-30B:deepinfra": {
       "source": "huggingface",
@@ -4249,7 +4249,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2026-08-09",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-models/Muse-Glimmer-30B:together": {
       "source": "huggingface",
@@ -4260,7 +4260,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2026-08-09",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-models/Muse-Spark-Open-816B-A42B:baseten": {
       "source": "huggingface",
@@ -4271,7 +4271,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-15",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-models/Muse-Spark-Open-816B-A42B:fireworks-ai": {
       "source": "huggingface",
@@ -4282,7 +4282,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-15",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-models/Muse-Spark-Open-816B-A42B:modal": {
       "source": "huggingface",
@@ -4293,7 +4293,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-15",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:meta-models/Muse-Spark-Open-816B-A42B:together": {
       "source": "huggingface",
@@ -4304,7 +4304,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-15",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:microsoft/phi-4:deepinfra": {
       "source": "huggingface",
@@ -4315,7 +4315,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 16384,
       "released": "2024-12-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:MiniMaxAI/MiniMax-M2.5:digitalocean": {
       "source": "huggingface",
@@ -4326,7 +4326,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-02-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:MiniMaxAI/MiniMax-M2.7:groq": {
       "source": "huggingface",
@@ -4337,7 +4337,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 196608,
       "released": "2026-04-09",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:MiniMaxAI/MiniMax-M3:coreweave": {
       "source": "huggingface",
@@ -4348,7 +4348,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-06-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:MiniMaxAI/MiniMax-M3:deepinfra": {
       "source": "huggingface",
@@ -4359,7 +4359,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-06-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:MiniMaxAI/MiniMax-M3:parasail": {
       "source": "huggingface",
@@ -4370,7 +4370,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-06-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:MiniMaxAI/MiniMax-M3.1-Flash:digitalocean": {
       "source": "huggingface",
@@ -4381,7 +4381,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:MiniMaxAI/MiniMax-M3.1-Flash:doubleword": {
       "source": "huggingface",
@@ -4392,7 +4392,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:MiniMaxAI/MiniMax-M3.1-Flash:fireworks-ai": {
       "source": "huggingface",
@@ -4403,7 +4403,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:MiniMaxAI/MiniMax-M3.1-Flash:inference-net": {
       "source": "huggingface",
@@ -4414,7 +4414,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:MiniMaxAI/MiniMax-M3.1-Flash:modelrun": {
       "source": "huggingface",
@@ -4425,7 +4425,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:MiniMaxAI/MiniMax-M3.1-Flash:parasail": {
       "source": "huggingface",
@@ -4436,7 +4436,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
+    },
+    "huggingface:MiniMaxAI/MiniMax-M3.1-Flash:sambanova": {
+      "source": "huggingface",
+      "modelId": "MiniMaxAI/MiniMax-M3.1-Flash",
+      "provider": "sambanova",
+      "input": 0.15,
+      "output": 0.6,
+      "cacheRead": null,
+      "context": 1048576,
+      "released": "2026-10-17",
+      "at": "2026-12-30"
     },
     "huggingface:MiniMaxAI/MiniMax-M3.1-Flash:together": {
       "source": "huggingface",
@@ -4447,7 +4458,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:MiniMaxAI/MiniMax-M3.1-Flash:venice": {
       "source": "huggingface",
@@ -4458,7 +4469,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:mistralai/Mistral-Large-4-1T-A52B:mistral": {
       "source": "huggingface",
@@ -4469,7 +4480,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-30",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:mistralai/NemoChonk-Flash-422B-A24B-Preview:mistral": {
       "source": "huggingface",
@@ -4480,7 +4491,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:mistralai/NemoChonk-Nano-95B-A7B-Preview:mistral": {
       "source": "huggingface",
@@ -4491,7 +4502,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K2.5:amazon-bedrock": {
       "source": "huggingface",
@@ -4502,7 +4513,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-01-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K2.5:azure": {
       "source": "huggingface",
@@ -4513,7 +4524,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-01-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K2.6:azure": {
       "source": "huggingface",
@@ -4524,7 +4535,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-04-14",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K2.6:coreweave": {
       "source": "huggingface",
@@ -4535,7 +4546,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-04-14",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K2.6:crusoe": {
       "source": "huggingface",
@@ -4546,7 +4557,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-04-14",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K2.6:deepinfra": {
       "source": "huggingface",
@@ -4557,7 +4568,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-04-14",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K2.6:digitalocean": {
       "source": "huggingface",
@@ -4568,7 +4579,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-04-14",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K2.6:inceptron": {
       "source": "huggingface",
@@ -4579,7 +4590,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-04-14",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K2.6:parasail": {
       "source": "huggingface",
@@ -4590,7 +4601,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-04-14",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K2.7-Code:azure": {
       "source": "huggingface",
@@ -4601,7 +4612,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-06-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K2.7-Code:coreweave": {
       "source": "huggingface",
@@ -4612,7 +4623,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-06-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K2.7-Code:inceptron": {
       "source": "huggingface",
@@ -4623,7 +4634,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-06-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:amazon-bedrock": {
       "source": "huggingface",
@@ -4634,7 +4645,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:baseten": {
       "source": "huggingface",
@@ -4645,7 +4656,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:deepinfra": {
       "source": "huggingface",
@@ -4656,7 +4667,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:digitalocean": {
       "source": "huggingface",
@@ -4667,7 +4678,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:fireworks-ai": {
       "source": "huggingface",
@@ -4678,7 +4689,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:inferact-vllm": {
       "source": "huggingface",
@@ -4689,7 +4700,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:inference-net": {
       "source": "huggingface",
@@ -4700,7 +4711,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:kt": {
       "source": "huggingface",
@@ -4711,7 +4722,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:modal": {
       "source": "huggingface",
@@ -4722,7 +4733,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:parasail": {
       "source": "huggingface",
@@ -4733,7 +4744,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:particle-ai": {
       "source": "huggingface",
@@ -4744,7 +4755,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:river": {
       "source": "huggingface",
@@ -4755,7 +4766,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:sail-research": {
       "source": "huggingface",
@@ -4766,7 +4777,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:together": {
       "source": "huggingface",
@@ -4777,7 +4788,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3:wafer": {
       "source": "huggingface",
@@ -4788,7 +4799,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:amazon-bedrock": {
       "source": "huggingface",
@@ -4799,7 +4810,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:azure": {
       "source": "huggingface",
@@ -4810,7 +4821,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:baseten": {
       "source": "huggingface",
@@ -4821,7 +4832,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:deepinfra": {
       "source": "huggingface",
@@ -4832,7 +4843,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:digitalocean": {
       "source": "huggingface",
@@ -4843,7 +4854,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:doubleword": {
       "source": "huggingface",
@@ -4854,7 +4865,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:featherless-ai": {
       "source": "huggingface",
@@ -4865,7 +4876,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:fireworks-ai": {
       "source": "huggingface",
@@ -4876,7 +4887,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:inferact-vllm": {
       "source": "huggingface",
@@ -4887,7 +4898,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:inference-net": {
       "source": "huggingface",
@@ -4898,7 +4909,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:io-net": {
       "source": "huggingface",
@@ -4909,7 +4920,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:kt": {
       "source": "huggingface",
@@ -4920,7 +4931,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:modal": {
       "source": "huggingface",
@@ -4931,18 +4942,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:morph": {
       "source": "huggingface",
       "modelId": "moonshotai/Kimi-K3.1-Pro",
       "provider": "morph",
-      "input": 1.099,
-      "output": 7.024,
+      "input": 0.88,
+      "output": 5.7,
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:ornn": {
       "source": "huggingface",
@@ -4953,7 +4964,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:parasail": {
       "source": "huggingface",
@@ -4964,7 +4975,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:particle-ai": {
       "source": "huggingface",
@@ -4975,18 +4986,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:primalabs": {
       "source": "huggingface",
       "modelId": "moonshotai/Kimi-K3.1-Pro",
       "provider": "primalabs",
-      "input": 0.8,
+      "input": 1.6,
       "output": 8,
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:reka": {
       "source": "huggingface",
@@ -4997,7 +5008,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:relace": {
       "source": "huggingface",
@@ -5008,7 +5019,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:river": {
       "source": "huggingface",
@@ -5019,18 +5030,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:sail-research": {
       "source": "huggingface",
       "modelId": "moonshotai/Kimi-K3.1-Pro",
       "provider": "sail-research",
-      "input": 1.2,
-      "output": 8.5,
+      "input": 0.54,
+      "output": 6.5,
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:tenstorrent": {
       "source": "huggingface",
@@ -5041,7 +5052,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:together": {
       "source": "huggingface",
@@ -5052,18 +5063,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:moonshotai/Kimi-K3.1-Pro:wafer": {
       "source": "huggingface",
       "modelId": "moonshotai/Kimi-K3.1-Pro",
       "provider": "wafer",
       "input": 0.54,
-      "output": 8.1,
+      "output": 6.5,
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Motif-Technologies/Motif-3:kt": {
       "source": "huggingface",
@@ -5074,7 +5085,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-08-07",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8:deepinfra": {
       "source": "huggingface",
@@ -5085,7 +5096,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-03-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16:baseten": {
       "source": "huggingface",
@@ -5096,7 +5107,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 202800,
       "released": "2026-06-03",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16:deepinfra": {
       "source": "huggingface",
@@ -5107,7 +5118,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 202800,
       "released": "2026-06-03",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16:fireworks-ai": {
       "source": "huggingface",
@@ -5118,7 +5129,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 202800,
       "released": "2026-06-03",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16:kt": {
       "source": "huggingface",
@@ -5129,7 +5140,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 202800,
       "released": "2026-06-03",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16:coreweave": {
       "source": "huggingface",
@@ -5140,7 +5151,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-08-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16:deepinfra": {
       "source": "huggingface",
@@ -5151,7 +5162,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-08-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16:fireworks-ai": {
       "source": "huggingface",
@@ -5162,7 +5173,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-08-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16:baseten": {
       "source": "huggingface",
@@ -5173,7 +5184,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16:coreweave": {
       "source": "huggingface",
@@ -5184,7 +5195,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16:crusoe": {
       "source": "huggingface",
@@ -5195,7 +5206,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16:deepinfra": {
       "source": "huggingface",
@@ -5206,7 +5217,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16:primalabs": {
       "source": "huggingface",
@@ -5217,7 +5228,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16:river": {
       "source": "huggingface",
@@ -5228,7 +5239,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16:together": {
       "source": "huggingface",
@@ -5239,7 +5250,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-120b:amazon-bedrock": {
       "source": "huggingface",
@@ -5250,7 +5261,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-120b:baseten": {
       "source": "huggingface",
@@ -5261,7 +5272,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-120b:cerebras": {
       "source": "huggingface",
@@ -5272,7 +5283,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-120b:coreweave": {
       "source": "huggingface",
@@ -5283,7 +5294,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-120b:crusoe": {
       "source": "huggingface",
@@ -5294,7 +5305,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-120b:deepinfra": {
       "source": "huggingface",
@@ -5305,7 +5316,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-120b:digitalocean": {
       "source": "huggingface",
@@ -5316,7 +5327,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-120b:google-vertex": {
       "source": "huggingface",
@@ -5327,7 +5338,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-120b:groq": {
       "source": "huggingface",
@@ -5338,7 +5349,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-120b:near-ai": {
       "source": "huggingface",
@@ -5349,7 +5360,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-120b:parasail": {
       "source": "huggingface",
@@ -5360,7 +5371,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-120b:primeintellect": {
       "source": "huggingface",
@@ -5371,7 +5382,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-120b:sambanova": {
       "source": "huggingface",
@@ -5382,7 +5393,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-20b:amazon-bedrock": {
       "source": "huggingface",
@@ -5393,7 +5404,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-20b:coreweave": {
       "source": "huggingface",
@@ -5404,7 +5415,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-20b:deepinfra": {
       "source": "huggingface",
@@ -5415,7 +5426,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-20b:groq": {
       "source": "huggingface",
@@ -5426,7 +5437,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-20b:parasail": {
       "source": "huggingface",
@@ -5437,7 +5448,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-20b:primeintellect": {
       "source": "huggingface",
@@ -5448,7 +5459,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-08-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-safeguard-20b:amazon-bedrock": {
       "source": "huggingface",
@@ -5459,7 +5470,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-09-18",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:openai/gpt-oss-safeguard-20b:groq": {
       "source": "huggingface",
@@ -5470,7 +5481,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-09-18",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:PrimeIntellect/INTELLECT-4:primeintellect": {
       "source": "huggingface",
@@ -5481,7 +5492,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-18",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen2.5-72B-Instruct:deepinfra": {
       "source": "huggingface",
@@ -5492,7 +5503,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 32768,
       "released": "2024-09-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen2.5-Coder-32B-Instruct:cloudflare": {
       "source": "huggingface",
@@ -5503,7 +5514,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 32768,
       "released": "2024-11-06",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen2.5-VL-72B-Instruct:parasail": {
       "source": "huggingface",
@@ -5514,7 +5525,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 128000,
       "released": "2025-01-27",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-14B:deepinfra": {
       "source": "huggingface",
@@ -5525,7 +5536,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 40960,
       "released": "2025-04-27",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-14B:nextbit": {
       "source": "huggingface",
@@ -5536,7 +5547,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 40960,
       "released": "2025-04-27",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-235B-A22B-Instruct-2507:deepinfra": {
       "source": "huggingface",
@@ -5547,7 +5558,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2025-07-21",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-235B-A22B-Instruct-2507:parasail": {
       "source": "huggingface",
@@ -5558,7 +5569,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2025-07-21",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-30B-A3B:deepinfra": {
       "source": "huggingface",
@@ -5569,7 +5580,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 40960,
       "released": "2025-04-27",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-32B:deepinfra": {
       "source": "huggingface",
@@ -5580,7 +5591,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 40960,
       "released": "2025-04-27",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-32B:tenstorrent": {
       "source": "huggingface",
@@ -5591,7 +5602,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 40960,
       "released": "2025-04-27",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-Coder-30B-A3B-Instruct:amazon-bedrock": {
       "source": "huggingface",
@@ -5602,7 +5613,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2025-07-31",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-Coder-480B-A35B-Instruct:deepinfra": {
       "source": "huggingface",
@@ -5613,7 +5624,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2025-07-22",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-Coder-Next:parasail": {
       "source": "huggingface",
@@ -5624,7 +5635,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-01-30",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-Next-80B-A3B-Instruct:deepinfra": {
       "source": "huggingface",
@@ -5635,7 +5646,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2025-09-09",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-Next-80B-A3B-Instruct:parasail": {
       "source": "huggingface",
@@ -5646,7 +5657,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2025-09-09",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-VL-235B-A22B-Instruct:deepinfra": {
       "source": "huggingface",
@@ -5657,7 +5668,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2025-09-22",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-VL-235B-A22B-Instruct:parasail": {
       "source": "huggingface",
@@ -5668,7 +5679,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2025-09-22",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-VL-30B-A3B-Instruct:deepinfra": {
       "source": "huggingface",
@@ -5679,7 +5690,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2025-09-30",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3-VL-8B-Instruct:parasail": {
       "source": "huggingface",
@@ -5690,7 +5701,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2025-10-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.5-27B:deepinfra": {
       "source": "huggingface",
@@ -5701,7 +5712,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-02-24",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.5-35B-A3B:deepinfra": {
       "source": "huggingface",
@@ -5712,7 +5723,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-02-24",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.5-35B-A3B:parasail": {
       "source": "huggingface",
@@ -5723,7 +5734,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-02-24",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.5-397B-A17B:deepinfra": {
       "source": "huggingface",
@@ -5734,7 +5745,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-02-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.5-397B-A17B:parasail": {
       "source": "huggingface",
@@ -5745,7 +5756,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-02-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.5-9B:deepinfra": {
       "source": "huggingface",
@@ -5756,7 +5767,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-02-27",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.5-9B:parasail": {
       "source": "huggingface",
@@ -5767,7 +5778,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-02-27",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.5-9B:primeintellect": {
       "source": "huggingface",
@@ -5778,18 +5789,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-02-27",
-      "at": "2026-12-29"
-    },
-    "huggingface:Qwen/Qwen3.5-9B:together": {
-      "source": "huggingface",
-      "modelId": "Qwen/Qwen3.5-9B",
-      "provider": "together",
-      "input": 0.17,
-      "output": 0.25,
-      "cacheRead": null,
-      "context": 262144,
-      "released": "2026-02-27",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.6-27B:deepinfra": {
       "source": "huggingface",
@@ -5800,7 +5800,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-04-21",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.6-27B:reka": {
       "source": "huggingface",
@@ -5811,7 +5811,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-04-21",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.6-35B-A3B:coreweave": {
       "source": "huggingface",
@@ -5822,7 +5822,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-04-15",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.6-35B-A3B:deepinfra": {
       "source": "huggingface",
@@ -5833,7 +5833,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-04-15",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.6-35B-A3B:parasail": {
       "source": "huggingface",
@@ -5844,7 +5844,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-04-15",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.6-35B-A3B:primeintellect": {
       "source": "huggingface",
@@ -5855,7 +5855,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-04-15",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-2.4T-A95B:fireworks-ai": {
       "source": "huggingface",
@@ -5866,7 +5866,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1000000,
       "released": "2026-08-08",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-2.4T-A95B:modal": {
       "source": "huggingface",
@@ -5877,7 +5877,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1000000,
       "released": "2026-08-08",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:cerebras": {
       "source": "huggingface",
@@ -5888,7 +5888,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:cloudflare": {
       "source": "huggingface",
@@ -5899,7 +5899,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:coreweave": {
       "source": "huggingface",
@@ -5910,7 +5910,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:crusoe": {
       "source": "huggingface",
@@ -5921,18 +5921,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
-    },
-    "huggingface:Qwen/Qwen3.8-27B:deepinfra": {
-      "source": "huggingface",
-      "modelId": "Qwen/Qwen3.8-27B",
-      "provider": "deepinfra",
-      "input": 0.15,
-      "output": 1.875,
-      "cacheRead": null,
-      "context": 65536,
-      "released": "2026-08-05",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:doubleword": {
       "source": "huggingface",
@@ -5943,7 +5932,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:inferact-vllm": {
       "source": "huggingface",
@@ -5954,7 +5943,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
+    },
+    "huggingface:Qwen/Qwen3.8-27B:inworld": {
+      "source": "huggingface",
+      "modelId": "Qwen/Qwen3.8-27B",
+      "provider": "inworld",
+      "input": 0.2,
+      "output": 1.1,
+      "cacheRead": null,
+      "context": 65536,
+      "released": "2026-08-05",
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:modal": {
       "source": "huggingface",
@@ -5965,7 +5965,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:modelrun": {
       "source": "huggingface",
@@ -5976,7 +5976,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:near-ai": {
       "source": "huggingface",
@@ -5987,7 +5987,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:parasail": {
       "source": "huggingface",
@@ -5998,18 +5998,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:primeintellect": {
       "source": "huggingface",
       "modelId": "Qwen/Qwen3.8-27B",
       "provider": "primeintellect",
-      "input": 0.193,
-      "output": 1.771,
+      "input": 0.135,
+      "output": 1.241,
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:reka": {
       "source": "huggingface",
@@ -6020,7 +6020,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:river": {
       "source": "huggingface",
@@ -6031,7 +6031,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:tenstorrent": {
       "source": "huggingface",
@@ -6042,7 +6042,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen3.8-27B:wafer": {
       "source": "huggingface",
@@ -6053,40 +6053,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 65536,
       "released": "2026-08-05",
-      "at": "2026-12-29"
-    },
-    "huggingface:Qwen/Qwen4-35B-A3B:coreweave": {
-      "source": "huggingface",
-      "modelId": "Qwen/Qwen4-35B-A3B",
-      "provider": "coreweave",
-      "input": 0.06,
-      "output": 0.36,
-      "cacheRead": null,
-      "context": 1048576,
-      "released": "2026-12-03",
-      "at": "2026-12-29"
-    },
-    "huggingface:Qwen/Qwen4-35B-A3B:deepinfra": {
-      "source": "huggingface",
-      "modelId": "Qwen/Qwen4-35B-A3B",
-      "provider": "deepinfra",
-      "input": 0.06,
-      "output": 0.36,
-      "cacheRead": null,
-      "context": 1048576,
-      "released": "2026-12-03",
-      "at": "2026-12-29"
-    },
-    "huggingface:Qwen/Qwen4-35B-A3B:dekallm": {
-      "source": "huggingface",
-      "modelId": "Qwen/Qwen4-35B-A3B",
-      "provider": "dekallm",
-      "input": 0.03,
-      "output": 0.18,
-      "cacheRead": null,
-      "context": 1048576,
-      "released": "2026-12-03",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen4-35B-A3B:featherless-ai": {
       "source": "huggingface",
@@ -6097,7 +6064,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-03",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen4-35B-A3B:io-net": {
       "source": "huggingface",
@@ -6108,7 +6075,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-03",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen4-35B-A3B:modal": {
       "source": "huggingface",
@@ -6119,7 +6086,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-03",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen4-35B-A3B:morph": {
       "source": "huggingface",
@@ -6130,18 +6097,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-03",
-      "at": "2026-12-29"
-    },
-    "huggingface:Qwen/Qwen4-35B-A3B:nextbit": {
-      "source": "huggingface",
-      "modelId": "Qwen/Qwen4-35B-A3B",
-      "provider": "nextbit",
-      "input": 0.06,
-      "output": 0.35,
-      "cacheRead": null,
-      "context": 1048576,
-      "released": "2026-12-03",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen4-35B-A3B:pearl-research": {
       "source": "huggingface",
@@ -6152,7 +6108,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-03",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen4-35B-A3B:primeintellect": {
       "source": "huggingface",
@@ -6163,18 +6119,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-03",
-      "at": "2026-12-29"
-    },
-    "huggingface:Qwen/Qwen4-35B-A3B:venice": {
-      "source": "huggingface",
-      "modelId": "Qwen/Qwen4-35B-A3B",
-      "provider": "venice",
-      "input": 0.02,
-      "output": 0.15,
-      "cacheRead": null,
-      "context": 1048576,
-      "released": "2026-12-03",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Qwen/Qwen4-35B-A3B:wafer": {
       "source": "huggingface",
@@ -6185,7 +6130,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-03",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:RadixArk/DaisyRose-27B:deepinfra": {
       "source": "huggingface",
@@ -6196,7 +6141,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-11-18",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:reflection/Beam-1.0-501B-A23B:baseten": {
       "source": "huggingface",
@@ -6207,7 +6152,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-07",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:reflection/Beam-1.0-501B-A23B:coreweave": {
       "source": "huggingface",
@@ -6218,7 +6163,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-07",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:reflection/Beam-1.0-501B-A23B:digitalocean": {
       "source": "huggingface",
@@ -6229,7 +6174,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-07",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:reflection/Beam-1.0-501B-A23B:reflection": {
       "source": "huggingface",
@@ -6240,7 +6185,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-07",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:RekaAI/reka-edge-2603:reka": {
       "source": "huggingface",
@@ -6251,7 +6196,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 16384,
       "released": "2026-03-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:Sao10K/L3-8B-Lunaris-v1:parasail": {
       "source": "huggingface",
@@ -6262,7 +6207,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 8192,
       "released": "2024-06-26",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:tencent/Hy4-flash:deepinfra": {
       "source": "huggingface",
@@ -6273,7 +6218,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:tencent/Hy4-flash:featherless-ai": {
       "source": "huggingface",
@@ -6284,7 +6229,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:tencent/Hy4-flash:fireworks-ai": {
       "source": "huggingface",
@@ -6295,7 +6240,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:tencent/Hy4-flash:pearl-research": {
       "source": "huggingface",
@@ -6306,7 +6251,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:tencent/Hy4:deepinfra": {
       "source": "huggingface",
@@ -6317,7 +6262,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-29",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:tencent/Hy4:together": {
       "source": "huggingface",
@@ -6328,18 +6273,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-29",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:tencent/Hy4:venice": {
       "source": "huggingface",
       "modelId": "tencent/Hy4",
       "provider": "venice",
-      "input": 0.834,
-      "output": 2.501,
+      "input": 0.417,
+      "output": 1.2505,
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-10-29",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:tencent/Hy4.1-flash:deepinfra": {
       "source": "huggingface",
@@ -6350,7 +6295,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-22",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
+    },
+    "huggingface:tencent/Hy4.1-flash:featherless-ai": {
+      "source": "huggingface",
+      "modelId": "tencent/Hy4.1-flash",
+      "provider": "featherless-ai",
+      "input": 0.055,
+      "output": 0.165,
+      "cacheRead": null,
+      "context": 1048576,
+      "released": "2026-12-22",
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling-2-Mini:deepinfra": {
       "source": "huggingface",
@@ -6361,7 +6317,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling-2-Mini:inferact-vllm": {
       "source": "huggingface",
@@ -6372,7 +6328,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling-2-Mini:nextbit": {
       "source": "huggingface",
@@ -6383,7 +6339,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling-2-Mini:primeintellect": {
       "source": "huggingface",
@@ -6394,7 +6350,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-11-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling-2-Small:cerebras": {
       "source": "huggingface",
@@ -6405,7 +6361,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-11-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling-2-Small:cloudflare": {
       "source": "huggingface",
@@ -6416,7 +6372,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-11-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling-2-Small:coreweave": {
       "source": "huggingface",
@@ -6427,7 +6383,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-11-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling-2-Small:deepinfra": {
       "source": "huggingface",
@@ -6438,7 +6394,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-11-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling-2-Small:digitalocean": {
       "source": "huggingface",
@@ -6449,7 +6405,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-11-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling-2-Small:fireworks-ai": {
       "source": "huggingface",
@@ -6460,7 +6416,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-11-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling-2-Small:modal": {
       "source": "huggingface",
@@ -6471,7 +6427,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-11-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling-2-Small:primeintellect": {
       "source": "huggingface",
@@ -6482,7 +6438,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-11-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling-2-Small:reka": {
       "source": "huggingface",
@@ -6493,7 +6449,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-11-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling-2-Small:together": {
       "source": "huggingface",
@@ -6504,7 +6460,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 262144,
       "released": "2026-11-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:thinkingmachines/Inkling:modal": {
       "source": "huggingface",
@@ -6515,7 +6471,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-07-14",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:tngtech/DeepSeek-TNG-R1T2-Chimera:featherless-ai": {
       "source": "huggingface",
@@ -6526,7 +6482,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2025-07-02",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:XiaomiMiMo/MiMo-V2.6-Flash-MOPD:featherless-ai": {
       "source": "huggingface",
@@ -6537,18 +6493,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-27",
-      "at": "2026-12-29"
-    },
-    "huggingface:XiaomiMiMo/MiMo-V2.6-Flash-RL:deepinfra": {
-      "source": "huggingface",
-      "modelId": "XiaomiMiMo/MiMo-V2.6-Flash-RL",
-      "provider": "deepinfra",
-      "input": 0.14,
-      "output": 0.28,
-      "cacheRead": null,
-      "context": 1048576,
-      "released": "2026-09-21",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:XiaomiMiMo/MiMo-V2.6-Flash-RL:featherless-ai": {
       "source": "huggingface",
@@ -6559,18 +6504,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-21",
-      "at": "2026-12-29"
-    },
-    "huggingface:XiaomiMiMo/MiMo-V2.6-Flash-RL:venice": {
-      "source": "huggingface",
-      "modelId": "XiaomiMiMo/MiMo-V2.6-Flash-RL",
-      "provider": "venice",
-      "input": 0.14,
-      "output": 0.28,
-      "cacheRead": null,
-      "context": 1048576,
-      "released": "2026-09-21",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:XiaomiMiMo/MiMo-V2.6-Pro-RL:deepinfra": {
       "source": "huggingface",
@@ -6581,7 +6515,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-21",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:XiaomiMiMo/MiMo-V2.6-Pro-RL:inworld": {
       "source": "huggingface",
@@ -6592,7 +6526,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-21",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:XiaomiMiMo/MiMo-V2.6-Pro-RL:primalabs": {
       "source": "huggingface",
@@ -6603,7 +6537,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-09-21",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-4.6:deepinfra": {
       "source": "huggingface",
@@ -6614,7 +6548,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 202752,
       "released": "2025-09-29",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-4.7-Flash:cloudflare": {
       "source": "huggingface",
@@ -6625,7 +6559,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 131072,
       "released": "2026-01-19",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-4.7:deepinfra": {
       "source": "huggingface",
@@ -6636,7 +6570,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 202752,
       "released": "2025-12-22",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5:amazon-bedrock": {
       "source": "huggingface",
@@ -6647,7 +6581,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 202752,
       "released": "2026-02-11",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.2:baseten": {
       "source": "huggingface",
@@ -6658,7 +6592,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.2:coreweave": {
       "source": "huggingface",
@@ -6669,7 +6603,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.2:deepinfra": {
       "source": "huggingface",
@@ -6680,7 +6614,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.2:digitalocean": {
       "source": "huggingface",
@@ -6691,7 +6625,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.2:doubleword": {
       "source": "huggingface",
@@ -6702,7 +6636,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.2:parasail": {
       "source": "huggingface",
@@ -6713,7 +6647,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.2:together": {
       "source": "huggingface",
@@ -6724,7 +6658,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.2:wafer": {
       "source": "huggingface",
@@ -6735,18 +6669,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-06-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:baseten": {
       "source": "huggingface",
       "modelId": "zai-org/GLM-5.3-Flash",
       "provider": "baseten",
-      "input": 0.195,
-      "output": 0.65,
+      "input": 0.1155,
+      "output": 0.385,
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:cohere": {
       "source": "huggingface",
@@ -6757,7 +6691,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:coreweave": {
       "source": "huggingface",
@@ -6768,7 +6702,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:crusoe": {
       "source": "huggingface",
@@ -6779,7 +6713,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:deepinfra": {
       "source": "huggingface",
@@ -6790,7 +6724,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:dekallm": {
       "source": "huggingface",
@@ -6801,7 +6735,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:digitalocean": {
       "source": "huggingface",
@@ -6812,7 +6746,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:doubleword": {
       "source": "huggingface",
@@ -6823,7 +6757,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:fireworks-ai": {
       "source": "huggingface",
@@ -6834,7 +6768,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:friendli": {
       "source": "huggingface",
@@ -6845,7 +6779,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:hyperbolic": {
       "source": "huggingface",
@@ -6856,7 +6790,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:inceptron": {
       "source": "huggingface",
@@ -6867,7 +6801,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:inference-net": {
       "source": "huggingface",
@@ -6878,7 +6812,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:inworld": {
       "source": "huggingface",
@@ -6889,7 +6823,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:ionstream": {
       "source": "huggingface",
@@ -6900,7 +6834,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:kt": {
       "source": "huggingface",
@@ -6911,7 +6845,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:makora": {
       "source": "huggingface",
@@ -6922,7 +6856,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:mistral": {
       "source": "huggingface",
@@ -6933,7 +6867,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:modal": {
       "source": "huggingface",
@@ -6944,7 +6878,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:modelrun": {
       "source": "huggingface",
@@ -6955,7 +6889,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
+    },
+    "huggingface:zai-org/GLM-5.3-Flash:morph": {
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.3-Flash",
+      "provider": "morph",
+      "input": 0.4,
+      "output": 1.3,
+      "cacheRead": null,
+      "context": 1048576,
+      "released": "2026-08-25",
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:near-ai": {
       "source": "huggingface",
@@ -6966,7 +6911,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:open-inference": {
       "source": "huggingface",
@@ -6977,18 +6922,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
-    },
-    "huggingface:zai-org/GLM-5.3-Flash:ornn": {
-      "source": "huggingface",
-      "modelId": "zai-org/GLM-5.3-Flash",
-      "provider": "ornn",
-      "input": 0.058,
-      "output": 0.2,
-      "cacheRead": null,
-      "context": 1048576,
-      "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:parasail": {
       "source": "huggingface",
@@ -6999,7 +6933,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:pareto-inference": {
       "source": "huggingface",
@@ -7010,7 +6944,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:particle-ai": {
       "source": "huggingface",
@@ -7021,7 +6955,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:pearl-research": {
       "source": "huggingface",
@@ -7032,7 +6966,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:reka": {
       "source": "huggingface",
@@ -7043,7 +6977,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:river": {
       "source": "huggingface",
@@ -7054,7 +6988,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:sail-research": {
       "source": "huggingface",
@@ -7065,7 +6999,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:together": {
       "source": "huggingface",
@@ -7076,7 +7010,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3-Flash:wafer": {
       "source": "huggingface",
@@ -7087,7 +7021,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:amazon-bedrock": {
       "source": "huggingface",
@@ -7098,7 +7032,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:baseten": {
       "source": "huggingface",
@@ -7109,7 +7043,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:cloudflare": {
       "source": "huggingface",
@@ -7120,7 +7054,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:cohere": {
       "source": "huggingface",
@@ -7131,7 +7065,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:coreweave": {
       "source": "huggingface",
@@ -7142,7 +7076,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:decart": {
       "source": "huggingface",
@@ -7153,7 +7087,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:deepinfra": {
       "source": "huggingface",
@@ -7164,7 +7098,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:digitalocean": {
       "source": "huggingface",
@@ -7175,7 +7109,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:doubleword": {
       "source": "huggingface",
@@ -7186,7 +7120,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:fireworks-ai": {
       "source": "huggingface",
@@ -7197,7 +7131,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:friendli": {
       "source": "huggingface",
@@ -7208,7 +7142,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:inceptron": {
       "source": "huggingface",
@@ -7219,7 +7153,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:inference-net": {
       "source": "huggingface",
@@ -7230,7 +7164,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:mistral": {
       "source": "huggingface",
@@ -7241,7 +7175,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:modal": {
       "source": "huggingface",
@@ -7252,7 +7186,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:modelrun": {
       "source": "huggingface",
@@ -7263,7 +7197,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:parasail": {
       "source": "huggingface",
@@ -7274,7 +7208,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:pearl-research": {
       "source": "huggingface",
@@ -7285,7 +7219,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:reka": {
       "source": "huggingface",
@@ -7296,7 +7230,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:relace": {
       "source": "huggingface",
@@ -7307,7 +7241,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:sail-research": {
       "source": "huggingface",
@@ -7318,7 +7252,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:sambanova": {
       "source": "huggingface",
@@ -7329,7 +7263,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:tenstorrent": {
       "source": "huggingface",
@@ -7340,7 +7274,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:together": {
       "source": "huggingface",
@@ -7351,7 +7285,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.3:wafer": {
       "source": "huggingface",
@@ -7362,7 +7296,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:amazon-bedrock": {
       "source": "huggingface",
@@ -7373,7 +7307,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:baseten": {
       "source": "huggingface",
@@ -7384,7 +7318,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:crusoe": {
       "source": "huggingface",
@@ -7395,7 +7329,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:deepinfra": {
       "source": "huggingface",
@@ -7406,7 +7340,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
+    },
+    "huggingface:zai-org/GLM-5.4:doubleword": {
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.4",
+      "provider": "doubleword",
+      "input": 1.4,
+      "output": 4.4,
+      "cacheRead": null,
+      "context": 1048576,
+      "released": "2026-12-01",
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:friendli": {
       "source": "huggingface",
@@ -7417,7 +7362,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:inferact-vllm": {
       "source": "huggingface",
@@ -7428,7 +7373,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:inference-net": {
       "source": "huggingface",
@@ -7439,7 +7384,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:inworld": {
       "source": "huggingface",
@@ -7450,7 +7395,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:mistral": {
       "source": "huggingface",
@@ -7461,7 +7406,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:modal": {
       "source": "huggingface",
@@ -7472,18 +7417,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:morph": {
       "source": "huggingface",
       "modelId": "zai-org/GLM-5.4",
       "provider": "morph",
       "input": 1.12,
-      "output": 4.4,
+      "output": 3.5,
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:parasail": {
       "source": "huggingface",
@@ -7494,7 +7439,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:pearl-research": {
       "source": "huggingface",
@@ -7505,7 +7450,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:primalabs": {
       "source": "huggingface",
@@ -7516,7 +7461,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:primeintellect": {
       "source": "huggingface",
@@ -7527,7 +7472,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:reka": {
       "source": "huggingface",
@@ -7538,7 +7483,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:river": {
       "source": "huggingface",
@@ -7549,7 +7494,18 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
+    },
+    "huggingface:zai-org/GLM-5.4:venice": {
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.4",
+      "provider": "venice",
+      "input": 1.4,
+      "output": 4.4,
+      "cacheRead": null,
+      "context": 1048576,
+      "released": "2026-12-01",
+      "at": "2026-12-30"
     },
     "huggingface:zai-org/GLM-5.4:wafer": {
       "source": "huggingface",
@@ -7560,7 +7516,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "cacheRead": null,
       "context": 1048576,
       "released": "2026-12-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:deepseek/deepseek-v4-flash-0731": {
       "source": "novita",
@@ -7574,7 +7530,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "DeepSeek V4 Flash 0731 is a sparse mixture-of-experts model from DeepSeek, with 13B active parameters out of 284B total. This re-post-trained revision is suited for coding, reasoning, and agent workflows.",
       "modality": "text->text",
       "released": "2026-08-01",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:deepseek/deepseek-v4-pro": {
       "source": "novita",
@@ -7588,7 +7544,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "DeepSeek-V4-Pro is the next-generation flagship open-source large language model developed by DeepSeek, delivering comprehensive performance that rivals the world's premier closed-source models. Compared to its predecessor, V4-Pro achieves a breakthrough evolution in Agentic capabilities. It firmly holds the top position among open-source models in Agentic Coding, providing a high-quality, end-to-end code delivery experience that surpasses mainstream industry benchmarks (such as Sonnet 4.5). Furthermore, the model not only boasts an expansive repository of world knowledge that leads the open-source community, but it also demonstrates ultimate logical reasoning prowess in highly demanding evaluations—including mathematics, STEM, and competitive programming. In these rigorous domains, V4-Pro outperforms all publicly evaluated open-source models and matches the capabilities of global closed-source giants. As the ideal foundational model for building complex agentic workflows, professional-grade software developm",
       "modality": "text->text",
       "released": "2026-04-24",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:deepseek/deepseek-v4-pro-0813": {
       "source": "novita",
@@ -7602,7 +7558,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": null,
       "modality": "text->text",
       "released": "2026-08-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:deepseek/deepseek-v4.1-flash": {
       "source": "novita",
@@ -7616,7 +7572,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": null,
       "modality": "text+image->text",
       "released": "2026-09-10",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:deepseek/deepseek-v4.1-flash-1017": {
       "source": "novita",
@@ -7630,7 +7586,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": null,
       "modality": "text+image->text",
       "released": "2026-10-19",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:deepseek/deepseek-v4.1-flash-1214": {
       "source": "novita",
@@ -7644,7 +7600,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "DeepSeek-V4.1-Flash-1214 is the latest lightweight, cost-effective update to the DeepSeek V4.1 Flash family, jointly trained on NVIDIA GPUs and Huawei Ascend 950DT and open-sourced on HuggingFace, with upgraded Agent capabilities while keeping the same API interface and peak/off-peak pricing; it inherits the Flash role of fast, affordable large-scale text and Agent inference.",
       "modality": "text+image->text",
       "released": "2026-12-14",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:inclusionai/ling-3.1-flash": {
       "source": "novita",
@@ -7658,7 +7614,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Hybrid reasoning model with a 1M-token context window, featuring 560B total parameters and 25B activated parameters.",
       "modality": "text->text",
       "released": "2026-09-28",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:inclusionai/ling-3.3-flash": {
       "source": "novita",
@@ -7672,7 +7628,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Ling-3.3-flash is a native multimodal model developed by Baile, featuring a hybrid linear MoE architecture with approximately 560B total parameters and about 25B activations per token. The model supports 1M context length and is designed for complex agent tasks requiring visual comprehension, programming, and tool invocation.",
       "modality": "text+image+video->text",
       "released": "2026-12-26",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:mindai/macaron-v1-tall": {
       "source": "novita",
@@ -7686,7 +7642,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Macaron-V1-Tall is the efficient model of the Macaron-V1 family, built on Qwen3.6-35B-A3B with four specialist LoRA adapters for Chat, Agent, Coding, and GenUI. It follows the same routed Mixture of LoRA (MoL) design as Macaron-V1-Venti, bringing Macaron’s personal-intelligence, coding, tool-use, and code-native Generative UI capabilities to a smaller and more accessible deployment profile.",
       "modality": "text->text",
       "released": "2026-07-15",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:mindai/macaron-v1-venti": {
       "source": "novita",
@@ -7700,7 +7656,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Macaron-V1-Venti is a 748B-parameter flagship model in the Macaron-V1 family, built for personal intelligence, tool use, coding workflows, and code-native Generative UI. The model uses a Mixture of LoRA (MoL) architecture on top of GLM-5.2, consisting of a 744B-parameter base model and four 1B-parameter LoRA specialists. The specialists cover chat, personal-agent tasks, coding, and GenUI, with an L0 router selecting the most suitable specialist for each new user request.",
       "modality": "text->text",
       "released": "2026-07-21",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:moonshotai/kimi-k2.6": {
       "source": "novita",
@@ -7714,7 +7670,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Kimi K2.6 is an open-source, native multimodal agentic model that significantly advances practical capabilities in long-horizon coding, coding-driven design, and swarm-based task orchestration. It robustly executes complex, end-to-end development tasks across multiple programming languages and domains, seamlessly transforming simple prompts and visual inputs into production-ready, aesthetically precise interfaces and full-stack workflows. Uniquely engineered for high scalability, K2.6 can horizontally orchestrate up to 300 domain-specialized sub-agents through 4,000 coordinated steps, dynamically decomposing intricate tasks to deliver diverse end-to-end outputs—from documents and spreadsheets to fully functional websites—in a single autonomous run. Furthermore, its proactive execution capabilities empower persistent, 24/7 background agents to manage schedules, deploy code, and orchestrate cross-platform operations entirely without human oversight, establishing it as a premier foundational model for next-gener",
       "modality": "text+image+video->text",
       "released": "2026-04-20",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:moonshotai/kimi-k3": {
       "source": "novita",
@@ -7728,7 +7684,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Kimi K3 is Kimi’s most capable model to date, with 2.8 trillion parameters. Built on Kimi Delta Attention, a hybrid linear attention mechanism, and Attention Residuals, it offers native visual understanding and a 1M-token context window for frontier intelligence scenarios such as software engineering, knowledge work, and deep reasoning.",
       "modality": "text+image+video->text",
       "released": "2026-07-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:moonshotai/kimi-k3.1-pro": {
       "source": "novita",
@@ -7742,7 +7698,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Kimi K3.1 Pro is Moonshot AI's flagship open-weight multimodal reasoning model and a post-trained successor to Kimi K3, with a 1M-token context window. It is built for long-horizon coding, 3D creation, financial research, and end-to-end agentic knowledge work, with native image and video understanding.",
       "modality": "text+image+video->text",
       "released": "2026-10-24",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:moonshotai/kimi-k3.1-pro-highspeed": {
       "source": "novita",
@@ -7756,7 +7712,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Kimi K3.1 Pro Highspeed is the high-speed model released.",
       "modality": "text+image+video->text",
       "released": "2026-10-24",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:qwen/qwen-mt-plus": {
       "source": "novita",
@@ -7770,7 +7726,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Qwen-MT is a large language model optimized for machine translation, built upon the foundation of the Tongyi Qianwen model. It supports translation across 92 languages — including Chinese, English, Japanese, Korean, French, Spanish, German, Thai, Indonesian, Vietnamese, Arabic, and more — enabling seamless multilingual communication.",
       "modality": "text->text",
       "released": "2025-09-03",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:qwen/qwen3-vl-plus": {
       "source": "novita",
@@ -7784,7 +7740,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "The Qwen3 series VL models effectively integrates thinking and non-thinking modes, achieving world-leading performance in visual agent capabilities on public benchmark datasets such as OS World. This version features comprehensive upgrades in areas like visual coding, spatial perception, and multimodal reasoning, significantly enhancing visual perception and recognition abilities, and supporting the understanding of ultra-long videos.",
       "modality": "text+image+video->text",
       "released": "2026-11-17",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:qwen/qwen3.5-27b": {
       "source": "novita",
@@ -7798,7 +7754,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "The Qwen3.5 27B native vision-language Dense model incorporates a linear attention mechanism, delivering fast response times while balancing inference speed and performance. Its overall capabilities are comparable to those of the Qwen3.5-122B-A10B.",
       "modality": "text+image+video->text",
       "released": "2026-02-26",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:qwen/qwen3.8-2.4t-a95b": {
       "source": "novita",
@@ -7812,7 +7768,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Qwen3.8 2.4T A95B is an open-weight sparse mixture-of-experts model from Qwen and the open-weight variant of Qwen3.8 Max, with 95 billion active parameters out of 2.4 trillion total. It is suited for coding, research, complex reasoning, and agentic workflows.Text-only.",
       "modality": "text->text",
       "released": "2026-08-25",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:qwen/qwen3.8-27b": {
       "source": "novita",
@@ -7826,7 +7782,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": null,
       "modality": "text+image+video->text",
       "released": "2026-08-26",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:qwen/qwen3.8-flash": {
       "source": "novita",
@@ -7840,7 +7796,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Qwen3.8-Flash is Alibaba's multimodal MoE model and an early preview of the Qwen4 architecture: 125B total parameters with only 6B activated per token, plus a 51B N-gram embedding, built on GDN + QSA hybrid attention. It accepts text, image and video input across a 1M-token context and emits up to 131K tokens, with thinking mode on by default and switchable off. Built for coding, agentic workflows, visual\nand long-document understanding, and long-video analysis at a fraction of the cost of comparable frontier models.",
       "modality": "text+image+video->text",
       "released": "2026-08-27",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:qwen/qwen3.8-max": {
       "source": "novita",
@@ -7854,7 +7810,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "A 2.4T-parameter MoE flagship for coding and knowledge work. Programs autonomously for days to deliver complete projects end to end, with native visual understanding across planning, execution, and verification, plus deep semantic analysis of ultra-long documents and video.",
       "modality": "text+image+video->text",
       "released": "2026-07-31",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:qwen/qwen4-35b-a3b": {
       "source": "novita",
@@ -7868,7 +7824,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Qwen4-35B-A3B is the open-source version from the latest flagship series of the Qwen (Tongyi Qianwen) family, released in December 2026. It utilizes a sparse Mixture-of-Experts (MoE) architecture with a total of 35 billion parameters—of which approximately 3 billion are activated per step—and supports a context window of 1 million tokens.",
       "modality": "text+image+video->text",
       "released": "2026-12-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:qwen/qwen4-max": {
       "source": "novita",
@@ -7882,7 +7838,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Qwen4‑max is the new‑generation MoE flagship model of the Qwen4 family, with 2.4T total parameters and 71B activated parameters. Boasting million‑token context window and native vision capability, it delivers major improvements in coding and office productivity. It can autonomously drive long‑cycle projects and deliver complete outputs in tens of days, supporting hundreds of professional domains such as law, finance, design and scientific research for end‑to‑end production‑grade results. Native visual understanding runs through planning, execution and verification, enabling deep semantic analysis of ultra‑long documents and long‑form videos. Powered by Live‑Delivery mechanism, it performs self‑planning and closed‑loop iteration for long‑horizon tasks, steadily iterating deliverables for real‑world complex workflows。",
       "modality": "text+image+video->text",
       "released": "2026-11-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:stepfun/step-3.7-flash": {
       "source": "novita",
@@ -7896,7 +7852,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Step-3.7-Flash is StepFun's flagship high-efficiency multimodal reasoning model, built on a sparse Mixture-of-Experts architecture (198B total / ~11B active parameters) that delivers high throughput and low latency for real-time agentic workflows and high-frequency calls. It natively understands images and video — no extra vision model needed in agent frameworks — and offers a 256K context window with three selectable reasoning levels (low/medium/high) to balance speed, cost and reasoning depth. With reliable multi-step tool calling, task decomposition and plan execution, it excels at coding, solution planning and vision-to-workflow tasks, producing complete plans in a single call.",
       "modality": "text+image+video->text",
       "released": "2026-06-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:stepfun/step-5": {
       "source": "novita",
@@ -7910,7 +7866,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Step 5 is StepFun’s latest flagship model for agentic work, built on a sparse Mixture-of-Experts (MoE) architecture with 27B active and 600B total parameters. Compared with Step 5 Preview, it delivers stronger performance in software engineering and professional knowledge work while using substantially fewer output tokens and reducing task costs.",
       "modality": "text+image+video->text",
       "released": "2026-12-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:stepfun/step-5-preview": {
       "source": "novita",
@@ -7924,7 +7880,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Step 5 Preview is StepFun's flagship model for coding, software engineering, and professional knowledge work. Its sparse MoE architecture uses 600B total and 27B active parameters, with a 1M-token context window and up to 64K output tokens. It accepts text, images, and video and supports tool calling, structured JSON output, three reasoning effort levels, streaming, and prompt caching.",
       "modality": "text+image+video->text",
       "released": "2026-09-30",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:tencent/hy3": {
       "source": "novita",
@@ -7938,7 +7894,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Built for real-world business scenarios, Hy3 features a 295B/21B active MoE architecture, native 256K context support, and three reasoning modes. It enhances coding, long-form comprehension, multi-turn dialogue, and agentic task execution, balancing reliability, efficiency, and cost across both high-frequency interactions and complex workflows.",
       "modality": "text->text",
       "released": "2026-06-30",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:tencent/hy4": {
       "source": "novita",
@@ -7952,7 +7908,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Tencent: The official release of Hy4 delivers comprehensive and substantial improvements over Hy4 Preview, with particularly strong gains in agentic capabilities and performance across a wide range of long-horizon, real-world productivity tasks. It also introduces visual understanding for the first time.",
       "modality": "text+image->text",
       "released": "2026-11-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:tencent/hy4-flash": {
       "source": "novita",
@@ -7966,7 +7922,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "Tencent: The official release of Hy4 delivers comprehensive and substantial improvements over Hy4 Preview, with particularly strong gains in agentic capabilities and performance across a wide range of long-horizon, real-world productivity tasks. It also introduces visual understanding for the first time.",
       "modality": "text+image->text",
       "released": "2026-11-16",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:xiaomimimo/mimo-v2.6-flash": {
       "source": "novita",
@@ -7980,7 +7936,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "MiMo V2.6 Flash is Xiaomi's cost-efficient open-source reasoning model for high-frequency calls and large-scale professional workflows. It combines native text, image, video, and audio understanding with a 1M-token context window and up to 128K output tokens, while supporting controllable deep thinking, tool calling, JSON mode, streaming, and prompt caching.",
       "modality": "text+image+video+audio->text",
       "released": "2026-09-24",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:xiaomimimo/mimo-v2.6-pro": {
       "source": "novita",
@@ -7994,7 +7950,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "MiMo V2.6 Pro is Xiaomi's flagship open-source reasoning model for complex projects, long-horizon agent tasks, cybersecurity, research, and high-value professional work. It natively understands text, images, video, and audio, supports a 1M-token context window and up to 128K output tokens, and provides controllable deep thinking, tool calling, JSON mode, streaming, and prompt caching.",
       "modality": "text+image+video+audio->text",
       "released": "2026-09-24",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:zai-org/glm-4.5-air": {
       "source": "novita",
@@ -8008,7 +7964,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": null,
       "modality": "text->text",
       "released": "2025-10-13",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:zai-org/glm-4.6": {
       "source": "novita",
@@ -8022,7 +7978,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "As the latest iteration in the GLM series, GLM-4.6 achieves comprehensive enhancements across multiple domains, including real-world coding, long-context processing, reasoning, searching, writing, and agentic applications.",
       "modality": "text->text",
       "released": "2025-09-30",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:zai-org/glm-4.7": {
       "source": "novita",
@@ -8036,7 +7992,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "GLM-4.7 is Z.AI's latest flagship model, with major upgrades focused on advanced coding capabilities and more reliable multi-step reasoning and execution. It shows clear gains in complex agent workflows, while delivering a more natural conversational experience and stronger front-end design sensibility.",
       "modality": "text->text",
       "released": "2025-12-22",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:zai-org/glm-5": {
       "source": "novita",
@@ -8050,7 +8006,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "GLM-5 is an open-source foundation model engineered for complex system engineering and long-horizon Agent tasks, delivering reliable productivity for top-tier programmers. Transcending the boundary from \"writing code\" to \"building systems,\" it moves beyond traditional snippet generation to offer senior-architect-level planning and execution capabilities. By rejecting the \"frontend-heavy, logic-light\" approach, GLM-5 demonstrates exceptional reasoning and self-healing abilities in backend refactoring, complex algorithm implementation, and deep debugging—autonomously analyzing logs and iteratively fixing persistent bugs until the system runs. As the first open-source model featuring Opus-class style and system engineering depth, GLM-5 provides extreme logic density alongside the freedom of local deployment and high cost-effectiveness, making it the ideal choice for large-scale backend development and automated Agent construction.",
       "modality": "text->text",
       "released": "2026-02-08",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:zai-org/glm-5.1": {
       "source": "novita",
@@ -8064,7 +8020,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "GLM-5.1 is Z.AI's latest flagship model, meticulously engineered for long-horizon autonomous tasks. Capable of working continuously on a single assignment for up to 8 hours, it autonomously manages the entire workflow—from initial planning and execution to iterative optimization and the delivery of production-grade results. While its general capabilities and coding proficiency are on par with Claude Opus 4.6, GLM-5.1 excels particularly in sustained execution, complex engineering optimization, and real-world development scenarios. This makes it the ideal foundational model for powering advanced autonomous agents and long-horizon coding assistants.",
       "modality": "text->text",
       "released": "2026-04-07",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:zai-org/glm-5.2": {
       "source": "novita",
@@ -8078,7 +8034,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "GLM-5.2 is Z.AI's latest flagship model, meticulously engineered for long-horizon autonomous tasks. Capable of working continuously on a single assignment for up to 8 hours, it autonomously manages the entire workflow—from initial planning and execution to iterative optimization and the delivery of production-grade results. With coding and agentic capabilities that rival leading proprietary frontier models, it excels particularly in sustained execution, complex engineering optimization, and real-world development scenarios. Its context window has been expanded from 200K to 1M tokens, making it an ideal foundational model for powering advanced autonomous agents and long-horizon coding assistants.",
       "modality": "text->text",
       "released": "2026-06-12",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:zai-org/glm-5.3": {
       "source": "novita",
@@ -8092,7 +8048,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "GLM-5.3 is a large-scale reasoning model from Z.ai, built for complex software engineering and long-horizon agent tasks. It supports text input and output with a 1M-token context window, and improves on GLM-5.2 in coding and in the balance between performance and token efficiency.\nReasoning is always on and cannot be disabled. Reasoning efforts low, high, and max are supported; max is the default.",
       "modality": "text->text",
       "released": "2026-08-19",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:zai-org/glm-5.3-flash": {
       "source": "novita",
@@ -8106,7 +8062,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "GLM-5.3-Flash is a native multimodal model from Z.ai. It is suited for efficient coding and long-horizon agent tasks. Its hybrid sparse and linear attention architecture maintains accurate long-context behavior while reducing compute overhead.",
       "modality": "text+image+video->text",
       "released": "2026-08-26",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:zai-org/glm-5.3-flash-z-ai": {
       "source": "novita",
@@ -8120,7 +8076,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "GLM-5.3-Flash is a native multimodal model from Z.ai. It is suited for efficient coding and long-horizon agent tasks. Its hybrid sparse and linear attention architecture maintains accurate long-context behavior while reducing compute overhead.",
       "modality": "text+image+video->text",
       "released": "2026-12-03",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:zai-org/glm-5.3-flashX": {
       "source": "novita",
@@ -8134,7 +8090,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "GLM-5.3-FlashX is a speed-optimized version built on the same foundation as GLM-5.3-Flash. Targeted at low-latency use cases including programming, Agents and real-time customer service, it features a 1 million token context window.",
       "modality": "text+image+video->text",
       "released": "2026-11-04",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     },
     "novita:zai-org/glm-5.4": {
       "source": "novita",
@@ -8148,7 +8104,7 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "description": "GLM-5.4 is Zhipu AI's first flagship model to adopt the Loop Transformer architecture, with newly added visual understanding capabilities, and its programming support has been extended to video production, game development, 3D modeling and mechanical design.",
       "modality": "text+image+video->text",
       "released": "2026-11-24",
-      "at": "2026-12-29"
+      "at": "2026-12-30"
     }
   },
   "changes": [
@@ -23841,6 +23797,276 @@ export const PROVIDER_PRICE_SNAPSHOT: ProviderPriceSnapshot = {
       "field": "output",
       "from": 5.8,
       "to": 5.2
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:zai-org/GLM-5.4:morph",
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.4",
+      "provider": "morph",
+      "field": "output",
+      "from": 4.4,
+      "to": 3.5
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:anyscale",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "anyscale",
+      "field": "input",
+      "from": 0.09,
+      "to": 0.135
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:anyscale",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "anyscale",
+      "field": "output",
+      "from": 0.36,
+      "to": 0.3168
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:inference-net",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "inference-net",
+      "field": "output",
+      "from": 0.22,
+      "to": 0.154
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:morph",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "morph",
+      "field": "input",
+      "from": 0.075,
+      "to": 0.12
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1214:primalabs",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "primalabs",
+      "field": "input",
+      "from": 0.05,
+      "to": 0.03
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:moonshotai/Kimi-K3.1-Pro:morph",
+      "source": "huggingface",
+      "modelId": "moonshotai/Kimi-K3.1-Pro",
+      "provider": "morph",
+      "field": "input",
+      "from": 1.099,
+      "to": 0.88
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:moonshotai/Kimi-K3.1-Pro:morph",
+      "source": "huggingface",
+      "modelId": "moonshotai/Kimi-K3.1-Pro",
+      "provider": "morph",
+      "field": "output",
+      "from": 7.024,
+      "to": 5.7
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:moonshotai/Kimi-K3.1-Pro:primalabs",
+      "source": "huggingface",
+      "modelId": "moonshotai/Kimi-K3.1-Pro",
+      "provider": "primalabs",
+      "field": "input",
+      "from": 0.8,
+      "to": 1.6
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:moonshotai/Kimi-K3.1-Pro:sail-research",
+      "source": "huggingface",
+      "modelId": "moonshotai/Kimi-K3.1-Pro",
+      "provider": "sail-research",
+      "field": "input",
+      "from": 1.2,
+      "to": 0.54
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:moonshotai/Kimi-K3.1-Pro:sail-research",
+      "source": "huggingface",
+      "modelId": "moonshotai/Kimi-K3.1-Pro",
+      "provider": "sail-research",
+      "field": "output",
+      "from": 8.5,
+      "to": 6.5
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:moonshotai/Kimi-K3.1-Pro:wafer",
+      "source": "huggingface",
+      "modelId": "moonshotai/Kimi-K3.1-Pro",
+      "provider": "wafer",
+      "field": "output",
+      "from": 8.1,
+      "to": 6.5
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:Qwen/Qwen3.8-27B:primeintellect",
+      "source": "huggingface",
+      "modelId": "Qwen/Qwen3.8-27B",
+      "provider": "primeintellect",
+      "field": "input",
+      "from": 0.193,
+      "to": 0.135
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:Qwen/Qwen3.8-27B:primeintellect",
+      "source": "huggingface",
+      "modelId": "Qwen/Qwen3.8-27B",
+      "provider": "primeintellect",
+      "field": "output",
+      "from": 1.771,
+      "to": 1.241
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:Amazon-FMR/Ergo:morph",
+      "source": "huggingface",
+      "modelId": "Amazon-FMR/Ergo",
+      "provider": "morph",
+      "field": "input",
+      "from": 1,
+      "to": 0.992
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:Amazon-FMR/Ergo:morph",
+      "source": "huggingface",
+      "modelId": "Amazon-FMR/Ergo",
+      "provider": "morph",
+      "field": "output",
+      "from": 2.673,
+      "to": 2.901
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:morph",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "provider": "morph",
+      "field": "input",
+      "from": 0.12,
+      "to": 0.222
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4.1-Flash-1017:morph",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "provider": "morph",
+      "field": "output",
+      "from": 0.52,
+      "to": 0.1
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:zai-org/GLM-5.3-Flash:baseten",
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.3-Flash",
+      "provider": "baseten",
+      "field": "input",
+      "from": 0.195,
+      "to": 0.1155
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:zai-org/GLM-5.3-Flash:baseten",
+      "source": "huggingface",
+      "modelId": "zai-org/GLM-5.3-Flash",
+      "provider": "baseten",
+      "field": "output",
+      "from": 0.65,
+      "to": 0.385
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:google/gemma-4-31B-it:primeintellect",
+      "source": "huggingface",
+      "modelId": "google/gemma-4-31B-it",
+      "provider": "primeintellect",
+      "field": "input",
+      "from": 0.083,
+      "to": 0.061
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:google/gemma-4-31B-it:primeintellect",
+      "source": "huggingface",
+      "modelId": "google/gemma-4-31B-it",
+      "provider": "primeintellect",
+      "field": "output",
+      "from": 0.139,
+      "to": 0.103
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:google/gemma-4-26B-A4B-it:primeintellect",
+      "source": "huggingface",
+      "modelId": "google/gemma-4-26B-A4B-it",
+      "provider": "primeintellect",
+      "field": "input",
+      "from": 0.086,
+      "to": 0.061
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:google/gemma-4-26B-A4B-it:primeintellect",
+      "source": "huggingface",
+      "modelId": "google/gemma-4-26B-A4B-it",
+      "provider": "primeintellect",
+      "field": "output",
+      "from": 0.308,
+      "to": 0.218
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:tencent/Hy4:venice",
+      "source": "huggingface",
+      "modelId": "tencent/Hy4",
+      "provider": "venice",
+      "field": "input",
+      "from": 0.834,
+      "to": 0.417
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:tencent/Hy4:venice",
+      "source": "huggingface",
+      "modelId": "tencent/Hy4",
+      "provider": "venice",
+      "field": "output",
+      "from": 2.501,
+      "to": 1.2505
+    },
+    {
+      "at": "2026-12-30",
+      "key": "huggingface:deepseek-ai/DeepSeek-V4-Pro-0813:wafer",
+      "source": "huggingface",
+      "modelId": "deepseek-ai/DeepSeek-V4-Pro-0813",
+      "provider": "wafer",
+      "field": "output",
+      "from": 3.1,
+      "to": 2.6
     }
   ]
 };

@@ -16,7 +16,7 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
   "tracked": 491,
   "priced": 464,
@@ -24,9 +24,9 @@ export const PRICE_INDEX_DATA: PriceIndex = {
   "unpriced": 9,
   "medianInput": 0.5,
   "medianOutput": 2,
-  "changes": 1003,
-  "up": 505,
-  "down": 498,
+  "changes": 1014,
+  "up": 511,
+  "down": 503,
   "modelsChanged": 141,
   "days": [
     {
@@ -303,6 +303,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-12-29",
       "up": 2,
       "down": 6
+    },
+    {
+      "day": "2026-12-30",
+      "up": 6,
+      "down": 5
     }
   ],
   "rises": [
@@ -507,7 +512,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 81,
+  "spanDays": 82,
   "unlisted": [
     [
       "qwen",
@@ -1074,6 +1079,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "accounts/fireworks/routers/nemotron-lightning-3p5-30b-a3b-spot",
       0.025,
       0.1,
+      "litellm"
+    ],
+    [
+      "fireworks",
+      "accounts/fireworks/models/drex",
+      0.035,
+      0,
       "litellm"
     ],
     [
@@ -3580,6 +3592,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "kimi-k3",
       3,
       15,
+      "litellm"
+    ],
+    [
+      "fireworks",
+      "accounts/fireworks/routers/muse-spark-open-ultrafast",
+      3.125,
+      10.625,
       "litellm"
     ],
     [
