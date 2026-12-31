@@ -16,7 +16,7 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-30",
+  "generatedAt": "2026-12-31",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
   "tracked": 491,
   "priced": 464,
@@ -24,10 +24,10 @@ export const PRICE_INDEX_DATA: PriceIndex = {
   "unpriced": 9,
   "medianInput": 0.5,
   "medianOutput": 2,
-  "changes": 1014,
-  "up": 511,
-  "down": 503,
-  "modelsChanged": 141,
+  "changes": 1022,
+  "up": 514,
+  "down": 508,
+  "modelsChanged": 142,
   "days": [
     {
       "day": "2026-10-09",
@@ -308,6 +308,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-12-30",
       "up": 6,
       "down": 5
+    },
+    {
+      "day": "2026-12-31",
+      "up": 3,
+      "down": 5
     }
   ],
   "rises": [
@@ -512,7 +517,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 82,
+  "spanDays": 83,
   "unlisted": [
     [
       "qwen",
@@ -1622,6 +1627,20 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "fireworks",
+      "accounts/fireworks/routers/kimi-k3p2-flash-flex",
+      0.15,
+      0.6,
+      "litellm"
+    ],
+    [
+      "fireworks",
+      "accounts/fireworks/routers/kimi-k3p2-flash-spot",
+      0.15,
+      0.6,
+      "litellm"
+    ],
+    [
+      "fireworks",
       "glm-5p3-flash",
       0.15,
       0.5,
@@ -1933,6 +1952,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "accounts/fireworks/models/mythomax-l2-13b",
       0.2,
       0.2,
+      "litellm"
+    ],
+    [
+      "fireworks",
+      "accounts/fireworks/models/nemotron-3p5-super-vl",
+      0.2,
+      0.5,
       "litellm"
     ],
     [
@@ -2322,6 +2348,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "fireworks",
+      "accounts/fireworks/models/kimi-k3p2-flash",
+      0.3,
+      1.2,
+      "litellm"
+    ],
+    [
+      "fireworks",
       "accounts/fireworks/models/minimax-m2",
       0.3,
       1.2,
@@ -2339,6 +2372,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "accounts/fireworks/models/minimax-m3",
       0.3,
       1.2,
+      "litellm"
+    ],
+    [
+      "fireworks",
+      "accounts/fireworks/models/ultramarine-1p5-flash",
+      0.3,
+      1,
       "litellm"
     ],
     [
@@ -2416,6 +2456,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "accounts/fireworks/routers/glm-5p3-flash-ultrafast",
       0.375,
       1.25,
+      "litellm"
+    ],
+    [
+      "fireworks",
+      "accounts/fireworks/routers/kimi-k3p2-flash-us",
+      0.375,
+      1.5,
       "litellm"
     ],
     [
@@ -3179,6 +3226,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "accounts/fireworks/models/inkling",
       1,
       4.05,
+      "litellm"
+    ],
+    [
+      "fireworks",
+      "accounts/fireworks/routers/kimi-k3p1-pro-flex",
+      1,
+      5,
       "litellm"
     ],
     [
@@ -4598,6 +4652,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "nebius",
       "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      0.3,
+      1.2,
+      "litellm"
+    ],
+    [
+      "nebius",
+      "deepseek-ai/DeepSeek-V4.1-Flash-1214",
       0.3,
       1.2,
       "litellm"
