@@ -16,18 +16,18 @@
 import type { PriceIndex } from '../services/priceIndex';
 
 export const PRICE_INDEX_DATA: PriceIndex = {
-  "generatedAt": "2026-12-31",
+  "generatedAt": "2027-01-01",
   "firstRunAt": "2026-10-08T14:54:38.635Z",
-  "tracked": 491,
-  "priced": 464,
+  "tracked": 489,
+  "priced": 462,
   "free": 18,
   "unpriced": 9,
   "medianInput": 0.5,
-  "medianOutput": 2,
-  "changes": 1022,
-  "up": 514,
-  "down": 508,
-  "modelsChanged": 142,
+  "medianOutput": 2.25,
+  "changes": 1034,
+  "up": 520,
+  "down": 514,
+  "modelsChanged": 148,
   "days": [
     {
       "day": "2026-10-09",
@@ -313,6 +313,11 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "day": "2026-12-31",
       "up": 3,
       "down": 5
+    },
+    {
+      "day": "2027-01-01",
+      "up": 6,
+      "down": 6
     }
   ],
   "rises": [
@@ -517,7 +522,7 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     "percent": 8757.142857142857,
     "delta": 0.613
   },
-  "spanDays": 83,
+  "spanDays": 84,
   "unlisted": [
     [
       "qwen",
@@ -3818,30 +3823,9 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "google",
-      "gemini-flash-latest",
-      0.75,
-      3.75,
-      "litellm"
-    ],
-    [
-      "google",
       "gemini-live-1",
       0.75,
       4.5,
-      "litellm"
-    ],
-    [
-      "google",
-      "gemini-robotics-er-2-preview",
-      1,
-      5,
-      "litellm"
-    ],
-    [
-      "google",
-      "gemini-robotics-er-2-streaming-preview",
-      1,
-      5,
       "litellm"
     ],
     [
@@ -3856,6 +3840,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "gemini-2.5-pro",
       1.25,
       10,
+      "litellm"
+    ],
+    [
+      "google",
+      "gemini-flash-latest",
+      1.5,
+      7.5,
       "litellm"
     ],
     [
@@ -3905,6 +3896,20 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "gemini-pro-latest",
       2,
       12,
+      "litellm"
+    ],
+    [
+      "google",
+      "gemini-robotics-er-2-preview",
+      2,
+      10,
+      "litellm"
+    ],
+    [
+      "google",
+      "gemini-robotics-er-2-streaming-preview",
+      2,
+      10,
       "litellm"
     ],
     [
@@ -4367,27 +4372,6 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "kimi-k3.2-flash",
       0.3,
       1.2,
-      "modelsdev"
-    ],
-    [
-      "moonshot",
-      "kimi-k2.6",
-      0.95,
-      4,
-      "modelsdev"
-    ],
-    [
-      "moonshot",
-      "kimi-k2.7-code",
-      0.95,
-      4,
-      "modelsdev"
-    ],
-    [
-      "moonshot",
-      "kimi-k2.7-code-highspeed",
-      1.9,
-      8,
       "modelsdev"
     ],
     [
@@ -5758,8 +5742,8 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     [
       "together",
       "deepseek-ai/DeepSeek-V4.1-Flash-1214-spot",
-      0.075,
-      0.3,
+      0.09,
+      0.36,
       "litellm"
     ],
     [
@@ -6142,6 +6126,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
     ],
     [
       "together",
+      "moonshotai/Kimi-K3.1-Pro-spot",
+      1,
+      5,
+      "litellm"
+    ],
+    [
+      "together",
       "stepfun-ai/Step-5",
       1,
       2.7,
@@ -6348,6 +6339,13 @@ export const PRICE_INDEX_DATA: PriceIndex = {
       "doubao-seed-2-1-pro-260915",
       0.8625,
       4.3125,
+      "litellm"
+    ],
+    [
+      "xai",
+      "grok-5-beta",
+      1,
+      3,
       "litellm"
     ],
     [
